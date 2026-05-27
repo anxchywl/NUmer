@@ -289,6 +289,7 @@ class NumerBootstrapApp extends StatelessWidget {
               Provider<ModuleSession>(
                 create: (context) => ModuleSession(
                   idToken: firebaseIdTokenProvider(FirebaseAuth.instance),
+                  currentUid: () => FirebaseAuth.instance.currentUser?.uid,
                   signOut: () => signOutAndReset(context),
                 ),
               ),

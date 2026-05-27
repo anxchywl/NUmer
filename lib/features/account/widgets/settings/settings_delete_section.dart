@@ -56,18 +56,22 @@ Future<void> _confirmDeleteAccount(BuildContext context) async {
 
   final deleted = await showDeleteAccountSheet(
     context,
-    onDelete: (password) => auth.deleteAccount(
-      password: password,
-      beforeDelete: () async {
-        await appState.stopAndSaveAllActiveSessions();
-        await appState.waitForPendingReflections();
-        await syncService.pushNow();
-      },
-    ),
+    onDelete: (password) async {
+      final failure = await auth.deleteAccount(
+        password: password,
+        beforeDelete: () async {
+          await appState.stopAndSaveAllActiveSessions();
+          await appState.waitForPendingReflections();
+          await syncService.pushNow();
+        },
+      );
+      // cleared here, the sign out closes the sheet before it can report back
+      if (failure == null && uid != null) await upcoming.clear(uid);
+      return failure;
+    },
   );
   if (!deleted) return;
 
-  if (uid != null) await upcoming.clear(uid);
   navigator.pushNamedAndRemoveUntil('/', (route) => false);
 }
 

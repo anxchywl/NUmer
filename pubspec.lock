@@ -217,6 +217,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "7.0.1"
+  file_picker:
+    dependency: transitive
+    description:
+      name: file_picker
+      sha256: ab13ae8ef5580a411c458d6207b6774a6c237d77ac37011b13994879f68a8810
+      url: "https://pub.dev"
+    source: hosted
+    version: "8.3.7"
   firebase_app_check:
     dependency: "direct main"
     description:
@@ -403,6 +411,14 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  flutter_plugin_android_lifecycle:
+    dependency: transitive
+    description:
+      name: flutter_plugin_android_lifecycle
+      sha256: "3854fe5e3bff0b113c658f260b90c95dea17c92db0f2addeac2e343dd9969785"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.0.35"
   flutter_test:
     dependency: "direct dev"
     description: flutter
@@ -429,6 +445,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "10.12.0"
+  gradus_feature:
+    dependency: "direct main"
+    description:
+      path: gradus_feature
+      ref: "v0.2.1"
+      resolved-ref: "2f6c27e0109caecfbc3ea73222bdd18a2550bf3e"
+      url: "https://github.com/anxchywl/Gradus.git"
+    source: git
+    version: "0.1.0"
   hive:
     dependency: "direct main"
     description:

@@ -1087,5 +1087,7 @@
   },
   "newsSourceNumer": "NUmer",
   "newsKindEvent": "Событие",
-  "newsOpenLink": "Открыть ссылку"
+  "newsOpenLink": "Открыть ссылку",
+  "moduleGradusTitle": "GPA",
+  "moduleGradusSubtitle": "Оценки и GPA по семестрам"
 }

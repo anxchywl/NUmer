@@ -2425,4 +2425,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newsOpenLink => 'Open link';
+
+  @override
+  String get moduleGradusTitle => 'GPA';
+
+  @override
+  String get moduleGradusSubtitle => 'Grades and GPA by semester';
 }
