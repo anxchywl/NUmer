@@ -70,6 +70,13 @@ The study tab: the running session, the course list with its timer sheet and the
 action in the header, then rows for Statistics, History, Course analysis and any study
 modules visible to the user.
 
+### GPA — `gradus`
+A study module behind its flag: grades by semester with semester and cumulative GPA, kept
+with the user's own courses and usable offline. It lists the courses that have a grade. A
+course added there becomes a NUmer course without a timetable, hidden from leaderboards, and
+removing it there keeps the course. Syllabus import appears once a module backend is
+configured.
+
 ### Campus — `campus`
 Lists the campus modules visible to the user; hidden while there are none. More than eight
 modules add a search over their names and descriptions.

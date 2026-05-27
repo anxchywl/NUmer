@@ -9,6 +9,45 @@ bool _visible(AppConfig config, {String uid = 'u1', int build = 10}) =>
     config.isModuleVisible('gradus', uid: uid, build: build);
 
 void main() {
+  group('baseUrl', () {
+    Uri? parsed(Object? value) =>
+        _config({'enabled': true, 'baseUrl': value}).modules['gradus']!.baseUrl;
+
+    test('an https address is kept', () {
+      expect(
+        parsed('https://gradus.example.com/api'),
+        Uri.parse('https://gradus.example.com/api'),
+      );
+    });
+
+    test('a wrong value is null and keeps the entry', () {
+      expect(parsed('http://x'), isNull);
+      expect(parsed(7), isNull);
+      expect(parsed('https://'), isNull);
+      expect(parsed(null), isNull);
+    });
+
+    test('a missing field is null', () {
+      final config = _config({'enabled': true});
+
+      expect(config.modules['gradus']!.baseUrl, isNull);
+    });
+
+    test('it survives the cache round trip', () {
+      final config = _config({
+        'enabled': true,
+        'baseUrl': 'https://gradus.example.com',
+      });
+
+      final cached = AppConfig.fromJson(config.toJson());
+
+      expect(
+        cached.modules['gradus']!.baseUrl,
+        Uri.parse('https://gradus.example.com'),
+      );
+    });
+  });
+
   test('null map gives defaults', () {
     final config = AppConfig.fromMap(null);
 
