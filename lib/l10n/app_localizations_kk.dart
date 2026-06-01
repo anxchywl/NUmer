@@ -2414,4 +2414,15 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get moduleGradusSubtitle => 'Семестр бойынша бағалар мен GPA';
+
+  @override
+  String get moduleClavisTitle => 'Фортепиано бөлмесі';
+
+  @override
+  String get moduleClavisSubtitle => 'Жаттығу бөлмесін брондау';
+
+  @override
+  String clavisReminderBody(String time) {
+    return 'Фортепиано бөлмесін брондау сағат $time-да басталады.';
+  }
 }

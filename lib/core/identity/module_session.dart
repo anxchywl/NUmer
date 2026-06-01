@@ -28,18 +28,20 @@ class ModuleSession {
     };
   }
 
+  bool isCurrent(String accountId) => _currentUid() == accountId;
+
   // true means the account has a fresh token and the request is worth repeating
   Future<bool> renewFor(String accountId) async {
-    if (_currentUid() != accountId) return false;
+    if (!isCurrent(accountId)) return false;
     // modules that hit a 401 together share one refresh
     final token = await (_inFlight ??= _refresh().whenComplete(
       () => _inFlight = null,
     ));
-    return token != null && _currentUid() == accountId;
+    return token != null && isCurrent(accountId);
   }
 
   void _requireAccount(String accountId) {
-    if (_currentUid() != accountId) throw const SignedOutException();
+    if (!isCurrent(accountId)) throw const SignedOutException();
   }
 
   Future<String?> _refresh() async {

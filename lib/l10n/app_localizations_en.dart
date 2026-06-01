@@ -2431,4 +2431,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moduleGradusSubtitle => 'Grades and GPA by semester';
+
+  @override
+  String get moduleClavisTitle => 'Piano room';
+
+  @override
+  String get moduleClavisSubtitle => 'Book the practice room';
+
+  @override
+  String clavisReminderBody(String time) {
+    return 'Your piano room booking starts at $time.';
+  }
 }

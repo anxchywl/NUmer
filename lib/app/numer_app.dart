@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
@@ -15,6 +16,7 @@ import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'package:numer_app/core/startup_metrics.dart';
+import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/auth/auth.dart';
 
 // top-level app widget, feeds theme, locale and accent colour into materialapp and routes
@@ -60,15 +62,27 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
   void _handleAuthChanged() {
     if (!mounted) return;
     final uid = _auth.currentUser?.uid;
-    if (uid == _uid) return;
-    if (_uid == null) {
+    final previous = _uid;
+    if (uid == previous) return;
+    if (previous == null) {
       _refreshConfig();
     } else {
       // a screen opened for one account must not outlive it
       rootNavigatorKey.currentState?.popUntil((route) => route.isFirst);
+      // a forced logout skips the sign out flow, its reminders must go too
+      unawaited(_clearUpcoming(previous));
     }
     _uid = uid;
     context.read<CrashReporter>().setUser(uid);
+  }
+
+  Future<void> _clearUpcoming(String uid) async {
+    final reporter = context.read<CrashReporter>();
+    try {
+      await context.read<UpcomingStore>().clear(uid);
+    } on PlatformException catch (error, stack) {
+      reporter.recordError(error, stack);
+    }
   }
 
   void _refreshConfig() {

@@ -21,6 +21,11 @@ dependencies:
       url: https://github.com/anxchywl/Gradus.git
       path: gradus_feature
       ref: v0.2.1
+  piano_room_feature:
+    git:
+      url: https://github.com/anxchywl/Clavis.git
+      path: piano_room_feature
+      ref: v0.2.0
   intl: ^0.20.2
 
   # state & UI

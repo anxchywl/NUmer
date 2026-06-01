@@ -2438,4 +2438,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get moduleGradusSubtitle => 'Оценки и GPA по семестрам';
+
+  @override
+  String get moduleClavisTitle => 'Комната с пианино';
+
+  @override
+  String get moduleClavisSubtitle => 'Бронирование комнаты для занятий';
+
+  @override
+  String clavisReminderBody(String time) {
+    return 'Бронь комнаты с пианино начинается в $time.';
+  }
 }

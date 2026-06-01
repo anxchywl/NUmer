@@ -267,7 +267,13 @@ class NumerBootstrapApp extends StatelessWidget {
                 create: (_) => LastCourseStore(prefs),
               ),
               ChangeNotifierProvider<UpcomingStore>(
-                create: (_) => UpcomingStore(prefs),
+                create: (_) => UpcomingStore(
+                  prefs,
+                  cancelNotification: (id) async {
+                    await Notifs.init();
+                    await Notifs.cancel(id);
+                  },
+                ),
               ),
               ChangeNotifierProvider<FeedRepository>(
                 create: (_) => FeedRepository(prefs: prefs, fetch: _fetchFeed),

@@ -5,6 +5,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'package:numer_app/app/modules/module_registry.dart';
 import 'package:numer_app/app/modules/open_module.dart';
+import 'package:numer_app/app/modules/open_upcoming.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/auth/auth.dart';
@@ -44,6 +45,7 @@ List<ShellTab> buildShellTabs(
       visibleModules(section, config, uid, registry: registry);
   final studyModules = modulesIn(ModuleSection.study);
   final campusModules = modulesIn(ModuleSection.campus);
+  final openable = [...studyModules, ...campusModules];
   return <ShellTab>[
     ShellTab(
       destination: ShellDestination.home,
@@ -53,7 +55,9 @@ List<ShellTab> buildShellTabs(
       builder: (_) => HomeScreen(
         onOpenStudy: () => onSelect(ShellDestination.study),
         onOpenHabits: () => onSelect(ShellDestination.habits),
-        openUpcoming: openNoUpcomingItem,
+        openableModules: {for (final module in openable) module.id},
+        openUpcoming: (context, item) =>
+            openUpcomingItem(context, item, openable),
         openInModule: (_, _) => false,
       ),
     ),

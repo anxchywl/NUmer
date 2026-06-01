@@ -1089,5 +1089,15 @@
   "newsKindEvent": "Событие",
   "newsOpenLink": "Открыть ссылку",
   "moduleGradusTitle": "GPA",
-  "moduleGradusSubtitle": "Оценки и GPA по семестрам"
+  "moduleGradusSubtitle": "Оценки и GPA по семестрам",
+  "moduleClavisTitle": "Комната с пианино",
+  "moduleClavisSubtitle": "Бронирование комнаты для занятий",
+  "clavisReminderBody": "Бронь комнаты с пианино начинается в {time}.",
+  "@clavisReminderBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }
