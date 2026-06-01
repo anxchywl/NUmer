@@ -4545,6 +4545,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{title} starts at {time}.'**
   String eventsReminderBody(String title, String time);
+
+  /// No description provided for @communityRulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Community rules'**
+  String get communityRulesTitle;
+
+  /// No description provided for @communityRule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell only what is yours to sell.'**
+  String get communityRule1;
+
+  /// No description provided for @communityRule2.
+  ///
+  /// In en, this message translates to:
+  /// **'No weapons, drugs, alcohol, tobacco, medicines, fakes or anything illegal in Kazakhstan.'**
+  String get communityRule2;
+
+  /// No description provided for @communityRule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe items honestly and use your own photos.'**
+  String get communityRule3;
+
+  /// No description provided for @communityRule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Be respectful. No hate, harassment or adult content.'**
+  String get communityRule4;
+
+  /// No description provided for @communityRule5.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet in public places on campus and check items before you pay.'**
+  String get communityRule5;
+
+  /// No description provided for @communityRulesFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'We remove listings that break these rules and may suspend accounts. Report a listing from its menu.'**
+  String get communityRulesFooter;
+
+  /// No description provided for @communityRulesAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get communityRulesAccept;
+
+  /// No description provided for @mutoCommunityRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Community rules'**
+  String get mutoCommunityRules;
 }
 
 class _AppLocalizationsDelegate

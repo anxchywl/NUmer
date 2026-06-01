@@ -2482,4 +2482,36 @@ class AppLocalizationsRu extends AppLocalizations {
   String eventsReminderBody(String title, String time) {
     return '$title начинается в $time.';
   }
+
+  @override
+  String get communityRulesTitle => 'Правила сообщества';
+
+  @override
+  String get communityRule1 => 'Продавайте только то, что принадлежит вам.';
+
+  @override
+  String get communityRule2 =>
+      'Нельзя продавать оружие, наркотики, алкоголь, табак, лекарства, подделки и всё, что запрещено в Казахстане.';
+
+  @override
+  String get communityRule3 =>
+      'Описывайте вещи честно и используйте свои фото.';
+
+  @override
+  String get communityRule4 =>
+      'Будьте уважительны. Без ненависти, травли и контента для взрослых.';
+
+  @override
+  String get communityRule5 =>
+      'Встречайтесь в людных местах кампуса и проверяйте вещь до оплаты.';
+
+  @override
+  String get communityRulesFooter =>
+      'Мы удаляем объявления, нарушающие правила, и можем приостановить аккаунт. Пожаловаться можно из меню объявления.';
+
+  @override
+  String get communityRulesAccept => 'Принять';
+
+  @override
+  String get mutoCommunityRules => 'Правила сообщества';
 }

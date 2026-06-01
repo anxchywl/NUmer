@@ -2457,4 +2457,36 @@ class AppLocalizationsKk extends AppLocalizations {
   String eventsReminderBody(String title, String time) {
     return '$title сағат $time-да басталады.';
   }
+
+  @override
+  String get communityRulesTitle => 'Қауымдастық ережелері';
+
+  @override
+  String get communityRule1 => 'Тек өзіңізге тиесілі нәрсені сатыңыз.';
+
+  @override
+  String get communityRule2 =>
+      'Қару, есірткі, алкоголь, темекі, дәрі-дәрмек, жалған тауар және Қазақстанда заңсыз нәрселерді сатуға болмайды.';
+
+  @override
+  String get communityRule3 =>
+      'Заттарды шынайы сипаттап, өз суреттеріңізді қолданыңыз.';
+
+  @override
+  String get communityRule4 =>
+      'Құрметпен қараңыз. Өшпенділік, қуғын-сүргін және ересектерге арналған мазмұнға жол жоқ.';
+
+  @override
+  String get communityRule5 =>
+      'Кампустың көпшілік орындарында кездесіп, төлемес бұрын затты тексеріңіз.';
+
+  @override
+  String get communityRulesFooter =>
+      'Ережені бұзған хабарландыруларды өшіреміз және аккаунтты тоқтата аламыз. Хабарландыру мәзірінен шағымдануға болады.';
+
+  @override
+  String get communityRulesAccept => 'Қабылдау';
+
+  @override
+  String get mutoCommunityRules => 'Қауымдастық ережелері';
 }
