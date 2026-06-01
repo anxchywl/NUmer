@@ -87,6 +87,11 @@ events, submit and review requests, and optionally link Telegram from the module
 Coordinators can also review requests and see analytics. An event reminder appears in Home's
 Upcoming and sends a local notification one hour before the start if that time is still ahead.
 
+### Marketplace — `muto`
+A campus module behind its flag, visible once its backend is configured. Students can browse
+listings, save favorites and manage their own listings. Seller contact details are available
+to accounts with a verified university email. Students can block sellers or report listings.
+
 ### Piano room — `clavis`
 A campus module behind its flag, shown once its backend address is configured: the practice
 room's weekly schedule, booking and release. It needs a connection and says so when there is
@@ -130,7 +135,7 @@ there is no news.
 - **Focus mode:** while the keyboard is up, a sheet or dialog with a text field keeps only
   the field being typed in and one button, Done or the form's own action.
 - **Offline-first:** study tools and cached news are available without a connection. Study
-  groups, Events and the piano room need a connection to load current data.
+  groups, Events, Marketplace and the piano room need a connection to load current data.
 - **Localized:** every user-facing string is available in English, Russian, and Kazakh.
 - **Notifications:** local reminders, recording notifications, and FCM push nudges.
 - **Update required:** a build older than the supported minimum shows only a screen that

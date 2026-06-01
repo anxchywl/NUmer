@@ -92,7 +92,8 @@ files. Small features (`ai_analysis`, `campus`, `study`) stay flat.
 Current features: `auth`, `account`, `habits`, `groups`, `courses`,
 `sessions` (timer), `stats`, `history`, `ai_analysis` (paused, coming-soon screen
 only), `home` (the today screen), `study` and `campus` (tab roots), `news`, `gradus`
-(the GPA module host), `events` (the campus events module host), `clavis` (the piano room module host), and
+(the GPA module host), `events` (the campus events module host), `muto` (the marketplace
+module host), `clavis` (the piano room module host), and
 `connections` (built but intentionally hidden — see the marker in `lib/app/shell/shell_tabs.dart`).
 `account` also owns `ShellHeader`, the tab root header whose avatar opens Settings.
 

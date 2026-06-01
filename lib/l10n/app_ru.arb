@@ -1102,6 +1102,8 @@
   },
   "moduleEventsTitle": "События",
   "moduleEventsSubtitle": "События в кампусе",
+  "moduleMutoTitle": "Маркетплейс",
+  "moduleMutoSubtitle": "Покупка и продажа между студентами",
   "moduleMenu": "Ещё",
   "eventsLinkTelegram": "Привязать Telegram",
   "eventsTelegramLinked": "Telegram привязан.",

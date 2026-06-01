@@ -83,11 +83,15 @@ void main() {
     await prefs.setString('email_index_written_$uid', 'a@x.test');
     await prefs.setString('timer_planned_1', 'x');
     await prefs.setString('themeMode', 'dark');
+    await prefs.setString('muto_v1_${uid}_draft', '{}');
+    await prefs.setString('muto_v1_${uid}_search_history', '[]');
+    await prefs.setBool('muto_rules_accepted_v1_$uid', true);
     await prefs.setInt('user_someone_lastTab', 1);
+    await prefs.setString('muto_v1_someone_draft', '{}');
 
     await closeLocalUserData(uid, erase: true);
 
-    expect(prefs.getKeys(), {'user_someone_lastTab'});
+    expect(prefs.getKeys(), {'user_someone_lastTab', 'muto_v1_someone_draft'});
   });
 
   test('reports unsynced changes until they are pushed', () async {
