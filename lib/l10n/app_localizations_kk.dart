@@ -2408,4 +2408,53 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get newsOpenLink => 'Сілтемені ашу';
+
+  @override
+  String get moduleGradusTitle => 'GPA';
+
+  @override
+  String get moduleGradusSubtitle => 'Семестр бойынша бағалар мен GPA';
+
+  @override
+  String get moduleClavisTitle => 'Фортепиано бөлмесі';
+
+  @override
+  String get moduleClavisSubtitle => 'Жаттығу бөлмесін брондау';
+
+  @override
+  String clavisReminderBody(String time) {
+    return 'Фортепиано бөлмесін брондау сағат $time-да басталады.';
+  }
+
+  @override
+  String get moduleEventsTitle => 'Іс-шаралар';
+
+  @override
+  String get moduleEventsSubtitle => 'Кампустағы іс-шаралар';
+
+  @override
+  String get moduleMutoTitle => 'Маркетплейс';
+
+  @override
+  String get moduleMutoSubtitle => 'Студенттер арасында сату және сатып алу';
+
+  @override
+  String get moduleMenu => 'Тағы';
+
+  @override
+  String get eventsLinkTelegram => 'Telegram-ды байланыстыру';
+
+  @override
+  String get eventsTelegramLinked => 'Telegram байланыстырылды.';
+
+  @override
+  String get eventsTelegramNotLinked => 'Telegram әлі байланыстырылмаған.';
+
+  @override
+  String get eventsTelegramFailed => 'Telegram ашылмады. Қайталап көріңіз.';
+
+  @override
+  String eventsReminderBody(String title, String time) {
+    return '$title сағат $time-да басталады.';
+  }
 }

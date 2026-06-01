@@ -267,7 +267,13 @@ class NumerBootstrapApp extends StatelessWidget {
                 create: (_) => LastCourseStore(prefs),
               ),
               ChangeNotifierProvider<UpcomingStore>(
-                create: (_) => UpcomingStore(prefs),
+                create: (_) => UpcomingStore(
+                  prefs,
+                  cancelNotification: (id) async {
+                    await Notifs.init();
+                    await Notifs.cancel(id);
+                  },
+                ),
               ),
               ChangeNotifierProvider<FeedRepository>(
                 create: (_) => FeedRepository(prefs: prefs, fetch: _fetchFeed),
@@ -289,6 +295,7 @@ class NumerBootstrapApp extends StatelessWidget {
               Provider<ModuleSession>(
                 create: (context) => ModuleSession(
                   idToken: firebaseIdTokenProvider(FirebaseAuth.instance),
+                  currentUid: () => FirebaseAuth.instance.currentUser?.uid,
                   signOut: () => signOutAndReset(context),
                 ),
               ),

@@ -1209,5 +1209,37 @@
   },
   "newsSourceNumer": "NUmer",
   "newsKindEvent": "Іс-шара",
-  "newsOpenLink": "Сілтемені ашу"
+  "newsOpenLink": "Сілтемені ашу",
+  "moduleGradusTitle": "GPA",
+  "moduleGradusSubtitle": "Семестр бойынша бағалар мен GPA",
+  "moduleClavisTitle": "Фортепиано бөлмесі",
+  "moduleClavisSubtitle": "Жаттығу бөлмесін брондау",
+  "clavisReminderBody": "Фортепиано бөлмесін брондау сағат {time}-да басталады.",
+  "@clavisReminderBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "moduleEventsTitle": "Іс-шаралар",
+  "moduleEventsSubtitle": "Кампустағы іс-шаралар",
+  "moduleMutoTitle": "Маркетплейс",
+  "moduleMutoSubtitle": "Студенттер арасында сату және сатып алу",
+  "moduleMenu": "Тағы",
+  "eventsLinkTelegram": "Telegram-ды байланыстыру",
+  "eventsTelegramLinked": "Telegram байланыстырылды.",
+  "eventsTelegramNotLinked": "Telegram әлі байланыстырылмаған.",
+  "eventsTelegramFailed": "Telegram ашылмады. Қайталап көріңіз.",
+  "eventsReminderBody": "{title} сағат {time}-да басталады.",
+  "@eventsReminderBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

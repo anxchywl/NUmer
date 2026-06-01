@@ -1087,5 +1087,37 @@
   },
   "newsSourceNumer": "NUmer",
   "newsKindEvent": "Событие",
-  "newsOpenLink": "Открыть ссылку"
+  "newsOpenLink": "Открыть ссылку",
+  "moduleGradusTitle": "GPA",
+  "moduleGradusSubtitle": "Оценки и GPA по семестрам",
+  "moduleClavisTitle": "Комната с пианино",
+  "moduleClavisSubtitle": "Бронирование комнаты для занятий",
+  "clavisReminderBody": "Бронь комнаты с пианино начинается в {time}.",
+  "@clavisReminderBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "moduleEventsTitle": "События",
+  "moduleEventsSubtitle": "События в кампусе",
+  "moduleMutoTitle": "Маркетплейс",
+  "moduleMutoSubtitle": "Покупка и продажа между студентами",
+  "moduleMenu": "Ещё",
+  "eventsLinkTelegram": "Привязать Telegram",
+  "eventsTelegramLinked": "Telegram привязан.",
+  "eventsTelegramNotLinked": "Telegram пока не привязан.",
+  "eventsTelegramFailed": "Не удалось открыть Telegram. Попробуйте снова.",
+  "eventsReminderBody": "{title} начинается в {time}.",
+  "@eventsReminderBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -1,0 +1,28 @@
+import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
+
+import 'package:numer_app/core/modules/module_descriptor.dart';
+import 'package:numer_app/l10n/app_localizations.dart';
+
+import 'muto_module_body.dart';
+
+const ModuleDescriptor mutoModule = ModuleDescriptor(
+  id: 'muto',
+  title: mutoTitle,
+  subtitle: mutoSubtitle,
+  icon: Icons.storefront_outlined,
+  section: ModuleSection.campus,
+  flagId: 'muto',
+  needsBaseUrl: true,
+  builder: buildMutoModule,
+);
+
+String mutoTitle(AppLocalizations l10n) => l10n.moduleMutoTitle;
+
+String mutoSubtitle(AppLocalizations l10n) => l10n.moduleMutoSubtitle;
+
+NumerModuleScaffold buildMutoModule(BuildContext context) =>
+    NumerModuleScaffold(
+      title: AppLocalizations.of(context)!.moduleMutoTitle,
+      body: const MutoModuleBody(),
+    );

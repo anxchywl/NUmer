@@ -1216,5 +1216,37 @@
   },
   "newsSourceNumer": "NUmer",
   "newsKindEvent": "Event",
-  "newsOpenLink": "Open link"
+  "newsOpenLink": "Open link",
+  "moduleGradusTitle": "GPA",
+  "moduleGradusSubtitle": "Grades and GPA by semester",
+  "moduleClavisTitle": "Piano room",
+  "moduleClavisSubtitle": "Book the practice room",
+  "clavisReminderBody": "Your piano room booking starts at {time}.",
+  "@clavisReminderBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "moduleEventsTitle": "Events",
+  "moduleEventsSubtitle": "Events on campus",
+  "moduleMutoTitle": "Marketplace",
+  "moduleMutoSubtitle": "Buy and sell between students",
+  "moduleMenu": "More",
+  "eventsLinkTelegram": "Link Telegram",
+  "eventsTelegramLinked": "Telegram is linked.",
+  "eventsTelegramNotLinked": "Telegram is not linked yet.",
+  "eventsTelegramFailed": "Could not open Telegram. Try again.",
+  "eventsReminderBody": "{title} starts at {time}.",
+  "@eventsReminderBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

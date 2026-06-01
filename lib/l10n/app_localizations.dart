@@ -4455,6 +4455,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open link'**
   String get newsOpenLink;
+
+  /// No description provided for @moduleGradusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'GPA'**
+  String get moduleGradusTitle;
+
+  /// No description provided for @moduleGradusSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Grades and GPA by semester'**
+  String get moduleGradusSubtitle;
+
+  /// No description provided for @moduleClavisTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Piano room'**
+  String get moduleClavisTitle;
+
+  /// No description provided for @moduleClavisSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Book the practice room'**
+  String get moduleClavisSubtitle;
+
+  /// No description provided for @clavisReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your piano room booking starts at {time}.'**
+  String clavisReminderBody(String time);
+
+  /// No description provided for @moduleEventsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get moduleEventsTitle;
+
+  /// No description provided for @moduleEventsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Events on campus'**
+  String get moduleEventsSubtitle;
+
+  /// No description provided for @moduleMutoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Marketplace'**
+  String get moduleMutoTitle;
+
+  /// No description provided for @moduleMutoSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy and sell between students'**
+  String get moduleMutoSubtitle;
+
+  /// No description provided for @moduleMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get moduleMenu;
+
+  /// No description provided for @eventsLinkTelegram.
+  ///
+  /// In en, this message translates to:
+  /// **'Link Telegram'**
+  String get eventsLinkTelegram;
+
+  /// No description provided for @eventsTelegramLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram is linked.'**
+  String get eventsTelegramLinked;
+
+  /// No description provided for @eventsTelegramNotLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram is not linked yet.'**
+  String get eventsTelegramNotLinked;
+
+  /// No description provided for @eventsTelegramFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open Telegram. Try again.'**
+  String get eventsTelegramFailed;
+
+  /// No description provided for @eventsReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} starts at {time}.'**
+  String eventsReminderBody(String title, String time);
 }
 
 class _AppLocalizationsDelegate

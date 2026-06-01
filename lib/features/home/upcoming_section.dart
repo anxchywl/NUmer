@@ -9,17 +9,17 @@ import 'package:numer_app/l10n/app_localizations.dart';
 
 const _shownItems = 3;
 
-// the hook of a build where no module opens items, so rows do not look tappable
-bool openNoUpcomingItem(BuildContext _, UpcomingItem _) => false;
-
 class UpcomingSection extends StatelessWidget {
   const UpcomingSection({
     super.key,
     required this.uid,
+    required this.openableModules,
     required this.openInModule,
   });
 
   final String uid;
+  // rows of any other module do not look tappable
+  final Set<String> openableModules;
   final bool Function(BuildContext, UpcomingItem) openInModule;
 
   @override
@@ -37,7 +37,7 @@ class UpcomingSection extends StatelessWidget {
   }
 
   Widget _row(BuildContext context, UpcomingItem item) {
-    final canOpen = openInModule != openNoUpcomingItem;
+    final canOpen = openableModules.contains(item.moduleId);
     return NumerRow(
       leading: Icon(
         _icon(item.kind),

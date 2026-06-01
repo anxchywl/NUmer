@@ -2425,4 +2425,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newsOpenLink => 'Open link';
+
+  @override
+  String get moduleGradusTitle => 'GPA';
+
+  @override
+  String get moduleGradusSubtitle => 'Grades and GPA by semester';
+
+  @override
+  String get moduleClavisTitle => 'Piano room';
+
+  @override
+  String get moduleClavisSubtitle => 'Book the practice room';
+
+  @override
+  String clavisReminderBody(String time) {
+    return 'Your piano room booking starts at $time.';
+  }
+
+  @override
+  String get moduleEventsTitle => 'Events';
+
+  @override
+  String get moduleEventsSubtitle => 'Events on campus';
+
+  @override
+  String get moduleMutoTitle => 'Marketplace';
+
+  @override
+  String get moduleMutoSubtitle => 'Buy and sell between students';
+
+  @override
+  String get moduleMenu => 'More';
+
+  @override
+  String get eventsLinkTelegram => 'Link Telegram';
+
+  @override
+  String get eventsTelegramLinked => 'Telegram is linked.';
+
+  @override
+  String get eventsTelegramNotLinked => 'Telegram is not linked yet.';
+
+  @override
+  String get eventsTelegramFailed => 'Could not open Telegram. Try again.';
+
+  @override
+  String eventsReminderBody(String title, String time) {
+    return '$title starts at $time.';
+  }
 }

@@ -15,7 +15,7 @@ Each capability below maps to a feature folder under `lib/features/` (see
 
 ## Navigation
 The bottom tabs are Home, Habits, Study, Groups and, only while a campus module is visible
-to the user, Campus. No module ships yet, so there are four tabs. Settings is not a tab: it
+to the user, Campus. Settings is not a tab: it
 opens from the user's avatar in the header of every tab. Screens opened from a tab cover the
 tab bar.
 
@@ -70,9 +70,34 @@ The study tab: the running session, the course list with its timer sheet and the
 action in the header, then rows for Statistics, History, Course analysis and any study
 modules visible to the user.
 
+### GPA — `gradus`
+A study module behind its flag: grades by semester with semester and cumulative GPA, kept
+with the user's own courses and usable offline. It lists the courses that have a grade. A
+course added there becomes a NUmer course without a timetable, hidden from leaderboards, and
+removing it there keeps the course. Syllabus import appears once a module backend is
+configured.
+
 ### Campus — `campus`
 Lists the campus modules visible to the user; hidden while there are none. More than eight
 modules add a search over their names and descriptions.
+
+### Events — `events`
+A campus module behind its flag, visible once its backend is configured. Students can browse
+events, submit and review requests, and optionally link Telegram from the module menu.
+Coordinators can also review requests and see analytics. An event reminder appears in Home's
+Upcoming and sends a local notification one hour before the start if that time is still ahead.
+
+### Marketplace — `muto`
+A campus module behind its flag, visible once its backend is configured. Students can browse
+listings, save favorites and manage their own listings. Seller contact details are available
+to accounts with a verified university email. Students can block sellers or report listings.
+
+### Piano room — `clavis`
+A campus module behind its flag, shown once its backend address is configured: the practice
+room's weekly schedule, booking and release. It needs a connection and says so when there is
+none. A booking made here appears in Home's Upcoming section with a reminder 30 minutes
+before it starts, unless it starts sooner; releasing it removes both. Bookings made
+elsewhere do not appear there.
 
 ### Statistics — `stats`
 Charts, calendars, and heatmaps visualizing study time and progress, opened from the Study
@@ -90,13 +115,15 @@ last used course, picks a course to start, or adds the first one; it is hidden w
 session runs. The Today rows open the Study and Habits tabs, and the habits row is hidden
 when no habit is due today. Pulling down syncs and refreshes the news.
 An Upcoming section lists the next three bookings and reminders kept on this device; it is
-hidden while there are none, and no module adds them yet. The News section below shows the
+hidden while there are none, and a row opens its module when that module is visible.
+Upcoming and its reminders show device-local time, while the piano room shows Almaty time. The News section below shows the
 first five news items.
 
 ### News — `news`
 Announcements and upcoming campus events, pinned announcements first: five on Home and up to
-30 on the News screen behind "All". An announcement opens its text and optional link, an
-event its date, time and place. The last news read stays on the device, so it shows at once
+30 on the News screen behind "All". An announcement opens its text and optional link. An
+event opens in Events when the module is visible, or shows its date, time and place in News.
+The last news read stays on the device, so it shows at once
 and offline, with its age when a refresh fails. With nothing cached, News shows
 placeholder rows while loading, a retry action after a failure, and a refresh action when
 there is no news.
@@ -107,8 +134,8 @@ there is no news.
   session or group, or leaving a group, asks first.
 - **Focus mode:** while the keyboard is up, a sheet or dialog with a text field keeps only
   the field being typed in and one button, Done or the form's own action.
-- **Offline-first:** the app works fully without a connection; study groups are the only
-  online-only area.
+- **Offline-first:** study tools and cached news are available without a connection. Study
+  groups, Events, Marketplace and the piano room need a connection to load current data.
 - **Localized:** every user-facing string is available in English, Russian, and Kazakh.
 - **Notifications:** local reminders, recording notifications, and FCM push nudges.
 - **Update required:** a build older than the supported minimum shows only a screen that
