@@ -81,6 +81,13 @@ configured.
 Lists the campus modules visible to the user; hidden while there are none. More than eight
 modules add a search over their names and descriptions.
 
+### Piano room — `clavis`
+A campus module behind its flag, shown once its backend address is configured: the practice
+room's weekly schedule, booking and release. It needs a connection and says so when there is
+none. A booking made here appears in Home's Upcoming section with a reminder 30 minutes
+before it starts, unless it starts sooner; releasing it removes both. Bookings made
+elsewhere do not appear there.
+
 ### Statistics — `stats`
 Charts, calendars, and heatmaps visualizing study time and progress, opened from the Study
 tab. Habit reports download as `.csv` or `.xlsx` (Excel).
@@ -97,7 +104,8 @@ last used course, picks a course to start, or adds the first one; it is hidden w
 session runs. The Today rows open the Study and Habits tabs, and the habits row is hidden
 when no habit is due today. Pulling down syncs and refreshes the news.
 An Upcoming section lists the next three bookings and reminders kept on this device; it is
-hidden while there are none, and no module adds them yet. The News section below shows the
+hidden while there are none, and a row opens its module when that module is visible.
+Upcoming and its reminders show device-local time, while the piano room shows Almaty time. The News section below shows the
 first five news items.
 
 ### News — `news`

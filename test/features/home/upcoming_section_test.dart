@@ -15,9 +15,10 @@ UpcomingItem _item(
   String title,
   DateTime startsAt, {
   UpcomingKind kind = UpcomingKind.pianoBooking,
+  String moduleId = 'clavis',
 }) => UpcomingItem(
   id: title,
-  moduleId: 'clavis',
+  moduleId: moduleId,
   kind: kind,
   title: title,
   startsAt: startsAt,
@@ -28,10 +29,14 @@ Future<UpcomingStore> _pump(
   WidgetTester tester, {
   List<UpcomingItem> items = const [],
   Locale locale = const Locale('en'),
-  bool Function(BuildContext, UpcomingItem) openInModule = openNoUpcomingItem,
+  Set<String> openableModules = const {},
+  bool Function(BuildContext, UpcomingItem)? openInModule,
 }) async {
   SharedPreferences.setMockInitialValues({});
-  final store = UpcomingStore(await SharedPreferences.getInstance());
+  final store = UpcomingStore(
+    await SharedPreferences.getInstance(),
+    cancelNotification: (_) async {},
+  );
   for (final item in items) {
     await store.put('u1', item);
   }
@@ -47,7 +52,11 @@ Future<UpcomingStore> _pump(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: UpcomingSection(uid: 'u1', openInModule: openInModule),
+          body: UpcomingSection(
+            uid: 'u1',
+            openableModules: openableModules,
+            openInModule: openInModule ?? (_, _) => false,
+          ),
         ),
       ),
     ),
@@ -123,6 +132,7 @@ void main() {
     await _pump(
       tester,
       items: [_item('a', DateTime(_year))],
+      openableModules: const {'clavis'},
       openInModule: (_, item) {
         opened.add(item.id);
         return true;
@@ -132,6 +142,20 @@ void main() {
     expect(find.byIcon(Icons.chevron_right), findsOneWidget);
     await tester.tap(find.text('a'));
     expect(opened, ['a']);
+  });
+
+  testWidgets('only a row of a visible module can be opened', (tester) async {
+    await _pump(
+      tester,
+      items: [
+        _item('a', DateTime(_year)),
+        _item('b', DateTime(_year, 2), moduleId: 'events'),
+      ],
+      openableModules: const {'clavis'},
+    );
+
+    expect(_rows(tester).map((row) => row.showChevron), [true, false]);
+    expect(_rows(tester).last.onTap, isNull);
   });
 
   final now = DateTime(2026, 12, 31, 12);
