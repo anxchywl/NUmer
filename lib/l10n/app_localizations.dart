@@ -4485,6 +4485,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your piano room booking starts at {time}.'**
   String clavisReminderBody(String time);
+
+  /// No description provided for @moduleEventsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get moduleEventsTitle;
+
+  /// No description provided for @moduleEventsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Events on campus'**
+  String get moduleEventsSubtitle;
+
+  /// No description provided for @moduleMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get moduleMenu;
+
+  /// No description provided for @eventsLinkTelegram.
+  ///
+  /// In en, this message translates to:
+  /// **'Link Telegram'**
+  String get eventsLinkTelegram;
+
+  /// No description provided for @eventsTelegramLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram is linked.'**
+  String get eventsTelegramLinked;
+
+  /// No description provided for @eventsTelegramNotLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram is not linked yet.'**
+  String get eventsTelegramNotLinked;
+
+  /// No description provided for @eventsTelegramFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open Telegram. Try again.'**
+  String get eventsTelegramFailed;
+
+  /// No description provided for @eventsReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} starts at {time}.'**
+  String eventsReminderBody(String title, String time);
 }
 
 class _AppLocalizationsDelegate

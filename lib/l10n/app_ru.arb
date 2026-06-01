@@ -1099,5 +1099,23 @@
         "type": "String"
       }
     }
+  },
+  "moduleEventsTitle": "События",
+  "moduleEventsSubtitle": "События в кампусе",
+  "moduleMenu": "Ещё",
+  "eventsLinkTelegram": "Привязать Telegram",
+  "eventsTelegramLinked": "Telegram привязан.",
+  "eventsTelegramNotLinked": "Telegram пока не привязан.",
+  "eventsTelegramFailed": "Не удалось открыть Telegram. Попробуйте снова.",
+  "eventsReminderBody": "{title} начинается в {time}.",
+  "@eventsReminderBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

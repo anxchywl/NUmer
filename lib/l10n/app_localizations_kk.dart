@@ -2425,4 +2425,30 @@ class AppLocalizationsKk extends AppLocalizations {
   String clavisReminderBody(String time) {
     return 'Фортепиано бөлмесін брондау сағат $time-да басталады.';
   }
+
+  @override
+  String get moduleEventsTitle => 'Іс-шаралар';
+
+  @override
+  String get moduleEventsSubtitle => 'Кампустағы іс-шаралар';
+
+  @override
+  String get moduleMenu => 'Тағы';
+
+  @override
+  String get eventsLinkTelegram => 'Telegram-ды байланыстыру';
+
+  @override
+  String get eventsTelegramLinked => 'Telegram байланыстырылды.';
+
+  @override
+  String get eventsTelegramNotLinked => 'Telegram әлі байланыстырылмаған.';
+
+  @override
+  String get eventsTelegramFailed => 'Telegram ашылмады. Қайталап көріңіз.';
+
+  @override
+  String eventsReminderBody(String title, String time) {
+    return '$title сағат $time-да басталады.';
+  }
 }

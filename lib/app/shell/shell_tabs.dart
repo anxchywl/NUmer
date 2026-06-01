@@ -10,6 +10,7 @@ import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/campus/campus.dart';
+import 'package:numer_app/features/events/events.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/home/home.dart';
@@ -58,7 +59,8 @@ List<ShellTab> buildShellTabs(
         openableModules: {for (final module in openable) module.id},
         openUpcoming: (context, item) =>
             openUpcomingItem(context, item, openable),
-        openInModule: (_, _) => false,
+        openInModule: (context, item) =>
+            openEventFromFeed(context, item, campusModules),
       ),
     ),
     ShellTab(
