@@ -92,7 +92,7 @@ files. Small features (`ai_analysis`, `campus`, `study`) stay flat.
 Current features: `auth`, `account`, `habits`, `groups`, `courses`,
 `sessions` (timer), `stats`, `history`, `ai_analysis` (paused, coming-soon screen
 only), `home` (the today screen), `study` and `campus` (tab roots), `news`, `gradus`
-(the GPA module host), `clavis` (the piano room module host), and
+(the GPA module host), `events` (the campus events module host), `clavis` (the piano room module host), and
 `connections` (built but intentionally hidden — see the marker in `lib/app/shell/shell_tabs.dart`).
 `account` also owns `ShellHeader`, the tab root header whose avatar opens Settings.
 
@@ -178,8 +178,8 @@ A module is a row on the Study or Campus root that opens a pushed screen. The co
    module writes its items to `UpcomingStore` and schedules each reminder under
    `UpcomingStore.notificationIdOf(item.id)`, which `remove` and `clear` cancel. It writes
    nothing once another account is signed in (`ModuleSession.isCurrent`), including from
-   callbacks that arrive after the module closed. News events are still declined in
-   `shell_tabs.dart`; a module that shows events replaces that hook.
+   callbacks that arrive after the module closed. The News hook in `shell_tabs.dart` opens
+   event details in Events when the module is visible.
 
 ---
 

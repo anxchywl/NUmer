@@ -15,7 +15,7 @@ Each capability below maps to a feature folder under `lib/features/` (see
 
 ## Navigation
 The bottom tabs are Home, Habits, Study, Groups and, only while a campus module is visible
-to the user, Campus. No module ships yet, so there are four tabs. Settings is not a tab: it
+to the user, Campus. Settings is not a tab: it
 opens from the user's avatar in the header of every tab. Screens opened from a tab cover the
 tab bar.
 
@@ -81,6 +81,12 @@ configured.
 Lists the campus modules visible to the user; hidden while there are none. More than eight
 modules add a search over their names and descriptions.
 
+### Events — `events`
+A campus module behind its flag, visible once its backend is configured. Students can browse
+events, submit and review requests, and optionally link Telegram from the module menu.
+Coordinators can also review requests and see analytics. An event reminder appears in Home's
+Upcoming and sends a local notification one hour before the start if that time is still ahead.
+
 ### Piano room — `clavis`
 A campus module behind its flag, shown once its backend address is configured: the practice
 room's weekly schedule, booking and release. It needs a connection and says so when there is
@@ -110,8 +116,9 @@ first five news items.
 
 ### News — `news`
 Announcements and upcoming campus events, pinned announcements first: five on Home and up to
-30 on the News screen behind "All". An announcement opens its text and optional link, an
-event its date, time and place. The last news read stays on the device, so it shows at once
+30 on the News screen behind "All". An announcement opens its text and optional link. An
+event opens in Events when the module is visible, or shows its date, time and place in News.
+The last news read stays on the device, so it shows at once
 and offline, with its age when a refresh fails. With nothing cached, News shows
 placeholder rows while loading, a retry action after a failure, and a refresh action when
 there is no news.
@@ -122,8 +129,8 @@ there is no news.
   session or group, or leaving a group, asks first.
 - **Focus mode:** while the keyboard is up, a sheet or dialog with a text field keeps only
   the field being typed in and one button, Done or the form's own action.
-- **Offline-first:** the app works fully without a connection; study groups are the only
-  online-only area.
+- **Offline-first:** study tools and cached news are available without a connection. Study
+  groups, Events and the piano room need a connection to load current data.
 - **Localized:** every user-facing string is available in English, Russian, and Kazakh.
 - **Notifications:** local reminders, recording notifications, and FCM push nudges.
 - **Update required:** a build older than the supported minimum shows only a screen that
