@@ -1,9 +1,7 @@
 # NUmer 2.0 plan
 
-Seven phases, 89 tasks (P4-05 dropped). One task is one pull request that a mid-tier model finishes in one
-session. Every task has an execution prompt in `prompts/`; phases 0 to 3 are complete
-prompts, later phases are outlines to be expanded when their phase
-starts.
+Seven phases, 97 tasks (P4-05 and P5-05 dropped). One task is one pull request that a
+mid-tier model finishes in one session. Every task has an execution prompt in `prompts/`.
 
 Read with: `DECISIONS.md` (why), `../DESIGN.md` (how UI looks), `USER_ACTIONS.md` (what only the
 owner can do), `RESEARCH.md` (evidence).
@@ -584,15 +582,29 @@ Gates:
 
 ## Phase 5: Cross-module polish
 
-| Id | Title | Depends on | Risk | Executor | Owner |
-|---|---|---|---|---|---|
-| P5-01 | Notifications: tap handling, categories, settings | P3-05 | med | sonnet, high | none |
-| P5-02 | Deletion fan-out drill, end to end | P4-07, P4-18, P4-19 | med | sonnet, medium | delete a test account in production |
-| P5-03 | Campus search | P4-14 | low | sonnet, medium | none |
-| P5-04 | Peer stats from aggregates; sessions and courses owner-only | P0-08, P1-08 | high | opus, high | adoption check before the rules change |
-| P5-05 | Optional: avatar glyphs to Material icons | P3-12 | med | sonnet, medium | decide O-6 |
-| P5-06 | Budgets enforced in CI | P0-14 | low | sonnet, medium | none |
-| P5-07 | Bring back course analysis | P0-04, P1-09, P3-06 | med | sonnet, high | choose the model and provider; set the key |
+| Id | Title | Repo | Depends on | Risk | Executor | Owner |
+|---|---|---|---|---|---|---|
+| P5-01a | Notification taps open the right screen | NUmer | P3-05, P4-11, P4-14 | med | sonnet, high | deploy `sendNudge` |
+| P5-01b | Notification categories in Settings | NUmer | P5-01a | low | sonnet, medium | none |
+| P5-02 | Deletion fan-out drill, end to end | NUmer | P4-07, P4-18, P4-19 | med | sonnet, medium | run the drill in production (G-1) |
+| P5-03a | Events package: a search function for the host | EventsBot | P4-17, O-9 | low | sonnet, medium | tag `v1.2.0` |
+| P5-03b | Muto package: a search function and an initial listing | Muto | P4-20, O-9 | low | sonnet, medium | tag `v0.3.0` |
+| P5-03c | Campus search across module content | NUmer | P5-03a, P5-03b, P4-14, O-9 | low | sonnet, medium | none |
+| P5-04a | Per-course daily breakdown in the study aggregate | NUmer | P0-08 | high | opus, high | deploy functions (G-4) |
+| P5-04b | Member sheet reads the aggregate, not a peer's sessions | NUmer | P5-04a deployed | high | opus, high | release |
+| P5-04c | Sessions and courses readable by their owner only | NUmer | P5-04b, adoption check | high | opus, medium | adoption check, rules deploy (G-4) |
+| P5-05 | ~~Avatar glyphs to Material icons~~ dropped: keep the glyphs (O-6) | NUmer | | | | none |
+| P5-06 | Size budget and lazy start enforced in CI | NUmer | P0-14 | low | sonnet, medium | required checks, first baseline (G-7) |
+| P5-07a | Course analysis callable, built safely | NUmer | P0-04, P1-09, O-10 | med | sonnet, high | provider, key, TTL, deploy (G-5) |
+| P5-07b | Course analysis screen | NUmer | P5-07a, P3-06 | med | sonnet, high | release after G-3 and G-5 |
+
+P5-01, P5-03, P5-04 and P5-07 were split when the prompts were written (D-43). P5-04 has
+two owner gates inside it: the aggregate must be deployed before the sheet ships, and the
+rules close only after most devices run the new sheet.
+
+Can run together: P5-01a, P5-02, P5-04a, P5-06 and P5-07a (disjoint files); P5-03a and
+P5-03b (different repositories). P5-01b after P5-01a, P5-03c after both packages are tagged,
+P5-07b after P5-07a.
 
 ---
 
@@ -603,12 +615,20 @@ finished product.
 
 | Id | Title | Depends on | Executor |
 |---|---|---|---|
-| P6-01 | `AGENTS.md` for the superapp | phase 4 | sonnet, medium |
+| P6-01 | `AGENTS.md` for the superapp, and a doc path check | phase 5 | sonnet, medium |
 | P6-02 | `README.md` | P6-01 | sonnet, low |
-| P6-03 | `docs/PRODUCT.md` | phase 4 | sonnet, medium |
-| P6-04 | `docs/INFRASTRUCTURE.md` | phase 5 | sonnet, medium |
-| P6-05 | Align each module repo's `AGENTS.md` | P6-01 | sonnet, low (four repos) |
-| P6-06 | Privacy policy update | phase 4 | sonnet, low; owner approves |
+| P6-03 | `docs/PRODUCT.md` | phase 5 | sonnet, medium |
+| P6-04 | `docs/INFRASTRUCTURE.md` | phase 5, P6-01 | sonnet, medium |
+| P6-05a | Gradus `AGENTS.md` | P6-01 | sonnet, low |
+| P6-05b | Clavis `AGENTS.md` | P6-01 | sonnet, low |
+| P6-05c | EventsBot `AGENTS.md` | P6-01 | sonnet, low |
+| P6-05d | Muto `AGENTS.md` | P6-01 | sonnet, low |
+| P6-06 | Privacy policy draft | phase 4, P6-03; P5-07a for the AI section | sonnet, low; owner approves |
+
+P6-01, P6-03 and P6-04 now wait for phase 5 rather than phase 4, because phase 5 changes
+notifications, Campus, peer stats, CI and course analysis. P6-04 waits for P6-01 because
+P6-01 adds the doc path check it relies on. P6-05 runs once per module repository from one
+prompt.
 
 ---
 
@@ -672,9 +692,20 @@ prompts/P4-10-events-package.md          prompts/P4-20-muto-block-report-ui.md
 prompts/P4-11-mount-events.md
 ```
 
-Phases 5 and 6, outlines: `prompts/P5-P6-outlines.md`. Each outline is expanded into a full
-prompt with the template in `prompts/TEMPLATE.md` when its phase starts, because the files
-it must cite will have moved by then.
+Phases 5 and 6, complete (written 2026-11-28 from NUmer `main` at `9eded3e` and the module
+repos' `main`; P5-05 dropped; the original outlines stay in `prompts/P5-P6-outlines.md`):
+
+```
+prompts/P5-01a-notification-taps.md              prompts/P5-06-budgets-in-ci.md
+prompts/P5-01b-notification-settings.md          prompts/P5-07a-analyze-course-callable.md
+prompts/P5-02-deletion-drill.md                  prompts/P5-07b-course-analysis-screen.md
+prompts/P5-03a-events-search-api.md              prompts/P6-01-agents-md.md
+prompts/P5-03b-muto-search-api.md                prompts/P6-02-readme.md
+prompts/P5-03c-campus-search.md                  prompts/P6-03-product-md.md
+prompts/P5-04a-course-breakdown-aggregate.md     prompts/P6-04-infrastructure-md.md
+prompts/P5-04b-member-sheet-from-aggregate.md    prompts/P6-05-module-agents-md.md (P6-05a to P6-05d)
+prompts/P5-04c-sessions-courses-owner-only.md    prompts/P6-06-privacy-policy.md
+```
 
 ## The smoke list
 

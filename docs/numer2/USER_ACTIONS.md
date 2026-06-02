@@ -24,6 +24,8 @@ Executors never deploy, never push and never connect to the server. Wherever a s
 | O-6 | Replace users' avatar glyphs with Material icons? | no | P5-05 |
 | O-7 | Add crash reporting (a new SDK and one line in the privacy policy)? | yes | P0-14 |
 | O-8 | Which Android device is the performance reference? | the oldest mid-range phone you own | P0-14 |
+| O-9 | Campus search across module content now (three tasks; the field shows with three modules, below the eight-row rule), or drop it until Campus is bigger? | drop until Campus has more modules | P5-03a to P5-03c |
+| O-10 | Provider and model for course analysis | the Gemini API with a current Flash model | P5-07a |
 
 **Answers (2026-11-27):** O-1 yes, the D-20 layout. O-4 yes, the Events bot runs in production.
 O-5 no: Gradus, Clavis and the Events bot hold no real user data yet. O-7 yes, add crash
@@ -381,9 +383,30 @@ stays hidden until its address is set.
 ## Phase 5 and 6
 
 ### G-1 Deletion drill (P5-02)
-Delete a real test account in production and confirm each module removed its data.
-### G-2 Decide O-6 (avatar glyphs).
+Run the checklist in `infra/deletion-drill/README.md` on production with a test account,
+after F-3, and fill the table in `docs/APP_REVIEW.md`.
+### G-2 Decide O-6 (avatar glyphs). **Done**: keep the glyphs; P5-05 dropped.
 ### G-3 Approve the final privacy policy (P6-06).
+Fill the placeholders, approve, regenerate the `gh-pages` page, update the stores' privacy
+answers if the data types changed.
+### G-4 Peer stats (P5-04a to P5-04c)
+1. Deploy functions with P5-04a to staging, check that a group's aggregate documents have
+   `courses` and `courseDaily`, then production.
+2. Release the app with P5-04b.
+3. When at least 90% of weekly active devices run that release, merge P5-04c and
+   `firebase deploy --only firestore:rules`, staging first.
+### G-5 Course analysis (P5-07a, P5-07b)
+1. Answer O-10: provider and model.
+2. Create the key; set it as the secret `AI_API_KEY` and the model as `AI_MODEL` in the
+   functions env file, staging and production.
+3. Add a TTL policy on `aiUsage.expiresAt`.
+4. Deploy rules, then functions, to staging; try it; then production. Release P5-07b only
+   after the privacy policy names the provider (G-3).
+### G-6 Campus search (P5-03a to P5-03c)
+Answer O-9. If yes: after review tag EventsBot `v1.2.0` (P5-03a) and Muto `v0.3.0` (P5-03b).
+### G-7 Required checks (P5-06)
+Mark `flutter`, `size`, `functions-emulator` and `infra` as required checks on `main`, and
+commit the first CI-measured size baseline.
 
 ---
 
