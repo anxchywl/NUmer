@@ -2,7 +2,7 @@
 
 **Recommended model:** sonnet   **Effort:** low
 **Risk:** med   **Est.:** 2 h
-**Repo / working dir:** NUmer (`anxchywl/NUmer`) @ `main`   **Depends on:** phase 4, P6-03; P5-07a for the AI section
+**Repo / working dir:** NUmer (`anxchywl/NUmer`) @ `main`   **Depends on:** phase 4, P6-03. P5-07a is deferred (O-10): describe AI analysis as paused, with no data sent to any model
 
 ## Goal
 A draft of `docs/PRIVACY_POLICY.md` that tells users what each part of NUmer, including the

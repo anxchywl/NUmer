@@ -4,7 +4,7 @@ Updated 2026-11-28. "Done" means written, independently reviewed, fixed and merg
 `main`. Nothing is live for users until it is deployed (functions, rules, module backends) or
 released (app). Task details are in `PLAN.md`; your own steps are in `USER_ACTIONS.md`.
 
-**Total: 74 done, 3 in progress, 17 to do (97 tasks; P4-05, P5-05 and P5-03a to P5-03c dropped). Staging deployed 2026-11-27.**
+**Total: 74 done, 3 in progress, 15 to do (97 tasks; P4-05, P5-05, P5-03a to P5-03c and P5-07a to P5-07b dropped or deferred). Staging deployed 2026-11-27.**
 
 Status: ✅ done, 🔄 in progress, ⏳ to do, ➖ dropped
 
@@ -122,9 +122,9 @@ Gradus, Clavis, Events and Muto appear inside NUmer, each behind a feature flag.
 | ✅ | P4-14 Mount Muto | Marketplace in Campus |
 | ✅ | P4-15 App Review readiness | Review notes and contact details for user content |
 
-## Phase 5: Polish (1 of 9; all prompts written; campus search dropped for now)
+## Phase 5: Polish (1 of 7; all prompts written; campus search dropped for now)
 
-Four tasks were split when the prompts were written (D-43). One needs your answer first: O-10 (AI provider). O-9 was answered: campus search waits until Campus is bigger.
+Four tasks were split when the prompts were written (D-43). O-9 and O-10 are answered: campus search waits until Campus is bigger, and course analysis stays "coming soon".
 
 | | Task | In plain words |
 |---|---|---|
@@ -139,8 +139,8 @@ Four tasks were split when the prompts were written (D-43). One needs your answe
 | ⏳ | P5-04c Sessions owner-only | Only you can read your sessions and courses (after most users update) |
 | ➖ | P5-05 Avatar icons | Dropped: you chose to keep the glyphs (O-6) |
 | ✅ | P5-06 Size budget in CI | CI fails if the app download grows too much; every module must start lazily |
-| ⏳ | P5-07a Course analysis (server) | The analysis server function with quotas, built safely (waits for O-10) |
-| ⏳ | P5-07b Course analysis (app) | The analysis screen returns, with honest error messages |
+| ➖ | P5-07a Course analysis (server) | Deferred: you chose to keep "coming soon" for now (O-10) |
+| ➖ | P5-07b Course analysis (app) | Deferred with P5-07a (O-10) |
 
 ## Phase 6: Developer docs (0 of 9; all prompts written)
 
