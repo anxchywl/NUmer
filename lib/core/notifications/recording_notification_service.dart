@@ -4,6 +4,9 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 
+import 'notification_payload.dart';
+import 'notifications.dart';
+
 // shows a live-updating persistent notification while a study session is active,
 // android uses an ongoing notification, ios refreshes periodically in the foreground
 // and falls back to a static subtitle when backgrounded
@@ -58,16 +61,7 @@ class RecordingNotifService {
   static Future<void> init() async {
     if (_pluginInited) return;
 
-    const android = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const ios = DarwinInitializationSettings(
-      requestAlertPermission: false,
-      requestSoundPermission: false,
-      requestBadgePermission: false,
-    );
-
-    await _plugin.initialize(
-      settings: InitializationSettings(android: android, iOS: ios),
-    );
+    await Notifs.init();
 
     // dedicated low-importance channel, no sound or vibration on updates
     if (Platform.isAndroid) {
@@ -229,7 +223,7 @@ class RecordingNotifService {
         final title = _buildTitle();
         final body = _buildBody();
         final details = _buildDetails();
-        final payload = _courseId;
+        final payload = const NotificationPayload(routeTabStudy).encode();
 
         if (Platform.isIOS) {
           await _refreshLiveActivity(title: title, body: body);

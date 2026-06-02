@@ -20,12 +20,16 @@ bool openEventFromFeed(
     return false;
   }
 
+  openEventByToken(context, token);
+  return true;
+}
+
+void openEventByToken(BuildContext context, String token) {
   Navigator.of(context, rootNavigator: true).push(
     MaterialPageRoute<void>(
-      settings: const RouteSettings(name: '/module/events'),
+      settings: RouteSettings(name: '/module/events', arguments: token),
       builder: (context) =>
           buildEventsModule(context, initialEventToken: token),
     ),
   );
-  return true;
 }

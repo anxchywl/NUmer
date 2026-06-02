@@ -16,6 +16,10 @@ mixin ShellHooks on State<AppShell> {
   bool _profileDialogActive = false;
   bool _reflectionSheetActive = false;
 
+  bool get isPromptOpen => _profileDialogActive || _reflectionSheetActive;
+
+  void onPromptClosed();
+
   @override
   void initState() {
     super.initState();
@@ -143,6 +147,7 @@ mixin ShellHooks on State<AppShell> {
     }
 
     if (!mounted) return;
+    onPromptClosed();
     final latestState = _appState ?? context.read<AppState>();
     if (!latestState.shouldShowProfilePrompt) {
       unawaited(_maybeReopenActivePomodoro());
@@ -170,6 +175,8 @@ mixin ShellHooks on State<AppShell> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      // a tapped notification may have opened another screen meanwhile
+      if (ModalRoute.of(context)?.isCurrent == false) return;
 
       showCourseTimeSheet(context, course);
     });
@@ -225,6 +232,7 @@ mixin ShellHooks on State<AppShell> {
       }
 
       _reflectionSheetActive = false;
+      if (mounted) onPromptClosed();
     }
   }
 }

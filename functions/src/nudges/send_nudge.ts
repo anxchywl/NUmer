@@ -3,6 +3,7 @@ import * as admin from 'firebase-admin';
 import { db } from '../shared/admin';
 import { requireAppCheck } from '../shared/app_check';
 import { assertId } from '../shared/validation';
+import { nudgeData } from './nudge_data';
 import { sanitizeDisplayName } from './sanitize';
 
 const nudgeCooldownMs = 3600 * 1000;
@@ -203,12 +204,7 @@ export const sendNudge = functions.https.onCall(async (data, context) => {
         title,
         body,
       },
-      data: {
-        type: 'nudge',
-        groupId,
-        senderId,
-        targetUserId,
-      },
+      data: nudgeData(groupId, senderId, targetUserId),
     });
 
     if (response.failureCount > 0) {
