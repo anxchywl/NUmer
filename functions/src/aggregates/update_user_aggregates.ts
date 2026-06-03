@@ -3,12 +3,14 @@ import { db } from '../shared/admin';
 import {
   AggregatePayload,
   Contribution,
+  splitPayload,
   derivePayload,
   localDays,
   timezoneOf,
   UserFields,
   userFieldsOf,
 } from './derive';
+import { CourseLabel, labelsOfCourses } from './labels';
 import { contributionOf } from './ledger';
 import { deletionMarkerRef } from '../shared/user_writes';
 
@@ -17,6 +19,7 @@ export interface LegacyInputs {
   groupIds: string[];
   user: UserFields;
   hiddenCourseIds: Set<string>;
+  labels: Map<string, CourseLabel>;
   contributions: Contribution[];
   reads: number;
 }
@@ -38,6 +41,7 @@ export async function loadLegacyInputs(userId: string, now: Date): Promise<Legac
       hiddenCourseIds.add(doc.id);
     }
   });
+  const labels = labelsOfCourses(coursesSnap.docs);
   console.log(`[updateUserAggregates] userId=${userId} groups=${groupIds.length} hiddenCourses=${hiddenCourseIds.size}`);
   const sessionsSnap = await userRef
     .collection('sessions')
@@ -56,6 +60,7 @@ export async function loadLegacyInputs(userId: string, now: Date): Promise<Legac
     groupIds,
     user,
     hiddenCourseIds,
+    labels,
     contributions,
     reads: membershipsSnap.size + 1 + coursesSnap.size + sessionsSnap.size,
   };
@@ -68,14 +73,19 @@ export function aggregateRefs(userId: string, groupIds: string[]) {
   ];
 }
 
-export function aggregateDocument(payload: AggregatePayload) {
-  return { ...payload, updatedAt: admin.firestore.FieldValue.serverTimestamp() };
+export function breakdownRef(userId: string) {
+  return db.collection('users').doc(userId).collection('aggregates').doc('courseBreakdown');
+}
+
+export function withUpdatedAt<T extends object>(data: T) {
+  return { ...data, updatedAt: admin.firestore.FieldValue.serverTimestamp() };
 }
 
 // reading the marker in the transaction orders this write before a purge or skips it
 export async function writeAggregates(userId: string, groupIds: string[], payload: AggregatePayload) {
   const userRef = db.collection('users').doc(userId);
-  const data = aggregateDocument(payload);
+  const { stats, breakdown } = splitPayload(payload);
+  const data = withUpdatedAt(stats);
   return db.runTransaction(async (txn) => {
     const [user, marker] = await txn.getAll(userRef, deletionMarkerRef(userId));
     if (!user.exists || marker.exists) return false;
@@ -83,6 +93,7 @@ export async function writeAggregates(userId: string, groupIds: string[], payloa
     for (const ref of aggregateRefs(userId, groupIds)) {
       txn.set(ref, data, { merge: true });
     }
+    txn.set(breakdownRef(userId), withUpdatedAt(breakdown));
     return true;
   });
 }
@@ -95,6 +106,7 @@ export async function updateUserAggregates(userId: string) {
     userId,
     user: inputs.user,
     hiddenCourseIds: inputs.hiddenCourseIds,
+    labels: inputs.labels,
     contributions: inputs.contributions,
     now,
   });

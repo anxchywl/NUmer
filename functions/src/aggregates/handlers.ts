@@ -1,6 +1,7 @@
 import { createHash } from 'crypto';
 import * as functions from 'firebase-functions/v1';
 import { AggregatePayload, derivePayload } from './derive';
+import { aggregateFieldsChanged } from './labels';
 import { applyCourseEvent, applySessionEvent, EventOptions } from './incremental';
 import { stableStringify } from './ledger';
 import { updateUserAggregates } from './update_user_aggregates';
@@ -60,13 +61,10 @@ export function createAggregateHandlers({ mode, shadowPercent, derive = derivePa
       await applyCourseEvent(userId, courseId, change, publishing);
       return;
     }
-    const before = change.before.data();
     const after = change.after.data();
-    const hiddenBefore = before?.hiddenFromLeaderboard === true;
-    const hiddenAfter = after?.hiddenFromLeaderboard === true;
-    if (hiddenBefore === hiddenAfter && before && after) return;
+    if (!aggregateFieldsChanged(change.before.data(), after)) return;
 
-    console.log(`[onCourseWrite] userId=${userId} courseId=${courseId} hidden=${hiddenAfter}`);
+    console.log(`[onCourseWrite] userId=${userId} courseId=${courseId} hidden=${after?.hiddenFromLeaderboard === true}`);
     const legacy = await updateUserAggregates(userId);
     if (!isShadowed(userId)) return;
     const shadow = await applyCourseEvent(userId, courseId, change, shadowing);
