@@ -402,6 +402,23 @@ cp functions/.secret.local.example functions/.secret.local
 Native project files (`Podfile`, `*.xcodeproj/xcworkspace`, Gradle, `google-services.json`,
 `GoogleService-Info.plist`) are tool-owned — do not restructure them.
 
+### Notification taps
+
+A notification names its screen as `{"route": "/...", "args": {"<key>": "<string>"}}`, `args`
+being optional. A local notification carries that JSON as its payload. A push carries `route`
+and, when there are arguments, `args` (the object as a string) in `data`; `sendNudge` sends
+both. `uid` in `args` names the account the notification is for (nudges, piano and event
+reminders): with another account signed in the tap opens Home. The routes are `/tab/<home, habits, study, groups, campus>` and `/module/<id>`;
+`/module/events` takes `eventToken`. Any other payload only opens the app.
+
+`NotificationTaps` (`lib/core/notifications/`) keeps the latest tap until the shell is mounted
+and no profile prompt or reflection sheet is open, then
+`lib/app/shell/notification_routing.dart` opens it. Every account change drops it, except the
+session restore at launch. A module
+that is not visible opens its section's tab. Only `Notifs.init` initialises the local
+notifications plugin, a second call would replace the tap callback. On iOS `AppDelegate` is
+the notification center delegate, so taps reach both notification plugins.
+
 ## Localization
 
 `flutter gen-l10n` (config in `l10n.yaml`) generates `lib/l10n/app_localizations*.dart` from

@@ -4,13 +4,20 @@ import 'package:events_feature/events_host.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
+import 'package:numer_app/core/notifications/notification_payload.dart';
 import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/events/events_reminders.dart';
 import 'package:numer_app/l10n/app_localizations_en.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-typedef _Notification = ({int id, String title, String body, DateTime at});
+typedef _Notification = ({
+  int id,
+  String title,
+  String body,
+  DateTime at,
+  NotificationPayload? payload,
+});
 
 final _now = DateTime.utc(2026, 11, 28, 12);
 const _eventId = 41;
@@ -56,9 +63,16 @@ void main() {
             required title,
             required body,
             required whenLocal,
+            payload,
           }) async {
             await scheduling?.future;
-            scheduled.add((id: id, title: title, body: body, at: whenLocal));
+            scheduled.add((
+              id: id,
+              title: title,
+              body: body,
+              at: whenLocal,
+              payload: payload,
+            ));
           },
     );
   });
@@ -77,6 +91,13 @@ void main() {
     final notification = scheduled.single;
     expect(notification.id, UpcomingStore.notificationIdOf(_itemId));
     expect(notification.title, event.title);
+    expect(
+      notification.payload,
+      const NotificationPayload('/module/events', {
+        'eventToken': 'public-token',
+        'uid': 'u1',
+      }),
+    );
     final startLocal = event.startsAt.toLocal();
     expect(notification.at, startLocal.subtract(const Duration(hours: 1)));
     expect(
