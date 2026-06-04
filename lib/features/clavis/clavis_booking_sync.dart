@@ -14,6 +14,7 @@ class ClavisBookingSync {
   ClavisBookingSync({
     required this.uid,
     required this.isAccountCurrent,
+    required this.remindersOn,
     required this.store,
     required this.title,
     required this.reminderBody,
@@ -25,6 +26,7 @@ class ClavisBookingSync {
 
   final String uid;
   final bool Function() isAccountCurrent;
+  final bool Function() remindersOn;
   final UpcomingStore store;
   final String title;
   final String Function(String time) reminderBody;
@@ -78,7 +80,7 @@ class ClavisBookingSync {
       ),
     );
     final remindAt = start.subtract(_reminderLead);
-    if (!remindAt.isAfter(now()) || !_isWanted(id)) return;
+    if (!remindAt.isAfter(now()) || !_isWanted(id) || !remindersOn()) return;
     await scheduleReminder(
       id: UpcomingStore.notificationIdOf(id),
       title: title,
@@ -86,8 +88,12 @@ class ClavisBookingSync {
       whenLocal: remindAt,
       payload: NotificationPayload(moduleRoute('clavis'), {'uid': uid}),
     );
-    // a release or sign out may have dropped the item while it was being set
-    if (!_isWanted(id)) await store.remove(uid, id);
+    // a release, sign out or settings change can cancel before scheduling finishes
+    if (!_isWanted(id)) {
+      await store.remove(uid, id);
+    } else if (!remindersOn()) {
+      await store.cancelReminder(id);
+    }
   }
 
   bool _isWanted(String id) =>

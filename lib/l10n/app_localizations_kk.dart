@@ -121,10 +121,29 @@ class AppLocalizationsKk extends AppLocalizations {
   String get displayProgressBar => 'Прогресс жолағын көрсету';
 
   @override
-  String get quickNotes => 'Жылдам жазбалар';
+  String get notificationsTitle => 'Хабарландырулар';
 
   @override
-  String get wantToReceiveNudges => 'Ньюдж ескертулерін алғыңыз келе ме?';
+  String get notificationsSessions => 'Оқу сессиялары';
+
+  @override
+  String get notificationsSessionsHint => 'Жазу кезінде сессияны басқару';
+
+  @override
+  String get notificationsGroups => 'Топтардан еске салулар';
+
+  @override
+  String get notificationsGroupsHint => 'Мүшелер сізге оқуды еске сала алады';
+
+  @override
+  String get notificationsCampus => 'Кампус еске салулары';
+
+  @override
+  String get notificationsCampusHint =>
+      'Брондаулар мен сіз бақылайтын іс-шаралар';
+
+  @override
+  String get quickNotes => 'Жылдам жазбалар';
 
   @override
   String get eisenhowerMatrix => 'Эйзенхауэр матрицасы';
@@ -134,19 +153,8 @@ class AppLocalizationsKk extends AppLocalizations {
       'Бар жазбалар сақталады, бірақ сессиядан кейін жаңа жазба терезелері көрсетілмейді.';
 
   @override
-  String get wantToReceiveNudgesDescription =>
-      'Топ мүшелеріне сізге жұмсақ еске салулар жіберуге рұқсат беру.';
-
-  @override
   String get eisenhowerMatrixDescription =>
       'Әдеттерді маңыздылығы мен шұғылдығына қарай реттеу үшін Эйзенхауэр матрицасын қолданыңыз.';
-
-  @override
-  String get sessionNotification => 'Сессия туралы хабарлама';
-
-  @override
-  String get sessionNotificationDescription =>
-      'Жазу кезінде хабарландыру тақтасында сессияны басқару элементтерін көрсету.';
 
   @override
   String get eisenhowerQuadrant1 => 'Шұғыл және маңызды';

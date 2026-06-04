@@ -28,6 +28,7 @@ void main() {
   late List<int> cancelled;
   late List<_Reminder> reminders;
   late bool current;
+  late bool remindersOn;
   late List<Object> errors;
   PlatformException? cancelFailure;
   Completer<void>? scheduling;
@@ -42,6 +43,7 @@ void main() {
     cancelled = [];
     reminders = [];
     current = true;
+    remindersOn = true;
     scheduling = null;
     errors = [];
     cancelFailure = null;
@@ -59,6 +61,7 @@ void main() {
   ClavisBookingSync sync() => ClavisBookingSync(
     uid: 'u1',
     isAccountCurrent: () => current,
+    remindersOn: () => remindersOn,
     store: store,
     title: 'Piano room',
     reminderBody: (time) => 'starts at $time',
@@ -130,6 +133,27 @@ void main() {
 
     expect(store.upcoming('u1'), hasLength(1));
     expect(reminders, isEmpty);
+  });
+
+  test('a booking is kept without scheduling when reminders are off', () async {
+    remindersOn = false;
+    await sync().booked(booking(const Duration(hours: 3)));
+
+    expect(store.upcoming('u1').single.id, _itemId);
+    expect(reminders, isEmpty);
+  });
+
+  test('turning reminders off during scheduling keeps the booking', () async {
+    scheduling = Completer<void>();
+    final pending = sync().booked(booking(const Duration(hours: 3)));
+    await pumpEventQueue();
+
+    remindersOn = false;
+    scheduling!.complete();
+    await pending;
+
+    expect(store.upcoming('u1').single.id, _itemId);
+    expect(cancelled, [reminders.single.id]);
   });
 
   test('a release removes the item and cancels its reminder', () async {

@@ -86,12 +86,18 @@ void main() {
     await prefs.setString('muto_v1_${uid}_draft', '{}');
     await prefs.setString('muto_v1_${uid}_search_history', '[]');
     await prefs.setBool('muto_rules_accepted_v1_$uid', true);
+    await prefs.setBool('notifications_campus_v1_$uid', false);
+    await prefs.setBool('notifications_campus_v1_someone', false);
     await prefs.setInt('user_someone_lastTab', 1);
     await prefs.setString('muto_v1_someone_draft', '{}');
 
     await closeLocalUserData(uid, erase: true);
 
-    expect(prefs.getKeys(), {'user_someone_lastTab', 'muto_v1_someone_draft'});
+    expect(prefs.getKeys(), {
+      'user_someone_lastTab',
+      'muto_v1_someone_draft',
+      'notifications_campus_v1_someone',
+    });
   });
 
   test('reports unsynced changes until they are pushed', () async {

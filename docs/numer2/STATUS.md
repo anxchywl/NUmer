@@ -4,7 +4,7 @@ Updated 2026-11-28. "Done" means written, independently reviewed, fixed and merg
 `main`. Nothing is live for users until it is deployed (functions, rules, module backends) or
 released (app). Task details are in `PLAN.md`; your own steps are in `USER_ACTIONS.md`.
 
-**Total: 77 done, 0 in progress, 15 to do (97 tasks; P4-05, P5-05, P5-03a to P5-03c and P5-07a to P5-07b dropped or deferred). Staging deployed 2026-11-27.**
+**Total: 78 done, 2 in progress, 14 to do (97 tasks; P4-05, P5-05, P5-03a to P5-03c and P5-07a to P5-07b dropped or deferred). Staging deployed 2026-11-27.**
 
 Status: ✅ done, 🔄 in progress, ⏳ to do, ➖ dropped
 
@@ -122,14 +122,14 @@ Gradus, Clavis, Events and Muto appear inside NUmer, each behind a feature flag.
 | ✅ | P4-14 Mount Muto | Marketplace in Campus |
 | ✅ | P4-15 App Review readiness | Review notes and contact details for user content |
 
-## Phase 5: Polish (4 of 7; all prompts written; campus search dropped for now)
+## Phase 5: Polish (5 of 7; all prompts written; campus search dropped for now)
 
 Four tasks were split when the prompts were written (D-43). O-9 and O-10 are answered: campus search waits until Campus is bigger, and course analysis stays "coming soon".
 
 | | Task | In plain words |
 |---|---|---|
 | ✅ | P5-01a Notification taps | Tapping a notification opens the right screen, even from a cold start |
-| ⏳ | P5-01b Notification settings | One switch each for study sessions, group nudges and campus reminders |
+| ✅ | P5-01b Notification settings | One switch each for study sessions, group nudges and campus reminders |
 | ✅ | P5-02 Deletion drill | Read-only checks and a checklist proving a deleted account is gone everywhere |
 | ➖ | P5-03a Events search (package) | Dropped for now: you chose to wait until Campus is bigger (O-9) |
 | ➖ | P5-03b Muto search (package) | Dropped for now (O-9) |
@@ -146,9 +146,9 @@ Four tasks were split when the prompts were written (D-43). O-9 and O-10 are ans
 
 | | Task | In plain words |
 |---|---|---|
-| ⏳ | P6-01 `AGENTS.md` | Agent rules for the superapp, plus a check that every path the docs name exists |
+| 🔄 | P6-01 `AGENTS.md` | Agent rules for the superapp, plus a check that every path the docs name exists |
 | ⏳ | P6-02 `README.md` | Project readme |
-| ⏳ | P6-03 `docs/PRODUCT.md` | What the app does, what works offline, who sees what |
+| 🔄 | P6-03 `docs/PRODUCT.md` | What the app does, what works offline, who sees what |
 | ⏳ | P6-04 `docs/INFRASTRUCTURE.md` | How it runs and deploys |
 | ⏳ | P6-05a Gradus `AGENTS.md` | Align Gradus's agent rules with NUmer |
 | ⏳ | P6-05b Clavis `AGENTS.md` | Align Clavis's agent rules with NUmer |

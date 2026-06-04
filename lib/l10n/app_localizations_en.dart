@@ -122,10 +122,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get displayProgressBar => 'Display progress bar of';
 
   @override
-  String get quickNotes => 'Quick notes';
+  String get notificationsTitle => 'Notifications';
 
   @override
-  String get wantToReceiveNudges => 'Want to receive nudges?';
+  String get notificationsSessions => 'Study sessions';
+
+  @override
+  String get notificationsSessionsHint => 'Session controls while recording';
+
+  @override
+  String get notificationsGroups => 'Nudges from groups';
+
+  @override
+  String get notificationsGroupsHint => 'Members can remind you to study';
+
+  @override
+  String get notificationsCampus => 'Campus reminders';
+
+  @override
+  String get notificationsCampusHint => 'Bookings and events you follow';
+
+  @override
+  String get quickNotes => 'Quick notes';
 
   @override
   String get eisenhowerMatrix => 'Eisenhower matrix';
@@ -135,19 +153,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Existing notes will stay saved, but no new note popups will appear after sessions.';
 
   @override
-  String get wantToReceiveNudgesDescription =>
-      'Allow group members to send you gentle nudges to stay on track.';
-
-  @override
   String get eisenhowerMatrixDescription =>
       'Use the Eisenhower matrix on the Habits screen to organize habits by urgency and importance.';
-
-  @override
-  String get sessionNotification => 'Session notification';
-
-  @override
-  String get sessionNotificationDescription =>
-      'Show session controls in the notification bar while recording.';
 
   @override
   String get eisenhowerQuadrant1 => 'Urgent & Important';
