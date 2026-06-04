@@ -156,10 +156,7 @@ Four tasks were split when the prompts were written (D-43). O-9 and O-10 are ans
 | ⏳ | P6-05d Muto `AGENTS.md` | Align Muto's agent rules with NUmer |
 | ⏳ | P6-06 Privacy policy | A draft covering every module and provider (you approve) |
 
-## Releases and deploys (not started)
+## Releases and deploys (planned, not started)
 
-Nothing above reaches users until these happen, in order, with you:
-1. Deploy phase 0 server changes to staging (done 2026-11-27; owner signed up with a code on an S23, it works), then production (`USER_ACTIONS.md` B-3 to B-6)
-2. Release app 1.1.0 (phase 0)
-3. Deploy phase 1 server changes; release app 1.2.0 (sign-in by code)
-4. Redeploy the four module backends with NUmer sign-in (needs your approval)
+The plan is one app release, 2.0.0, with the server steps in their original order and every
+module behind its flag: [`RELEASE.md`](RELEASE.md). Nothing reaches users until you run it.
