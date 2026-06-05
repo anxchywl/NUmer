@@ -190,7 +190,7 @@ Copies of your sessions, notes and courses that a co-member's device has already
 
 NUmer removes your sign-in, profile, courses, sessions and notes, habits, grades and other personal data, push tokens, nudges you sent and received, group memberships and your group statistics, verification codes, and the Upcoming items and reminders on the device you used. Every group you created is deleted for all its members.
 
-NUmer keeps for a time: a deletion record with your account identifier and a hashed form of your email address, set to expire after 30 days; the sign-in log (90 days) and rate limit counters until they expire; the deletion message sent to the modules, which contains your account identifier (<deletion message retention, owner fills>); role change records; and your account identifier on announcements you published.
+NUmer keeps for a time: a deletion record with your account identifier and a hashed form of your email address, kept until 30 days after the deletion finishes; the sign-in log (90 days) and rate limit counters until they expire; the deletion message sent to the modules, which contains your account identifier (<deletion message retention, owner fills>); role change records; and your account identifier on announcements you published.
 
 NUmer then sends a signed deletion message to each connected module and retries delivery for up to 72 hours. If a module still has not received it: <what the operator does after failed delivery, owner fills>. Each module keeps a record that it handled the message, which includes your account identifier.
 - GPA: there is nothing separate to delete; your grades are removed with your NUmer data.

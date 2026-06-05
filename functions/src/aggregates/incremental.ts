@@ -1,9 +1,10 @@
 import * as functions from 'firebase-functions/v1';
 import { DocumentData, DocumentReference, Transaction } from 'firebase-admin/firestore';
 import { db } from '../shared/admin';
-import { AggregatePayload, derivePayload, splitPayload, timezoneOf, userFieldsOf, windowStartDay } from './derive';
+import { AggregatePayload, derivePayload, localDays, splitPayload, timezoneOf, userFieldsOf } from './derive';
 import {
   applyToLedger,
+  capLedger,
   contributionOf,
   contributionsOf,
   Ledger,
@@ -19,7 +20,7 @@ import {
   storeLabels,
   withLabel,
 } from './labels';
-import { aggregateRefs, breakdownRef, loadLegacyInputs, withUpdatedAt } from './update_user_aggregates';
+import { aggregateRefs, breakdownRef, loadLegacyInputs, MAX_WINDOW_SESSIONS, withUpdatedAt } from './update_user_aggregates';
 import { deletionMarkerRef } from '../shared/user_writes';
 
 // labels and breakdownHash are optional so a version 1 state from before them stays valid
@@ -41,10 +42,23 @@ export interface AggState {
 
 type LabelledState = AggState & { labels: StoredLabels };
 
+export interface EventReport {
+  uid: string;
+  sessionId?: string;
+  courseId?: string;
+  reads: number;
+  wrote: boolean;
+}
+
+// clock and onEvent let tests pin the day and count reads without a log line per event
 export interface EventOptions {
   publish: boolean;
   derive: typeof derivePayload;
+  clock?: () => Date;
+  onEvent?: (report: EventReport) => void;
 }
+
+const nowOf = (options: EventOptions) => (options.clock ? options.clock() : new Date());
 
 export interface EventResult {
   payload: AggregatePayload | null;
@@ -76,9 +90,9 @@ function isValidState(state: DocumentData | undefined, tz: number, nowMs: number
     nowMs - state.rebuiltAt <= REBUILD_AFTER_MS;
 }
 
-async function prepareRebuild(userId: string): Promise<{ state: AggState; reads: number }> {
-  const rebuiltAt = Date.now();
-  const inputs = await loadLegacyInputs(userId, new Date(rebuiltAt));
+async function prepareRebuild(userId: string, now: Date): Promise<{ state: AggState; reads: number }> {
+  const rebuiltAt = now.getTime();
+  const inputs = await loadLegacyInputs(userId, now);
   const ledger: Ledger = {};
   for (const c of inputs.contributions) {
     ledger[c.sessionId] = { c: c.courseId, d: c.day, s: c.seconds, t: rebuiltAt };
@@ -139,7 +153,7 @@ async function commitEvent(tx: Transaction, ctx: EventContext) {
 
   const user = userFieldsOf(txUser.data());
   const tz = timezoneOf(user);
-  const now = new Date();
+  const now = nowOf(ctx.options);
   const stored = txState.data();
   const valid = isValidState(stored, tz, now.getTime());
   const unlabelled = valid ? stored : ctx.prepared;
@@ -150,9 +164,9 @@ async function commitEvent(tx: Transaction, ctx: EventContext) {
   reads += labelled.reads;
   const base = labelled.state;
 
-  const startDay = windowStartDay(tz, now);
+  const { windowStartDay: startDay, todayKey } = localDays(tz, now);
   const next = ctx.mutate(base, startDay, course?.data());
-  const ledger = pruneLedger(next.ledger, startDay);
+  const ledger = capLedger(pruneLedger(next.ledger, startDay), MAX_WINDOW_SESSIONS, todayKey);
   const changed = next.changed || labelled.reads > 0 || Object.keys(ledger).length !== Object.keys(next.ledger).length;
 
   const groupIds = memberships.docs.map(d => d.id);
@@ -195,8 +209,9 @@ async function runEvent(
   let reads = 2;
   let prepared: AggState | null = null;
   const proceed = userSnap.exists && (stateSnap.exists || !requireState);
-  if (proceed && !isValidState(stateSnap.data(), timezoneOf(userFieldsOf(userSnap.data())), Date.now())) {
-    const rebuild = await prepareRebuild(userId);
+  const now = nowOf(options);
+  if (proceed && !isValidState(stateSnap.data(), timezoneOf(userFieldsOf(userSnap.data())), now.getTime())) {
+    const rebuild = await prepareRebuild(userId, now);
     prepared = rebuild.state;
     reads += rebuild.reads;
   }
@@ -206,7 +221,7 @@ async function runEvent(
     : await db.runTransaction(tx => commitEvent(tx, { userId, options, requireState, courseRef, prepared, mutate }));
   reads += outcome.reads;
 
-  functions.logger.info('aggregate_event', { uid: userId, ...logFields, reads, wrote: outcome.wrote });
+  options.onEvent?.({ uid: userId, ...logFields, reads, wrote: outcome.wrote });
   return { payload: outcome.payload, wrote: outcome.wrote, reads };
 }
 
@@ -234,7 +249,7 @@ export async function applyCourseEvent(
   options: EventOptions,
 ): Promise<EventResult> {
   if (!aggregateFieldsChanged(change.before.data(), change.after.data())) {
-    functions.logger.info('aggregate_event', { uid: userId, courseId, reads: 0, wrote: false });
+    options.onEvent?.({ uid: userId, courseId, reads: 0, wrote: false });
     return { payload: null, reads: 0, wrote: false };
   }
   const courseRef = db.collection('users').doc(userId).collection('courses').doc(courseId);

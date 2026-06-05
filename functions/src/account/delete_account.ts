@@ -6,7 +6,6 @@ import { normalizeEmail, sha256Hex } from '../auth/codes';
 import { deletionMarkerRef } from '../shared/user_writes';
 
 const recentAuthSeconds = 300;
-const markerTtlMs = 30 * 24 * 3600 * 1000;
 
 function requireRecentAuth(authTime: number) {
   if (process.env.DELETE_REQUIRES_RECENT_AUTH !== 'on') return;
@@ -28,7 +27,6 @@ async function markForDeletion(uid: string, email: unknown) {
         emailHash: typeof email === 'string' ? sha256Hex(normalizeEmail(email)) : null,
         requestedAt: admin.firestore.FieldValue.serverTimestamp(),
         status: 'pending',
-        expiresAt: admin.firestore.Timestamp.fromMillis(Date.now() + markerTtlMs),
       });
       return;
     }

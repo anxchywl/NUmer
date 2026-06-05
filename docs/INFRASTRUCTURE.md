@@ -527,6 +527,19 @@ A full rebuild, which happens on a timezone change or after 7 days, reads the me
 profile, every course and every session of the 35-day window: about 111 documents for a user with
 a few courses and three sessions a day.
 
+Bounds, in `functions/src/aggregates/`: a session counts only once its local day has come, a day
+holds at most 86,400 s (also per course in `courseDaily`), `name` is cut to 100 characters and
+`timezoneOffsetMinutes` is clamped to -720 to 840. The 35-day read keeps only the newest 2,000
+sessions up to today (`MAX_WINDOW_SESSIONS`), so one legacy event reads at most that many, and
+the ledger keeps at most 2,000 entries (about 200 KB, far below the 1 MiB document limit), newest
+days first. A session dated after today is counted once its day comes; after a rebuild, which
+reads only up to today, it is in the ledger again only when its own document changes or at the
+next rebuild, so it can show up to 7 days late. The legacy path reads the courses and sessions
+before its transaction and the memberships inside it, so a group just left is not written again.
+The two aggregate triggers, `onGroupMemberDelete` and `onUserDeletionRequested` retry on failure
+and drop an event more than 1 hour old (`stale_event_dropped`). A retried `onGroupMemberDelete`
+does nothing once the member document exists again. No aggregate event writes a log line.
+
 Rollout and rollback of the course breakdown: the state stays at version 1 and has optional
 `labels` (the visible courses' names and colours) and `breakdownHash`. A state without them costs
 one read per course on its next event, not a full rebuild, and the stats hash keeps its old
@@ -540,15 +553,24 @@ case and a course hidden after the rollback does not stay visible to co-members.
 ### Account deletion
 
 The client re-authenticates with the password, then `deleteAccountCallable` disables the Auth
-user, revokes its refresh tokens and creates `deletedUsers/{uid}` (`pending`, expires after
-30 days). `onUserDeletionRequested` runs `purgeUser`: memberships and owned groups,
-`users/{uid}` and its subtree, nudges, `email_index`, `authCodes`, `publicProfiles`,
-`groupIndex`, the Auth user, then `accountEvents/deleted_{uid}` for module backends, and marks the
-marker `done`. Every step is idempotent; a second call while `pending` sets `retryRequestedAt`
-and runs the purge again. Triggers never re-create a user's documents: they `update` and stop on a
-missing document. `sweepDeletedUsers` deletes, once more, the subtree and mirrors of users purged
-more than 2 hours earlier, because another device's ID token stays valid for up to an hour. Until
-the purge finishes the same email cannot sign up again.
+user, revokes its refresh tokens and creates `deletedUsers/{uid}` (`pending`, no expiry).
+`onUserDeletionRequested` runs `purgeUser`: memberships and owned groups, `users/{uid}` and its
+subtree, nudges, the user's invites in the groups it belonged to (`groups/*/invites/{uid}`; one
+in another group is not found without a scan, and nothing writes invites), `email_index`,
+`authCodes`, `publicProfiles`, `groupIndex`, the Auth user, then `accountEvents/deleted_{uid}` for
+module backends, and marks the marker `done` with `expiresAt` 30 days later. Every step is
+idempotent; a second call while `pending` sets `retryRequestedAt` and runs the purge again.
+Triggers never re-create a user's documents: they `update` and stop on a missing document.
+`sweepDeletedUsers` runs daily: it deletes, once more, the subtree and mirrors of users purged
+more than 2 hours earlier, because another device's ID token stays valid for up to an hour, and
+runs `purgeUser` again for markers still `pending` 2 hours after `requestedAt`, oldest first
+(100 of each per run, and it starts no new marker after 7 minutes; the rest waits a day). A
+purge that keeps failing logs `user_purge_failed` with the step on every run and keeps its
+marker. Until the purge finishes the same email cannot sign up again.
+
+Kept after the purge, as records of what happened: `authAudit` rows (hashes only, 90-day TTL),
+`roleAudit` entries naming the uid, `authorUid` on announcements the user published, and
+`accountEvents/deleted_{uid}`.
 
 AI course analysis is paused: its callable has been removed and the app shows a coming-soon
 screen.
@@ -656,7 +678,17 @@ each target. The scheduled run also takes `pending` events that have no `nextAtt
 - Retries wait 15 minutes, 30 minutes, 1 hour, 2 hours, 4 hours, then 6 hours, rounded up to the
   15 minute schedule. At the first failed attempt 72 hours or more after `occurredAt` the target
   and the event become `failed` and `account_event_delivery_failed` is logged once per target. A
-  failed event is not retried.
+  failed event is not retried automatically.
+- Alert: create a log-based alert in Cloud Logging on `account_event_delivery_failed` (and on
+  `user_purge_failed`) that notifies the owner. After fixing the module, requeue the failed
+  events; this lists them and changes nothing until `--apply` is added (`--id <event id>` for one, `--limit <n>`, default 100):
+
+```bash
+(cd functions && GCLOUD_PROJECT=numer-60744 node scripts/requeue_account_events.js)
+```
+
+  A requeued event gets `requeuedAt` and a new 72-hour window from it, and only its failed
+  targets are sent again.
 - Progress is kept per module under `deliveries.<module>`. An event processed while no target is
   listed becomes `unrouted` and `account_event_unrouted` is logged. It is kept but never sent
   automatically, so list a module before it stores user data. An event already `delivered` to

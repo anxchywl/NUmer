@@ -4,6 +4,7 @@ import { DocumentData, DocumentReference, Timestamp } from 'firebase-admin/fires
 import { db } from '../../src/shared/admin';
 import { derivePayload } from '../../src/aggregates/derive';
 import { createAggregateHandlers, HandlerConfig } from '../../src/aggregates/handlers';
+import { EventReport } from '../../src/aggregates/incremental';
 
 jest.mock('firebase-functions/v1', () => ({
   ...jest.requireActual('firebase-functions/v1'),
@@ -28,8 +29,10 @@ function mulberry32(seed: number) {
   };
 }
 
+const reports: EventReport[] = [];
+
 function triggers(config: HandlerConfig) {
-  const handlers = createAggregateHandlers(config);
+  const handlers = createAggregateHandlers({ ...config, onEvent: (report) => reports.push(report) });
   return {
     session: fft.wrap(functions.firestore.document('users/{userId}/sessions/{sessionId}').onWrite(handlers.onSession)),
     course: fft.wrap(functions.firestore.document('users/{userId}/courses/{courseId}').onWrite(handlers.onCourse)),
@@ -136,10 +139,8 @@ async function updateTimes(paths: string[]) {
   return snaps.map(s => s.updateTime?.toMillis() ?? null);
 }
 
-function eventLogs(spy: jest.Mock, uid: string) {
-  return spy.mock.calls
-    .filter(([message, fields]) => message === 'aggregate_event' && fields.uid === uid)
-    .map(([, fields]) => fields as { reads: number; wrote: boolean });
+function eventLogs(uid: string) {
+  return reports.filter((report) => report.uid === uid);
 }
 
 class Scenario {
@@ -232,6 +233,7 @@ describe('incremental aggregates', () => {
   beforeEach(() => {
     info.mockClear();
     error.mockClear();
+    reports.length = 0;
     jest.spyOn(console, 'log').mockImplementation(() => undefined);
   });
 
@@ -260,7 +262,7 @@ describe('incremental aggregates', () => {
       expect({ index, docs: await publicDocs(incrementalUid, 2) }).toEqual({ index, docs: expected });
     });
 
-    const reads = eventLogs(info, incrementalUid).map(l => l.reads);
+    const reads = eventLogs(incrementalUid).map(l => l.reads);
     expect(reads.length).toBeGreaterThanOrEqual(40);
     expect(Math.max(...reads.slice(1))).toBeLessThanOrEqual(8);
   }, 180000);
@@ -277,7 +279,7 @@ describe('incremental aggregates', () => {
     await incremental.session(change, { params: { userId: uid, sessionId: 's1' }, timestamp });
 
     expect(await updateTimes(paths)).toEqual(before);
-    expect(eventLogs(info, uid).pop()?.wrote).toBe(false);
+    expect(eventLogs(uid).pop()?.wrote).toBe(false);
   });
 
   it('ignores an older event delivered after a newer one', async () => {
@@ -313,7 +315,7 @@ describe('incremental aggregates', () => {
     await sessionEvent(incremental.session, uid, 's1', { ...session, notes: 'chapter 2', updatedAt: Timestamp.now() });
 
     expect(await updateTimes(paths)).toEqual(before);
-    expect(eventLogs(info, uid).pop()?.wrote).toBe(false);
+    expect(eventLogs(uid).pop()?.wrote).toBe(false);
   });
 
   it('writes the aggregate for a newly joined group on the next event', async () => {
@@ -359,7 +361,7 @@ describe('incremental aggregates', () => {
     await sessionEvent(incremental.session, uid, 's1', { courseId: 'c0', seconds: 400, startUtc: Timestamp.now() });
     await sessionEvent(incremental.session, uid, 's2', null);
 
-    const reads = eventLogs(info, uid).map(l => l.reads);
+    const reads = eventLogs(uid).map(l => l.reads);
     expect(reads[0]).toBeGreaterThan(50);
     expect(reads.slice(1)).toEqual([6, 6]);
   });
@@ -382,7 +384,7 @@ describe('incremental aggregates', () => {
     const shadowed = triggers({ mode: 'off', shadowPercent: 100 });
     await runEvents(new Scenario(11, sessions), 40, [{ uid, trigger: shadowed }], async () => undefined);
 
-    expect(eventLogs(info, uid).length).toBeGreaterThanOrEqual(40);
+    expect(eventLogs(uid).length).toBeGreaterThanOrEqual(40);
     expect(error).not.toHaveBeenCalled();
   }, 180000);
 
@@ -443,14 +445,14 @@ describe('incremental aggregates', () => {
       const groupPaths = aggregatePaths(uid, 1).slice(0, 2);
       const before = await updateTimes(groupPaths);
 
-      info.mockClear();
+      reports.length = 0;
       await sessionEvent(incremental.session, uid, 's1', { ...session, notes: 'after the deploy' });
       await sessionEvent(incremental.session, uid, 's1', { ...session, notes: 'again' });
 
       const state = (await stateDoc.get()).data() as DocumentData;
       expect(state.v).toBe(1);
       expect(state.labels).toEqual(labels);
-      expect(eventLogs(info, uid).map(l => l.reads)).toEqual([6 + 5, 6]);
+      expect(eventLogs(uid).map(l => l.reads)).toEqual([6 + 5, 6]);
       expect(await updateTimes(groupPaths)).toEqual(before);
       expect(ids(await breakdownOf(uid))).toContain('c0');
     });
@@ -512,7 +514,7 @@ describe('incremental aggregates', () => {
       await incremental.course(change, { params: { userId: uid, courseId: 'c2' }, timestamp: nextTimestamp() });
 
       expect(await updateTimes(paths)).toEqual(before);
-      expect(eventLogs(info, uid).pop()?.wrote).toBe(false);
+      expect(eventLogs(uid).pop()?.wrote).toBe(false);
       expect((await breakdownOf(uid)).courses.find((c: Course) => c.id === 'c2')?.name).toBe('Physics');
     });
 

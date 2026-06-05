@@ -1,5 +1,9 @@
 import { DocumentData } from 'firebase-admin/firestore';
-import { CourseLabel } from './labels';
+import { CourseLabel, cutName } from './labels';
+
+export const MAX_DAY_SECONDS = 86_400;
+const MIN_OFFSET_MINUTES = -720;
+const MAX_OFFSET_MINUTES = 840;
 
 export interface UserFields {
   profileName?: unknown;
@@ -78,7 +82,8 @@ export function userFieldsOf(data: DocumentData | undefined): UserFields {
 }
 
 export function timezoneOf(user: UserFields): number {
-  return Number.isFinite(user.timezoneOffsetMinutes) ? Number(user.timezoneOffsetMinutes) : 0;
+  if (!Number.isFinite(user.timezoneOffsetMinutes)) return 0;
+  return Math.min(MAX_OFFSET_MINUTES, Math.max(MIN_OFFSET_MINUTES, Number(user.timezoneOffsetMinutes)));
 }
 
 export function dayKeyOf(utcMs: number, timezoneOffsetMinutes: number): string {
@@ -143,6 +148,7 @@ export function courseBreakdown(input: DeriveInput, startDay: string, todayKey: 
       byKey.set(key, { date: day, courseId, seconds });
     }
   }
+  for (const entry of byKey.values()) entry.seconds = Math.min(entry.seconds, MAX_DAY_SECONDS);
   const courseDaily = [...byKey.values()].sort((a, b) =>
     a.date === b.date ? compare(a.courseId, b.courseId) : compare(a.date, b.date));
   const ids = [...new Set(courseDaily.map(e => e.courseId))].sort(compare);
@@ -163,29 +169,21 @@ export function derivePayload(input: DeriveInput): AggregatePayload {
   const timezoneOffsetMinutes = timezoneOf(user);
   const days = localDays(timezoneOffsetMinutes, input.now);
 
-  let totalToday = 0, total7 = 0, totalMonth = 0;
+  // a session dated after today counts once its day comes, and no day holds more than a day
   const dailyMap = new Map<string, number>();
+  for (const { courseId, day, seconds } of input.contributions) {
+    if (input.hiddenCourseIds.has(courseId) || day > days.todayKey) continue;
+    dailyMap.set(day, Math.min(MAX_DAY_SECONDS, (dailyMap.get(day) || 0) + seconds));
+  }
+
+  let totalToday = 0, total7 = 0, totalMonth = 0;
   let lastStudyDate = '';
-
   // a local day key compares like the legacy utc instant against the local period start
-  for (const contribution of input.contributions) {
-    if (input.hiddenCourseIds.has(contribution.courseId)) continue;
-    const { day, seconds } = contribution;
-    dailyMap.set(day, (dailyMap.get(day) || 0) + seconds);
-
-    if (day > lastStudyDate) {
-      lastStudyDate = day;
-    }
-
-    if (day >= days.monthKey) {
-      totalMonth += seconds;
-    }
-    if (day >= days.mondayKey) {
-      total7 += seconds;
-    }
-    if (day >= days.todayKey) {
-      totalToday += seconds;
-    }
+  for (const [day, seconds] of dailyMap) {
+    if (day > lastStudyDate) lastStudyDate = day;
+    if (day >= days.monthKey) totalMonth += seconds;
+    if (day >= days.mondayKey) total7 += seconds;
+    if (day >= days.todayKey) totalToday += seconds;
   }
 
   const dailyBreakdown: { date: string; seconds: number }[] = [];
@@ -197,7 +195,7 @@ export function derivePayload(input: DeriveInput): AggregatePayload {
   const breakdown = courseBreakdown(input, days.windowStartDay, days.todayKey);
   return {
     userId: input.userId,
-    name: (user.profileName as string) || '',
+    name: cutName(user.profileName),
     avatarIndex: user.avatarIndex ?? null,
     avatarColorValue: user.avatarColorValue ?? 0xFF6366F1,
     timezoneOffsetMinutes,

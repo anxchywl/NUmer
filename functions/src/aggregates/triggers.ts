@@ -12,10 +12,13 @@ const handlers = createAggregateHandlers({
   shadowPercent: shadowPercentOf(process.env.AGG_SHADOW_PERCENT),
 });
 
-export const onStudySessionWrite = functions.firestore
-  .document('users/{userId}/sessions/{sessionId}')
+// every path recomputes or replays by event time, so a retried event is harmless
+export const onStudySessionWrite = functions
+  .runWith({ failurePolicy: true })
+  .firestore.document('users/{userId}/sessions/{sessionId}')
   .onWrite(handlers.onSession);
 
-export const onCourseWrite = functions.firestore
-  .document('users/{userId}/courses/{courseId}')
+export const onCourseWrite = functions
+  .runWith({ failurePolicy: true })
+  .firestore.document('users/{userId}/courses/{courseId}')
   .onWrite(handlers.onCourse);

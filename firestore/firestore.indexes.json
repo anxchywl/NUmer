@@ -121,6 +121,20 @@
       ]
     },
     {
+      "collectionGroup": "deletedUsers",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "status",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "requestedAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "accountEvents",
       "queryScope": "COLLECTION",
       "fields": [
