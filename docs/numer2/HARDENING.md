@@ -1,0 +1,59 @@
+# NUmer 2.0 hardening
+
+Written 2026-11-28 from four read-only audits (rules and functions, app data and sync, module
+backends, release readiness). Every task here runs before the owner's front-end review round
+and before any release. Severity is the worst finding a task closes. Task prompts are the
+audit findings themselves, quoted in each executor's brief.
+
+Status: ⏳ to do, 🔄 in progress, ✅ merged.
+
+## App data and sync (NUmer)
+
+| | Task | Closes | Sev | Size |
+|---|---|---|---|---|
+| ⏳ | H-01 Sign-out keeps unsynced data | `AppState.reset()` wipes open boxes through `Storage.clearAll()`; the default user doc is created dirty and overwrites server settings on the next sign-in; late `_performSignOutCleanup` hits the next account; uid-free habit and group caches | critical | S |
+| ⏳ | H-02 Nothing hangs offline | timeouts on the sign-out push, `onBeforeStop` and awaited `set()` calls; remove the direct writes in `profile_setup_screen.dart:94` and `Storage.deleteSession` | high | M |
+| ⏳ | H-03 Session lifecycle | `ModuleSession._refresh` signs out only on terminal auth codes; bootstrap Retry re-runs preparation and the error screen wins over the loader; claim the device and push on reconnect; incremental pull on reconnect | high | S |
+| ⏳ | H-04 Tombstones | sessions deleted as `{uid, deleted, updatedAt}` only, with a rule and a one-off strip script; habits and goals deleted with `deleted: true` instead of a server delete | high | M |
+| ⏳ | H-05 Local days | `dailySeries` and `getDailyTotals` by local day; DST-safe day steps; time zone fallback | medium | S |
+| ⏳ | H-06 Sync robustness | one rejected record no longer blocks all collections; server `updatedAt` kept after a push; user doc pushes only changed fields; `totalMinutes` merge; timer state survives a remote reload | medium | M |
+| ⏳ | H-07 Push token per account | delete the token document and call `deleteToken()` at sign-out; the server removes a token from other users when it is registered | medium | M |
+
+## Rules and functions (NUmer)
+
+| | Task | Closes | Sev | Size |
+|---|---|---|---|---|
+| ⏳ | H-08 Deletion that cannot get stuck | the sweep re-runs `pending` markers; TTL only once `done`; alert and re-queue for failed account events; purge `invites`, `roleAudit` and the rest or list them in the policy | high | M |
+| ⏳ | H-09 Aggregate integrity | future sessions and days over 86,400 s ignored; `profileName` and time zone offset clamped; memberships read in the transaction; `failurePolicy` on the triggers; no per-event logs | high | M |
+| ⏳ | H-10 Rules batch | sign-in required for public group subcollections; session `startUtc` and `seconds` bounds; join code format; group name, description and visibility validation; drop unused `stats` and `leaderboard`; rule tests for `secrets`, `invites`, `habits`, `connections` | medium | M |
+| ⏳ | H-11 Callables and tests | client IP from the last proxy hop; sharded global send counter; idempotent announcements; `sendNudge` past 500 tokens; emulator suites isolated by project id and an injected clock | medium | M |
+
+## Module backends
+
+| | Task | Repo | Closes | Sev | Size |
+|---|---|---|---|---|---|
+| ⏳ | H-12 Deleted users stay deleted | Clavis, Muto, Events | reject a `deleted_<uid>` subject at identity resolution; answer 503 for a deletion from another issuer so it stays queued | high | S each |
+| ⏳ | H-13 Muto images and limits | Muto | image processing off the event loop, a semaphore, about 24 MP; HTTPS-only CORS in production; a listing burst limit; rollback rule; private images retry once after a refresh (D-42) | high | S |
+| ⏳ | H-14 Gradus guards | Gradus | .docx size and ratio guard; `@nu.edu.kz` only; a daily global budget; production refuses the `host` adapter | high | S |
+| ⏳ | H-15 Clavis guards | Clavis | production refuses `host` (config, preflight, example env); `@nu.edu.kz` only; backup before deploy and `user_version` reset on rollback | high | S |
+| ⏳ | H-16 Events guards | EventsBot | explicit `APP_ENV`; no console mail or addresses in logs outside development; a verified email to write; streamed body cap on every path; Pillow upgrade; admin rechecks in the bot; backup before deploy and a working rollback; realtime retries once (D-42) | medium | M |
+
+## Release and stores
+
+| | Task | Closes | Sev | Size |
+|---|---|---|---|---|
+| ⏳ | H-17 Release plan you can follow | `RELEASE.md` §3 in the documented order; create `functions/.env.numer-60744`; `predeploy` build hook; a rollback per step; one version history (2.0.0+33); `--project` everywhere and scripts that print their target; tags in §0; staging checks that can pass | critical | M |
+| ⏳ | H-18 Store builds | iOS `PrivacyInfo.xcprivacy`; extension version from the app; release builds refuse an empty Firebase key; remove unused foreground service permissions; stale entitlement and display name | critical | S |
+| ⏳ | H-19 Store compliance steps | publish the policy, App Privacy and Data safety, a deletion link outside the app, App Review notes and modules disclosed with 2.0.0, a production App Check and bundle id gate | high | M |
+| ⏳ | H-20 Missing owner scripts | `send_update_reminder.js` and `delete_email_index.js`, which C-7 refers to | medium | M |
+| ⏳ | H-21 Backups off the host | Clavis and Events copy backups off the server; restore replays newer account events | medium | M |
+
+## Owner decisions
+
+| # | Question | Recommendation |
+|---|---|---|
+| H-O1 | Terms of use with zero tolerance for objectionable content, accepted once at sign-up (App Store 1.2)? | yes, a short screen at sign-up |
+| H-O2 | Group names, descriptions and nudges are user content with no report button. Add reporting now? | filter names and descriptions with the word list and point to support email for 2.0.0; a report button later |
+| H-O3 | Anyone can join any public group and see every member's public profile and study status. Keep it? | keep for 2.0.0, limit joins per day per account in H-10 |
+| H-O4 | Marketplace shows the seller's university email to verified buyers by default. Keep it? | make it opt-in |
+| H-O5 | How long to keep `accountEvents` and `roleAudit`? | 90 days after delivery; one year for `roleAudit` |
