@@ -3,11 +3,10 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'package:hive/hive.dart';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:numer_app/core/data/course_storage.dart';
 import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/local_database.dart';
+import 'package:numer_app/core/data/user_sync.dart';
 import 'package:numer_app/features/sessions/models/alarm_item.dart';
 import 'package:numer_app/features/courses/course.dart';
 import 'package:numer_app/features/habits/models/habit_category.dart';
@@ -55,10 +54,6 @@ class Storage {
     await _db.deleteBoxesForUser(uid);
   }
 
-  static Future<void> clearAll() async {
-    await _db.clearAll();
-  }
-
   static void _ensureUser() {
     if (_db.currentUid == null) {
       throw StateError('Storage accessed without configuring user');
@@ -75,7 +70,8 @@ class Storage {
   static Future<void> _saveUser(LocalUserDoc doc, {bool dirty = true}) async {
     if (dirty) {
       doc.dirty = true;
-      doc.updatedAtMs = _now();
+      // strictly newer, so a push in flight can tell that the doc changed under it
+      doc.updatedAtMs = max(_now(), doc.updatedAtMs + 1);
     }
     await _db.putUser(doc);
   }
@@ -135,7 +131,12 @@ class Storage {
 
   static Future<void> setProfileAvatarIndex(int? index) async {
     final doc = _userDoc();
-    doc.avatarIndex = index != null && index >= 0 ? index : null;
+    final next = index != null && index >= 0 ? index : null;
+    final replaces = next != doc.avatarIndex || doc.avatarImage != null;
+    if (next != null && replaces) {
+      await _db.putMeta(avatarReplacesImageMetaKey, true);
+    }
+    doc.avatarIndex = next;
     await _saveUser(doc);
   }
 
@@ -156,8 +157,7 @@ class Storage {
   static Future<void> setProfileAvatarColor(int? value) async {
     final doc = LocalDatabase.instance.ensureUserDoc();
     doc.avatarColorValue = value;
-    doc.dirty = true;
-    await doc.save();
+    await _saveUser(doc);
   }
 
   static bool getProfileComplete() {
@@ -167,8 +167,7 @@ class Storage {
   static Future<void> setProfileComplete(bool value) async {
     final doc = LocalDatabase.instance.ensureUserDoc();
     doc.profileComplete = value;
-    doc.dirty = true;
-    await doc.save();
+    await _saveUser(doc);
   }
 
   static Future<bool> getOnboardingCompleted() async {
@@ -186,7 +185,8 @@ class Storage {
     final raw = _db.getMeta(_metaBootstrapVersion);
     if (raw is int) return raw;
     if (raw is num) return raw.toInt();
-    return _userDoc().bootstrapVersion;
+    // reading must not create a user doc, that would count as a cache on the next attempt
+    return _db.userDocOrNull?.bootstrapVersion;
   }
 
   static Future<void> setBootstrapVersionFlag(int version) async {
@@ -194,8 +194,7 @@ class Storage {
     await _db.putMeta(_metaBootstrapVersion, version);
     final doc = _userDoc();
     doc.bootstrapVersion = version;
-    doc.dirty = true;
-    await doc.save();
+    await _saveUser(doc);
   }
 
   static Future<String?> getThemeMode() async {
@@ -436,7 +435,6 @@ class Storage {
     await _db.putMeta(_metaHabitQuadrants, placements);
   }
 
-  /// remove a habit from the quadrant placements
   static Future<void> removeHabitFromQuadrant(String habitId) async {
     _ensureUser();
     final placements = getHabitQuadrantPlacements();
@@ -1164,7 +1162,6 @@ class Storage {
         item.dirty = true;
         item.updatedAtMs = _now();
         await item.save();
-        // track unique days affected
         final d = DateTime.fromMillisecondsSinceEpoch(
           item.startUtcMs,
           isUtc: true,
@@ -1178,45 +1175,25 @@ class Storage {
       _sessionUpdateController.add(affectedDays);
     }
 
+    if (affectedDays.isNotEmpty) return;
     if (courseId == null || startUtc == null || endUtc == null) return;
-
-    final firestore = FirebaseFirestore.instance;
-    final auth = FirebaseAuth.instance;
-    final userId = auth.currentUser?.uid;
-    if (userId != null) {
-      final querySnapshot = await firestore
-          .collection('users')
-          .doc(userId)
-          .collection('sessions')
-          .where('courseId', isEqualTo: courseId)
-          .where('startUtc', isEqualTo: Timestamp.fromDate(startUtc))
-          .where('endUtc', isEqualTo: Timestamp.fromDate(endUtc))
-          .get();
-
-      final batch = firestore.batch();
-      for (final doc in querySnapshot.docs) {
-        batch.update(doc.reference, {
-          'deleted': true,
-          'updatedAt': FieldValue.serverTimestamp(),
-        });
-      }
-
-      final sessionDoc = firestore
-          .collection('users')
-          .doc(userId)
-          .collection('sessions')
-          .doc(id);
-
-      final sessionSnapshot = await sessionDoc.get();
-      if (sessionSnapshot.exists) {
-        batch.update(sessionDoc, {
-          'deleted': true,
-          'updatedAt': FieldValue.serverTimestamp(),
-        });
-      }
-
-      await batch.commit();
-    }
+    // a session this device never stored is deleted through a tombstone that sync pushes
+    final now = _now();
+    await _db.putSession(
+      LocalSession(
+        id: id,
+        uid: _db.currentUid!,
+        courseId: courseId,
+        startUtcMs: startUtc.toUtc().millisecondsSinceEpoch,
+        endUtcMs: endUtc.toUtc().millisecondsSinceEpoch,
+        seconds: endUtc.difference(startUtc).inSeconds,
+        createdAtMs: now,
+        updatedAtMs: now,
+        deleted: true,
+      ),
+    );
+    final day = startUtc.toLocal();
+    _sessionUpdateController.add([DateTime(day.year, day.month, day.day)]);
   }
 
   static Future<void> setSessionNotes(String id, String? notes) async {
@@ -1277,8 +1254,6 @@ class Storage {
   }
 
   // legacy per-view habit ordering was removed in favour of a global sortorder
-
-  // --- Habit Cache Methods ---
 
   static List<LocalHabit> getHabitsFromCache({bool includeDeleted = false}) {
     _ensureUser();

@@ -18,6 +18,8 @@ class LocalDatabase {
 
   bool _initialized = false;
   String? _currentUid;
+  // completes once the last requested open settles, never with an error
+  Future<void>? _openQueue;
 
   Box<LocalUserDoc>? _userBox;
   Box<LocalCourse>? _coursesBox;
@@ -42,11 +44,23 @@ class LocalDatabase {
   }
 
   Future<void> openForUser(String uid) async {
-    await initCore();
-    if (_currentUid == uid) return;
-    await close();
-    _currentUid = uid;
+    // opens run one after another, a later account must not close boxes still opening
+    final previous = _openQueue;
+    final settled = Completer<void>();
+    _openQueue = settled.future;
+    try {
+      if (previous != null) await previous;
+      await initCore();
+      if (_currentUid == uid) return;
+      await _open(uid);
+    } finally {
+      settled.complete();
+      if (identical(_openQueue, settled.future)) _openQueue = null;
+    }
+  }
 
+  Future<void> _open(String uid) async {
+    await close();
     // open all boxes in parallel for faster startup
     final results = await Future.wait([
       Hive.openBox<LocalUserDoc>('${uid}_user'),
@@ -77,6 +91,8 @@ class LocalDatabase {
     _habitHistoryBox = results[10] as Box<LocalHabitHistory>;
     _courseGradesBox = results[11] as Box<LocalCourseGrade>;
     _semestersBox = results[12] as Box<LocalSemester>;
+    // set only once every box is open, a failed open leaves no account behind
+    _currentUid = uid;
   }
 
   Future<void> close() async {
@@ -120,8 +136,13 @@ class LocalDatabase {
     if (existing != null) {
       return existing;
     }
-    final now = _now();
-    final created = LocalUserDoc(id: uid, uid: uid, updatedAtMs: now);
+    // clean and older than any remote doc, so the first pull wins over these defaults
+    final created = LocalUserDoc(
+      id: uid,
+      uid: uid,
+      updatedAtMs: 0,
+      dirty: false,
+    );
     box.put(uid, created);
     return created;
   }
@@ -278,6 +299,8 @@ class LocalDatabase {
       _metaBox?.clear() ?? Future.value(),
       _peerSessionsBox?.clear() ?? Future.value(),
       _peerCoursesBox?.clear() ?? Future.value(),
+      _habitsBox?.clear() ?? Future.value(),
+      _habitHistoryBox?.clear() ?? Future.value(),
       _courseGradesBox?.clear() ?? Future.value(),
       _semestersBox?.clear() ?? Future.value(),
     ]);
