@@ -61,10 +61,10 @@ Neither script writes anything, and neither takes a host, port or URL.
 Firebase check, from `functions`:
 
 ```bash
-node scripts/deletion_drill.js --uid <uid>
+GCLOUD_PROJECT=<project id> node scripts/deletion_drill.js --uid <uid>
 ```
 
-It first prints the project it reads and whether Firestore and Auth are `live` or an
+It refuses to run without `GCLOUD_PROJECT`. It first prints the project it reads and whether Firestore and Auth are `live` or an
 `emulator`; check that line before trusting the rest. Then it prints `ok` or `LEFT <what>`
 per check, the number of former groups it checked, then the event status and one line per
 module with its delivery status, attempts and last HTTP status. Without `deletedUsers/<uid>`

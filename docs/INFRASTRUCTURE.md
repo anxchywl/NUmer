@@ -262,7 +262,9 @@ The commands in this section are owner commands. The order of the next release i
 - Android release signing reads `key.properties` in `android/` (`keyAlias`, `keyPassword`,
   `storeFile`, `storePassword`), which is git-ignored. The `numerDebugSigning` Gradle property
   is for the CI size job only.
-- Switch to the production native files, then build with the production keys:
+- Switch to the production native files, then build with the production keys. A production
+  release build without the key of its platform refuses to start, which includes
+  `flutter run --release`:
 
   ```bash
   flutter build appbundle --dart-define=FIREBASE_ANDROID_API_KEY=<key>
@@ -276,6 +278,9 @@ The commands in this section are owner commands. The order of the next release i
   flutter build macos --dart-define=FIREBASE_IOS_API_KEY=<key>
   ```
 
+- The Live Activity extension takes its version and build number from the same `version`.
+- The app's privacy manifest is `ios/Runner/PrivacyInfo.xcprivacy`; a new kind of collected
+  data or required-reason API is declared there.
 - `./scripts/check_size_budget.sh` compares the download size with
   `scripts/size_baseline.txt`; `--record` writes a new baseline.
 - Modules depend on `packages/numer_ui` by the tag `numer-ui-v<version>` and on the identity
@@ -296,9 +301,9 @@ It builds the functions and deploys functions, rules and indexes to the `staging
 refuses a missing alias, the production id and a missing `functions/.env.<staging id>`;
 `DRY_RUN=1` prints the command without building. It sets no secrets and no TTL policies.
 
-The table is the order for a fresh project. For the current production rollout,
-[USER_ACTIONS.md](numer2/USER_ACTIONS.md) is authoritative: follow its steps and checks where
-the two differ.
+The table is the order for a fresh project. For the current production rollout, the
+[release plan](numer2/RELEASE.md) is authoritative for the order, and
+[USER_ACTIONS.md](numer2/USER_ACTIONS.md) has the steps and checks.
 
 | Order | What | Why in this place | Rollback and care |
 |-------|------|-------------------|-------------------|
@@ -328,6 +333,10 @@ firebase deploy --only firestore:indexes --project numer-60744
 ```bash
 firebase deploy --only functions --project numer-60744
 ```
+
+A functions deploy builds first (`predeploy` in `firebase.json`). Name the project on every
+command: `default` in `.firebaserc` is production, so `npm run deploy` in `functions/` takes
+`-- --project <project id>`.
 
 The backfills run from `functions/` after `npm run build`, with
 `GOOGLE_APPLICATION_CREDENTIALS` set. Run each with `--dry-run` first; both are safe to repeat.
@@ -546,9 +555,10 @@ one read per course on its next event, not a full rebuild, and the stats hash ke
 form, so the group documents are not rewritten. During a rollout an old instance rewrites the
 state without these fields and the next new instance reads the courses again, so deploy
 `onStudySessionWrite` and `onCourseWrite` together. After a rollback the old code leaves every
-`courseBreakdown` document frozen; delete them at once by iterating the `users` documents and
-deleting `users/{uid}/aggregates/courseBreakdown` directly, so readers fall back to the empty
-case and a course hidden after the rollback does not stay visible to co-members.
+`courseBreakdown` document frozen; delete them at once with
+`functions/scripts/delete_course_breakdowns.js` (owner command; `GCLOUD_PROJECT` required, it
+only counts without `--apply`), so readers fall back to the empty case and a course hidden after
+the rollback does not stay visible to co-members.
 
 ### Account deletion
 
@@ -636,10 +646,11 @@ grants nothing:
 | `numer:editor` | publishing and retracting news announcements |
 
 The first administrator is created locally (owner command, needs
-`GOOGLE_APPLICATION_CREDENTIALS`):
+`GOOGLE_APPLICATION_CREDENTIALS`; the script refuses to run without `GCLOUD_PROJECT` and prints
+the target):
 
 ```bash
-(cd functions && npm run roles:set -- --uid <uid> --roles <comma list> --dry-run)
+(cd functions && GCLOUD_PROJECT=<project id> npm run roles:set -- --uid <uid> --roles <comma list> --dry-run)
 ```
 
 Without `--dry-run` it writes. Afterwards administrators call `setUserRoles`, which requires
@@ -709,14 +720,14 @@ RU and KK, at most 100 characters each), optional `body` (400 each), `pinned`, o
 `publishedAt`, `authorUid` and `retracted`.
 
 Without the app, an editor script does the same (owner commands, need
-`GOOGLE_APPLICATION_CREDENTIALS`; `--dry-run` is optional):
+`GOOGLE_APPLICATION_CREDENTIALS` and `GCLOUD_PROJECT`; `--dry-run` is optional):
 
 ```bash
-(cd functions && npm run feed:publish -- --file <json> --dry-run)
+(cd functions && GCLOUD_PROJECT=<project id> npm run feed:publish -- --file <json> --dry-run)
 ```
 
 ```bash
-(cd functions && npm run feed:publish -- --retract <id> --dry-run)
+(cd functions && GCLOUD_PROJECT=<project id> npm run feed:publish -- --retract <id> --dry-run)
 ```
 
 The composer writes the one document clients read, `feed/current` (`items`, `composedAt`,
@@ -812,7 +823,7 @@ steps.
 The Firebase half of the deletion drill (owner command):
 
 ```bash
-(cd functions && node scripts/deletion_drill.js --uid <uid>)
+(cd functions && GCLOUD_PROJECT=<project id> node scripts/deletion_drill.js --uid <uid>)
 ```
 
 Standing duties: read the monitor's alerts (a restore test older than 8 days is one), and restore

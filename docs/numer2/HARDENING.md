@@ -42,8 +42,8 @@ Status: ⏳ to do, 🔄 in progress, ✅ merged.
 
 | | Task | Closes | Sev | Size |
 |---|---|---|---|---|
-| 🔄 | H-17 Release plan you can follow | `RELEASE.md` §3 in the documented order; create `functions/.env.numer-60744`; `predeploy` build hook; a rollback per step; one version history (2.0.0+33); `--project` everywhere and scripts that print their target; tags in §0; staging checks that can pass | critical | M |
-| 🔄 | H-18 Store builds | iOS `PrivacyInfo.xcprivacy`; extension version from the app; release builds refuse an empty Firebase key; remove unused foreground service permissions; stale entitlement and display name | critical | S |
+| ✅ | H-17 Release plan you can follow | `RELEASE.md` §3 in the documented order; create `functions/.env.numer-60744`; `predeploy` build hook; a rollback per step; one version history (2.0.0+33); `--project` everywhere and scripts that print their target; tags in §0; staging checks that can pass | critical | M |
+| ✅ | H-18 Store builds | iOS `PrivacyInfo.xcprivacy`; extension version from the app; release builds refuse an empty Firebase key; remove unused foreground service permissions; stale entitlement and display name | critical | S |
 | ⏳ | H-19 Store compliance steps | publish the policy, App Privacy and Data safety, a deletion link outside the app, App Review notes and modules disclosed with 2.0.0, a production App Check and bundle id gate | high | M |
 | ⏳ | H-20 Missing owner scripts | `send_update_reminder.js` and `delete_email_index.js`, which C-7 refers to | medium | M |
 | ⏳ | H-21 Backups off the host | Clavis and Events copy backups off the server; restore replays newer account events | medium | M |

@@ -2,13 +2,13 @@
 
 **Recommended model:** opus   **Effort:** medium
 **Risk:** high   **Est.:** 4 h
-**Repo / working dir:** NUmer (`anxchywl/NUmer`) @ `main`   **Depends on:** P0-04, P0-11, P1-06, P1-07, and the owner's confirmation that at least 90% of weekly active users run 1.2.0 or later
+**Repo / working dir:** NUmer (`anxchywl/NUmer`) @ `main`   **Depends on:** P0-04, P0-11, P1-06, P1-07, and the owner's confirmation that at least 90% of weekly active users run 2.0.0 (build 33) or later
 
 ## Goal
 Close what stage 1 had to leave open for the sake of installed versions: other users'
 `users/{uid}` documents are still readable by any signed-in user, unverified accounts can
 write, and `email_index` still accepts writes. This stage degrades app versions older than
-1.2.0, so it is prepared now and deployed only when the owner says adoption is high enough.
+2.0.0 (build 33), so it is prepared now and deployed only when the owner says adoption is high enough.
 
 ## Read first
 - `AGENTS.md`
@@ -19,14 +19,14 @@ write, and `email_index` still accepts writes. This stage degrades app versions 
 - `functions/src/nudges/send_nudge.ts` (how the receiver's language is chosen)
 
 ## Context
-- App versions from 1.2.0 on: read peers from `publicProfiles`, never read or write
+- App versions from 2.0.0 (build 33) on: read peers from `publicProfiles`, never read or write
   `email_index`, refresh the ID token right after verifying an email, delete accounts
   through the callable only, and write `users/{uid}.appBuild` with their build number.
 - Older versions after this stage: leaderboards lose live names and avatars of other members
   (they fall back to the aggregate copy); a sign-up on an old version reports a false error;
   a freshly verified account on an old version cannot write for up to an hour.
 - `request.auth.token.email_verified` is the verified flag in rules.
-- Group deletion is done by `deleteGroupCallable` in every version from 1.2.0 on.
+- Group deletion is done by `deleteGroupCallable` in every version from 2.0.0 (build 33) on.
 - Most blocks in the rules file use the combined form `allow read, write: if X;`, where
   `write` covers create, update and delete.
 - `appBuild` on the user document is a number (the build number). A missing or non-number
@@ -117,6 +117,6 @@ Branch `numer2/p1-08-rules-stage-2`, one commit, message `fix: tighten firestore
 Report: files changed, the output of each acceptance command, anything you could not verify, and user actions still pending.
 
 ## Stop and ask if
-- A 1.2.0 code path writes under `users/{uid}` before the email is verified (trace `AuthController` from sign-up to the first write).
-- A 1.2.0 code path still reads another user's `users/{uid}` (`grep -rn "collection('users')" lib`).
-- The current client deletes a group document or a document under a group directly (`grep -rn "\.delete()" lib/features/groups lib/features/auth`); versions older than 1.2.0 do not count.
+- A 2.0.0 (build 33) code path writes under `users/{uid}` before the email is verified (trace `AuthController` from sign-up to the first write).
+- A 2.0.0 (build 33) code path still reads another user's `users/{uid}` (`grep -rn "collection('users')" lib`).
+- The current client deletes a group document or a document under a group directly (`grep -rn "\.delete()" lib/features/groups lib/features/auth`); versions older than 2.0.0 (build 33) do not count.
