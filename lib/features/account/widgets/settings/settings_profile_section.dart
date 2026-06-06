@@ -46,6 +46,7 @@ class SettingsProfileSection extends StatelessWidget {
       primaryButtonLabel: AppLocalizations.of(context)!.save,
       onSubmit: (data) async {
         final appState = context.read<AppState>();
+        auth.updateDisplayName(data.name);
         await appState.saveProfile(
           name: data.name,
           goal: data.goal,
@@ -53,7 +54,6 @@ class SettingsProfileSection extends StatelessWidget {
           contact: data.contact,
           avatarIndex: data.avatarIndex,
           avatarColorValue: data.avatarColorValue,
-          uid: auth.currentUser?.uid,
         );
       },
     );

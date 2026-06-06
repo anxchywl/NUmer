@@ -1,13 +1,10 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:numer_app/core/notifications/notifications.dart';
 import 'package:numer_app/core/notifications/push_taps.dart';
@@ -15,25 +12,23 @@ import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/data/user_storage.dart';
 import 'package:numer_app/core/data/local_database.dart';
+import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'account_deletion.dart';
 import 'auth_code_api.dart';
 import 'auth_error_kind.dart';
-import 'auth_write_gates.dart';
+import 'bootstrap_wait.dart';
 import 'email_verification.dart';
 import 'local_user_data.dart';
 import 'nudge_title.dart';
 import 'password_reset.dart';
+import 'device_id.dart';
+import 'profile_document.dart';
+import 'pending_nudges.dart';
+import 'push_token.dart';
 
 export 'account_deletion.dart';
 export 'auth_error_kind.dart';
-
-class AuthFailure implements Exception {
-  final String message;
-  AuthFailure(this.message);
-
-  @override
-  String toString() => message;
-}
+export 'bootstrap_wait.dart' show AuthFailure;
 
 class AuthController extends ChangeNotifier
     with EmailVerification, PasswordReset {
@@ -42,14 +37,17 @@ class AuthController extends ChangeNotifier
     FirebaseFirestore? firestore,
     FirebaseFunctions? functions,
     AuthCodeApi? codeApi,
+    CrashReporter? crashReporter,
   }) : _auth = auth ?? FirebaseAuth.instance,
        _firestore = firestore ?? FirebaseFirestore.instance,
        _functionsOverride = functions,
+       _crash = crashReporter ?? NoopCrashReporter(),
        codeApi = codeApi ?? FunctionsAuthCodeApi() {
     _subscription = _auth.authStateChanges().listen(_handleAuthState);
   }
 
   final FirebaseAuth _auth;
+  final CrashReporter _crash;
   final FirebaseFirestore _firestore;
   final FirebaseFunctions? _functionsOverride;
   @override
@@ -63,6 +61,8 @@ class AuthController extends ChangeNotifier
 
   User? _currentUser;
   Map<String, dynamic>? _profileData;
+  Map<String, dynamic>? _localProfile;
+  SyncStatus? _lastSyncStatus;
   bool _profileReady = false;
   bool _isBusy = false;
   bool _initialized = false;
@@ -77,7 +77,9 @@ class AuthController extends ChangeNotifier
   User? get currentUser => _currentUser;
   @override
   FirebaseAuth get firebaseAuth => _auth;
-  Map<String, dynamic>? get profile => _profileData;
+  Map<String, dynamic>? get profile => _localProfile == null
+      ? _profileData
+      : {...?_profileData, ..._localProfile!};
   bool get isProfileReady => _profileReady;
   bool get isBusy => _isBusy;
   bool get isInitialized => _initialized;
@@ -94,20 +96,50 @@ class AuthController extends ChangeNotifier
   }
 
   void attachSyncService(SyncService service) {
+    _syncService?.removeListener(_retryWhenOnline);
     _syncService = service;
+    service.addListener(_retryWhenOnline);
+  }
+
+  // a first sign-in that timed out offline prepares again once the device is back online
+  void _retryWhenOnline() {
+    final status = _syncService?.status;
+    final cameOnline =
+        _lastSyncStatus == SyncStatus.offline && status != SyncStatus.offline;
+    _lastSyncStatus = status;
+    if (cameOnline && preparationFailed) unawaited(retryPreparation());
+  }
+
+  // a failed preparation never becomes ready, a full cache lets the user in anyway
+  bool get preparationFailed => lastPreparationError != null && !isSyncReady;
+
+  Future<void> retryPreparation() async {
+    final user = _currentUser;
+    if (user == null || !user.emailVerified) return;
+    lastPreparationError = null;
+    notifyListeners();
+    // a running sync ignores a second start, so the failed first pull runs again here
+    final sync = _syncService;
+    if (sync != null && sync.uid == user.uid && !sync.hasPulledUser) {
+      await sync.syncNow(full: true, startup: true);
+    }
+    if (_currentUser?.uid != user.uid) return;
+    _startPreparation(user);
+    notifyListeners();
   }
 
   void clearForcedLogoutFlag() {
-    if (_forcedLoggedOut) {
-      _forcedLoggedOut = false;
-      notifyListeners();
-    }
+    if (!_forcedLoggedOut) return;
+    _forcedLoggedOut = false;
+    notifyListeners();
   }
 
   void _handleAuthState(User? user) {
     final previousUid = _currentUser?.uid;
     _currentUser = user;
     _initialized = true;
+    // firebase can switch accounts without a null event in between
+    if (user?.uid != previousUid) _localProfile = null;
 
     if (user == null) {
       _requiresEmailVerification = false;
@@ -118,6 +150,9 @@ class AuthController extends ChangeNotifier
       _profileReady = false;
       _isBootstrapping = false;
       _isSigningOut = false;
+      _profileSub?.cancel();
+      _profileSub = null;
+      _localProfile = null;
       _fcmTokenSub?.cancel();
       _fcmMessageSub?.cancel();
       _nudgesSub?.cancel();
@@ -144,7 +179,7 @@ class AuthController extends ChangeNotifier
     _isSigningOut = false;
     // creating the profile writes fcmEnabled false, so the token must be saved after it
     unawaited(
-      _ensureProfileDocument(user).whenComplete(() async {
+      ensureProfileDocument(_firestore, user).whenComplete(() async {
         if (_currentUser?.uid != user.uid) return;
         await _registerPushToken(user);
       }),
@@ -172,6 +207,7 @@ class AuthController extends ChangeNotifier
             }
           })
           .catchError((error, stack) {
+            if (!identical(_initializingUser, future)) return;
             if (kDebugMode) {
               print('Failed to prepare user data: $error\n$stack');
             }
@@ -184,32 +220,31 @@ class AuthController extends ChangeNotifier
   AuthErrorKind? lastPreparationError;
 
   Future<void> _performSignOutCleanup(String? previousUid) async {
-    // Push any pending changes to Firebase before logout
-    try {
-      await _syncService?.pushDirty();
-    } catch (e) {
-      if (kDebugMode) {
-        print('Failed to push dirty data on logout: $e');
-      }
-    }
-
-    final erase = !hasUnsyncedChanges(LocalDatabase.instance);
-    await _syncService?.stop();
-    if (previousUid != null) {
-      await _clearLocalUserData(previousUid, erase: erase);
-    } else {
+    if (previousUid == null) {
       await Storage.closeForSignOut();
+      return;
     }
+    final sync = _syncService;
+    final closed = await closeSignedOutUser(
+      previousUid,
+      stopSync: sync?.uid == previousUid ? sync!.stop : null,
+    );
+    if (closed) await Notifs.cancelAll();
   }
 
   Future<void> _prepareUser(User user) async {
+    // a direct switch stops the old account's sync before the next boxes open
+    final previousSync = _syncService;
+    if (previousSync?.uid != null && previousSync?.uid != user.uid) {
+      await previousSync?.stop();
+    }
     await Storage.configureForUser(user.uid);
-    final deviceId = await _ensureDeviceId();
+    final deviceId = await ensureDeviceId();
     final hasLocalCache = LocalDatabase.instance.hasBootstrapCache();
     final needsBootstrap = !hasLocalCache;
     final existingBootstrapVersion = await Storage.getBootstrapVersionFlag();
-
-    // Seed profile + sync readiness from local cache for fast return-user startup
+    // a preparation that outlived its account must not seed the next one
+    if (_currentUser?.uid != user.uid) return;
     final localProfile = LocalDatabase.instance.userDocOrNull;
     if (localProfile != null) {
       _profileData ??= {
@@ -218,6 +253,11 @@ class AuthController extends ChangeNotifier
         'profileComplete': localProfile.profileComplete,
         'onboardingCompleted': localProfile.onboardingCompleted,
       };
+      // a profile completed offline stays complete when the cached server doc lacks it
+      final localName = localProfile.profileName?.trim() ?? '';
+      if (localProfile.profileComplete && localName.isNotEmpty) {
+        _localProfile ??= completedProfile(localName);
+      }
       _profileReady = true;
     }
     if (hasLocalCache) {
@@ -234,7 +274,7 @@ class AuthController extends ChangeNotifier
         bootstrap: needsBootstrap,
       );
       if (needsBootstrap) {
-        await _waitForBootstrapData();
+        await waitForBootstrapData(_syncService);
       }
       if (needsBootstrap || existingBootstrapVersion == null) {
         await Storage.setBootstrapVersionFlag(Storage.bootstrapVersion);
@@ -244,23 +284,6 @@ class AuthController extends ChangeNotifier
         _isBootstrapping = false;
         notifyListeners();
       }
-    }
-  }
-
-  Future<void> _waitForBootstrapData() async {
-    final sync = _syncService;
-    if (sync == null) return;
-    final deadline = DateTime.now().add(const Duration(seconds: 15));
-    while (sync.lastPull == null &&
-        !sync.hasPulledUser &&
-        sync.lastError == null) {
-      if (DateTime.now().isAfter(deadline)) {
-        break;
-      }
-      await Future.delayed(const Duration(milliseconds: 150));
-    }
-    if (sync.lastPull == null && !sync.hasPulledUser) {
-      throw AuthFailure(sync.lastError ?? 'bootstrap timed out');
     }
   }
 
@@ -277,13 +300,13 @@ class AuthController extends ChangeNotifier
 
       final token = await messaging.getToken();
       if (token != null && token.isNotEmpty) {
-        await _saveFcmToken(user.uid, token);
+        await saveFcmToken(_firestore, user.uid, token);
       }
 
       _fcmTokenSub?.cancel();
       _fcmTokenSub = messaging.onTokenRefresh.listen((newToken) async {
         if (newToken.isEmpty) return;
-        await _saveFcmToken(user.uid, newToken);
+        await saveFcmToken(_firestore, user.uid, newToken);
       });
 
       _fcmMessageSub?.cancel();
@@ -298,61 +321,6 @@ class AuthController extends ChangeNotifier
     }
   }
 
-  Future<void> _saveFcmToken(String uid, String token) async {
-    final prefs = await SharedPreferences.getInstance();
-    final tokenKey = 'fcm_saved_token_$uid';
-    final savedAtKey = 'fcm_saved_at_$uid';
-    final nowMs = DateTime.now().millisecondsSinceEpoch;
-    if (!shouldSaveFcmToken(
-      token,
-      prefs.getString(tokenKey),
-      prefs.getInt(savedAtKey),
-      nowMs,
-    )) {
-      return;
-    }
-    final platform = kIsWeb
-        ? 'web'
-        : defaultTargetPlatform.toString().split('.').last;
-    final tokenRef = _firestore
-        .collection('users')
-        .doc(uid)
-        .collection('fcmTokens')
-        .doc(token);
-    await tokenRef.set({
-      'token': token,
-      'platform': platform,
-      'updatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
-    await _firestore.collection('users').doc(uid).set({
-      'fcmEnabled': true,
-      'fcmTokenUpdatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
-    await prefs.setString(tokenKey, token);
-    await prefs.setInt(savedAtKey, nowMs);
-  }
-
-  Future<String> _ensureDeviceId() async {
-    final prefs = await SharedPreferences.getInstance();
-    const key = 'device_id';
-    final existing = prefs.getString(key);
-    if (existing != null && existing.isNotEmpty) {
-      return existing;
-    }
-
-    List<int> bytes;
-    try {
-      final rand = Random.secure();
-      bytes = List<int>.generate(16, (_) => rand.nextInt(256));
-    } on UnsupportedError {
-      final rand = Random();
-      bytes = List<int>.generate(16, (_) => rand.nextInt(256));
-    }
-    final generated = base64UrlEncode(bytes).replaceAll('=', '');
-    await prefs.setString(key, generated);
-    return generated;
-  }
-
   Future<void> _handleForcedLogout() async {
     if (_forcedLoggedOut) return;
     _forcedLoggedOut = true;
@@ -363,12 +331,6 @@ class AuthController extends ChangeNotifier
   Future<void> _clearLocalUserData(String uid, {required bool erase}) async {
     await closeLocalUserData(uid, erase: erase);
     await Notifs.cancelAll();
-  }
-
-  Future<void> reloadUser() async {
-    try {
-      await _currentUser?.reload();
-    } catch (_) {}
   }
 
   void _setBusy(bool value) {
@@ -531,67 +493,32 @@ class AuthController extends ChangeNotifier
     }
   }
 
-  Future<void> _ensureProfileDocument(User user) async {
-    final docRef = _firestore.collection('users').doc(user.uid);
-    final snapshot = await docRef.get();
-    if (!snapshot.exists) {
-      await docRef.set({
-        'displayName': user.displayName ?? '',
-        'email': user.email,
-        'createdAt': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
-        'profileName': user.displayName ?? '',
-        'profileComplete': false,
-        'groupIds': <String>[],
-        'isNewUser': true,
-        'timezoneOffsetMinutes': DateTime.now().timeZoneOffset.inMinutes,
-        'allowNudges': true,
-        'fcmEnabled': false,
-      });
-      return;
-    }
+  // offline the user doc reaches the server only after sync, the gate goes on now
+  void applyLocalProfile(String name) {
+    _localProfile = completedProfile(name);
+    updateDisplayName(name);
+    notifyListeners();
+  }
 
-    final data = snapshot.data() ?? {};
-    final updates = <String, dynamic>{};
-    final existingDisplayName = (data['displayName'] as String?)?.trim();
-    final existingProfileName = (data['profileName'] as String?)?.trim();
-    final userDisplayName = user.displayName?.trim();
-    if (existingProfileName == null || existingProfileName.isEmpty) {
-      if (userDisplayName != null && userDisplayName.isNotEmpty) {
-        updates['profileName'] = userDisplayName;
-        updates['displayName'] = userDisplayName;
-      }
-    } else if (existingDisplayName != existingProfileName) {
-      updates['displayName'] = existingProfileName;
-    } else if ((existingDisplayName == null || existingDisplayName.isEmpty) &&
-        (userDisplayName != null && userDisplayName.isNotEmpty)) {
-      updates['displayName'] = userDisplayName;
-    }
-    if ((data['email'] as String?) != user.email) {
-      updates['email'] = user.email;
-    }
-    if (data['updatedAt'] == null) {
-      updates['updatedAt'] = FieldValue.serverTimestamp();
-    }
-    final currentOffset = DateTime.now().timeZoneOffset.inMinutes;
-    if (data['timezoneOffsetMinutes'] != currentOffset) {
-      updates['timezoneOffsetMinutes'] = currentOffset;
-    }
-    if (data['allowNudges'] == null) {
-      updates['allowNudges'] = true;
-    }
-    if (data['fcmEnabled'] == null) {
-      updates['fcmEnabled'] = false;
-    }
-    if (updates.isNotEmpty) {
-      updates['updatedAt'] = FieldValue.serverTimestamp();
-      await docRef.set(updates, SetOptions(merge: true));
-    }
+  // the auth profile follows when the network allows, the user doc syncs from hive
+  void updateDisplayName(String name) {
+    final user = _currentUser;
+    if (user == null || user.displayName == name) return;
+    unawaited(
+      user
+          .updateDisplayName(name)
+          .catchError(
+            (Object error, StackTrace stack) =>
+                _crash.recordError(error, stack),
+            test: (e) => e is FirebaseAuthException,
+          ),
+    );
   }
 
   void _listenToProfile(User? user) {
     _profileSub?.cancel();
     _profileData = null;
+    _localProfile = null;
     _profileReady = false;
     if (user == null) return;
     _profileSub = _firestore
@@ -601,6 +528,7 @@ class AuthController extends ChangeNotifier
         .listen(
           (snapshot) {
             _profileData = snapshot.data();
+            if (_profileData?['profileComplete'] == true) _localProfile = null;
             _profileReady = true;
             notifyListeners();
           },
@@ -613,44 +541,17 @@ class AuthController extends ChangeNotifier
             notifyListeners();
           },
         );
-    _listenForPendingNudges(user.uid); // Added this line
   }
 
   void _listenForPendingNudges(String uid) {
     _nudgesSub?.cancel();
-    _nudgesSub = _firestore
-        .collection('nudges')
-        .where('receiverId', isEqualTo: uid)
-        .where('status', isEqualTo: 'pending')
-        .snapshots()
-        .listen(
-          (snapshot) async {
-            for (var change in snapshot.docChanges) {
-              if (change.type == DocumentChangeType.added) {
-                final data = change.doc.data();
-                if (data == null) continue;
-
-                final title =
-                    data['title'] as String? ?? await fallbackNudgeTitle();
-                final body = data['body'] as String? ?? '';
-
-                if (body.isNotEmpty) {
-                  showNudge(title, body, uid: uid);
-                }
-
-                change.doc.reference.update({'status': 'delivered'});
-              }
-            }
-          },
-          onError: (e) {
-            if (kDebugMode) print('Nudges listener error: $e');
-          },
-        );
+    _nudgesSub = listenForPendingNudges(_firestore, uid, _crash);
   }
 
   @override
   void dispose() {
     _subscription.cancel();
+    _syncService?.removeListener(_retryWhenOnline);
     _profileSub?.cancel();
     _fcmTokenSub?.cancel();
     _fcmMessageSub?.cancel();

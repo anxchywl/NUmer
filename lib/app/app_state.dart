@@ -319,7 +319,8 @@ class AppState extends ChangeNotifier {
     _syncService?.addAfterPullListener(_handleRemoteRefresh);
     _syncService?.onBeforeStop = () async {
       await stopAndSaveAllActiveSessions();
-      await _syncService?.syncNow();
+      // the sessions just stopped go out before the account closes, stop bounds the wait
+      await _syncService?.pushNow();
     };
     if (_syncService == null) {
       _hydrated = true;
@@ -921,7 +922,6 @@ class AppState extends ChangeNotifier {
 
   bool get hasProfile => profileName != null && profileName!.trim().isNotEmpty;
 
-  // saves the user profile locally and, when a uid is given, pushes it to the remote doc
   Future<void> saveProfile({
     required String name,
     String? goal,
@@ -929,7 +929,6 @@ class AppState extends ChangeNotifier {
     String? contact,
     int? avatarIndex,
     int? avatarColorValue,
-    String? uid, // optional uid for a direct remote update
   }) async {
     final normalizedName = name.trim();
     if (normalizedName.isEmpty) return;
@@ -959,45 +958,6 @@ class AppState extends ChangeNotifier {
     ]);
     await Storage.setProfilePromptShown(true);
     _profilePromptCompleted = true;
-
-    // direct cloud update when a uid is provided, avoids waiting for periodic sync
-    if (uid != null) {
-      final cloudData = {
-        'displayName': profileName,
-        'profileName': profileName,
-        'major': major,
-        'profileGoal': profileGoal,
-        'profileContact': profileContact,
-        'profileComplete': true,
-        'avatarColorValue': avatarColorValue,
-        'profileAvatarColorValue': avatarColorValue,
-        'onboardingCompleted': true,
-        'updatedAt': FieldValue.serverTimestamp(),
-      };
-
-      if (profileAvatarImage != null) {
-        final b64 = base64Encode(profileAvatarImage!);
-        cloudData['avatarImageBase64'] = b64;
-        cloudData['profileAvatarImageBase64'] = b64;
-        cloudData['avatarIndex'] = FieldValue.delete();
-        cloudData['profileAvatarIndex'] = FieldValue.delete();
-      } else if (profileAvatarIndex != null) {
-        cloudData['avatarIndex'] = profileAvatarIndex;
-        cloudData['profileAvatarIndex'] = profileAvatarIndex;
-        cloudData['avatarImageBase64'] = FieldValue.delete();
-        cloudData['profileAvatarImageBase64'] = FieldValue.delete();
-      }
-
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(uid)
-          .set(cloudData, SetOptions(merge: true));
-    }
-
-    final user = FirebaseAuth.instance.currentUser;
-    if (user != null && user.displayName != profileName) {
-      await user.updateDisplayName(profileName);
-    }
 
     _triggerSync();
     notifyListeners();
@@ -2137,16 +2097,18 @@ class AppState extends ChangeNotifier {
       'pomodoros': pomos,
     });
 
-    // broadcast to remote
+    // the broadcast waits for the server, saving locally must not
     final sync = _syncService;
     if (sync != null) {
-      await _sendActiveSessionIfChanged(
-        sync,
-        isStudying: activeCourseId != null,
-        courseId: activeCourseId,
-        kind: activeKind,
-        start: activeStart,
-        expectedEnd: activeExpectedEnd,
+      unawaited(
+        _sendActiveSessionIfChanged(
+          sync,
+          isStudying: activeCourseId != null,
+          courseId: activeCourseId,
+          kind: activeKind,
+          start: activeStart,
+          expectedEnd: activeExpectedEnd,
+        ),
       );
     }
   }
@@ -2364,15 +2326,6 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  Future<void> clearAll() async {
-    await Storage.clearAll();
-    _resetFields();
-    await _saveActiveSession();
-    _isLoaded = true;
-    _hydrated = false;
-    notifyListeners();
-  }
-
   @override
   void dispose() {
     _midnightTimer?.cancel();
@@ -2382,12 +2335,8 @@ class AppState extends ChangeNotifier {
     super.dispose();
   }
 
-  Future<void> reset() async {
-    await clearAll();
-    _forgetSentSession();
-    _reloadRequested = false;
-    _isLoaded = false;
-  }
+  // in memory only, closeLocalUserData decides what leaves the disk
+  void reset() => unload();
 
   void unload() {
     _forgetSentSession();
@@ -2699,8 +2648,9 @@ class AppState extends ChangeNotifier {
       }
     }
 
-    // sync habits for this course and date
-    final user = FirebaseAuth.instance.currentUser;
+    final user = _habitService == null
+        ? null
+        : FirebaseAuth.instance.currentUser;
     if (user != null && _habitService != null) {
       // time habits, recalculate from remaining sessions
       unawaited(
@@ -2722,10 +2672,7 @@ class AppState extends ChangeNotifier {
     }
 
     _updateStreak();
-    // push the deletion immediately, delta sync only
-    if (_syncService != null) {
-      unawaited(_syncService!.pushDirty());
-    }
+    _triggerSync();
     notifyListeners();
   }
 

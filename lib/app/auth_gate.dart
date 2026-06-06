@@ -108,19 +108,8 @@ class _AuthGateState extends State<AuthGate> {
       return const EmailCodeScreen();
     }
 
-    if (auth.isBootstrapping || !auth.isSyncReady || !auth.isProfileReady) {
-      if (auth.isSigningOut) {
-        return _buildLoader(
-          context,
-          message:
-              AppLocalizations.of(context)?.loggingOut ??
-              'Logging out of account...',
-        );
-      }
-      return _buildLoader(context);
-    }
-
-    if (auth.lastPreparationError != null) {
+    // a failed preparation never becomes ready, so its error comes before the loader
+    if (auth.preparationFailed) {
       return Scaffold(
         body: Center(
           child: Column(
@@ -137,15 +126,25 @@ class _AuthGateState extends State<AuthGate> {
               ),
               const SizedBox(height: 24),
               ElevatedButton(
-                onPressed: () {
-                  auth.reloadUser();
-                },
+                onPressed: auth.retryPreparation,
                 child: const Text('Retry'),
               ),
             ],
           ),
         ),
       );
+    }
+
+    if (auth.isBootstrapping || !auth.isSyncReady || !auth.isProfileReady) {
+      if (auth.isSigningOut) {
+        return _buildLoader(
+          context,
+          message:
+              AppLocalizations.of(context)?.loggingOut ??
+              'Logging out of account...',
+        );
+      }
+      return _buildLoader(context);
     }
 
     final profileData = auth.profile;
