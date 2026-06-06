@@ -6,6 +6,7 @@ import 'package:numer_app/app/auth_gate.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
+import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/account/account.dart';
@@ -172,6 +173,7 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
+          Provider<CrashReporter>.value(value: NoopCrashReporter()),
           ChangeNotifierProvider<AppConfigService>.value(value: config),
           ChangeNotifierProvider<AuthController>.value(value: auth),
           ChangeNotifierProvider<AppState>.value(value: state),
@@ -206,7 +208,8 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(state.calls, ['stop', 'reflections', 'reset']);
-    expect(sync.pushes, 1);
+    // stopping sync pushes within its own budget, a second push here doubled the wait
+    expect(sync.pushes, 0);
     expect(upcoming.upcoming('u1'), isEmpty);
     expect(upcoming.upcoming('u2'), hasLength(1));
     expect(find.byType(SettingsScreen), findsNothing);

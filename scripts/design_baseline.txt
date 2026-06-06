@@ -32,7 +32,7 @@ text_literal	lib/features/account/widgets/settings/settings_identity_card.dart	2
 text_literal	lib/features/account/widgets/settings/settings_segment.dart	2
 text_literal	lib/features/account/widgets/settings/settings_switches_section.dart	1
 color_literal	lib/features/account/widgets/universal_avatar.dart	2
-print	lib/features/auth/data/auth_service.dart	5
+print	lib/features/auth/data/auth_service.dart	3
 shadow	lib/features/auth/screens/auth_screen.dart	3
 color_literal	lib/features/auth/screens/auth_screen.dart	2
 shadow	lib/features/auth/screens/profile_setup_screen.dart	1
