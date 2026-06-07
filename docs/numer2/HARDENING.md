@@ -16,7 +16,7 @@ Status: ⏳ to do, 🔄 in progress, ✅ merged.
 | 🔄 | H-03 Session lifecycle | `ModuleSession._refresh` signs out only on terminal auth codes; bootstrap Retry re-runs preparation and the error screen wins over the loader; claim the device and push on reconnect; incremental pull on reconnect | high | S |
 | ⏳ | H-04 Tombstones | sessions deleted as `{uid, deleted, updatedAt}` only, with a rule and a one-off strip script; habits and goals deleted with `deleted: true` instead of a server delete | high | M |
 | ⏳ | H-05 Local days | `dailySeries` and `getDailyTotals` by local day; DST-safe day steps; time zone fallback | medium | S |
-| ⏳ | H-06 Sync robustness | one rejected record no longer blocks all collections; server `updatedAt` kept after a push; user doc pushes only changed fields; `totalMinutes` merge; timer state survives a remote reload | medium | M |
+| ⏳ | H-06 Sync robustness | one rejected record no longer blocks all collections; server `updatedAt` kept after a push; user doc pushes only changed fields; `totalMinutes` merge; timer state survives a remote reload; the push writers in `sync_service.dart` set `dirty` and `updatedAtMs` before the commit, so `pushInBatches` must restore them, and should only read them | medium | M |
 | ⏳ | H-07 Push token per account | delete the token document and call `deleteToken()` at sign-out; the server removes a token from other users when it is registered | medium | M |
 
 ## Rules and functions (NUmer)
