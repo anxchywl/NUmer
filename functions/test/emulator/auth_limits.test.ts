@@ -1,7 +1,7 @@
 import { auth, db } from '../../src/shared/admin';
 import { handleSendEmailVerificationCode, handleVerifyEmailCode } from '../../src/auth/email_verification';
 import { handleRequestPasswordResetCode, handleVerifyPasswordResetCode } from '../../src/auth/password_reset';
-import { hit, windowRef } from '../../src/auth/rate_limits';
+import { globalSendShards, hit, windowRef } from '../../src/auth/rate_limits';
 import { ipHash } from '../../src/auth/context';
 import { sha256Hex } from '../../src/auth/codes';
 import { anonymous, clearAuthCollections, fakeDeps, reason, secret, signedIn, startTime, testIp } from './auth_helpers';
@@ -14,6 +14,12 @@ const rateLimited = { code: 'resource-exhausted', ...reason({ reason: 'rate-limi
 
 async function fill(key: string, windowSeconds: number, count: number) {
   await windowRef(key, windowSeconds, startTime).set({ count });
+}
+
+async function fillGlobal(flow: string) {
+  for (let shard = 0; shard < globalSendShards; shard++) {
+    await fill(`send:global:${flow}:${shard}`, 86400, 2000 / globalSendShards);
+  }
 }
 
 describe('auth rate limits', () => {
@@ -71,10 +77,10 @@ describe('auth rate limits', () => {
     expect((await db.doc(`authCodes/verify_${uid}`).get()).exists).toBe(false);
   });
 
-  it('refuses sends per ip after 10 an hour and skips the ip limit without an ip', async () => {
+  it('refuses sends per ip after 30 an hour and skips the ip limit without an ip', async () => {
     const { deps } = fakeDeps();
-    await fill(`send:ip:${testIpHash}`, 3600, 10);
-    await fill(`send:ip:${ipHash(secret, '')}`, 3600, 10);
+    await fill(`send:ip:${testIpHash}`, 3600, 30);
+    await fill(`send:ip:${ipHash(secret, '')}`, 3600, 30);
 
     await expect(handleRequestPasswordResetCode({ email }, anonymous(), deps)).rejects.toMatchObject(rateLimited);
     await expect(handleRequestPasswordResetCode({ email }, anonymous(''), deps)).resolves.toMatchObject({
@@ -114,7 +120,7 @@ describe('auth rate limits', () => {
 
   it('refuses verification sends after 2000 a day and still accepts resets', async () => {
     const { sender, deps } = fakeDeps();
-    await fill('send:global:verify', 86400, 2000);
+    await fillGlobal('verify');
 
     await expect(handleSendEmailVerificationCode({}, signedIn(uid, email), deps)).rejects.toMatchObject(rateLimited);
     await expect(handleRequestPasswordResetCode({ email }, anonymous(), deps)).resolves.toMatchObject({
@@ -125,7 +131,7 @@ describe('auth rate limits', () => {
 
   it('refuses reset sends after 2000 a day and still sends verification codes', async () => {
     const { sender, deps } = fakeDeps();
-    await fill('send:global:reset', 86400, 2000);
+    await fillGlobal('reset');
 
     await expect(handleRequestPasswordResetCode({ email }, anonymous(), deps)).rejects.toMatchObject(rateLimited);
     await expect(handleSendEmailVerificationCode({}, signedIn(uid, email), deps)).resolves.toMatchObject({
@@ -134,9 +140,9 @@ describe('auth rate limits', () => {
     expect(sender.sent).toHaveLength(1);
   });
 
-  it('refuses verification sends per ip after 10 an hour', async () => {
+  it('refuses verification sends per ip after 30 an hour', async () => {
     const { sender, deps } = fakeDeps();
-    await fill(`send:ip:${testIpHash}`, 3600, 10);
+    await fill(`send:ip:${testIpHash}`, 3600, 30);
 
     await expect(handleSendEmailVerificationCode({}, signedIn(uid, email), deps)).rejects.toMatchObject(rateLimited);
     await expect(handleSendEmailVerificationCode({}, signedIn(uid, email, false, ''), deps)).resolves.toMatchObject({

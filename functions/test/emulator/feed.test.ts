@@ -381,6 +381,28 @@ describe('announcement callables', () => {
     expect((await announcements.doc(id).get()).data()!.link).toBe(link);
   });
 
+  it('publishes once for a repeated request id', async () => {
+    const requestId = 'req-0123456789';
+
+    const first = await publish({ ...input, requestId }, editor);
+    const second = await publish({ ...input, title: { en: 'Changed' }, requestId }, editor);
+
+    expect(second).toEqual(first);
+    expect((await announcements.get()).size).toBe(1);
+    const doc = (await announcements.doc(first.id).get()).data()!;
+    expect(doc.title).toEqual({ en: 'Hello' });
+    expect(doc).not.toHaveProperty('requestId');
+  });
+
+  it.each([
+    ['a short request id', 'abc'],
+    ['a request id with a slash', 'req/0123456789'],
+    ['a numeric request id', 1234567890],
+  ])('rejects %s', async (_, requestId) => {
+    await expect(publish({ ...input, requestId }, editor)).rejects.toMatchObject({ code: 'invalid-argument' });
+    expect((await announcements.get()).empty).toBe(true);
+  });
+
   it('retracts an announcement', async () => {
     await seed('target', 1);
 

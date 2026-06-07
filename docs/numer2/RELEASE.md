@@ -316,6 +316,9 @@ the roles by running the command with `--roles ""`.
 
 ## 4. Release 2.0.0
 
+Every function from §3 must be live before the 2.0.0 build ships: without `joinPublicGroup`, a
+2.0.0 build answers every public group join with `not-found`.
+
 1. Check the production console first. The email code functions require App Check unless
    `AUTH_ENFORCE_APPCHECK=off`, and it is on by default, so an incomplete registration breaks
    sign-up.
@@ -408,7 +411,8 @@ Rollback, per step:
 When at least 90% of active devices run 2.0.0:
 
 1. C-7: rules stage 2, delete `email_index`, `DELETE_REQUIRES_RECENT_AUTH=on`,
-   `minSupportedBuild: 33`.
+   `minSupportedBuild: 33`. Stage 2 also closes the direct public join, the only path 1.0.3
+   has; until then the daily join limit binds 2.0.0 and later only.
 2. P5-04b in the next app release, then P5-04c and its rules (G-4).
 3. C-8: App Check, one callable at a time.
 

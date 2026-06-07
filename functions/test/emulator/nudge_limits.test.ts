@@ -1,6 +1,7 @@
 import * as admin from 'firebase-admin';
 import functionsTest from 'firebase-functions-test';
 import { db } from '../../src/shared/admin';
+import { clock } from '../../src/shared/clock';
 import { sendNudge } from '../../src/nudges/send_nudge';
 
 const test = functionsTest();
@@ -23,6 +24,7 @@ function send(senderId: string, groupId: string, targetUserId: string) {
 
 describe('sendNudge limits', () => {
   beforeAll(() => {
+    jest.spyOn(clock, 'now').mockReturnValue(Date.UTC(2026, 10, 28, 12));
     jest.spyOn(admin.messaging(), 'sendEachForMulticast').mockImplementation(async (message) => ({
       successCount: message.tokens.length,
       failureCount: 0,

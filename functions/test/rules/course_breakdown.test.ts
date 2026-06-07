@@ -60,8 +60,9 @@ describe('course breakdown rules', () => {
     await assertFails(as('peer').doc(BREAKDOWN).set({ courses: [] }));
   });
 
-  // the group aggregate stays public, which is why course names never go into it
-  it('still lets anyone read the public group aggregate', async () => {
-    await assertSucceeds(anon().doc('groups/PUB/aggregates/owner').get());
+  // any signed-in user reads a public group aggregate, which is why course names never go into it
+  it('lets a signed-in non-member read the public group aggregate but not a signed-out client', async () => {
+    await assertSucceeds(as('outsider').doc('groups/PUB/aggregates/owner').get());
+    await assertFails(anon().doc('groups/PUB/aggregates/owner').get());
   });
 });

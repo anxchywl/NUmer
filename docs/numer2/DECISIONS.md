@@ -235,6 +235,10 @@ users run a version that contains P0-11 and P1-06:**
 - Every write requires a verified email.
 - `email_index` closed and its data deleted.
 - The catch-all delete inside a group removed; group deletion is server-side only.
+- The direct public group join removed; joins go through `joinPublicGroup`, which limits them
+  per day (H-10). Needs the 90% on a version that contains H-10.
+- Session tombstones limited to `uid`, `deleted` and `updatedAt`. Needs the 90% on a version
+  that contains H-04.
 
 What stage 2 costs the remaining old versions: their leaderboards lose live names and
 avatars for other members (they fall back to the aggregate copy), and a sign-up made on an
@@ -293,7 +297,7 @@ recent sign-in is required from versions that can re-authenticate.
 | Verify | inside a Firestore transaction; attempts incremented before the result is known |
 | Reset | code verification returns a single-use `resetTicket` (10 minutes); completion sets the password, marks the email verified and revokes refresh tokens |
 | Enumeration | reset request always answers the same; the email is sent by a queue trigger so latency does not depend on whether the account exists. Sign-up still reveals an existing address (a Firebase limit); accepted |
-| Limits | 3 sends per address per 15 minutes and 10 per day; 5 per uid per hour; 10 per IP per hour; 15 failed verifies per address per day; a 2,000 per day global breaker; 60-second resend cooldown reported by the server |
+| Limits | 3 sends per address per 15 minutes and 10 per day; 5 per uid per hour; 10 per IP per hour (30 since H-11, for campus NAT); 15 failed verifies per address per day; a 2,000 per day global breaker; 60-second resend cooldown reported by the server |
 | Storage | `authCodes`, `authRateLimits`, `mailQueue`, `authAudit`: server-only, with TTL policies |
 | Verification send | inline in the callable (the caller is authenticated, so there is nothing to hide, and a failed send can be reported) |
 | IP | secondary signal only, hashed; the trusted source is measured on staging before it is relied on |
