@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
+import 'package:numer_app/features/groups/models/join_code.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/sheet_focus.dart';
 
@@ -85,9 +85,7 @@ class _JoinPrivateGroupDialogState extends State<JoinPrivateGroupDialog> {
         border: const OutlineInputBorder(),
         hintText: l10n.joinCodeHint,
       ),
-      inputFormatters: [
-        FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
-      ],
+      inputFormatters: joinCodeInputFormatters,
       onChanged: (_) => _validate(),
     );
   }

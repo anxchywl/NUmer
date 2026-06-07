@@ -5,6 +5,17 @@ import { requireAppCheck } from '../shared/app_check';
 import { assertId } from '../shared/validation';
 import { hasRole, mergeRoles, normalizeRoles, rolesOf } from './roles';
 
+async function targetUser(uid: string) {
+  try {
+    return await auth.getUser(uid);
+  } catch (error) {
+    if ((error as { code?: string }).code === 'auth/user-not-found') {
+      throw new functions.https.HttpsError('not-found', 'No user has this uid.');
+    }
+    throw error;
+  }
+}
+
 export const setUserRoles = functions.https.onCall(async (data, context) => {
   requireAppCheck(context, 'setUserRoles');
   if (!context.auth) {
@@ -25,7 +36,7 @@ export const setUserRoles = functions.https.onCall(async (data, context) => {
     throw new functions.https.HttpsError('failed-precondition', 'You cannot remove your own administrator role.');
   }
 
-  const { customClaims } = await auth.getUser(uid);
+  const { customClaims } = await targetUser(uid);
   const before = rolesOf(customClaims);
   await auth.setCustomUserClaims(uid, mergeRoles(customClaims, roles));
   // an issued token keeps a removed role until the user is forced to sign in again

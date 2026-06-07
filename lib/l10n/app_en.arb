@@ -348,6 +348,8 @@
   "joinGroupDialogMessage": "Enter the join code to access this private group.",
   "joinCodeHint": "e.g. ABC123",
   "publicGroups": "Public groups",
+  "joinLimitReached": "You can join up to 10 groups a day. Try again tomorrow.",
+  "joinTooManyAttempts": "Too many join attempts for this group. Try again later.",
   "joinError": "Could not join group: {error}",
   "@joinError": {
     "placeholders": {

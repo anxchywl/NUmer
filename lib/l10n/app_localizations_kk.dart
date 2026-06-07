@@ -751,6 +751,14 @@ class AppLocalizationsKk extends AppLocalizations {
   String get publicGroups => 'Ашық топтар';
 
   @override
+  String get joinLimitReached =>
+      'Күніне 10 топқа дейін қосылуға болады. Ертең қайталап көріңіз.';
+
+  @override
+  String get joinTooManyAttempts =>
+      'Бұл топқа қосылу әрекеттері тым көп. Кейінірек қайталаңыз.';
+
+  @override
   String joinError(String error) {
     return 'Топқа қосылу мүмкін болмады: $error';
   }
