@@ -78,6 +78,10 @@ describe('setUserRoles', () => {
       before: [],
       after: ['muto:admin'],
     });
+    const { at, expiresAt } = audit.docs[0].data();
+    const yearMs = 365 * 24 * 3600 * 1000;
+    // at is the server time and expiresAt the function's clock
+    expect(Math.abs(expiresAt.toMillis() - at.toMillis() - yearMs)).toBeLessThan(60 * 1000);
   });
 
   it('revokes refresh tokens when a role is removed', async () => {

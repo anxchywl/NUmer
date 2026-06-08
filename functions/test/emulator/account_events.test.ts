@@ -251,6 +251,51 @@ describe('account event delivery', () => {
     expect(warned.mock.calls).toEqual([['account_event_unrouted', { id: 'deleted_user-1' }]]);
   });
 
+  describe('retention', () => {
+    const ninetyDaysMs = 90 * 24 * hourMs;
+
+    it('expires an event 90 days after the run that delivered it to every target', async () => {
+      clavis.status = 500;
+      const targets = [mutoTarget, clavisTarget];
+      await deliverPending(await createEvent(), targets, new Date());
+      expect((await read()).expiresAt).toBeUndefined();
+      clavis.status = 200;
+      const delivered = later(16 * minuteMs);
+
+      await retryDueEvents(db, delivered, targets);
+
+      expect((await read()).expiresAt.toMillis()).toBe(delivered.getTime() + ninetyDaysMs);
+    });
+
+    it('keeps the first expiry when a concurrent run also finishes', async () => {
+      const ref = await createEvent();
+      const first = new Date();
+      const overtaken: typeof fetch = async () => {
+        await deliverPending(ref, [mutoTarget], first);
+        return new Response(null, { status: 200 });
+      };
+
+      await deliverPending(ref, [mutoTarget], later(hourMs), overtaken);
+
+      expect((await read()).expiresAt.toMillis()).toBe(first.getTime() + ninetyDaysMs);
+    });
+
+    it('never expires a pending, failed or unrouted event', async () => {
+      muto.status = 500;
+      await deliverPending(await createEvent(), [mutoTarget], new Date());
+      expect(await read()).toMatchObject({ status: 'pending' });
+      expect((await read()).expiresAt).toBeUndefined();
+
+      await deliverPending(await createEvent(73 * hourMs), [mutoTarget], new Date());
+      expect(await read()).toMatchObject({ status: 'failed' });
+      expect((await read()).expiresAt).toBeUndefined();
+
+      await deliverPending(await createEvent(), [], new Date());
+      expect(await read()).toMatchObject({ status: 'unrouted' });
+      expect((await read()).expiresAt).toBeUndefined();
+    });
+  });
+
   describe('requeue script', () => {
     const failedEvent = () =>
       createEvent(80 * hourMs, {

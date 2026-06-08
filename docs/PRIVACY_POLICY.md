@@ -47,7 +47,7 @@ Study, habit and grade data
 
 
 Group data
-- Group name, description and visibility.
+- Group name, description and visibility. The name and description can be checked against a word list, which replaces matching text. Complaints about a group go to our support address, shown on the Groups screen.
 - Membership, roles, join times and group study statistics.
 - Join codes for private groups.
 - Nudges: who sent one, who received it, the group, the message (it contains the sender's name) and its time.
@@ -188,7 +188,9 @@ We keep your information for as long as your account is active or as needed to p
 - Verification codes are valid for 10 minutes. Their records expire about a day later.
 - Rate limit counters expire within a few days.
 - The log of sign-in related actions expires after 90 days.
-- Role change records and records of published announcements keep account identifiers: <role and announcement record retention, owner fills>.
+- Records of role changes keep account identifiers and expire after one year.
+- The deletion message sent to the modules expires 90 days after every connected module has received it. Until then it is kept.
+- Records of published announcements keep account identifiers: <announcement record retention, owner fills>.
 - Server logs: <NUmer server log retention, owner fills>.
 - Crash reports: <crash report retention, owner fills>.
 - Backups of NUmer data: <whether NUmer database backups exist and how long they are kept, owner fills>.
@@ -202,7 +204,7 @@ Copies of your sessions, notes and courses that a co-member's device has already
 
 NUmer removes your sign-in, profile, courses, sessions and notes, habits, grades and other personal data, push tokens, nudges you sent and received, group memberships and your group statistics, verification codes, and the Upcoming items and reminders on the device you used. Every group you created is deleted for all its members.
 
-NUmer keeps for a time: a deletion record with your account identifier and a hashed form of your email address, kept until 30 days after the deletion finishes; the sign-in log (90 days) and rate limit counters until they expire; the deletion message sent to the modules, which contains your account identifier (<deletion message retention, owner fills>); role change records; and your account identifier on announcements you published.
+NUmer keeps for a time: a deletion record with your account identifier and a hashed form of your email address, kept until 30 days after the deletion finishes; the sign-in log (90 days) and rate limit counters until they expire; the deletion message sent to the modules, which contains your account identifier, until 90 days after every connected module has received it, and for as long as one has not; role change records, for one year; and your account identifier on announcements you published.
 
 NUmer then sends a signed deletion message to each connected module and retries delivery for up to 72 hours. If a module still has not received it: <what the operator does after failed delivery, owner fills>. Each module keeps a record that it handled the message, which includes your account identifier.
 - GPA: there is nothing separate to delete; your grades are removed with your NUmer data.

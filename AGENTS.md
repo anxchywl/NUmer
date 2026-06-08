@@ -232,9 +232,10 @@ co-members can read sessions and courses.
   to `users/{uid}/aggregates/courseBreakdown`.
 - Behaviour switches are environment values listed in `functions/.env.example`
   (`APPCHECK_ENFORCED`, `AUTH_ENFORCE_APPCHECK`, `AGG_INCREMENTAL`, `AGG_SHADOW_PERCENT`,
-  `DELETE_REQUIRES_RECENT_AUTH`, `ACCOUNT_EVENT_TARGETS`, `FEED_EVENTS_URL` and the mail
-  settings). Read [Cloud Functions](docs/INFRASTRUCTURE.md#cloud-functions-functionssrc) before
-  changing a default: several wait for old app versions to disappear.
+  `DELETE_REQUIRES_RECENT_AUTH`, `ACCOUNT_EVENT_TARGETS`, `FEED_EVENTS_URL`,
+  `GROUP_BLOCKED_WORDS` and the mail settings). Read
+  [Cloud Functions](docs/INFRASTRUCTURE.md#cloud-functions-functionssrc) before changing a
+  default: several wait for old app versions to disappear.
 - No one working on a task connects to a server. Server work is delivered as scripts and a
   runbook the owner runs. Production deploys are the owner's.
 - No file contains a server address. Loopback and emulator addresses are not server addresses.

@@ -80,7 +80,7 @@ force push, and never move a pushed tag.
    ```
 
 4. Set the TTL policies, which the script does not: Firestore console, project
-   `lendings-killer`, TTL, the seven fields in step 1 of section 3.
+   `lendings-killer`, TTL, the nine fields in step 1 of section 3.
 5. `config/app`: `minSupportedBuild: 0` and
    `modules: {gradus: {enabled: true, rollout: 0, allow: ["<your uid>"], minBuild: 0}}` (B-8).
    GPA needs no backend. The other modules need one, which staging does not have, so they are
@@ -173,7 +173,11 @@ rules are live, `onGroupMemberWrite` and `onUserProfileWrite` must stay.
 
 2. In it, check `MAIL_FROM` (your verified sending address) and `MAIL_PROVIDER=resend`, and
    set `ACCOUNT_EVENT_TARGETS=[]`, `AGG_INCREMENTAL=off`, `AGG_SHADOW_PERCENT=5` and
-   `DELETE_REQUIRES_RECENT_AUTH=off`. Leave `APPCHECK_ENFORCED` empty.
+   `DELETE_REQUIRES_RECENT_AUTH=off`. Leave `APPCHECK_ENFORCED` empty. Set
+   `GROUP_BLOCKED_WORDS` to the words that group names and descriptions may not contain:
+   single words, comma-separated, each form listed
+   ([group text filter](../INFRASTRUCTURE.md#group-text-filter)). While it is empty, group text
+   is not filtered.
 3. Set the secrets:
 
    ```bash
@@ -202,7 +206,8 @@ rules are live, `onGroupMemberWrite` and `onUserProfileWrite` must stay.
 
 4. Firestore console, TTL: add policies on `nudgeLimits.expiresAt`, `joinAttempts.expiresAt`,
    `authCodes.ttlAt` (not `expiresAt`), `authRateLimits.expiresAt`, `mailQueue.expiresAt`,
-   `authAudit.expiresAt` and `deletedUsers.expiresAt`.
+   `authAudit.expiresAt`, `deletedUsers.expiresAt`, `accountEvents.expiresAt` and
+   `roleAudit.expiresAt`.
 5. Send a delivery test (C-2) with `MAIL_API_KEY`, `MAIL_FROM` and `MAIL_PROVIDER` exported in
    the shell. Do not release until codes land in the university inbox.
 
@@ -276,6 +281,14 @@ firebase deploy --only functions --project numer-60744
 
 Answer yes to deleting `getMemberSubjectStats` and `deleteGroup`, and to the retry policies.
 This deploys `onStudySessionWrite` and `onCourseWrite` together, which they need.
+
+Then count the records without an expiry, with `GOOGLE_APPLICATION_CREDENTIALS` set. A count
+above zero means an earlier deploy wrote them: run the command again with `--apply`
+([audit retention](../INFRASTRUCTURE.md#audit-retention)).
+
+```bash
+(cd functions && GCLOUD_PROJECT=numer-60744 node scripts/set_audit_expiry.js)
+```
 
 Rollback: [deploy the tag](#rolling-back-to-the-tag) for the functions that broke. If that
 includes the two aggregate triggers, then delete the `courseBreakdown` documents

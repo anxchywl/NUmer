@@ -759,6 +759,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Too many join attempts for this group. Try again later.';
 
   @override
+  String groupComplaint(String email) {
+    return 'Report a group to $email';
+  }
+
+  @override
   String joinError(String error) {
     return 'Could not join group: $error';
   }

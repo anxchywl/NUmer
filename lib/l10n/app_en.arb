@@ -350,6 +350,14 @@
   "publicGroups": "Public groups",
   "joinLimitReached": "You can join up to 10 groups a day. Try again tomorrow.",
   "joinTooManyAttempts": "Too many join attempts for this group. Try again later.",
+  "groupComplaint": "Report a group to {email}",
+  "@groupComplaint": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "joinError": "Could not join group: {error}",
   "@joinError": {
     "placeholders": {

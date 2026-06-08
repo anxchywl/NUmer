@@ -12,6 +12,7 @@ describe('exports', () => {
       'onCourseWrite',
       'onGroupMemberDelete',
       'onGroupMemberWrite',
+      'onGroupWrite',
       'onMailQueued',
       'onStudySessionWrite',
       'onUserDeletionRequested',

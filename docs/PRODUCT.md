@@ -134,6 +134,9 @@ A study module, shown when switched on for you.
   filled it in, and time per course for the chosen period, without hidden courses.
 - **Nudges:** a member can send another a push message in the recipient's language, at most one
   per person per hour and 30 a day. Recipients can turn nudges off in Settings.
+- A group name or description with a word on the operator's list is replaced by the server
+  shortly after it is saved: it returns to its earlier text, or the name becomes "Group" and
+  the description is emptied. The Groups tab shows the support address for complaints.
 
 ## Campus
 
@@ -234,7 +237,7 @@ account is disabled at once and its data purged by the server.
 
 | Where | Removed | Kept |
 |---|---|---|
-| NUmer | sign-in, profile, courses, sessions and notes, habits, grades and other personal data, push tokens, nudges sent and received, memberships, invites in the user's groups and the user's group statistics, every group the user created (for all its members), verification codes, this device's Upcoming items and reminders | a deletion record (account id and a hash of the email) until 30 days after the purge finishes; sign-in audit entries (90 days) and rate-limit counters until they expire; the deletion event sent to modules; role change log entries; the author id on announcements the user published |
+| NUmer | sign-in, profile, courses, sessions and notes, habits, grades and other personal data, push tokens, nudges sent and received, memberships, invites in the user's groups and the user's group statistics, every group the user created (for all its members), verification codes, this device's Upcoming items and reminders | a deletion record (account id and a hash of the email) until 30 days after the purge finishes; sign-in audit entries (90 days) and rate-limit counters until they expire; the deletion event sent to modules (90 days after delivery, kept while undelivered); role change log entries (one year); the author id on announcements the user published |
 | GPA | nothing separate: grades are NUmer data and the module server stores none | |
 | Piano room | upcoming bookings (the slots reopen), weekly limit, remembered requests | past bookings and attendance, without identity |
 | Events | the NUmer sign-in; for a NUmer-only account its favourites, reminders, reviews, friends, privacy settings and submissions still in moderation | published events with the organizer name, creator shown as "Removed user"; a linked Telegram or email account only loses the link and keeps its data |

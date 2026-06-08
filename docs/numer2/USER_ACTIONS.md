@@ -104,6 +104,18 @@ The scripts need a service account key on your machine
 3. Firestore console, TTL: add policies on `nudgeLimits.expiresAt`,
    `joinAttempts.expiresAt`, so the counters clean themselves up.
 
+### B-5a Group word list (H-23)
+**Why:** group names and descriptions are user content without a report button.
+1. In `functions/.env.numer-60744` set `GROUP_BLOCKED_WORDS`: single words, comma-separated,
+   each form listed ([group text filter](../INFRASTRUCTURE.md#group-text-filter)). An entry
+   with a space or punctuation fails the deploy. Keep the list out of the repository.
+2. It takes effect with the next deploy of `onGroupWrite` (B-5, or
+   `firebase deploy --only functions:onGroupWrite --project numer-60744`), answering yes to the
+   retry policy question.
+3. Create a test group named with a listed word: within a minute it is renamed to `Group`.
+4. Check that the support address is monitored: the Groups tab shows it for complaints.
+5. Rollback: empty the value and run the same command. Replaced text is not restored.
+
 ### B-6 Roll out incremental aggregates (P0-08)
 **Why:** the new path must be proven equal to the old one on real data.
 1. Deploy with `AGG_INCREMENTAL=off` and `AGG_SHADOW_PERCENT=5` (set in
@@ -234,6 +246,18 @@ unused project was reused, and an id cannot be renamed.
 5. On production, deploy the indexes before the functions:
    `firebase deploy --only firestore:indexes --project numer-60744`. `sweepDeletedUsers` needs
    the `deletedUsers` index on `status`, `sweptAt`, `completedAt`.
+
+### C-6a Audit retention (H-25)
+**Why:** account events and the role log keep account ids and must expire.
+1. Firestore console of each project, TTL: add policies on `accountEvents.expiresAt` and
+   `roleAudit.expiresAt`.
+2. After the functions are deployed, count the records without the field, with
+   `GOOGLE_APPLICATION_CREDENTIALS` set to a key of the project named. Staging:
+   `(cd functions && npm ci && GCLOUD_PROJECT=lendings-killer node scripts/set_audit_expiry.js)`.
+   Production:
+   `(cd functions && npm ci && GCLOUD_PROJECT=numer-60744 node scripts/set_audit_expiry.js)`.
+3. If a count is above zero, run that command again with `--apply`. Records already past their
+   period are removed soon after.
 
 ### C-7 Adoption check, reminder, then rules stage 2 (P1-08)
 **Why:** stage 2 degrades versions older than 2.0.0 (build 33). **Waits:** P1-08, which ships
