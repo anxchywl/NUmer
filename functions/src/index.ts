@@ -7,6 +7,7 @@ export { deleteAccountCallable } from './account/delete_account';
 export { onUserDeletionRequested, sweepDeletedUsers } from './account/purge_user';
 export { onAccountEventCreated, retryAccountEvents } from './account/events';
 export { sendNudge } from './nudges/send_nudge';
+export { onPushTokenWrite } from './nudges/token_owner';
 export { onMailQueued } from './mail/queue';
 export { onGroupMemberWrite } from './groups/membership_index';
 export { onUserProfileWrite } from './profiles/public_profile';

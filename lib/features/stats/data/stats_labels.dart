@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
@@ -53,7 +54,7 @@ String periodLabel(
   switch (r) {
     case Range.week:
       final s = fmtDateShort(start, context);
-      final e = fmtDateShort(end.subtract(const Duration(days: 1)), context);
+      final e = fmtDateShort(end.addDays(-1), context);
       return '$s – $e';
     case Range.month:
       return '${monthName(context, start.month)} ${start.year}';

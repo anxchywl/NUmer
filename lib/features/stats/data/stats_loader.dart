@@ -1,4 +1,5 @@
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/features/courses/courses.dart';
 
@@ -10,7 +11,7 @@ Future<PiePayload> loadPieForDay(DateTime day, List<Course> courses) async {
   final valid = courses.map((c) => c.id).toSet();
   final start = strip(day);
   final isToday = strip(day) == strip(DateTime.now());
-  final end = isToday ? DateTime.now() : start.add(const Duration(days: 1));
+  final end = isToday ? DateTime.now() : start.addDays(1);
   final perCourse = await Storage.secondsByCourseBetween(start, end);
 
   final slices = <Slice>[];
@@ -57,19 +58,15 @@ Future<List<Bucket>> _dayBuckets(
   Set<String> valid,
 ) async {
   final buckets = <Bucket>[];
-  final days = end.difference(start).inDays;
+  final days = end.calendarDaysSince(start);
   final now = DateTime.now();
   final todayKey = DateTime(now.year, now.month, now.day);
 
   for (var i = 0; i < days; i++) {
-    final dayStart = DateTime(
-      start.year,
-      start.month,
-      start.day,
-    ).add(Duration(days: i));
+    final dayStart = start.addDays(i);
     final isToday =
         DateTime(dayStart.year, dayStart.month, dayStart.day) == todayKey;
-    final dayEnd = isToday ? now : dayStart.add(const Duration(days: 1));
+    final dayEnd = isToday ? now : dayStart.addDays(1);
 
     final map = await Storage.secondsByCourseBetween(dayStart, dayEnd);
 
@@ -131,9 +128,9 @@ Map<String, int> _cleanSeconds(
       final int delta = (weekStart == WeekStart.monday)
           ? (base.weekday - DateTime.monday)
           : (base.weekday % 7);
-      final anchor = strip(base.subtract(Duration(days: delta)));
-      final start = anchor.add(Duration(days: 7 * shift));
-      final end = start.add(const Duration(days: 7));
+      final anchor = base.addDays(-delta);
+      final start = anchor.addDays(7 * shift);
+      final end = start.addDays(7);
       return (start, end);
 
     case Range.month:

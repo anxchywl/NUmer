@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
@@ -95,7 +96,7 @@ class HeatmapSection extends StatelessWidget {
 
   Widget _yearBlock(int totalSecs, _CourseSeconds most, _CourseSeconds least) {
     final (start, end) = rangeBounds(DateTime.now(), range, shift, weekStart);
-    final days = end.difference(start).inDays;
+    final days = end.calendarDaysSince(start);
     return FutureBuilder<List<Map<String, int>>>(
       future: Storage.dailySeries(start, days),
       builder: (context, daySnap) {
