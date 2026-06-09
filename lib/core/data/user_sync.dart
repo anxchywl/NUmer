@@ -5,13 +5,34 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/local_database.dart';
+import 'package:numer_app/core/data/study_sync.dart';
 
 // set when the user picks an avatar index, cleared once that push is acknowledged
 const avatarReplacesImageMetaKey = 'avatar_replaces_image_v1';
+// set by a new terms acceptance, cleared once that push is acknowledged
+const termsStampPendingMetaKey = 'terms_stamp_pending_v1';
+
+// one-off parts of the next user push
+typedef UserPushFlags = ({bool replacesImage, bool stampsTerms});
+
+const UserPushFlags noUserPushFlags = (
+  replacesImage: false,
+  stampsTerms: false,
+);
+
+UserPushFlags userPushFlags(LocalDatabase db) => (
+  replacesImage: db.getMeta(avatarReplacesImageMetaKey) == true,
+  stampsTerms: db.getMeta(termsStampPendingMetaKey) == true,
+);
+
+Future<void> clearUserPushFlags(LocalDatabase db, UserPushFlags sent) async {
+  if (sent.replacesImage) await db.clearMetaKey(avatarReplacesImageMetaKey);
+  if (sent.stampsTerms) await db.clearMetaKey(termsStampPendingMetaKey);
+}
 
 Map<String, dynamic> userToRemote(
   LocalUserDoc doc, {
-  bool replacesImage = false,
+  UserPushFlags flags = noUserPushFlags,
 }) {
   final avatarBase64 = (doc.avatarImage != null && doc.avatarImage!.isNotEmpty)
       ? base64Encode(doc.avatarImage!)
@@ -36,17 +57,35 @@ Map<String, dynamic> userToRemote(
     'onboardingCompleted': doc.onboardingCompleted,
     'bootstrapVersion': doc.bootstrapVersion,
     'allowNudges': doc.allowNudges,
+    'termsVersion': doc.termsVersion,
+    'termsAcceptedAt': _timestampOrNull(doc.termsAcceptedAtMs),
+    // the device clock is not proof, the server records when the acceptance arrived
+    'termsAcceptedServerAt': flags.stampsTerms
+        ? FieldValue.serverTimestamp()
+        : null,
     'updatedAt': FieldValue.serverTimestamp(),
   };
 
   // dont overwrite remote fields with nulls when the local cache is empty
   payload.removeWhere((_, value) => value == null);
   // a newly chosen avatar replaces an image left by an older version
-  if (replacesImage && !hasCustomAvatar && avatarIndex != null) {
+  if (flags.replacesImage && !hasCustomAvatar && avatarIndex != null) {
     payload['avatarImageBase64'] = FieldValue.delete();
     payload['profileAvatarImageBase64'] = FieldValue.delete();
   }
   return payload;
+}
+
+Timestamp? _timestampOrNull(int? ms) =>
+    ms == null ? null : Timestamp.fromMillisecondsSinceEpoch(ms);
+
+// an acceptance is never taken back by an older or missing remote value
+void _applyRemoteTerms(LocalUserDoc local, Map<String, dynamic> data) {
+  final version = (data['termsVersion'] as num?)?.toInt();
+  if (version == null || version < (local.termsVersion ?? 0)) return;
+  local.termsVersion = version;
+  final acceptedAt = timestampToMs(data['termsAcceptedAt']);
+  if (acceptedAt > 0) local.termsAcceptedAtMs = acceptedAt;
 }
 
 Uint8List? decodeAvatar(String? base64Str) {
@@ -117,6 +156,7 @@ void applyRemoteUserFields(
   Map<String, dynamic> data, {
   required int updatedAtMs,
 }) {
+  _applyRemoteTerms(local, data);
   final remoteAvatarIndex =
       (data['avatarIndex'] as num?)?.toInt() ??
       (data['profileAvatarIndex'] as num?)?.toInt();

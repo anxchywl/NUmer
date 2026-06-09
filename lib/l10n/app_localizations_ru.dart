@@ -2536,4 +2536,42 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mutoCommunityRules => 'Правила сообщества';
+
+  @override
+  String get termsTitle => 'Условия использования';
+
+  @override
+  String get termsIntro =>
+      'В NUmer недопустим оскорбительный и неприемлемый контент.';
+
+  @override
+  String get termsRuleContent =>
+      'Не публикуйте оскорбления, разжигание ненависти, травлю, сексуальный, жестокий или незаконный контент.';
+
+  @override
+  String get termsRuleMarketplace =>
+      'В Маркетплейсе можно пожаловаться на объявление и заблокировать продавца.';
+
+  @override
+  String termsRuleGroups(String email) {
+    return 'Чтобы пожаловаться на группу, напишите на $email.';
+  }
+
+  @override
+  String get termsRuleEnforcement =>
+      'Контент, нарушающий правила, удаляется, а аккаунт могут приостановить.';
+
+  @override
+  String get termsAgreement =>
+      'Нажимая «Принять», вы соглашаетесь с условиями использования.';
+
+  @override
+  String get termsReadFull => 'Полный текст условий';
+
+  @override
+  String get termsAccept => 'Принять';
+
+  @override
+  String get termsAcceptFailed =>
+      'Не удалось сохранить ответ. Попробуйте ещё раз.';
 }
