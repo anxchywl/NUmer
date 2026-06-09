@@ -290,6 +290,10 @@ above zero means an earlier deploy wrote them: run the command again with `--app
 (cd functions && GCLOUD_PROJECT=numer-60744 node scripts/set_audit_expiry.js)
 ```
 
+Deploy only once step 4 shows the indexes enabled: `onPushTokenWrite` queries the `fcmTokens`
+index. A push token that two accounts already share is fixed at its owner's next token write
+(the app writes it again at a start more than 7 days after the last write).
+
 Rollback: [deploy the tag](#rolling-back-to-the-tag) for the functions that broke. If that
 includes the two aggregate triggers, then delete the `courseBreakdown` documents
 ([aggregates](../INFRASTRUCTURE.md#aggregates)), with `GOOGLE_APPLICATION_CREDENTIALS` set.

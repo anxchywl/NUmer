@@ -314,6 +314,8 @@ Never explain what the code does; names and structure do that.
 
 - `flutter_test` with hand-written fakes, no mocking package. Tests mirror the source tree.
 - Functions and rules are tested against the emulator.
+- Tests under `test/time_zones/` need a fixed zone and skip in any other one.
+  `scripts/check_time_zones.sh` runs them at UTC+5 and in a zone with clock changes.
 - The coverage floor is in `scripts/coverage_floor.txt` and may only rise. It is the baseline
   rounded down, currently 0, so it enforces nothing: add tests for what you change anyway.
   Module repositories keep their own floors.
