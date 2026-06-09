@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
@@ -67,13 +68,17 @@ String courseNameWithoutParentheses(String value) {
 
 Future<int> weeklyElapsedForCourse(BuildContext context, String id) async {
   final s = context.read<AppState>();
-  final now = DateTime.now();
-  final midnight = DateTime(now.year, now.month, now.day);
-  final offset = s.weekStart == WeekStart.monday
-      ? (midnight.weekday - DateTime.monday).clamp(0, 6)
-      : (midnight.weekday % 7);
-  final DateTime weekStart = midnight.subtract(Duration(days: offset));
-  final DateTime weekEnd = weekStart.add(const Duration(days: 7));
+  final (weekStart, weekEnd) = weekBoundsAround(DateTime.now(), s.weekStart);
   final map = await s.secondsByCourseBetween(weekStart, weekEnd);
   return map[id] ?? 0;
+}
+
+// local midnight that opens the week of the given time, and the one that closes it
+(DateTime, DateTime) weekBoundsAround(DateTime now, WeekStart firstDay) {
+  final midnight = DateTime(now.year, now.month, now.day);
+  final offset = firstDay == WeekStart.monday
+      ? (midnight.weekday - DateTime.monday).clamp(0, 6)
+      : (midnight.weekday % 7);
+  final start = midnight.addDays(-offset);
+  return (start, start.addDays(7));
 }

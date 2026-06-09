@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:numer_app/features/habits/models/habit.dart';
 import 'package:numer_app/features/courses/course.dart';
 import 'package:numer_app/features/habits/data/habit_service.dart';
+import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/app/app_state.dart';
@@ -130,12 +131,8 @@ class _HabitLoggingSheetState extends State<HabitLoggingSheet> {
       // Only recalc from sessions for time habits with connected courses
       if (widget.habit.type == HabitType.time &&
           widget.habit.connectedCourseIds.isNotEmpty) {
-        final start = DateTime(
-          widget.date.year,
-          widget.date.month,
-          widget.date.day,
-        );
-        final end = start.add(const Duration(days: 1));
+        final start = widget.date.startOfDay;
+        final end = start.addDays(1);
 
         // 1. Get session contributions from Storage
         final allContributions = await Storage.secondsByCourseBetween(

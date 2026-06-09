@@ -4,6 +4,7 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'package:numer_app/features/sessions/models/alarm_item.dart';
 import 'package:numer_app/features/courses/course.dart';
+import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/core/notifications/notification_payload.dart';
 import 'package:numer_app/core/notifications/notifications.dart';
@@ -864,7 +865,7 @@ class AppState extends ChangeNotifier {
 
   int _secondsOverlapToday(DateTime start, DateTime end) {
     final dayStart = _todayStartDateTime();
-    final dayEnd = dayStart.add(const Duration(days: 1));
+    final dayEnd = dayStart.addDays(1);
     final from = start.isAfter(dayStart) ? start : dayStart;
     final to = end.isBefore(dayEnd) ? end : dayEnd;
     final secs = to.difference(from).inSeconds;
@@ -874,11 +875,7 @@ class AppState extends ChangeNotifier {
   void _scheduleMidnightReset() {
     _midnightTimer?.cancel();
     final now = DateTime.now();
-    final nextMidnight = DateTime(
-      now.year,
-      now.month,
-      now.day,
-    ).add(const Duration(days: 1));
+    final nextMidnight = now.addDays(1);
     final duration = nextMidnight.difference(now);
     _midnightTimer = Timer(duration, () {
       _ensureTodayKeyUpToDate();
@@ -1084,33 +1081,19 @@ class AppState extends ChangeNotifier {
       return;
     }
 
-    final dates = sessions
-        .map((s) {
-          final dt = DateTime.fromMillisecondsSinceEpoch(s.startUtcMs);
-          return DateTime(dt.year, dt.month, dt.day);
-        })
-        .toSet()
-        .toList();
-
-    dates.sort((a, b) => b.compareTo(a));
+    final dates = sessions.map((s) {
+      final dt = DateTime.fromMillisecondsSinceEpoch(s.startUtcMs);
+      return DateTime(dt.year, dt.month, dt.day);
+    }).toSet();
 
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final yesterday = today.subtract(const Duration(days: 1));
-
     _hasStudyToday = dates.contains(today);
 
-    int count = 0;
-    DateTime currentCheck = _hasStudyToday ? today : yesterday;
-
-    if (!dates.contains(currentCheck)) {
+    final count = studyStreak(dates, today);
+    if (count == 0) {
       _streakCount = 0;
       return;
-    }
-
-    while (dates.contains(currentCheck)) {
-      count++;
-      currentCheck = currentCheck.subtract(const Duration(days: 1));
     }
 
     _streakCount = count;
@@ -1989,8 +1972,8 @@ class AppState extends ChangeNotifier {
     final now = DateTime.now();
     final midnight = DateTime(now.year, now.month, now.day);
     final offset = (_progressWeekOffset(midnight));
-    final start = midnight.subtract(Duration(days: offset));
-    final end = start.add(const Duration(days: 7));
+    final start = midnight.addDays(-offset);
+    final end = start.addDays(7);
     return (start, end);
   }
 
@@ -2166,7 +2149,7 @@ class AppState extends ChangeNotifier {
 
   Future<Map<String, int>> secondsByCourseForDay(DateTime day) {
     final start = DateTime(day.year, day.month, day.day);
-    final end = start.add(const Duration(days: 1));
+    final end = start.addDays(1);
     return Storage.secondsByCourseBetween(start, end);
   }
 
@@ -2515,7 +2498,7 @@ class AppState extends ChangeNotifier {
         final offset = (weekStart == WeekStart.monday)
             ? (wd - DateTime.monday)
             : (wd % 7);
-        final s = midnight.subtract(Duration(days: offset));
+        final s = midnight.addDays(-offset);
         return (s, now);
       case HomeSummaryRange.month:
         final s = DateTime(now.year, now.month, 1);

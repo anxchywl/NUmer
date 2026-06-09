@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/features/habits/models/habit_rule.dart';
 
 enum HabitType {
@@ -111,7 +112,7 @@ class Habit {
 
     // For daily habits, just check yesterday
     if (frequencyType == HabitFrequencyType.daily) {
-      DateTime checkDate = today.subtract(const Duration(days: 1));
+      DateTime checkDate = today.addDays(-1);
       if (checkDate.isBefore(habitStart)) return currentStreak;
 
       final yesterdayKey =
@@ -125,7 +126,7 @@ class Habit {
     // For specific days habits, find the last scheduled day
     if (frequencyType == HabitFrequencyType.specificDays) {
       for (int i = 1; i <= 7; i++) {
-        final checkDate = today.subtract(Duration(days: i));
+        final checkDate = today.addDays(-i);
         if (checkDate.isBefore(habitStart)) break;
 
         if (isScheduledFor(checkDate)) {
@@ -147,7 +148,7 @@ class Habit {
       if (cycle <= 0) return currentStreak;
 
       for (int i = 1; i <= cycle; i++) {
-        final checkDate = today.subtract(Duration(days: i));
+        final checkDate = today.addDays(-i);
         if (checkDate.isBefore(habitStart)) break;
 
         if (isScheduledFor(checkDate)) {
@@ -170,7 +171,7 @@ class Habit {
         case HabitPeriod.week:
           final offset =
               (today.weekday - 1); // Assuming Monday first for live calculation
-          periodStart = today.subtract(Duration(days: offset));
+          periodStart = today.addDays(-offset);
           break;
         case HabitPeriod.month:
           periodStart = DateTime(today.year, today.month, 1);
@@ -186,7 +187,7 @@ class Habit {
       DateTime prevPeriodStart;
       switch (frequencyPeriod) {
         case HabitPeriod.week:
-          prevPeriodStart = periodStart.subtract(const Duration(days: 7));
+          prevPeriodStart = periodStart.addDays(-7);
           break;
         case HabitPeriod.month:
           prevPeriodStart = DateTime(
@@ -451,7 +452,7 @@ class Habit {
         }
         return weekDays.contains(d.weekday);
       case HabitFrequencyType.interval:
-        final diff = d.difference(s).inDays;
+        final diff = d.calendarDaysSince(s);
         final totalCycle = intervalDays + (frequencyGoal ?? 0);
         if (totalCycle == 0) return true;
         final position = diff % totalCycle;
@@ -479,12 +480,8 @@ class Habit {
       case HabitPeriod.week:
         final weekday = forDate.weekday; // 1=Mon, 7=Sun
         final offset = mondayFirst ? (weekday - 1) : (weekday % 7);
-        periodStart = DateTime(
-          forDate.year,
-          forDate.month,
-          forDate.day - offset,
-        );
-        periodEnd = periodStart.add(const Duration(days: 6));
+        periodStart = forDate.addDays(-offset);
+        periodEnd = periodStart.addDays(6);
         break;
       case HabitPeriod.month:
         periodStart = DateTime(forDate.year, forDate.month, 1);

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:numer_app/features/habits/models/habit.dart';
 import 'package:numer_app/features/auth/data/auth_service.dart';
 import 'package:numer_app/features/habits/data/habit_service.dart';
+import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/features/habits/widgets/habit_day_sheet.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
@@ -124,7 +125,7 @@ class _HabitsCalendarScreenState extends State<HabitsCalendarScreen> {
 
     final start = DateTime(month.year, month.month, 1);
     final nextMonth = DateTime(month.year, month.month + 1, 1);
-    final end = nextMonth.subtract(const Duration(days: 1));
+    final end = nextMonth.addDays(-1);
 
     final Map<String, Map<String, double>> newProgress = {};
 
@@ -377,8 +378,7 @@ class _HabitsCalendarScreenState extends State<HabitsCalendarScreen> {
     final firstWeekdayOffset = weekStart == WeekStart.monday
         ? (firstDay.weekday - 1)
         : (firstDay.weekday % 7);
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    final today = DateTime.now().startOfDay;
 
     return Column(
       children: [
@@ -397,7 +397,7 @@ class _HabitsCalendarScreenState extends State<HabitsCalendarScreen> {
             itemCount: 42,
             itemBuilder: (context, index) {
               final int dayOffset = index - firstWeekdayOffset;
-              final date = firstDay.add(Duration(days: dayOffset));
+              final date = firstDay.addDays(dayOffset);
 
               final isCurrentMonth = date.month == month.month;
               if (!isCurrentMonth) return const SizedBox.shrink();
