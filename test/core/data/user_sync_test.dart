@@ -14,7 +14,10 @@ void main() {
   });
 
   test('a newly chosen avatar deletes the old image', () {
-    final payload = userToRemote(doc, replacesImage: true);
+    final payload = userToRemote(
+      doc,
+      flags: (replacesImage: true, stampsTerms: false),
+    );
 
     expect(payload['avatarImageBase64'], isA<FieldValue>());
     expect(payload['profileAvatarImageBase64'], isA<FieldValue>());

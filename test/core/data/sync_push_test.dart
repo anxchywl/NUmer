@@ -9,6 +9,7 @@ import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/core/data/terms_storage.dart';
 
 class _FakeConnectivity implements Connectivity {
   _FakeConnectivity({required this.online});
@@ -95,6 +96,8 @@ class _FakeDocument implements DocumentReference<Map<String, dynamic>> {
   @override
   Future<void> set(Map<String, dynamic> data, [SetOptions? options]) {
     if (data.containsKey('profileName')) owner.userSets++;
+    // only the user doc carries this flag
+    if (data.containsKey('profileComplete')) owner.userDocs.add(data);
     return owner.userWrite?.future ?? Future.value();
   }
 
@@ -169,6 +172,7 @@ class _FakeFirestore implements FirebaseFirestore {
   Completer<void>? userWrite;
   Completer<DocumentSnapshot<Map<String, dynamic>>>? userGet;
   var userSets = 0;
+  final userDocs = <Map<String, dynamic>>[];
   var commits = 0;
   final pages = <String, Completer<QuerySnapshot<Map<String, dynamic>>>>{};
 
@@ -363,6 +367,21 @@ void main() {
 
     expect(db.userDocOrNull!.profileName, 'Bek');
     expect(db.userDocOrNull!.dirty, isTrue);
+    await service.stop();
+  });
+
+  test('the terms server time is sent until it is acknowledged', () async {
+    final (service, uid) = await started();
+    await saveTermsAcceptance(uid, 1);
+
+    await service.pushDirty();
+    await Storage.setProfileName('Aru');
+    await service.pushDirty();
+
+    expect(
+      [for (final d in firestore.userDocs) d['termsAcceptedServerAt'] != null],
+      [true, false],
+    );
     await service.stop();
   });
 

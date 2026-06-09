@@ -15,6 +15,7 @@ Each subject has one owner. Change it there and link to it from anywhere else.
 | [docs/PRODUCT.md](docs/PRODUCT.md) | what the app does |
 | [docs/DESIGN.md](docs/DESIGN.md) | the design language: tokens, components, layouts, states, copy |
 | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | performance budgets and baselines |
+| [docs/TERMS.md](docs/TERMS.md) | the terms of use accounts accept |
 | [README.md](README.md) | the introduction and links |
 
 ## Verify before reporting
@@ -73,7 +74,7 @@ scripts/                 # checks, measurements and environment scripts
 | Kind | Folders under `lib/features/` |
 |------|-------------------------------|
 | Tab roots | `home`, `habits`, `study`, `groups`, `campus` |
-| Domains | `auth`, `account` (also `ShellHeader`, whose avatar opens Settings), `courses`, `sessions`, `stats`, `history`, `news` |
+| Domains | `auth`, `terms`, `account` (also `ShellHeader`, whose avatar opens Settings), `courses`, `sessions`, `stats`, `history`, `news` |
 | Module hosts | `gradus`, `events`, `muto`, `clavis` |
 | Placeholder | `ai_analysis` (paused, coming-soon screen only) |
 | Hidden | `connections` (built, not shown, see the marker in `lib/app/shell/shell_tabs.dart`) |
@@ -199,7 +200,7 @@ Rules for every module host:
 
 | typeId | Class | File under `lib/core/data/` |
 |--------|-------|------------------------------|
-| 10 | `LocalUserDoc` | `entities.dart` |
+| 10 | `LocalUserDoc` | `user_entity.dart` |
 | 11 | `LocalCourse` | `course_entity.dart` |
 | 12 | `LocalSession` | `entities.dart` |
 | 13 | `LocalGoal` | `entities.dart` |
