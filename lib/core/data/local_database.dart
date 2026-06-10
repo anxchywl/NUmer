@@ -376,6 +376,12 @@ class LocalDatabase {
     }
   }
 
+  // the latest server time any pull has seen
+  int latestPullMs() => (_syncBox?.values ?? const <SyncStateEntry>[]).fold(
+    0,
+    (latest, entry) => latest > entry.lastPullMs ? latest : entry.lastPullMs,
+  );
+
   bool hasBootstrapCache() {
     final hasCoreBoxes =
         (_userBox?.isNotEmpty ?? false) ||

@@ -2,6 +2,9 @@ import 'package:hive/hive.dart';
 
 import 'entities.dart';
 
+// the device keeps the minutes per course in meta as well, keyed by course id
+const courseMinutesMetaKey = 'course_minutes_v1';
+
 @HiveType(typeId: 11)
 class LocalCourse extends HiveObject with SyncEntity {
   LocalCourse({

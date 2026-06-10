@@ -2361,6 +2361,10 @@ class AppLocalizationsKk extends AppLocalizations {
       'Синхрондау мүмкін болмады. Өзгерістер құрылғыда сақталды.';
 
   @override
+  String get homeSyncParked =>
+      'Кейбір өзгерістер синхрондалмады. Олар құрылғыда сақталды.';
+
+  @override
   String homeGoalProgress(String done, String goal) {
     return 'Мақсат: $goal ішінен $done';
   }

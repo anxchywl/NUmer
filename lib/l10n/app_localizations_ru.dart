@@ -2386,6 +2386,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось синхронизировать. Изменения сохранены на устройстве.';
 
   @override
+  String get homeSyncParked =>
+      'Часть изменений не синхронизировалась. Они сохранены на устройстве.';
+
+  @override
   String homeGoalProgress(String done, String goal) {
     return 'Цель: $done из $goal';
   }
