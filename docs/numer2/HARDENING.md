@@ -14,9 +14,9 @@ Status: ⏳ to do, 🔄 in progress, ✅ merged.
 | ✅ | H-01 Sign-out keeps unsynced data | `AppState.reset()` wipes open boxes through `Storage.clearAll()`; the default user doc is created dirty and overwrites server settings on the next sign-in; late `_performSignOutCleanup` hits the next account; uid-free habit and group caches | critical | S |
 | ✅ | H-02 Nothing hangs offline | timeouts on the sign-out push, `onBeforeStop` and awaited `set()` calls; remove the direct writes in `profile_setup_screen.dart:94` and `Storage.deleteSession` | high | M |
 | ✅ | H-03 Session lifecycle | `ModuleSession._refresh` signs out only on terminal auth codes; bootstrap Retry re-runs preparation and the error screen wins over the loader; claim the device and push on reconnect; incremental pull on reconnect | high | S |
-| ⏳ | H-04 Tombstones | sessions deleted as `{uid, deleted, updatedAt}` only, with a rule and a one-off strip script; habits and goals deleted with `deleted: true` instead of a server delete | high | M |
+| ✅ | H-04 Tombstones | sessions deleted as `{uid, deleted, updatedAt}` only, with a rule and a one-off strip script; habits and goals deleted with `deleted: true` instead of a server delete | high | M |
 | ✅ | H-05 Local days | `dailySeries` and `getDailyTotals` by local day; DST-safe day steps; time zone fallback | medium | S |
-| ⏳ | H-06 Sync robustness | one rejected record no longer blocks all collections; server `updatedAt` kept after a push; user doc pushes only changed fields; `totalMinutes` merge; timer state survives a remote reload; the push writers in `sync_service.dart` set `dirty` and `updatedAtMs` before the commit, so `pushInBatches` must restore them, and should only read them | medium | M |
+| ✅ | H-06 Sync robustness | one rejected record no longer blocks all collections (parked, retried after a day or an update); dirty wins over a pulled copy and a clean record always takes it (the server `updatedAt` is not read back); user doc pushes only changed fields and clears removed ones; `totalMinutes` no longer reset to 0 (still last writer wins, AGENTS known debt); timer state survives a remote reload; `pushInBatches` is the only place that clears `dirty` | medium | M |
 | ✅ | H-07 Push token per account | delete the token document and call `deleteToken()` at sign-out; the server removes a token from other users when it is registered | medium | M |
 
 ## Rules and functions (NUmer)
@@ -42,6 +42,7 @@ Small follow-ups from the H-14 and H-15 reviews, to run with the next module rou
 - Gradus: the per-account daily cap still answers `rate_limited`, and the client says "try again shortly" for a wait of up to 24 hours. Give it its own code and a "try again tomorrow" string.
 - Clavis: an unverified email still gets 401 `token_invalid` instead of the campus 403. Check `email_verified` in the campus check, as Gradus does.
 - Both: the new 403 message reaches NUmer only after a new module tag and a pin bump in `pubspec.yaml`.
+- Sync (from the last H-06 review): resend a refused device claim only once its previous retry is answered, retry a claim that fails with a code other than `permission-denied`, check the generation on a late claim answer, treat `TimeoutException` and `aborted` as transient so the pull still runs, give `ParkedWrites` the injected clock, and add tests for the claim ordering and a 24 h expiry followed by a re-park.
 - Muto: one H-24 test proves nothing (it uses a listing without an email), sample mode still shows emails without the opt-in, and an image older than H-24 sends the email without consent on rollback.
 - NUmer monitor: add the `clavis-offsite` line to `infra/monitor/monitor.env.example` once H-21 lands.
 - Muto: cap queued uploads (each waiting request holds up to 5 MB for 5 s), delete a staged file when an upload is cancelled between write and commit, add `Retry-After` to the 503 `busy`, and a race test for two uploads to one slot.
@@ -55,6 +56,46 @@ Small follow-ups from the H-14 and H-15 reviews, to run with the next module rou
 | ✅ | H-19 Store compliance steps | publish the policy, App Privacy and Data safety, a deletion link outside the app, App Review notes and modules disclosed with 2.0.0, a production App Check and bundle id gate | high | M |
 | ✅ | H-20 Missing owner scripts | `send_update_reminder.js` and `delete_email_index.js`, which C-7 refers to | medium | M |
 | ⏳ | H-21 Backups off the host | Clavis and Events copy backups off the server; restore replays newer account events | medium | M |
+
+Notes on H-04:
+
+- A session tombstone is a merge that deletes the other session fields, so a stray field of an
+  old layout stays and the current rules accept it; the strip script removes the same seven
+  fields from tombstones already stored (owner step B-12).
+- Habits and goals deleted before 2.0.0 are gone from the server, so devices that still hold
+  them keep them until they are deleted there again.
+
+Notes on H-06:
+
+- The server `updatedAt` is not stored after a push: a batch commit does not return it and a
+  read per record would double the cost. A record keeps the time of its edit instead, and a
+  clean record always takes the pulled copy (habits and history now too).
+- Every refused record is parked, under the version that was sent, and retried when it
+  changes, after an app update or after 24 hours; a refusal never stops the push by itself,
+  and a record parked before is parked again rather than counted as a probe. An accepted
+  device claim marks the push as accepted. A refused account is detected explicitly: a
+  `permission-denied` on the device claim or the user document, a push while signed out, or
+  three single writes refused before anything (claim included) went through. Then nothing is
+  parked, the push stops, it is reported once, and the pull still runs; a refused claim is sent
+  again after 1 to 30 minutes. A push that failed with `unavailable` or `deadline-exceeded`
+  also still pulls. A pulled copy heals a parked record (courses, sessions, goals, grades,
+  semesters, habits, history) only when it was written after the server time seen at parking
+  and the parked version is still the local one. The push at sign-out skips refused records and
+  does not wait for the claim.
+- Users without a recorded base for their user document (the first sync after the update)
+  send it whole once, as before.
+- A stop writes the session, adds to the course and day totals only the time not yet recorded
+  for that run, and clears the saved active session last. Session ids already come from the
+  start and the course, so a stop repeated after a kill rewrites the same sessions; timer,
+  stopwatch and pomodoro work phases share the guard (`recordedRun` in `session_sync.dart`).
+  A kill between the session write and the totals leaves the totals short by that run.
+  A rewritten session keeps its notes and creation time. While a pomodoro is paused its phase
+  start holds the pause, so a paused work phase saved twice gets the same start and id.
+- The per-field user push tracks the H-22 terms fields: `termsVersion` and `termsAcceptedAt`
+  (compared by milliseconds), and `termsAcceptedServerAt`, sent as a server timestamp while
+  the terms stamp flag is pending and cleared with the other push flags once acknowledged.
+- Coming back online after an offline launch already pulls incrementally (H-03), so item 7
+  needed only the habit history note in INFRASTRUCTURE.
 
 Notes on H-20:
 

@@ -2,6 +2,7 @@ import * as admin from 'firebase-admin';
 
 const reminder = require('../../scripts/send_update_reminder');
 const emailIndex = require('../../scripts/delete_email_index');
+const stripSessions = require('../../scripts/strip_deleted_sessions');
 
 const projectId = 'demo-numer-scripts';
 // its own project, so the counts see only what this suite seeds
@@ -264,5 +265,64 @@ describe('delete_email_index', () => {
     delete process.env.GCLOUD_PROJECT;
     await expect(emailIndex.main(['--apply'], { db })).rejects.toThrow('GCLOUD_PROJECT');
     expect(await remaining()).toBe(seeded);
+  });
+});
+
+describe('strip_deleted_sessions', () => {
+  // more than one page for one user
+  const manyTombstones = 301;
+  const full = {
+    courseId: 'c1',
+    startUtc: 1,
+    endUtc: 2,
+    seconds: 60,
+    kind: 'timer',
+    notes: 'private',
+    createdAt: 1,
+  };
+  const session = async (path: string) => (await db.doc(path).get()).data();
+
+  beforeEach(async () => {
+    const writer = db.bulkWriter();
+    writer.set(db.doc('users/u1'), { appBuild: 40 });
+    writer.set(db.doc('users/u1/sessions/dead'), { ...full, uid: 'u1', deleted: true, updatedAt: 5, legacyField: 1 });
+    writer.set(db.doc('users/u1/sessions/stripped'), { uid: 'u1', deleted: true, updatedAt: 5 });
+    writer.set(db.doc('users/u1/sessions/partial'), { uid: 'u1', deleted: true, kind: 'timer' });
+    writer.set(db.doc('users/u1/sessions/live'), { ...full, uid: 'u1', deleted: false });
+    // no user document, only the subcollection
+    writer.set(db.doc('users/ghost/sessions/dead'), { ...full, uid: 'ghost', deleted: true });
+    for (let i = 0; i < manyTombstones; i += 1) {
+      writer.set(db.doc(`users/many/sessions/s${i}`), { ...full, uid: 'many', deleted: true });
+    }
+    await writer.close();
+  });
+
+  it.each([[[]], [['--dry-run']]])('only counts with %j', async (flags) => {
+    const totals = await stripSessions.main(flags, { db });
+
+    expect(totals).toEqual({ users: 3, tombstones: manyTombstones + 4, stripped: manyTombstones + 3 });
+    expect((await session('users/u1/sessions/dead'))?.notes).toBe('private');
+    expect(printed()).toContain(`project=${projectId}`);
+    expect(printed()).toContain(`would strip=${manyTombstones + 3}`);
+    expect(printed()).not.toContain('private');
+  });
+
+  it('strips every tombstone once and leaves live sessions', async () => {
+    expect((await stripSessions.main(['--apply'], { db })).stripped).toBe(manyTombstones + 3);
+    expect(await session('users/u1/sessions/partial')).toEqual({ uid: 'u1', deleted: true });
+    expect((await stripSessions.main(['--apply'], { db })).stripped).toBe(0);
+
+    // the same fields the app drops, a stray one stays
+    expect(await session('users/u1/sessions/dead')).toEqual({ uid: 'u1', deleted: true, updatedAt: 5, legacyField: 1 });
+    expect(await session('users/ghost/sessions/dead')).toEqual({ uid: 'ghost', deleted: true });
+    expect(await session(`users/many/sessions/s${manyTombstones - 1}`)).toEqual({ uid: 'many', deleted: true });
+    expect(await session('users/u1/sessions/live')).toEqual({ ...full, uid: 'u1', deleted: false });
+  });
+
+  it('refuses to run without a project or with both modes', async () => {
+    await expect(stripSessions.main(['--apply', '--dry-run'], { db })).rejects.toThrow('Usage');
+    delete process.env.GCLOUD_PROJECT;
+    await expect(stripSessions.main(['--apply'], { db })).rejects.toThrow('GCLOUD_PROJECT');
+    expect((await session('users/u1/sessions/dead'))?.notes).toBe('private');
   });
 });
