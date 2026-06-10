@@ -1,0 +1,229 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+// one write as the server would receive it
+class RecordedWrite {
+  RecordedWrite(
+    this.path,
+    this.data, {
+    this.merge = false,
+    this.delete = false,
+  });
+
+  final String path;
+  final Map<String, dynamic>? data;
+  final bool merge;
+  final bool delete;
+}
+
+// a firestore that records committed writes and rejects the paths it is told to
+class RecordingFirestore implements FirebaseFirestore {
+  final committed = <RecordedWrite>[];
+  final rejected = <String>{};
+  var rejectCode = 'permission-denied';
+  final unanswered = <String>{};
+  final docs = <String, Map<String, dynamic>>{};
+  final pages = <String, List<QueryDocumentSnapshot<Map<String, dynamic>>>>{};
+  var commits = 0;
+
+  List<RecordedWrite> writesTo(String path) =>
+      committed.where((w) => w.path == path).toList();
+
+  @override
+  CollectionReference<Map<String, dynamic>> collection(String path) =>
+      _Collection(this, path);
+
+  @override
+  WriteBatch batch() => _Batch(this);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+// ignore: subtype_of_sealed_class
+class RecordedDoc implements QueryDocumentSnapshot<Map<String, dynamic>> {
+  RecordedDoc(this.id, this._data);
+
+  @override
+  final String id;
+
+  final Map<String, dynamic> _data;
+
+  // set when a query returns the document, so a delete can name it
+  DocumentReference<Map<String, dynamic>>? _reference;
+
+  @override
+  DocumentReference<Map<String, dynamic>> get reference => _reference!;
+
+  @override
+  bool get exists => true;
+
+  @override
+  Map<String, dynamic> data() => _data;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+// ignore: subtype_of_sealed_class
+class _Snapshot implements DocumentSnapshot<Map<String, dynamic>> {
+  _Snapshot(this._data);
+
+  final Map<String, dynamic>? _data;
+
+  @override
+  bool get exists => _data != null;
+
+  @override
+  Map<String, dynamic>? data() => _data;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+// ignore: subtype_of_sealed_class
+class _Page implements QuerySnapshot<Map<String, dynamic>> {
+  _Page(this.docs);
+
+  @override
+  final List<QueryDocumentSnapshot<Map<String, dynamic>>> docs;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+// ignore: subtype_of_sealed_class
+class _Document implements DocumentReference<Map<String, dynamic>> {
+  _Document(this.owner, this.path);
+
+  final RecordingFirestore owner;
+
+  @override
+  final String path;
+
+  @override
+  String get id => path.split('/').last;
+
+  @override
+  CollectionReference<Map<String, dynamic>> collection(String name) =>
+      _Collection(owner, '$path/$name');
+
+  @override
+  Future<void> set(Map<String, dynamic> data, [SetOptions? options]) async {
+    // a write the server never answers
+    if (owner.unanswered.contains(path)) return Completer<void>().future;
+    if (owner.rejected.contains(path)) {
+      throw FirebaseException(
+        plugin: 'cloud_firestore',
+        code: owner.rejectCode,
+      );
+    }
+    owner.committed.add(
+      RecordedWrite(path, data, merge: options?.merge ?? false),
+    );
+  }
+
+  @override
+  Future<DocumentSnapshot<Map<String, dynamic>>> get([
+    GetOptions? options,
+  ]) async => _Snapshot(owner.docs[path]);
+
+  @override
+  Stream<DocumentSnapshot<Map<String, dynamic>>> snapshots({
+    bool includeMetadataChanges = false,
+    ListenSource source = ListenSource.defaultSource,
+  }) => const Stream.empty();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+// ignore: subtype_of_sealed_class
+class _Collection implements CollectionReference<Map<String, dynamic>> {
+  _Collection(this.owner, this.path);
+
+  final RecordingFirestore owner;
+
+  @override
+  final String path;
+
+  @override
+  DocumentReference<Map<String, dynamic>> doc([String? id]) =>
+      _Document(owner, '$path/$id');
+
+  @override
+  Query<Map<String, dynamic>> where(
+    Object field, {
+    Object? isEqualTo,
+    Object? isNotEqualTo,
+    Object? isLessThan,
+    Object? isLessThanOrEqualTo,
+    Object? isGreaterThan,
+    Object? isGreaterThanOrEqualTo,
+    Object? arrayContains,
+    Iterable<Object?>? arrayContainsAny,
+    Iterable<Object?>? whereIn,
+    Iterable<Object?>? whereNotIn,
+    bool? isNull,
+  }) => this;
+
+  @override
+  Query<Map<String, dynamic>> orderBy(
+    Object field, {
+    bool descending = false,
+  }) => this;
+
+  @override
+  Query<Map<String, dynamic>> limit(int limit) => this;
+
+  @override
+  Future<QuerySnapshot<Map<String, dynamic>>> get([GetOptions? options]) async {
+    final docs = owner.pages.remove(path) ?? const [];
+    for (final doc in docs) {
+      if (doc is RecordedDoc) {
+        doc._reference = _Document(owner, '$path/${doc.id}');
+      }
+    }
+    return _Page(docs);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Batch implements WriteBatch {
+  _Batch(this.owner);
+
+  final RecordingFirestore owner;
+  final _writes = <RecordedWrite>[];
+
+  @override
+  void delete(DocumentReference document) =>
+      _writes.add(RecordedWrite(document.path, null, delete: true));
+
+  @override
+  void set<T>(DocumentReference<T> document, T data, [SetOptions? options]) =>
+      _writes.add(
+        RecordedWrite(
+          document.path,
+          data as Map<String, dynamic>,
+          merge: options?.merge ?? false,
+        ),
+      );
+
+  @override
+  Future<void> commit() async {
+    owner.commits++;
+    if (_writes.any((w) => owner.rejected.contains(w.path))) {
+      throw FirebaseException(
+        plugin: 'cloud_firestore',
+        code: owner.rejectCode,
+      );
+    }
+    owner.committed.addAll(_writes);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}

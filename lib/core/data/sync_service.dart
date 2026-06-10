@@ -1,18 +1,20 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:numer_app/core/data/active_session_write.dart';
+import 'package:numer_app/core/data/device_claim.dart';
 import 'package:numer_app/core/data/entities.dart';
-import 'package:numer_app/core/data/grade_entities.dart';
 import 'package:numer_app/core/data/habit_sync.dart';
 import 'package:numer_app/core/data/local_database.dart';
+import 'package:numer_app/core/data/session_sync.dart';
 import 'package:numer_app/core/data/study_sync.dart';
 import 'package:numer_app/core/data/sync_batches.dart';
+import 'package:numer_app/core/data/sync_parking.dart';
 import 'package:numer_app/core/data/sync_schedule.dart';
 import 'package:numer_app/core/data/user_sync.dart';
 import 'package:numer_app/core/observability/crash_reporter.dart';
@@ -28,7 +30,12 @@ class SyncService extends ChangeNotifier {
     LocalDatabase? database,
     int? appBuild,
     CrashReporter? crashReporter,
+    bool Function()? isSignedIn,
+    int Function()? now,
   }) : _appBuild = appBuild,
+       _clock = now ?? (() => DateTime.now().toUtc().millisecondsSinceEpoch),
+       _isSignedIn =
+           isSignedIn ?? (() => FirebaseAuth.instance.currentUser != null),
        _crash = crashReporter ?? NoopCrashReporter(),
        _firestore = firestore ?? FirebaseFirestore.instance,
        _connectivity = connectivity ?? Connectivity(),
@@ -39,13 +46,21 @@ class SyncService extends ChangeNotifier {
   final LocalDatabase _db;
   final int? _appBuild;
   final CrashReporter _crash;
+  final bool Function() _isSignedIn;
   final _unacked = UnackedWrites();
+  late final _parked = ParkedWrites(_db, _crash, appBuild: _appBuild);
+  bool _stopping = false;
+  bool _refusalReported = false;
+  final int Function() _clock;
+  late final _claim = DeviceClaim(_now);
   final SyncSchedule _schedule = const SyncSchedule();
 
   SyncStatus _status = SyncStatus.offline;
   SyncStatus get status => _status;
   bool get hasPulledUser => _hasPulledUser;
   String? get uid => _uid;
+  // records the server refused, kept on the device and shown in the sync line
+  bool get hasParkedRecords => _uid != null && !_parked.isEmpty;
 
   String? _uid;
   String? _deviceId;
@@ -75,6 +90,7 @@ class SyncService extends ChangeNotifier {
   static const _sessionsStateKey = 'sessions';
   static const _goalsStateKey = 'goals';
   static const _habitsStateKey = 'habits';
+  static const _transient = {'unavailable', 'deadline-exceeded'};
   static const _beforeStopTimeout = Duration(seconds: 5);
 
   Future<void> start({
@@ -98,9 +114,8 @@ class SyncService extends ChangeNotifier {
 
     await _db.openForUser(uid);
 
-    _isRunning = true;
-
     await _checkConnectivity();
+    _isRunning = true;
     // reflect initial connectivity for the ui, refined again during sync
     if (_online) {
       _setStatus(_isSyncing ? SyncStatus.syncing : SyncStatus.upToDate);
@@ -111,7 +126,7 @@ class SyncService extends ChangeNotifier {
     _connectivitySub = _connectivity.onConnectivityChanged.listen((
       List<ConnectivityResult> results,
     ) {
-      final nowOnline = _computeOnlineStatus(results);
+      final nowOnline = isOnline(results);
       final becameOnline = !_online && nowOnline;
       _online = nowOnline;
       if (!_online) {
@@ -152,10 +167,13 @@ class SyncService extends ChangeNotifier {
     final beforeStop = onBeforeStop;
     if (_isRunning && beforeStop != null) {
       // local saves come first, a server that never answers must not hold up sign-out
+      _stopping = true;
       try {
         await beforeStop().timeout(_beforeStopTimeout);
       } on TimeoutException catch (error, stack) {
         _crash.recordError(error, stack);
+      } finally {
+        _stopping = false;
       }
     }
     // a start or stop that ran meanwhile owns the service now
@@ -167,6 +185,10 @@ class SyncService extends ChangeNotifier {
     _isSyncing = false;
     _claimed = false;
     _unacked.clear();
+    _parked.reload();
+    _refusalReported = false;
+    _claim.reset();
+    _online = false;
     _generation++;
     _followUp?.done.complete();
     _followUp = null;
@@ -196,7 +218,16 @@ class SyncService extends ChangeNotifier {
         if (startup) {
           StartupMetrics.markSyncStart(bootstrap: full);
         }
-        await pushDirty();
+        // a refused account or a failed push still pulls, so copies from other devices arrive
+        Object? pushFailure;
+        try {
+          await pushDirty();
+        } on SyncAccountRefused catch (error) {
+          pushFailure = error;
+        } on FirebaseException catch (error) {
+          if (!_transient.contains(error.code)) rethrow;
+          pushFailure = error;
+        }
         _ensureCurrent(generation);
         final shouldPull = _schedule.shouldPull(
           nowMs: _now(),
@@ -207,6 +238,7 @@ class SyncService extends ChangeNotifier {
         if (startup) {
           StartupMetrics.markSyncComplete(readCount: readCount);
         }
+        if (pushFailure != null) throw pushFailure;
       },
       onError: () {
         if (startup) {
@@ -295,13 +327,22 @@ class SyncService extends ChangeNotifier {
       _setStatus(SyncStatus.syncing);
     }
 
+    _parked.reload();
+    final run = PushRun(skipsRefusals: _stopping);
     try {
+      if (!_stopping && _claimed) {
+        await _claim.answered(_claimWrite(uid), () => !stale());
+        if (stale()) return;
+        final refusal = _claim.refusal;
+        if (refusal != null) throw refusal;
+        if (_claim.accepted) run.accepted = true;
+      }
       final userDoc = _db.userDocOrNull;
 
       if (userDoc != null && userDoc.dirty) {
         // on a fresh device with no cached profile, dont overwrite remote fields with local defaults until the remote user is pulled
         if (!(_bootstrapping && !_hasPulledUser)) {
-          await _pushUser(uid, userDoc, generation);
+          await _pushUser(uid, userDoc, generation, run);
           if (stale()) return;
         }
       }
@@ -317,77 +358,41 @@ class SyncService extends ChangeNotifier {
           writer,
           unacked: _unacked,
           isStale: stale,
+          skip: _parked.isParked,
+          wasParked: _parked.wasParked,
+          onRejected: _park,
+          run: run,
         );
+        if (stale()) return;
+        await _parked.releaseClean(items);
       }
 
       if (stale()) return;
       final dirtyCourses = _db.dirtyCourses();
-      await pushChunk<LocalCourse>(dirtyCourses, (batch, course) async {
-        final ref = _firestore
-            .collection('users')
-            .doc(uid)
-            .collection('courses')
-            .doc(course.id);
-        batch.set(ref, courseToRemote(course), SetOptions(merge: true));
-        course.dirty = false;
-        course.updatedAtMs = _now();
-      });
+      await pushChunk(dirtyCourses, _setter(uid, 'courses', courseToRemote));
 
       if (stale()) return;
       final dirtySessions = _db.dirtySessions();
-      await pushChunk<LocalSession>(dirtySessions, (batch, session) async {
-        final ref = _firestore
-            .collection('users')
-            .doc(uid)
-            .collection('sessions')
-            .doc(session.id);
-        batch.set(ref, _sessionToRemote(session), SetOptions(merge: true));
-        session.dirty = false;
-        session.updatedAtMs = _now();
-      });
+      await pushChunk(dirtySessions, _setter(uid, 'sessions', sessionToRemote));
 
       if (stale()) return;
+      // a server delete would leave other devices with the goal, so it stays as deleted
       final dirtyGoals = _db.dirtyGoals();
-      await pushChunk<LocalGoal>(dirtyGoals, (batch, goal) async {
-        final ref = _firestore
-            .collection('users')
-            .doc(uid)
-            .collection('goals')
-            .doc(goal.id);
-        if (goal.deleted) {
-          batch.delete(ref);
-        } else {
-          batch.set(ref, _goalToRemote(goal), SetOptions(merge: true));
-        }
-        goal.dirty = false;
-        goal.updatedAtMs = _now();
-      });
+      await pushChunk(dirtyGoals, _setter(uid, 'goals', goalToRemote));
 
       if (stale()) return;
       final dirtyGrades = _db.dirtyCourseGrades();
-      await pushChunk<LocalCourseGrade>(dirtyGrades, (batch, grade) async {
-        final ref = _firestore
-            .collection('users')
-            .doc(uid)
-            .collection('courseGrades')
-            .doc(grade.id);
-        batch.set(ref, courseGradeToRemote(grade), SetOptions(merge: true));
-        grade.dirty = false;
-        grade.updatedAtMs = _now();
-      });
+      await pushChunk(
+        dirtyGrades,
+        _setter(uid, 'courseGrades', courseGradeToRemote),
+      );
 
       if (stale()) return;
       final dirtySemesters = _db.dirtySemesters();
-      await pushChunk<LocalSemester>(dirtySemesters, (batch, semester) async {
-        final ref = _firestore
-            .collection('users')
-            .doc(uid)
-            .collection('semesters')
-            .doc(semester.id);
-        batch.set(ref, semesterToRemote(semester), SetOptions(merge: true));
-        semester.dirty = false;
-        semester.updatedAtMs = _now();
-      });
+      await pushChunk(
+        dirtySemesters,
+        _setter(uid, 'semesters', semesterToRemote),
+      );
 
       if (stale()) return;
       await Future.wait([
@@ -409,24 +414,20 @@ class SyncService extends ChangeNotifier {
             .doc(uid)
             .collection('habits')
             .doc(habit.id);
-        if (habit.deleted) {
-          batch.delete(ref);
-        } else {
-          if (habit.resetPending) {
-            await deleteRemoteHabitHistory(_firestore, uid, habit.id);
-            habit.resetPending = false;
-          }
-          batch.set(ref, habitToRemote(habit), SetOptions(merge: true));
+        // a deleted habit stays as deleted for other devices, its history goes with it
+        if (habit.deleted || habit.resetPending) {
+          await deleteRemoteHabitHistory(_firestore, uid, habit.id);
+          habit.resetPending = false;
         }
-        habit.dirty = false;
-        habit.updatedAtMs = _now();
+        batch.set(ref, habitToRemote(habit), SetOptions(merge: true));
       });
 
       if (stale()) return;
       await Future.wait([for (final h in dirtyHabits) _db.putHabit(h)]);
       if (stale()) return;
 
-      final dirtyHistory = _db.dirtyHabitHistory();
+      final dirtyHistory = await habitHistoryToPush(_db);
+      if (stale()) return;
       await pushChunk<LocalHabitHistory>(dirtyHistory, (batch, history) async {
         final ref = _firestore
             .collection('users')
@@ -446,8 +447,6 @@ class SyncService extends ChangeNotifier {
         };
 
         batch.set(ref, payload, SetOptions(merge: true));
-        history.dirty = false;
-        history.updatedAtMs = _now();
       });
 
       if (stale()) return;
@@ -463,13 +462,16 @@ class SyncService extends ChangeNotifier {
       state.lastPushMs = _now();
       await _db.putSyncState(state);
       lastPush = DateTime.now();
+      await run.settle();
 
-      if (rootCall) {
-        _setStatus(SyncStatus.upToDate);
-      }
+      if (rootCall) _setStatus(SyncStatus.upToDate);
     } on _StaleRun {
       return;
-    } catch (err) {
+    } catch (err, stack) {
+      if (err is SyncAccountRefused && !_refusalReported && !stale()) {
+        _refusalReported = true;
+        _crash.recordError(err, stack);
+      }
       if (rootCall && !stale()) {
         lastError = err.toString();
         _setStatus(SyncStatus.offline);
@@ -480,65 +482,68 @@ class SyncService extends ChangeNotifier {
     }
   }
 
+  Future<void> Function(WriteBatch batch, T item) _setter<T extends SyncEntity>(
+    String uid,
+    String collection,
+    Map<String, dynamic> Function(T item) toRemote,
+  ) =>
+      (batch, item) async => batch.set(
+        _firestore
+            .collection('users')
+            .doc(uid)
+            .collection(collection)
+            .doc(item.id),
+        toRemote(item),
+        SetOptions(merge: true),
+      );
+
+  // signed out, every write is refused, which says nothing about the record
+  bool get _mayPark => _isSignedIn();
+
+  Future<void> _park(SyncEntity item, FirebaseException error, int sent) async {
+    // the push at sign-out leaves the record dirty on the device and goes on with the rest
+    if (_stopping) return;
+    if (!_mayPark) throw SyncAccountRefused(error.code);
+    await _parked.park(item, error, sent, serverAtMs: _db.latestPullMs());
+    notifyListeners();
+  }
+
   Future<int> pullSince({bool full = false}) async {
     final uid = _uid;
     if (uid == null) return 0;
     final generation = _generation;
     var readCount = 0;
     readCount += await _pullUser(generation, full: full);
-    readCount += await _pullCollection(
-      generation,
-      collection: 'courses',
-      stateKey: _coursesStateKey,
-      mapper: (doc) =>
-          applyRemoteCourse(_db, uid: uid, id: doc.id, data: doc.data()),
+    // the order keeps courses ahead of the grades, sessions and goals that name them
+    final pulls = [
+      ('courses', _coursesStateKey, 250, applyRemoteCourse),
+      ('courseGrades', _courseGradesStateKey, 250, applyRemoteCourseGrade),
+      ('semesters', _semestersStateKey, 200, applyRemoteSemester),
+      ('sessions', _sessionsStateKey, 200, applyRemoteSession),
+      ('goals', _goalsStateKey, 200, applyRemoteGoal),
+      ('habits', _habitsStateKey, 200, applyRemoteHabit),
+    ];
+    for (final (collection, stateKey, limit, apply) in pulls) {
+      readCount += await _pullCollection(
+        generation,
+        collection: collection,
+        stateKey: stateKey,
+        mapper: (doc) => apply(_db, uid: uid, id: doc.id, data: doc.data()),
+        full: full,
+        limit: limit,
+      );
+    }
+    readCount += await pullHabitHistory(
+      _firestore,
+      _db,
+      uid,
+      stateKey: _habitHistoryStateKey,
       full: full,
-      limit: 250,
+      ensureCurrent: () => _ensureCurrent(generation),
     );
-    readCount += await _pullCollection(
-      generation,
-      collection: 'courseGrades',
-      stateKey: _courseGradesStateKey,
-      mapper: (doc) =>
-          applyRemoteCourseGrade(_db, uid: uid, id: doc.id, data: doc.data()),
-      full: full,
-      limit: 250,
-    );
-    readCount += await _pullCollection(
-      generation,
-      collection: 'semesters',
-      stateKey: _semestersStateKey,
-      mapper: (doc) =>
-          applyRemoteSemester(_db, uid: uid, id: doc.id, data: doc.data()),
-      full: full,
-      limit: 200,
-    );
-    readCount += await _pullCollection(
-      generation,
-      collection: 'sessions',
-      stateKey: _sessionsStateKey,
-      mapper: (doc) => _applyRemoteSession(uid, doc),
-      full: full,
-      limit: 200,
-    );
-    readCount += await _pullCollection(
-      generation,
-      collection: 'goals',
-      stateKey: _goalsStateKey,
-      mapper: (doc) => _applyRemoteGoal(uid, doc),
-      full: full,
-      limit: 200,
-    );
-    readCount += await _pullCollection(
-      generation,
-      collection: 'habits',
-      stateKey: _habitsStateKey,
-      mapper: (doc) => _applyRemoteHabit(uid, doc),
-      full: full,
-      limit: 200,
-    );
-    readCount += await _pullHabitHistory(generation, uid, full: full);
     _ensureCurrent(generation);
+    // a pull may have healed parked records
+    _parked.reload();
     lastPull = DateTime.now();
     await _notifyAfterPullListeners();
     return readCount;
@@ -553,7 +558,7 @@ class SyncService extends ChangeNotifier {
 
   Future<void> _checkConnectivity() async {
     final value = await _connectivity.checkConnectivity();
-    _online = _computeOnlineStatus(value);
+    _online = isOnline(value);
   }
 
   void _setStatus(SyncStatus status) {
@@ -581,22 +586,16 @@ class SyncService extends ChangeNotifier {
     );
   }
 
-  Future<void> _sendHeartbeat() async {
-    if (_uid == null || _deviceId == null) return;
-    final docRef = _firestore.collection('users').doc(_uid);
-    // called on app start, just claims the device, active-session restore happens in appstate
-    await docRef.set({
-      'activeSession': {
-        'deviceId': _deviceId,
-        'updatedAt': FieldValue.serverTimestamp(),
-      },
-      if (_appBuild != null) 'appBuild': _appBuild,
-    }, SetOptions(merge: true));
-  }
-
-  Future<void> _claimSession() async {
-    if (_uid == null || _deviceId == null) return;
-    await _sendHeartbeat();
+  Future<void> Function() _claimWrite(String uid) {
+    final deviceId = _deviceId;
+    return () async {
+      if (deviceId == null) return;
+      await writeDeviceClaim(
+        _firestore.collection('users').doc(uid),
+        deviceId: deviceId,
+        appBuild: _appBuild,
+      );
+    };
   }
 
   // listening before the claim would read the old claim and sign this device out
@@ -604,7 +603,8 @@ class SyncService extends ChangeNotifier {
     if (_claimed) return;
     _claimed = true;
     // fire-and-forget, the heartbeat must not block startup
-    unawaited(_claimSession());
+    final uid = _uid;
+    if (uid != null) _claim.send(_claimWrite(uid), () => _uid == uid);
     // a bootstrap starts the listener after it pulls the user
     if (!_bootstrapping) _listenActiveSession();
   }
@@ -630,28 +630,55 @@ class SyncService extends ChangeNotifier {
         });
   }
 
-  Future<void> _pushUser(String uid, LocalUserDoc doc, int generation) async {
+  Future<void> _pushUser(
+    String uid,
+    LocalUserDoc doc,
+    int generation,
+    PushRun run,
+  ) async {
     // an unanswered write of this same version would only wait 30 s again
     final key = 'user:$uid';
-    if (_unacked.isKeyPending(key, doc.updatedAtMs)) return;
-    final ref = _firestore.collection('users').doc(uid);
-    final flags = userPushFlags(_db);
     final sent = doc.updatedAtMs;
-    final write = ref.set(
-      userToRemote(doc, flags: flags),
-      SetOptions(merge: true),
-    );
-    _unacked.track({key: doc.updatedAtMs}, write);
-    await write.timeout(syncAckTimeout);
-    _ensureCurrent(generation);
+    if (_unacked.isKeyPending(key, sent) || _parked.isKeyParked(key, sent)) {
+      return;
+    }
+    final flags = userPushFlags(_db);
+    final payload = userToRemote(doc, flags: flags);
+    final base = readUserBase(_db);
+    // a field this device did not edit would overwrite an edit made on another one
+    final changes = base == null ? payload : changedUserFields(payload, base);
+    if (changes.isNotEmpty) {
+      final write = _firestore.collection('users').doc(uid).set({
+        ...changes,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+      _unacked.track({key: sent}, write);
+      try {
+        await write.timeout(syncAckTimeout);
+      } on FirebaseException catch (error) {
+        if (!isRejection(error)) rethrow;
+        _ensureCurrent(generation);
+        // the push at sign-out leaves the doc dirty on the device
+        if (_stopping) return;
+        // the doc of a signed-in owner is refused only when the whole account is
+        if (!_mayPark || error.code == 'permission-denied') {
+          throw SyncAccountRefused(error.code);
+        }
+        await _parked.parkKey(key, sent, error, serverAtMs: _db.latestPullMs());
+        return notifyListeners();
+      }
+      _ensureCurrent(generation);
+      await run.accept();
+      await _parked.release([key]);
+    }
     // an edit made while the write was in flight is newer and stays dirty for the next push
     if (doc.updatedAtMs != sent) return;
     await clearUserPushFlags(_db, flags);
+    await saveUserBase(_db, baseAfterPush(base, changes));
     doc.dirty = false;
-    doc.updatedAtMs = _now();
     await doc.save();
     final state = _db.syncStateForKey(_userStateKey);
-    state.lastPushMs = doc.updatedAtMs;
+    state.lastPushMs = _now();
     await _db.putSyncState(state);
   }
 
@@ -663,44 +690,52 @@ class SyncService extends ChangeNotifier {
     _ensureCurrent(generation);
     _hasPulledUser = true;
     if (snapshot.exists) reads++;
-    final data = snapshot.data();
-    if (data == null) return reads;
-    final updatedAt = timestampToMs(data['updatedAt']);
+    final remote = snapshot.data();
+    if (remote == null) return reads;
+    final updatedAt = timestampToMs(remote['updatedAt']);
     final local = _db.ensureUserDoc();
     final state = _db.syncStateForKey(_userStateKey);
     final preferRemote = _bootstrapping || !_db.hasBootstrapCache();
     final resolvedUpdatedAt = updatedAt > 0 ? updatedAt : _now();
+    final base = readUserBase(_db);
+    final edits = local.dirty && !preferRemote && base != null
+        ? changedUserFields(userToRemote(local), base)
+        : const <String, dynamic>{};
+    var data = remote;
 
     if (!preferRemote) {
-      if (!full && updatedAt <= local.updatedAtMs && !local.dirty) {
-        state.lastPullMs = max(state.lastPullMs, updatedAt);
-        await _db.putSyncState(state);
+      // both times come from the server, the device clock may be off
+      final seen = updatedAt > 0 && updatedAt <= state.lastPullMs;
+      if (seen && (local.dirty || !full)) return reads;
+      if (local.dirty && base == null) {
+        // without a record of what the server held, local edits win whole
+        await logLocalWins(_db, local, 'users', updatedAt);
         return reads;
       }
-      if (local.dirty && updatedAt <= local.updatedAtMs) {
-        return reads;
-      }
-      if (local.dirty && updatedAt > local.updatedAtMs) {
-        // local has unpushed changes, keep them, they go out on the next sync cycle
-        await _db.logConflict(
-          collection: 'users',
-          entityId: local.id,
-          localUpdatedAtMs: local.updatedAtMs,
-          remoteUpdatedAtMs: updatedAt,
-          resolvedWithRemote: false, // local wins to preserve settings
-        );
-        return reads;
+      if (edits.isNotEmpty) {
+        data = mergeLocalUserEdits(remote, userToRemote(local), base!);
       }
     }
 
+    final localUpdatedAtMs = local.updatedAtMs;
+    // terms accepted before the first pull of a new install still have to reach the server
+    final termsAhead = local.dirty && termsAheadOf(local, remote);
     await seedUserMeta(_db, data, overwrite: _bootstrapping);
     applyRemoteUserFields(local, data, updatedAtMs: resolvedUpdatedAt);
     final remoteBootstrapVersion = (data['bootstrapVersion'] as num?)?.toInt();
     if (remoteBootstrapVersion != null) {
       local.bootstrapVersion = remoteBootstrapVersion;
     }
+    // this device's own edits still have to go out
+    if (edits.isNotEmpty || termsAhead) {
+      local
+        ..dirty = true
+        ..updatedAtMs = max(localUpdatedAtMs, resolvedUpdatedAt);
+    }
     await local.save();
-    state.lastPullMs = max(state.lastPullMs, resolvedUpdatedAt);
+    await saveUserBase(_db, userFingerprints(remote));
+    // the cursor compares server times only, a missing one must not pull it to the device clock
+    if (updatedAt > 0) state.lastPullMs = max(state.lastPullMs, updatedAt);
     await _db.putSyncState(state);
     if (_bootstrapping) {
       _bootstrapping = false;
@@ -769,417 +804,9 @@ class SyncService extends ChangeNotifier {
     return readCount;
   }
 
-  Future<void> _applyRemoteSession(
-    String uid,
-    QueryDocumentSnapshot<Map<String, dynamic>> snapshot,
-  ) async {
-    final data = snapshot.data();
-    final updatedAt = timestampToMs(data['updatedAt']);
-    var session = _db.getSessionById(snapshot.id);
-
-    if (!snapshot.exists) {
-      if (session != null && !session.deleted) {
-        session.deleted = true;
-        session.dirty = false;
-        session.updatedAtMs = updatedAt;
-        await session.save();
-      }
-      return;
-    }
-
-    final startUtc = timestampToMs(data['startUtc']);
-    final endUtc = timestampToMs(data['endUtc']);
-    if (session == null) {
-      session = LocalSession(
-        id: snapshot.id,
-        uid: uid,
-        courseId: data['courseId'] as String? ?? '',
-        startUtcMs: startUtc,
-        endUtcMs: endUtc,
-        seconds: (data['seconds'] as num?)?.toInt() ?? 0,
-        kind: data['kind'] as String?,
-        notes: data['notes'] as String?,
-        createdAtMs: timestampToMs(data['createdAt']),
-        updatedAtMs: updatedAt,
-        dirty: false,
-        deleted: data['deleted'] == true,
-      );
-      await _db.putSession(session);
-      return;
-    }
-
-    if (session.dirty && updatedAt <= session.updatedAtMs) {
-      return;
-    }
-
-    if (session.dirty && updatedAt > session.updatedAtMs) {
-      await _db.logConflict(
-        collection: 'sessions',
-        entityId: session.id,
-        localUpdatedAtMs: session.updatedAtMs,
-        remoteUpdatedAtMs: updatedAt,
-        resolvedWithRemote: true,
-      );
-    }
-
-    session
-      ..courseId = data['courseId'] as String? ?? session.courseId
-      ..startUtcMs = startUtc
-      ..endUtcMs = endUtc
-      ..seconds = (data['seconds'] as num?)?.toInt() ?? session.seconds
-      ..kind = data['kind'] as String?
-      ..notes = data['notes'] as String?
-      ..deleted = data['deleted'] == true
-      ..updatedAtMs = updatedAt
-      ..dirty = false;
-    await session.save();
-  }
-
-  Future<void> _applyRemoteGoal(
-    String uid,
-    QueryDocumentSnapshot<Map<String, dynamic>> snapshot,
-  ) async {
-    final data = snapshot.data();
-    final updatedAt = timestampToMs(data['updatedAt']);
-    var goal = _db.getGoalById(snapshot.id);
-    if (goal == null) {
-      goal = LocalGoal(
-        id: snapshot.id,
-        uid: uid,
-        hours: (data['hours'] as num?)?.toDouble(),
-        updatedAtMs: updatedAt,
-        dirty: false,
-        deleted: data['deleted'] == true,
-      );
-      await _db.putGoal(goal);
-    } else {
-      if (goal.dirty && updatedAt <= goal.updatedAtMs) {
-        return;
-      }
-      if (goal.dirty && updatedAt > goal.updatedAtMs) {
-        await _db.logConflict(
-          collection: 'goals',
-          entityId: goal.id,
-          localUpdatedAtMs: goal.updatedAtMs,
-          remoteUpdatedAtMs: updatedAt,
-          resolvedWithRemote: true,
-        );
-      }
-      goal
-        ..hours = (data['hours'] as num?)?.toDouble()
-        ..deleted = data['deleted'] == true
-        ..updatedAtMs = updatedAt
-        ..dirty = false;
-      await goal.save();
-    }
-
-    final course = _db.getCourseById(snapshot.id);
-    if (course != null) {
-      course.goalHours = goal.hours;
-      await course.save();
-    }
-  }
-
-  Future<void> _applyRemoteHabit(
-    String uid,
-    QueryDocumentSnapshot<Map<String, dynamic>> snapshot,
-  ) async {
-    final data = snapshot.data();
-    final updatedAt = timestampToMs(data['updatedAt']);
-    var habit = _db.getHabitById(snapshot.id);
-    final resetAtMs = timestampToMs(data['rs'] ?? data['latestResetAt']);
-    final localResetAtMs = habit?.resetAtMs ?? 0;
-
-    final statsMap =
-        (data['st'] ?? data['stats'] ?? {}) as Map<String, dynamic>;
-    final totalCompletions =
-        ((statsMap['tc'] ?? statsMap['totalCompletions']) as num?)?.toInt() ??
-        0;
-    final currentStreak =
-        ((statsMap['cs'] ?? statsMap['currentStreak']) as num?)?.toInt() ?? 0;
-    final longestStreak =
-        ((statsMap['ls'] ?? statsMap['longestStreak']) as num?)?.toInt() ?? 0;
-
-    // parse last7 into a json string
-    final last7Raw = data['l7'] ?? data['last7'] ?? {};
-    final last7Json = last7Raw is Map ? jsonEncode(last7Raw) : '{}';
-
-    int startDateMs = DateTime.now().millisecondsSinceEpoch;
-    if (data['sd'] is Timestamp) {
-      startDateMs = (data['sd'] as Timestamp).toDate().millisecondsSinceEpoch;
-    } else if (data['startDate'] is Timestamp) {
-      startDateMs = (data['startDate'] as Timestamp)
-          .toDate()
-          .millisecondsSinceEpoch;
-    }
-
-    int? endDateMs;
-    if (data['ed'] is Timestamp) {
-      endDateMs = (data['ed'] as Timestamp).toDate().millisecondsSinceEpoch;
-    } else if (data['endDate'] is Timestamp) {
-      endDateMs = (data['endDate'] as Timestamp)
-          .toDate()
-          .millisecondsSinceEpoch;
-    }
-
-    int createdAtMs = DateTime.now().millisecondsSinceEpoch;
-    if (data['cr'] is Timestamp) {
-      createdAtMs = (data['cr'] as Timestamp).toDate().millisecondsSinceEpoch;
-    } else if (data['createdAt'] is Timestamp) {
-      createdAtMs = (data['createdAt'] as Timestamp)
-          .toDate()
-          .millisecondsSinceEpoch;
-    }
-
-    final weekDaysRaw = data['wd'] ?? data['weekDays'] ?? [];
-    final weekDays = (weekDaysRaw as List)
-        .map((e) => (e as num).toInt())
-        .toList();
-
-    // parse connected course ids
-    final ccRaw = data['cc'] ?? data['connectedCourseIds'] ?? [];
-    final connectedCourseIds = (ccRaw as List)
-        .map((e) => e.toString())
-        .toList();
-
-    if (habit == null) {
-      habit = LocalHabit(
-        id: snapshot.id,
-        uid: uid,
-        updatedAtMs: updatedAt,
-        name: (data['n'] ?? data['name'] ?? 'Unnamed') as String,
-        colorValue:
-            ((data['cl'] ?? data['color']) as num?)?.toInt() ?? 0xFF000000,
-        iconCodePoint:
-            ((data['ic'] ?? data['iconCodePoint']) as num?)?.toInt() ?? 0xe156,
-        iconFamily: data['if'] as String? ?? data['iconFamily'] as String?,
-        iconPackage: data['ip'] as String? ?? data['iconPackage'] as String?,
-        category: (data['ca'] ?? data['category'] ?? 'Other') as String,
-        typeIndex: (data['t'] as num?)?.toInt() ?? 0,
-        targetValue: (data['tv'] as num?)?.toDouble() ?? 1.0,
-        unit: data['u'] as String? ?? data['unit'] as String?,
-        comparatorIndex: (data['co'] as num?)?.toInt() ?? 0,
-        frequencyTypeIndex: (data['fq'] as num?)?.toInt() ?? 1,
-        weekDays: weekDays,
-        intervalDays: (data['iv'] as num?)?.toInt() ?? 1,
-        frequencyPeriodIndex: (data['fp'] as num?)?.toInt(),
-        frequencyGoal: (data['fg'] as num?)?.toInt(),
-        startDateMs: startDateMs,
-        endDateMs: endDateMs,
-        totalCompletions: totalCompletions,
-        currentStreak: currentStreak,
-        longestStreak: longestStreak,
-        sortOrder: (data['so'] as num?)?.toInt() ?? 0,
-        last7Json: last7Json,
-        archived: data['ar'] == true || data['archived'] == true,
-        createdAtMs: createdAtMs,
-        connectedCourseIds: connectedCourseIds,
-        resetAtMs: resetAtMs > 0 ? resetAtMs : null,
-        dirty: false,
-        deleted: data['deleted'] == true,
-      );
-      await _db.putHabit(habit);
-      return;
-    }
-
-    if (resetAtMs > 0 && resetAtMs > localResetAtMs) {
-      await _clearLocalHabitProgressForReset(habit, resetAtMs);
-    }
-
-    // skip when local is dirty or newer than the incoming remote
-    if (habit.dirty || habit.updatedAtMs > updatedAt) {
-      return;
-    }
-
-    habit
-      ..name = (data['n'] ?? data['name'] ?? habit.name) as String
-      ..colorValue =
-          ((data['cl'] ?? data['color']) as num?)?.toInt() ?? habit.colorValue
-      ..iconCodePoint =
-          ((data['ic'] ?? data['iconCodePoint']) as num?)?.toInt() ??
-          habit.iconCodePoint
-      ..iconFamily = data['if'] as String? ?? data['iconFamily'] as String?
-      ..iconPackage = data['ip'] as String? ?? data['iconPackage'] as String?
-      ..category = (data['ca'] ?? data['category'] ?? habit.category) as String
-      ..typeIndex = (data['t'] as num?)?.toInt() ?? habit.typeIndex
-      ..targetValue = (data['tv'] as num?)?.toDouble() ?? habit.targetValue
-      ..unit = data['u'] as String? ?? data['unit'] as String?
-      ..comparatorIndex = (data['co'] as num?)?.toInt() ?? habit.comparatorIndex
-      ..frequencyTypeIndex =
-          (data['fq'] as num?)?.toInt() ?? habit.frequencyTypeIndex
-      ..weekDays = weekDays
-      ..intervalDays = (data['iv'] as num?)?.toInt() ?? habit.intervalDays
-      ..frequencyPeriodIndex = (data['fp'] as num?)?.toInt()
-      ..frequencyGoal = (data['fg'] as num?)?.toInt()
-      ..startDateMs = startDateMs
-      ..endDateMs = endDateMs
-      ..totalCompletions = totalCompletions
-      ..currentStreak = currentStreak
-      ..longestStreak = longestStreak
-      ..sortOrder = (data['so'] as num?)?.toInt() ?? habit.sortOrder
-      ..last7Json = last7Json
-      ..archived = data['ar'] == true || data['archived'] == true
-      ..createdAtMs = createdAtMs
-      ..connectedCourseIds = connectedCourseIds
-      ..deleted = data['deleted'] == true
-      ..resetAtMs = resetAtMs > 0 ? resetAtMs : habit.resetAtMs
-      ..updatedAtMs = updatedAt
-      ..dirty = false;
-    await habit.save();
-  }
-
   static const _habitHistoryStateKey = 'habit_history';
 
-  Future<int> _pullHabitHistory(
-    int generation,
-    String uid, {
-    bool full = false,
-  }) async {
-    if (_uid == null) return 0;
-    final state = _db.syncStateForKey(_habitHistoryStateKey);
-    final cursor = full ? 0 : state.lastPullMs;
-    var maxSeen = cursor;
-    var readCount = 0;
-
-    final habits = _db.habits(includeDeleted: false).toList();
-    if (habits.isEmpty) return 0;
-
-    for (final habit in habits) {
-      Query<Map<String, dynamic>> query = _firestore
-          .collection('users')
-          .doc(_uid)
-          .collection('habits')
-          .doc(habit.id)
-          .collection('history');
-
-      if (cursor > 0) {
-        query = query.where(
-          'updatedAt',
-          isGreaterThan: Timestamp.fromMillisecondsSinceEpoch(cursor),
-        );
-      }
-
-      final snapshot = await query.get(GetOptions(source: Source.server));
-      _ensureCurrent(generation);
-      readCount += snapshot.docs.length;
-      for (final doc in snapshot.docs) {
-        await _applyRemoteHabitHistory(uid, habit.id, doc);
-        _ensureCurrent(generation);
-        maxSeen = max(maxSeen, timestampToMs(doc.data()['updatedAt']));
-      }
-    }
-
-    state.lastPullMs = max(state.lastPullMs, maxSeen);
-    await _db.putSyncState(state);
-    return readCount;
-  }
-
-  Future<void> _applyRemoteHabitHistory(
-    String uid,
-    String habitId,
-    QueryDocumentSnapshot<Map<String, dynamic>> snapshot,
-  ) async {
-    final data = snapshot.data();
-    final updatedAt = timestampToMs(data['updatedAt']);
-    final habit = _db.getHabitById(habitId);
-    final resetAtMs = habit?.resetAtMs ?? 0;
-    if (resetAtMs > 0 && updatedAt < resetAtMs) {
-      return;
-    }
-    final dateKey =
-        snapshot.id; // firestore history ids are datekeys (yyyy-mm-dd)
-    final id = '${habitId}_$dateKey';
-
-    var history = _db.getHabitHistoryById(id);
-    if (history == null) {
-      history = LocalHabitHistory(
-        id: id,
-        uid: uid,
-        habitId: habitId,
-        dateKey: dateKey,
-        completedAtMs: timestampToMs(data['ts'] ?? data['timestamp']),
-        updatedAtMs: updatedAt,
-        value: (data['v'] ?? data['value'] as num?)?.toDouble() ?? 1.0,
-        manualValue: (data['m'] as num?)?.toDouble(),
-        note: data['note'] as String?,
-        dirty: false,
-        deleted: data['deleted'] == true,
-      );
-      await _db.putHabitHistory(history);
-      return;
-    }
-
-    // skip when local is dirty or newer/equal
-    if (history.dirty || history.updatedAtMs >= updatedAt) return;
-
-    history
-      ..completedAtMs = timestampToMs(data['ts'] ?? data['timestamp'])
-      ..value = (data['v'] ?? data['value'] as num?)?.toDouble() ?? 1.0
-      ..manualValue = (data['m'] as num?)?.toDouble()
-      ..note = (data['note'] as String?)
-      ..deleted = data['deleted'] == true
-      ..updatedAtMs = updatedAt
-      ..dirty = false;
-    await history.save();
-  }
-
-  Future<void> _clearLocalHabitProgressForReset(
-    LocalHabit habit,
-    int resetAtMs,
-  ) async {
-    final entries = _db
-        .habitHistoryForHabit(habit.id, includeDeleted: true)
-        .toList();
-    for (final entry in entries) {
-      await _db.habitHistoryBox.delete(entry.id);
-    }
-    habit
-      ..totalCompletions = 0
-      ..currentStreak = 0
-      ..longestStreak = 0
-      ..last7Json = '{}'
-      ..resetAtMs = resetAtMs
-      ..resetPending = false
-      ..updatedAtMs = max(habit.updatedAtMs, resetAtMs)
-      ..dirty = false;
-    await habit.save();
-  }
-
-  Map<String, dynamic> _sessionToRemote(LocalSession session) {
-    return {
-      'uid': session.uid,
-      'courseId': session.courseId,
-      'startUtc': Timestamp.fromMillisecondsSinceEpoch(session.startUtcMs),
-      'endUtc': Timestamp.fromMillisecondsSinceEpoch(session.endUtcMs),
-      'seconds': session.seconds,
-      'kind': session.kind,
-      'notes': session.notes,
-      'createdAt': Timestamp.fromMillisecondsSinceEpoch(session.createdAtMs),
-      'deleted': session.deleted,
-      'updatedAt': FieldValue.serverTimestamp(),
-    };
-  }
-
-  Map<String, dynamic> _goalToRemote(LocalGoal goal) {
-    return {
-      'uid': goal.uid,
-      'hours': goal.hours,
-      'deleted': goal.deleted,
-      'updatedAt': FieldValue.serverTimestamp(),
-    };
-  }
-
-  int _now() => DateTime.now().toUtc().millisecondsSinceEpoch;
-
-  bool _computeOnlineStatus(dynamic payload) {
-    if (payload is ConnectivityResult) {
-      return payload != ConnectivityResult.none;
-    }
-    if (payload is List<ConnectivityResult>) {
-      return payload.any((result) => result != ConnectivityResult.none);
-    }
-    return false;
-  }
+  int _now() => _clock();
 
   void addAfterPullListener(Future<void> Function() listener) {
     _afterPullListeners.add(listener);

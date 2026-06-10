@@ -142,6 +142,8 @@ class _HomeScreenState extends State<HomeScreen> {
       message = l10n.homeSyncFailed;
     } else if (sync.status == SyncStatus.offline) {
       message = l10n.homeOffline;
+    } else if (sync.hasParkedRecords) {
+      message = l10n.homeSyncParked;
     } else {
       return const SizedBox.shrink();
     }
