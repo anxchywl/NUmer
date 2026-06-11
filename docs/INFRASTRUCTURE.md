@@ -48,7 +48,10 @@ The app stores study data **in Hive first**. Local entities are marked `dirty` o
 `SyncService` pushes them to Firestore when online. A local change only pushes. Remote changes
 since the last sync timestamp are pulled on launch, on first bootstrap, on a manual sync and on
 resume when the last pull is at least 10 minutes old (or none has happened yet). A reconnect
-pushes first, then pulls incrementally on the same schedule; only a first bootstrap pulls in full.
+pushes first, then pulls incrementally on the same schedule; only a first bootstrap pulls in full,
+and it pulls before it pushes, so the first sign-in of an account waits at most 15 s for its pull
+and never for the device claim. Retry on that screen restarts the sync, so it checks the network
+again instead of waiting behind the failed run.
 There is no background timer. A sync requested while another is running runs after it. A record
 stays `dirty` until the server acknowledges its write, and a write not acknowledged within 30 s
 fails the sync, so a network that reports online without reaching the server never holds the
@@ -66,13 +69,16 @@ from another device replaces a parked record only when the copy was written afte
 server time the device had seen when it parked the record, and only while the device has not
 edited the record since; an edit made since wins and is retried. A refused account is told
 apart explicitly. The device claim goes through the same rules and App Check as the records,
-so a push waits for its answer (at most 30 s, not at sign-out): an accepted claim makes every
-later refusal in the push the record's own, and a claim or user document refused with
-`permission-denied`, or a push while signed out, stops the push with nothing parked. A refused
-claim is sent again after 1 minute, doubling up to 30 minutes. Without an answered claim, the
+so a push waits for its answer (30 s per claim sent, so later pushes do not wait again, and
+not at sign-out): an accepted claim makes every later refusal in the push the record's own,
+and a claim or user document refused with `permission-denied`, or a push while signed out,
+stops the push with nothing parked. A claim that failed, refused or not, is sent again after
+1 minute, doubling up to 30 minutes, and only once the one before it was answered; an answer
+that arrives after the sync stopped or restarted changes nothing. Without an answered claim, the
 first three single writes refused with nothing accepted also stop the push, and stay dirty and
 unparked for the next run. A stopped push is reported once, shows the failed sync line and
-still pulls, as does a push that failed with `unavailable` or `deadline-exceeded`. The push at
+still pulls, as does a push that failed with `unavailable`, `deadline-exceeded` or `aborted`,
+or whose write went unanswered for 30 s. The push at
 sign-out skips a refused record, leaves it dirty and goes on. What is guaranteed: a refused
 record is never deleted or marked synced on the device, so it stays there through sign-out
 and is sent again on each of those retries; it reaches the server only once the server accepts

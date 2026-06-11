@@ -23,6 +23,8 @@ class RecordingFirestore implements FirebaseFirestore {
   final rejected = <String>{};
   var rejectCode = 'permission-denied';
   final unanswered = <String>{};
+  // writes whose acknowledgement wait runs out
+  final timedOut = <String>{};
   final docs = <String, Map<String, dynamic>>{};
   final pages = <String, List<QueryDocumentSnapshot<Map<String, dynamic>>>>{};
   var commits = 0;
@@ -215,6 +217,9 @@ class _Batch implements WriteBatch {
   @override
   Future<void> commit() async {
     owner.commits++;
+    if (_writes.any((w) => owner.timedOut.contains(w.path))) {
+      throw TimeoutException('no answer');
+    }
     if (_writes.any((w) => owner.rejected.contains(w.path))) {
       throw FirebaseException(
         plugin: 'cloud_firestore',
