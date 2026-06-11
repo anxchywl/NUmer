@@ -112,9 +112,12 @@ Notes on H-06:
   15 s the sign-in waits for that pull; every later push waited 30 s again on the same unanswered
   claim; Retry only queued another sync behind the waiting one, or did nothing when the service
   had started offline, since `syncNow` is a no-op while it believes it is offline. A bootstrap now
-  pulls before it pushes and `start` no longer awaits that sync; Retry stops the sync and starts
-  it again, which checks the network again. Not reproduced against the emulators, where the claim
-  is answered at once, so why the staging claim went unanswered for 15 s is not known; check a
+  pulls before it pushes and `start` no longer awaits that sync, while the sign-in still waits
+  for the whole pull (the user document alone after 15 s); Retry stops the sync, which can take
+  up to 5 s for the save at stop, and starts it again, which checks the network again. An
+  `AuthController` test signs in with a claim that is never answered and finds the courses in
+  Hive once it is ready. Not reproduced against the emulators, where the claim is answered at
+  once, so why the staging claim went unanswered for 15 s is not known; check a
   new account on staging again.
 
 Notes on H-20:

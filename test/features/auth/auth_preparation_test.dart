@@ -13,6 +13,7 @@ import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/data/recording_firestore.dart';
 import 'fake_auth_code_api.dart';
 
 class _FakeUser implements User {
@@ -306,6 +307,44 @@ void main() {
     expect(controller.lastPreparationError, isNull);
     expect(controller.isSyncReady, isTrue);
   });
+
+  test(
+    'a first sign-in whose claim is never answered is ready with its data',
+    () async {
+      const uid = 'unanswered-claim';
+      final server = RecordingFirestore()
+        ..unanswered.add('users/$uid')
+        ..pageDelay = const Duration(milliseconds: 400)
+        ..docs['users/$uid'] = {'profileName': 'Aru'}
+        ..pages['users/$uid/courses'] = [
+          RecordedDoc('c1', {
+            'name': 'Math',
+            'updatedAt': Timestamp.fromMillisecondsSinceEpoch(5),
+          }),
+        ];
+      final sync = SyncService(
+        firestore: server,
+        connectivity: _FakeConnectivity(online: true),
+        isSignedIn: () => true,
+      );
+      final controller = AuthController(
+        auth: auth,
+        firestore: server,
+        codeApi: FakeAuthCodeApi(),
+        bootstrapLimit: const Duration(seconds: 5),
+      )..attachSyncService(sync);
+      auth.users.add(_FakeUser(uid));
+
+      await _until(
+        () => _ready(controller) || controller.lastPreparationError != null,
+      );
+
+      expect(controller.lastPreparationError, isNull);
+      expect(_ready(controller), isTrue);
+      expect(LocalDatabase.instance.getCourseById('c1')?.name, 'Math');
+      await sync.stop();
+    },
+  );
 
   test('a profile completed offline survives an offline restart', () async {
     await cacheCompletedProfile('offline-restart');
