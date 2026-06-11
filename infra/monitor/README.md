@@ -46,6 +46,11 @@ Compose also needs `MUTO_BACKUP_DIR`, `EVENTS_BOT_BACKUP_DIR`, `CLAVIS_BACKUP_DI
 `RESTORE_LOG_DIR`, the host directories mounted read-only. In `BACKUPS` and `RESTORE_LOG`
 use the paths inside the container, as the example does.
 
+The `clavis-offsite` line watches `offsite/verified` under the Clavis backup directory, which
+Clavis refreshes after each verified off-site upload, so `BACKUP STALE clavis-offsite` means no
+daily off-site copy has succeeded for 26 hours. Clavis creates that folder on its first
+off-site run; until off-site storage is set up there, leave the line out.
+
 ## Start
 
 Copy `infra/monitor/` to the server and run these from that directory.
