@@ -27,6 +27,9 @@ class RecordingFirestore implements FirebaseFirestore {
   final timedOut = <String>{};
   final docs = <String, Map<String, dynamic>>{};
   final pages = <String, List<QueryDocumentSnapshot<Map<String, dynamic>>>>{};
+  // server reads of a document that fail with these codes, one per read, before they answer
+  final failingGets = <String, List<String>>{};
+  var reconnects = 0;
   // how long each collection read takes to answer
   var pageDelay = Duration.zero;
   var commits = 0;
@@ -40,6 +43,12 @@ class RecordingFirestore implements FirebaseFirestore {
 
   @override
   WriteBatch batch() => _Batch(this);
+
+  @override
+  Future<void> disableNetwork() async {}
+
+  @override
+  Future<void> enableNetwork() async => reconnects++;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -131,7 +140,17 @@ class _Document implements DocumentReference<Map<String, dynamic>> {
   @override
   Future<DocumentSnapshot<Map<String, dynamic>>> get([
     GetOptions? options,
-  ]) async => _Snapshot(owner.docs[path]);
+  ]) async {
+    final failures = owner.failingGets[path];
+    final fromServer = options?.source == Source.server;
+    if (fromServer && failures != null && failures.isNotEmpty) {
+      throw FirebaseException(
+        plugin: 'cloud_firestore',
+        code: failures.removeAt(0),
+      );
+    }
+    return _Snapshot(owner.docs[path]);
+  }
 
   @override
   Stream<DocumentSnapshot<Map<String, dynamic>>> snapshots({

@@ -116,9 +116,15 @@ Notes on H-06:
   for the whole pull (the user document alone after 15 s); Retry stops the sync, which can take
   up to 5 s for the save at stop, and starts it again, which checks the network again. An
   `AuthController` test signs in with a claim that is never answered and finds the courses in
-  Hive once it is ready. Not reproduced against the emulators, where the claim is answered at
-  once, so why the staging claim went unanswered for 15 s is not known; check a
-  new account on staging again.
+  Hive once it is ready. Reproduced on staging the same day (simulator, fresh install, existing
+  account): the SDK's first connection took over 10 s, it switched to offline mode, the claim
+  stayed unanswered and the single server read of the user document failed with
+  `unavailable` at 30 s; Retry did not recover, a relaunch did. The bootstrap pull now
+  reconnects Firestore (`disableNetwork` then `enableNetwork`, what a relaunch does) and tries
+  again on `unavailable` or `deadline-exceeded`, with a short backoff, for up to 15 s
+  (`lib/core/data/bootstrap_pull.dart`); Retry restarts the sync, so it goes through the same
+  reads from the server. A test fails the first read of the user document with `unavailable`
+  and sees the sign-in complete. Check it on staging again.
 
 Notes on H-20:
 
