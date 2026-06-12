@@ -35,13 +35,7 @@ class _ArchivedHabitsScreenState extends State<ArchivedHabitsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          l10n.archivedHabitsTitle,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: theme.colorScheme.primary,
-          ),
-        ),
+        title: Text(l10n.archivedHabitsTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),

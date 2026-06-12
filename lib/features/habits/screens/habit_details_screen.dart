@@ -313,13 +313,7 @@ class _HabitDetailsScreenState extends State<HabitDetailsScreen>
         controller: _scrollController,
         slivers: [
           SliverAppBar(
-            title: Text(
-              l10n.habitEditTitle,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.primary,
-              ),
-            ),
+            title: Text(l10n.habitEditTitle),
             actions: [
               if (_isDirty)
                 TextButton(

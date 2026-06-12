@@ -183,13 +183,7 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
                   SliverAppBar(
                     pinned: false,
                     floating: true,
-                    title: Text(
-                      AppLocalizations.of(context)!.manageGroup,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.primary,
-                      ),
-                    ),
+                    title: Text(AppLocalizations.of(context)!.manageGroup),
                     actions: [
                       if (group.createdBy == currentUserId)
                         IconButton(

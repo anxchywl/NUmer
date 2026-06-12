@@ -224,16 +224,7 @@ class _HabitsCalendarScreenState extends State<HabitsCalendarScreen> {
         systemOverlayStyle: theme.brightness == Brightness.dark
             ? SystemUiOverlayStyle.light
             : SystemUiOverlayStyle.dark,
-        title: Text(
-          l10n.habitsCalendarTitle,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: theme.colorScheme.primary,
-          ),
-        ),
-        centerTitle: true,
-        elevation: 0,
-        backgroundColor: Colors.transparent,
+        title: Text(l10n.habitsCalendarTitle),
         actions: [
           Container(
             margin: const EdgeInsets.only(right: 8),
