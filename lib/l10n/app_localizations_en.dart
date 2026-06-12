@@ -704,7 +704,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noGroupsYet => 'You\'re not in any groups yet';
 
   @override
-  String get noSearchResults => 'We have nothing like this here';
+  String get noSearchResults => 'No groups found.';
+
+  @override
+  String get groupsEmpty => 'You are not in a group yet.';
+
+  @override
+  String get publicGroupsEmpty => 'No public groups yet.';
+
+  @override
+  String get groupsLoadError => 'Could not load groups.';
 
   @override
   String get createOrJoinPrompt =>
@@ -723,11 +732,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchResults => 'Search results';
-
-  @override
-  String errorLoadingGroups(String error) {
-    return 'Error loading groups: $error';
-  }
 
   @override
   String get joinedSuccessfully => 'Joined group successfully';
@@ -778,13 +782,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yourGroup => 'Your group';
-
-  @override
-  String get findStudyGroup => 'Find your study group';
-
-  @override
-  String get joinCommunityPrompt =>
-      'Join a community to track progress, compete on leaderboards, and stay motivated together.';
 
   @override
   String get administrator => 'Admin';

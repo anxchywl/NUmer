@@ -299,7 +299,10 @@
   "deleteGroup": "Топты жою",
   "groupSettings": "Топ баптаулары",
   "noGroupsYet": "Сіз әлі бірде-бір топқа кірмедіңіз",
-  "noSearchResults": "Бізде мұндай жоқ",
+  "noSearchResults": "Топтар табылмады.",
+  "groupsEmpty": "Сіз әзірге ешбір топта емессіз.",
+  "publicGroupsEmpty": "Әзірге ашық топ жоқ.",
+  "groupsLoadError": "Топтарды жүктеу мүмкін болмады.",
   "createOrJoinPrompt": "Жаңа топ құрыңыз немесе бар топқа қосылып, басқалармен бірлесе жұмыс істеңіз",
   "signInPrompt": "Топтарды көру үшін кіріңіз.",
   "errorLoadingMemberships": "Мүшелік жүктелмеді: {error}",
@@ -312,14 +315,6 @@
   },
   "findPublicGroupHint": "Топты табу...",
   "searchResults": "Іздеу нәтижелері",
-  "errorLoadingGroups": "Топтарды жүктеу қатесі: {error}",
-  "@errorLoadingGroups": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "joinedSuccessfully": "Топқа сәтті қосылдыңыз",
   "joinedPrivateSuccessfully": "Жабық топқа сәтті қосылдыңыз",
   "joinGroupDialogTitle": "{groupName} тобына қосылу",
@@ -361,8 +356,6 @@
     }
   },
   "yourGroup": "Сіздің тобыңыз",
-  "findStudyGroup": "Оқу тобыңызды табыңыз",
-  "joinCommunityPrompt": "Қауымдастыққа қосылып, прогресті бақылап, көшбасшылар тақтасында жарысып, мотивацияны бірге сақтаңыз.",
   "administrator": "Админ",
   "memberLabel": "Қатысушы",
   "unableToLoadGroup": "Топ деректерін жүктеу мүмкін болмады",

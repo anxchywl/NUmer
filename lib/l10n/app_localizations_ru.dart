@@ -707,7 +707,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noGroupsYet => 'Вы еще не состоите ни в одной группе';
 
   @override
-  String get noSearchResults => 'У нас здесь такого нет';
+  String get noSearchResults => 'Группы не найдены.';
+
+  @override
+  String get groupsEmpty => 'Вы пока не состоите в группе.';
+
+  @override
+  String get publicGroupsEmpty => 'Публичных групп пока нет.';
+
+  @override
+  String get groupsLoadError => 'Не удалось загрузить группы.';
 
   @override
   String get createOrJoinPrompt =>
@@ -726,11 +735,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get searchResults => 'Результаты поиска';
-
-  @override
-  String errorLoadingGroups(String error) {
-    return 'Ошибка загрузки групп: $error';
-  }
 
   @override
   String get joinedSuccessfully => 'Вы успешно вступили в группу';
@@ -782,13 +786,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get yourGroup => 'Ваша группа';
-
-  @override
-  String get findStudyGroup => 'Найдите свою учебную группу';
-
-  @override
-  String get joinCommunityPrompt =>
-      'Присоединяйтесь к сообществу, чтобы отслеживать прогресс, соревноваться и сохранять мотивацию вместе.';
 
   @override
   String get administrator => 'Админ';

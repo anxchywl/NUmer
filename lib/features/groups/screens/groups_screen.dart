@@ -14,6 +14,7 @@ import 'package:numer_app/features/groups/widgets/group_leaderboard.dart';
 import 'package:numer_app/features/groups/widgets/groups_status_view.dart';
 import 'package:numer_app/features/groups/widgets/join_error_text.dart';
 import 'package:numer_app/features/groups/widgets/join_private_group_dialog.dart';
+import 'package:numer_app/features/groups/widgets/public_groups_sliver.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 import 'package:numer_app/shared/widgets/tip_icon.dart';
 import 'package:numer_app/features/groups/screens/create_group_screen.dart';
@@ -143,7 +144,6 @@ class _GroupsScreenState extends State<GroupsScreen> {
                   memberships: memberships,
                   currentUserId: currentUser.uid,
                   onCreateGroup: () => _openCreateGroup(context),
-                  onJoinPrivate: () => _showJoinPrivateDialog(),
                 ),
               ),
               if (showSearchSection) ...[
@@ -189,84 +189,21 @@ class _GroupsScreenState extends State<GroupsScreen> {
                     ),
                   ),
                 ),
-                StreamBuilder<List<Group>>(
-                  stream: _groupsStream,
-                  builder: (context, groupSnap) {
-                    if (groupSnap.hasError) {
-                      return SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Center(
-                            child: Text(
-                              AppLocalizations.of(
-                                context,
-                              )!.errorLoadingGroups(groupSnap.error.toString()),
-                            ),
-                          ),
-                        ),
-                      );
-                    }
-
-                    final groups = groupSnap.data ?? const <Group>[];
-                    if (groups.isEmpty) {
-                      return SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Center(
-                            child: Text(
-                              AppLocalizations.of(context)!.noSearchResults,
-                              style: Theme.of(context).textTheme.bodyLarge
-                                  ?.copyWith(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurfaceVariant,
-                                  ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        ),
-                      );
-                    }
-
-                    return SliverList(
-                      delegate: SliverChildBuilderDelegate((context, index) {
-                        final group = groups[index];
-                        final isJoined = memberships.any(
-                          (m) => m.groupId == group.id,
-                        );
-
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-                          child: _GroupCard(
-                            group: group,
-                            isJoining: _joining.contains(group.id),
-                            onJoin: isJoined
-                                ? null
-                                : () => _handleJoinGroup(group),
-                          ),
-                        );
-                      }, childCount: groups.length),
-                    );
-                  },
+                PublicGroupsSliver(
+                  groups: _groupsStream,
+                  searching: _searchQuery.isNotEmpty,
+                  joining: _joining,
+                  joinedIds: {for (final m in memberships) m.groupId},
+                  onJoin: _handleJoinGroup,
+                  onRetry: () => setState(() {
+                    _groupsStream = _watchGroups(_searchQuery);
+                  }),
                 ),
               ],
               const SliverToBoxAdapter(child: GroupComplaintFooter()),
             ],
           );
         },
-      ),
-    );
-  }
-
-  void _showJoinPrivateDialog() {
-    showDialog(
-      context: context,
-      builder: (_) => JoinPrivateGroupDialog(
-        groupName: AppLocalizations.of(context)!.private,
-        onJoin: (code) {},
       ),
     );
   }
@@ -334,111 +271,26 @@ class _GroupsScreenState extends State<GroupsScreen> {
   }
 }
 
-class _GroupCard extends StatelessWidget {
-  const _GroupCard({required this.group, this.isJoining = false, this.onJoin});
-
-  final Group group;
-  final bool isJoining;
-  final VoidCallback? onJoin;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    group.name,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                Icon(
-                  group.isPublic ? Icons.public : Icons.lock,
-                  color: colorScheme.primary,
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              group.description.isEmpty
-                  ? AppLocalizations.of(context)!.noDescription
-                  : group.description,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.people_alt_outlined,
-                        size: 18,
-                        color: colorScheme.primary,
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          AppLocalizations.of(
-                            context,
-                          )!.membersCount(group.memberCount),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (onJoin != null) ...[
-                  const SizedBox(width: 12),
-                  FilledButton(
-                    onPressed: isJoining ? null : onJoin,
-                    child: NumerButtonChild(
-                      label: AppLocalizations.of(context)!.joinGroup,
-                      loading: isJoining,
-                      loadingHint: AppLocalizations.of(context)!.loadingHint,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _MembershipSection extends StatelessWidget {
   const _MembershipSection({
     required this.memberships,
     required this.currentUserId,
     required this.onCreateGroup,
-    required this.onJoinPrivate,
   });
 
   final List<GroupMembership> memberships;
   final String currentUserId;
   final VoidCallback onCreateGroup;
-  final VoidCallback onJoinPrivate;
 
   @override
   Widget build(BuildContext context) {
     if (memberships.isEmpty) {
-      return _NoGroupView(
-        onCreateGroup: onCreateGroup,
-        onJoinPrivate: onJoinPrivate,
+      final l10n = AppLocalizations.of(context)!;
+      return NumerEmptyState(
+        message: l10n.groupsEmpty,
+        actionLabel: l10n.createGroup,
+        onAction: onCreateGroup,
+        primaryAction: true,
       );
     }
 
@@ -466,75 +318,6 @@ class _MembershipSection extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _NoGroupView extends StatelessWidget {
-  const _NoGroupView({
-    required this.onCreateGroup,
-    required this.onJoinPrivate,
-  });
-
-  final VoidCallback onCreateGroup;
-  final VoidCallback onJoinPrivate;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: colorScheme.primaryContainer.withValues(alpha: 0.3),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.groups_rounded,
-              size: 48,
-              color: colorScheme.primary,
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            AppLocalizations.of(context)!.findStudyGroup,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: colorScheme.onSurface,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            AppLocalizations.of(context)!.joinCommunityPrompt,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-              height: 1.5,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 32),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: onCreateGroup,
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              icon: const Icon(Icons.add_circle_outline),
-              label: Text(AppLocalizations.of(context)!.createGroup),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

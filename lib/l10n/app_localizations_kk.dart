@@ -704,7 +704,16 @@ class AppLocalizationsKk extends AppLocalizations {
   String get noGroupsYet => 'Сіз әлі бірде-бір топқа кірмедіңіз';
 
   @override
-  String get noSearchResults => 'Бізде мұндай жоқ';
+  String get noSearchResults => 'Топтар табылмады.';
+
+  @override
+  String get groupsEmpty => 'Сіз әзірге ешбір топта емессіз.';
+
+  @override
+  String get publicGroupsEmpty => 'Әзірге ашық топ жоқ.';
+
+  @override
+  String get groupsLoadError => 'Топтарды жүктеу мүмкін болмады.';
 
   @override
   String get createOrJoinPrompt =>
@@ -723,11 +732,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get searchResults => 'Іздеу нәтижелері';
-
-  @override
-  String errorLoadingGroups(String error) {
-    return 'Топтарды жүктеу қатесі: $error';
-  }
 
   @override
   String get joinedSuccessfully => 'Топқа сәтті қосылдыңыз';
@@ -778,13 +782,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get yourGroup => 'Сіздің тобыңыз';
-
-  @override
-  String get findStudyGroup => 'Оқу тобыңызды табыңыз';
-
-  @override
-  String get joinCommunityPrompt =>
-      'Қауымдастыққа қосылып, прогресті бақылап, көшбасшылар тақтасында жарысып, мотивацияны бірге сақтаңыз.';
 
   @override
   String get administrator => 'Админ';

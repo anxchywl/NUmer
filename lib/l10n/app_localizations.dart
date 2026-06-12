@@ -1387,8 +1387,26 @@ abstract class AppLocalizations {
   /// No description provided for @noSearchResults.
   ///
   /// In en, this message translates to:
-  /// **'We have nothing like this here'**
+  /// **'No groups found.'**
   String get noSearchResults;
+
+  /// No description provided for @groupsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not in a group yet.'**
+  String get groupsEmpty;
+
+  /// No description provided for @publicGroupsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No public groups yet.'**
+  String get publicGroupsEmpty;
+
+  /// No description provided for @groupsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load groups.'**
+  String get groupsLoadError;
 
   /// No description provided for @createOrJoinPrompt.
   ///
@@ -1419,12 +1437,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search results'**
   String get searchResults;
-
-  /// No description provided for @errorLoadingGroups.
-  ///
-  /// In en, this message translates to:
-  /// **'Error loading groups: {error}'**
-  String errorLoadingGroups(String error);
 
   /// No description provided for @joinedSuccessfully.
   ///
@@ -1503,18 +1515,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your group'**
   String get yourGroup;
-
-  /// No description provided for @findStudyGroup.
-  ///
-  /// In en, this message translates to:
-  /// **'Find your study group'**
-  String get findStudyGroup;
-
-  /// No description provided for @joinCommunityPrompt.
-  ///
-  /// In en, this message translates to:
-  /// **'Join a community to track progress, compete on leaderboards, and stay motivated together.'**
-  String get joinCommunityPrompt;
 
   /// No description provided for @administrator.
   ///

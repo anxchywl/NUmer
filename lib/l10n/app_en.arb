@@ -314,7 +314,10 @@
   "deleteGroup": "Delete group",
   "groupSettings": "Group settings",
   "noGroupsYet": "You're not in any groups yet",
-  "noSearchResults": "We have nothing like this here",
+  "noSearchResults": "No groups found.",
+  "groupsEmpty": "You are not in a group yet.",
+  "publicGroupsEmpty": "No public groups yet.",
+  "groupsLoadError": "Could not load groups.",
   "createOrJoinPrompt": "Create a new group or join an existing one to collaborate with others",
   "signInPrompt": "Sign in to explore groups.",
   "errorLoadingMemberships": "Error loading memberships: {error}",
@@ -327,14 +330,6 @@
   },
   "findPublicGroupHint": "Find a group...",
   "searchResults": "Search results",
-  "errorLoadingGroups": "Error loading groups: {error}",
-  "@errorLoadingGroups": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "joinedSuccessfully": "Joined group successfully",
   "joinedPrivateSuccessfully": "Joined private group successfully",
   "joinGroupDialogTitle": "Join {groupName}",
@@ -376,8 +371,6 @@
     }
   },
   "yourGroup": "Your group",
-  "findStudyGroup": "Find your study group",
-  "joinCommunityPrompt": "Join a community to track progress, compete on leaderboards, and stay motivated together.",
   "administrator": "Admin",
   "memberLabel": "Member",
   "unableToLoadGroup": "Unable to load group data",
