@@ -1,6 +1,6 @@
 import 'package:numer_app/l10n/app_localizations.dart';
 
-String formatStudyDuration(AppLocalizations l10n, int seconds) {
+String formatDuration(AppLocalizations l10n, int seconds) {
   final totalMinutes = seconds ~/ 60;
   final hours = totalMinutes ~/ 60;
   final minutes = totalMinutes % 60;
