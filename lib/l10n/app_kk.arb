@@ -689,7 +689,8 @@
   "habitsTabProgress": "Прогресс",
   "habitsTabList": "Менің әдеттерім",
   "habitsPleaseSignIn": "Кіру қажет",
-  "habitsEmptyToday": "Бүгін жоспар жоқ. Керемет!",
+  "habitsEmptyToday": "Бүгінге жоспарланған әдет жоқ.",
+  "habitsEmptyDay": "Бұл күнге жоспарланған әдет жоқ.",
   "habitsListError": "Қате: {error}",
   "@habitsListError": {
     "placeholders": {
@@ -698,7 +699,7 @@
       }
     }
   },
-  "habitsEmptyListTitle": "Әзірге әдеттер жоқ",
+  "habitsEmptyListTitle": "Әзірге әдеттер жоқ.",
   "habitsAddHabit": "Әдет қосу",
   "habitsEmptyListCta": "Алғашқысын құру",
   "habitRequirementMarkDone": "Орындалды деп белгілеу",

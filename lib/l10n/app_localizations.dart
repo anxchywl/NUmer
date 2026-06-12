@@ -2887,8 +2887,14 @@ abstract class AppLocalizations {
   /// No description provided for @habitsEmptyToday.
   ///
   /// In en, this message translates to:
-  /// **'Nothing to do today. Cheers!'**
+  /// **'Nothing due today.'**
   String get habitsEmptyToday;
+
+  /// No description provided for @habitsEmptyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due on this day.'**
+  String get habitsEmptyDay;
 
   /// No description provided for @habitsListError.
   ///
@@ -2899,7 +2905,7 @@ abstract class AppLocalizations {
   /// No description provided for @habitsEmptyListTitle.
   ///
   /// In en, this message translates to:
-  /// **'No habits yet'**
+  /// **'No habits yet.'**
   String get habitsEmptyListTitle;
 
   /// No description provided for @habitsAddHabit.

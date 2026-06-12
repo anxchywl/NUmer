@@ -1516,7 +1516,10 @@ class AppLocalizationsKk extends AppLocalizations {
   String get habitsPleaseSignIn => 'Кіру қажет';
 
   @override
-  String get habitsEmptyToday => 'Бүгін жоспар жоқ. Керемет!';
+  String get habitsEmptyToday => 'Бүгінге жоспарланған әдет жоқ.';
+
+  @override
+  String get habitsEmptyDay => 'Бұл күнге жоспарланған әдет жоқ.';
 
   @override
   String habitsListError(String error) {
@@ -1524,7 +1527,7 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String get habitsEmptyListTitle => 'Әзірге әдеттер жоқ';
+  String get habitsEmptyListTitle => 'Әзірге әдеттер жоқ.';
 
   @override
   String get habitsAddHabit => 'Әдет қосу';

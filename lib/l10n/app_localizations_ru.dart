@@ -1539,7 +1539,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitsPleaseSignIn => 'Пожалуйста, войдите';
 
   @override
-  String get habitsEmptyToday => 'На сегодня ничего нет. Ура!';
+  String get habitsEmptyToday => 'На сегодня ничего не запланировано.';
+
+  @override
+  String get habitsEmptyDay => 'На этот день ничего не запланировано.';
 
   @override
   String habitsListError(String error) {
@@ -1547,7 +1550,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get habitsEmptyListTitle => 'Пока нет привычек';
+  String get habitsEmptyListTitle => 'Пока нет привычек.';
 
   @override
   String get habitsAddHabit => 'Добавить привычку';
