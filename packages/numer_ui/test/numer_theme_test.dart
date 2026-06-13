@@ -39,11 +39,9 @@ void main() {
         expect(theme.floatingActionButtonTheme.highlightElevation, 0);
       });
 
-      test('a selected switch takes the seed', () {
-        final thumb = theme.switchTheme.thumbColor!;
-
-        expect(thumb.resolve({WidgetState.selected}), _seed);
-        expect(thumb.resolve({}), isNull);
+      test('a switch keeps the scheme colours', () {
+        expect(theme.switchTheme.thumbColor, isNull);
+        expect(theme.switchTheme.trackColor, isNull);
       });
 
       testWidgets('a filled button is 48 high with radius 12', (tester) async {
