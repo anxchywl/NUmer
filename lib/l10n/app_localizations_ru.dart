@@ -115,11 +115,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get weekStartsOn => 'Начало недели';
 
   @override
-  String get displayTotalStudyTime =>
-      'Показывать общее время учебы по курсу за';
+  String get displayTotalStudyTime => 'Время учёбы по курсам';
 
   @override
-  String get displayProgressBar => 'Показывать прогресс за';
+  String get displayProgressBar => 'Полоса прогресса';
 
   @override
   String get notificationsTitle => 'Уведомления';
@@ -141,8 +140,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get notificationsCampus => 'Напоминания кампуса';
 
   @override
-  String get notificationsCampusHint =>
-      'Бронирования и события, за которыми вы следите';
+  String get notificationsCampusHint => 'Брони и события из ваших подписок';
 
   @override
   String get quickNotes => 'Быстрые заметки';
@@ -151,12 +149,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get eisenhowerMatrix => 'Матрица Эйзенхауэра';
 
   @override
-  String get quickNotesDescription =>
-      'Существующие заметки сохранятся, но новые окна заметок после сессий появляться не будут.';
+  String get quickNotesDescription => 'Предлагать заметку после каждой сессии';
 
   @override
-  String get eisenhowerMatrixDescription =>
-      'Используйте матрицу Эйзенхауэра на экране привычек, чтобы упорядочить их по важности и срочности.';
+  String get eisenhowerMatrixDescription => 'Привычки по срочности и важности';
 
   @override
   String get eisenhowerQuadrant1 => 'Срочно и важно';
@@ -191,8 +187,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get exportToCalendarSubtitle =>
-      'Сохраните свои сессии как события календаря';
+  String get exportToCalendarSubtitle => 'Сессии как события в календаре';
 
   @override
   String get allCourses => 'Все курсы';
@@ -253,7 +248,32 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get deleteAccountHoldConfirmDetail =>
-      'После удержания кнопки в течение 5 секунд аккаунт будет удалён навсегда';
+      'Чтобы продолжить, удерживайте «Удалить» 5 секунд.';
+
+  @override
+  String get studyTimePeriod => 'Период';
+
+  @override
+  String get deleteAccountPermanent =>
+      'Это действие необратимо, отменить его нельзя.';
+
+  @override
+  String get deleteAccountRemovesIntro => 'Вместе с аккаунтом будут удалены:';
+
+  @override
+  String get deleteAccountRemovesStudy =>
+      'Учебные сессии, курсы и прогресс привычек';
+
+  @override
+  String get deleteAccountRemovesGroups =>
+      'Участие в группе и созданные вами группы';
+
+  @override
+  String get deleteAccountRemovesProfile => 'Профиль и настройки';
+
+  @override
+  String get deleteAccountRemovesModules =>
+      'Объявления в Маркетплейсе, брони комнаты с пианино и заявки в Событиях';
 
   @override
   String get deletingAccount => 'Удаление аккаунта...';
@@ -1243,34 +1263,31 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get currentDay => 'текущий день';
+  String get currentDay => 'Сегодня';
 
   @override
-  String get thisWeekShort => 'эту неделю';
+  String get thisWeekShort => 'Эта неделя';
 
   @override
-  String get thisMonthShort => 'этот месяц';
+  String get thisMonthShort => 'Этот месяц';
 
   @override
-  String get thisYearShort => 'этот год';
+  String get thisYearShort => 'Этот год';
 
   @override
-  String get overall => 'все время';
+  String get overall => 'Всё время';
 
   @override
-  String get dayGoalLabel => 'дневная цель';
+  String get dayGoalLabel => 'За день';
 
   @override
-  String get weekGoalLabel => 'недельная цель';
+  String get weekGoalLabel => 'За неделю';
 
   @override
   String get on => 'вкл';
 
   @override
-  String get off => 'выкл';
-
-  @override
-  String get justSwipeIt => 'Просто смахните';
+  String get off => 'Выкл';
 
   @override
   String get customPhotosUnavailable =>

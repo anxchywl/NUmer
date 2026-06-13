@@ -115,11 +115,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weekStartsOn => 'Week starts on';
 
   @override
-  String get displayTotalStudyTime =>
-      'Display total study time per course over';
+  String get displayTotalStudyTime => 'Study time per course';
 
   @override
-  String get displayProgressBar => 'Display progress bar of';
+  String get displayProgressBar => 'Progress bar';
 
   @override
   String get notificationsTitle => 'Notifications';
@@ -149,12 +148,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eisenhowerMatrix => 'Eisenhower matrix';
 
   @override
-  String get quickNotesDescription =>
-      'Existing notes will stay saved, but no new note popups will appear after sessions.';
+  String get quickNotesDescription => 'Ask for a note after each session';
 
   @override
   String get eisenhowerMatrixDescription =>
-      'Use the Eisenhower matrix on the Habits screen to organize habits by urgency and importance.';
+      'Sort habits by urgency and importance';
 
   @override
   String get eisenhowerQuadrant1 => 'Urgent & Important';
@@ -251,7 +249,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountHoldConfirmDetail =>
-      'After holding the button for 5 seconds the account will be deleted forever';
+      'Hold Delete for 5 seconds to continue.';
+
+  @override
+  String get studyTimePeriod => 'Period';
+
+  @override
+  String get deleteAccountPermanent =>
+      'This action is permanent and cannot be undone.';
+
+  @override
+  String get deleteAccountRemovesIntro => 'Deleting your account removes:';
+
+  @override
+  String get deleteAccountRemovesStudy =>
+      'Study sessions, courses and habit progress';
+
+  @override
+  String get deleteAccountRemovesGroups =>
+      'Your group membership and any group you created';
+
+  @override
+  String get deleteAccountRemovesProfile => 'Your profile and settings';
+
+  @override
+  String get deleteAccountRemovesModules =>
+      'Marketplace listings, Piano room bookings and Events requests';
 
   @override
   String get deletingAccount => 'Deleting account...';
@@ -1239,34 +1262,31 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get currentDay => 'current day';
+  String get currentDay => 'Today';
 
   @override
-  String get thisWeekShort => 'this week';
+  String get thisWeekShort => 'This week';
 
   @override
-  String get thisMonthShort => 'this month';
+  String get thisMonthShort => 'This month';
 
   @override
-  String get thisYearShort => 'this year';
+  String get thisYearShort => 'This year';
 
   @override
-  String get overall => 'overall';
+  String get overall => 'All time';
 
   @override
-  String get dayGoalLabel => 'day goal';
+  String get dayGoalLabel => 'Day goal';
 
   @override
-  String get weekGoalLabel => 'week goal';
+  String get weekGoalLabel => 'Week goal';
 
   @override
   String get on => 'On';
 
   @override
   String get off => 'Off';
-
-  @override
-  String get justSwipeIt => 'Just swipe it';
 
   @override
   String get customPhotosUnavailable =>

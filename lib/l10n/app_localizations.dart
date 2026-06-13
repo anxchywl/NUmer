@@ -313,13 +313,13 @@ abstract class AppLocalizations {
   /// No description provided for @displayTotalStudyTime.
   ///
   /// In en, this message translates to:
-  /// **'Display total study time per course over'**
+  /// **'Study time per course'**
   String get displayTotalStudyTime;
 
   /// No description provided for @displayProgressBar.
   ///
   /// In en, this message translates to:
-  /// **'Display progress bar of'**
+  /// **'Progress bar'**
   String get displayProgressBar;
 
   /// No description provided for @notificationsTitle.
@@ -379,13 +379,13 @@ abstract class AppLocalizations {
   /// No description provided for @quickNotesDescription.
   ///
   /// In en, this message translates to:
-  /// **'Existing notes will stay saved, but no new note popups will appear after sessions.'**
+  /// **'Ask for a note after each session'**
   String get quickNotesDescription;
 
   /// No description provided for @eisenhowerMatrixDescription.
   ///
   /// In en, this message translates to:
-  /// **'Use the Eisenhower matrix on the Habits screen to organize habits by urgency and importance.'**
+  /// **'Sort habits by urgency and importance'**
   String get eisenhowerMatrixDescription;
 
   /// No description provided for @eisenhowerQuadrant1.
@@ -541,8 +541,50 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountHoldConfirmDetail.
   ///
   /// In en, this message translates to:
-  /// **'After holding the button for 5 seconds the account will be deleted forever'**
+  /// **'Hold Delete for 5 seconds to continue.'**
   String get deleteAccountHoldConfirmDetail;
+
+  /// No description provided for @studyTimePeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get studyTimePeriod;
+
+  /// No description provided for @deleteAccountPermanent.
+  ///
+  /// In en, this message translates to:
+  /// **'This action is permanent and cannot be undone.'**
+  String get deleteAccountPermanent;
+
+  /// No description provided for @deleteAccountRemovesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your account removes:'**
+  String get deleteAccountRemovesIntro;
+
+  /// No description provided for @deleteAccountRemovesStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Study sessions, courses and habit progress'**
+  String get deleteAccountRemovesStudy;
+
+  /// No description provided for @deleteAccountRemovesGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Your group membership and any group you created'**
+  String get deleteAccountRemovesGroups;
+
+  /// No description provided for @deleteAccountRemovesProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile and settings'**
+  String get deleteAccountRemovesProfile;
+
+  /// No description provided for @deleteAccountRemovesModules.
+  ///
+  /// In en, this message translates to:
+  /// **'Marketplace listings, Piano room bookings and Events requests'**
+  String get deleteAccountRemovesModules;
 
   /// No description provided for @deletingAccount.
   ///
@@ -2383,43 +2425,43 @@ abstract class AppLocalizations {
   /// No description provided for @currentDay.
   ///
   /// In en, this message translates to:
-  /// **'current day'**
+  /// **'Today'**
   String get currentDay;
 
   /// No description provided for @thisWeekShort.
   ///
   /// In en, this message translates to:
-  /// **'this week'**
+  /// **'This week'**
   String get thisWeekShort;
 
   /// No description provided for @thisMonthShort.
   ///
   /// In en, this message translates to:
-  /// **'this month'**
+  /// **'This month'**
   String get thisMonthShort;
 
   /// No description provided for @thisYearShort.
   ///
   /// In en, this message translates to:
-  /// **'this year'**
+  /// **'This year'**
   String get thisYearShort;
 
   /// No description provided for @overall.
   ///
   /// In en, this message translates to:
-  /// **'overall'**
+  /// **'All time'**
   String get overall;
 
   /// No description provided for @dayGoalLabel.
   ///
   /// In en, this message translates to:
-  /// **'day goal'**
+  /// **'Day goal'**
   String get dayGoalLabel;
 
   /// No description provided for @weekGoalLabel.
   ///
   /// In en, this message translates to:
-  /// **'week goal'**
+  /// **'Week goal'**
   String get weekGoalLabel;
 
   /// No description provided for @on.
@@ -2433,12 +2475,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Off'**
   String get off;
-
-  /// No description provided for @justSwipeIt.
-  ///
-  /// In en, this message translates to:
-  /// **'Just swipe it'**
-  String get justSwipeIt;
 
   /// No description provided for @customPhotosUnavailable.
   ///
