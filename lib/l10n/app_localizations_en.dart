@@ -668,6 +668,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createGroup => 'Create group';
 
   @override
+  String get createGroupTitle => 'Create a group';
+
+  @override
   String get joinGroup => 'Join group';
 
   @override
@@ -1531,7 +1534,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get habitsPleaseSignIn => 'Please sign in';
 
   @override
-  String get habitsEmptyToday => 'Nothing to do today. Cheers!';
+  String get habitsEmptyToday => 'Nothing due today.';
+
+  @override
+  String get habitsEmptyDay => 'Nothing due on this day.';
 
   @override
   String habitsListError(String error) {
@@ -1539,7 +1545,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get habitsEmptyListTitle => 'No habits yet';
+  String get habitsEmptyListTitle => 'No habits yet.';
 
   @override
   String get habitsAddHabit => 'Add habit';

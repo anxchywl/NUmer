@@ -302,6 +302,7 @@
     }
   },
   "createGroup": "Create group",
+  "createGroupTitle": "Create a group",
   "joinGroup": "Join group",
   "groupName": "Group name",
   "description": "Description",
@@ -704,7 +705,8 @@
   "habitsTabProgress": "Progress",
   "habitsTabList": "My habits",
   "habitsPleaseSignIn": "Please sign in",
-  "habitsEmptyToday": "Nothing to do today. Cheers!",
+  "habitsEmptyToday": "Nothing due today.",
+  "habitsEmptyDay": "Nothing due on this day.",
   "habitsListError": "Error: {error}",
   "@habitsListError": {
     "placeholders": {
@@ -713,7 +715,7 @@
       }
     }
   },
-  "habitsEmptyListTitle": "No habits yet",
+  "habitsEmptyListTitle": "No habits yet.",
   "habitsAddHabit": "Add habit",
   "habitsEmptyListCta": "Create your first",
   "habitRequirementMarkDone": "Mark as done",

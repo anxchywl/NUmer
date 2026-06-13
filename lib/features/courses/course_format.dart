@@ -16,7 +16,7 @@ const courseColorChoices = <Color>[
   Color(0xFF84CC16), // Lime
   Color(0xFF14B8A6), // Teal
   Color(0xFF06B6D4), // Cyan
-  Color(0xFFA855F7), // Purple
+  Color(0xFF795548), // Brown
   Color(0xFFD946EF), // Magenta
   Color(0xFFEC4899), // Pink
 ];
