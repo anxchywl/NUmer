@@ -11,6 +11,7 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'profile_avatar_picker.dart';
 import 'profile_fields.dart';
+import 'profile_preview.dart';
 
 class ProfileFormData {
   const ProfileFormData({
@@ -44,6 +45,7 @@ class ProfileForm extends StatefulWidget {
     required this.onSubmit,
     this.autofocusName = false,
     this.focusMode,
+    this.showPreview = true,
   });
 
   final String initialName;
@@ -59,6 +61,7 @@ class ProfileForm extends StatefulWidget {
 
   // set when the form sits in a dialog, null on a full screen
   final NumerSheetFocusMode? focusMode;
+  final bool showPreview;
 
   @override
   State<ProfileForm> createState() => _ProfileFormState();
@@ -100,8 +103,7 @@ class _ProfileFormState extends State<ProfileForm> {
     super.didChangeDependencies();
     if (_scrollController == null) {
       final viewportWidth =
-          MediaQuery.of(context).size.width -
-          72; // Padding: 16(screen) + 20(card) * 2
+          MediaQuery.sizeOf(context).width - NumerSpace.lg * 2;
       final itemWidth = 68.0;
       final offset =
           ((_avatarIndex ?? 0) * itemWidth) -
@@ -149,8 +151,6 @@ class _ProfileFormState extends State<ProfileForm> {
         setState(() {
           _avatarIndex = widget.initialAvatarIndex;
         });
-        // Optional: Scroll to new index if updated externally
-        // Optional: Scroll to new index if updated externally
         if (_avatarIndex != null) {
           _scrollToIndex(_avatarIndex!);
         }
@@ -245,7 +245,15 @@ class _ProfileFormState extends State<ProfileForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _folded(_buildPreview(context, option)),
+        if (widget.showPreview)
+          _folded(
+            ProfilePreview(
+              name: _nameCtrl.text.trim(),
+              goal: _goalCtrl.text.trim(),
+              avatarIndex: _avatarIndex,
+              avatarColorValue: _avatarColorValue,
+            ),
+          ),
         Form(
           key: _formKey,
           child: ProfileFields(
@@ -285,80 +293,10 @@ class _ProfileFormState extends State<ProfileForm> {
     return SheetDoneActions(focus: focus, actions: button);
   }
 
-  Widget _buildPreview(BuildContext context, ProfileAvatarOption? option) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
-      child: Row(
-        children: [
-          _buildPreviewAvatar(context, option),
-          const SizedBox(width: 16),
-          Expanded(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              child: Column(
-                key: ValueKey('${_nameCtrl.text}_${_goalCtrl.text}'),
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _nameCtrl.text.trim().isEmpty
-                        ? AppLocalizations.of(context)!.yourName
-                        : _nameCtrl.text.trim(),
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    _goalCtrl.text.trim().isEmpty
-                        ? AppLocalizations.of(context)!.addPersonalGoal
-                        : _goalCtrl.text.trim(),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Color _iconColorFor(ProfileAvatarOption option) {
-    final custom = _avatarColorValue;
-    final background = custom != null ? Color(custom) : option.background;
-    final isDark =
-        ThemeData.estimateBrightnessForColor(background) == Brightness.dark;
-    return isDark ? Colors.white : Colors.black87;
-  }
-
   Color _backgroundFor(BuildContext context, ProfileAvatarOption? option) {
     final custom = _avatarColorValue;
     if (custom != null) return Color(custom);
     return option?.background ?? Theme.of(context).colorScheme.primaryContainer;
-  }
-
-  Widget _buildPreviewAvatar(
-    BuildContext context,
-    ProfileAvatarOption? option,
-  ) {
-    return AnimatedScale(
-      duration: const Duration(milliseconds: 250),
-      scale: 1.0,
-      child: CircleAvatar(
-        radius: 34,
-        backgroundColor: option == null
-            ? Colors.transparent
-            : _backgroundFor(context, option),
-        child: Icon(
-          option?.icon ?? Icons.person,
-          size: option == null ? 48 : 32,
-          color: option == null
-              ? Theme.of(context).colorScheme.onSurfaceVariant
-              : _iconColorFor(option),
-        ),
-      ),
-    );
   }
 
   Widget _buildAvatarSection(

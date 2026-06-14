@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/account/account.dart';
+import 'package:numer_ui/numer_ui.dart';
 
 import '../../shared/sheet_focus_harness.dart';
 
@@ -58,5 +59,20 @@ void main() {
     expect(focusedFields(tester), 0);
     expect(tester.testTextInput.isVisible, isFalse);
     expect(find.text('Save profile'), findsOneWidget);
+  });
+
+  testWidgets('the preview text starts beside the avatar', (tester) async {
+    await openSheet(tester, _open);
+    final avatar = find.byType(UniversalAvatar);
+    final goal = find.text('Add a personal goal');
+    final title = find.byWidgetPredicate(
+      (widget) => widget is Text && widget.data == 'Aru',
+    );
+
+    expect(tester.getTopLeft(title).dx, tester.getTopLeft(goal).dx);
+    expect(
+      tester.getTopLeft(title).dx,
+      tester.getTopRight(avatar).dx + NumerSpace.md,
+    );
   });
 }

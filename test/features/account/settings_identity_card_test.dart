@@ -67,7 +67,7 @@ Future<Size> _pumpSyncButton(WidgetTester tester, SyncStatus status) async {
       ),
     ),
   );
-  return tester.getSize(find.byType(FilledButton));
+  return tester.getSize(find.widgetWithText(TextButton, 'Sync now'));
 }
 
 void main() {
@@ -82,7 +82,9 @@ void main() {
     expect(busy, idle);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(
-      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      tester
+          .widget<TextButton>(find.widgetWithText(TextButton, 'Sync now'))
+          .onPressed,
       isNull,
     );
     expect(tester.takeException(), isNull);
