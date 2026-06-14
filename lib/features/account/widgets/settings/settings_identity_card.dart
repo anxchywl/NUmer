@@ -9,7 +9,7 @@ import 'package:numer_ui/numer_ui.dart';
 
 import '../universal_avatar.dart';
 
-const double _avatarSize = 48;
+const double _avatarSize = 40;
 
 class SettingsIdentityCard extends StatelessWidget {
   const SettingsIdentityCard({super.key, required this.onSignOut});

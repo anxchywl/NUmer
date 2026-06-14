@@ -276,6 +276,24 @@ class AppLocalizationsRu extends AppLocalizations {
       'Объявления в Маркетплейсе, брони комнаты с пианино и заявки в Событиях';
 
   @override
+  String get deleteAccountFinalTitle => 'Последнее подтверждение';
+
+  @override
+  String get deleteAccountTypePrompt => 'Чтобы подтвердить удаление, введите:';
+
+  @override
+  String get deleteAccountPhrase => 'Я действительно хочу удалить аккаунт';
+
+  @override
+  String get deleteAccountPhraseHint => 'Введите фразу выше';
+
+  @override
+  String get deleteAccountPhraseMismatch => 'Фраза не совпадает';
+
+  @override
+  String get deleteAccountForever => 'Удалить навсегда';
+
+  @override
   String get deletingAccount => 'Удаление аккаунта...';
 
   @override
@@ -1282,9 +1300,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get weekGoalLabel => 'За неделю';
-
-  @override
-  String get on => 'вкл';
 
   @override
   String get off => 'Выкл';

@@ -586,6 +586,42 @@ abstract class AppLocalizations {
   /// **'Marketplace listings, Piano room bookings and Events requests'**
   String get deleteAccountRemovesModules;
 
+  /// No description provided for @deleteAccountFinalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Final confirmation'**
+  String get deleteAccountFinalTitle;
+
+  /// No description provided for @deleteAccountTypePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'To confirm deletion, type:'**
+  String get deleteAccountTypePrompt;
+
+  /// No description provided for @deleteAccountPhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'I really want to delete my account'**
+  String get deleteAccountPhrase;
+
+  /// No description provided for @deleteAccountPhraseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the phrase above'**
+  String get deleteAccountPhraseHint;
+
+  /// No description provided for @deleteAccountPhraseMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Phrase does not match'**
+  String get deleteAccountPhraseMismatch;
+
+  /// No description provided for @deleteAccountForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete forever'**
+  String get deleteAccountForever;
+
   /// No description provided for @deletingAccount.
   ///
   /// In en, this message translates to:
@@ -2463,12 +2499,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Week goal'**
   String get weekGoalLabel;
-
-  /// No description provided for @on.
-  ///
-  /// In en, this message translates to:
-  /// **'On'**
-  String get on;
 
   /// No description provided for @off.
   ///
