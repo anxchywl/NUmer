@@ -15,11 +15,11 @@ import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'account_deletion.dart';
 import 'auth_code_api.dart';
 import 'auth_error_kind.dart';
-import 'auth_input.dart';
 import 'bootstrap_wait.dart';
 import 'email_verification.dart';
 import 'local_user_data.dart';
 import 'password_reset.dart';
+import 'password_sign_in.dart';
 import 'device_id.dart';
 import 'profile_document.dart';
 import 'pending_nudges.dart';
@@ -31,7 +31,7 @@ export 'auth_error_kind.dart';
 export 'bootstrap_wait.dart' show AuthFailure;
 
 class AuthController extends ChangeNotifier
-    with EmailVerification, PasswordReset {
+    with EmailVerification, PasswordReset, PasswordSignIn {
   AuthController({
     FirebaseAuth? auth,
     FirebaseFirestore? firestore,
@@ -66,7 +66,6 @@ class AuthController extends ChangeNotifier
   Map<String, dynamic>? _localProfile;
   SyncStatus? _lastSyncStatus;
   bool _profileReady = false;
-  bool _isBusy = false;
   bool _initialized = false;
   Future<void>? _initializingUser;
   bool _syncReady = false;
@@ -83,7 +82,6 @@ class AuthController extends ChangeNotifier
       ? _profileData
       : {...?_profileData, ..._localProfile!};
   bool get isProfileReady => _profileReady;
-  bool get isBusy => _isBusy;
   bool get isInitialized => _initialized;
   bool get isSyncReady => _currentUser == null || _syncReady;
   bool get wasForcedLoggedOut => _forcedLoggedOut;
@@ -301,56 +299,6 @@ class AuthController extends ChangeNotifier
     await Notifs.cancelAll();
   }
 
-  void _setBusy(bool value) {
-    if (_isBusy == value) return;
-    _isBusy = value;
-    notifyListeners();
-  }
-
-  Future<AuthErrorKind?> register({
-    required String email,
-    required String displayName,
-    required String password,
-  }) async {
-    final trimmedEmail = email.trim();
-    final trimmedDisplayName = displayName.trim();
-
-    final invalid = registrationInputError(
-      trimmedEmail,
-      trimmedDisplayName,
-      password,
-    );
-    if (invalid != null) return invalid;
-
-    _setBusy(true);
-    try {
-      final credential = await _auth.createUserWithEmailAndPassword(
-        email: trimmedEmail,
-        password: password,
-      );
-
-      final user = credential.user;
-      if (user == null) {
-        return AuthErrorKind.accountCreationFailed;
-      }
-
-      if (user.displayName != trimmedDisplayName) {
-        await user.updateDisplayName(trimmedDisplayName);
-      }
-
-      return null;
-    } on FirebaseAuthException catch (e) {
-      final kind = authErrorKindFor(e.code);
-      return kind == AuthErrorKind.signInFailed
-          ? AuthErrorKind.accountCreationFailed
-          : kind;
-    } catch (_) {
-      return AuthErrorKind.accountCreationFailed;
-    } finally {
-      _setBusy(false);
-    }
-  }
-
   @override
   Future<AuthErrorKind?> checkEmailVerified() async {
     try {
@@ -372,29 +320,6 @@ class AuthController extends ChangeNotifier
       return authErrorKindFor(e.code);
     } catch (e) {
       return AuthErrorKind.verificationCheckFailed;
-    }
-  }
-
-  Future<AuthErrorKind?> signIn({
-    required String email,
-    required String password,
-  }) async {
-    final trimmedEmail = email.trim();
-    final invalid = signInInputError(trimmedEmail, password);
-    if (invalid != null) return invalid;
-
-    _setBusy(true);
-    try {
-      await _auth.signInWithEmailAndPassword(
-        email: trimmedEmail,
-        password: password,
-      );
-
-      return null;
-    } on FirebaseAuthException catch (e) {
-      return authErrorKindFor(e.code);
-    } finally {
-      _setBusy(false);
     }
   }
 
@@ -425,7 +350,7 @@ class AuthController extends ChangeNotifier
     final user = _currentUser;
     if (user == null) return DeleteAccountFailure.failed;
 
-    _setBusy(true);
+    setBusy(true);
     try {
       final failure = await reauthenticateForDeletion(user, password);
       if (failure != null) return failure;
@@ -450,7 +375,7 @@ class AuthController extends ChangeNotifier
       notifyListeners();
       return null;
     } finally {
-      _setBusy(false);
+      setBusy(false);
     }
   }
 
