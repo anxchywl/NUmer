@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/app/loading_guard.dart';
 import 'package:numer_app/app/shell/app_shell.dart';
 import 'package:numer_app/app/update_required_screen.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
@@ -49,6 +50,20 @@ class _AuthGateState extends State<AuthGate> {
     );
   }
 
+  Widget _guardedLoader(
+    BuildContext context,
+    AuthController auth, {
+    Future<void> Function()? onRetry,
+  }) {
+    return LoadingGuard(
+      loader: _buildLoader(context),
+      failed: auth.profileFailed && auth.profile == null,
+      onSlow: () => unawaited(auth.endIfSessionInvalid()),
+      onRetry: onRetry ?? auth.retryLoading,
+      onSignOut: () => unawaited(signOutAndReset(context)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Consumer2<AppConfigService, AuthController>(
@@ -84,6 +99,13 @@ class _AuthGateState extends State<AuthGate> {
     }
 
     if (auth.currentUser == null) {
+      final ended = auth.consumeSessionEndedReason();
+      if (ended != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          showAuthError(context, ended);
+        });
+      }
       if (auth.consumeAccountDeletedMessage()) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
@@ -113,28 +135,13 @@ class _AuthGateState extends State<AuthGate> {
 
     // a failed preparation never becomes ready, so its error comes before the loader
     if (auth.preparationFailed) {
-      return Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(AppLocalizations.of(context)!.failedToPrepareData),
-              const SizedBox(height: 12),
-              Text(
-                authErrorText(
-                  AppLocalizations.of(context)!,
-                  auth.lastPreparationError!,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: auth.retryPreparation,
-                child: const Text('Retry'),
-              ),
-            ],
-          ),
+      return LoadFailedView(
+        message: authErrorText(
+          AppLocalizations.of(context)!,
+          auth.lastPreparationError!,
         ),
+        onRetry: () => unawaited(auth.retryPreparation()),
+        onSignOut: () => unawaited(signOutAndReset(context)),
       );
     }
 
@@ -147,13 +154,13 @@ class _AuthGateState extends State<AuthGate> {
               'Logging out of account...',
         );
       }
-      return _buildLoader(context);
+      return _guardedLoader(context, auth);
     }
 
     final profileData = auth.profile;
     final uid = auth.currentUser!.uid;
     if (profileData == null) {
-      return _buildLoader(context);
+      return _guardedLoader(context, auth);
     }
 
     return TermsGate(
@@ -180,7 +187,7 @@ class _AuthGateState extends State<AuthGate> {
         profileData['profileComplete'] == true ||
         remoteName.isNotEmpty;
     if (onboardingDone && remoteName.isEmpty) {
-      return _buildLoader(context);
+      return _guardedLoader(context, auth);
     }
 
     if (!onboardingDone) {
@@ -197,7 +204,11 @@ class _AuthGateState extends State<AuthGate> {
         }
 
         if (!state.isLoaded || !state.isHydrated) {
-          return _buildLoader(context);
+          return _guardedLoader(
+            context,
+            auth,
+            onRetry: () => state.load(force: true),
+          );
         }
 
         final profile = auth.profile;

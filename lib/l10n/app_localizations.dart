@@ -4348,6 +4348,18 @@ abstract class AppLocalizations {
   /// **'Could not download your data. Check the connection and try again.'**
   String get authDataDownloadFailed;
 
+  /// No description provided for @loadingProfileFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your profile.'**
+  String get loadingProfileFailed;
+
+  /// No description provided for @authSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sign-in has expired. Sign in again.'**
+  String get authSessionExpired;
+
   /// No description provided for @completeProfileTitle.
   ///
   /// In en, this message translates to:

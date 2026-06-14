@@ -1,0 +1,262 @@
+import 'dart:io';
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/app/auth_gate.dart';
+import 'package:numer_app/app/loading_guard.dart';
+import 'package:numer_app/core/config/app_config_service.dart';
+import 'package:numer_app/core/data/storage.dart';
+import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/core/upcoming/upcoming_store.dart';
+import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/features/terms/terms.dart';
+import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_ui/numer_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _User implements User {
+  _User(this.uid);
+
+  @override
+  final String uid;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+// a signed-in account whose profile arrives only when the test says so
+class _Auth extends ChangeNotifier implements AuthController {
+  String? uid = 'loader';
+  bool syncReady = true;
+  bool endsOnCheck = false;
+  var retries = 0;
+  var sessionChecks = 0;
+  AuthErrorKind? _ended;
+
+  @override
+  Map<String, dynamic>? profile;
+
+  @override
+  bool profileFailed = false;
+
+  @override
+  User? get currentUser => uid == null ? null : _User(uid!);
+
+  @override
+  bool get isInitialized => true;
+
+  @override
+  bool get isSyncReady => syncReady;
+
+  @override
+  bool get isProfileReady => profile != null || profileFailed;
+
+  @override
+  bool get isBootstrapping => false;
+
+  @override
+  bool get isSigningOut => false;
+
+  @override
+  bool get isBusy => false;
+
+  @override
+  bool get requiresEmailVerification => false;
+
+  @override
+  bool get preparationFailed => false;
+
+  @override
+  bool get wasForcedLoggedOut => false;
+
+  @override
+  bool consumeAccountDeletedMessage() => false;
+
+  @override
+  AuthErrorKind? consumeSessionEndedReason() {
+    final reason = _ended;
+    _ended = null;
+    return reason;
+  }
+
+  @override
+  Future<bool> endIfSessionInvalid() async {
+    sessionChecks++;
+    if (!endsOnCheck) return false;
+    _ended = AuthErrorKind.sessionExpired;
+    await signOut();
+    return true;
+  }
+
+  @override
+  Future<void> retryLoading() async => retries++;
+
+  @override
+  Future<void> signOut() async {
+    uid = null;
+    notifyListeners();
+  }
+
+  void arrive(Map<String, dynamic> next) {
+    syncReady = true;
+    profile = next;
+    notifyListeners();
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Sync extends ChangeNotifier implements SyncService {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _State extends AppState {
+  @override
+  Future<void> load({bool force = false}) async {}
+}
+
+const _completeProfile = <String, dynamic>{
+  'profileName': 'Aru',
+  'profileComplete': true,
+  'onboardingCompleted': true,
+};
+
+final _failed = find.text('Could not load your profile.');
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late Directory directory;
+
+  setUpAll(() async {
+    directory = await Directory.systemTemp.createTemp('auth_gate_loading');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          (call) async => directory.path,
+        );
+  });
+
+  tearDownAll(() async {
+    await Storage.closeForSignOut();
+    await directory.delete(recursive: true);
+  });
+
+  Future<void> pumpGate(WidgetTester tester, _Auth auth) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.runAsync(() => Storage.configureForUser(auth.uid!));
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<AppConfigService>(
+            create: (_) => AppConfigService(
+              prefs: prefs,
+              fetch: () async => null,
+              build: 1,
+            ),
+          ),
+          ChangeNotifierProvider<UpcomingStore>(
+            create: (_) =>
+                UpcomingStore(prefs, cancelNotification: (_) async {}),
+          ),
+          ChangeNotifierProvider<AppState>(create: (_) => _State()),
+          ChangeNotifierProvider<AuthController>.value(value: auth),
+          ChangeNotifierProvider<SyncService>(create: (_) => _Sync()),
+        ],
+        child: MaterialApp(
+          theme: NumerTheme.build(
+            seed: Colors.indigo,
+            brightness: Brightness.light,
+          ),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const AuthGate(),
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  testWidgets('a profile that never arrives ends in retry and sign out', (
+    tester,
+  ) async {
+    final auth = _Auth();
+    await pumpGate(tester, auth);
+
+    await tester.pump(loadingStallLimit - const Duration(seconds: 1));
+    expect(_failed, findsNothing);
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(_failed, findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Retry'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Sign out'), findsOneWidget);
+
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(auth.retries, 1);
+    expect(_failed, findsNothing);
+
+    await tester.pump(loadingStallLimit);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Sign out'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(AuthScreen), findsOneWidget);
+  });
+
+  testWidgets('a refused profile listener shows the error at once', (
+    tester,
+  ) async {
+    final auth = _Auth()..profileFailed = true;
+    await pumpGate(tester, auth);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(_failed, findsOneWidget);
+  });
+
+  testWidgets('a refused saved sign-in lands on sign-in with the reason', (
+    tester,
+  ) async {
+    final auth = _Auth()..endsOnCheck = true;
+    await pumpGate(tester, auth);
+
+    await tester.pump(loadingSlowAfter);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(auth.sessionChecks, 1);
+    expect(find.byType(AuthScreen), findsOneWidget);
+    expect(
+      find.text('Your sign-in has expired. Sign in again.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a slow but valid first load still reaches the account', (
+    tester,
+  ) async {
+    final auth = _Auth()..syncReady = false;
+    await pumpGate(tester, auth);
+
+    await tester.pump(const Duration(seconds: 40));
+    expect(_failed, findsNothing);
+    expect(auth.sessionChecks, 1);
+    expect(auth.uid, 'loader');
+
+    auth.arrive(_completeProfile);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.byType(TermsScreen), findsOneWidget);
+    expect(_failed, findsNothing);
+  });
+}

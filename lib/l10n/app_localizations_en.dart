@@ -2356,6 +2356,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not download your data. Check the connection and try again.';
 
   @override
+  String get loadingProfileFailed => 'Could not load your profile.';
+
+  @override
+  String get authSessionExpired => 'Your sign-in has expired. Sign in again.';
+
+  @override
   String get completeProfileTitle => 'Complete your profile';
 
   @override
