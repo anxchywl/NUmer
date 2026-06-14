@@ -4360,6 +4360,24 @@ abstract class AppLocalizations {
   /// **'Your sign-in has expired. Sign in again.'**
   String get authSessionExpired;
 
+  /// No description provided for @notificationsAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications?'**
+  String get notificationsAskTitle;
+
+  /// No description provided for @notificationsAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'NUmer shows the study session you are recording, your bookings and events, and nudges from your groups.'**
+  String get notificationsAskBody;
+
+  /// No description provided for @notificationsAskConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get notificationsAskConfirm;
+
   /// No description provided for @completeProfileTitle.
   ///
   /// In en, this message translates to:

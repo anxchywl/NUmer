@@ -61,6 +61,13 @@ void main() {
     await pumpEventQueue();
   }
 
+  test('signing in saves the token without the permission prompt', () async {
+    await signIn('quiet');
+
+    expect(log, contains('get push token'));
+    expect(log, isNot(contains('request permission')));
+  });
+
   test('sign-out removes the token before the account signs out', () async {
     await signIn('first');
 
