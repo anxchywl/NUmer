@@ -5,7 +5,7 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
 
-// past a first sign-in's 15 s pull and its 15 s reconnect window, so a slow valid load still lands
+// well past a first sign-in's 15 s wait, which already holds its reconnect retries
 const loadingStallLimit = Duration(seconds: 45);
 
 // a normal launch is done by then, so only a slow one pays for the session check
