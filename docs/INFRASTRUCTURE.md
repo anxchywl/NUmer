@@ -272,7 +272,7 @@ not run:
 | `./scripts/check_size_budget.sh` | dependencies, assets or a module (needs release signing) |
 
 Do not run `verify.sh` and `test:emulator` at the same time in one checkout: `verify.sh` runs
-`npm ci`, which replaces `functions/node_modules` under the running emulator suite. Each emulator
+`npm ci`, which replaces the functions dependencies under the running emulator suite. Each emulator
 suite starts by clearing the Firestore and Auth emulators, and the suites run one at a time.
 
 The functions unit tests alone:
