@@ -10,7 +10,7 @@ from numer_identity.keys import GoogleX509KeySource, KeySource, StaticKeySource
 from numer_identity.roles import parse_roles
 from numer_identity.verifier import FirebaseVerifier
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 __all__ = [
     "AccountEvent",
