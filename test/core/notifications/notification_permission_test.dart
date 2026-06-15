@@ -10,11 +10,13 @@ void main() {
   group('shouldAskForNotifications', () {
     bool ask(
       AuthorizationStatus status, {
-      bool asked = false,
+      int declines = 0,
+      bool requested = false,
       TargetPlatform platform = TargetPlatform.iOS,
     }) => shouldAskForNotifications(
       status,
-      askedBefore: asked,
+      declines: declines,
+      requested: requested,
       platform: platform,
     );
 
@@ -30,28 +32,80 @@ void main() {
       expect(ask(AuthorizationStatus.denied, platform: android), isTrue);
       expect(ask(AuthorizationStatus.authorized, platform: android), isFalse);
       expect(
-        ask(AuthorizationStatus.denied, platform: android, asked: true),
+        ask(AuthorizationStatus.denied, platform: android, requested: true),
         isFalse,
       );
     });
 
-    test('a declined explanation is not shown again', () {
-      expect(ask(AuthorizationStatus.notDetermined, asked: true), isFalse);
+    test('a cancelled explanation comes back once', () {
+      expect(ask(AuthorizationStatus.notDetermined, declines: 1), isTrue);
+      expect(ask(AuthorizationStatus.notDetermined, declines: 2), isFalse);
     });
   });
+
+  NotificationPermission launch(PermissionMessaging messaging) =>
+      NotificationPermission(
+        messaging: messaging,
+        platform: TargetPlatform.iOS,
+      );
 
   test('requesting remembers the ask before the system prompt', () async {
     SharedPreferences.setMockInitialValues({});
     final messaging = PermissionMessaging(AuthorizationStatus.notDetermined);
-    final permission = NotificationPermission(
-      messaging: messaging,
-      platform: TargetPlatform.iOS,
-    );
+    final permission = launch(messaging);
 
     expect(await permission.shouldAsk(), isTrue);
     await permission.request();
 
     expect(messaging.requests, 1);
-    expect(await permission.shouldAsk(), isFalse);
+    expect(await launch(messaging).shouldAsk(), isFalse);
   });
+
+  test('cancel waits for a later launch and stops after the second', () async {
+    SharedPreferences.setMockInitialValues({});
+    final messaging = PermissionMessaging(AuthorizationStatus.notDetermined);
+
+    final first = launch(messaging);
+    await first.decline();
+    expect(await first.shouldAsk(), isFalse);
+
+    final second = launch(messaging);
+    expect(await second.shouldAsk(), isTrue);
+    await second.decline();
+
+    expect(await launch(messaging).shouldAsk(), isFalse);
+    expect(messaging.requests, 0);
+  });
+
+  test('a switch turned on asks only while the system has not', () async {
+    SharedPreferences.setMockInitialValues({});
+    final messaging = PermissionMessaging(AuthorizationStatus.notDetermined);
+    final permission = launch(messaging);
+    await permission.decline();
+    await launch(messaging).decline();
+
+    await permission.requestIfUndecided();
+    expect(messaging.requests, 1);
+
+    await permission.requestIfUndecided();
+    expect(messaging.requests, 1);
+  });
+
+  test(
+    'android asks again from a switch only before its own request',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final messaging = PermissionMessaging(AuthorizationStatus.denied)
+        ..grants = false;
+      final permission = NotificationPermission(
+        messaging: messaging,
+        platform: TargetPlatform.android,
+      );
+
+      await permission.requestIfUndecided();
+      await permission.requestIfUndecided();
+
+      expect(messaging.requests, 1);
+    },
+  );
 }

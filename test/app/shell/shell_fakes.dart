@@ -7,6 +7,7 @@ import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/identity/module_session.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
+import 'package:numer_app/core/notifications/notification_permission.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/course.dart';
@@ -146,6 +147,7 @@ Future<void> pumpShell(
   List<ModuleDescriptor> registry = const [],
   List<FeedItem> news = const [],
   FakeShellState? state,
+  NotificationPermission? permission,
 }) async {
   final prefs = await SharedPreferences.getInstance();
   final lastCourse = LastCourseStore(prefs);
@@ -175,6 +177,8 @@ Future<void> pumpShell(
         ChangeNotifierProvider<FeedRepository>(
           create: (_) => FakeFeed(items: news, fetchedAt: DateTime.now()),
         ),
+        if (permission != null)
+          Provider<NotificationPermission>.value(value: permission),
       ],
       child: MaterialApp(
         theme: NumerTheme.build(
