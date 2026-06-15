@@ -23,8 +23,8 @@ stub() {
 
 inside_container() {
   export DEBIAN_FRONTEND=noninteractive
-  apt-get update -qq >/dev/null
-  apt-get install -qq -y --no-install-recommends ufw openssh-server python3 fail2ban >/dev/null
+  apt-get -o Acquire::Retries=5 update -qq >/dev/null
+  apt-get -o Acquire::Retries=5 install -qq -y --no-install-recommends ufw openssh-server python3 fail2ban >/dev/null
   mkdir -p /run/sshd /etc/docker
   useradd --create-home nokeys
   mkdir -p /root/.ssh
