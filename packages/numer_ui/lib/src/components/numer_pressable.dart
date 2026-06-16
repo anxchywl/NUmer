@@ -44,6 +44,14 @@ class _NumerPressableState extends State<NumerPressable>
     value: 0,
   );
   bool _focused = false;
+  bool _innerHeld = false;
+  _NumerPressableState? _outer;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _outer = context.getInheritedWidgetOfExactType<_PressScope>()?.state;
+  }
 
   @override
   void dispose() {
@@ -51,7 +59,15 @@ class _NumerPressableState extends State<NumerPressable>
     super.dispose();
   }
 
+  // a held control reacts alone, the tile around it stays still
+  void _hold(bool held) {
+    _innerHeld = held;
+    _outer?._hold(held);
+  }
+
   void _set(bool down) {
+    _outer?._hold(down);
+    if (down && _innerHeld) return;
     _pressed.springTo(
       down ? 1 : 0,
       down ? NumerSpring.press : NumerSpring.pop,
@@ -111,11 +127,20 @@ class _NumerPressableState extends State<NumerPressable>
                       )
                     : null,
               ),
-              child: widget.child,
+              child: _PressScope(state: this, child: widget.child),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+class _PressScope extends InheritedWidget {
+  const _PressScope({required this.state, required super.child});
+
+  final _NumerPressableState state;
+
+  @override
+  bool updateShouldNotify(_PressScope oldWidget) => false;
 }
