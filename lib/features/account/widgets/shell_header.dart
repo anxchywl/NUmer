@@ -34,6 +34,30 @@ class ShellHeader extends StatelessWidget {
   }
 }
 
+// the user's own avatar, for a header that is not a ShellHeader
+class ShellAvatarButton extends StatelessWidget {
+  const ShellAvatarButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+    return IconButton(
+      tooltip: AppLocalizations.of(context)!.settingsTooltip,
+      onPressed: () => openSettings(context),
+      icon: SizedBox.square(
+        dimension: 32,
+        child: UniversalAvatar(
+          name: state.profileName?.trim() ?? '',
+          avatarIndex: state.profileAvatarIndex,
+          avatarColorValue: state.profileAvatarColorValue,
+          alwaysShowSilhouette: true,
+          size: 32,
+        ),
+      ),
+    );
+  }
+}
+
 Future<void> openSettings(BuildContext context) async {
   // a second tap lands before settings covers the avatar
   if (ModalRoute.of(context)?.isCurrent == false) return;

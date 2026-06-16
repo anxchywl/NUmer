@@ -36,6 +36,7 @@ import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/habits/habits.dart';
+import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/features/news/news.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/shared/widgets/loading_screen.dart';
@@ -277,6 +278,9 @@ class NumerBootstrapApp extends StatelessWidget {
               Provider<HabitService>(create: (_) => HabitService()),
               ChangeNotifierProvider<LastCourseStore>(
                 create: (_) => LastCourseStore(prefs),
+              ),
+              ChangeNotifierProvider<HomeLayoutStore>(
+                create: (_) => HomeLayoutStore(prefs),
               ),
               ChangeNotifierProvider<UpcomingStore>(
                 create: (_) => UpcomingStore(
