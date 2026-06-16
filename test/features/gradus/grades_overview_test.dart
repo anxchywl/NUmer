@@ -1,0 +1,110 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gradus_feature/gradus_feature.dart' as gradus;
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:numer_app/features/gradus/gradus.dart';
+
+gradus.Course _course(
+  String id, {
+  String semester = 's1',
+  double credits = 6,
+  String? letter,
+  double? earned,
+}) => gradus.Course(
+  id: id,
+  semesterId: semester,
+  title: id,
+  credits: credits,
+  grade: letter == null ? null : gradusScale.byLetter(letter),
+  assignments: [
+    if (earned != null)
+      gradus.Assignment(
+        id: 'a',
+        courseId: id,
+        name: 'Midterm',
+        weight: 40,
+        maximumScore: 100,
+        earnedScore: earned,
+      ),
+  ],
+);
+
+final _fall = gradus.Semester(id: 's1', name: 'Fall 2026', position: 2);
+final _spring = gradus.Semester(id: 's0', name: 'Spring 2026', position: 1);
+
+void main() {
+  setUpAll(initializeDateFormatting);
+
+  final transcript = gradus.Transcript(
+    semesters: [_spring, _fall],
+    courses: [
+      _course('Calculus', letter: 'A-'),
+      _course('Physics', letter: 'B+'),
+      _course('Coding', letter: 'A'),
+      _course('History', letter: 'B', credits: 4),
+      _course('Sport', letter: 'P', credits: 2),
+      _course('Dropped', letter: 'W'),
+      _course('Unmarked'),
+      _course('Algebra', semester: 's0', letter: 'C'),
+    ],
+  );
+
+  test('credits weigh the semester gpa and every semester the cumulative', () {
+    final overview = GradesOverview.of(transcript);
+    // (3.67 * 6 + 3.33 * 6 + 4 * 6 + 3 * 4) / 22
+    expect(overview.current!.gpa, closeTo(78 / 22, 1e-9));
+    expect(overview.cgpa, closeTo(90 / 28, 1e-9));
+    expect(formatGpa('en', overview.current!.gpa!), '3.55');
+    // the pass is attempted credit, the withdrawal and the empty course are not
+    expect(overview.current!.credits, 24);
+  });
+
+  test('marked work gives the letter and the percent', () {
+    final overview = GradesOverview.of(
+      gradus.Transcript(
+        semesters: [_fall],
+        courses: [_course('Calculus', letter: 'C', earned: 91)],
+      ),
+    );
+    final course = overview.current!.courses.single;
+    expect(course.letter, 'A-');
+    expect(course.percent, closeTo(91, 1e-9));
+    expect(course.points, 3.67);
+  });
+
+  test('a pass has a letter and no points', () {
+    final courses = GradesOverview.of(transcript).current!.courses;
+    final pass = courses.firstWhere((c) => c.id == 'Sport');
+    expect((pass.letter, pass.points), ('P', null));
+  });
+
+  test('the newest semester is current until another is chosen', () {
+    expect(GradesOverview.of(transcript).current!.id, 's1');
+    expect(
+      GradesOverview.of(transcript, chosenSemesterId: 's0').current!.id,
+      's0',
+    );
+    expect(
+      GradesOverview.of(transcript, chosenSemesterId: 'gone').current!.id,
+      's1',
+    );
+  });
+
+  test('no grades means no gpa rather than zero', () {
+    final overview = GradesOverview.of(
+      gradus.Transcript(
+        semesters: [_fall],
+        courses: [_course('Calculus')],
+      ),
+    );
+    expect(overview.current!.gpa, isNull);
+    expect(overview.cgpa, isNull);
+    expect(GradesOverview.of(gradus.Transcript.empty).current, isNull);
+  });
+
+  test('the letter of a gpa is the highest one it reaches as printed', () {
+    expect(gpaLetter(4), 'A');
+    expect(gpaLetter(3.669), 'A-');
+    expect(gpaLetter(3.42), 'B+');
+    expect(gpaLetter(0.4), 'F');
+  });
+}

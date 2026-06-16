@@ -34,4 +34,11 @@ extension LocalDatabaseGrades on LocalDatabase {
   Future<void> putSemester(LocalSemester semester) async {
     await _semestersBox?.put(semester.id, semester);
   }
+
+  // the course box holds the course codes, each stream ends when its box closes
+  List<Stream<Object?>> gradeChanges() => [
+    ?_courseGradesBox?.watch(),
+    ?_semestersBox?.watch(),
+    ?_coursesBox?.watch(),
+  ];
 }
