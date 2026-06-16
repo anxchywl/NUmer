@@ -37,6 +37,7 @@ Sections:
 4. Hierarchy comes from type and spacing. A screen has exactly one primary element: one
    filled button, or one large number, never both competing.
 5. Lists of real content come first. No grids of decorative tiles, no rows of equal cards.
+   Home is the exception: its grid holds the user's own widgets (section 2.8).
 6. A container holds one self-contained item. No container inside a container.
 7. Dark mode is designed, not derived by accident: every UI task shows both.
 8. If this document and a module's own styling disagree, this document wins.
@@ -110,7 +111,7 @@ extension), which reads the Material text theme and applies the weight and colou
 | button text | `labelLarge` | 14 / 20 | 500 | from the button | never styled by hand |
 
 Rules:
-- Allowed weights: 400, 500, 700. Nothing else.
+- Allowed weights: 400, 500, 700. The tile scale (section 2.8) also uses 600.
 - No `TextStyle(` and no `fontSize:` outside `packages/numer_ui/lib/src/tokens/`.
 - At most five of these styles on one screen.
 - Never shrink text for a language. A label that does not fit wraps to two lines, then
@@ -148,6 +149,7 @@ From `NumerRadius`. Each value has one job.
 | `md` | 12 | buttons, text fields, segmented controls, images in rows |
 | `lg` | 16 | blocks, toasts, hero images |
 | `xl` | 20 | the top corners of bottom sheets |
+| `tile` | 24 | Home widgets and the cards of the redesigned tabs |
 | `full` | 999 | avatars, dots, the floating action |
 
 Material's own defaults stay for system dialogs. The floating iOS tab bar keeps its own radii
@@ -182,6 +184,24 @@ Material's own defaults stay for system dialogs. The floating iOS tab bar keeps 
 ### 2.7 Touch targets
 
 Every interactive element is at least 48 by 48 pt, even when its visual is smaller.
+
+### 2.8 Tiles, press and springs
+
+Home and the redesigned tabs are built from tiles: `surfaceContainerLow`, radius `tile`, 16
+inner padding, no border, no shadow. Side padding is 18 and the gap between tiles is 14.
+
+- Text on tiles uses the tile scale in `NumerTileText` (`micro`, `label`, `labelStrong`,
+  `item`, `itemStrong`, `heading`, `figureSmall`, `pageTitle`, `figure`, `figureLarge`,
+  `clock`). One figure per tile, the accent at most once.
+- Home widgets are drawn at 170 by 170 (small), 354 by 170 (medium) or 354 by 354 (large)
+  and scaled to the screen. Text inside them grows with the system setting up to 1.15.
+- No icons in Home widgets. Copy is short enough to need no ellipsis.
+- A tile or a control reacts to a press through `NumerPressable`: a small scale down and a
+  spring back. The background never changes colour and there is no ripple.
+- Movement uses the springs in `NumerSpring`, never a hand-made curve. With reduce motion on,
+  things fade instead of moving.
+- A sheet covers at most 80% of the screen height. Only pushed screens are full height.
+- An empty tab shows one plain sentence on the background: no panel, icon or button.
 
 ---
 

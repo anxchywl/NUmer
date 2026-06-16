@@ -11,6 +11,7 @@ const _messagePath =
 const _exempt = {
   'color_literal': [_tokensPath],
   'text_literal': [_tokensPath],
+  'weight': [_tokensPath],
   'spinner': [_buttonChildPath],
   'snackbar': [_messagePath],
   'shadow': [_messagePath],
