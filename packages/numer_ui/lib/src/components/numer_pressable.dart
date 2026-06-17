@@ -55,6 +55,7 @@ class _NumerPressableState extends State<NumerPressable>
 
   @override
   void dispose() {
+    _outer?._hold(false);
     _pressed.dispose();
     super.dispose();
   }
