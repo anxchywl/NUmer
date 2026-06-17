@@ -9,6 +9,7 @@ import 'package:numer_app/features/groups/models/group_statistics.dart';
 import 'package:numer_app/features/groups/data/group_aggregation_service.dart';
 import 'package:numer_app/features/groups/data/public_profile_source.dart';
 import 'package:numer_app/features/groups/data/join_failure.dart';
+import 'package:numer_app/features/groups/data/replay_last.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/core/data/entities.dart';
 
@@ -107,7 +108,10 @@ class GroupService {
     if (existing != null) return existing;
 
     final controller = StreamController<GroupStatistics>.broadcast();
-    _statsCache[cacheKey] = controller.stream;
+    GroupStatistics? lastStats;
+    // home and the groups tab share one stream of a period
+    final shared = replayLast(controller.stream, () => lastStats);
+    _statsCache[cacheKey] = shared;
 
     final uid = _uid;
     if (uid == null) {
@@ -116,7 +120,7 @@ class GroupService {
         StackTrace.current,
       );
       controller.close();
-      return controller.stream;
+      return shared;
     }
 
     final periodRange = period.getDateRange();
@@ -132,10 +136,10 @@ class GroupService {
     final memberStatusSubs = <String, StreamSubscription>{};
     Set<String> memberIds = {};
     final latestProfiles = <String, Map<String, dynamic>>{};
-    GroupStatistics? lastStats;
     bool closed = false;
 
     Future<void> cleanup() async {
+      if (closed) return;
       closed = true;
       _statsCache.remove(cacheKey);
       await aggregatesSub?.cancel();
@@ -356,7 +360,7 @@ class GroupService {
 
     controller.onCancel = cleanup;
 
-    return controller.stream;
+    return shared;
   }
 
   final Map<String, ({MemberSubjectStats stats, DateTime timestamp})>
@@ -842,18 +846,6 @@ class GroupService {
       totalSeconds: totalSeconds,
       subjectStats: subjectMap,
     );
-  }
-
-  // Preservation of old method for now, but deprecated
-  Future<MemberSubjectStats> fetchMemberSubjectStats({
-    required String groupId,
-    required String userId,
-    required StatisticsPeriod period,
-  }) async {
-    // ... existing implementation ...
-    return Future.value(
-      MemberSubjectStats(totalSeconds: 0, subjectStats: {}),
-    ); // Stub to avoid error in replacement
   }
 
   Future<void> sendNudge({
