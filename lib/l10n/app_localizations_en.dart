@@ -2511,6 +2511,172 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moduleGradusSubtitle => 'Grades and GPA by semester';
 
   @override
+  String homeGpaAboveTarget(String gap) {
+    return '$gap above target';
+  }
+
+  @override
+  String homeGpaBelowTarget(String gap) {
+    return '$gap below target';
+  }
+
+  @override
+  String get homeGpaOnTarget => 'On target';
+
+  @override
+  String get homeGpaTarget => 'Target';
+
+  @override
+  String get homeGpaCumulative => 'CGPA';
+
+  @override
+  String get homeGpaSemester => 'Semester';
+
+  @override
+  String homeGpaCredits(num count, String value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$value credits',
+      one: '$value credit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeGpaEmpty => 'No grades yet';
+
+  @override
+  String get homeGroupTitle => 'Study group';
+
+  @override
+  String get homeGroupEmpty => 'No group yet';
+
+  @override
+  String get homeGroupEmptyHint => 'Join one to see the week together';
+
+  @override
+  String get homeGroupUnavailable => 'Could not load the group';
+
+  @override
+  String get homeGroupNewWeek => 'New week';
+
+  @override
+  String get homeGroupNobodyYet => 'Nobody has studied yet';
+
+  @override
+  String get homeGroupThisWeek => 'this week';
+
+  @override
+  String homeGroupAhead(String time, String name) {
+    return '$time ahead of $name';
+  }
+
+  @override
+  String homeGroupBehind(String time, String name) {
+    return '$time behind $name';
+  }
+
+  @override
+  String homeGroupLevel(String name) {
+    return 'Level with $name';
+  }
+
+  @override
+  String get homeGroupAlone => 'Only you so far';
+
+  @override
+  String homeGroupRankSuffix(String form) {
+    String _temp0 = intl.Intl.selectLogic(form, {
+      'one': 'st',
+      'two': 'nd',
+      'few': 'rd',
+      'other': 'th',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String homeGroupHoursShort(int hours, String minutes) {
+    return '$hours h $minutes';
+  }
+
+  @override
+  String homeGroupQuiet(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '$days day',
+    );
+    return '0 min, quiet for $_temp0';
+  }
+
+  @override
+  String homeNudge(String name) {
+    return 'Nudge $name';
+  }
+
+  @override
+  String homeNudged(String name) {
+    return 'Nudged $name';
+  }
+
+  @override
+  String get homeNudgeFailed => 'Could not send the nudge.';
+
+  @override
+  String homeNewsNew(int count) {
+    return '$count new';
+  }
+
+  @override
+  String homeNewsMarkRead(String title) {
+    return 'Mark $title as read';
+  }
+
+  @override
+  String get homeNewsSeeAll => 'See all';
+
+  @override
+  String get homeNewsCaughtUp => 'All caught up';
+
+  @override
+  String homeNewsPosted(String day) {
+    return 'Posted $day';
+  }
+
+  @override
+  String homeNewsPinnedPosted(String day) {
+    return 'Pinned, posted $day';
+  }
+
+  @override
+  String get homeNewsToday => 'today';
+
+  @override
+  String get homeNewsYesterday => 'yesterday';
+
+  @override
+  String get homeExampleSemester => 'Fall 2026';
+
+  @override
+  String get homeExampleGrades =>
+      'Calculus,Physics,Coding,History,Algebra,Biology';
+
+  @override
+  String get homeExampleGroup => 'Study squad';
+
+  @override
+  String get homeExampleNames => 'Aruzhan,Daniyar,Madi,Zarina';
+
+  @override
+  String get homeExampleNewsTitle => 'Exam timetable is out';
+
+  @override
+  String get homeExampleNewsBody => 'Check your final exam dates and rooms';
+
+  @override
   String get moduleClavisTitle => 'Piano room';
 
   @override

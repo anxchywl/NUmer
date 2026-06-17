@@ -2493,6 +2493,170 @@ class AppLocalizationsKk extends AppLocalizations {
   String get moduleGradusSubtitle => 'Семестр бойынша бағалар мен GPA';
 
   @override
+  String homeGpaAboveTarget(String gap) {
+    return 'мақсаттан $gap жоғары';
+  }
+
+  @override
+  String homeGpaBelowTarget(String gap) {
+    return 'мақсаттан $gap төмен';
+  }
+
+  @override
+  String get homeGpaOnTarget => 'Мақсатқа тең';
+
+  @override
+  String get homeGpaTarget => 'Мақсат';
+
+  @override
+  String get homeGpaCumulative => 'CGPA';
+
+  @override
+  String get homeGpaSemester => 'Семестр';
+
+  @override
+  String homeGpaCredits(num count, String value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$value кредит',
+      one: '$value кредит',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeGpaEmpty => 'Әзірге баға жоқ';
+
+  @override
+  String get homeGroupTitle => 'Оқу тобы';
+
+  @override
+  String get homeGroupEmpty => 'Әзірге топ жоқ';
+
+  @override
+  String get homeGroupEmptyHint => 'Ортақ аптаны көру үшін топқа қосылыңыз';
+
+  @override
+  String get homeGroupUnavailable => 'Топты жүктеу мүмкін болмады';
+
+  @override
+  String get homeGroupNewWeek => 'Жаңа апта';
+
+  @override
+  String get homeGroupNobodyYet => 'Әзірге ешкім оқымады';
+
+  @override
+  String get homeGroupThisWeek => 'осы аптада';
+
+  @override
+  String homeGroupAhead(String time, String name) {
+    return '$name $time артта';
+  }
+
+  @override
+  String homeGroupBehind(String time, String name) {
+    return '$name $time алда';
+  }
+
+  @override
+  String homeGroupLevel(String name) {
+    return '$name: уақыты тең';
+  }
+
+  @override
+  String get homeGroupAlone => 'Әзірге тек сіз';
+
+  @override
+  String homeGroupRankSuffix(String form) {
+    String _temp0 = intl.Intl.selectLogic(form, {
+      'many': '-шы',
+      'other': '-ші',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String homeGroupHoursShort(int hours, String minutes) {
+    return '$hours сағ $minutes';
+  }
+
+  @override
+  String homeGroupQuiet(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days күн',
+      one: '$days күн',
+    );
+    return '0 мин, $_temp0 үзіліс';
+  }
+
+  @override
+  String homeNudge(String name) {
+    return 'Түрту: $name';
+  }
+
+  @override
+  String homeNudged(String name) {
+    return 'Түртілді: $name';
+  }
+
+  @override
+  String get homeNudgeFailed => 'Түрту мүмкін болмады.';
+
+  @override
+  String homeNewsNew(int count) {
+    return '$count жаңа';
+  }
+
+  @override
+  String homeNewsMarkRead(String title) {
+    return 'Оқылды деп белгілеу: $title';
+  }
+
+  @override
+  String get homeNewsSeeAll => 'Барлығын көру';
+
+  @override
+  String get homeNewsCaughtUp => 'Бәрі оқылды';
+
+  @override
+  String homeNewsPosted(String day) {
+    return 'Жарияланды: $day';
+  }
+
+  @override
+  String homeNewsPinnedPosted(String day) {
+    return 'Бекітілген, $day';
+  }
+
+  @override
+  String get homeNewsToday => 'бүгін';
+
+  @override
+  String get homeNewsYesterday => 'кеше';
+
+  @override
+  String get homeExampleSemester => '2026 күз';
+
+  @override
+  String get homeExampleGrades => 'Анализ,Физика,Код,Тарих,Алгебра,Химия';
+
+  @override
+  String get homeExampleGroup => 'Оқу клубы';
+
+  @override
+  String get homeExampleNames => 'Аружан,Данияр,Мәди,Зарина';
+
+  @override
+  String get homeExampleNewsTitle => 'Емтихан кестесі шықты';
+
+  @override
+  String get homeExampleNewsBody =>
+      'Емтихан күндері мен аудиторияларын қараңыз';
+
+  @override
   String get moduleClavisTitle => 'Фортепиано бөлмесі';
 
   @override
