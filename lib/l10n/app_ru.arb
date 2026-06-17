@@ -1115,6 +1115,162 @@
   "newsOpenLink": "Открыть ссылку",
   "moduleGradusTitle": "GPA",
   "moduleGradusSubtitle": "Оценки и GPA по семестрам",
+  "homeGpaAboveTarget": "на {gap} выше цели",
+  "@homeGpaAboveTarget": {
+    "placeholders": {
+      "gap": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGpaBelowTarget": "на {gap} ниже цели",
+  "@homeGpaBelowTarget": {
+    "placeholders": {
+      "gap": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGpaOnTarget": "Ровно по цели",
+  "homeGpaTarget": "Цель",
+  "homeGpaCumulative": "CGPA",
+  "homeGpaSemester": "Семестр",
+  "homeGpaCredits": "{count, plural, one{{value} кредит} few{{value} кредита} many{{value} кредитов} other{{value} кредита}}",
+  "@homeGpaCredits": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGpaEmpty": "Оценок пока нет",
+  "homeGroupTitle": "Учебная группа",
+  "homeGroupEmpty": "Группы пока нет",
+  "homeGroupEmptyHint": "Вступите, чтобы видеть общую неделю",
+  "homeGroupUnavailable": "Не удалось загрузить группу",
+  "homeGroupNewWeek": "Новая неделя",
+  "homeGroupNobodyYet": "Пока никто не занимался",
+  "homeGroupThisWeek": "за неделю",
+  "homeGroupAhead": "{name} позади на {time}",
+  "@homeGroupAhead": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupBehind": "{name} впереди на {time}",
+  "@homeGroupBehind": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupLevel": "{name}: столько же",
+  "@homeGroupLevel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupAlone": "Пока только вы",
+  "homeGroupRankSuffix": "{form, select, other{-е}}",
+  "@homeGroupRankSuffix": {
+    "placeholders": {
+      "form": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupHoursShort": "{hours} ч {minutes}",
+  "@homeGroupHoursShort": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupQuiet": "0 мин, пауза {days, plural, one{{days} день} few{{days} дня} many{{days} дней} other{{days} дня}}",
+  "@homeGroupQuiet": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNudge": "Подтолкнуть: {name}",
+  "@homeNudge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNudged": "Уже подтолкнули: {name}",
+  "@homeNudged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNudgeFailed": "Не удалось подтолкнуть.",
+  "homeNewsNew": "{count, plural, one{{count} новая} few{{count} новые} many{{count} новых} other{{count} новой}}",
+  "@homeNewsNew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNewsMarkRead": "Отметить прочитанным: {title}",
+  "@homeNewsMarkRead": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNewsSeeAll": "Все новости",
+  "homeNewsCaughtUp": "Всё прочитано",
+  "homeNewsPosted": "Опубликовано {day}",
+  "@homeNewsPosted": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNewsPinnedPosted": "Закреплено, {day}",
+  "@homeNewsPinnedPosted": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNewsToday": "сегодня",
+  "homeNewsYesterday": "вчера",
+  "homeExampleSemester": "Осень 2026",
+  "homeExampleGrades": "Анализ,Физика,Код,История,Алгебра,Химия",
+  "homeExampleGroup": "Учебный клуб",
+  "homeExampleNames": "Аружан,Данияр,Мади,Зарина",
+  "homeExampleNewsTitle": "Расписание экзаменов готово",
+  "homeExampleNewsBody": "Проверьте даты и аудитории экзаменов",
   "moduleClavisTitle": "Комната с пианино",
   "moduleClavisSubtitle": "Бронирование комнаты для занятий",
   "clavisReminderBody": "Бронь комнаты с пианино начинается в {time}.",

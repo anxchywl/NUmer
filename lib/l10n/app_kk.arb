@@ -1237,6 +1237,162 @@
   "newsOpenLink": "Сілтемені ашу",
   "moduleGradusTitle": "GPA",
   "moduleGradusSubtitle": "Семестр бойынша бағалар мен GPA",
+  "homeGpaAboveTarget": "мақсаттан {gap} жоғары",
+  "@homeGpaAboveTarget": {
+    "placeholders": {
+      "gap": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGpaBelowTarget": "мақсаттан {gap} төмен",
+  "@homeGpaBelowTarget": {
+    "placeholders": {
+      "gap": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGpaOnTarget": "Мақсатқа тең",
+  "homeGpaTarget": "Мақсат",
+  "homeGpaCumulative": "CGPA",
+  "homeGpaSemester": "Семестр",
+  "homeGpaCredits": "{count, plural, one{{value} кредит} other{{value} кредит}}",
+  "@homeGpaCredits": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGpaEmpty": "Әзірге баға жоқ",
+  "homeGroupTitle": "Оқу тобы",
+  "homeGroupEmpty": "Әзірге топ жоқ",
+  "homeGroupEmptyHint": "Ортақ аптаны көру үшін топқа қосылыңыз",
+  "homeGroupUnavailable": "Топты жүктеу мүмкін болмады",
+  "homeGroupNewWeek": "Жаңа апта",
+  "homeGroupNobodyYet": "Әзірге ешкім оқымады",
+  "homeGroupThisWeek": "осы аптада",
+  "homeGroupAhead": "{name} {time} артта",
+  "@homeGroupAhead": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupBehind": "{name} {time} алда",
+  "@homeGroupBehind": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupLevel": "{name}: уақыты тең",
+  "@homeGroupLevel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupAlone": "Әзірге тек сіз",
+  "homeGroupRankSuffix": "{form, select, many{-шы} other{-ші}}",
+  "@homeGroupRankSuffix": {
+    "placeholders": {
+      "form": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupHoursShort": "{hours} сағ {minutes}",
+  "@homeGroupHoursShort": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupQuiet": "0 мин, {days, plural, one{{days} күн} other{{days} күн}} үзіліс",
+  "@homeGroupQuiet": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNudge": "Түрту: {name}",
+  "@homeNudge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNudged": "Түртілді: {name}",
+  "@homeNudged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNudgeFailed": "Түрту мүмкін болмады.",
+  "homeNewsNew": "{count} жаңа",
+  "@homeNewsNew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNewsMarkRead": "Оқылды деп белгілеу: {title}",
+  "@homeNewsMarkRead": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNewsSeeAll": "Барлығын көру",
+  "homeNewsCaughtUp": "Бәрі оқылды",
+  "homeNewsPosted": "Жарияланды: {day}",
+  "@homeNewsPosted": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNewsPinnedPosted": "Бекітілген, {day}",
+  "@homeNewsPinnedPosted": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNewsToday": "бүгін",
+  "homeNewsYesterday": "кеше",
+  "homeExampleSemester": "2026 күз",
+  "homeExampleGrades": "Анализ,Физика,Код,Тарих,Алгебра,Химия",
+  "homeExampleGroup": "Оқу клубы",
+  "homeExampleNames": "Аружан,Данияр,Мәди,Зарина",
+  "homeExampleNewsTitle": "Емтихан кестесі шықты",
+  "homeExampleNewsBody": "Емтихан күндері мен аудиторияларын қараңыз",
   "moduleClavisTitle": "Фортепиано бөлмесі",
   "moduleClavisSubtitle": "Жаттығу бөлмесін брондау",
   "clavisReminderBody": "Фортепиано бөлмесін брондау сағат {time}-да басталады.",

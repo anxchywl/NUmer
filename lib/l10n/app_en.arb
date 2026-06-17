@@ -1244,6 +1244,162 @@
   "newsOpenLink": "Open link",
   "moduleGradusTitle": "GPA",
   "moduleGradusSubtitle": "Grades and GPA by semester",
+  "homeGpaAboveTarget": "{gap} above target",
+  "@homeGpaAboveTarget": {
+    "placeholders": {
+      "gap": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGpaBelowTarget": "{gap} below target",
+  "@homeGpaBelowTarget": {
+    "placeholders": {
+      "gap": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGpaOnTarget": "On target",
+  "homeGpaTarget": "Target",
+  "homeGpaCumulative": "CGPA",
+  "homeGpaSemester": "Semester",
+  "homeGpaCredits": "{count, plural, one{{value} credit} other{{value} credits}}",
+  "@homeGpaCredits": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGpaEmpty": "No grades yet",
+  "homeGroupTitle": "Study group",
+  "homeGroupEmpty": "No group yet",
+  "homeGroupEmptyHint": "Join one to see the week together",
+  "homeGroupUnavailable": "Could not load the group",
+  "homeGroupNewWeek": "New week",
+  "homeGroupNobodyYet": "Nobody has studied yet",
+  "homeGroupThisWeek": "this week",
+  "homeGroupAhead": "{time} ahead of {name}",
+  "@homeGroupAhead": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupBehind": "{time} behind {name}",
+  "@homeGroupBehind": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupLevel": "Level with {name}",
+  "@homeGroupLevel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupAlone": "Only you so far",
+  "homeGroupRankSuffix": "{form, select, one{st} two{nd} few{rd} other{th}}",
+  "@homeGroupRankSuffix": {
+    "placeholders": {
+      "form": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupHoursShort": "{hours} h {minutes}",
+  "@homeGroupHoursShort": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupQuiet": "0 min, quiet for {days, plural, one{{days} day} other{{days} days}}",
+  "@homeGroupQuiet": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNudge": "Nudge {name}",
+  "@homeNudge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNudged": "Nudged {name}",
+  "@homeNudged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNudgeFailed": "Could not send the nudge.",
+  "homeNewsNew": "{count} new",
+  "@homeNewsNew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNewsMarkRead": "Mark {title} as read",
+  "@homeNewsMarkRead": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNewsSeeAll": "See all",
+  "homeNewsCaughtUp": "All caught up",
+  "homeNewsPosted": "Posted {day}",
+  "@homeNewsPosted": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNewsPinnedPosted": "Pinned, posted {day}",
+  "@homeNewsPinnedPosted": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNewsToday": "today",
+  "homeNewsYesterday": "yesterday",
+  "homeExampleSemester": "Fall 2026",
+  "homeExampleGrades": "Calculus,Physics,Coding,History,Algebra,Biology",
+  "homeExampleGroup": "Study squad",
+  "homeExampleNames": "Aruzhan,Daniyar,Madi,Zarina",
+  "homeExampleNewsTitle": "Exam timetable is out",
+  "homeExampleNewsBody": "Check your final exam dates and rooms",
   "moduleClavisTitle": "Piano room",
   "moduleClavisSubtitle": "Book the practice room",
   "clavisReminderBody": "Your piano room booking starts at {time}.",
