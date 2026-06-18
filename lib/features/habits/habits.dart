@@ -1,4 +1,5 @@
 // Public surface of the habits feature.
+export 'habit_actions.dart';
 export 'models/habit.dart';
 export 'models/habit_category.dart';
 export 'models/habit_day_summary.dart';
