@@ -16,18 +16,10 @@ class ShellHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
-    final name = state.profileName?.trim() ?? '';
     return NumerShellHeader(
       title: title,
       actions: actions,
-      avatar: UniversalAvatar(
-        name: name,
-        avatarIndex: state.profileAvatarIndex,
-        avatarColorValue: state.profileAvatarColorValue,
-        alwaysShowSilhouette: true,
-        size: 32,
-      ),
+      avatar: const _OwnAvatar(),
       avatarTooltip: AppLocalizations.of(context)!.settingsTooltip,
       onAvatarPressed: () => openSettings(context),
     );
@@ -40,20 +32,26 @@ class ShellAvatarButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
-    return IconButton(
+    return NumerIconAction(
       tooltip: AppLocalizations.of(context)!.settingsTooltip,
       onPressed: () => openSettings(context),
-      icon: SizedBox.square(
-        dimension: 32,
-        child: UniversalAvatar(
-          name: state.profileName?.trim() ?? '',
-          avatarIndex: state.profileAvatarIndex,
-          avatarColorValue: state.profileAvatarColorValue,
-          alwaysShowSilhouette: true,
-          size: 32,
-        ),
-      ),
+      icon: const _OwnAvatar(),
+    );
+  }
+}
+
+class _OwnAvatar extends StatelessWidget {
+  const _OwnAvatar();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+    return UniversalAvatar(
+      name: state.profileName,
+      avatarIndex: state.profileAvatarIndex,
+      avatarColorValue: state.profileAvatarColorValue,
+      avatarImageBytes: state.profileAvatarImage,
+      size: 32,
     );
   }
 }

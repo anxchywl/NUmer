@@ -229,8 +229,7 @@ The bars themselves do not change visually:
 
 ### 3.2 Tab root header
 
-Every tab root uses `NumerShellHeader` (a `SliverAppBar`, `centerTitle: false`, background
-`surface`, no elevation when scrolled under):
+Every tab root uses `NumerShellHeader`, a pinned sliver on `surface` with 18 side padding:
 
 - Title: the `screenTitle` text of the tab. Home keeps its streak title widget in that slot.
 - Actions, right to left: the avatar button (the user's avatar at 32 pt inside a 48 pt
@@ -531,7 +530,9 @@ recoverable error. One sentence. No raw `SnackBar`.
 
 ### 5.11 Avatar
 
-The existing avatar rendering, sizes 32 (header), 40 (rows), 48 (profile).
+`UniversalAvatar`, sizes 32 (header), 40 (rows), 48 (profile). A saved photo or a chosen icon
+shows as it is. Without either it is a `primaryContainer` circle with the initials of the first
+two words of the name in `onPrimaryContainer`, or a person icon when there is no name.
 
 ---
 

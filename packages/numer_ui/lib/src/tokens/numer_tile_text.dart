@@ -46,4 +46,6 @@ extension NumerTileText on NumerText {
   TextStyle get figureLarge => _style(44, 52, FontWeight.w700, tracking: -0.03);
 
   TextStyle get clock => _style(60, 68, FontWeight.w700, tracking: -0.03);
+
+  TextStyle initials(double size) => _style(size, size * 1.25, FontWeight.w600);
 }

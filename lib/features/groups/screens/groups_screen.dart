@@ -127,7 +127,6 @@ class _GroupsScreenState extends State<GroupsScreen> {
                   hasMemberships
                       ? AppLocalizations.of(context)!.yourGroup
                       : AppLocalizations.of(context)!.groups,
-                  style: context.text.screenTitle,
                 ),
                 actions: [
                   if (hasMemberships)

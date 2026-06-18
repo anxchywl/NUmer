@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -55,6 +57,12 @@ class FakeShellState extends ChangeNotifier implements AppState {
 
   @override
   int? get profileAvatarColorValue => null;
+
+  @override
+  Uint8List? get profileAvatarImage => null;
+
+  @override
+  HomeSummaryRange get homeSummaryRange => HomeSummaryRange.off;
 
   @override
   int get streakCount => 0;

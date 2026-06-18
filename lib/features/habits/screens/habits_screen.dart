@@ -226,14 +226,14 @@ class _HabitsScreenState extends State<HabitsScreen>
   Widget _buildAppBar(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return ShellHeader(
-      title: Text(l10n.habitsNavLabel, style: context.text.screenTitle),
+      title: Text(l10n.habitsNavLabel),
       actions: [
-        IconButton(
+        NumerIconAction(
           tooltip: l10n.archivedHabitsTitle,
           icon: const Icon(Icons.archive_outlined),
           onPressed: () => _openScreen(const ArchivedHabitsScreen()),
         ),
-        IconButton(
+        NumerIconAction(
           tooltip: l10n.habitsCalendarTitle,
           icon: const Icon(Icons.calendar_month),
           onPressed: () => _openScreen(const HabitsCalendarScreen()),

@@ -44,6 +44,7 @@ class SettingsIdentityCard extends StatelessWidget {
                   name: displayName,
                   avatarIndex: state.profileAvatarIndex,
                   avatarColorValue: state.profileAvatarColorValue,
+                  avatarImageBytes: state.profileAvatarImage,
                   size: _avatarSize,
                 ),
                 title: displayName,

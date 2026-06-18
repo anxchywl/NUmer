@@ -1,16 +1,18 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
 
 import '../models/profile_avatar.dart';
 
-// avatar that resolves, in order, a base64 image, an icon option, or a silhouette
+// avatar that resolves, in order, an image, an icon option, or the initials
 class UniversalAvatar extends StatelessWidget {
   final String? name;
   final int? avatarIndex;
   final int? avatarColorValue;
   final String? avatarImageBase64;
-  final bool alwaysShowSilhouette;
+  final Uint8List? avatarImageBytes;
   final double size;
   final double? fontSize;
 
@@ -20,19 +22,18 @@ class UniversalAvatar extends StatelessWidget {
     this.avatarIndex,
     this.avatarColorValue,
     this.avatarImageBase64,
-    this.alwaysShowSilhouette = false,
+    this.avatarImageBytes,
     required this.size,
     this.fontSize,
   });
 
   @override
   Widget build(BuildContext context) {
-    // resolve the richest available source, silhouette being the last resort
-    if (alwaysShowSilhouette) {
-      return _buildSilhouette(context);
+    final bytes = avatarImageBytes;
+    if (bytes != null && bytes.isNotEmpty) {
+      return _wrapImage(Image.memory(bytes, fit: BoxFit.cover));
     }
 
-    // base64-encoded image
     final image = avatarImageBase64;
     if (image != null && image.isNotEmpty) {
       try {
@@ -70,21 +71,36 @@ class UniversalAvatar extends StatelessWidget {
       );
     }
 
-    return _buildSilhouette(context);
+    return _buildInitials(context);
   }
 
-  Widget _buildSilhouette(BuildContext context) {
+  Widget _buildInitials(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final initials = avatarInitials(name);
     return Container(
       width: size,
       height: size,
-      decoration: const BoxDecoration(shape: BoxShape.circle),
-      child: Center(
-        child: Icon(
-          Icons.person,
-          size: size * 0.85,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        shape: BoxShape.circle,
       ),
+      child: initials.isEmpty
+          ? Icon(
+              Icons.person,
+              size: size * 0.6,
+              color: scheme.onPrimaryContainer,
+            )
+          : ExcludeSemantics(
+              child: Text(
+                initials,
+                maxLines: 1,
+                textScaler: TextScaler.noScaling,
+                style: context.text
+                    .initials(fontSize ?? size * 0.375)
+                    .copyWith(color: scheme.onPrimaryContainer),
+              ),
+            ),
     );
   }
 
@@ -95,4 +111,9 @@ class UniversalAvatar extends StatelessWidget {
       child: ClipOval(child: image),
     );
   }
+}
+
+String avatarInitials(String? name) {
+  final words = (name ?? '').split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+  return words.take(2).map((w) => w.characters.first.toUpperCase()).join();
 }

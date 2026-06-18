@@ -6,6 +6,7 @@ export 'src/components/numer_error_state.dart';
 export 'src/components/numer_fab.dart';
 export 'src/components/numer_focus_actions.dart';
 export 'src/components/numer_focus_fold.dart';
+export 'src/components/numer_icon_action.dart';
 export 'src/components/numer_message.dart';
 export 'src/components/numer_module_scaffold.dart';
 export 'src/components/numer_otp_field.dart';
