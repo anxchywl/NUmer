@@ -91,10 +91,7 @@ void main() {
 
   test('no grades means no gpa rather than zero', () {
     final overview = GradesOverview.of(
-      gradus.Transcript(
-        semesters: [_fall],
-        courses: [_course('Calculus')],
-      ),
+      gradus.Transcript(semesters: [_fall], courses: [_course('Calculus')]),
     );
     expect(overview.current!.gpa, isNull);
     expect(overview.cgpa, isNull);

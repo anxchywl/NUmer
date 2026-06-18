@@ -4,6 +4,9 @@ import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/features/news/news.dart';
 
 import '../grid/home_widget.dart';
+import 'gpa/gpa_face.dart';
+import 'group/group_face.dart';
+import 'news/news_face.dart';
 
 // what a tile can open, home itself knows nothing about tabs or modules
 class HomeActions {
@@ -43,6 +46,12 @@ class HomeFace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (kind) {
+    HomeWidgetKind.group => GroupFace(size: size, onOpen: actions.openGroups),
+    HomeWidgetKind.gpa => GpaFace(size: size, onOpen: actions.openGpa),
+    HomeWidgetKind.news => NewsFace(
+      size: size,
+      openInModule: actions.openInModule,
+    ),
     _ => const SizedBox.expand(),
   };
 }
@@ -56,6 +65,9 @@ class HomeFacePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (kind) {
+    HomeWidgetKind.group => GroupFaceExample(size: size),
+    HomeWidgetKind.gpa => GpaFaceExample(size: size),
+    HomeWidgetKind.news => NewsFaceExample(size: size),
     _ => const SizedBox.expand(),
   };
 }

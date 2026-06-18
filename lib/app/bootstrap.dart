@@ -283,6 +283,9 @@ class NumerBootstrapApp extends StatelessWidget {
               ChangeNotifierProvider<HomeLayoutStore>(
                 create: (_) => HomeLayoutStore(prefs),
               ),
+              ChangeNotifierProvider<NewsReadStore>(
+                create: (_) => NewsReadStore(prefs),
+              ),
               ChangeNotifierProvider<UpcomingStore>(
                 create: (_) => UpcomingStore(
                   prefs,
