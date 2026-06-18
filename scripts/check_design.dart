@@ -7,6 +7,8 @@ const _buttonChildPath =
     'packages/numer_ui/lib/src/components/numer_button_child.dart';
 const _messagePath =
     'packages/numer_ui/lib/src/components/numer_message.dart';
+const _tabBarPath =
+    'packages/numer_ui/lib/src/components/numer_tab_bar.dart';
 
 const _exempt = {
   'color_literal': [_tokensPath],
@@ -15,6 +17,7 @@ const _exempt = {
   'spinner': [_buttonChildPath],
   'snackbar': [_messagePath],
   'shadow': [_messagePath],
+  'blur': [_tabBarPath],
 };
 
 final _patterns = {

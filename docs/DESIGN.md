@@ -152,18 +152,19 @@ From `NumerRadius`. Each value has one job.
 | `tile` | 24 | Home widgets and the cards of the redesigned tabs |
 | `full` | 999 | avatars, dots, the floating action |
 
-Material's own defaults stay for system dialogs. The floating iOS tab bar keeps its own radii
-(34 and 28); it is the single grandfathered component.
+Material's own defaults stay for system dialogs. The floating tab bar is a pill: its radius is
+half its height (32).
 
 ### 2.5 Elevation, borders, shadows
 
 - Elevation is 0 everywhere, including the floating action. Separation comes from a surface
   role or a 1 px `outlineVariant` divider.
-- No `BoxShadow` in new UI. The only shadows that remain are the toast's default and the iOS
-  tab bar highlight.
+- No `BoxShadow` in new UI. The only shadow that remains is the toast's default.
+- Blur exists in one component, `NumerTabBar`: `surface` at 70% (64% in dark) over a blur of
+  22, with a 1 px `onSurface` line at 8%. `check_design` exempts that one file.
 - An element gets at most one of: a fill, a border. Never both, and never a fill plus a
-  border plus a tint. One exception: a filled input shows focus or an error with a 2 px
-  border (`primary` or `error`) on top of its fill.
+  border plus a tint. Two exceptions: a filled input shows focus or an error with a
+  2 px border (`primary` or `error`) on top of its fill, and the tab bar has its line.
 - No coloured stripe on the side of a container.
 
 ### 2.6 Icons
@@ -222,18 +223,30 @@ module is visible to the user; otherwise the bar has four items.
 
 Reuse the existing ARB keys for Home, Habits and Groups. Add `navStudy` and `navCampus`.
 
-The bars themselves do not change visually:
-- iOS: the existing floating bar (`RESEARCH.md` 8.4), fed from the destination list.
-- Android: the existing Material `NavigationBar`.
-- No haptic on tab change (as today).
+Both platforms use one floating bar, `NumerTabBar`:
+
+- 64 high, 16 from the sides. From the bottom: 24 over a gesture strip (an inset up to 34),
+  8 above a taller row of system buttons, 16 when there is no inset.
+- An icon (24) over a `micro` label. The current tab is `primary` with the filled icon, the
+  others `onSurfaceVariant`; the change fades over `base`. A press scales the slot, no ripple
+  and no haptic. Labels grow up to 1.15 and shrink rather than being cut.
+- The page scrolls under the bar and ends at `tabBarClearance(context)`
+  (`lib/shared/widgets/tab_bar_clearance.dart`), the only source of that number.
+- The keyboard covers the bar. A toast appears above the bar, or above the keyboard.
+- A swipe turns the page. A tab whose own sideways drag must win holds `TabSwipeLock`
+  (`lib/shared/widgets/tab_swipe_lock.dart`) while the drag runs and always releases it.
 
 ### 3.2 Tab root header
 
 Every tab root uses `NumerShellHeader`, a pinned sliver on `surface` with 18 side padding:
 
-- Title: the `screenTitle` text of the tab. Home keeps its streak title widget in that slot.
+- Title: the name of the tab in `pageTitle` (24, bold, `primary`), which the header applies
+  itself. Home keeps its streak title widget in that slot. A long title shrinks first.
+- Collapse: 68 high below the safe area, 56 when scrolled. Over the first 32 of scrolling the
+  title scales to 17 and a 1 px `outlineVariant` line appears at the end. Below a tall status
+  bar the row starts up to 11 higher, so a 47 inset gives 104 and 92 in all.
 - Actions, right to left: the avatar button (the user's avatar at 32 pt inside a 48 pt
-  target, tooltip "Settings", opens Settings), then at most two icon actions for that tab.
+  target, tooltip "Settings", opens Settings), then at most two `NumerIconAction` for that tab.
 - The Habits "Progress / List" switch leaves the title slot and becomes a `SegmentedButton`
   directly under the header.
 
@@ -482,6 +495,12 @@ action pills.
 in `sectionTitle`, content padding 16, the primary button pinned at the bottom above the
 safe area. It opens on the root navigator.
 
+A sheet covers at most 80% of the screen height, handle and keyboard included, and its content
+scrolls inside. On a short screen it may rise while the keyboard is up, to keep 280 above the
+keyboard. A sheet with its own layout opens with `showNumerCappedSheet`, which applies the same
+cap; pass `scrolls: true` when its content is a plain column. Never call
+`showModalBottomSheet` directly.
+
 `showNumerConfirm`: a sheet with a one-sentence title, at most one sentence of `body`, a
 primary or destructive button, and a text button "Cancel". Use it for every confirmation.
 `AlertDialog` is reserved for operating-system permission rationales.
@@ -494,12 +513,6 @@ exists). Done dismisses the keyboard and the whole form returns. Folding and the
 share one 240 ms ease-out animation; with reduce-motion they switch instantly. The keyboard
 signal is `MediaQuery.viewInsets.bottom > 0`, not focus alone. "Next" on the keyboard moves to
 the next field and opens its fold. Built from `NumerSheetFocusMode`, `NumerFocusFold`,
-A sheet covers at most 80% of the screen height, handle and keyboard included, and its content
-scrolls inside. On a short screen it may rise while the keyboard is up, to keep 280 above the
-keyboard. A sheet with its own layout opens with `showNumerCappedSheet`, which applies the same
-cap; pass `scrolls: true` when its content is a plain column. Never call
-`showModalBottomSheet` directly.
-
 `NumerFocusGap` and `NumerFocusActions` (ported from Gradus `focus_mode.dart`, which took
 it from Muto, so all of the owner's apps behave alike). The form's `State` creates the mode
 in `initState` and disposes it in `dispose`, builds a `NumerSheetBody` with it, and is opened
@@ -580,7 +593,6 @@ From `NumerMotion`:
   `Duration.zero` when `MediaQuery.disableAnimationsOf(context)` is true.
 - Lists use `ListView.builder` or slivers. An animating element sits in a `RepaintBoundary`.
   No `Opacity` widget around large subtrees; use `AnimatedOpacity` or `FadeTransition`.
-- The existing iOS tab bar timings (220 ms and 180 ms) stay.
 
 ### 7.2 Haptics
 
@@ -811,9 +823,9 @@ It fails when a count rises or a new file contains a pattern. The baseline may o
 
 | Pattern | Banned because | Allowed where |
 |---|---|---|
-| `LinearGradient`, `RadialGradient`, `SweepGradient` | decorative gradients | the colour picker's hue control; the iOS tab bar highlight |
-| `BackdropFilter`, `ImageFilter.blur` | glass | the iOS tab bar |
-| `BoxShadow`, `elevation:` above 0 | flat surfaces | the iOS tab bar highlight; the toast |
+| `LinearGradient`, `RadialGradient`, `SweepGradient` | decorative gradients | the colour picker's hue control |
+| `BackdropFilter`, `ImageFilter.blur` | glass | `NumerTabBar` in `numer_ui` |
+| `BoxShadow`, `elevation:` above 0 | flat surfaces | the toast |
 | `Chip(`, `ChoiceChip`, `FilterChip`, `InputChip`, `ActionChip`, `Badge(` | no chips or badge clusters | nowhere |
 | `Colors.` other than `Colors.transparent`; `Color(0x` | colours come from roles | `numer_ui` tokens, the avatar catalogue, user colour presets |
 | `TextStyle(`, `fontSize:`, `fontFamily:`, `GoogleFonts` | one type scale, system font | `numer_ui` tokens; icon data `fontFamily` for stored habit icons |

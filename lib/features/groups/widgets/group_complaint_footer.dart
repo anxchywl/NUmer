@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:numer_app/core/config/about_links.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
+import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 
 // group names and descriptions have no report button, so complaints go to support
 class GroupComplaintFooter extends StatelessWidget {
@@ -29,7 +30,7 @@ class GroupComplaintFooter extends StatelessWidget {
         NumerSpace.lg,
         NumerSpace.sm,
         NumerSpace.lg,
-        MediaQuery.paddingOf(context).bottom + NumerSpace.xl,
+        tabBarClearance(context),
       ),
       child: Center(
         child: TextButton(

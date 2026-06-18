@@ -211,9 +211,7 @@ class _HabitsScreenState extends State<HabitsScreen>
 
   Widget _buildFab(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: isIos(context) ? iosFabBottomLift(context) : 0,
-      ),
+      padding: EdgeInsets.only(bottom: fabBottomLift(context)),
       child: NumerFab(
         icon: Icons.add,
         label: AppLocalizations.of(context)!.habitsAddHabit,

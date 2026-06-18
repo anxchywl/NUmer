@@ -18,6 +18,7 @@ export 'src/components/numer_sheet_focus_mode.dart';
 export 'src/components/numer_shell_header.dart';
 export 'src/components/numer_skeleton.dart';
 export 'src/components/numer_status_label.dart';
+export 'src/components/numer_tab_bar.dart';
 export 'src/theme/numer_theme.dart';
 export 'src/tokens/numer_colors.dart';
 export 'src/tokens/numer_motion.dart';
