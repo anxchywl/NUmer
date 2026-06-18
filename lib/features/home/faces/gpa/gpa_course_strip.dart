@@ -67,14 +67,14 @@ class _SnapPhysics extends ScrollPhysics {
   ) {
     final free = super.createBallisticSimulation(position, velocity);
     if (position.outOfRange) return free;
-    final landing = free?.x(double.infinity) ?? position.pixels;
-    final target = ((landing.isFinite ? landing : position.pixels) / step)
-        .round()
-        .clamp(0, (position.maxScrollExtent / step).ceil());
-    final to = (target * step).clamp(
-      position.minScrollExtent,
-      position.maxScrollExtent,
-    );
+    final end = position.maxScrollExtent;
+    final rest = free?.x(double.infinity) ?? position.pixels;
+    final landing = (rest.isFinite ? rest : position.pixels).clamp(0.0, end);
+    final nearest = (landing / step).round() * step;
+    // the end is a stop too, or the last part would stay cut off
+    final to = nearest > end || end - landing < (nearest - landing).abs()
+        ? end
+        : nearest;
     if ((to - position.pixels).abs() < toleranceFor(position).distance) {
       return null;
     }

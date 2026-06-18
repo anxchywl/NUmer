@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
+import 'package:numer_app/features/home/faces/gpa/gpa_course_strip.dart';
 import 'package:numer_app/features/home/faces/gpa/gpa_face.dart';
 import 'package:numer_app/features/home/faces/gpa/gpa_face_data.dart';
 import 'package:numer_app/features/home/faces/gpa/gpa_face_view.dart';
@@ -152,6 +153,48 @@ void main() {
     await tester.drag(find.text('Course1'), const Offset(-500, 0));
     await tester.pumpAndSettle();
     expect(pages.page, 1);
+  });
+
+  testWidgets('neither end of the courses turns the page', (tester) async {
+    for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+      final pages = PageController(initialPage: 1);
+      addTearDown(pages.dispose);
+      await pumpFace(
+        tester,
+        PageView(
+          key: ValueKey(platform),
+          controller: pages,
+          children: [
+            const SizedBox(),
+            for (final size in [HomeWidgetSize.medium, HomeWidgetSize.large])
+              Center(
+                child: GpaFaceView(
+                  size: size,
+                  data: _data(courses: 9),
+                  onOpen: () {},
+                ),
+              ),
+            const SizedBox(),
+          ],
+        ),
+        platform: platform,
+      );
+      for (final page in [1, 2]) {
+        pages.jumpToPage(page);
+        await tester.pumpAndSettle();
+        final strip = find.byType(GpaStrip);
+        // the first drag of each direction starts at an end of the list
+        for (final dx in [300.0, -300.0, -300.0, -300.0, -300.0, -300.0]) {
+          await tester.fling(strip, Offset(dx, 0), 1500);
+          await tester.pumpAndSettle();
+          expect(pages.page, page, reason: '$platform $dx');
+        }
+        final list = tester.state<ScrollableState>(
+          find.descendant(of: strip, matching: find.byType(Scrollable)),
+        );
+        expect(list.position.pixels, list.position.maxScrollExtent);
+      }
+    }
   });
 
   testWidgets('the tile and a course both open gpa', (tester) async {

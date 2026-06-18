@@ -438,9 +438,8 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
   }
 
   void _openAddPerson(BuildContext context) {
-    showModalBottomSheet(
+    showNumerCappedSheet(
       context: context,
-      isScrollControlled: true,
       useSafeArea: true,
       builder: (_) => const AddPersonSheet(),
     );
@@ -455,9 +454,8 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
   }
 
   void _openGroupsManagement(BuildContext context) {
-    showModalBottomSheet(
+    showNumerCappedSheet(
       context: context,
-      isScrollControlled: true,
       useSafeArea: true,
       builder: (_) => const GroupsManagementSheet(),
     );

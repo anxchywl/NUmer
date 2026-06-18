@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +19,9 @@ class _FakeState extends ChangeNotifier implements AppState {
 
   @override
   int? get profileAvatarColorValue => null;
+
+  @override
+  Uint8List? get profileAvatarImage => null;
 
   @override
   ThemeMode get themeMode => ThemeMode.light;
@@ -92,7 +97,7 @@ void main() {
     final size = tester.getSize(
       find.ancestor(
         of: find.byType(UniversalAvatar),
-        matching: find.byType(IconButton),
+        matching: find.byType(NumerIconAction),
       ),
     );
     expect(size.width, greaterThanOrEqualTo(48));
@@ -104,7 +109,7 @@ void main() {
     await _pump(tester, routes, nested: false);
 
     // two presses delivered in one frame, before settings covers the avatar
-    final avatar = tester.widget<IconButton>(find.byType(IconButton));
+    final avatar = tester.widget<NumerIconAction>(find.byType(NumerIconAction));
     avatar.onPressed!();
     avatar.onPressed!();
     await tester.pumpAndSettle();

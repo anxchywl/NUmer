@@ -16,11 +16,15 @@ Future<void> pumpFace(
   Brightness brightness = Brightness.light,
   double textScale = 1,
   bool reduceMotion = false,
+  TargetPlatform platform = TargetPlatform.android,
   List<SingleChildWidget> providers = const [],
 }) async {
   await initializeDateFormatting();
   Widget app = MaterialApp(
-    theme: NumerTheme.build(seed: Colors.indigo, brightness: brightness),
+    theme: NumerTheme.build(
+      seed: Colors.indigo,
+      brightness: brightness,
+    ).copyWith(platform: platform),
     locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/app/shell/android_tab_bar.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/core/notifications/notification_payload.dart';
@@ -71,7 +70,7 @@ Future<AppConfigService> _config() async {
 }
 
 int _currentTab(WidgetTester tester) =>
-    tester.widget<AndroidTabBar>(find.byType(AndroidTabBar)).currentIndex;
+    tester.widget<NumerTabBar>(find.byType(NumerTabBar)).currentIndex;
 
 void main() {
   tearDown(NotificationTaps.instance.clear);

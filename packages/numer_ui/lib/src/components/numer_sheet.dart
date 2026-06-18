@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../tokens/numer_radius.dart';
@@ -6,6 +8,9 @@ import '../tokens/numer_text.dart';
 import 'numer_focus_actions.dart';
 import 'numer_focus_fold.dart';
 import 'numer_sheet_focus_mode.dart';
+
+const double _maxHeightFraction = 0.8;
+const double _minHeightOverKeyboard = 280;
 
 Future<T?> showNumerSheet<T>(
   BuildContext context, {
@@ -28,10 +33,9 @@ Future<T?> showNumerFormSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
 }) {
-  return showModalBottomSheet<T>(
+  return showNumerCappedSheet<T>(
     context: context,
     useRootNavigator: true,
-    isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
     backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
@@ -40,6 +44,64 @@ Future<T?> showNumerFormSheet<T>(
     ),
     builder: builder,
   );
+}
+
+// a modal sheet with its own layout, for a new sheet use showNumerSheet
+Future<T?> showNumerCappedSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool useRootNavigator = false,
+  bool useSafeArea = false,
+  bool showDragHandle = false,
+  bool scrolls = false,
+  Color? backgroundColor,
+  ShapeBorder? shape,
+}) {
+  return showModalBottomSheet<T>(
+    context: context,
+    useRootNavigator: useRootNavigator,
+    isScrollControlled: true,
+    useSafeArea: useSafeArea,
+    showDragHandle: showDragHandle,
+    backgroundColor: backgroundColor,
+    shape: shape,
+    builder: (context) => _SheetCap(
+      handleHeight: showDragHandle ? kMinInteractiveDimension : 0,
+      scrolls: scrolls,
+      child: Builder(builder: builder),
+    ),
+  );
+}
+
+class _SheetCap extends StatelessWidget {
+  const _SheetCap({
+    required this.handleHeight,
+    required this.scrolls,
+    required this.child,
+  });
+
+  final double handleHeight;
+
+  // for content that is a plain column and would overflow under the cap
+  final bool scrolls;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final screen = MediaQuery.sizeOf(context).height;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    // on a short screen the keyboard would leave no room for the active field
+    final height = math.max(
+      screen * _maxHeightFraction,
+      keyboard > 0 ? keyboard + _minHeightOverKeyboard : 0,
+    );
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: height - handleHeight),
+      child: scrolls
+          ? SingleChildScrollView(primary: false, child: child)
+          : child,
+    );
+  }
 }
 
 class NumerSheetBody extends StatelessWidget {

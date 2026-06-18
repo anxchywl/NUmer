@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
@@ -260,9 +261,9 @@ mixin ShellHooks on State<AppShell> {
     final item = state.pendingReflections.first;
 
     try {
-      await showModalBottomSheet(
+      await showNumerCappedSheet(
         context: context,
-        isScrollControlled: true,
+        scrolls: true,
         builder: (_) => ReflectionBottomSheet(
           sessionId: item.sessionId,
           durationSeconds: item.duration,

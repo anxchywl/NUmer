@@ -108,9 +108,8 @@ class _HabitsScreenState extends State<HabitsScreen>
   }
 
   void _showAddHabitSheet() {
-    showModalBottomSheet(
+    showNumerCappedSheet(
       context: context,
-      isScrollControlled: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -212,9 +211,7 @@ class _HabitsScreenState extends State<HabitsScreen>
 
   Widget _buildFab(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: isIos(context) ? iosFabBottomLift(context) : 0,
-      ),
+      padding: EdgeInsets.only(bottom: fabBottomLift(context)),
       child: NumerFab(
         icon: Icons.add,
         label: AppLocalizations.of(context)!.habitsAddHabit,
@@ -227,14 +224,14 @@ class _HabitsScreenState extends State<HabitsScreen>
   Widget _buildAppBar(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return ShellHeader(
-      title: Text(l10n.habitsNavLabel, style: context.text.screenTitle),
+      title: Text(l10n.habitsNavLabel),
       actions: [
-        IconButton(
+        NumerIconAction(
           tooltip: l10n.archivedHabitsTitle,
           icon: const Icon(Icons.archive_outlined),
           onPressed: () => _openScreen(const ArchivedHabitsScreen()),
         ),
-        IconButton(
+        NumerIconAction(
           tooltip: l10n.habitsCalendarTitle,
           icon: const Icon(Icons.calendar_month),
           onPressed: () => _openScreen(const HabitsCalendarScreen()),
@@ -318,9 +315,9 @@ class _HabitsScreenState extends State<HabitsScreen>
     } else {
       // Show numeric/time input bottom sheet
       final key = dateKey(date);
-      showModalBottomSheet(
+      showNumerCappedSheet(
         context: context,
-        isScrollControlled: true,
+        scrolls: true,
         backgroundColor: Theme.of(context).colorScheme.surface,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),

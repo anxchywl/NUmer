@@ -43,9 +43,9 @@ class SettingsSwitchesSection extends StatelessWidget {
   }
 
   void _showExportSheet(BuildContext context) {
-    showModalBottomSheet<void>(
+    showNumerCappedSheet<void>(
       context: context,
-      isScrollControlled: true,
+      scrolls: true,
       backgroundColor: Colors.transparent,
       builder: (context) => const ExportSessionSheet(),
     );

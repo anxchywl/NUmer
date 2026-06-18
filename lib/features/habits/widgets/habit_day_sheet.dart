@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -291,9 +292,9 @@ class _HabitRow extends StatelessWidget {
         }
       }
     } else {
-      showModalBottomSheet(
+      showNumerCappedSheet(
         context: context,
-        isScrollControlled: true,
+        scrolls: true,
         backgroundColor: Theme.of(context).colorScheme.surface,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),

@@ -11,10 +11,10 @@ Future<bool> showDeleteAccountSheet(
   BuildContext context, {
   required DeleteAccountAction onDelete,
 }) async {
-  final deleted = await showModalBottomSheet<bool>(
+  final deleted = await showNumerCappedSheet<bool>(
     context: context,
     useRootNavigator: true,
-    isScrollControlled: true,
+    scrolls: true,
     showDragHandle: true,
     backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
     shape: const RoundedRectangleBorder(

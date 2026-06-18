@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
@@ -20,6 +22,9 @@ class _FakeState extends ChangeNotifier implements AppState {
 
   @override
   int? get profileAvatarColorValue => null;
+
+  @override
+  Uint8List? get profileAvatarImage => null;
 
   @override
   ThemeMode get themeMode => ThemeMode.light;

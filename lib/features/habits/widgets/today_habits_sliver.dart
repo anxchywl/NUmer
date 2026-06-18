@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
+
 import '../models/habit.dart';
-import 'habits_clearances.dart';
 import 'habits_empty_sliver.dart';
 import 'today_habit_item.dart';
 
@@ -21,7 +22,7 @@ class TodayHabitsSliver extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverPadding(
-      padding: EdgeInsets.only(bottom: progressBottomClearance(context)),
+      padding: EdgeInsets.only(bottom: tabBarClearance(context)),
       sliver: habits.isEmpty
           ? HabitsEmptySliver.nothingDue(
               dueDate: selectedDate,

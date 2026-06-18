@@ -105,9 +105,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Future<void> _editNotes(_SessionRow row) async {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final result = await showModalBottomSheet<String?>(
+    final result = await showNumerCappedSheet<String?>(
       context: context,
-      isScrollControlled: true,
+      scrolls: true,
       useSafeArea: true,
       backgroundColor: theme.colorScheme.surface,
       shape: const RoundedRectangleBorder(
@@ -212,9 +212,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
               final base = widget.startLocal ?? DateTime.now();
               final day = DateTime(base.year, base.month, base.day);
 
-              final added = await showModalBottomSheet<bool>(
+              final added = await showNumerCappedSheet<bool>(
                 context: context,
-                isScrollControlled: true,
                 useSafeArea: true,
                 backgroundColor: Theme.of(context).colorScheme.surface,
                 shape: const RoundedRectangleBorder(
