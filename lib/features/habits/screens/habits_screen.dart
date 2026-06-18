@@ -108,9 +108,8 @@ class _HabitsScreenState extends State<HabitsScreen>
   }
 
   void _showAddHabitSheet() {
-    showModalBottomSheet(
+    showNumerCappedSheet(
       context: context,
-      isScrollControlled: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -318,9 +317,9 @@ class _HabitsScreenState extends State<HabitsScreen>
     } else {
       // Show numeric/time input bottom sheet
       final key = dateKey(date);
-      showModalBottomSheet(
+      showNumerCappedSheet(
         context: context,
-        isScrollControlled: true,
+        scrolls: true,
         backgroundColor: Theme.of(context).colorScheme.surface,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),

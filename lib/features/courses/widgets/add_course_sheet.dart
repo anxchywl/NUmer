@@ -14,9 +14,8 @@ import '../course.dart';
 import '../course_format.dart';
 
 Future<void> showAddCourseSheet(BuildContext context) {
-  return showModalBottomSheet(
+  return showNumerCappedSheet(
     context: context,
-    isScrollControlled: true,
     builder: (_) => const AddCourseSheet(),
   );
 }

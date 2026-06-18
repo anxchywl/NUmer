@@ -17,10 +17,9 @@ Future<void> showHabitReportSheet(
     selectedMonth: initialMonth,
   );
 
-  await showModalBottomSheet(
+  await showNumerCappedSheet(
     context: context,
-    isScrollControlled: true,
-    isDismissible: true,
+    scrolls: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),

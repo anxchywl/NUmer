@@ -79,9 +79,8 @@ class _GroupLeaderboardState extends State<GroupLeaderboard> {
 
     if (!mounted) return;
 
-    showModalBottomSheet(
+    showNumerCappedSheet(
       context: context,
-      isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => UserSubjectsBottomSheet(
         groupId: widget.groupId,

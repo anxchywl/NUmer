@@ -495,6 +495,12 @@ exists). Done dismisses the keyboard and the whole form returns. Folding and the
 share one 240 ms ease-out animation; with reduce-motion they switch instantly. The keyboard
 signal is `MediaQuery.viewInsets.bottom > 0`, not focus alone. "Next" on the keyboard moves to
 the next field and opens its fold. Built from `NumerSheetFocusMode`, `NumerFocusFold`,
+A sheet covers at most 80% of the screen height, handle and keyboard included, and its content
+scrolls inside. On a short screen it may rise while the keyboard is up, to keep 280 above the
+keyboard. A sheet with its own layout opens with `showNumerCappedSheet`, which applies the same
+cap; pass `scrolls: true` when its content is a plain column. Never call
+`showModalBottomSheet` directly.
+
 `NumerFocusGap` and `NumerFocusActions` (ported from Gradus `focus_mode.dart`, which took
 it from Muto, so all of the owner's apps behave alike). The form's `State` creates the mode
 in `initState` and disposes it in `dispose`, builds a `NumerSheetBody` with it, and is opened

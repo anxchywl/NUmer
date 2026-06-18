@@ -79,9 +79,8 @@ class SettingsAppearanceSection extends StatelessWidget {
   }
 
   void _showAccentSheet(BuildContext context, AppState state) {
-    showModalBottomSheet(
+    showNumerCappedSheet(
       context: context,
-      isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
