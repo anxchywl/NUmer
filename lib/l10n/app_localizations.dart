@@ -4522,6 +4522,282 @@ abstract class AppLocalizations {
   /// **'Start session'**
   String get homeStartSession;
 
+  /// No description provided for @homeOf.
+  ///
+  /// In en, this message translates to:
+  /// **'of {total}'**
+  String homeOf(String total);
+
+  /// No description provided for @homeCountOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String homeCountOf(String done, String total);
+
+  /// No description provided for @homeGoalReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached'**
+  String get homeGoalReached;
+
+  /// No description provided for @homeNoCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'No courses yet'**
+  String get homeNoCourses;
+
+  /// No description provided for @homeNoStudyToday.
+  ///
+  /// In en, this message translates to:
+  /// **'No study yet today'**
+  String get homeNoStudyToday;
+
+  /// No description provided for @homeSessionNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{course}, now'**
+  String homeSessionNow(String course);
+
+  /// No description provided for @homeHabitsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'done'**
+  String get homeHabitsDone;
+
+  /// No description provided for @homeHabitsWord.
+  ///
+  /// In en, this message translates to:
+  /// **'habits'**
+  String get homeHabitsWord;
+
+  /// No description provided for @homeHabitsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} today'**
+  String homeHabitsToday(int done, int total);
+
+  /// No description provided for @homeHabitsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left'**
+  String homeHabitsLeft(int count);
+
+  /// No description provided for @homeHabitsAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All done'**
+  String get homeHabitsAllDone;
+
+  /// No description provided for @homeHabitsEveryDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Every habit done'**
+  String get homeHabitsEveryDone;
+
+  /// No description provided for @homeHabitsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No habits yet'**
+  String get homeHabitsNone;
+
+  /// No description provided for @homeHabitsPitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Track a few small things each day'**
+  String get homeHabitsPitch;
+
+  /// No description provided for @homeHabitsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your habits and streaks will show here.'**
+  String get homeHabitsHint;
+
+  /// No description provided for @homeHabitsNothingDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due today'**
+  String get homeHabitsNothingDue;
+
+  /// No description provided for @homeHabitsWeekDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All done on {count} of the last 7 days'**
+  String homeHabitsWeekDone(int count);
+
+  /// No description provided for @homeHabitDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} day} other{{count} days}}'**
+  String homeHabitDays(int count);
+
+  /// No description provided for @homeHabitWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} week} other{{count} weeks}}'**
+  String homeHabitWeeks(int count);
+
+  /// No description provided for @homeHabitMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} month} other{{count} months}}'**
+  String homeHabitMonths(int count);
+
+  /// No description provided for @homeHabitYears.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} year} other{{count} years}}'**
+  String homeHabitYears(int count);
+
+  /// No description provided for @homeUpcomingNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned'**
+  String get homeUpcomingNone;
+
+  /// No description provided for @homeUpcomingNoneWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned this week'**
+  String get homeUpcomingNoneWeek;
+
+  /// No description provided for @homeUpcomingNoneElse.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing else planned'**
+  String get homeUpcomingNoneElse;
+
+  /// No description provided for @homeUpcomingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookings and event reminders will show here'**
+  String get homeUpcomingHint;
+
+  /// No description provided for @homeUpcomingBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse events'**
+  String get homeUpcomingBrowse;
+
+  /// No description provided for @homeUpcomingMore.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String homeUpcomingMore(int count);
+
+  /// No description provided for @homeUpcomingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting soon'**
+  String get homeUpcomingSoon;
+
+  /// No description provided for @homeUpcomingBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking'**
+  String get homeUpcomingBooking;
+
+  /// No description provided for @homeUpcomingEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get homeUpcomingEvent;
+
+  /// No description provided for @homeWeekTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get homeWeekTitle;
+
+  /// No description provided for @homeWeekUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Up {time} on last week'**
+  String homeWeekUp(String time);
+
+  /// No description provided for @homeWeekDown.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} less than last week'**
+  String homeWeekDown(String time);
+
+  /// No description provided for @homeWeekSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as last week'**
+  String get homeWeekSame;
+
+  /// No description provided for @homeWeekStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Your week starts here'**
+  String get homeWeekStarts;
+
+  /// No description provided for @homeWeekStudyOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Study once to fill the bars'**
+  String get homeWeekStudyOnce;
+
+  /// No description provided for @homeWeekDaysHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Days show up here'**
+  String get homeWeekDaysHere;
+
+  /// No description provided for @homeWeekOnceStudied.
+  ///
+  /// In en, this message translates to:
+  /// **'Once you study'**
+  String get homeWeekOnceStudied;
+
+  /// No description provided for @homeWeekTopCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Top course'**
+  String get homeWeekTopCourse;
+
+  /// No description provided for @homeExampleCourseA.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculus II'**
+  String get homeExampleCourseA;
+
+  /// No description provided for @homeExampleCourseB.
+  ///
+  /// In en, this message translates to:
+  /// **'General Physics I'**
+  String get homeExampleCourseB;
+
+  /// No description provided for @homeExampleHabitRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read 20 pages'**
+  String get homeExampleHabitRead;
+
+  /// No description provided for @homeExampleHabitGym.
+  ///
+  /// In en, this message translates to:
+  /// **'Gym'**
+  String get homeExampleHabitGym;
+
+  /// No description provided for @homeExampleHabitWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Drink water'**
+  String get homeExampleHabitWater;
+
+  /// No description provided for @homeExampleHabitNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Review notes'**
+  String get homeExampleHabitNotes;
+
+  /// No description provided for @homeExampleEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Career fair'**
+  String get homeExampleEvent;
+
   /// No description provided for @durationHoursMinutes.
   ///
   /// In en, this message translates to:
