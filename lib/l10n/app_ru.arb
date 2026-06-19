@@ -1061,6 +1061,149 @@
     }
   },
   "homeStartSession": "Начать сеанс",
+  "homeOf": "из {total}",
+  "@homeOf": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCountOf": "{done} из {total}",
+  "@homeCountOf": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGoalReached": "Цель достигнута",
+  "homeNoCourses": "Курсов пока нет",
+  "homeNoStudyToday": "Сегодня занятий ещё не было",
+  "homeSessionNow": "{course}, сейчас",
+  "@homeSessionNow": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "homeHabitsDone": "готово",
+  "homeHabitsWord": "привычек",
+  "homeHabitsToday": "{done} из {total} сегодня",
+  "@homeHabitsToday": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitsLeft": "Осталось {count}",
+  "@homeHabitsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitsAllDone": "Всё готово",
+  "homeHabitsEveryDone": "Все привычки выполнены",
+  "homeHabitsNone": "Привычек пока нет",
+  "homeHabitsPitch": "Отмечайте небольшие дела каждый день",
+  "homeHabitsHint": "Здесь появятся ваши привычки и серии.",
+  "homeHabitsNothingDue": "На сегодня ничего нет",
+  "homeHabitsWeekDone": "Всё готово в {count} из последних 7 дней",
+  "@homeHabitsWeekDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitDays": "{count, plural, one{{count} день} few{{count} дня} many{{count} дней} other{{count} дня}}",
+  "@homeHabitDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitWeeks": "{count, plural, one{{count} неделя} few{{count} недели} many{{count} недель} other{{count} недели}}",
+  "@homeHabitWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitMonths": "{count, plural, one{{count} месяц} few{{count} месяца} many{{count} месяцев} other{{count} месяца}}",
+  "@homeHabitMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitYears": "{count, plural, one{{count} год} few{{count} года} many{{count} лет} other{{count} года}}",
+  "@homeHabitYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUpcomingNone": "Ничего не запланировано",
+  "homeUpcomingNoneWeek": "На этой неделе ничего не запланировано",
+  "homeUpcomingNoneElse": "Больше ничего не запланировано",
+  "homeUpcomingHint": "Здесь появятся брони и напоминания о событиях",
+  "homeUpcomingBrowse": "Смотреть события",
+  "homeUpcomingMore": "Ещё {count}",
+  "@homeUpcomingMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUpcomingSoon": "Скоро начнётся",
+  "homeUpcomingBooking": "Бронь",
+  "homeUpcomingEvent": "Событие",
+  "homeWeekTitle": "Эта неделя",
+  "homeWeekUp": "На {time} больше, чем на прошлой",
+  "@homeWeekUp": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWeekDown": "На {time} меньше, чем на прошлой",
+  "@homeWeekDown": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWeekSame": "Как на прошлой неделе",
+  "homeWeekStarts": "Неделя начнётся здесь",
+  "homeWeekStudyOnce": "Позанимайтесь, и здесь появятся дни",
+  "homeWeekDaysHere": "Здесь появятся дни",
+  "homeWeekOnceStudied": "Когда вы позанимаетесь",
+  "homeWeekTopCourse": "Главный курс",
+  "homeExampleCourseA": "Матанализ II",
+  "homeExampleCourseB": "Общая физика I",
+  "homeExampleHabitRead": "Читать 20 страниц",
+  "homeExampleHabitGym": "Спортзал",
+  "homeExampleHabitWater": "Пить воду",
+  "homeExampleHabitNotes": "Повторить конспект",
+  "homeExampleEvent": "Ярмарка вакансий",
   "durationHoursMinutes": "{hours} ч {minutes} мин",
   "@durationHoursMinutes": {
     "placeholders": {

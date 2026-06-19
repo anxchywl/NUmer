@@ -1183,6 +1183,149 @@
     }
   },
   "homeStartSession": "Сеансты бастау",
+  "homeOf": "/ {total}",
+  "@homeOf": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCountOf": "{done} / {total}",
+  "@homeCountOf": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGoalReached": "Орындалды",
+  "homeNoCourses": "Әзірге курс жоқ",
+  "homeNoStudyToday": "Бүгін әлі сабақ болған жоқ",
+  "homeSessionNow": "{course}, қазір",
+  "@homeSessionNow": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "homeHabitsDone": "орындалды",
+  "homeHabitsWord": "әдет",
+  "homeHabitsToday": "Бүгін {done} / {total}",
+  "@homeHabitsToday": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitsLeft": "{count} қалды",
+  "@homeHabitsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitsAllDone": "Бәрі орындалды",
+  "homeHabitsEveryDone": "Барлық әдет орындалды",
+  "homeHabitsNone": "Әзірге әдет жоқ",
+  "homeHabitsPitch": "Күн сайын шағын істерді белгілеңіз",
+  "homeHabitsHint": "Әдеттеріңіз бен серияларыңыз осында көрінеді.",
+  "homeHabitsNothingDue": "Бүгінге әдет жоқ",
+  "homeHabitsWeekDone": "Соңғы 7 күннің {count} күнінде бәрі орындалды",
+  "@homeHabitsWeekDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitDays": "{count, plural, other{{count} күн}}",
+  "@homeHabitDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitWeeks": "{count, plural, other{{count} апта}}",
+  "@homeHabitWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitMonths": "{count, plural, other{{count} ай}}",
+  "@homeHabitMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitYears": "{count, plural, other{{count} жыл}}",
+  "@homeHabitYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUpcomingNone": "Жоспар жоқ",
+  "homeUpcomingNoneWeek": "Бұл аптаға жоспар жоқ",
+  "homeUpcomingNoneElse": "Басқа жоспар жоқ",
+  "homeUpcomingHint": "Брондар мен іс-шара ескертулері осында көрінеді",
+  "homeUpcomingBrowse": "Іс-шараларды көру",
+  "homeUpcomingMore": "Тағы {count}",
+  "@homeUpcomingMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUpcomingSoon": "Жақында басталады",
+  "homeUpcomingBooking": "Бронь",
+  "homeUpcomingEvent": "Іс-шара",
+  "homeWeekTitle": "Осы апта",
+  "homeWeekUp": "Өткен аптадан {time} артық",
+  "@homeWeekUp": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWeekDown": "Өткен аптадан {time} кем",
+  "@homeWeekDown": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWeekSame": "Өткен аптадағыдай",
+  "homeWeekStarts": "Аптаңыз осыдан басталады",
+  "homeWeekStudyOnce": "Бір рет оқысаңыз, күндер толады",
+  "homeWeekDaysHere": "Күндер осында көрінеді",
+  "homeWeekOnceStudied": "Сабақ оқыған соң",
+  "homeWeekTopCourse": "Басты курс",
+  "homeExampleCourseA": "Матанализ II",
+  "homeExampleCourseB": "Жалпы физика I",
+  "homeExampleHabitRead": "20 бет оқу",
+  "homeExampleHabitGym": "Спортзал",
+  "homeExampleHabitWater": "Су ішу",
+  "homeExampleHabitNotes": "Конспект қайталау",
+  "homeExampleEvent": "Жұмыс жәрмеңкесі",
   "durationHoursMinutes": "{hours} сағ {minutes} мин",
   "@durationHoursMinutes": {
     "placeholders": {
