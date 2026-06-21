@@ -9,14 +9,13 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../data/habit_service.dart';
+import '../habit_actions.dart';
 import '../habit_dates.dart';
 import '../models/habit.dart';
-import '../widgets/habit_logging_sheet.dart';
 import '../widgets/habits_clearances.dart';
 import '../widgets/habits_date_picker.dart';
 import '../widgets/habits_list_tab.dart';
 import '../widgets/habits_progress_tab.dart';
-import 'add_habit_sheet.dart';
 import 'archived_habits_screen.dart';
 import 'habits_calendar_screen.dart';
 
@@ -107,16 +106,7 @@ class _HabitsScreenState extends State<HabitsScreen>
     super.dispose();
   }
 
-  void _showAddHabitSheet() {
-    showNumerCappedSheet(
-      context: context,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) => const AddHabitSheet(),
-    );
-  }
+  void _showAddHabitSheet() => showAddHabitSheet(context);
 
   void _recenterIfToday() {
     if (mounted && _selectedDate.day == DateTime.now().day) {
@@ -296,41 +286,8 @@ class _HabitsScreenState extends State<HabitsScreen>
     );
   }
 
-  Future<void> _toggleHabit(Habit habit, DateTime date) async {
-    if (isFutureDate(date)) return;
-    HapticFeedback.lightImpact();
-    final auth = context.read<AuthController>();
-    final uid = auth.currentUser?.uid;
-    if (uid == null) return;
-
-    if (habit.type == HabitType.yesNo) {
-      final key = dateKey(date);
-      final isCompleted = habit.last7[key] != null;
-      await context.read<HabitService>().toggleCompletion(
-        userId: uid,
-        habit: habit,
-        date: date,
-        completed: !isCompleted,
-      );
-    } else {
-      // Show numeric/time input bottom sheet
-      final key = dateKey(date);
-      showNumerCappedSheet(
-        context: context,
-        scrolls: true,
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        builder: (context) => HabitLoggingSheet(
-          habit: habit,
-          date: date,
-          userId: uid,
-          initialValue: habit.last7[key],
-        ),
-      );
-    }
-  }
+  Future<void> _toggleHabit(Habit habit, DateTime date) =>
+      toggleHabit(context, habit, date);
 
   Widget _buildDatePicker() {
     final now = DateTime.now();

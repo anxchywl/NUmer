@@ -46,16 +46,19 @@ class HomeFaceFrame extends StatelessWidget {
   }
 }
 
-// reacts to a press and does nothing else, so readers and the keyboard skip it
+// a part of a tile that reacts on its own, readers and the keyboard use the tile
 class HomeFaceBounce extends StatelessWidget {
-  const HomeFaceBounce({super.key, required this.child});
+  const HomeFaceBounce({super.key, required this.child, this.onTap});
 
   final Widget child;
+
+  // usually what the tile opens, without it the part only bounces
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: ExcludeFocus(
-      child: NumerPressable(onTap: () {}, child: child),
+      child: NumerPressable(onTap: onTap ?? () {}, child: child),
     ),
   );
 }

@@ -2453,6 +2453,194 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeStartSession => 'Start session';
 
   @override
+  String homeOf(String total) {
+    return 'of $total';
+  }
+
+  @override
+  String homeCountOf(String done, String total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get homeGoalReached => 'Goal reached';
+
+  @override
+  String get homeNoCourses => 'No courses yet';
+
+  @override
+  String get homeNoStudyToday => 'No study yet today';
+
+  @override
+  String homeSessionNow(String course) {
+    return '$course, now';
+  }
+
+  @override
+  String get homeHabitsDone => 'done';
+
+  @override
+  String get homeHabitsWord => 'habits';
+
+  @override
+  String homeHabitsToday(int done, int total) {
+    return '$done of $total today';
+  }
+
+  @override
+  String homeHabitsLeft(int count) {
+    return '$count left';
+  }
+
+  @override
+  String get homeHabitsAllDone => 'All done';
+
+  @override
+  String get homeHabitsEveryDone => 'Every habit done';
+
+  @override
+  String get homeHabitsNone => 'No habits yet';
+
+  @override
+  String get homeHabitsPitch => 'Track a few small things each day';
+
+  @override
+  String get homeHabitsHint => 'Your habits and streaks will show here.';
+
+  @override
+  String get homeHabitsNothingDue => 'Nothing due today';
+
+  @override
+  String homeHabitsWeekDone(int count) {
+    return 'All done on $count of the last 7 days';
+  }
+
+  @override
+  String homeHabitDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '$count day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeHabitWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks',
+      one: '$count week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeHabitMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '$count month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeHabitYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '$count year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeUpcomingNone => 'Nothing planned';
+
+  @override
+  String get homeUpcomingNoneWeek => 'Nothing planned this week';
+
+  @override
+  String get homeUpcomingNoneElse => 'Nothing else planned';
+
+  @override
+  String get homeUpcomingHint => 'Bookings and event reminders will show here';
+
+  @override
+  String get homeUpcomingBrowse => 'Browse events';
+
+  @override
+  String homeUpcomingMore(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String get homeUpcomingSoon => 'Starting soon';
+
+  @override
+  String get homeUpcomingBooking => 'Booking';
+
+  @override
+  String get homeUpcomingEvent => 'Event';
+
+  @override
+  String get homeWeekTitle => 'This week';
+
+  @override
+  String homeWeekUp(String time) {
+    return 'Up $time on last week';
+  }
+
+  @override
+  String homeWeekDown(String time) {
+    return '$time less than last week';
+  }
+
+  @override
+  String get homeWeekSame => 'Same as last week';
+
+  @override
+  String get homeWeekStarts => 'Your week starts here';
+
+  @override
+  String get homeWeekStudyOnce => 'Study once to fill the bars';
+
+  @override
+  String get homeWeekDaysHere => 'Days show up here';
+
+  @override
+  String get homeWeekOnceStudied => 'Once you study';
+
+  @override
+  String get homeWeekTopCourse => 'Top course';
+
+  @override
+  String get homeExampleCourseA => 'Calculus II';
+
+  @override
+  String get homeExampleCourseB => 'General Physics I';
+
+  @override
+  String get homeExampleHabitRead => 'Read 20 pages';
+
+  @override
+  String get homeExampleHabitGym => 'Gym';
+
+  @override
+  String get homeExampleHabitWater => 'Drink water';
+
+  @override
+  String get homeExampleHabitNotes => 'Review notes';
+
+  @override
+  String get homeExampleEvent => 'Career fair';
+
+  @override
   String durationHoursMinutes(int hours, int minutes) {
     return '$hours h $minutes min';
   }

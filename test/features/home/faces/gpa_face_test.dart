@@ -7,7 +7,7 @@ import 'package:numer_app/features/home/faces/gpa/gpa_face_data.dart';
 import 'package:numer_app/features/home/faces/gpa/gpa_face_view.dart';
 import 'package:numer_app/features/home/grid/home_widget.dart';
 
-import 'face_harness.dart';
+import 'face_fit_harness.dart';
 
 GpaFaceData _data({
   double? gpa = 3.42,

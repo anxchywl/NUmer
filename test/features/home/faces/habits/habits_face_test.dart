@@ -1,0 +1,252 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/data/calendar_days.dart';
+import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/features/habits/habits.dart';
+import 'package:numer_app/features/habits/widgets/habit_logging_sheet.dart';
+import 'package:numer_app/features/home/faces/habits/habits_face.dart';
+import 'package:numer_app/features/home/faces/habits/habits_face_data.dart';
+import 'package:numer_app/features/home/faces/habits/habits_face_view.dart';
+import 'package:numer_app/features/home/faces/habits/habits_texts.dart';
+import 'package:numer_app/features/home/grid/home_widget.dart';
+import 'package:provider/provider.dart';
+
+import '../../home_fakes.dart';
+import '../face_harness.dart';
+
+class _Habits extends FakeHabits {
+  final toggled = <(String, bool)>[];
+
+  @override
+  Stream<String> get historyUpdates => const Stream.empty();
+
+  @override
+  Stream<List<HabitCategory>> getCategories(String userId) =>
+      const Stream.empty();
+
+  @override
+  Future<void> toggleCompletion({
+    required String userId,
+    required Habit habit,
+    required DateTime date,
+    required bool completed,
+    double? value,
+    bool mondayFirst = true,
+  }) async => toggled.add((habit.id, completed));
+}
+
+Habit _habit(
+  String id, {
+  HabitType type = HabitType.yesNo,
+  double? today,
+  double target = 1,
+  Map<String, double> days = const {},
+}) => Habit(
+  id: id,
+  name: id,
+  color: Colors.indigo,
+  iconCodePoint: 0,
+  category: 'Health',
+  type: type,
+  targetValue: target,
+  comparator: HabitComparator.atLeast,
+  frequencyType: HabitFrequencyType.daily,
+  startDate: DateTime(2020),
+  createdAt: DateTime(2020),
+  last7: {...days, dayKey(DateTime.now()): ?today},
+);
+
+HabitFaceItem _item(String id, {bool done = false}) =>
+    HabitFaceItem(id: id, name: id, amount: done ? 1 : 0, target: 1);
+
+void main() {
+  final calls = FaceCalls();
+  late _Habits habits;
+  late FakeSync sync;
+  setUp(() {
+    calls.opened.clear();
+    habits = _Habits();
+    sync = FakeSync();
+  });
+
+  Future<void> pump(
+    WidgetTester tester,
+    List<Habit> list, [
+    HomeWidgetSize size = HomeWidgetSize.large,
+  ]) async {
+    await pumpFace(
+      tester,
+      HabitsFace(size: size, actions: calls.actions()),
+      providers: [
+        ChangeNotifierProvider<AppState>.value(value: FakeState()),
+        ChangeNotifierProvider<SyncService>.value(value: sync),
+        ChangeNotifierProvider<AuthController>(create: (_) => FakeAuth()),
+        Provider<HabitService>.value(value: habits),
+      ],
+    );
+    habits.emit(list);
+    await tester.pump();
+    await tester.pump();
+  }
+
+  group('picking four', () {
+    List<String> pick(String due, String before) => [
+      for (final item in pickHabits([
+        for (final id in due.split(' '))
+          _item(id.toLowerCase(), done: id == id.toUpperCase()),
+      ], before.split(' ').toSet()))
+        item.id,
+    ];
+
+    test('open ones come first, in the order of the tab', () {
+      expect(pick('A b C d e f', ''), ['b', 'd', 'e', 'f']);
+      expect(pick('A b C D E', ''), ['a', 'b', 'c', 'd']);
+    });
+
+    test('a habit that was just checked off keeps its place', () {
+      expect(pick('a B c d e', 'a b c d'), ['a', 'b', 'c', 'd']);
+    });
+
+    test('the open rest follows once all four are done', () {
+      expect(pick('A B C D e f', 'a b c d'), ['a', 'b', 'e', 'f']);
+      expect(pick('A B C D E F', 'c d e f'), ['c', 'd', 'e', 'f']);
+    });
+  });
+
+  test('the week counts each day as the tab does', () {
+    final now = DateTime.now();
+    final data = habitsFaceDataOf(
+      [
+        _habit('a', today: 1, days: {dayKey(now.addDays(-1)): 1}),
+        _habit('b', days: {dayKey(now.addDays(-1)): 1}),
+      ],
+      now,
+      WeekStart.monday,
+      const {},
+    );
+    expect((data.done, data.total), (1, 2));
+    expect(data.week[5], (done: 2, total: 2));
+    expect(data.fullDays, 1);
+  });
+
+  test('a timed habit shows minutes and is never rounded up to done', () async {
+    const timed = HabitFaceItem(
+      id: 't',
+      name: 't',
+      amount: 1200,
+      target: 2700,
+      type: HabitType.time,
+    );
+    expect(shortProgress(timed), '20/45');
+    expect(longProgress(await l10nOf('en'), timed), '20 min of 45 min');
+    const almost = HabitFaceItem(id: 'n', name: 'n', amount: 7.99, target: 8);
+    expect(shortProgress(almost), '7.9/8');
+  });
+
+  for (final size in [HomeWidgetSize.medium, HomeWidgetSize.large]) {
+    testWidgets('a tap checks off and back at ${size.name}', (tester) async {
+      await pump(tester, [_habit('gym'), _habit('read', today: 1)], size);
+      await tester.tap(find.text('gym'));
+      await tester.tap(find.text('read'));
+      expect(habits.toggled, [('gym', true), ('read', false)]);
+      expect(calls.opened, isEmpty);
+    });
+  }
+
+  testWidgets('a numeric habit opens the logging sheet of the tab', (
+    tester,
+  ) async {
+    await pump(tester, [
+      _habit('water', type: HabitType.numeric, today: 5, target: 8),
+    ]);
+    expect(find.text('5 of 8'), findsOneWidget);
+    await tester.tap(find.text('water'));
+    await tester.pumpAndSettle();
+    final sheet = tester.widget<HabitLoggingSheet>(
+      find.byType(HabitLoggingSheet),
+    );
+    expect(sheet.initialValue, 5);
+    expect(habits.toggled, isEmpty);
+  });
+
+  testWidgets('listens again after a pull and stops when it goes', (
+    tester,
+  ) async {
+    await pump(tester, [_habit('old')]);
+    await sync.listeners.single();
+    expect(habits.controllers.first.hasListener, isFalse);
+    expect(find.text('old'), findsOneWidget);
+    habits.emit([_habit('new')]);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('new'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    expect(sync.listeners, isEmpty);
+    expect(habits.controllers.last.hasListener, isFalse);
+  });
+
+  testWidgets('no habits offers to add one', (tester) async {
+    await pump(tester, []);
+    expect(find.text('No habits yet'), findsOneWidget);
+    await tester.tap(find.text('Add habit'));
+    await tester.pump();
+    expect(find.byType(AddHabitSheet), findsOneWidget);
+    expect(calls.opened, isEmpty);
+  });
+
+  testWidgets('the tile opens the tab', (tester) async {
+    await pump(tester, [_habit('gym')], HomeWidgetSize.small);
+    await tester.tap(find.byType(HabitsFace));
+    expect(calls.opened, ['habits']);
+  });
+
+  testWidgets('a reader hears each habit and its state', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, [_habit('gym', today: 1)]);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('gym, 0 days')),
+      containsSemantics(isButton: true, isSelected: true, hasTapAction: true),
+    );
+    handle.dispose();
+  });
+
+  for (final size in HomeWidgetSize.values) {
+    testWidgets('fits at ${size.name}', (tester) async {
+      final long = [
+        for (var i = 0; i < 4; i++)
+          HabitFaceItem(
+            id: '$i',
+            name: 'Practice conversational Kazakh with a language partner',
+            amount: 36000,
+            target: 80000,
+            type: HabitType.time,
+            streak: 1234,
+          ),
+      ];
+      HabitsFaceData data(List<HabitFaceItem> shown, HabitDay today) =>
+          HabitsFaceData(
+            shown: shown,
+            hasHabits: today.total > 0,
+            week: List.filled(7, today),
+          );
+      await expectFits(
+        tester,
+        (l10n) => HabitsFaceView(data: habitsExample(l10n), size: size),
+      );
+      for (final face in [
+        data(long, (done: 10, total: 24)),
+        data(long, (done: 24, total: 24)),
+        data([], (done: 0, total: 0)),
+        HabitsFaceData(
+          shown: const [],
+          hasHabits: true,
+          week: List.filled(7, (done: 0, total: 0)),
+        ),
+      ]) {
+        await expectFits(tester, (_) => HabitsFaceView(data: face, size: size));
+      }
+    });
+  }
+}

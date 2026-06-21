@@ -13,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../news/news_fakes.dart';
 import '../home_fakes.dart';
-import 'face_harness.dart';
+import 'face_fit_harness.dart';
 
 const _long = NewsFaceItem(
   id: 'a',

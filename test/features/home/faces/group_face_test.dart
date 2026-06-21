@@ -10,7 +10,7 @@ import 'package:numer_app/features/home/grid/home_widget.dart';
 import 'package:provider/provider.dart';
 
 import '../home_fakes.dart';
-import 'face_harness.dart';
+import 'face_fit_harness.dart';
 import 'group_fakes.dart';
 
 final _members = [

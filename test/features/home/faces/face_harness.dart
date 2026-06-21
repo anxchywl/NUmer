@@ -1,89 +1,102 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/date_symbol_data_local.dart';
-import 'package:numer_app/features/home/grid/home_widget.dart';
+import 'package:numer_app/features/home/faces/home_face.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
-const faceSizes = HomeWidgetSize.values;
+class FaceCalls {
+  final opened = <String>[];
+
+  HomeActions actions({Set<String> openableModules = const {}}) => HomeActions(
+    openStudy: () => opened.add('study'),
+    openHabits: () => opened.add('habits'),
+    openGroups: () => opened.add('groups'),
+    openGpa: () => opened.add('gpa'),
+    openableModules: openableModules,
+    openUpcoming: (_, item) {
+      opened.add('${item.moduleId}:${item.id}');
+      return true;
+    },
+    openInModule: (_, _) => false,
+  );
+}
 
 Future<void> pumpFace(
   WidgetTester tester,
   Widget face, {
+  List<SingleChildWidget> providers = const [],
   Locale locale = const Locale('en'),
   Brightness brightness = Brightness.light,
   double textScale = 1,
-  bool reduceMotion = false,
-  TargetPlatform platform = TargetPlatform.android,
-  List<SingleChildWidget> providers = const [],
-}) async {
-  await initializeDateFormatting();
-  Widget app = MaterialApp(
-    theme: NumerTheme.build(
-      seed: Colors.indigo,
-      brightness: brightness,
-    ).copyWith(platform: platform),
-    locale: locale,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(
-        textScaler: TextScaler.linear(textScale),
-        disableAnimations: reduceMotion,
+  bool reduceMotion = true,
+}) => tester.pumpWidget(
+  MultiProvider(
+    providers: [Provider<Object?>.value(value: null), ...providers],
+    child: MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: NumerTheme.build(
+        seed: const Color.fromARGB(255, 68, 138, 255),
+        brightness: brightness,
+      ).copyWith(platform: TargetPlatform.android),
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          textScaler: TextScaler.linear(textScale),
+          disableAnimations: reduceMotion,
+        ),
+        child: child!,
       ),
-      child: child!,
+      home: Scaffold(body: Center(child: face)),
     ),
-    home: Scaffold(body: Center(child: face)),
-  );
-  if (providers.isNotEmpty) {
-    app = MultiProvider(providers: providers, child: app);
+  ),
+);
+
+// the default test font is one em wide per letter, no real text fits with it
+Future<void> loadRoboto() async {
+  final fonts =
+      '${Platform.environment['FLUTTER_ROOT']}'
+      '/bin/cache/artifacts/material_fonts';
+  final roboto = FontLoader('Roboto');
+  for (final weight in ['Regular', 'Medium', 'Bold']) {
+    roboto.addFont(
+      File(
+        '$fonts/Roboto-$weight.ttf',
+      ).readAsBytes().then(ByteData.sublistView),
+    );
   }
-  await tester.pumpWidget(app);
-  await tester.pump();
+  await roboto.load();
 }
 
-// the languages, both themes and the largest text, an overflow fails the test
-void testFaceFits(String name, Widget Function(HomeWidgetSize size) build) {
-  for (final (language, brightness) in [
-    ('en', Brightness.dark),
-    ('ru', Brightness.light),
-    ('kk', Brightness.dark),
-  ]) {
-    testWidgets('$name fits in $language, ${brightness.name}, large text', (
-      tester,
-    ) async {
-      for (final size in faceSizes) {
-        await pumpFace(
-          tester,
-          build(size),
-          locale: Locale(language),
-          brightness: brightness,
-          textScale: 1.3,
-        );
-        expect(tester.takeException(), isNull, reason: '$size');
-      }
-      await tester.pumpWidget(const SizedBox());
-    });
-  }
+Future<AppLocalizations> l10nOf(String code) =>
+    AppLocalizations.delegate.load(Locale(code));
 
-  testWidgets('$name fits a grid that scales it down to 320 points', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(320, 640);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    for (final size in faceSizes) {
+// a tile draws itself in every language, brightness and with large text
+Future<void> expectFits(
+  WidgetTester tester,
+  Widget Function(AppLocalizations) face,
+) async {
+  await tester.runAsync(loadRoboto);
+  for (final code in const ['en', 'ru', 'kk']) {
+    final l10n = await l10nOf(code);
+    for (final (brightness, scale) in const [
+      (Brightness.light, 1.0),
+      (Brightness.dark, 1.3),
+    ]) {
       await pumpFace(
         tester,
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18),
-          child: FittedBox(child: build(size)),
-        ),
+        face(l10n),
+        locale: Locale(code),
+        brightness: brightness,
+        textScale: scale,
       );
-      expect(tester.takeException(), isNull, reason: '$size');
+      expect(tester.takeException(), isNull, reason: '$code $brightness');
     }
-    await tester.pumpWidget(const SizedBox());
-  });
+  }
 }

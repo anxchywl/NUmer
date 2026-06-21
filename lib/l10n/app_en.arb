@@ -1190,6 +1190,149 @@
     }
   },
   "homeStartSession": "Start session",
+  "homeOf": "of {total}",
+  "@homeOf": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCountOf": "{done} of {total}",
+  "@homeCountOf": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGoalReached": "Goal reached",
+  "homeNoCourses": "No courses yet",
+  "homeNoStudyToday": "No study yet today",
+  "homeSessionNow": "{course}, now",
+  "@homeSessionNow": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "homeHabitsDone": "done",
+  "homeHabitsWord": "habits",
+  "homeHabitsToday": "{done} of {total} today",
+  "@homeHabitsToday": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitsLeft": "{count} left",
+  "@homeHabitsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitsAllDone": "All done",
+  "homeHabitsEveryDone": "Every habit done",
+  "homeHabitsNone": "No habits yet",
+  "homeHabitsPitch": "Track a few small things each day",
+  "homeHabitsHint": "Your habits and streaks will show here.",
+  "homeHabitsNothingDue": "Nothing due today",
+  "homeHabitsWeekDone": "All done on {count} of the last 7 days",
+  "@homeHabitsWeekDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitDays": "{count, plural, one{{count} day} other{{count} days}}",
+  "@homeHabitDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitWeeks": "{count, plural, one{{count} week} other{{count} weeks}}",
+  "@homeHabitWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitMonths": "{count, plural, one{{count} month} other{{count} months}}",
+  "@homeHabitMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitYears": "{count, plural, one{{count} year} other{{count} years}}",
+  "@homeHabitYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUpcomingNone": "Nothing planned",
+  "homeUpcomingNoneWeek": "Nothing planned this week",
+  "homeUpcomingNoneElse": "Nothing else planned",
+  "homeUpcomingHint": "Bookings and event reminders will show here",
+  "homeUpcomingBrowse": "Browse events",
+  "homeUpcomingMore": "+{count} more",
+  "@homeUpcomingMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUpcomingSoon": "Starting soon",
+  "homeUpcomingBooking": "Booking",
+  "homeUpcomingEvent": "Event",
+  "homeWeekTitle": "This week",
+  "homeWeekUp": "Up {time} on last week",
+  "@homeWeekUp": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWeekDown": "{time} less than last week",
+  "@homeWeekDown": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWeekSame": "Same as last week",
+  "homeWeekStarts": "Your week starts here",
+  "homeWeekStudyOnce": "Study once to fill the bars",
+  "homeWeekDaysHere": "Days show up here",
+  "homeWeekOnceStudied": "Once you study",
+  "homeWeekTopCourse": "Top course",
+  "homeExampleCourseA": "Calculus II",
+  "homeExampleCourseB": "General Physics I",
+  "homeExampleHabitRead": "Read 20 pages",
+  "homeExampleHabitGym": "Gym",
+  "homeExampleHabitWater": "Drink water",
+  "homeExampleHabitNotes": "Review notes",
+  "homeExampleEvent": "Career fair",
   "durationHoursMinutes": "{hours} h {minutes} min",
   "@durationHoursMinutes": {
     "placeholders": {

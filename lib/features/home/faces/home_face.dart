@@ -7,6 +7,10 @@ import '../grid/home_widget.dart';
 import 'gpa/gpa_face.dart';
 import 'group/group_face.dart';
 import 'news/news_face.dart';
+import 'habits/habits_face.dart';
+import 'today/today_face.dart';
+import 'upcoming/upcoming_face.dart';
+import 'week/week_face.dart';
 
 // what a tile can open, home itself knows nothing about tabs or modules
 class HomeActions {
@@ -52,7 +56,10 @@ class HomeFace extends StatelessWidget {
       size: size,
       openInModule: actions.openInModule,
     ),
-    _ => const SizedBox.expand(),
+    HomeWidgetKind.today => TodayFace(size: size, actions: actions),
+    HomeWidgetKind.habits => HabitsFace(size: size, actions: actions),
+    HomeWidgetKind.upcoming => UpcomingFace(size: size, actions: actions),
+    HomeWidgetKind.week => WeekFace(size: size, actions: actions),
   };
 }
 
@@ -68,6 +75,9 @@ class HomeFacePreview extends StatelessWidget {
     HomeWidgetKind.group => GroupFaceExample(size: size),
     HomeWidgetKind.gpa => GpaFaceExample(size: size),
     HomeWidgetKind.news => NewsFaceExample(size: size),
-    _ => const SizedBox.expand(),
+    HomeWidgetKind.today => TodayFaceExample(size: size),
+    HomeWidgetKind.habits => HabitsFaceExample(size: size),
+    HomeWidgetKind.upcoming => UpcomingFaceExample(size: size),
+    HomeWidgetKind.week => WeekFaceExample(size: size),
   };
 }
