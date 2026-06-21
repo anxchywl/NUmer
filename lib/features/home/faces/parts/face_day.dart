@@ -9,6 +9,9 @@ mixin FaceDay<T extends StatefulWidget> on State<T> {
 
   void onNewDay();
 
+  // timers stand still while the device sleeps
+  void onResume() {}
+
   late DateTime _day;
   late final AppLifecycleListener _lifecycle;
   Timer? _midnight;
@@ -17,7 +20,12 @@ mixin FaceDay<T extends StatefulWidget> on State<T> {
   void initState() {
     super.initState();
     _day = clock().startOfDay;
-    _lifecycle = AppLifecycleListener(onResume: _check);
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        _check();
+        onResume();
+      },
+    );
     _schedule();
   }
 
