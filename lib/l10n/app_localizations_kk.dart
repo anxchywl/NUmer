@@ -2409,6 +2409,116 @@ class AppLocalizationsKk extends AppLocalizations {
   String get homeOffline => 'Байланыс жоқ. Өзгерістер құрылғыда сақталды.';
 
   @override
+  String homeDayStreak(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'күн қатарынан',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeStudiedToday => 'Бүгін оқыдыңыз';
+
+  @override
+  String get homeNotStudiedToday => 'Бүгін әлі жоқ';
+
+  @override
+  String get homeStartStreak => 'Серияны бүгін бастаңыз';
+
+  @override
+  String homeStudiedDays(int days) {
+    return 'Соңғы 7 күннің $days күнінде оқылды';
+  }
+
+  @override
+  String get homeEdit => 'Бастыны өзгерту';
+
+  @override
+  String get homeAddWidget => 'Виджет қосу';
+
+  @override
+  String get homeNoWidgets => 'Бастыда виджет жоқ.';
+
+  @override
+  String get homeOnHome => 'Бастыда';
+
+  @override
+  String get homeSizeSmall => 'Шағын';
+
+  @override
+  String get homeSizeMedium => 'Орташа';
+
+  @override
+  String get homeSizeLarge => 'Үлкен';
+
+  @override
+  String get homeWidgetRemove => 'Алу';
+
+  @override
+  String get homeWidgetOptions => 'өлшемін өзгерту немесе алу';
+
+  @override
+  String get homeMoveEarlier => 'Алдыға жылжыту';
+
+  @override
+  String get homeMoveLater => 'Артқа жылжыту';
+
+  @override
+  String homeWidgetPosition(String name, int index, int total) {
+    return '$name, $total ішінен $index-орын';
+  }
+
+  @override
+  String homeWidgetAdded(String name) {
+    return 'Қосылды: $name';
+  }
+
+  @override
+  String homeWidgetRemoved(String name) {
+    return 'Алынды: $name';
+  }
+
+  @override
+  String homeRemoveTitle(String name) {
+    return '«$name» виджетін алу керек пе?';
+  }
+
+  @override
+  String get homeRemoveBody => 'Оны галереядан қайта қосуға болады.';
+
+  @override
+  String get homeWidgetToday => 'Бүгінгі оқу';
+
+  @override
+  String get homeWidgetWeek => 'Оқу аптасы';
+
+  @override
+  String get homeWidgetGroup => 'Оқу тобы';
+
+  @override
+  String get homeWidgetTodayInfo => 'Бүгінгі минуттар және күндік мақсатыңыз.';
+
+  @override
+  String get homeWidgetHabitsInfo => 'Әдеттерді белгілеп, күн өткізіп алмаңыз.';
+
+  @override
+  String get homeWidgetUpcomingInfo => 'Кампустағы жақын брондар мен шаралар.';
+
+  @override
+  String get homeWidgetWeekInfo => 'Осы аптаны өткен аптамен салыстырыңыз.';
+
+  @override
+  String get homeWidgetGroupInfo => 'Топтың мақсаты және кім алда.';
+
+  @override
+  String get homeWidgetGpaInfo => 'Семестрдегі GPA және мақсатыңыз.';
+
+  @override
+  String get homeWidgetNewsInfo => 'Кампустың соңғы жаңалықтары.';
+
+  @override
   String get homeSyncFailed =>
       'Синхрондау мүмкін болмады. Өзгерістер құрылғыда сақталды.';
 

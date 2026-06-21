@@ -2427,6 +2427,120 @@ class AppLocalizationsEn extends AppLocalizations {
       'No connection. Your changes are saved on this device.';
 
   @override
+  String homeDayStreak(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'day streak',
+      one: 'day streak',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeStudiedToday => 'Studied today';
+
+  @override
+  String get homeNotStudiedToday => 'Not yet today';
+
+  @override
+  String get homeStartStreak => 'Study today to start your streak';
+
+  @override
+  String homeStudiedDays(int days) {
+    return 'Studied on $days of the last 7 days';
+  }
+
+  @override
+  String get homeEdit => 'Edit Home';
+
+  @override
+  String get homeAddWidget => 'Add widget';
+
+  @override
+  String get homeNoWidgets => 'No widgets on Home.';
+
+  @override
+  String get homeOnHome => 'On Home';
+
+  @override
+  String get homeSizeSmall => 'Small';
+
+  @override
+  String get homeSizeMedium => 'Medium';
+
+  @override
+  String get homeSizeLarge => 'Large';
+
+  @override
+  String get homeWidgetRemove => 'Remove';
+
+  @override
+  String get homeWidgetOptions => 'change size or remove';
+
+  @override
+  String get homeMoveEarlier => 'Move earlier';
+
+  @override
+  String get homeMoveLater => 'Move later';
+
+  @override
+  String homeWidgetPosition(String name, int index, int total) {
+    return '$name, position $index of $total';
+  }
+
+  @override
+  String homeWidgetAdded(String name) {
+    return 'Added $name';
+  }
+
+  @override
+  String homeWidgetRemoved(String name) {
+    return 'Removed $name';
+  }
+
+  @override
+  String homeRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get homeRemoveBody => 'You can add it again from the gallery.';
+
+  @override
+  String get homeWidgetToday => 'Today\'s study';
+
+  @override
+  String get homeWidgetWeek => 'Study week';
+
+  @override
+  String get homeWidgetGroup => 'Study group';
+
+  @override
+  String get homeWidgetTodayInfo =>
+      'See your minutes today against your daily goal.';
+
+  @override
+  String get homeWidgetHabitsInfo => 'Check off today and keep the week whole.';
+
+  @override
+  String get homeWidgetUpcomingInfo =>
+      'See what is next from your campus modules.';
+
+  @override
+  String get homeWidgetWeekInfo => 'Compare this week with the last one.';
+
+  @override
+  String get homeWidgetGroupInfo => 'Follow the group goal and who leads it.';
+
+  @override
+  String get homeWidgetGpaInfo =>
+      'Track your semester GPA against your target.';
+
+  @override
+  String get homeWidgetNewsInfo => 'Read the latest from campus.';
+
+  @override
   String get homeSyncFailed =>
       'Could not sync. Your changes are saved on this device.';
 

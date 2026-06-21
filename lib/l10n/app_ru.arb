@@ -1028,6 +1028,85 @@
   "campusNoMatch": "Ничего не найдено.",
   "campusClearSearch": "Очистить",
   "homeOffline": "Нет соединения. Изменения сохранены на устройстве.",
+  "homeDayStreak": "{count, plural, one{день подряд} few{дня подряд} many{дней подряд} other{дня подряд}}",
+  "@homeDayStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeStudiedToday": "Сегодня учились",
+  "homeNotStudiedToday": "Сегодня ещё нет",
+  "homeStartStreak": "Начните серию сегодня",
+  "homeStudiedDays": "Занятия в {days} из последних 7 дней",
+  "@homeStudiedDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeEdit": "Изменить главную",
+  "homeAddWidget": "Добавить виджет",
+  "homeNoWidgets": "На главной нет виджетов.",
+  "homeOnHome": "На главной",
+  "homeSizeSmall": "Малый",
+  "homeSizeMedium": "Средний",
+  "homeSizeLarge": "Большой",
+  "homeWidgetRemove": "Убрать",
+  "homeWidgetOptions": "изменить размер или убрать",
+  "homeMoveEarlier": "Переместить раньше",
+  "homeMoveLater": "Переместить дальше",
+  "homeWidgetPosition": "{name}, место {index} из {total}",
+  "@homeWidgetPosition": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWidgetAdded": "Добавлено: {name}",
+  "@homeWidgetAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWidgetRemoved": "Убрано: {name}",
+  "@homeWidgetRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRemoveTitle": "Убрать виджет «{name}»?",
+  "@homeRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRemoveBody": "Его можно снова добавить из галереи.",
+  "homeWidgetToday": "Учёба сегодня",
+  "homeWidgetWeek": "Неделя учёбы",
+  "homeWidgetGroup": "Учебная группа",
+  "homeWidgetTodayInfo": "Минуты за сегодня и ваша цель на день.",
+  "homeWidgetHabitsInfo": "Отмечайте привычки и не пропускайте дни.",
+  "homeWidgetUpcomingInfo": "Ближайшие брони и события кампуса.",
+  "homeWidgetWeekInfo": "Сравните эту неделю с прошлой.",
+  "homeWidgetGroupInfo": "Цель группы и кто впереди.",
+  "homeWidgetGpaInfo": "GPA за семестр и ваша цель.",
+  "homeWidgetNewsInfo": "Последние новости кампуса.",
   "homeSyncFailed": "Не удалось синхронизировать. Изменения сохранены на устройстве.",
   "homeSyncParked": "Часть изменений не синхронизировалась. Они сохранены на устройстве.",
   "homeGoalProgress": "Цель: {done} из {goal}",
