@@ -159,7 +159,8 @@ half its height (32).
 
 - Elevation is 0 everywhere, including the floating action. Separation comes from a surface
   role or a 1 px `outlineVariant` divider.
-- No `BoxShadow` in new UI. The only shadow that remains is the toast's default.
+- No `BoxShadow` in new UI. Two shadows remain: the toast's default and `NumerShadow.lift`,
+  under a Home tile that is held and the bar that belongs to it.
 - Blur exists in one component, `NumerTabBar`: `surface` at 70% (64% in dark) over a blur of
   22, with a 1 px `onSurface` line at 8%. `check_design` exempts that one file.
 - An element gets at most one of: a fill, a border. Never both, and never a fill plus a
@@ -241,7 +242,7 @@ Both platforms use one floating bar, `NumerTabBar`:
 Every tab root uses `NumerShellHeader`, a pinned sliver on `surface` with 18 side padding:
 
 - Title: the name of the tab in `pageTitle` (24, bold, `primary`), which the header applies
-  itself. Home keeps its streak title widget in that slot. A long title shrinks first.
+  itself. A long title shrinks first. Home has its own header (section 4.1).
 - Collapse: 68 high below the safe area, 56 when scrolled. Over the first 32 of scrolling the
   title scales to 17 and a 1 px `outlineVariant` line appears at the end. Below a tall status
   bar the row starts up to 11 higher, so a 47 inset gives 104 and 92 in all.
@@ -276,11 +277,11 @@ descriptors as rows. Adding a module never changes the tab bar.
 
 | Existing screen or element | NUmer 2.0 location |
 |---|---|
-| Home: streak title | Home header title, unchanged |
-| Home: sync status pill | Home header, shown only when offline or failing, as `meta` text under the title; hidden when up to date |
+| Home: streak title | Home streak header (section 4.1) |
+| Home: sync status pill | `meta` text under the Home header, only when offline or failing |
 | Home: active session bar | Home, top, unchanged; also shown at the top of Study |
 | Home: course list, reorder, swipe to delete | Study root, "Courses" section, unchanged behaviour |
-| Home: course time sheet (timer, stopwatch, pomodoro) | unchanged; opened from a course row in Study, and from "Continue" on Home |
+| Home: course time sheet (timer, stopwatch, pomodoro) | unchanged; opened from a course row in Study |
 | Home: add course (pill or FAB) | Study header action (`add`) and the empty-state button |
 | Home: AI analysis (pill or FAB) | Study root, row "Course analysis" |
 | Home: goals popup from the credits badge | unchanged, from the course row in Study |
@@ -297,7 +298,7 @@ descriptors as rows. Adding a module never changes the tab bar.
 | Connections feature | stays hidden |
 | GPA (Gradus) | Study root row "GPA" |
 | Events, Marketplace (Muto), Piano room (Clavis) | Campus root rows |
-| News | Home section, and the "News" screen behind "All" |
+| News | Home widget, and the "News" screen |
 
 ---
 
@@ -308,31 +309,47 @@ Vertical order is exact. Paddings follow section 2.3.
 ### 4.1 Home
 
 ```
-NumerShellHeader   title: streak widget         actions: avatar
-[offline line]     meta text, only when offline or sync failed
-[ActiveSessionBar] only while a session runs (existing widget)
-
-Section "Today"
-  Block
-    Row  Study     value: time studied today   subtitle: goal progress, if goals are on   -> Study tab
-    Row  Habits    value: "3 of 5"                                                         -> Habits tab
-  Primary button (full width, one of):
-    "Continue <course name>"   a last-used course exists      -> that course's time sheet
-    "Start session"            courses exist, none used yet   -> course picker sheet
-    "Add course"               no courses                     -> add course sheet
-    (hidden while a session runs)
-
-Section "Upcoming"            hidden when empty
-  Block, up to 3 rows
-    Row  leading icon by kind, title, meta "Today, 18:00"    -> the module screen
-
-Section "News"   trailing text action "All"
-  up to 5 news rows, separated by dividers, no block
+Streak header      date, streak, last seven days    action: avatar
+[sync line]        meta text, only when offline or sync failed
+[ActiveSessionBar] only while a session runs
+Widget grid        two columns of small, medium and large tiles
+"Edit Home"        text button under the grid, hidden while editing
 ```
 
-- The Habits row is hidden when the user has no habits.
-- "Upcoming" reads a local store only. Kinds and icons: piano booking `piano_outlined`, event
-  reminder `event_outlined`. Past items disappear.
+Streak header (`lib/features/home/header/`), pinned:
+
+- The date in `label`, the streak in `figureLarge` and the accent, "day streak" and, in the
+  success colour, "Studied today". Seven dots show the last seven days, today last; they are
+  left out where they do not fit.
+- Without a streak the number gives way to one line of text.
+- On scroll the date, the second line and the dots fade, the number shrinks into one row and a
+  1 px line appears.
+- While editing, a plus button and "Done" take the place of the avatar.
+
+Grid (`lib/features/home/grid/`):
+
+- Tiles keep the order of the user and fill the first free slot. The column is the screen less
+  18 on each side, at most 460 wide and centred.
+- A tap opens what the widget shows. Holding a tile opens a bar with the three sizes and
+  "Remove". Moving the finger, or holding on, picks the tile up.
+- While editing, tiles sway and carry a minus badge, a tap opens the same bar, and a tile can be
+  dragged at once. A dragged tile casts `NumerShadow.lift`; the others move aside, and the page
+  scrolls near its edges. "Done", back or a tap on empty space ends editing.
+- "Remove" asks in a small centred box.
+- With reduce motion tiles have an outline instead of swaying, and fade instead of moving.
+- Moving, resizing and removing are also accessibility actions of each tile. With a keyboard the
+  arrows move a tile and Enter opens its bar.
+
+"Add widget" sheet (`lib/features/home/gallery/`), on `surface`:
+
+- A wall of previews at the size they have on Home. A widget that is there already says
+  "On Home" and can be added again.
+- A tap opens the widget in its three sizes, changed by a swipe or the switch, with one button
+  that adds it. Holding a preview carries it onto Home while the sheet leaves.
+
+Rules:
+
+- The GPA widget is neither offered nor drawn while its module is hidden, its place is kept.
 - Pull to refresh runs a sync pull and a feed refresh.
 - Home makes no module network call and creates no module object.
 

@@ -42,6 +42,10 @@ Future<void> showHomeGallery(
     ),
     // tiles are drawn on the page colour, as on home
     backgroundColor: Theme.of(context).colorScheme.surface,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(NumerRadius.xl)),
+    ),
+    clipBehavior: Clip.antiAlias,
     builder: (_) => HomeTileScale(
       scale: controller.viewport.scale,
       child: _GallerySheet(
