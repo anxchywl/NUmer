@@ -86,9 +86,9 @@ class FakeState extends ChangeNotifier implements AppState {
   @override
   bool get requiresProfileSetup => true;
   @override
-  int get streakCount => 0;
+  int streakCount = 0;
   @override
-  bool get hasStudyToday => false;
+  bool hasStudyToday = false;
 
   bool _sheetOpen = false;
   @override
