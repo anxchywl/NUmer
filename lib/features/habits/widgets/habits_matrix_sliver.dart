@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:numer_app/core/data/storage.dart';
+import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 
 import '../models/habit.dart';
 import 'eisenhower_matrix_widget.dart';
 import 'habit_sorter_card.dart';
-import 'habits_clearances.dart';
 
 class HabitsMatrixSliver extends StatelessWidget {
   const HabitsMatrixSliver({
@@ -40,7 +40,7 @@ class HabitsMatrixSliver extends StatelessWidget {
 
     return SliverToBoxAdapter(
       child: SizedBox(
-        height: availableHeight - progressBottomClearance(context),
+        height: availableHeight - tabBarClearance(context),
         child: Column(
           children: [
             // Top Area: Sorter OR Calendar Strip

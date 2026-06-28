@@ -8,6 +8,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:numer_ui/numer_ui.dart';
 
+import 'package:numer_app/shared/widgets/tab_swipe_lock.dart';
+
 import 'home_grid_controller.dart';
 import 'home_grid_order.dart';
 
@@ -31,6 +33,9 @@ class HomeTileDrag {
   // the tile trails the first few points of the drag instead of jumping there
   final AnimationController _slack;
   late final Ticker _scroller;
+
+  // the shell must not turn the page under a tile that moves sideways
+  TabSwipeLock? swipeLock;
 
   int? _pointer;
   int _id = 0;
@@ -73,6 +78,7 @@ class HomeTileDrag {
     _isLifted = false;
     _velocity = VelocityTracker.withKind(kind);
     GestureBinding.instance.pointerRouter.addRoute(pointer, _route);
+    swipeLock?.hold(this);
   }
 
   void _route(PointerEvent event) {
@@ -197,6 +203,7 @@ class HomeTileDrag {
     final pointer = _pointer;
     if (pointer != null) {
       GestureBinding.instance.pointerRouter.removeRoute(pointer, _route);
+      _unlock();
     }
     _pointer = null;
     _isLifted = false;
@@ -206,7 +213,21 @@ class HomeTileDrag {
     if (_scroller.isActive) _scroller.stop();
   }
 
+  // an account change ends the drag inside a build, where nobody may be notified
+  void _unlock() {
+    final scheduler = SchedulerBinding.instance;
+    if (scheduler.schedulerPhase != SchedulerPhase.persistentCallbacks) {
+      swipeLock?.release(this);
+      return;
+    }
+    scheduler.addPostFrameCallback((_) {
+      if (!isActive) swipeLock?.release(this);
+    });
+  }
+
   void dispose() {
+    // the lock goes away together with the shell that holds home
+    swipeLock = null;
     release();
     _slack.dispose();
     _scroller.dispose();

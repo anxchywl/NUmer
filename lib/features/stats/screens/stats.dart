@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/features/courses/courses.dart';
@@ -62,9 +63,9 @@ class _StatsScreenState extends State<StatsScreen> {
   }
 
   Future<void> _pickDay(BuildContext context) async {
-    await showModalBottomSheet(
+    await showNumerCappedSheet(
       context: context,
-      isScrollControlled: true,
+      scrolls: true,
       useSafeArea: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),

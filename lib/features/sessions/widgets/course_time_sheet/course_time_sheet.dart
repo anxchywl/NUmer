@@ -26,21 +26,18 @@ part 'course_time_actions.dart';
 Future<void> showCourseTimeSheet(BuildContext context, Course course) {
   final appState = context.read<AppState>();
   appState.setCourseSheetOpen(true);
-  return showModalBottomSheet(
+  return showNumerCappedSheet(
     context: context,
-    isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: Theme.of(context).colorScheme.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
-    builder: (context) {
-      final isIos = Theme.of(context).platform == TargetPlatform.iOS;
-      return FractionallySizedBox(
-        heightFactor: isIos ? 0.85 : 0.8,
-        child: _CourseTimeMenu(course: course),
-      );
-    },
+    // always as tall as a sheet may be, so switching tabs never resizes it
+    builder: (_) => SizedBox(
+      height: double.infinity,
+      child: _CourseTimeMenu(course: course),
+    ),
   ).whenComplete(() => appState.setCourseSheetOpen(false));
 }
 

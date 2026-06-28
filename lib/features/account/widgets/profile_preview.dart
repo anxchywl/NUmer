@@ -29,6 +29,7 @@ class ProfilePreview extends StatelessWidget {
       child: Row(
         children: [
           UniversalAvatar(
+            name: name,
             avatarIndex: avatarIndex,
             avatarColorValue: avatarColorValue,
             size: _avatarSize,

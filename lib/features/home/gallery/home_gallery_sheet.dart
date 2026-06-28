@@ -330,26 +330,17 @@ class _RoundButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Tooltip(
-      message: label,
-      excludeFromSemantics: true,
-      child: NumerPressable(
-        onTap: onTap,
-        semanticLabel: label,
-        child: SizedBox.square(
-          dimension: 48,
-          child: Center(
-            child: Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerHigh,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 16, color: scheme.onSurfaceVariant),
-            ),
-          ),
+    return NumerIconAction(
+      tooltip: label,
+      onPressed: onTap,
+      icon: Container(
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHigh,
+          shape: BoxShape.circle,
         ),
+        child: Icon(icon, size: 16, color: scheme.onSurfaceVariant),
       ),
     );
   }

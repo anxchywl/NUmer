@@ -36,9 +36,7 @@ class _CampusScreenState extends State<CampusScreen> {
     return Scaffold(
       body: CustomScrollView(
         slivers: [
-          ShellHeader(
-            title: Text(l10n.navCampus, style: context.text.screenTitle),
-          ),
+          ShellHeader(title: Text(l10n.navCampus)),
           if (widget.modules.isNotEmpty)
             SliverPadding(
               padding: const EdgeInsets.only(top: NumerSpace.sm),

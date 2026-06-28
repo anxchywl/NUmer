@@ -17,7 +17,7 @@ class GroupsStatusView extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return CustomScrollView(
       slivers: [
-        ShellHeader(title: Text(l10n.groups, style: context.text.screenTitle)),
+        ShellHeader(title: Text(l10n.groups)),
         if (error == null)
           const SliverToBoxAdapter(child: NumerSkeleton())
         else

@@ -15,6 +15,9 @@ class FakeAppState extends ChangeNotifier implements AppState {
   int? get profileAvatarColorValue => null;
 
   @override
+  Uint8List? get profileAvatarImage => null;
+
+  @override
   Map<String, bool> get timerRunning => const {};
 
   @override

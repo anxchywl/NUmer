@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import '../models/habit.dart';
 import 'habit_list_item.dart';
-import 'habits_clearances.dart';
 import 'habits_empty_sliver.dart';
 
 class HabitsListSliver extends StatelessWidget {
@@ -87,11 +87,7 @@ class HabitsListSliver extends StatelessWidget {
 
   Widget _buildList(BuildContext context, List<Habit> displayHabits) {
     return SliverPadding(
-      padding: EdgeInsets.only(
-        bottom: isIos(context)
-            ? iosBottomNavClearance(context)
-            : MediaQuery.of(context).padding.bottom + 80,
-      ),
+      padding: EdgeInsets.only(bottom: tabBarClearance(context)),
       sliver: SliverReorderableList(
         itemCount: displayHabits.length,
         onReorder: (oldIndex, newIndex) {

@@ -565,9 +565,8 @@ class _PersonDetailsScreenState extends State<PersonDetailsScreen> {
   }
 
   void _editPerson(BuildContext context, Person person) {
-    showModalBottomSheet(
+    showNumerCappedSheet(
       context: context,
-      isScrollControlled: true,
       useSafeArea: true,
       builder: (_) => AddPersonSheet(person: person),
     );

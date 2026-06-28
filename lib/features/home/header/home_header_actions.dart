@@ -60,31 +60,18 @@ class HomeHeaderActions extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Tooltip(
-          message: l10n.homeAddWidget,
-          excludeFromSemantics: true,
-          child: NumerPressable(
-            onTap: onAdd,
-            semanticLabel: l10n.homeAddWidget,
-            child: SizedBox.square(
-              dimension: _target,
-              child: Center(
-                child: Container(
-                  key: anchors.plus,
-                  width: _circle,
-                  height: _circle,
-                  decoration: BoxDecoration(
-                    color: scheme.primaryContainer,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.add,
-                    size: 20,
-                    color: scheme.onPrimaryContainer,
-                  ),
-                ),
-              ),
+        NumerIconAction(
+          tooltip: l10n.homeAddWidget,
+          onPressed: onAdd,
+          icon: Container(
+            key: anchors.plus,
+            width: _circle,
+            height: _circle,
+            decoration: BoxDecoration(
+              color: scheme.primaryContainer,
+              shape: BoxShape.circle,
             ),
+            child: Icon(Icons.add, size: 20, color: scheme.onPrimaryContainer),
           ),
         ),
         NumerPressable(

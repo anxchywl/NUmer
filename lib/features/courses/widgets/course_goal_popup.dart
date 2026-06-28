@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
@@ -31,9 +32,9 @@ void openCourseGoalPopup(BuildContext context, Course c) async {
 
   if (!context.mounted) return;
 
-  showModalBottomSheet<void>(
+  showNumerCappedSheet<void>(
     context: context,
-    isScrollControlled: true,
+    scrolls: true,
     useSafeArea: true,
     backgroundColor: Theme.of(context).colorScheme.surface,
     shape: const RoundedRectangleBorder(

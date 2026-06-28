@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -83,6 +84,9 @@ class FakeState extends ChangeNotifier implements AppState {
   int? get profileAvatarIndex => null;
   @override
   int? get profileAvatarColorValue => null;
+
+  @override
+  Uint8List? get profileAvatarImage => null;
   @override
   bool get requiresProfileSetup => true;
   @override

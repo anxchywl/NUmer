@@ -199,9 +199,8 @@ class _HabitsCalendarScreenState extends State<HabitsCalendarScreen> {
     final dateKey = _dateKey(date);
     final progressMap = _progressByDate[dateKey] ?? {};
 
-    showModalBottomSheet(
+    showNumerCappedSheet(
       context: context,
-      isScrollControlled: true,
       backgroundColor: Colors.transparent, // Sheet handles decoration
       builder: (context) => HabitDaySheet(
         date: date,
