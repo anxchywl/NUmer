@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/features/home/home.dart';
+import 'package:numer_app/features/sessions/sessions.dart';
 
 import '../home/home_fakes.dart';
 import '../home/home_harness.dart';
@@ -37,9 +39,10 @@ void main() {
             ..startAccepted = accepted,
         );
         await home.pump(tester);
-        await tester.tap(find.widgetWithText(FilledButton, 'Start session'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Algebra'));
+        showCourseTimeSheet(
+          tester.element(find.byType(HomeScreen)),
+          home.state.courses.single,
+        ).ignore();
         await tester.pumpAndSettle();
 
         await start(tester);
