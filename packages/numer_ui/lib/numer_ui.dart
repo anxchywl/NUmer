@@ -23,6 +23,7 @@ export 'src/theme/numer_theme.dart';
 export 'src/tokens/numer_colors.dart';
 export 'src/tokens/numer_motion.dart';
 export 'src/tokens/numer_radius.dart';
+export 'src/tokens/numer_shadow.dart';
 export 'src/tokens/numer_space.dart';
 export 'src/tokens/numer_spring.dart';
 export 'src/tokens/numer_text.dart';

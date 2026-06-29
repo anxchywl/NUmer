@@ -4486,6 +4486,192 @@ abstract class AppLocalizations {
   /// **'No connection. Your changes are saved on this device.'**
   String get homeOffline;
 
+  /// No description provided for @homeDayStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{day streak} other{day streak}}'**
+  String homeDayStreak(int count);
+
+  /// No description provided for @homeStudiedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Studied today'**
+  String get homeStudiedToday;
+
+  /// No description provided for @homeNotStudiedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet today'**
+  String get homeNotStudiedToday;
+
+  /// No description provided for @homeStartStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Study today to start your streak'**
+  String get homeStartStreak;
+
+  /// No description provided for @homeStudiedDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Studied on {days} of the last 7 days'**
+  String homeStudiedDays(int days);
+
+  /// No description provided for @homeEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Home'**
+  String get homeEdit;
+
+  /// No description provided for @homeAddWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Add widget'**
+  String get homeAddWidget;
+
+  /// No description provided for @homeNoWidgets.
+  ///
+  /// In en, this message translates to:
+  /// **'No widgets on Home.'**
+  String get homeNoWidgets;
+
+  /// No description provided for @homeOnHome.
+  ///
+  /// In en, this message translates to:
+  /// **'On Home'**
+  String get homeOnHome;
+
+  /// No description provided for @homeSizeSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get homeSizeSmall;
+
+  /// No description provided for @homeSizeMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get homeSizeMedium;
+
+  /// No description provided for @homeSizeLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get homeSizeLarge;
+
+  /// No description provided for @homeWidgetRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get homeWidgetRemove;
+
+  /// No description provided for @homeWidgetOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'change size or remove'**
+  String get homeWidgetOptions;
+
+  /// No description provided for @homeMoveEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Move earlier'**
+  String get homeMoveEarlier;
+
+  /// No description provided for @homeMoveLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Move later'**
+  String get homeMoveLater;
+
+  /// No description provided for @homeWidgetPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, position {index} of {total}'**
+  String homeWidgetPosition(String name, int index, int total);
+
+  /// No description provided for @homeWidgetAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {name}'**
+  String homeWidgetAdded(String name);
+
+  /// No description provided for @homeWidgetRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {name}'**
+  String homeWidgetRemoved(String name);
+
+  /// No description provided for @homeRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String homeRemoveTitle(String name);
+
+  /// No description provided for @homeRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add it again from the gallery.'**
+  String get homeRemoveBody;
+
+  /// No description provided for @homeWidgetToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s study'**
+  String get homeWidgetToday;
+
+  /// No description provided for @homeWidgetWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Study week'**
+  String get homeWidgetWeek;
+
+  /// No description provided for @homeWidgetGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Study group'**
+  String get homeWidgetGroup;
+
+  /// No description provided for @homeWidgetTodayInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'See your minutes today against your daily goal.'**
+  String get homeWidgetTodayInfo;
+
+  /// No description provided for @homeWidgetHabitsInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Check off today and keep the week whole.'**
+  String get homeWidgetHabitsInfo;
+
+  /// No description provided for @homeWidgetUpcomingInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'See what is next from your campus modules.'**
+  String get homeWidgetUpcomingInfo;
+
+  /// No description provided for @homeWidgetWeekInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare this week with the last one.'**
+  String get homeWidgetWeekInfo;
+
+  /// No description provided for @homeWidgetGroupInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the group goal and who leads it.'**
+  String get homeWidgetGroupInfo;
+
+  /// No description provided for @homeWidgetGpaInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your semester GPA against your target.'**
+  String get homeWidgetGpaInfo;
+
+  /// No description provided for @homeWidgetNewsInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the latest from campus.'**
+  String get homeWidgetNewsInfo;
+
   /// No description provided for @homeSyncFailed.
   ///
   /// In en, this message translates to:

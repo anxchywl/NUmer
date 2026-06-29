@@ -11,6 +11,7 @@ import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/campus/campus.dart';
 import 'package:numer_app/features/events/events.dart';
+import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/home/home.dart';
@@ -47,6 +48,9 @@ List<ShellTab> buildShellTabs(
   final studyModules = modulesIn(ModuleSection.study);
   final campusModules = modulesIn(ModuleSection.campus);
   final openable = [...studyModules, ...campusModules];
+  final gpa = studyModules
+      .where((module) => module.id == gradusModule.id)
+      .firstOrNull;
   return <ShellTab>[
     ShellTab(
       destination: ShellDestination.home,
@@ -54,13 +58,17 @@ List<ShellTab> buildShellTabs(
       icon: Icons.home_outlined,
       selectedIcon: Icons.home,
       builder: (_) => HomeScreen(
-        onOpenStudy: () => onSelect(ShellDestination.study),
-        onOpenHabits: () => onSelect(ShellDestination.habits),
-        openableModules: {for (final module in openable) module.id},
-        openUpcoming: (context, item) =>
-            openUpcomingItem(context, item, openable),
-        openInModule: (context, item) =>
-            openEventFromFeed(context, item, campusModules),
+        actions: HomeActions(
+          openStudy: () => onSelect(ShellDestination.study),
+          openHabits: () => onSelect(ShellDestination.habits),
+          openGroups: () => onSelect(ShellDestination.groups),
+          openGpa: gpa == null ? null : () => openModule(context, gpa),
+          openableModules: {for (final module in openable) module.id},
+          openUpcoming: (context, item) =>
+              openUpcomingItem(context, item, openable),
+          openInModule: (context, item) =>
+              openEventFromFeed(context, item, campusModules),
+        ),
       ),
     ),
     ShellTab(

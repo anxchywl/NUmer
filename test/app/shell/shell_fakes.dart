@@ -15,6 +15,7 @@ import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/course.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/habits/habits.dart';
+import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/features/news/news.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
@@ -179,6 +180,9 @@ Future<void> pumpShell(
           ),
         ),
         ChangeNotifierProvider<LastCourseStore>.value(value: lastCourse),
+        ChangeNotifierProvider<HomeLayoutStore>(
+          create: (_) => HomeLayoutStore(prefs),
+        ),
         ChangeNotifierProvider<UpcomingStore>(
           create: (_) => UpcomingStore(prefs, cancelNotification: (_) async {}),
         ),

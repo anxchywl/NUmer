@@ -1157,6 +1157,85 @@
   "campusNoMatch": "No matches.",
   "campusClearSearch": "Clear",
   "homeOffline": "No connection. Your changes are saved on this device.",
+  "homeDayStreak": "{count, plural, one{day streak} other{day streak}}",
+  "@homeDayStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeStudiedToday": "Studied today",
+  "homeNotStudiedToday": "Not yet today",
+  "homeStartStreak": "Study today to start your streak",
+  "homeStudiedDays": "Studied on {days} of the last 7 days",
+  "@homeStudiedDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeEdit": "Edit Home",
+  "homeAddWidget": "Add widget",
+  "homeNoWidgets": "No widgets on Home.",
+  "homeOnHome": "On Home",
+  "homeSizeSmall": "Small",
+  "homeSizeMedium": "Medium",
+  "homeSizeLarge": "Large",
+  "homeWidgetRemove": "Remove",
+  "homeWidgetOptions": "change size or remove",
+  "homeMoveEarlier": "Move earlier",
+  "homeMoveLater": "Move later",
+  "homeWidgetPosition": "{name}, position {index} of {total}",
+  "@homeWidgetPosition": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWidgetAdded": "Added {name}",
+  "@homeWidgetAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWidgetRemoved": "Removed {name}",
+  "@homeWidgetRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRemoveTitle": "Remove {name}?",
+  "@homeRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRemoveBody": "You can add it again from the gallery.",
+  "homeWidgetToday": "Today's study",
+  "homeWidgetWeek": "Study week",
+  "homeWidgetGroup": "Study group",
+  "homeWidgetTodayInfo": "See your minutes today against your daily goal.",
+  "homeWidgetHabitsInfo": "Check off today and keep the week whole.",
+  "homeWidgetUpcomingInfo": "See what is next from your campus modules.",
+  "homeWidgetWeekInfo": "Compare this week with the last one.",
+  "homeWidgetGroupInfo": "Follow the group goal and who leads it.",
+  "homeWidgetGpaInfo": "Track your semester GPA against your target.",
+  "homeWidgetNewsInfo": "Read the latest from campus.",
   "homeSyncFailed": "Could not sync. Your changes are saved on this device.",
   "homeSyncParked": "Some changes could not sync. They are kept on this device.",
   "homeGoalProgress": "Goal: {done} of {goal}",

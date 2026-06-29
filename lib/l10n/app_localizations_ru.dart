@@ -2433,6 +2433,119 @@ class AppLocalizationsRu extends AppLocalizations {
       'Нет соединения. Изменения сохранены на устройстве.';
 
   @override
+  String homeDayStreak(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'дня подряд',
+      many: 'дней подряд',
+      few: 'дня подряд',
+      one: 'день подряд',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeStudiedToday => 'Сегодня учились';
+
+  @override
+  String get homeNotStudiedToday => 'Сегодня ещё нет';
+
+  @override
+  String get homeStartStreak => 'Начните серию сегодня';
+
+  @override
+  String homeStudiedDays(int days) {
+    return 'Занятия в $days из последних 7 дней';
+  }
+
+  @override
+  String get homeEdit => 'Изменить главную';
+
+  @override
+  String get homeAddWidget => 'Добавить виджет';
+
+  @override
+  String get homeNoWidgets => 'На главной нет виджетов.';
+
+  @override
+  String get homeOnHome => 'На главной';
+
+  @override
+  String get homeSizeSmall => 'Малый';
+
+  @override
+  String get homeSizeMedium => 'Средний';
+
+  @override
+  String get homeSizeLarge => 'Большой';
+
+  @override
+  String get homeWidgetRemove => 'Убрать';
+
+  @override
+  String get homeWidgetOptions => 'изменить размер или убрать';
+
+  @override
+  String get homeMoveEarlier => 'Переместить раньше';
+
+  @override
+  String get homeMoveLater => 'Переместить дальше';
+
+  @override
+  String homeWidgetPosition(String name, int index, int total) {
+    return '$name, место $index из $total';
+  }
+
+  @override
+  String homeWidgetAdded(String name) {
+    return 'Добавлено: $name';
+  }
+
+  @override
+  String homeWidgetRemoved(String name) {
+    return 'Убрано: $name';
+  }
+
+  @override
+  String homeRemoveTitle(String name) {
+    return 'Убрать виджет «$name»?';
+  }
+
+  @override
+  String get homeRemoveBody => 'Его можно снова добавить из галереи.';
+
+  @override
+  String get homeWidgetToday => 'Учёба сегодня';
+
+  @override
+  String get homeWidgetWeek => 'Неделя учёбы';
+
+  @override
+  String get homeWidgetGroup => 'Учебная группа';
+
+  @override
+  String get homeWidgetTodayInfo => 'Минуты за сегодня и ваша цель на день.';
+
+  @override
+  String get homeWidgetHabitsInfo => 'Отмечайте привычки и не пропускайте дни.';
+
+  @override
+  String get homeWidgetUpcomingInfo => 'Ближайшие брони и события кампуса.';
+
+  @override
+  String get homeWidgetWeekInfo => 'Сравните эту неделю с прошлой.';
+
+  @override
+  String get homeWidgetGroupInfo => 'Цель группы и кто впереди.';
+
+  @override
+  String get homeWidgetGpaInfo => 'GPA за семестр и ваша цель.';
+
+  @override
+  String get homeWidgetNewsInfo => 'Последние новости кампуса.';
+
+  @override
   String get homeSyncFailed =>
       'Не удалось синхронизировать. Изменения сохранены на устройстве.';
 

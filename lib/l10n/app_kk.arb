@@ -1150,6 +1150,85 @@
   "campusNoMatch": "Ештеңе табылмады.",
   "campusClearSearch": "Тазалау",
   "homeOffline": "Байланыс жоқ. Өзгерістер құрылғыда сақталды.",
+  "homeDayStreak": "{count, plural, other{күн қатарынан}}",
+  "@homeDayStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeStudiedToday": "Бүгін оқыдыңыз",
+  "homeNotStudiedToday": "Бүгін әлі жоқ",
+  "homeStartStreak": "Серияны бүгін бастаңыз",
+  "homeStudiedDays": "Соңғы 7 күннің {days} күнінде оқылды",
+  "@homeStudiedDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeEdit": "Бастыны өзгерту",
+  "homeAddWidget": "Виджет қосу",
+  "homeNoWidgets": "Бастыда виджет жоқ.",
+  "homeOnHome": "Бастыда",
+  "homeSizeSmall": "Шағын",
+  "homeSizeMedium": "Орташа",
+  "homeSizeLarge": "Үлкен",
+  "homeWidgetRemove": "Алу",
+  "homeWidgetOptions": "өлшемін өзгерту немесе алу",
+  "homeMoveEarlier": "Алдыға жылжыту",
+  "homeMoveLater": "Артқа жылжыту",
+  "homeWidgetPosition": "{name}, {total} ішінен {index}-орын",
+  "@homeWidgetPosition": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWidgetAdded": "Қосылды: {name}",
+  "@homeWidgetAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWidgetRemoved": "Алынды: {name}",
+  "@homeWidgetRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRemoveTitle": "«{name}» виджетін алу керек пе?",
+  "@homeRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRemoveBody": "Оны галереядан қайта қосуға болады.",
+  "homeWidgetToday": "Бүгінгі оқу",
+  "homeWidgetWeek": "Оқу аптасы",
+  "homeWidgetGroup": "Оқу тобы",
+  "homeWidgetTodayInfo": "Бүгінгі минуттар және күндік мақсатыңыз.",
+  "homeWidgetHabitsInfo": "Әдеттерді белгілеп, күн өткізіп алмаңыз.",
+  "homeWidgetUpcomingInfo": "Кампустағы жақын брондар мен шаралар.",
+  "homeWidgetWeekInfo": "Осы аптаны өткен аптамен салыстырыңыз.",
+  "homeWidgetGroupInfo": "Топтың мақсаты және кім алда.",
+  "homeWidgetGpaInfo": "Семестрдегі GPA және мақсатыңыз.",
+  "homeWidgetNewsInfo": "Кампустың соңғы жаңалықтары.",
   "homeSyncFailed": "Синхрондау мүмкін болмады. Өзгерістер құрылғыда сақталды.",
   "homeSyncParked": "Кейбір өзгерістер синхрондалмады. Олар құрылғыда сақталды.",
   "homeGoalProgress": "Мақсат: {goal} ішінен {done}",

@@ -16,7 +16,7 @@ const _exempt = {
   'weight': [_tokensPath],
   'spinner': [_buttonChildPath],
   'snackbar': [_messagePath],
-  'shadow': [_messagePath],
+  'shadow': [_messagePath, _tokensPath],
   'blur': [_tabBarPath],
 };
 
