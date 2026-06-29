@@ -296,11 +296,6 @@ class AuthController extends ChangeNotifier
     await signOut();
   }
 
-  Future<void> _clearLocalUserData(String uid, {required bool erase}) async {
-    await closeLocalUserData(uid, erase: erase);
-    await Notifs.cancelAll();
-  }
-
   @override
   Future<AuthErrorKind?> checkEmailVerified() async {
     try {
@@ -368,7 +363,7 @@ class AuthController extends ChangeNotifier
       }
 
       _pendingAccountDeletedMessage = true;
-      await _clearLocalUserData(user.uid, erase: true);
+      await eraseDeletedAccount(user.uid);
       _currentUser = null;
       _profileData = null;
       _profileReady = false;
