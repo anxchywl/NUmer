@@ -102,7 +102,14 @@ class FakeShellState extends ChangeNotifier implements AppState {
   WeekStart get weekStart => WeekStart.monday;
 
   @override
+  bool get isHydrated => true;
+
+  @override
   int todayTotalSeconds() => 0;
+
+  @override
+  Future<List<Map<String, int>>> dailySeries(DateTime start, int days) async =>
+      List.generate(days, (_) => const {});
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
