@@ -180,16 +180,25 @@ class FakeHabits implements HabitService {
 }
 
 class _FakeUser implements User {
+  _FakeUser(this.uid);
+
   @override
-  String get uid => 'u1';
+  final String uid;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class FakeAuth extends ChangeNotifier implements AuthController {
+  String uid = 'u1';
+
+  void switchTo(String next) {
+    uid = next;
+    notifyListeners();
+  }
+
   @override
-  User? get currentUser => _FakeUser();
+  User? get currentUser => _FakeUser(uid);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

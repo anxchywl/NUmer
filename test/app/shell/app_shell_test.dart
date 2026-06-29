@@ -4,6 +4,7 @@ import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/campus/campus.dart';
 import 'package:numer_app/features/events/events.dart';
+import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 import 'package:numer_app/shared/widgets/tab_swipe_lock.dart';
@@ -42,16 +43,17 @@ void main() {
       build: 10,
     );
     await config.refresh();
-    await pumpShell(
-      tester,
-      config,
-      registry: [eventsModule],
-      news: [event('event_open_day', title: 'Campus open day')],
-    );
+    await pumpShell(tester, config, registry: [eventsModule]);
 
-    final newsRow = find.text('Campus open day');
-    await tester.ensureVisible(newsRow);
-    await tester.tap(newsRow);
+    final home = find.byType(HomeScreen);
+    final opened = tester
+        .widget<HomeScreen>(home)
+        .actions
+        .openInModule(
+          tester.element(home),
+          event('event_open_day', title: 'Campus open day'),
+        );
+    expect(opened, isTrue);
     await tester.pumpAndSettle();
 
     final module = tester.element(find.byType(NumerModuleScaffold));
@@ -97,20 +99,16 @@ void main() {
     expect(bar.items, hasLength(4));
   });
 
-  for (final (title, index) in [('Study', 2), ('Habits', 1)]) {
-    testWidgets('the home $title row switches to its tab', (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      final config = AppConfigService(
-        prefs: await SharedPreferences.getInstance(),
-        fetch: () async => null,
-        build: 10,
-      );
-      await pumpShell(tester, config);
+  for (final (name, index, open) in <(String, int, void Function(HomeActions))>[
+    ('habits', 1, (actions) => actions.openHabits()),
+    ('study', 2, (actions) => actions.openStudy()),
+    ('groups', 3, (actions) => actions.openGroups()),
+  ]) {
+    testWidgets('a home widget opens the $name tab', (tester) async {
+      await pumpShell(tester, await _plainConfig());
       await tester.pump();
 
-      await tester.tap(
-        find.byWidgetPredicate((w) => w is NumerRow && w.title == title),
-      );
+      open(tester.widget<HomeScreen>(find.byType(HomeScreen)).actions);
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
 
@@ -119,6 +117,35 @@ void main() {
       expect(find.byType(HomeScreen), findsNothing);
     });
   }
+
+  testWidgets('home opens gpa only while its module is visible', (
+    tester,
+  ) async {
+    var enabled = false;
+    SharedPreferences.setMockInitialValues({});
+    final config = AppConfigService(
+      prefs: await SharedPreferences.getInstance(),
+      fetch: () async => {
+        'modules': {
+          'gradus': {
+            'enabled': enabled,
+            'allow': ['u1'],
+          },
+        },
+      },
+      build: 10,
+    );
+    await config.refresh();
+    await pumpShell(tester, config, registry: [gradusModule]);
+    HomeActions actions() =>
+        tester.widget<HomeScreen>(find.byType(HomeScreen)).actions;
+    expect(actions().openGpa, isNull);
+
+    enabled = true;
+    await config.refresh(force: true);
+    await tester.pump();
+    expect(actions().openGpa, isNotNull);
+  });
 
   testWidgets('a held swipe lock keeps the page, a tab tap still works', (
     tester,

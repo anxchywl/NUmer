@@ -30,6 +30,7 @@ class HomeHarness {
   final FakeState state;
   final FakeSync sync;
   final FakeFeed feed;
+  final auth = FakeAuth();
   final habits = FakeHabits();
   final session = CountingSession();
   late final LastCourseStore lastCourse;
@@ -70,7 +71,7 @@ class HomeHarness {
         providers: [
           ChangeNotifierProvider<AppState>.value(value: state),
           ChangeNotifierProvider<SyncService>.value(value: sync),
-          ChangeNotifierProvider<AuthController>(create: (_) => FakeAuth()),
+          ChangeNotifierProvider<AuthController>.value(value: auth),
           ChangeNotifierProvider<LastCourseStore>.value(value: lastCourse),
           ChangeNotifierProvider<HomeLayoutStore>.value(value: layout),
           Provider<HabitService>.value(value: habits),
