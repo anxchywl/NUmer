@@ -38,7 +38,8 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
-    state = FakeGradusState()..courses = [_course('c1'), _course('c2')];
+    state = FakeGradusState();
+    await Storage.saveCourses([_course('c1'), _course('c2')]);
     await GradeStorage.putSemester(id: 's1', name: 'Fall', position: 2);
     await GradeStorage.putSemester(id: 's0', name: 'Spring', position: 1);
     await _grade('c1', 'A');
@@ -58,18 +59,32 @@ void main() {
     expect(store.overview('u1').current!.gpa, 2.5);
   });
 
-  test('a course that changes in place is noticed, a tick is not', () async {
+  test('an edited course is noticed without the app state', () async {
     store.overview('u1');
     await _grade('c2', 'C');
+    await Storage.saveCourses([_course('c1'), _course('c2', credits: 12)]);
     await Future<void>.delayed(_settle);
-    changes = 0;
-    state.notifyListeners();
-    expect(changes, 0);
-
-    state.courses[1] = _course('c2', credits: 12);
-    state.notifyListeners();
     expect(changes, 1);
     expect(store.overview('u1').current!.gpa, closeTo(8 / 3, 1e-9));
+  });
+
+  test('an app state that empties itself to reload changes nothing', () async {
+    expect(store.overview('u1').current!.gpa, 4);
+    state.courses = [];
+    state.notifyListeners();
+    await Future<void>.delayed(_settle);
+    expect(changes, 0);
+    expect(store.overview('u1').current!.gpa, 4);
+  });
+
+  test('a store asked while the storage closes stays empty', () async {
+    await _grade('c2', 'C');
+    final closing = Storage.closeForSignOut();
+    expect(store.overview('u1'), GradesOverview.empty);
+    await closing;
+    await Storage.configureForUser('u1');
+    state.notifyListeners();
+    expect(store.overview('u1').current!.gpa, 3);
   });
 
   test('the target is kept per account and can be cleared', () async {

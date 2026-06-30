@@ -34,6 +34,9 @@ abstract final class CourseStorage {
         .toList();
   }
 
+  // unordered, for readers that cannot wait
+  static List<Course> storedCourses() => _mapCourses(_db.courses());
+
   static Future<List<Course>> getCourses() async {
     _ensureUser();
     final items = _db.courses().toList();

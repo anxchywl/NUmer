@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/data/course_storage.dart';
 import 'package:numer_app/core/data/grade_storage.dart';
 
 import 'grades_overview.dart';
@@ -28,7 +29,6 @@ class GradesStore extends ChangeNotifier {
 
   String? _uid;
   GradesOverview _overview = GradesOverview.empty;
-  List<Object?> _courses = const [];
   Timer? _batch;
 
   // somebody asked before the storage of the account was open
@@ -71,13 +71,13 @@ class GradesStore extends ChangeNotifier {
 
   void _open(String uid) {
     _close();
-    _uid = uid;
-    _missed = false;
     for (final changes in GradeStorage.changes()) {
       _watching.add(changes.listen((_) => _schedule(), onDone: _close));
     }
-    _courses = _courseFields();
     _overview = _read(uid);
+    // last, a store that failed to open is tried again
+    _uid = uid;
+    _missed = false;
   }
 
   void _close() {
@@ -107,27 +107,16 @@ class GradesStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  // the app state also ticks for timers, only a changed course matters here
+  // the app state speaks up once the storage of an account is open
   void _onAppState() {
-    if (_uid == null) {
-      if (!_missed || GradeStorage.openUid == null) return;
-      _missed = false;
-      notifyListeners();
-      return;
-    }
-    final courses = _courseFields();
-    if (listEquals(courses, _courses)) return;
-    _courses = courses;
-    _refresh();
+    if (_uid != null || !_missed || GradeStorage.openUid == null) return;
+    _missed = false;
+    notifyListeners();
   }
 
-  List<Object?> _courseFields() => [
-    for (final course in _state.courses)
-      (course.id, course.name, course.credits),
-  ];
-
   GradesOverview _read(String uid) => GradesOverview.of(
-    _reader.read(_state.courses),
+    // not from the app state, which is empty while it reloads
+    _reader.read(CourseStorage.storedCourses()),
     chosenSemesterId: _prefs.getString(_semesterKey(uid)),
     target: target(uid),
   );

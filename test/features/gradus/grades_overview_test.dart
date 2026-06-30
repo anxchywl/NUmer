@@ -104,4 +104,15 @@ void main() {
     expect(gpaLetter(3.42), 'B+');
     expect(gpaLetter(0.4), 'F');
   });
+
+  test('hundredths are the ones that are printed', () {
+    for (final gpa in [3.715, 3.055, 3.424, 2.675, 4.0, 1.005]) {
+      expect(
+        gpaHundredths(gpa) / 100,
+        double.parse(formatGpa('en', gpa)),
+        reason: '$gpa',
+      );
+    }
+    expect(gpaHundredths((4 * 3 + 4 * 8 + 2.67 * 3) / 14), 371);
+  });
 }

@@ -161,7 +161,8 @@ CourseResult _course(gradus.Course course) {
 }
 
 // two gpas are compared as they are printed, so a shown gap always adds up
-int gpaHundredths(double gpa) => (gpa * 100).round();
+int gpaHundredths(double gpa) =>
+    (double.parse(formatGpa('en', gpa)) * 100).round();
 
 String gpaLetter(double gpa) => gradusScale.grades
     .where((grade) => grade.countsTowardGpa)
