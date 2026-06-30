@@ -38,7 +38,7 @@ GroupStatistics statistics(List<MemberStudyData> members) => GroupStatistics(
 
 // counts its listeners, so a test sees what a tile leaves open
 class FakeGroups implements GroupService {
-  final memberships = StreamController<List<GroupMembership>>.broadcast();
+  final memberships = StreamController<List<GroupMembership>?>.broadcast();
   final stats = StreamController<GroupStatistics>.broadcast();
   final cooldowns = StreamController<DateTime?>.broadcast();
   final watched = <String>[];
@@ -50,7 +50,7 @@ class FakeGroups implements GroupService {
       memberships.hasListener || stats.hasListener || cooldowns.hasListener;
 
   @override
-  Stream<List<GroupMembership>> watchUserMemberships(String userId) =>
+  Stream<List<GroupMembership>?> watchKnownMemberships(String userId) =>
       memberships.stream;
 
   @override

@@ -6,16 +6,35 @@ import 'package:numer_app/features/news/news.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../../grid/home_widget.dart';
+import '../parts/face_day.dart';
 import 'news_face_data.dart';
 import 'news_face_view.dart';
 import 'news_read_store.dart';
 
 // home refreshes the feed itself, this tile only shows it
-class NewsFace extends StatelessWidget {
-  const NewsFace({super.key, required this.size, required this.openInModule});
+class NewsFace extends StatefulWidget {
+  const NewsFace({
+    super.key,
+    required this.size,
+    required this.openInModule,
+    this.clock = DateTime.now,
+  });
 
   final HomeWidgetSize size;
   final bool Function(BuildContext, FeedItem) openInModule;
+  final DateTime Function() clock;
+
+  @override
+  State<NewsFace> createState() => _NewsFaceState();
+}
+
+class _NewsFaceState extends State<NewsFace> with FaceDay {
+  @override
+  DateTime Function() get clock => widget.clock;
+
+  // the lines name days as today and yesterday
+  @override
+  void onNewDay() => setState(() {});
 
   @override
   Widget build(BuildContext context) {
@@ -27,21 +46,21 @@ class NewsFace extends StatelessWidget {
     void markRead(String id) =>
         store.markRead(uid, id, feedIds: feed.items.map((item) => item.id));
     return NewsFaceView(
-      size: size,
+      size: widget.size,
       data: NewsFaceData.of(
         feed,
         read: store.read(uid),
         l10n: AppLocalizations.of(context)!,
-        now: DateTime.now(),
+        now: clock(),
       ),
       onOpenAll: () => Navigator.of(context, rootNavigator: true).push(
         MaterialPageRoute<void>(
-          builder: (_) => NewsScreen(openInModule: openInModule),
+          builder: (_) => NewsScreen(openInModule: widget.openInModule),
         ),
       ),
       onOpen: (id) {
         final item = feed.items.firstWhere((item) => item.id == id);
-        openNewsItem(context, item, openInModule);
+        openNewsItem(context, item, widget.openInModule);
         markRead(id);
       },
       onDone: markRead,

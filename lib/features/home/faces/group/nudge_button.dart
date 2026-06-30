@@ -41,14 +41,51 @@ class _NudgeButtonState extends State<NudgeButton>
     with TickerProviderStateMixin {
   late final _poke = AnimationController(vsync: this, duration: _pokeLength);
   late final _burst = AnimationController(vsync: this, duration: _burstLength);
+  late final AppLifecycleListener _lifecycle;
+  ScrollPosition? _tabs;
+  bool _isAwake = true;
   Timer? _next;
 
   bool get _still => MediaQuery.disableAnimationsOf(context);
 
+  // home stays alive behind other tabs, screens and apps
+  bool get _isSeen {
+    final tabs = _tabs;
+    final isInTab =
+        tabs == null ||
+        !tabs.hasPixels ||
+        !tabs.hasViewportDimension ||
+        tabs.pixels < tabs.viewportDimension;
+    return _isAwake && isInTab && TickerMode.of(context);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onHide: () => _wake(false),
+      onShow: () => _wake(true),
+    );
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final tabs = Scrollable.maybeOf(context, axis: Axis.horizontal)?.position;
+    if (tabs != _tabs) {
+      _tabs?.removeListener(_onTabsMoved);
+      _tabs = tabs?..addListener(_onTabsMoved);
+    }
     _plan(_firstPoke);
+  }
+
+  void _wake(bool awake) {
+    _isAwake = awake;
+    _plan(_firstPoke);
+  }
+
+  void _onTabsMoved() {
+    if (_isSeen != (_next != null)) _plan(_firstPoke);
   }
 
   @override
@@ -63,6 +100,8 @@ class _NudgeButtonState extends State<NudgeButton>
   @override
   void dispose() {
     _next?.cancel();
+    _lifecycle.dispose();
+    _tabs?.removeListener(_onTabsMoved);
     _poke.dispose();
     _burst.dispose();
     super.dispose();
@@ -70,7 +109,8 @@ class _NudgeButtonState extends State<NudgeButton>
 
   void _plan(Duration wait) {
     _next?.cancel();
-    if (widget.nudged || widget.onTap == null || _still) return;
+    _next = null;
+    if (widget.nudged || widget.onTap == null || _still || !_isSeen) return;
     _next = Timer(wait, () {
       _poke.forward(from: 0);
       _plan(_pokeEvery);

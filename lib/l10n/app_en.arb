@@ -1498,6 +1498,7 @@
     }
   },
   "homeGpaEmpty": "No grades yet",
+  "homeGpaNone": "No GPA yet",
   "homeGroupTitle": "Study group",
   "homeGroupEmpty": "No group yet",
   "homeGroupEmptyHint": "Join one to see the week together",
@@ -1580,6 +1581,7 @@
     }
   },
   "homeNudgeFailed": "Could not send the nudge.",
+  "homeNudgeDailyLimit": "You have used your nudges for today.",
   "homeNewsNew": "{count} new",
   "@homeNewsNew": {
     "placeholders": {

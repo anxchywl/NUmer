@@ -2789,12 +2789,12 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String homeGpaAboveTarget(String gap) {
-    return 'мақсаттан $gap жоғары';
+    return 'Мақсаттан жоғары: $gap';
   }
 
   @override
   String homeGpaBelowTarget(String gap) {
-    return 'мақсаттан $gap төмен';
+    return 'Мақсаттан төмен: $gap';
   }
 
   @override
@@ -2822,6 +2822,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get homeGpaEmpty => 'Әзірге баға жоқ';
+
+  @override
+  String get homeGpaNone => 'Әзірге GPA жоқ';
 
   @override
   String get homeGroupTitle => 'Оқу тобы';
@@ -2899,6 +2902,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get homeNudgeFailed => 'Түрту мүмкін болмады.';
+
+  @override
+  String get homeNudgeDailyLimit => 'Бүгінгі түрту саны таусылды.';
 
   @override
   String homeNewsNew(int count) {

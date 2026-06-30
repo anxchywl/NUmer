@@ -2828,12 +2828,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String homeGpaAboveTarget(String gap) {
-    return 'на $gap выше цели';
+    return 'На $gap выше цели';
   }
 
   @override
   String homeGpaBelowTarget(String gap) {
-    return 'на $gap ниже цели';
+    return 'На $gap ниже цели';
   }
 
   @override
@@ -2863,6 +2863,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homeGpaEmpty => 'Оценок пока нет';
+
+  @override
+  String get homeGpaNone => 'GPA пока нет';
 
   @override
   String get homeGroupTitle => 'Учебная группа';
@@ -2939,6 +2942,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homeNudgeFailed => 'Не удалось подтолкнуть.';
+
+  @override
+  String get homeNudgeDailyLimit => 'На сегодня подталкивания закончились.';
 
   @override
   String homeNewsNew(int count) {

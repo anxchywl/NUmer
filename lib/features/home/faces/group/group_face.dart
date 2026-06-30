@@ -9,21 +9,29 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 
 import '../../grid/home_widget.dart';
+import '../parts/face_day.dart';
 import 'group_face_data.dart';
 import 'group_face_view.dart';
 import 'group_watch.dart';
 
 class GroupFace extends StatefulWidget {
-  const GroupFace({super.key, required this.size, required this.onOpen});
+  const GroupFace({
+    super.key,
+    required this.size,
+    required this.onOpen,
+    this.clock = DateTime.now,
+  });
 
   final HomeWidgetSize size;
   final VoidCallback onOpen;
+  final DateTime Function() clock;
 
   @override
   State<GroupFace> createState() => _GroupFaceState();
 }
 
-class _GroupFaceState extends State<GroupFace> with WidgetsBindingObserver {
+class _GroupFaceState extends State<GroupFace>
+    with WidgetsBindingObserver, FaceDay {
   GroupWatch? _watch;
 
   @override
@@ -33,12 +41,18 @@ class _GroupFaceState extends State<GroupFace> with WidgetsBindingObserver {
   }
 
   @override
+  DateTime Function() get clock => widget.clock;
+
+  @override
+  void onNewDay() => _watch?.onNewDay();
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final uid = context.watch<AuthController>().currentUser?.uid ?? '';
     if (_watch?.uid == uid) return;
     _watch?.dispose();
-    _watch = GroupWatch(context.read<GroupService>(), uid)
+    _watch = GroupWatch(context.read<GroupService>(), uid, now: clock)
       ..watchesNudges = widget.size == HomeWidgetSize.large
       ..start();
   }
@@ -82,9 +96,9 @@ class _GroupFaceState extends State<GroupFace> with WidgetsBindingObserver {
       );
       return;
     }
-    final sent = await watch.nudge();
-    if (sent || !mounted) return;
-    showAppMessage(context, l10n.homeNudgeFailed, isError: true);
+    final message = (await watch.nudge()).message(l10n);
+    if (message == null || !mounted) return;
+    showAppMessage(context, message, isError: true);
   }
 
   @override

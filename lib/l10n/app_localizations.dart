@@ -5128,6 +5128,12 @@ abstract class AppLocalizations {
   /// **'No grades yet'**
   String get homeGpaEmpty;
 
+  /// No description provided for @homeGpaNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No GPA yet'**
+  String get homeGpaNone;
+
   /// No description provided for @homeGroupTitle.
   ///
   /// In en, this message translates to:
@@ -5229,6 +5235,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not send the nudge.'**
   String get homeNudgeFailed;
+
+  /// No description provided for @homeNudgeDailyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You have used your nudges for today.'**
+  String get homeNudgeDailyLimit;
 
   /// No description provided for @homeNewsNew.
   ///

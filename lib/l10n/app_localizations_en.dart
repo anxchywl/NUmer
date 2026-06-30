@@ -2849,6 +2849,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeGpaEmpty => 'No grades yet';
 
   @override
+  String get homeGpaNone => 'No GPA yet';
+
+  @override
   String get homeGroupTitle => 'Study group';
 
   @override
@@ -2926,6 +2929,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeNudgeFailed => 'Could not send the nudge.';
+
+  @override
+  String get homeNudgeDailyLimit => 'You have used your nudges for today.';
 
   @override
   String homeNewsNew(int count) {

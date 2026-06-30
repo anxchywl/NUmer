@@ -138,7 +138,10 @@ GroupMate _mate(MemberStudyData member, int rank, String uid, DateTime now) {
 String rankForm(String languageCode, int rank) {
   final (ones, tens) = (rank % 10, rank % 100);
   if (languageCode == 'kk') {
-    return ones == 6 || ones == 9 || ones == 0 ? 'many' : 'other';
+    final isHard = ones == 0
+        ? const {10, 20, 30, 40, 60, 90}.contains(tens)
+        : ones == 6 || ones == 9;
+    return isHard ? 'many' : 'other';
   }
   if (languageCode != 'en' || (tens >= 11 && tens <= 13)) return 'other';
   return switch (ones) {

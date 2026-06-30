@@ -1459,7 +1459,7 @@
   "newsOpenLink": "Сілтемені ашу",
   "moduleGradusTitle": "GPA",
   "moduleGradusSubtitle": "Семестр бойынша бағалар мен GPA",
-  "homeGpaAboveTarget": "мақсаттан {gap} жоғары",
+  "homeGpaAboveTarget": "Мақсаттан жоғары: {gap}",
   "@homeGpaAboveTarget": {
     "placeholders": {
       "gap": {
@@ -1467,7 +1467,7 @@
       }
     }
   },
-  "homeGpaBelowTarget": "мақсаттан {gap} төмен",
+  "homeGpaBelowTarget": "Мақсаттан төмен: {gap}",
   "@homeGpaBelowTarget": {
     "placeholders": {
       "gap": {
@@ -1491,6 +1491,7 @@
     }
   },
   "homeGpaEmpty": "Әзірге баға жоқ",
+  "homeGpaNone": "Әзірге GPA жоқ",
   "homeGroupTitle": "Оқу тобы",
   "homeGroupEmpty": "Әзірге топ жоқ",
   "homeGroupEmptyHint": "Ортақ аптаны көру үшін топқа қосылыңыз",
@@ -1573,6 +1574,7 @@
     }
   },
   "homeNudgeFailed": "Түрту мүмкін болмады.",
+  "homeNudgeDailyLimit": "Бүгінгі түрту саны таусылды.",
   "homeNewsNew": "{count} жаңа",
   "@homeNewsNew": {
     "placeholders": {

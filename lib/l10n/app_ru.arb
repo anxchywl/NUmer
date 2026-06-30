@@ -1337,7 +1337,7 @@
   "newsOpenLink": "Открыть ссылку",
   "moduleGradusTitle": "GPA",
   "moduleGradusSubtitle": "Оценки и GPA по семестрам",
-  "homeGpaAboveTarget": "на {gap} выше цели",
+  "homeGpaAboveTarget": "На {gap} выше цели",
   "@homeGpaAboveTarget": {
     "placeholders": {
       "gap": {
@@ -1345,7 +1345,7 @@
       }
     }
   },
-  "homeGpaBelowTarget": "на {gap} ниже цели",
+  "homeGpaBelowTarget": "На {gap} ниже цели",
   "@homeGpaBelowTarget": {
     "placeholders": {
       "gap": {
@@ -1369,6 +1369,7 @@
     }
   },
   "homeGpaEmpty": "Оценок пока нет",
+  "homeGpaNone": "GPA пока нет",
   "homeGroupTitle": "Учебная группа",
   "homeGroupEmpty": "Группы пока нет",
   "homeGroupEmptyHint": "Вступите, чтобы видеть общую неделю",
@@ -1451,6 +1452,7 @@
     }
   },
   "homeNudgeFailed": "Не удалось подтолкнуть.",
+  "homeNudgeDailyLimit": "На сегодня подталкивания закончились.",
   "homeNewsNew": "{count, plural, one{{count} новая} few{{count} новые} many{{count} новых} other{{count} новой}}",
   "@homeNewsNew": {
     "placeholders": {

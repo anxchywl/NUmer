@@ -9,6 +9,7 @@ import 'package:numer_app/features/groups/models/group_statistics.dart';
 import 'package:numer_app/features/groups/data/group_aggregation_service.dart';
 import 'package:numer_app/features/groups/data/public_profile_source.dart';
 import 'package:numer_app/features/groups/data/join_failure.dart';
+import 'package:numer_app/features/groups/data/known_memberships.dart';
 import 'package:numer_app/features/groups/data/replay_last.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/core/data/entities.dart';
@@ -66,18 +67,15 @@ class GroupService {
     });
   }
 
-  Stream<List<GroupMembership>> watchUserMemberships(String userId) {
-    return _firestore
-        .collection('users')
-        .doc(userId)
-        .collection('groupMemberships')
-        .orderBy('joinedAt', descending: true)
-        .snapshots()
-        .map(
-          (snap) =>
-              snap.docs.map(GroupMembership.fromDoc).toList(growable: false),
-        );
-  }
+  Query<Map<String, dynamic>> _membershipsQuery(String userId) => _userDoc(
+    userId,
+  ).collection('groupMemberships').orderBy('joinedAt', descending: true);
+
+  Stream<List<GroupMembership>> watchUserMemberships(String userId) =>
+      _membershipsQuery(userId).snapshots().map(membershipsIn);
+
+  Stream<List<GroupMembership>?> watchKnownMemberships(String userId) =>
+      knownMemberships(_membershipsQuery(userId));
 
   Stream<GroupMembership?> watchMembershipForUser(
     String userId,
@@ -141,7 +139,8 @@ class GroupService {
     Future<void> cleanup() async {
       if (closed) return;
       closed = true;
-      _statsCache.remove(cacheKey);
+      // the entry may belong to the next account by now
+      _statsCache.removeWhere((_, cached) => identical(cached, shared));
       await aggregatesSub?.cancel();
       await membershipSub?.cancel();
       for (final sub in memberStatusSubs.values) {

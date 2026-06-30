@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/home/faces/group/group_face_data.dart';
 import 'package:numer_app/features/home/faces/group/group_text.dart';
+import 'package:numer_app/features/home/faces/group/nudge_result.dart';
 import 'package:numer_app/l10n/app_localizations_en.dart';
 import 'package:numer_app/l10n/app_localizations_kk.dart';
 
@@ -80,5 +83,27 @@ void main() {
       '9-шы',
       '10-шы',
     ]);
+  });
+
+  test('kazakh tens end the way they are said', () {
+    String form(int rank) => rankForm('kk', rank);
+    expect([20, 30, 40, 60, 90].map(form), everyElement('many'));
+    expect([50, 70, 80, 100].map(form), everyElement('other'));
+  });
+
+  // the function sends these words and no code of its own
+  test('every reason the server gives for a refusal is still its own', () {
+    final source = File(
+      'functions/src/nudges/send_nudge.ts',
+    ).readAsStringSync();
+    for (final (words, result) in [
+      ('Daily nudge limit reached.', NudgeResult.dailyLimit),
+      ('This member has disabled nudges.', NudgeResult.disabled),
+      ('This member cannot receive nudges right now.', NudgeResult.unreachable),
+    ]) {
+      expect(source, contains(words));
+      expect(NudgeResult.refused(words), result);
+    }
+    expect(NudgeResult.refused('internal'), NudgeResult.failed);
   });
 }

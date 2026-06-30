@@ -6,6 +6,7 @@ import 'package:numer_app/features/home/faces/group/group_face.dart';
 import 'package:numer_app/features/home/faces/group/group_face_data.dart';
 import 'package:numer_app/features/home/faces/group/group_face_view.dart';
 import 'package:numer_app/features/home/faces/group/nudge_button.dart';
+import 'package:numer_app/features/home/faces/group/nudge_painter.dart';
 import 'package:numer_app/features/home/grid/home_widget.dart';
 import 'package:provider/provider.dart';
 
@@ -186,4 +187,114 @@ void main() {
     expect(groups.nudged, ['Zarina']);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('midnight asks for the statistics of the new day', (
+    tester,
+  ) async {
+    final groups = FakeGroups();
+    final start = tester.binding.clock.now();
+    await pumpFace(
+      tester,
+      GroupFace(
+        size: HomeWidgetSize.small,
+        onOpen: () {},
+        clock: () => DateTime(
+          2026,
+          11,
+          29,
+          23,
+          50,
+        ).add(tester.binding.clock.now().difference(start)),
+      ),
+      providers: [
+        Provider<GroupService>.value(value: groups),
+        ChangeNotifierProvider<AuthController>(create: (_) => FakeAuth()),
+      ],
+    );
+    await _answer(tester, groups);
+    await tester.pump(const Duration(minutes: 11));
+    await _answer(tester, groups);
+    expect(groups.watched, hasLength(2));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the finger sleeps while nobody can see it', (tester) async {
+    final pages = PageController();
+    addTearDown(pages.dispose);
+    final hidden = ValueNotifier(false);
+    addTearDown(hidden.dispose);
+    await pumpFace(
+      tester,
+      PageView(
+        controller: pages,
+        children: [
+          ValueListenableBuilder(
+            valueListenable: hidden,
+            builder: (_, isHidden, child) =>
+                TickerMode(enabled: !isHidden, child: child!),
+            child: KeepAlivePage(
+              child: Center(
+                child: NudgeButton(name: 'Z', nudged: false, onTap: () {}),
+              ),
+            ),
+          ),
+          const SizedBox(),
+        ],
+      ),
+    );
+    Future<bool> pokes() async {
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        final painter =
+            tester
+                    .widget<CustomPaint>(
+                      find.descendant(
+                        of: find.byType(NudgeButton, skipOffstage: false),
+                        matching: find.byType(CustomPaint, skipOffstage: false),
+                        skipOffstage: false,
+                      ),
+                    )
+                    .painter!
+                as NudgePainter;
+        if (painter.poke > 0.01) return true;
+      }
+      return false;
+    }
+
+    expect(await pokes(), isTrue);
+    pages.jumpToPage(1);
+    await tester.pump(const Duration(seconds: 1));
+    expect(await pokes(), isFalse);
+    pages.jumpToPage(0);
+    await tester.pump();
+    expect(await pokes(), isTrue);
+
+    hidden.value = true;
+    await tester.pump(const Duration(seconds: 1));
+    hidden.value = false;
+    await tester.pump();
+    expect(await pokes(), isTrue);
+    await tester.pumpWidget(const SizedBox());
+  });
+}
+
+class KeepAlivePage extends StatefulWidget {
+  const KeepAlivePage({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<KeepAlivePage> createState() => _KeepAlivePageState();
+}
+
+class _KeepAlivePageState extends State<KeepAlivePage>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
+  }
 }
