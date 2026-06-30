@@ -213,4 +213,30 @@ void main() {
     expect(opened, 2);
     expect(find.bySemanticsLabel('Course0, B, 6 credits'), findsOneWidget);
   });
+
+  testWidgets('credits are written the way the gpa is', (tester) async {
+    await pumpFace(
+      tester,
+      const GpaFaceView(
+        size: HomeWidgetSize.large,
+        data: GpaFaceData(gpa: 3.5, cgpa: 3.5, credits: 1.5),
+      ),
+      locale: const Locale('ru'),
+    );
+    expect(find.text('1,5 кредита'), findsOneWidget);
+  });
+
+  testWidgets('a semester of passes has grades and no gpa', (tester) async {
+    await pumpFace(
+      tester,
+      const GpaFaceView(
+        size: HomeWidgetSize.small,
+        data: GpaFaceData(
+          courses: [GpaFaceCourse(name: 'Sport', letter: 'P', credits: 2)],
+        ),
+      ),
+    );
+    expect(find.text('No GPA yet'), findsOneWidget);
+    expect(find.text('No grades yet'), findsNothing);
+  });
 }

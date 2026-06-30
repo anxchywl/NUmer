@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 
@@ -217,9 +218,9 @@ class _CoursePart extends StatelessWidget {
 }
 
 String gpaCredits(BuildContext context, double credits) {
-  final whole = credits == credits.roundToDouble();
-  return AppLocalizations.of(context)!.homeGpaCredits(
-    whole ? credits.toInt() : credits,
-    whole ? '${credits.toInt()}' : '$credits',
+  final l10n = AppLocalizations.of(context)!;
+  return l10n.homeGpaCredits(
+    credits,
+    NumberFormat.decimalPattern(l10n.localeName).format(credits),
   );
 }

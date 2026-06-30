@@ -34,25 +34,29 @@ class NewsFaceView extends StatelessWidget {
     onTap: onOpenAll,
     child: data.unread.isEmpty
         ? _Message(status: data.status)
-        : Padding(
-            padding: EdgeInsets.fromLTRB(
-              NumerSpace.lg,
-              NumerSpace.lg,
-              NumerSpace.lg,
-              _isLarge ? NumerSpace.md : NumerSpace.lg,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: NewsCardStack(
-                    items: data.unread,
-                    radius: _isLarge ? NumerRadius.xl : NumerRadius.lg,
-                    cardBuilder: _card,
+        : Semantics(
+            // every text sits in a card that is a button of its own
+            label: AppLocalizations.of(context)!.homeNewsSeeAll,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                NumerSpace.lg,
+                NumerSpace.lg,
+                NumerSpace.lg,
+                _isLarge ? NumerSpace.md : NumerSpace.lg,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: NewsCardStack(
+                      items: data.unread,
+                      radius: _isLarge ? NumerRadius.xl : NumerRadius.lg,
+                      cardBuilder: _card,
+                    ),
                   ),
-                ),
-                if (_isLarge) _seeAll(context),
-              ],
+                  if (_isLarge) _seeAll(context),
+                ],
+              ),
             ),
           ),
   );
@@ -67,9 +71,10 @@ class NewsFaceView extends StatelessWidget {
     onDone: onDone == null ? null : () => onDone!(item.id),
   );
 
+  // readers have the tile itself for this
   Widget _seeAll(BuildContext context) => Align(
     alignment: AlignmentDirectional.centerStart,
-    child: NumerPressable(
+    child: HomeFaceBounce(
       onTap: onOpenAll,
       child: SizedBox(
         height: _target,

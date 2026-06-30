@@ -60,7 +60,10 @@ class _Empty extends StatelessWidget {
         FaceName(_semester(context, data), _quiet(context)),
         const SizedBox(height: NumerSpace.xs),
         FaceName(
-          AppLocalizations.of(context)!.homeGpaEmpty,
+          // a pass or a withdrawal is a grade that has no gpa
+          data.courses.isEmpty
+              ? AppLocalizations.of(context)!.homeGpaEmpty
+              : AppLocalizations.of(context)!.homeGpaNone,
           context.text.item,
           maxLines: 2,
         ),

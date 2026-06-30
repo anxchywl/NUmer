@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:numer_app/features/auth/auth.dart';
@@ -168,5 +170,66 @@ void main() {
     await store.markRead('u1', 'b', feedIds: ['b', 'c']);
     expect(store.read('u1'), {'b'});
     expect(store.read('u2'), isEmpty);
+  });
+
+  testWidgets('readers hear what the tile opens, and only once', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    for (final size in faceSizes) {
+      await pump(
+        tester,
+        FakeFeed(items: [announcement('First')], fetchedAt: DateTime.now()),
+        size: size,
+      );
+      final button = find.semantics.byPredicate(
+        (node) =>
+            node.label == 'See all' &&
+            node.getSemanticsData().hasAction(SemanticsAction.tap),
+      );
+      expect(button, findsOne, reason: '$size');
+      expect(
+        find.semantics.byPredicate(
+          (node) =>
+              node.label.isEmpty &&
+              node.getSemanticsData().hasAction(SemanticsAction.tap),
+        ),
+        findsNothing,
+        reason: '$size',
+      );
+      expect(find.semantics.byLabel(RegExp('First')), findsWidgets);
+    }
+    semantics.dispose();
+  });
+
+  testWidgets('today becomes yesterday at midnight', (tester) async {
+    final start = tester.binding.clock.now();
+    DateTime now() => DateTime(
+      2026,
+      11,
+      27,
+      23,
+      50,
+    ).add(tester.binding.clock.now().difference(start));
+    await pumpFace(
+      tester,
+      NewsFace(
+        size: HomeWidgetSize.medium,
+        openInModule: (_, _) => true,
+        clock: now,
+      ),
+      providers: [
+        ChangeNotifierProvider<FeedRepository>.value(
+          value: FakeFeed(items: [announcement('a')], fetchedAt: now()),
+        ),
+        ChangeNotifierProvider<NewsReadStore>.value(value: store),
+        ChangeNotifierProvider<AuthController>(create: (_) => FakeAuth()),
+      ],
+    );
+    expect(find.text('Posted today'), findsOneWidget);
+    await tester.pump(const Duration(minutes: 11));
+    await tester.pump();
+    expect(find.text('Posted yesterday'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
   });
 }
