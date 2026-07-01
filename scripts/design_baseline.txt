@@ -1,7 +1,5 @@
 color_literal	lib/app/app_state.dart	1
-color_literal	lib/app/app_theme.dart	2
-color_literal	lib/app/auth_gate.dart	4
-color_literal	lib/app/bootstrap.dart	4
+color_literal	lib/app/bootstrap.dart	3
 print	lib/app/bootstrap.dart	2
 print	lib/core/data/sync_service.dart	1
 print	lib/core/notifications/notifications.dart	15
@@ -181,7 +179,6 @@ gradient	lib/shared/widgets/color_picker_button.dart	3
 shadow	lib/shared/widgets/color_picker_button.dart	1
 color_literal	lib/shared/widgets/color_picker_button.dart	15
 alert	lib/shared/widgets/color_picker_button.dart	1
-text_literal	lib/shared/widgets/loading_screen.dart	2
 spinner	lib/shared/widgets/loading_screen.dart	1
 shadow	lib/shared/widgets/tip_icon.dart	1
 color_literal	lib/shared/widgets/tip_icon.dart	1
