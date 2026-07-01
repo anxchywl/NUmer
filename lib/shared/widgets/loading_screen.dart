@@ -1,52 +1,49 @@
 import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
 
-// full-screen placeholder shown while the app or a route is still loading
+// full-screen wait, quiet while the launch picture covers it
 class LoadingScreen extends StatelessWidget {
-  final String message;
-  final Color backgroundColor;
-  final Color foregroundColor;
-  final bool showSpinner;
+  const LoadingScreen({super.key, required this.message, this.quiet = false});
 
-  const LoadingScreen({
-    super.key,
-    required this.message,
-    required this.backgroundColor,
-    required this.foregroundColor,
-    this.showSpinner = true,
-  });
+  final String message;
+  final bool quiet;
 
   @override
   Widget build(BuildContext context) {
-    final baseStyle = Theme.of(context).textTheme.bodyMedium;
-    final textStyle =
-        baseStyle?.copyWith(
-          color: foregroundColor,
-          fontWeight: FontWeight.w500,
-        ) ??
-        TextStyle(
-          color: foregroundColor,
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-        );
-
+    final colors = Theme.of(context).colorScheme;
+    if (quiet) {
+      return Semantics(
+        container: true,
+        label: message,
+        child: ColoredBox(
+          color: colors.surface,
+          child: const SizedBox.expand(),
+        ),
+      );
+    }
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: colors.surface,
       body: SafeArea(
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (showSpinner)
-                SizedBox(
-                  width: 64,
-                  height: 64,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 4,
-                    valueColor: AlwaysStoppedAnimation<Color>(foregroundColor),
-                  ),
+              SizedBox(
+                width: 64,
+                height: 64,
+                child: CircularProgressIndicator(
+                  strokeWidth: 4,
+                  color: colors.onSurfaceVariant,
                 ),
-              if (showSpinner) const SizedBox(height: 16),
-              Text(message, style: textStyle, textAlign: TextAlign.center),
+              ),
+              const SizedBox(height: NumerSpace.lg),
+              Text(
+                message,
+                style: context.text.body.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
+              ),
             ],
           ),
         ),

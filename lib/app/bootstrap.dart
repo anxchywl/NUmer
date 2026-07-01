@@ -16,6 +16,8 @@ import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/app/app_theme.dart';
+import 'package:numer_app/app/launch/launch_host.dart';
+import 'package:numer_app/app/launch/launch_scope.dart';
 import 'package:numer_app/app/numer_app.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/data/local_database.dart';
@@ -40,6 +42,13 @@ import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/features/news/news.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/shared/widgets/loading_screen.dart';
+
+// the native splash screens use the same two colours
+const _splashLight = Color(0xFFFFFFFF);
+const _splashDark = Color(0xFF121212);
+const _defaultAccent = Colors.blueAccent;
+
+const _launchAccentKey = 'launch_accent_v1';
 
 // activates firebase app check, skipped on web, emulator and non-release builds
 Future<void> _activateAppCheck({required bool useEmulator}) async {
@@ -245,130 +254,138 @@ class NumerBootstrapApp extends StatelessWidget {
     required this.crashReporter,
   });
 
+  bool get _isDark => switch (initialTheme) {
+    ThemeMode.dark => true,
+    ThemeMode.light => false,
+    ThemeMode.system =>
+      WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+          Brightness.dark,
+  };
+
+  void _keepAccent(Color accent) {
+    final value = accent.toARGB32();
+    if (prefs.getInt(_launchAccentKey) == value) return;
+    unawaited(prefs.setInt(_launchAccentKey, value));
+  }
+
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<void>(
-      future: initFuture,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.done) {
-          return MultiProvider(
-            providers: [
-              Provider<CrashReporter>.value(value: crashReporter),
-              ChangeNotifierProvider<AppConfigService>(
-                create: (_) => AppConfigService(
-                  prefs: prefs,
-                  fetch: _fetchAppConfig,
-                  build: appBuild,
-                ),
-              ),
-              ChangeNotifierProvider<SyncService>(
-                create: (_) => SyncService(
-                  appBuild: appBuild,
-                  crashReporter: crashReporter,
-                ),
-              ),
-              Provider<PublicProfileSource>(
-                create: (_) => FirestorePublicProfileSource(),
-              ),
-              Provider<GroupService>(
-                create: (context) => GroupService(
-                  profileSource: context.read<PublicProfileSource>(),
-                ),
-              ),
-              Provider<HabitService>(create: (_) => HabitService()),
-              ChangeNotifierProvider<LastCourseStore>(
-                create: (_) => LastCourseStore(prefs),
-              ),
-              ChangeNotifierProvider<HomeLayoutStore>(
-                create: (_) => HomeLayoutStore(prefs),
-              ),
-              ChangeNotifierProvider<UpcomingStore>(
-                create: (_) => UpcomingStore(
-                  prefs,
-                  cancelNotification: (id) async {
-                    await Notifs.init();
-                    await Notifs.cancel(id);
-                  },
-                ),
-              ),
-              ChangeNotifierProvider<CampusReminderSetting>(
-                create: (context) => CampusReminderSetting(
-                  prefs,
-                  upcoming: context.read<UpcomingStore>(),
-                ),
-              ),
-              ChangeNotifierProvider<FeedRepository>(
-                create: (_) => FeedRepository(prefs: prefs, fetch: _fetchFeed),
-              ),
-              ChangeNotifierProxyProvider2<SyncService, HabitService, AppState>(
-                create: (_) => AppState(),
-                update: (_, syncService, habitService, appState) {
-                  final state = appState ?? AppState();
-                  state.bindSyncService(syncService);
-                  state.bindHabitService(habitService);
-                  return state;
-                },
-              ),
-              ChangeNotifierProxyProvider<SyncService, AuthController>(
-                create: (_) => AuthController(crashReporter: crashReporter),
-                update: (_, syncService, authController) =>
-                    authController!..attachSyncService(syncService),
-              ),
-              Provider<NotificationPermission>(
-                create: (_) => NotificationPermission(),
-              ),
-              Provider<ModuleSession>(
-                create: (context) => ModuleSession(
-                  idToken: firebaseIdTokenProvider(FirebaseAuth.instance),
-                  currentUid: () => FirebaseAuth.instance.currentUser?.uid,
-                  signOut: () => signOutAndReset(context),
-                ),
-              ),
-            ],
-            child: const AppRoot(),
-          );
-        }
+    final isDark = _isDark;
+    final accent = prefs.getInt(_launchAccentKey);
+    final theme = buildAppTheme(
+      accent == null ? _defaultAccent : Color(accent),
+      isDark ? Brightness.dark : Brightness.light,
+    );
+    // one picture above both loaders, so nothing restarts between them
+    return LaunchHost(
+      splash: isDark ? _splashDark : _splashLight,
+      scheme: theme.colorScheme,
+      onAccent: _keepAccent,
+      child: FutureBuilder<void>(
+        future: initFuture,
+        builder: (context, snapshot) =>
+            snapshot.connectionState == ConnectionState.done
+            ? _app()
+            : _loader(theme),
+      ),
+    );
+  }
 
-        // Use the preloaded theme for the loading screen to avoid flicker.
-        // Use exact native splash colors for seamless transition.
-        final systemBrightness =
-            WidgetsBinding.instance.platformDispatcher.platformBrightness;
-        final isDark =
-            initialTheme == ThemeMode.dark ||
-            (initialTheme == ThemeMode.system &&
-                systemBrightness == Brightness.dark);
-        // Match native splash colors exactly: #FFFFFF (light) / #121212 (dark)
-        final bgColor = isDark
-            ? const Color(0xFF121212)
-            : const Color(0xFFFFFFFF);
-        final fgColor = isDark ? Colors.white70 : Colors.black87;
+  Widget _loader(ThemeData theme) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: theme,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Builder(
+        builder: (context) => LoadingScreen(
+          message:
+              AppLocalizations.of(context)?.loadingProfile ??
+              'Loading your profile',
+          quiet: LaunchScope.stageOf(context).hidesPage,
+        ),
+      ),
+    );
+  }
 
-        return MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: lightFallbackTheme,
-          darkTheme: darkFallbackTheme,
-          themeMode: initialTheme,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Builder(
-            builder: (context) {
-              final message =
-                  AppLocalizations.of(context)?.loadingProfile ??
-                  'Loading your profile';
-              return LoadingScreen(
-                message: message,
-                backgroundColor: bgColor,
-                foregroundColor: fgColor,
-              );
+  Widget _app() {
+    return MultiProvider(
+      providers: [
+        Provider<CrashReporter>.value(value: crashReporter),
+        ChangeNotifierProvider<AppConfigService>(
+          create: (_) => AppConfigService(
+            prefs: prefs,
+            fetch: _fetchAppConfig,
+            build: appBuild,
+          ),
+        ),
+        ChangeNotifierProvider<SyncService>(
+          create: (_) =>
+              SyncService(appBuild: appBuild, crashReporter: crashReporter),
+        ),
+        Provider<PublicProfileSource>(
+          create: (_) => FirestorePublicProfileSource(),
+        ),
+        Provider<GroupService>(
+          create: (context) =>
+              GroupService(profileSource: context.read<PublicProfileSource>()),
+        ),
+        Provider<HabitService>(create: (_) => HabitService()),
+        ChangeNotifierProvider<LastCourseStore>(
+          create: (_) => LastCourseStore(prefs),
+        ),
+        ChangeNotifierProvider<HomeLayoutStore>(
+          create: (_) => HomeLayoutStore(prefs),
+        ),
+        ChangeNotifierProvider<UpcomingStore>(
+          create: (_) => UpcomingStore(
+            prefs,
+            cancelNotification: (id) async {
+              await Notifs.init();
+              await Notifs.cancel(id);
             },
           ),
-        );
-      },
+        ),
+        ChangeNotifierProvider<CampusReminderSetting>(
+          create: (context) => CampusReminderSetting(
+            prefs,
+            upcoming: context.read<UpcomingStore>(),
+          ),
+        ),
+        ChangeNotifierProvider<FeedRepository>(
+          create: (_) => FeedRepository(prefs: prefs, fetch: _fetchFeed),
+        ),
+        ChangeNotifierProxyProvider2<SyncService, HabitService, AppState>(
+          create: (_) => AppState(),
+          update: (_, syncService, habitService, appState) {
+            final state = appState ?? AppState();
+            state.bindSyncService(syncService);
+            state.bindHabitService(habitService);
+            return state;
+          },
+        ),
+        ChangeNotifierProxyProvider<SyncService, AuthController>(
+          create: (_) => AuthController(crashReporter: crashReporter),
+          update: (_, syncService, authController) =>
+              authController!..attachSyncService(syncService),
+        ),
+        Provider<NotificationPermission>(
+          create: (_) => NotificationPermission(),
+        ),
+        Provider<ModuleSession>(
+          create: (context) => ModuleSession(
+            idToken: firebaseIdTokenProvider(FirebaseAuth.instance),
+            currentUid: () => FirebaseAuth.instance.currentUser?.uid,
+            signOut: () => signOutAndReset(context),
+          ),
+        ),
+      ],
+      child: const AppRoot(),
     );
   }
 }
