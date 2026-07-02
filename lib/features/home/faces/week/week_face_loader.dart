@@ -13,6 +13,10 @@ Future<WeekFaceData> loadWeekFace(AppState state, DateTime now) async {
   final (thisWeek, _) = weekBoundsAround(now, state.weekStart);
   final start = thisWeek.addDays(-7 * (weekFaceWeeks - 1));
   final series = await state.dailySeries(start, weekFaceWeeks * 7);
+  final lastWeek = await state.secondsByCourseBetween(
+    thisWeek.addDays(-7),
+    _weekBefore(now),
+  );
   final byCourse = <String, int>{};
   final days = <int>[];
   for (final (index, day) in series.indexed) {
@@ -30,9 +34,23 @@ Future<WeekFaceData> loadWeekFace(AppState state, DateTime now) async {
     start: start,
     days: days,
     today: days.length - 7 + now.calendarDaysSince(thisWeek),
+    lastWeekSoFar: [
+      for (final MapEntry(key: id, value: seconds) in lastWeek.entries)
+        if (names.containsKey(id)) seconds,
+    ].fold(0, (total, seconds) => total + seconds),
     topCourse: _topOf(byCourse, names),
   );
 }
+
+// the same time on the clock, also across a clock change
+DateTime _weekBefore(DateTime now) => DateTime(
+  now.year,
+  now.month,
+  now.day - 7,
+  now.hour,
+  now.minute,
+  now.second,
+);
 
 TopCourse? _topOf(Map<String, int> seconds, Map<String, String> names) {
   TopCourse? top;

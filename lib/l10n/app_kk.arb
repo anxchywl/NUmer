@@ -658,15 +658,7 @@
     }
   },
   "skip": "Өткізіп жіберу",
-  "streakDays": "{count} күндік серия",
   "noStreakYet": "Серия жоқ",
-  "@streakDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "nudgeWaitMinutes": "Қайта түртпес бұрын {minutes} минут күте тұрыңыз.",
   "@nudgeWaitMinutes": {
     "placeholders": {
@@ -1231,37 +1223,6 @@
   "homeWidgetNewsInfo": "Кампустың соңғы жаңалықтары.",
   "homeSyncFailed": "Синхрондау мүмкін болмады. Өзгерістер құрылғыда сақталды.",
   "homeSyncParked": "Кейбір өзгерістер синхрондалмады. Олар құрылғыда сақталды.",
-  "homeGoalProgress": "Мақсат: {goal} ішінен {done}",
-  "@homeGoalProgress": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
-  "habitsDoneSummary": "{total} ішінен {done} орындалды",
-  "@habitsDoneSummary": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "homeContinueCourse": "Жалғастыру: {course}",
-  "@homeContinueCourse": {
-    "placeholders": {
-      "course": {
-        "type": "String"
-      }
-    }
-  },
-  "homeStartSession": "Сеансты бастау",
   "homeOf": "/ {total}",
   "@homeOf": {
     "placeholders": {
@@ -1376,7 +1337,7 @@
   "homeUpcomingBooking": "Бронь",
   "homeUpcomingEvent": "Іс-шара",
   "homeWeekTitle": "Осы апта",
-  "homeWeekUp": "Өткен аптадан {time} артық",
+  "homeWeekUp": "Бір апта бұрынғыдан {time} артық",
   "@homeWeekUp": {
     "placeholders": {
       "time": {
@@ -1384,7 +1345,7 @@
       }
     }
   },
-  "homeWeekDown": "Өткен аптадан {time} кем",
+  "homeWeekDown": "Бір апта бұрынғыдан {time} кем",
   "@homeWeekDown": {
     "placeholders": {
       "time": {
@@ -1392,7 +1353,7 @@
       }
     }
   },
-  "homeWeekSame": "Өткен аптадағыдай",
+  "homeWeekSame": "Бір апта бұрынғыдай",
   "homeWeekStarts": "Аптаңыз осыдан басталады",
   "homeWeekStudyOnce": "Бір рет оқысаңыз, күндер толады",
   "homeWeekDaysHere": "Күндер осында көрінеді",
@@ -1433,7 +1394,6 @@
     }
   },
   "newsTitle": "Жаңалықтар",
-  "newsAll": "Барлығы",
   "newsPinned": "Бекітілген",
   "newsEmpty": "Әзірге жаңалық жоқ.",
   "newsRefresh": "Жаңарту",

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
@@ -34,6 +35,12 @@ class _State extends FakeState {
     ];
   }
 
+  @override
+  Future<Map<String, int>> secondsByCourseBetween(
+    DateTime startLocal,
+    DateTime endLocal,
+  ) async => {};
+
   void changed() => notifyListeners();
 }
 
@@ -46,13 +53,21 @@ class _StoredState extends FakeState {
   @override
   Future<List<Map<String, int>>> dailySeries(DateTime start, int days) =>
       Storage.dailySeries(start, days);
+
+  @override
+  Future<Map<String, int>> secondsByCourseBetween(
+    DateTime startLocal,
+    DateTime endLocal,
+  ) => Storage.secondsByCourseBetween(startLocal, endLocal);
 }
 
-WeekFaceData _weeks(List<int> lastDays, {int? today}) => WeekFaceData(
-  start: DateTime(2026, 9, 7),
-  days: [...List.filled(91 - lastDays.length, 0), ...lastDays],
-  today: today ?? 90,
-);
+WeekFaceData _weeks(List<int> lastDays, {int lastWeekSoFar = 0}) =>
+    WeekFaceData(
+      start: DateTime(2026, 9, 7),
+      days: [...List.filled(91 - lastDays.length, 0), ...lastDays],
+      today: 90,
+      lastWeekSoFar: lastWeekSoFar,
+    );
 
 void main() {
   final calls = FaceCalls();
@@ -120,30 +135,105 @@ void main() {
     final idle = _weeks([600, 0, 0, 0, 0, 0, 0, 0]);
     expect(idle.bestDay, isNull);
     expect(idle.isFresh, isFalse);
-    expect(idle.difference, -600);
+    expect(idle.difference, isNull);
   });
 
-  testWidgets('compares with last week', (tester) async {
-    Future<void> shows(List<int> days, String text) async {
-      final size = HomeWidgetSize.large;
-      await pumpFace(tester, WeekFaceView(data: _weeks(days), size: size));
-      expect(find.text(text), findsOneWidget);
-    }
+  test('last week counts up to this weekday and time', () async {
+    // a wednesday, last week is cut inside its wednesday session
+    final now = DateTime(2026, 12, 9, 15);
+    await study(DateTime(2026, 11, 30, 9), minutes: 40);
+    await study(DateTime(2026, 12, 2, 14, 30), minutes: 60);
+    await study(DateTime(2026, 12, 3, 9), minutes: 90);
+    await study(DateTime(2026, 12, 7, 9), minutes: 50);
+    await Storage.addSession(
+      courseId: 'gone',
+      startLocal: DateTime(2026, 12, 1, 9),
+      endLocal: DateTime(2026, 12, 1, 10),
+      kind: 'manual',
+    );
 
-    const rest = [0, 0, 0, 0, 0, 0];
-    await shows([
-      600,
-      ...rest,
-      3600,
-      ...rest,
-    ], 'Up 50\u00a0min on\u00a0last\u00a0week');
-    await shows([
-      3600,
-      ...rest,
-      600,
-      ...rest,
-    ], '50\u00a0min less than\u00a0last\u00a0week');
-    await shows([600, ...rest, 630, ...rest], 'Same as last week');
+    final monday = await loadWeekFace(_StoredState(WeekStart.monday), now);
+    expect(monday.lastWeekSoFar, (40 + 30) * 60);
+    expect(monday.difference, -20 * 60);
+
+    // the sunday week holds the same days and one more
+    await study(DateTime(2026, 11, 29, 9), minutes: 10);
+    final sunday = await loadWeekFace(_StoredState(WeekStart.sunday), now);
+    expect(sunday.lastWeekSoFar, (10 + 40 + 30) * 60);
+  });
+
+  test('a clock change between the weeks keeps the time of day', () async {
+    // new york leaves summer time on november 1, 2026
+    await study(DateTime(2026, 10, 28, 14, 30), minutes: 60);
+    final face = await loadWeekFace(
+      _StoredState(WeekStart.monday),
+      DateTime(2026, 11, 4, 15),
+    );
+    expect(face.lastWeekSoFar, 30 * 60);
+  });
+
+  for (final size in [HomeWidgetSize.medium, HomeWidgetSize.large]) {
+    testWidgets('compares with this time last week at ${size.name}', (
+      tester,
+    ) async {
+      for (final (total, lastWeek, line) in [
+        (3600, 600, 'Up 50 min on this time last week'),
+        (600, 3600, '50 min less than this time last week'),
+        (0, 3600, '1 h less than this time last week'),
+        (630, 600, 'Same as this time last week'),
+        (0, 0, null),
+      ]) {
+        await pumpFace(
+          tester,
+          WeekFaceView(
+            data: _weeks([
+              7200,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              total,
+            ], lastWeekSoFar: lastWeek),
+            size: size,
+            onOpen: () {},
+          ),
+        );
+        final shown = tester
+            .widgetList<Text>(find.byType(Text))
+            .map((text) => text.data?.replaceAll('\u00a0', ' '));
+        final label = tester
+            .getSemantics(find.byType(WeekFaceView))
+            .label
+            .replaceAll('\u00a0', ' ');
+        if (line == null) {
+          expect(shown, isNot(contains(contains('last week'))));
+          expect(label, isNot(contains('last week')));
+        } else {
+          expect(shown, contains(line));
+          expect(label, contains(line));
+        }
+      }
+    });
+  }
+
+  testWidgets('the comparison moves on with the clock', (tester) async {
+    final state = _State(courses: [course('math', 'Math')]);
+    await pump(tester, state);
+    expect(state.reads, 1);
+
+    await tester.pump(const Duration(minutes: 5));
+    expect(state.reads, 2);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(state.reads, 3);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(minutes: 10));
+    expect(state.reads, 3);
   });
 
   testWidgets('reads storage only when something stored changed', (
@@ -210,12 +300,41 @@ void main() {
     }
   });
 
+  testWidgets('a long comparison is never cut', (tester) async {
+    await tester.runAsync(loadRoboto);
+    for (final size in [HomeWidgetSize.medium, HomeWidgetSize.large]) {
+      for (final code in ['en', 'ru', 'kk']) {
+        for (final data in [
+          _weeks([45300], lastWeekSoFar: 60),
+          _weeks([60], lastWeekSoFar: 45300),
+        ]) {
+          await pumpFace(
+            tester,
+            WeekFaceView(data: data, size: size),
+            locale: Locale(code),
+            textScale: 1.3,
+          );
+          expect(tester.takeException(), isNull);
+          for (final text in find.byType(RichText).evaluate()) {
+            final paragraph = text.renderObject! as RenderParagraph;
+            expect(
+              paragraph.didExceedMaxLines,
+              isFalse,
+              reason: '$code ${paragraph.text.toPlainText()}',
+            );
+          }
+        }
+      }
+    }
+  });
+
   for (final size in HomeWidgetSize.values) {
     testWidgets('fits at ${size.name}', (tester) async {
       final long = WeekFaceData(
         start: DateTime(2026, 9, 7),
         days: List.filled(91, 36540),
         today: 86,
+        lastWeekSoFar: 0,
         topCourse: (
           name: 'Introduction to Mathematical Analysis',
           seconds: 360000,

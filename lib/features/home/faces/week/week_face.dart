@@ -17,6 +17,8 @@ import 'week_face_data.dart';
 import 'week_face_loader.dart';
 import 'week_face_view.dart';
 
+const _refreshEvery = Duration(minutes: 5);
+
 class WeekFace extends StatefulWidget {
   const WeekFace({super.key, required this.size, required this.actions});
 
@@ -33,12 +35,14 @@ class _WeekFaceState extends State<WeekFace> with FaceDay {
   WeekFaceData? _data;
   String? _loadedFor;
   int _loads = 0;
+  Timer? _refresh;
 
   @override
   void initState() {
     super.initState();
     _sync = context.read<SyncService>()..addAfterPullListener(_load);
     _sessions = Storage.sessionUpdates.listen((_) => _load());
+    _keepCurrent();
   }
 
   @override
@@ -58,6 +62,7 @@ class _WeekFaceState extends State<WeekFace> with FaceDay {
 
   @override
   void dispose() {
+    _refresh?.cancel();
     _sync.removeAfterPullListener(_load);
     _sessions.cancel();
     super.dispose();
@@ -65,6 +70,18 @@ class _WeekFaceState extends State<WeekFace> with FaceDay {
 
   @override
   void onNewDay() => _load();
+
+  @override
+  void onResume() {
+    _load();
+    _keepCurrent();
+  }
+
+  // the moment last week is cut at moves with the clock
+  void _keepCurrent() {
+    _refresh?.cancel();
+    _refresh = Timer.periodic(_refreshEvery, (_) => _load());
+  }
 
   Future<void> _load() async {
     final load = ++_loads;
@@ -119,6 +136,7 @@ WeekFaceData weekExample(AppLocalizations l10n, DateTime now) {
       for (final minutes in week) minutes * 60,
     ],
     today: weekFaceWeeks * 7 - 1,
+    lastWeekSoFar: 390 * 60,
     topCourse: (name: l10n.homeExampleCourseA, seconds: 255 * 60),
   );
 }

@@ -1496,11 +1496,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get skip => 'Өткізіп жіберу';
 
   @override
-  String streakDays(int count) {
-    return '$count күндік серия';
-  }
-
-  @override
   String get noStreakYet => 'Серия жоқ';
 
   @override
@@ -2527,24 +2522,6 @@ class AppLocalizationsKk extends AppLocalizations {
       'Кейбір өзгерістер синхрондалмады. Олар құрылғыда сақталды.';
 
   @override
-  String homeGoalProgress(String done, String goal) {
-    return 'Мақсат: $goal ішінен $done';
-  }
-
-  @override
-  String habitsDoneSummary(int done, int total) {
-    return '$total ішінен $done орындалды';
-  }
-
-  @override
-  String homeContinueCourse(String course) {
-    return 'Жалғастыру: $course';
-  }
-
-  @override
-  String get homeStartSession => 'Сеансты бастау';
-
-  @override
   String homeOf(String total) {
     return '/ $total';
   }
@@ -2682,16 +2659,16 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String homeWeekUp(String time) {
-    return 'Өткен аптадан $time артық';
+    return 'Бір апта бұрынғыдан $time артық';
   }
 
   @override
   String homeWeekDown(String time) {
-    return 'Өткен аптадан $time кем';
+    return 'Бір апта бұрынғыдан $time кем';
   }
 
   @override
-  String get homeWeekSame => 'Өткен аптадағыдай';
+  String get homeWeekSame => 'Бір апта бұрынғыдай';
 
   @override
   String get homeWeekStarts => 'Аптаңыз осыдан басталады';
@@ -2746,9 +2723,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get newsTitle => 'Жаңалықтар';
-
-  @override
-  String get newsAll => 'Барлығы';
 
   @override
   String get newsPinned => 'Бекітілген';

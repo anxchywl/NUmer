@@ -2866,12 +2866,6 @@ abstract class AppLocalizations {
   /// **'Skip'**
   String get skip;
 
-  /// No description provided for @streakDays.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{{count} day streak} other{{count} days streak}}'**
-  String streakDays(int count);
-
   /// No description provided for @noStreakYet.
   ///
   /// In en, this message translates to:
@@ -4684,30 +4678,6 @@ abstract class AppLocalizations {
   /// **'Some changes could not sync. They are kept on this device.'**
   String get homeSyncParked;
 
-  /// No description provided for @homeGoalProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'Goal: {done} of {goal}'**
-  String homeGoalProgress(String done, String goal);
-
-  /// No description provided for @habitsDoneSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'{done} of {total} done'**
-  String habitsDoneSummary(int done, int total);
-
-  /// No description provided for @homeContinueCourse.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue {course}'**
-  String homeContinueCourse(String course);
-
-  /// No description provided for @homeStartSession.
-  ///
-  /// In en, this message translates to:
-  /// **'Start session'**
-  String get homeStartSession;
-
   /// No description provided for @homeOf.
   ///
   /// In en, this message translates to:
@@ -4897,19 +4867,19 @@ abstract class AppLocalizations {
   /// No description provided for @homeWeekUp.
   ///
   /// In en, this message translates to:
-  /// **'Up {time} on last week'**
+  /// **'Up {time} on this time last week'**
   String homeWeekUp(String time);
 
   /// No description provided for @homeWeekDown.
   ///
   /// In en, this message translates to:
-  /// **'{time} less than last week'**
+  /// **'{time} less than this time last week'**
   String homeWeekDown(String time);
 
   /// No description provided for @homeWeekSame.
   ///
   /// In en, this message translates to:
-  /// **'Same as last week'**
+  /// **'Same as this time last week'**
   String get homeWeekSame;
 
   /// No description provided for @homeWeekStarts.
@@ -5007,12 +4977,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'News'**
   String get newsTitle;
-
-  /// No description provided for @newsAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get newsAll;
 
   /// No description provided for @newsPinned.
   ///

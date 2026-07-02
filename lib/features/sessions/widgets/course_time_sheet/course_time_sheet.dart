@@ -11,7 +11,6 @@ import 'package:numer_app/shared/widgets/app_toast.dart';
 import 'package:numer_app/shared/widgets/sheet_focus.dart';
 import 'package:numer_ui/numer_ui.dart';
 
-import '../../data/last_course_store.dart';
 import '../../models/active_session_info.dart';
 import '../../models/session_limits.dart';
 import 'course_time_footer.dart';

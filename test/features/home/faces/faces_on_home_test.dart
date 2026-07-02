@@ -1,289 +1,220 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:numer_app/features/gradus/gradus.dart';
-import 'package:numer_app/features/groups/groups.dart';
-import 'package:numer_app/features/home/faces/gpa/gpa_course_strip.dart';
-import 'package:numer_app/features/home/faces/group/nudge_button.dart';
+import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/features/home/faces/home_face.dart';
+import 'package:numer_app/features/home/faces/week/week_heat.dart';
+import 'package:numer_app/features/home/grid/home_grid_packing.dart';
 import 'package:numer_app/features/home/grid/home_widget.dart';
-import 'package:numer_app/features/home/home.dart';
-import 'package:numer_app/features/news/news.dart';
 import 'package:numer_ui/numer_ui.dart';
-import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../news/news_fakes.dart';
 import '../home_fakes.dart';
 import '../home_harness.dart';
-import 'group_fakes.dart';
+import 'face_harness.dart';
 
-const _hold = Duration(milliseconds: 550);
-
-class _Grades extends ChangeNotifier implements GradesStore {
-  @override
-  GradesOverview overview(String uid) => GradesOverview(
-    cgpa: 3.3,
-    current: SemesterResult(
-      id: 's',
-      name: 'Fall 2026',
-      gpa: 3.42,
-      credits: 54,
-      courses: [
-        for (var i = 0; i < 9; i++)
-          CourseResult(
-            id: '$i',
-            name: 'Course$i',
-            code: '',
-            credits: 6,
-            letter: 'B',
-            points: 3,
-          ),
-      ],
-    ),
-  );
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _Case {
-  const _Case(this.kind, this.size, this.target, this.opened);
-
-  final HomeWidgetKind kind;
-  final HomeWidgetSize size;
-
-  // a part inside the tile that reacts on its own
-  final Finder Function() target;
-  final String opened;
-}
-
-final _cases = [
-  for (final size in [HomeWidgetSize.medium, HomeWidgetSize.large])
-    _Case(HomeWidgetKind.gpa, size, () => find.text('Course1'), 'gpa'),
-  _Case(
-    HomeWidgetKind.gpa,
-    HomeWidgetSize.small,
-    () => find.text('Fall 2026'),
-    'gpa',
-  ),
-  for (final size in HomeWidgetSize.values)
-    _Case(HomeWidgetKind.group, size, () => find.text('Group g1'), 'groups'),
-  for (final size in HomeWidgetSize.values)
-    _Case(HomeWidgetKind.news, size, () => find.text('Exams'), 'news'),
+const _kinds = [
+  HomeWidgetKind.today,
+  HomeWidgetKind.habits,
+  HomeWidgetKind.upcoming,
+  HomeWidgetKind.week,
 ];
 
-void main() {
-  setUpAll(initializeDateFormatting);
+class _State extends FakeState {
+  _State() : super(courses: [course('math', 'Calculus')]);
 
-  setUp(() {
-    final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views
-        .cast<TestFlutterView>()
-        .first;
-    view.devicePixelRatio = 1;
-    view.physicalSize = const Size(390, 844);
-    addTearDown(view.reset);
-  });
+  @override
+  bool get isHydrated => true;
+  @override
+  int todaySecondsFor(String id) => 5400;
+  @override
+  int todayTotalSeconds() => 5400;
 
-  late HomeHarness home;
-  late FakeGroups groups;
+  @override
+  Future<List<Map<String, int>>> dailySeries(DateTime start, int days) async =>
+      [
+        for (var day = 0; day < days; day++) {'math': day % 5 * 1800},
+      ];
 
-  Future<void> pump(
-    WidgetTester tester,
-    HomeWidgetKind kind,
-    HomeWidgetSize size, {
-    Widget Function(Widget home)? around,
+  @override
+  Future<Map<String, int>> secondsByCourseBetween(
+    DateTime startLocal,
+    DateTime endLocal,
+  ) async => {'math': 7200};
+}
+
+class _Home {
+  _Home(this.tester, this.size);
+
+  final WidgetTester tester;
+  final HomeWidgetSize size;
+  final harness = HomeHarness(state: _State());
+
+  Future<void> open({
+    double width = 390,
+    Locale locale = const Locale('en'),
   }) async {
-    home = HomeHarness(
-      state: FakeState(),
-      feed: FakeFeed(
-        items: [announcement('Exams'), announcement('Second')],
-        fetchedAt: DateTime.now(),
-      ),
-    );
-    groups = FakeGroups();
-    await home.pump(
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = Size(width, 2400);
+    addTearDown(tester.view.reset);
+    await initializeDateFormatting();
+    await tester.runAsync(loadRoboto);
+    await harness.pump(
       tester,
-      stored: {
-        'home_layout_v1_u1': jsonEncode([
-          {'id': 1, 'kind': kind.name, 'size': size.name},
-        ]),
-      },
+      locale: locale,
       face: (kind, size) =>
-          HomeFace(kind: kind, size: size, actions: home.actions),
-      wrap: (screen) => MultiProvider(
-        providers: [
-          Provider<GroupService>.value(value: groups),
-          ChangeNotifierProvider<GradesStore>(create: (_) => _Grades()),
-          ChangeNotifierProvider<NewsReadStore>(
-            create: (_) => NewsReadStore(_prefs),
-          ),
-        ],
-        child: around?.call(screen) ?? screen,
-      ),
+          HomeFace(kind: kind, size: size, actions: harness.actions),
+      stored: {
+        'home_layout_v1_u1':
+            '[${[for (final (index, kind) in _kinds.indexed) '{"id":$index,"kind":"${kind.name}","size":"${size.name}"}'].join(',')}]',
+      },
     );
-    await tester.pump();
-    groups.memberships.add([membership('g1')]);
-    await tester.pump();
-    await tester.pump();
-    groups.stats.add(
-      statistics([
-        member('a', 90),
-        member('u1', 80),
-        member('b', 70),
-        member('x', 0),
-      ]),
-    );
-    // the finger pokes forever, so nothing here can settle
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    final soon = DateTime.now().add(const Duration(hours: 2));
+    for (final id in ['a', 'b']) {
+      await harness.upcoming.put(
+        'u1',
+        UpcomingItem(
+          id: id,
+          moduleId: 'clavis',
+          kind: UpcomingKind.pianoBooking,
+          title: 'Practice room',
+          startsAt: soon,
+          route: '/piano',
+        ),
+      );
+    }
+    harness.habits.emit([habit('Read'), habit('Water', target: 8)]);
+    await wait();
   }
 
-  Future<void> wait(WidgetTester tester) async {
-    for (var i = 0; i < 12; i++) {
+  // the edit mode never settles
+  Future<void> wait([int tenths = 12]) async {
+    for (var i = 0; i < tenths; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
 
-  // the scale of every pressable in the tile, 1 at rest
-  Iterable<double> scales(WidgetTester tester) => tester
-      .widgetList<Transform>(
-        find.descendant(
-          of: find.descendant(
-            of: find.byType(HomeFace),
-            matching: find.byType(NumerPressable),
-          ),
-          matching: find.byType(Transform),
-        ),
-      )
-      .map((transform) => transform.transform.storage[0]);
+  Finder face(HomeWidgetKind kind) => find.byWidgetPredicate(
+    (widget) => widget is HomeFace && widget.kind == kind,
+  );
 
-  Future<void> close(WidgetTester tester) =>
-      tester.pumpWidget(const SizedBox());
+  // the tile itself, then everything on it that reacts to a finger
+  List<Offset> spots(HomeWidgetKind kind) => [
+    tester.getTopLeft(face(kind)) + const Offset(6, 60),
+    for (final type in [NumerPressable, WeekHeat])
+      for (final part
+          in find
+              .descendant(of: face(kind), matching: find.byType(type))
+              .evaluate()
+              .skip(type == NumerPressable ? 1 : 0))
+        tester.getCenter(find.byElementPredicate((e) => e == part)),
+  ];
 
-  setUp(() async {
-    SharedPreferences.setMockInitialValues({});
-    _prefs = await SharedPreferences.getInstance();
-  });
-
-  for (final it in _cases) {
-    final name = '${it.kind.name} ${it.size.name}';
-
-    testWidgets('$name opens on a tap', (tester) async {
-      await pump(tester, it.kind, it.size);
-      await tester.tap(it.target());
-      await wait(tester);
-      if (it.kind == HomeWidgetKind.news) {
-        expect(find.byType(HomeFace), findsNothing);
-        expect(_prefs.getStringList('home_news_read_v1_u1'), ['Exams']);
-      } else {
-        expect(home.opened, [it.opened]);
-      }
-      await close(tester);
-    });
-
-    testWidgets('$name held opens the menu and is let go', (tester) async {
-      await pump(tester, it.kind, it.size);
-      final finger = await tester.startGesture(tester.getCenter(it.target()));
-      await tester.pump(_hold);
-      await wait(tester);
-      expect(home.grid(tester).isMenuOpen, isTrue);
-      expect(scales(tester), everyElement(closeTo(1, 0.001)));
-      await finger.up();
-      await wait(tester);
-      expect(home.opened, isEmpty);
-      expect(scales(tester), everyElement(closeTo(1, 0.001)));
-      await close(tester);
-    });
-
-    testWidgets('$name ignores taps while home is edited', (tester) async {
-      await pump(tester, it.kind, it.size);
-      home.grid(tester).enterEdit();
-      await wait(tester);
-      await tester.tap(it.target(), warnIfMissed: false);
-      await wait(tester);
-      expect(home.opened, isEmpty);
-      expect(find.byType(NewsScreen), findsNothing);
-      expect(it.target(), findsOneWidget);
-      await close(tester);
-    });
-  }
-
-  testWidgets('done and the finger answer on home, not while editing', (
-    tester,
-  ) async {
-    await pump(tester, HomeWidgetKind.news, HomeWidgetSize.medium);
-    final done = find.descendant(
-      of: find.byType(HomeFace),
-      matching: find.text('Done'),
-    );
-    await tester.tap(done);
-    await wait(tester);
-    expect(find.text('Second'), findsOneWidget);
-    home.grid(tester).enterEdit();
-    await wait(tester);
-    await tester.tap(done, warnIfMissed: false);
-    await wait(tester);
-    expect(find.text('Second'), findsOneWidget);
-    await close(tester);
-
-    await pump(tester, HomeWidgetKind.group, HomeWidgetSize.large);
-    home.grid(tester).enterEdit();
-    await wait(tester);
-    await tester.tap(find.byType(NudgeButton), warnIfMissed: false);
-    await wait(tester);
-    expect(groups.nudged, isEmpty);
-    home.grid(tester).leaveEdit();
-    await wait(tester);
-    await tester.tap(find.byType(NudgeButton));
-    await wait(tester);
-    expect(groups.nudged, ['x']);
-    expect(home.opened, isEmpty);
-    await close(tester);
-  });
-
-  testWidgets('the courses scroll without moving the tile or the tabs', (
-    tester,
-  ) async {
-    for (final size in [HomeWidgetSize.medium, HomeWidgetSize.large]) {
-      final pages = PageController();
-      addTearDown(pages.dispose);
-      await pump(
-        tester,
-        HomeWidgetKind.gpa,
-        size,
-        around: (screen) =>
-            PageView(controller: pages, children: [screen, const SizedBox()]),
-      );
-      final at = home.tile(tester, 1);
-      final strip = tester.state<ScrollableState>(
-        find.descendant(
-          of: find.byType(GpaStrip),
-          matching: find.byType(Scrollable),
-        ),
-      );
-      // slow enough that the hold would have run out under the finger
-      final finger = await tester.startGesture(
-        tester.getCenter(find.text('Course1')),
-      );
-      for (var i = 0; i < 12; i++) {
-        await finger.moveBy(const Offset(-10, 0));
-        await tester.pump(const Duration(milliseconds: 80));
-      }
-      expect(home.grid(tester).heldId, isNull);
-      expect(strip.position.pixels, greaterThan(50));
-      await finger.up();
-      await wait(tester);
-      expect(home.grid(tester).isMenuOpen, isFalse);
-      expect(home.grid(tester).isEditing, isFalse);
-      expect(home.tile(tester, 1), at);
-      expect(pages.page, 0);
-      expect(home.opened, isEmpty);
-      await close(tester);
+  // how far the most pressed part is from its rest
+  double get pressed {
+    var most = 0.0;
+    for (final element
+        in find
+            .descendant(
+              of: find.byType(NumerPressable),
+              matching: find.byType(Transform),
+            )
+            .evaluate()) {
+      final scale = (element.widget as Transform).transform.storage[0];
+      if ((1 - scale).abs() > most) most = (1 - scale).abs();
     }
-  });
+    for (final element
+        in find
+            .descendant(
+              of: find.byType(WeekHeat),
+              matching: find.byType(CustomPaint),
+            )
+            .evaluate()) {
+      final painter = (element.widget as CustomPaint).painter as dynamic;
+      // ignore: avoid_dynamic_calls
+      final press = painter.press.value as double;
+      if (press.abs() > most) most = press.abs();
+    }
+    return most;
+  }
 }
 
-late SharedPreferences _prefs;
+void main() {
+  for (final size in HomeWidgetSize.values) {
+    testWidgets('a hold on any part of a ${size.name} tile lets go of it', (
+      tester,
+    ) async {
+      final home = _Home(tester, size);
+      await home.open();
+      final grid = home.harness.grid(tester);
+      for (final kind in _kinds) {
+        for (final spot in home.spots(kind)) {
+          final finger = await tester.startGesture(spot);
+          await home.wait(3);
+          expect(home.pressed, greaterThan(0.01), reason: '$kind $spot');
+          await home.wait(9);
+          expect(grid.isMenuOpen, isTrue, reason: '$kind $spot');
+          expect(home.pressed, lessThan(0.005), reason: '$kind $spot');
+          await finger.up();
+          await home.wait();
+          expect(home.pressed, lessThan(0.005), reason: '$kind $spot');
+          grid.closeMenu();
+          await home.wait();
+        }
+      }
+      expect(home.harness.opened, isEmpty);
+      expect(home.harness.upcomingOpened, isEmpty);
+    });
+
+    testWidgets('editing ignores taps on a ${size.name} tile', (tester) async {
+      final home = _Home(tester, size);
+      await home.open();
+      home.harness.grid(tester).enterEdit();
+      await home.wait();
+      for (final kind in _kinds) {
+        for (final spot in home.spots(kind)) {
+          await tester.tapAt(spot);
+          await home.wait(3);
+          expect(home.pressed, lessThan(0.005), reason: '$kind $spot');
+          home.harness.grid(tester).closeMenu();
+          await home.wait(3);
+        }
+      }
+      expect(tester.takeException(), isNull);
+      expect(home.harness.opened, isEmpty);
+      expect(home.harness.upcomingOpened, isEmpty);
+    });
+
+    for (final (width, locale) in const [(320.0, 'ru'), (430.0, 'kk')]) {
+      testWidgets('${size.name} tiles fill a ${width.toInt()} point phone', (
+        tester,
+      ) async {
+        final home = _Home(tester, size);
+        await home.open(width: width, locale: Locale(locale));
+        expect(tester.takeException(), isNull);
+
+        final scale = (width - HomeGrid.side * 2) / HomeGrid.width;
+        for (final (id, kind) in _kinds.indexed) {
+          final shown = tester.getRect(home.face(kind));
+          expect(shown.width, closeTo(homeTileSize(size).width * scale, 0.5));
+          expect(shown.height, closeTo(homeTileSize(size).height * scale, 0.5));
+          expect(home.harness.tile(tester, id).width, closeTo(shown.width, 1));
+        }
+
+        for (final (kind, opens) in const [
+          (HomeWidgetKind.today, 'study'),
+          (HomeWidgetKind.habits, 'habits'),
+          (HomeWidgetKind.week, 'study'),
+        ]) {
+          home.harness.opened.clear();
+          await tester.tapAt(home.spots(kind).first);
+          await home.wait(5);
+          expect(home.harness.opened, [opens], reason: '$kind');
+        }
+        await tester.tapAt(tester.getCenter(find.text('Practice room').first));
+        await home.wait(5);
+        expect(home.harness.upcomingOpened, hasLength(1));
+      });
+    }
+  }
+}

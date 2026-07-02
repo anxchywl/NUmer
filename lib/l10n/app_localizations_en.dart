@@ -1496,17 +1496,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get skip => 'Skip';
 
   @override
-  String streakDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count days streak',
-      one: '$count day streak',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get noStreakYet => 'No streak yet';
 
   @override
@@ -2549,24 +2538,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Some changes could not sync. They are kept on this device.';
 
   @override
-  String homeGoalProgress(String done, String goal) {
-    return 'Goal: $done of $goal';
-  }
-
-  @override
-  String habitsDoneSummary(int done, int total) {
-    return '$done of $total done';
-  }
-
-  @override
-  String homeContinueCourse(String course) {
-    return 'Continue $course';
-  }
-
-  @override
-  String get homeStartSession => 'Start session';
-
-  @override
   String homeOf(String total) {
     return 'of $total';
   }
@@ -2707,16 +2678,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeWeekUp(String time) {
-    return 'Up $time on last week';
+    return 'Up $time on this time last week';
   }
 
   @override
   String homeWeekDown(String time) {
-    return '$time less than last week';
+    return '$time less than this time last week';
   }
 
   @override
-  String get homeWeekSame => 'Same as last week';
+  String get homeWeekSame => 'Same as this time last week';
 
   @override
   String get homeWeekStarts => 'Your week starts here';
@@ -2771,9 +2742,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newsTitle => 'News';
-
-  @override
-  String get newsAll => 'All';
 
   @override
   String get newsPinned => 'Pinned';

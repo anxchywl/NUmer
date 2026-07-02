@@ -1498,18 +1498,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skip => 'Пропустить';
 
   @override
-  String streakDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count-дневная серия',
-      few: '$count-дневная серия',
-      one: '$count-дневная серия',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get noStreakYet => 'Серии пока нет';
 
   @override
@@ -2554,24 +2542,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Часть изменений не синхронизировалась. Они сохранены на устройстве.';
 
   @override
-  String homeGoalProgress(String done, String goal) {
-    return 'Цель: $done из $goal';
-  }
-
-  @override
-  String habitsDoneSummary(int done, int total) {
-    return '$done из $total выполнено';
-  }
-
-  @override
-  String homeContinueCourse(String course) {
-    return 'Продолжить: $course';
-  }
-
-  @override
-  String get homeStartSession => 'Начать сеанс';
-
-  @override
   String homeOf(String total) {
     return 'из $total';
   }
@@ -2721,16 +2691,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String homeWeekUp(String time) {
-    return 'На $time больше, чем на прошлой';
+    return 'На $time больше, чем неделю назад';
   }
 
   @override
   String homeWeekDown(String time) {
-    return 'На $time меньше, чем на прошлой';
+    return 'На $time меньше, чем неделю назад';
   }
 
   @override
-  String get homeWeekSame => 'Как на прошлой неделе';
+  String get homeWeekSame => 'Как неделю назад';
 
   @override
   String get homeWeekStarts => 'Неделя начнётся здесь';
@@ -2785,9 +2755,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get newsTitle => 'Новости';
-
-  @override
-  String get newsAll => 'Все';
 
   @override
   String get newsPinned => 'Закреплено';

@@ -673,15 +673,7 @@
     }
   },
   "skip": "Skip",
-  "streakDays": "{count, plural, one{{count} day streak} other{{count} days streak}}",
   "noStreakYet": "No streak yet",
-  "@streakDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "nudgeWaitMinutes": "Please wait {minutes} {minutes, plural, one{minute} other{minutes}} before nudging again.",
   "@nudgeWaitMinutes": {
     "placeholders": {
@@ -1238,37 +1230,6 @@
   "homeWidgetNewsInfo": "Read the latest from campus.",
   "homeSyncFailed": "Could not sync. Your changes are saved on this device.",
   "homeSyncParked": "Some changes could not sync. They are kept on this device.",
-  "homeGoalProgress": "Goal: {done} of {goal}",
-  "@homeGoalProgress": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
-  "habitsDoneSummary": "{done} of {total} done",
-  "@habitsDoneSummary": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "homeContinueCourse": "Continue {course}",
-  "@homeContinueCourse": {
-    "placeholders": {
-      "course": {
-        "type": "String"
-      }
-    }
-  },
-  "homeStartSession": "Start session",
   "homeOf": "of {total}",
   "@homeOf": {
     "placeholders": {
@@ -1383,7 +1344,7 @@
   "homeUpcomingBooking": "Booking",
   "homeUpcomingEvent": "Event",
   "homeWeekTitle": "This week",
-  "homeWeekUp": "Up {time} on last week",
+  "homeWeekUp": "Up {time} on this time last week",
   "@homeWeekUp": {
     "placeholders": {
       "time": {
@@ -1391,7 +1352,7 @@
       }
     }
   },
-  "homeWeekDown": "{time} less than last week",
+  "homeWeekDown": "{time} less than this time last week",
   "@homeWeekDown": {
     "placeholders": {
       "time": {
@@ -1399,7 +1360,7 @@
       }
     }
   },
-  "homeWeekSame": "Same as last week",
+  "homeWeekSame": "Same as this time last week",
   "homeWeekStarts": "Your week starts here",
   "homeWeekStudyOnce": "Study once to fill the bars",
   "homeWeekDaysHere": "Days show up here",
@@ -1440,7 +1401,6 @@
     }
   },
   "newsTitle": "News",
-  "newsAll": "All",
   "newsPinned": "Pinned",
   "newsEmpty": "No news yet.",
   "newsRefresh": "Refresh",
