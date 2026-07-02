@@ -2721,16 +2721,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String homeWeekUp(String time) {
-    return 'На $time больше, чем на прошлой';
+    return 'На $time больше, чем неделю назад';
   }
 
   @override
   String homeWeekDown(String time) {
-    return 'На $time меньше, чем на прошлой';
+    return 'На $time меньше, чем неделю назад';
   }
 
   @override
-  String get homeWeekSame => 'Как на прошлой неделе';
+  String get homeWeekSame => 'Как неделю назад';
 
   @override
   String get homeWeekStarts => 'Неделя начнётся здесь';

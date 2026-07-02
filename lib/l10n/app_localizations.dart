@@ -4897,19 +4897,19 @@ abstract class AppLocalizations {
   /// No description provided for @homeWeekUp.
   ///
   /// In en, this message translates to:
-  /// **'Up {time} on last week'**
+  /// **'Up {time} on this time last week'**
   String homeWeekUp(String time);
 
   /// No description provided for @homeWeekDown.
   ///
   /// In en, this message translates to:
-  /// **'{time} less than last week'**
+  /// **'{time} less than this time last week'**
   String homeWeekDown(String time);
 
   /// No description provided for @homeWeekSame.
   ///
   /// In en, this message translates to:
-  /// **'Same as last week'**
+  /// **'Same as this time last week'**
   String get homeWeekSame;
 
   /// No description provided for @homeWeekStarts.

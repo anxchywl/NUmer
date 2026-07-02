@@ -56,13 +56,16 @@ class WeekLarge extends StatelessWidget {
           )
         else
           WeekTotal(data: data, isLarge: true),
-        const SizedBox(height: 2),
-        Text(
-          data.isFresh ? texts.l10n.homeWeekStudyOnce : texts.difference,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: text.label.copyWith(fontWeight: FontWeight.w400),
-        ),
+        if (data.isFresh ? texts.l10n.homeWeekStudyOnce : texts.difference
+            case final line?) ...[
+          const SizedBox(height: 2),
+          Text(
+            line,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.label.copyWith(fontWeight: FontWeight.w400),
+          ),
+        ],
       ],
     );
   }
@@ -72,7 +75,7 @@ class WeekLarge extends StatelessWidget {
       firstDay: 0,
       cell: _cell,
       radius: 6,
-      pitch: Offset(_columnPitch, data.isFresh ? 33 : 23),
+      pitch: Offset(_columnPitch, data.bestDay == null ? 33 : 23),
       isByColumn: true,
     );
     final style = context.text.micro;

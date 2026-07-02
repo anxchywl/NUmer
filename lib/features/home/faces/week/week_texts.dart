@@ -46,8 +46,9 @@ class WeekTexts {
 
   String _capital(String word) => toBeginningOfSentenceCase(word);
 
-  String get difference {
+  String? get difference {
     final change = data.difference;
+    if (change == null) return null;
     // less than a minute would read as up 0 min
     if (change.abs() < 60) return l10n.homeWeekSame;
     final time = formatDuration(l10n, change.abs()).replaceAll(' ', '\u00a0');
@@ -61,7 +62,7 @@ class WeekTexts {
     return [
       l10n.homeWeekTitle,
       formatDuration(l10n, data.total),
-      difference,
+      ?difference,
       if (best != null)
         '${l10n.bestDay} ${dayName(best)} '
             '${formatDuration(l10n, data.thisWeek[best])}',

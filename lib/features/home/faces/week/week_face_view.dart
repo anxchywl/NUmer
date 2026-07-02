@@ -96,12 +96,15 @@ class WeekFaceView extends StatelessWidget {
               )
             else
               WeekTotal(data: data),
-            const SizedBox(height: NumerSpace.xs),
-            Text(
-              data.isFresh ? texts.l10n.homeWeekOnceStudied : texts.difference,
-              maxLines: 2,
-              style: context.text.label.copyWith(fontWeight: FontWeight.w400),
-            ),
+            if (data.isFresh ? texts.l10n.homeWeekOnceStudied : texts.difference
+                case final line?) ...[
+              const SizedBox(height: NumerSpace.xs),
+              Text(
+                line,
+                maxLines: 3,
+                style: context.text.label.copyWith(fontWeight: FontWeight.w400),
+              ),
+            ],
           ],
         ),
       ),

@@ -1254,7 +1254,7 @@
   "homeUpcomingBooking": "Бронь",
   "homeUpcomingEvent": "Событие",
   "homeWeekTitle": "Эта неделя",
-  "homeWeekUp": "На {time} больше, чем на прошлой",
+  "homeWeekUp": "На {time} больше, чем неделю назад",
   "@homeWeekUp": {
     "placeholders": {
       "time": {
@@ -1262,7 +1262,7 @@
       }
     }
   },
-  "homeWeekDown": "На {time} меньше, чем на прошлой",
+  "homeWeekDown": "На {time} меньше, чем неделю назад",
   "@homeWeekDown": {
     "placeholders": {
       "time": {
@@ -1270,7 +1270,7 @@
       }
     }
   },
-  "homeWeekSame": "Как на прошлой неделе",
+  "homeWeekSame": "Как неделю назад",
   "homeWeekStarts": "Неделя начнётся здесь",
   "homeWeekStudyOnce": "Позанимайтесь, и здесь появятся дни",
   "homeWeekDaysHere": "Здесь появятся дни",

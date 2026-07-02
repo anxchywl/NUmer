@@ -112,6 +112,12 @@ class FakeShellState extends ChangeNotifier implements AppState {
       List.generate(days, (_) => const {});
 
   @override
+  Future<Map<String, int>> secondsByCourseBetween(
+    DateTime startLocal,
+    DateTime endLocal,
+  ) async => const {};
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 

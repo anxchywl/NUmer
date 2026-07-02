@@ -2707,16 +2707,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeWeekUp(String time) {
-    return 'Up $time on last week';
+    return 'Up $time on this time last week';
   }
 
   @override
   String homeWeekDown(String time) {
-    return '$time less than last week';
+    return '$time less than this time last week';
   }
 
   @override
-  String get homeWeekSame => 'Same as last week';
+  String get homeWeekSame => 'Same as this time last week';
 
   @override
   String get homeWeekStarts => 'Your week starts here';

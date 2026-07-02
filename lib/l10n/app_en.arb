@@ -1383,7 +1383,7 @@
   "homeUpcomingBooking": "Booking",
   "homeUpcomingEvent": "Event",
   "homeWeekTitle": "This week",
-  "homeWeekUp": "Up {time} on last week",
+  "homeWeekUp": "Up {time} on this time last week",
   "@homeWeekUp": {
     "placeholders": {
       "time": {
@@ -1391,7 +1391,7 @@
       }
     }
   },
-  "homeWeekDown": "{time} less than last week",
+  "homeWeekDown": "{time} less than this time last week",
   "@homeWeekDown": {
     "placeholders": {
       "time": {
@@ -1399,7 +1399,7 @@
       }
     }
   },
-  "homeWeekSame": "Same as last week",
+  "homeWeekSame": "Same as this time last week",
   "homeWeekStarts": "Your week starts here",
   "homeWeekStudyOnce": "Study once to fill the bars",
   "homeWeekDaysHere": "Days show up here",

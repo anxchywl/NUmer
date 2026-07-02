@@ -10,6 +10,7 @@ class WeekFaceData {
     required this.start,
     required this.days,
     required this.today,
+    required this.lastWeekSoFar,
     this.topCourse,
   });
 
@@ -21,6 +22,9 @@ class WeekFaceData {
 
   // the place of today in days
   final int today;
+
+  // seconds of last week up to the same weekday and time of day
+  final int lastWeekSoFar;
   final TopCourse? topCourse;
 
   List<int> get thisWeek => days.sublist(days.length - 7);
@@ -29,8 +33,9 @@ class WeekFaceData {
 
   int get total => _sum(thisWeek);
 
-  int get difference =>
-      total - _sum(days.sublist(days.length - 14, days.length - 7));
+  // null when neither week has study to compare
+  int? get difference =>
+      total == 0 && lastWeekSoFar == 0 ? null : total - lastWeekSoFar;
 
   bool get isFresh => days.every((seconds) => seconds == 0);
 
