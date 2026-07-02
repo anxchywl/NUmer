@@ -106,7 +106,7 @@ class WeekFaceView extends StatelessWidget {
         ),
       ),
       const Spacer(),
-      _Weeks(data: data, texts: texts),
+      _Weeks(data: data, texts: texts, onOpen: onOpen),
     ],
   );
 }
@@ -140,10 +140,11 @@ const _rowPitch = 20.0;
 
 // the last six weeks, one row each
 class _Weeks extends StatelessWidget {
-  const _Weeks({required this.data, required this.texts});
+  const _Weeks({required this.data, required this.texts, this.onOpen});
 
   final WeekFaceData data;
   final WeekTexts texts;
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -179,7 +180,7 @@ class _Weeks extends StatelessWidget {
             Positioned(
               left: 26,
               top: 18,
-              child: WeekHeat(data: data, layout: layout),
+              child: WeekHeat(data: data, layout: layout, onTap: onOpen),
             ),
           ],
         ),

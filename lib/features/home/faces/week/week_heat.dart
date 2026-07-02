@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
@@ -47,10 +46,18 @@ class HeatLayout {
 
 // one painter and one spring, a widget per day would be ninety of them
 class WeekHeat extends StatefulWidget {
-  const WeekHeat({super.key, required this.data, required this.layout});
+  const WeekHeat({
+    super.key,
+    required this.data,
+    required this.layout,
+    this.onTap,
+  });
 
   final WeekFaceData data;
   final HeatLayout layout;
+
+  // what the tile opens, a day has nothing of its own
+  final VoidCallback? onTap;
 
   @override
   State<WeekHeat> createState() => _WeekHeatState();
@@ -63,7 +70,6 @@ class _WeekHeatState extends State<WeekHeat>
     value: 0,
   );
   int? _pressed;
-  Offset _downAt = Offset.zero;
 
   @override
   void dispose() {
@@ -71,10 +77,9 @@ class _WeekHeatState extends State<WeekHeat>
     super.dispose();
   }
 
-  void _down(PointerDownEvent event) {
+  void _down(TapDownDetails details) {
     if (MediaQuery.disableAnimationsOf(context)) return;
-    _downAt = event.localPosition;
-    final day = widget.layout.dayAt(event.localPosition);
+    final day = widget.layout.dayAt(details.localPosition);
     if (day > widget.data.today) return;
     setState(() => _pressed = day);
     _spring(1, NumerSpring.press);
@@ -87,16 +92,15 @@ class _WeekHeatState extends State<WeekHeat>
   void _spring(double target, NumerSpring spring) =>
       _press.springTo(target, spring, velocity: _press.velocity);
 
-  // a listener stays out of the tap, so the tile under it still opens
+  // a tap, so a hold that opens the menu of the tile or a scroll cancels it
   @override
-  Widget build(BuildContext context) => Listener(
+  Widget build(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.opaque,
-    onPointerDown: _down,
-    onPointerMove: (event) {
-      if ((event.localPosition - _downAt).distance > kTouchSlop) _release();
-    },
-    onPointerUp: (_) => _release(),
-    onPointerCancel: (_) => _release(),
+    excludeFromSemantics: true,
+    onTapDown: _down,
+    onTapUp: (_) => _release(),
+    onTapCancel: _release,
+    onTap: widget.onTap,
     child: RepaintBoundary(
       child: CustomPaint(
         size: widget.layout.sizeFor(widget.data.days.length),

@@ -103,7 +103,7 @@ class WeekLarge extends StatelessWidget {
             Positioned(
               left: _labelColumn,
               top: _monthRow,
-              child: WeekHeat(data: data, layout: layout),
+              child: WeekHeat(data: data, layout: layout, onTap: onOpen),
             ),
           ],
         ),
