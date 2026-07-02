@@ -525,15 +525,7 @@
     }
   },
   "skip": "Пропустить",
-  "streakDays": "{count, plural, one{{count}-дневная серия} few{{count}-дневная серия} other{{count}-дневная серия}}",
   "noStreakYet": "Серии пока нет",
-  "@streakDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "nudgeWaitMinutes": "Пожалуйста, подождите {minutes} {minutes, plural, one{минуту} few{минуты} other{минут}} перед повторным подталкиванием.",
   "@nudgeWaitMinutes": {
     "placeholders": {
@@ -1109,37 +1101,6 @@
   "homeWidgetNewsInfo": "Последние новости кампуса.",
   "homeSyncFailed": "Не удалось синхронизировать. Изменения сохранены на устройстве.",
   "homeSyncParked": "Часть изменений не синхронизировалась. Они сохранены на устройстве.",
-  "homeGoalProgress": "Цель: {done} из {goal}",
-  "@homeGoalProgress": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
-  "habitsDoneSummary": "{done} из {total} выполнено",
-  "@habitsDoneSummary": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "homeContinueCourse": "Продолжить: {course}",
-  "@homeContinueCourse": {
-    "placeholders": {
-      "course": {
-        "type": "String"
-      }
-    }
-  },
-  "homeStartSession": "Начать сеанс",
   "homeOf": "из {total}",
   "@homeOf": {
     "placeholders": {
@@ -1311,7 +1272,6 @@
     }
   },
   "newsTitle": "Новости",
-  "newsAll": "Все",
   "newsPinned": "Закреплено",
   "newsEmpty": "Новостей пока нет.",
   "newsRefresh": "Обновить",

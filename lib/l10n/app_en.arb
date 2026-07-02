@@ -673,15 +673,7 @@
     }
   },
   "skip": "Skip",
-  "streakDays": "{count, plural, one{{count} day streak} other{{count} days streak}}",
   "noStreakYet": "No streak yet",
-  "@streakDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "nudgeWaitMinutes": "Please wait {minutes} {minutes, plural, one{minute} other{minutes}} before nudging again.",
   "@nudgeWaitMinutes": {
     "placeholders": {
@@ -1238,37 +1230,6 @@
   "homeWidgetNewsInfo": "Read the latest from campus.",
   "homeSyncFailed": "Could not sync. Your changes are saved on this device.",
   "homeSyncParked": "Some changes could not sync. They are kept on this device.",
-  "homeGoalProgress": "Goal: {done} of {goal}",
-  "@homeGoalProgress": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
-  "habitsDoneSummary": "{done} of {total} done",
-  "@habitsDoneSummary": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "homeContinueCourse": "Continue {course}",
-  "@homeContinueCourse": {
-    "placeholders": {
-      "course": {
-        "type": "String"
-      }
-    }
-  },
-  "homeStartSession": "Start session",
   "homeOf": "of {total}",
   "@homeOf": {
     "placeholders": {
@@ -1440,7 +1401,6 @@
     }
   },
   "newsTitle": "News",
-  "newsAll": "All",
   "newsPinned": "Pinned",
   "newsEmpty": "No news yet.",
   "newsRefresh": "Refresh",

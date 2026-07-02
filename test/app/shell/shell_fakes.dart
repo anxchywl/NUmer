@@ -17,7 +17,6 @@ import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/features/news/news.dart';
-import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
@@ -172,7 +171,6 @@ Future<void> pumpShell(
   NotificationPermission? permission,
 }) async {
   final prefs = await SharedPreferences.getInstance();
-  final lastCourse = LastCourseStore(prefs);
   await tester.pumpWidget(
     MultiProvider(
       providers: [
@@ -192,7 +190,6 @@ Future<void> pumpShell(
             signOut: () async {},
           ),
         ),
-        ChangeNotifierProvider<LastCourseStore>.value(value: lastCourse),
         ChangeNotifierProvider<HomeLayoutStore>(
           create: (_) => HomeLayoutStore(prefs),
         ),

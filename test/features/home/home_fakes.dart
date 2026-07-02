@@ -49,7 +49,6 @@ class FakeState extends ChangeNotifier implements AppState {
   List<Course> courses;
   ProgressView goals;
   int studiedSeconds = 0;
-  bool startAccepted = true;
 
   @override
   Map<String, bool> timerRunning = {};
@@ -99,13 +98,6 @@ class FakeState extends ChangeNotifier implements AppState {
   bool get courseSheetOpen => _sheetOpen;
   @override
   void setCourseSheetOpen(bool open) => _sheetOpen = open;
-
-  @override
-  bool startTimer(String id) => startAccepted;
-  @override
-  bool startStopwatch(String id) => startAccepted;
-  @override
-  bool startPomodoro(String id) => startAccepted;
 
   @override
   Duration currentElapsedTimer(String id) => Duration.zero;

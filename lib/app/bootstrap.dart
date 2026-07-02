@@ -41,7 +41,6 @@ import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/features/news/news.dart';
-import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/shared/widgets/loading_screen.dart';
 
 // the native splash screens use the same two colours
@@ -337,9 +336,6 @@ class NumerBootstrapApp extends StatelessWidget {
               GroupService(profileSource: context.read<PublicProfileSource>()),
         ),
         Provider<HabitService>(create: (_) => HabitService()),
-        ChangeNotifierProvider<LastCourseStore>(
-          create: (_) => LastCourseStore(prefs),
-        ),
         ChangeNotifierProvider<HomeLayoutStore>(
           create: (_) => HomeLayoutStore(prefs),
         ),

@@ -12,7 +12,6 @@ import 'package:numer_app/features/home/grid/home_tile_surface.dart';
 import 'package:numer_app/features/home/grid/home_widget.dart';
 import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/features/news/news.dart';
-import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
@@ -33,7 +32,6 @@ class HomeHarness {
   final auth = FakeAuth();
   final habits = FakeHabits();
   final session = CountingSession();
-  late final LastCourseStore lastCourse;
   late final UpcomingStore upcoming;
   final upcomingOpened = <UpcomingItem>[];
   final opened = <String>[];
@@ -56,7 +54,6 @@ class HomeHarness {
   }) async {
     SharedPreferences.setMockInitialValues(stored);
     final prefs = await SharedPreferences.getInstance();
-    lastCourse = LastCourseStore(prefs);
     upcoming = UpcomingStore(prefs, cancelNotification: (_) async {});
     layout = HomeLayoutStore(prefs);
     actions = _actions(hasGpa: hasGpa);
@@ -72,7 +69,6 @@ class HomeHarness {
           ChangeNotifierProvider<AppState>.value(value: state),
           ChangeNotifierProvider<SyncService>.value(value: sync),
           ChangeNotifierProvider<AuthController>.value(value: auth),
-          ChangeNotifierProvider<LastCourseStore>.value(value: lastCourse),
           ChangeNotifierProvider<HomeLayoutStore>.value(value: layout),
           Provider<HabitService>.value(value: habits),
           Provider<ModuleSession>.value(value: session),
