@@ -555,7 +555,7 @@ Every screen that loads data ships all four states. A widget test covers each.
 
 | State | Rule |
 |---|---|
-| Loading | Show cached content if any exists. Otherwise show nothing for the first 300 ms, then `NumerSkeleton`. Never a full-screen or centred spinner |
+| Loading | Show cached content if any exists. Otherwise show nothing for the first 300 ms, then `NumerSkeleton`. Never a full-screen or centred spinner. The start of the app is the exception, [section 7.3](#73-launch) |
 | Empty | One plain sentence in `body`, `onSurfaceVariant`, centred, 32 below the header, plus one action (a text or primary button). No illustration, no large icon |
 | Error | One sentence that names what failed, and "Retry". Same layout as empty |
 | Offline | Keep showing what is cached and keep local actions working. Say it once, in `meta` text, not in a banner that pushes content |
@@ -588,7 +588,7 @@ From `NumerMotion`:
 - Curves: `Curves.easeOutCubic` for entering and moving, `Curves.easeInCubic` for leaving.
 - Page transitions are the platform defaults. Do not write custom route transitions.
 - Motion exists only to show a change of state. No entrance animation on load, no staggered
-  lists, no looping animation, no parallax.
+  lists, no looping animation, no parallax. The one exception is the [launch](#73-launch).
 - Reduce motion: get durations through `NumerMotion.of(context, token)`, which returns
   `Duration.zero` when `MediaQuery.disableAnimationsOf(context)` is true.
 - Lists use `ListView.builder` or slivers. An animating element sits in a `RepaintBoundary`.
@@ -603,6 +603,27 @@ From `NumerMotion`:
 | none | navigation, tab changes, errors, opening sheets |
 
 At most one haptic per user action.
+
+### 7.3 Launch
+
+One picture (`lib/app/launch/`) lies above every page from the first Flutter frame until Home:
+a quiet sky, a dive into a galaxy, ten stars joined by thin lines into an N, then Home. The
+letter is never bold. Colours come from the primary and surface roles in light and dark.
+
+| Case | What plays |
+|---|---|
+| Home is ready within 150 ms | only the N; Home starts to appear about 0.8 s after the first frame |
+| Home needs longer | the galaxy turns until Home is ready, then the dive and the N, at most 1.6 s |
+| The account finished its profile setup just now | the whole picture once, 6.75 s until Home appears; a tap skips ahead |
+| Sign-in, code, terms, profile setup, required update, a load error | the picture fades away in 240 ms and takes no touches |
+| Reduce motion | no sky: the splash colour fades to the page in 200 ms; a wait over 1 s shows the plain loading message |
+
+- It starts from the native splash colours and has no text. Screen readers hear the loading
+  label of the page under it.
+- Pieces of Home come in with `EntranceReveal` (`lib/shared/launch/entrance_reveal.dart`):
+  the header, each tile in order, the tab bar. A piece with an `outlineRadius` is where a line
+  of the N ends. Nothing else uses it.
+- Signing out and loading after a sign-in show the plain message, never the sky.
 
 ---
 

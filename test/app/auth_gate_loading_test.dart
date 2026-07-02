@@ -6,6 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/app/auth_gate.dart';
+import 'package:numer_app/app/launch/launch_controller.dart';
+import 'package:numer_app/app/launch/launch_host.dart';
+import 'package:numer_app/app/launch/launch_scope.dart';
 import 'package:numer_app/app/loading_guard.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/data/storage.dart';
@@ -24,6 +27,9 @@ class _User implements User {
 
   @override
   final String uid;
+
+  @override
+  String? get displayName => null;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -149,38 +155,46 @@ void main() {
     await directory.delete(recursive: true);
   });
 
-  Future<void> pumpGate(WidgetTester tester, _Auth auth) async {
+  Future<void> pumpGate(
+    WidgetTester tester,
+    _Auth auth, {
+    bool launching = false,
+  }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     await tester.runAsync(() => Storage.configureForUser(auth.uid!));
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider<AppConfigService>(
-            create: (_) => AppConfigService(
-              prefs: prefs,
-              fetch: () async => null,
-              build: 1,
-            ),
-          ),
-          ChangeNotifierProvider<UpcomingStore>(
-            create: (_) =>
-                UpcomingStore(prefs, cancelNotification: (_) async {}),
-          ),
-          ChangeNotifierProvider<AppState>(create: (_) => _State()),
-          ChangeNotifierProvider<AuthController>.value(value: auth),
-          ChangeNotifierProvider<SyncService>(create: (_) => _Sync()),
-        ],
-        child: MaterialApp(
-          theme: NumerTheme.build(
-            seed: Colors.indigo,
-            brightness: Brightness.light,
-          ),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const AuthGate(),
+    final theme = NumerTheme.build(
+      seed: Colors.indigo,
+      brightness: Brightness.light,
+    );
+    final gate = MultiProvider(
+      providers: [
+        ChangeNotifierProvider<AppConfigService>(
+          create: (_) =>
+              AppConfigService(prefs: prefs, fetch: () async => null, build: 1),
         ),
+        ChangeNotifierProvider<UpcomingStore>(
+          create: (_) => UpcomingStore(prefs, cancelNotification: (_) async {}),
+        ),
+        ChangeNotifierProvider<AppState>(create: (_) => _State()),
+        ChangeNotifierProvider<AuthController>.value(value: auth),
+        ChangeNotifierProvider<SyncService>(create: (_) => _Sync()),
+      ],
+      child: MaterialApp(
+        theme: theme,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const AuthGate(),
       ),
+    );
+    await tester.pumpWidget(
+      launching
+          ? LaunchHost(
+              splash: Colors.white,
+              scheme: theme.colorScheme,
+              child: gate,
+            )
+          : gate,
     );
     await tester.pump();
   }
@@ -274,5 +288,75 @@ void main() {
 
     expect(find.byType(TermsScreen), findsOneWidget);
     expect(_failed, findsNothing);
+  });
+
+  LaunchController launchOf(WidgetTester tester) =>
+      LaunchScope.read(tester.element(find.byType(AuthGate)))!;
+
+  testWidgets('a stalled wait ends the launch picture and can be retried', (
+    tester,
+  ) async {
+    final auth = _Auth();
+    await pumpGate(tester, auth, launching: true);
+    await tester.pump(loadingStallLimit - const Duration(seconds: 1));
+    expect(launchOf(tester).stage.value, LaunchStage.covered);
+    expect(auth.sessionChecks, 1);
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.tap(find.text('Retry'));
+    expect(_failed, findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(auth.retries, 1);
+    expect(launchOf(tester).isOver, isTrue);
+  });
+
+  testWidgets('sign-in and the terms do not wait for the picture', (
+    tester,
+  ) async {
+    for (final signedIn in [false, true]) {
+      final auth = _Auth();
+      await pumpGate(tester, auth, launching: true);
+      await tester.pump(const Duration(milliseconds: 600));
+      if (signedIn) {
+        auth.arrive(_completeProfile);
+      } else {
+        await auth.signOut();
+      }
+      await tester.pump();
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(find.byType(signedIn ? TermsScreen : AuthScreen), findsOneWidget);
+      expect(launchOf(tester).isOver, isTrue);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('only a setup finished in this run starts the long picture', (
+    tester,
+  ) async {
+    for (final finishedHere in [true, false]) {
+      final auth = _Auth()..profile = {'termsVersion': currentTermsVersion};
+      await pumpGate(tester, auth, launching: true);
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
+      final launch = launchOf(tester);
+      expect(find.byType(ProfileSetupScreen), findsOneWidget);
+      expect(launch.isOver, isTrue);
+
+      tester.element(find.byType(AuthGate)).read<AppState>().profileComplete =
+          finishedHere;
+      auth.arrive({..._completeProfile, 'termsVersion': currentTermsVersion});
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(launch.isFirstRun, finishedHere);
+      expect(launch.isOver, !finishedHere);
+      if (finishedHere) {
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+      }
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 }

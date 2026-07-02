@@ -1,0 +1,238 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/app/app_theme.dart';
+import 'package:numer_app/app/launch/launch_controller.dart';
+import 'package:numer_app/app/launch/launch_host.dart';
+import 'package:numer_app/app/launch/launch_painter.dart';
+import 'package:numer_app/app/launch/launch_scope.dart';
+import 'package:numer_app/shared/launch/entrance.dart';
+import 'package:numer_app/shared/widgets/loading_screen.dart';
+
+const _frame = Duration(milliseconds: 16);
+const _label = 'Loading your profile';
+
+final _picture = find.byWidgetPredicate(
+  (widget) => widget is CustomPaint && widget.painter is LaunchPainter,
+);
+
+ThemeData _theme(Brightness brightness) =>
+    buildAppTheme(Colors.indigo, brightness);
+
+// a page inside its own app, as both loaders are
+Widget _app(LaunchView view, Widget page, {Key? key}) => MaterialApp(
+  key: key,
+  theme: _theme(Brightness.light),
+  home: LaunchMarker(view: view, child: page),
+);
+
+final _loader = Builder(
+  builder: (context) => LoadingScreen(
+    message: _label,
+    quiet: LaunchScope.stageOf(context).hidesPage,
+  ),
+);
+
+void main() {
+  late ValueNotifier<Widget> page;
+  setUp(
+    () => page = ValueNotifier(
+      _app(LaunchView.loading, _loader, key: const ValueKey('bootstrap')),
+    ),
+  );
+  tearDown(() => page.dispose());
+
+  Future<LaunchController> pump(
+    WidgetTester tester, {
+    bool reduceMotion = false,
+    Brightness brightness = Brightness.light,
+    Size size = const Size(390, 844),
+  }) async {
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MediaQuery(
+        data: MediaQueryData(size: size, disableAnimations: reduceMotion),
+        child: LaunchHost(
+          splash: brightness == Brightness.light
+              ? Colors.white
+              : const Color(0xFF121212),
+          scheme: _theme(brightness).colorScheme,
+          child: ValueListenableBuilder(
+            valueListenable: page,
+            builder: (_, child, _) => child,
+          ),
+        ),
+      ),
+    );
+    return LaunchScope.read(tester.element(find.byType(MaterialApp)))!;
+  }
+
+  Future<Duration> until(WidgetTester tester, bool Function() done) async {
+    var waited = Duration.zero;
+    while (!done()) {
+      await tester.pump(_frame);
+      waited += _frame;
+      if (waited > const Duration(seconds: 30)) fail('never happened');
+    }
+    return waited;
+  }
+
+  void showHome({Widget child = const Text('home')}) =>
+      page.value = _app(LaunchView.home, child, key: const ValueKey('app'));
+
+  testWidgets('one picture runs through both loaders and ends at home', (
+    tester,
+  ) async {
+    final launch = await pump(tester);
+    await until(tester, () => launch.t > 1);
+    final before = launch.t;
+
+    page.value = _app(LaunchView.loading, _loader, key: const ValueKey('gate'));
+    await tester.pump(_frame);
+    expect(launch.t, greaterThanOrEqualTo(before));
+    expect(launch.veil, 1);
+    expect(_picture, findsOneWidget);
+
+    showHome();
+    final wait = await until(
+      tester,
+      () => launch.entrance.value.phase == EntrancePhase.playing,
+    );
+    expect(wait, lessThan(const Duration(milliseconds: 1600)));
+    await until(tester, () => launch.isOver);
+    await tester.pump();
+    expect(_picture, findsNothing);
+    expect(launch.entrance.takeFirstRun(), isFalse);
+  });
+
+  testWidgets('home that is ready at once appears after about 0.8 s', (
+    tester,
+  ) async {
+    showHome();
+    final launch = await pump(tester);
+    final wait = await until(
+      tester,
+      () => launch.stage.value == LaunchStage.leaving,
+    );
+    expect(wait.inMilliseconds, inInclusiveRange(700, 950));
+  });
+
+  testWidgets('another screen appears at once and takes touches', (
+    tester,
+  ) async {
+    final launch = await pump(tester);
+    await until(tester, () => launch.t > 1);
+    var taps = 0;
+    page.value = _app(
+      LaunchView.screen,
+      TextButton(onPressed: () => taps++, child: const Text('sign in')),
+      key: const ValueKey('app'),
+    );
+    await tester.pump(_frame);
+    await tester.pump(_frame);
+    await tester.tap(find.text('sign in'));
+    expect(taps, 1);
+
+    await tester.pump(const Duration(milliseconds: 240));
+    await tester.pump();
+    expect(launch.isOver, isTrue);
+    expect(_picture, findsNothing);
+  });
+
+  testWidgets('touches never reach a page that cannot be seen', (tester) async {
+    var taps = 0;
+    showHome(
+      child: TextButton(onPressed: () => taps++, child: const Text('home')),
+    );
+    await pump(tester);
+    await tester.pump(_frame);
+    await tester.tap(find.text('home'), warnIfMissed: false);
+    expect(taps, 0);
+  });
+
+  testWidgets('reduce motion fades from the splash colour without a sky', (
+    tester,
+  ) async {
+    showHome();
+    final launch = await pump(tester, reduceMotion: true);
+    await until(tester, () => launch.stage.value == LaunchStage.leaving);
+    expect(launch.t, lessThan(0));
+    final fade = await until(tester, () => launch.isOver);
+    expect(fade, lessThan(const Duration(milliseconds: 300)));
+  });
+
+  testWidgets('reduce motion shows the message when the wait is long', (
+    tester,
+  ) async {
+    final launch = await pump(tester, reduceMotion: true);
+    expect(find.text(_label), findsNothing);
+    await until(tester, () => launch.isOver);
+    await tester.pump();
+    expect(find.text(_label), findsOneWidget);
+  });
+
+  testWidgets('a screen reader finds one loading label', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.bySemanticsLabel(_label), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('the first run plays long, can be skipped and is taken once', (
+    tester,
+  ) async {
+    page.value = _app(LaunchView.screen, const Text('setup'));
+    final launch = await pump(tester);
+    await until(tester, () => launch.isOver);
+
+    launch.startFirstRun(reduceMotion: false);
+    var isFinished = false;
+    launch.finished.then((_) => isFinished = true);
+    await until(tester, () => launch.stage.value == LaunchStage.covered);
+    showHome();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(launch.entrance.takeFirstRun(), isFalse);
+    expect(isFinished, isFalse);
+
+    await tester.tapAt(const Offset(200, 400));
+    final wait = await until(tester, () => launch.isOver);
+    await tester.pump();
+    expect(wait, lessThan(const Duration(milliseconds: 2200)));
+    expect(isFinished, isTrue);
+    expect(launch.entrance.takeFirstRun(), isTrue);
+    expect(launch.entrance.takeFirstRun(), isFalse);
+  });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('the first frame is the ${brightness.name} splash colour', (
+      tester,
+    ) async {
+      await pump(tester, brightness: brightness);
+      final box = tester.renderObject<RenderCustomPaint>(_picture);
+      expect(
+        box,
+        paints..rect(
+          color: brightness == Brightness.light
+              ? const Color(0xFFFFFFFF)
+              : const Color(0xFF121212),
+        ),
+      );
+    });
+  }
+
+  testWidgets('a small and a wide screen play to the end', (tester) async {
+    for (final size in [const Size(320, 568), const Size(1024, 768)]) {
+      final launch = await pump(tester, size: size);
+      await until(tester, () => launch.t > 1);
+      showHome();
+      await until(tester, () => launch.isOver);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      page.value = _app(LaunchView.loading, _loader);
+    }
+  });
+}
