@@ -50,7 +50,8 @@ scripts/                 # checks, measurements and environment scripts
 
 - `lib/app/`: composition root. `bootstrap.dart` (startup and providers), `numer_app.dart`,
   `auth_gate.dart`, `routes.dart`, `shell/` (tabs, navigation bars, notification routing),
-  `modules/` (registry, `openModule`) and `app_state.dart`.
+  `modules/` (registry, `openModule`), `launch/` (the picture above both loaders,
+  [design](docs/DESIGN.md#73-launch)) and `app_state.dart`.
 - `lib/core/`: `config/` (remote flags, minimum build, About links), `data/` (Hive and sync),
   `identity/` (ID tokens, `ModuleSession`), `modules/` (`ModuleDescriptor`),
   `notifications/`, `observability/` (crash reporting), `upcoming/` (items modules put on

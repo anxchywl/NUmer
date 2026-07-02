@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/app/launch/launch_controller.dart';
+import 'package:numer_app/app/launch/launch_scope.dart';
 import 'package:numer_app/app/loading_guard.dart';
 import 'package:numer_app/app/shell/app_shell.dart';
 import 'package:numer_app/app/update_required_screen.dart';
@@ -26,29 +28,33 @@ class AuthGate extends StatefulWidget {
 }
 
 class _AuthGateState extends State<AuthGate> {
-  Widget _buildLoader(BuildContext context, {String? message}) {
-    // Use exact native splash colors to avoid flicker: #FFFFFF (light) / #121212 (dark)
-    final appState = context.read<AppState>();
-    final mode = appState.effectiveThemeMode;
-    final systemBrightness = MediaQuery.of(context).platformBrightness;
-    final isDark =
-        mode == ThemeMode.dark ||
-        (mode == ThemeMode.system && systemBrightness == Brightness.dark);
+  // the account whose profile setup was on screen in this run
+  String? _settingUpUid;
 
-    // Match native splash colors exactly
-    final bgColor = isDark ? const Color(0xFF121212) : const Color(0xFFFFFFFF);
-    final fgColor = isDark ? Colors.white70 : Colors.black87;
-
-    final resolvedMessage =
-        message ??
-        AppLocalizations.of(context)?.loadingProfile ??
-        'Loading your profile';
-    return LoadingScreen(
-      message: resolvedMessage,
-      backgroundColor: bgColor,
-      foregroundColor: fgColor,
+  Widget _buildLoader(
+    BuildContext context, {
+    String? message,
+    bool startsIntro = false,
+  }) {
+    final loader = LoadingScreen(
+      message:
+          message ??
+          AppLocalizations.of(context)?.loadingProfile ??
+          'Loading your profile',
+      quiet:
+          startsIntro ||
+          message == null && LaunchScope.stageOf(context).hidesPage,
     );
+    final view = message == null ? LaunchView.loading : LaunchView.screen;
+    return LaunchMarker(key: ValueKey(view), view: view, child: loader);
   }
+
+  // the key keeps the fade between two different screens
+  Widget _screen(Widget child) => LaunchMarker(
+    key: ValueKey(child.runtimeType),
+    view: LaunchView.screen,
+    child: child,
+  );
 
   Widget _guardedLoader(
     BuildContext context,
@@ -77,10 +83,16 @@ class _AuthGateState extends State<AuthGate> {
     return Consumer2<AppConfigService, AuthController>(
       builder: (context, config, auth, _) {
         final child = config.updateRequired
-            ? UpdateRequiredScreen(onRecheck: () => config.refresh(force: true))
+            ? _screen(
+                UpdateRequiredScreen(
+                  onRecheck: () => config.refresh(force: true),
+                ),
+              )
             : _buildForAuthState(context, auth);
+        // nobody sees a fade under the launch picture
+        final hidden = LaunchScope.stageOf(context).hidesPage;
         return AnimatedSwitcher(
-          duration: const Duration(milliseconds: 180),
+          duration: Duration(milliseconds: hidden ? 0 : 180),
           switchInCurve: Curves.easeOutCubic,
           switchOutCurve: Curves.easeInCubic,
           child: child,
@@ -127,7 +139,7 @@ class _AuthGateState extends State<AuthGate> {
           context.read<AppState>().unload();
         });
       }
-      return const AuthScreen();
+      return _screen(const AuthScreen());
     }
 
     if (auth.requiresEmailVerification) {
@@ -138,18 +150,20 @@ class _AuthGateState extends State<AuthGate> {
           context.read<AppState>().unload();
         });
       }
-      return const EmailCodeScreen();
+      return _screen(const EmailCodeScreen());
     }
 
     // a failed preparation never becomes ready, so its error comes before the loader
     if (auth.preparationFailed) {
-      return LoadFailedView(
-        message: authErrorText(
-          AppLocalizations.of(context)!,
-          auth.lastPreparationError!,
+      return _screen(
+        LoadFailedView(
+          message: authErrorText(
+            AppLocalizations.of(context)!,
+            auth.lastPreparationError!,
+          ),
+          onRetry: () => unawaited(auth.retryPreparation()),
+          onSignOut: () => unawaited(signOutAndReset(context)),
         ),
-        onRetry: () => unawaited(auth.retryPreparation()),
-        onSignOut: () => unawaited(signOutAndReset(context)),
       );
     }
 
@@ -171,14 +185,35 @@ class _AuthGateState extends State<AuthGate> {
       return _guardedLoader(context, auth);
     }
 
-    return TermsGate(
+    return LaunchMarker(
       key: ValueKey(uid),
-      uid: uid,
-      profile: profileData,
-      onAccepted: () => unawaited(context.read<SyncService>().pushNow()),
-      onSignOut: () => unawaited(signOutAndReset(context)),
-      child: _buildForProfile(context, auth, profileData),
+      // past the terms the pages inside say what they are
+      view: hasAcceptedTerms(uid, profileData) ? null : LaunchView.screen,
+      child: TermsGate(
+        uid: uid,
+        profile: profileData,
+        onAccepted: () => unawaited(context.read<SyncService>().pushNow()),
+        onSignOut: () => unawaited(signOutAndReset(context)),
+        child: _buildForProfile(context, auth, profileData),
+      ),
     );
+  }
+
+  // the long picture plays only for an account that finished its setup just now
+  bool _startsIntro(BuildContext context, AuthController auth) {
+    final launch = LaunchScope.maybeOf(context);
+    if (launch == null) return false;
+    if (launch.stage.value == LaunchStage.closing) return true;
+    final setUp =
+        _settingUpUid != null && _settingUpUid == auth.currentUser?.uid;
+    _settingUpUid = null;
+    // a profile that only arrived late was not completed on this device
+    if (!setUp || !context.read<AppState>().profileComplete) return false;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) launch.startFirstRun(reduceMotion: reduceMotion);
+    });
+    return true;
   }
 
   Widget _buildForProfile(
@@ -199,7 +234,12 @@ class _AuthGateState extends State<AuthGate> {
     }
 
     if (!onboardingDone) {
-      return const ProfileSetupScreen();
+      _settingUpUid = auth.currentUser?.uid;
+      return _screen(const ProfileSetupScreen());
+    }
+    if (_startsIntro(context, auth)) {
+      // home waits until the picture covers the page it replaces
+      return _buildLoader(context, startsIntro: true);
     }
 
     return Consumer<AppState>(
@@ -224,9 +264,10 @@ class _AuthGateState extends State<AuthGate> {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted) return;
             unawaited(state.applyRemoteProfile(profile));
+            LaunchScope.read(context)?.onAccent?.call(state.accentColor);
           });
         }
-        return const AppShell();
+        return const LaunchMarker(view: LaunchView.home, child: AppShell());
       },
     );
   }
