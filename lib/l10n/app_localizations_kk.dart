@@ -1504,6 +1504,59 @@ class AppLocalizationsKk extends AppLocalizations {
   String get noStreakYet => 'Серия жоқ';
 
   @override
+  String homeTourTip(int step, int total) {
+    return '$total кеңестің $step-кеңесі';
+  }
+
+  @override
+  String get homeTourStreakTitle => 'Сіздің серияңыз';
+
+  @override
+  String get homeTourStreakBody =>
+      'Оқыған әр күн серияға қосылады. Ол алғашқы сессиядан басталады.';
+
+  @override
+  String get homeTourWidgetsTitle => 'Сіздің виджеттеріңіз';
+
+  @override
+  String get homeTourWidgetsBody =>
+      'Әр виджет күніңіздің бір бөлігін көрсетеді. Ашу үшін түртіңіз.';
+
+  @override
+  String get homeTourHoldTitle => 'Бастыны өзіңізге бейімдеңіз';
+
+  @override
+  String get homeTourHoldBody =>
+      'Осы виджетті басып тұрып, жаңа орынға сүйреңіз.';
+
+  @override
+  String get homeTourMoveTitle => 'Енді жылжытыңыз';
+
+  @override
+  String get homeTourMoveBody => 'Виджетті жаңа орынға сүйреп, жіберіңіз.';
+
+  @override
+  String get homeTourAddTitle => 'Виджет қосыңыз';
+
+  @override
+  String get homeTourAddBody =>
+      '+ түймесін түртіп, галереядан таңдаңыз. Бастыны кез келген уақытта өзгертуге болады.';
+
+  @override
+  String get homeTourKeepHolding => 'Сақина толғанша басып тұрыңыз.';
+
+  @override
+  String get homeTourNotMoved =>
+      'Виджет орнында қалды. Оны басқа виджеттің үстіне сүйреңіз.';
+
+  @override
+  String get homeTourMoveForMe => 'Бұл виджетті мен үшін жылжыту';
+
+  @override
+  String get homeTourClosed =>
+      'Кеңестер жабылды. «Бастыны өзгерту» түймесі виджеттердің астында.';
+
+  @override
   String nudgeWaitMinutes(int minutes) {
     return 'Қайта түртпес бұрын $minutes минут күте тұрыңыз.';
   }
