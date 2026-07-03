@@ -6,6 +6,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../grid/home_grid_controller.dart';
 import '../home_anchors.dart';
+import '../tour/home_hop.dart';
 
 const _target = 48.0;
 const _circle = 32.0;
@@ -63,16 +64,7 @@ class HomeHeaderActions extends StatelessWidget {
         NumerIconAction(
           tooltip: l10n.homeAddWidget,
           onPressed: onAdd,
-          icon: Container(
-            key: anchors.plus,
-            width: _circle,
-            height: _circle,
-            decoration: BoxDecoration(
-              color: scheme.primaryContainer,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(Icons.add, size: 20, color: scheme.onPrimaryContainer),
-          ),
+          icon: _plus(scheme),
         ),
         NumerPressable(
           onTap: controller.leaveEdit,
@@ -89,4 +81,18 @@ class HomeHeaderActions extends StatelessWidget {
       ],
     );
   }
+
+  Widget _plus(ColorScheme scheme) => HomeHop(
+    isOn: controller.guide?.plusHops ?? false,
+    child: Container(
+      key: anchors.plus,
+      width: _circle,
+      height: _circle,
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        shape: BoxShape.circle,
+      ),
+      child: Icon(Icons.add, size: 20, color: scheme.onPrimaryContainer),
+    ),
+  );
 }

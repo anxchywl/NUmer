@@ -4,8 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/launch/entrance_reveal.dart';
 
 import '../home_widget_labels.dart';
+import '../tour/home_hop.dart';
 import 'home_grid_controller.dart';
 import 'home_tile_badge.dart';
 import 'home_tile_gesture.dart';
@@ -74,6 +76,11 @@ class _HomeTileState extends State<HomeTile> {
     builder: widget.faceBuilder,
   );
 
+  bool get _hops {
+    final guide = _grid.guide;
+    return guide != null && guide.hops && guide.tileId == _id;
+  }
+
   void _onPressing(bool down) {
     if (_grid.reduced) return;
     widget.motion.scaleTo(
@@ -129,14 +136,24 @@ class _HomeTileState extends State<HomeTile> {
               children: [
                 Padding(
                   padding: const EdgeInsets.all(homeTileMargin),
-                  child: _semantics(context, _gestures(_surface(context))),
+                  child: EntranceReveal.tile(
+                    order: _grid.tiles.indexOf(widget.tile),
+                    outlineRadius: NumerRadius.tile * HomeTileScale.of(context),
+                    child: _semantics(
+                      context,
+                      HomeHop(isOn: _hops, child: _gestures(_surface(context))),
+                    ),
+                  ),
                 ),
-                HomeTileBadge(
-                  isShown:
-                      _grid.isEditing &&
-                      _grid.heldId != _id &&
-                      !widget.isLeaving,
-                  onTap: () => widget.onRemove(_id),
+                IgnorePointer(
+                  ignoring: _grid.guide != null,
+                  child: HomeTileBadge(
+                    isShown:
+                        _grid.isEditing &&
+                        _grid.heldId != _id &&
+                        !widget.isLeaving,
+                    onTap: () => widget.onRemove(_id),
+                  ),
                 ),
               ],
             ),
@@ -166,6 +183,11 @@ class _HomeTileState extends State<HomeTile> {
       ..translateByDouble(-toCentre.dx, -toCentre.dy, 0, 1);
   }
 
+  void _pickUp(PointerDownEvent down) {
+    if (_grid.guide?.tileId != _id) return;
+    _grid.drag.carry(_id, down, widget.motion.rect.topLeft);
+  }
+
   Widget _gestures(Widget child) => RawGestureDetector(
     behavior: HitTestBehavior.opaque,
     excludeFromSemantics: true,
@@ -176,9 +198,12 @@ class _HomeTileState extends State<HomeTile> {
             (recognizer) => recognizer
               ..isEditing = _grid.isEditing
               ..onPressing = _onPressing
-              ..onGrab = ((down) =>
-                  _grid.drag.press(_id, down, opensMenu: true))
+              ..onGrab = ((down) {
+                if (_grid.guide != null) return _pickUp(down);
+                _grid.drag.press(_id, down, opensMenu: true);
+              })
               ..onHold = ((down) {
+                if (_grid.guide != null) return _pickUp(down);
                 _grid.openMenu(_id, haptic: true);
                 _grid.drag.press(_id, down, opensMenu: false);
               }),
@@ -215,7 +240,7 @@ class _HomeTileState extends State<HomeTile> {
         // a moving tile is a moving layer, its face is painted once
         child: RepaintBoundary(
           child: AbsorbPointer(
-            absorbing: _grid.isEditing,
+            absorbing: _grid.isEditing || _grid.guide != null,
             child: ExcludeSemantics(
               excluding: _grid.isEditing,
               child: ExcludeFocus(excluding: _grid.isEditing, child: _face),

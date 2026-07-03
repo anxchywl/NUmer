@@ -9,16 +9,23 @@ import 'package:numer_app/l10n/app_localizations.dart';
 
 // what stands between the header and the grid, usually nothing
 class HomeBanners extends StatelessWidget {
-  const HomeBanners({super.key, required this.sideInset});
+  const HomeBanners({
+    super.key,
+    required this.sideInset,
+    this.allowsPrompts = true,
+  });
 
   final double sideInset;
+
+  // false while the picture or the tour is up, a sheet would land on them
+  final bool allowsPrompts;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       _SyncLine(sideInset: sideInset),
-      const FirstRunCreditsGate(),
+      if (allowsPrompts) const FirstRunCreditsGate(),
       const AutoFinishWatcher(),
       const ActiveSessionBar(),
     ],

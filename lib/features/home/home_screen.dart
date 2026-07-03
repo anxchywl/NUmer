@@ -9,6 +9,7 @@ import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/news/news.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/launch/entrance_reveal.dart';
 import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 import 'package:numer_app/shared/widgets/tab_swipe_lock.dart';
 
@@ -30,6 +31,7 @@ import 'home_anchors.dart';
 import 'home_backdrop.dart';
 import 'home_banners.dart';
 import 'home_dim.dart';
+import 'tour/home_tour_runner.dart';
 
 const _maxGridWidth = 460.0;
 
@@ -53,10 +55,12 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => HomeScreenState();
 }
 
-class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
+class HomeScreenState extends State<HomeScreen>
+    with TickerProviderStateMixin, HomeTourRunner {
   final _viewport = HomeGridViewport();
   late final HomeGridController _grid;
   late final HomeFloater _floater;
+  @override
   late final HomeAnchors anchors;
   late final StreamSubscription<HomeGridEvent> _events;
   late HomeFaceBuilder _face;
@@ -121,6 +125,12 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     _grid.setVisible(tabs.pixels < tabs.viewportDimension);
   }
 
+  @override
+  bool get isTabInFront {
+    final tabs = _tabs;
+    return tabs == null || !tabs.hasPixels || tabs.pixels < 1;
+  }
+
   Widget _buildFace(HomeWidgetKind kind, HomeWidgetSize size) =>
       widget.faceBuilder?.call(kind, size) ??
       HomeFace(kind: kind, size: size, actions: widget.actions);
@@ -134,9 +144,10 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     context.read<FeedRepository>().refresh(force: true),
   ]);
 
-  void _openGallery() {
+  @override
+  Future<void> openGallery() {
     _grid.closeMenu();
-    showHomeGallery(
+    return showHomeGallery(
       context,
       controller: _grid,
       floater: _floater,
@@ -145,14 +156,19 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     );
   }
 
-  void _stepBack() => _grid.isMenuOpen ? _grid.closeMenu() : _grid.leaveEdit();
+  void _stepBack() {
+    if (tour.isRunning) return tour.skip();
+    _grid.isMenuOpen ? _grid.closeMenu() : _grid.leaveEdit();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final uid = context.select<AuthController, String>(
+      (auth) => auth.currentUser?.uid ?? '',
+    );
+    followTourAccount(uid);
     _grid.bind(
-      uid: context.select<AuthController, String>(
-        (auth) => auth.currentUser?.uid ?? '',
-      ),
+      uid: uid,
       hidden: _hidden,
       reduced: MediaQuery.disableAnimationsOf(context),
     );
@@ -160,7 +176,7 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       body: ListenableBuilder(
         listenable: _grid,
         builder: (context, child) => PopScope(
-          canPop: !_grid.isEditing && !_grid.isMenuOpen,
+          canPop: !_grid.isEditing && !_grid.isMenuOpen && !tour.isRunning,
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) _stepBack();
           },
@@ -193,7 +209,9 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           onRefresh: _pull,
           child: CustomScrollView(
             controller: _viewport.scroll,
-            physics: const AlwaysScrollableScrollPhysics(),
+            physics: tour.isRunning
+                ? const NeverScrollableScrollPhysics()
+                : const AlwaysScrollableScrollPhysics(),
             slivers: [
               HomeHeader(
                 controller: _grid,
@@ -201,12 +219,18 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 layout: layout,
                 sideInset: sideInset,
                 studiedDays: widget.studiedDays,
-                onAdd: _openGallery,
+                onAdd: tour.isRunning ? addFromTour : openGallery,
               ),
               SliverToBoxAdapter(
                 child: Stack(
                   children: [
-                    HomeBanners(sideInset: sideInset),
+                    EntranceReveal.tile(
+                      order: 0,
+                      child: HomeBanners(
+                        sideInset: sideInset,
+                        allowsPrompts: isTourSettled,
+                      ),
+                    ),
                     Positioned.fill(child: HomeDim(controller: _grid)),
                   ],
                 ),
@@ -225,7 +249,10 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 hasScrollBody: false,
                 child: HomeBackdrop(
                   controller: _grid,
-                  child: _tail(context, clearance),
+                  child: EntranceReveal.tile(
+                    order: _grid.tiles.length,
+                    child: _tail(context, clearance),
+                  ),
                 ),
               ),
             ],

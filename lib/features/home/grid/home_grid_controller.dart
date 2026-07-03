@@ -22,6 +22,15 @@ class HomeGridEvent {
   final HomePlacement? tile;
 }
 
+// while a tour runs only this tile may answer, a hold lifts it without its menu
+class HomeGuide {
+  const HomeGuide({this.tileId, this.hops = false, this.plusHops = false});
+
+  final int? tileId;
+  final bool hops;
+  final bool plusHops;
+}
+
 // what is on the grid and what the user does to it, positions live in the motions
 class HomeGridController extends ChangeNotifier {
   HomeGridController({
@@ -56,6 +65,7 @@ class HomeGridController extends ChangeNotifier {
   int? _menuId;
   int? _heldId;
   int? _landingId;
+  HomeGuide? _guide;
 
   // lifted and dropped are what a tour waits for
   Stream<HomeGridEvent> get events => _events.stream;
@@ -67,6 +77,7 @@ class HomeGridController extends ChangeNotifier {
   bool get isMenuOpen => _isMenuOpen;
   int? get menuId => _menuId;
   int? get heldId => _heldId;
+  HomeGuide? get guide => _guide;
 
   // painted above the others, in the hand or on its way down
   int? get raisedId => _heldId ?? _landingId ?? (_isEditing ? null : _menuId);
@@ -144,6 +155,11 @@ class HomeGridController extends ChangeNotifier {
       }
       motion.moveTo(rect, reduced: _reduced, held: id == _heldId);
     }
+  }
+
+  void setGuide(HomeGuide? guide) {
+    _guide = guide;
+    notifyListeners();
   }
 
   void setVisible(bool visible) {
