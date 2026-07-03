@@ -51,19 +51,24 @@ class NumerTabBar extends StatelessWidget {
   // from the bottom of the screen to the top edge of the bar
   static double topOf(BuildContext context) => bottomOf(context) + height;
 
+  // the room around the bar, all of it inside the widget
+  static EdgeInsets marginOf(BuildContext context) {
+    final sides = MediaQuery.viewPaddingOf(context);
+    return EdgeInsets.only(
+      left: sides.left + NumerSpace.lg,
+      right: sides.right + NumerSpace.lg,
+      bottom: bottomOf(context),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isDark = scheme.brightness == Brightness.dark;
-    final sides = MediaQuery.viewPaddingOf(context);
     final radius = BorderRadius.circular(height / 2);
 
     return Padding(
-      padding: EdgeInsets.only(
-        left: sides.left + NumerSpace.lg,
-        right: sides.right + NumerSpace.lg,
-        bottom: bottomOf(context),
-      ),
+      padding: marginOf(context),
       child: RepaintBoundary(
         child: ClipRRect(
           borderRadius: radius,
