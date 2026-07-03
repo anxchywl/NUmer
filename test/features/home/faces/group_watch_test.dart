@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/home/faces/group/group_face_data.dart';
 import 'package:numer_app/features/home/faces/group/group_watch.dart';
@@ -119,10 +121,15 @@ void main() {
   run('a failed nudge keeps the cooldown the server reported', (tester) async {
     await members(tester, ['g1']);
     await week(tester);
-    groups.nudgeError = StateError('Please wait');
+    groups
+      ..nudgeError = StateError('Please wait')
+      ..nudgeAnswer = Completer();
     NudgeResult? result;
     watch.nudge().then((value) => result = value);
     groups.cooldowns.add(_now.subtract(const Duration(minutes: 20)));
+    await tester.pump();
+    expect(result, isNull);
+    groups.nudgeAnswer!.complete();
     await tester.pump();
     expect(result, NudgeResult.failed);
     expect(watch.nudgeWait, const Duration(minutes: 40));

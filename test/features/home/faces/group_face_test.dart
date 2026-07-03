@@ -242,8 +242,8 @@ void main() {
         ],
       ),
     );
-    Future<bool> pokes() async {
-      for (var i = 0; i < 30; i++) {
+    Future<bool> pokes({int frames = 30}) async {
+      for (var i = 0; i < frames; i++) {
         await tester.pump(const Duration(milliseconds: 100));
         final painter =
             tester
@@ -269,11 +269,30 @@ void main() {
     await tester.pump();
     expect(await pokes(), isTrue);
 
-    hidden.value = true;
-    await tester.pump(const Duration(seconds: 1));
-    hidden.value = false;
-    await tester.pump();
-    expect(await pokes(), isTrue);
+    // a poke that was started unseen would show at once
+    Future<void> restsAfter(VoidCallback hide, VoidCallback show) async {
+      await tester.pump(const Duration(milliseconds: 600));
+      hide();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 10));
+      show();
+      await tester.pump();
+      expect(await pokes(frames: 8), isFalse);
+      expect(await pokes(), isTrue);
+    }
+
+    await restsAfter(() => hidden.value = true, () => hidden.value = false);
+    final binding = tester.binding;
+    await restsAfter(
+      () => [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+      ].forEach(binding.handleAppLifecycleStateChanged),
+      () => [
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ].forEach(binding.handleAppLifecycleStateChanged),
+    );
     await tester.pumpWidget(const SizedBox());
   });
 }
