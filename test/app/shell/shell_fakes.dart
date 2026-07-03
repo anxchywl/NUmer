@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,8 +15,8 @@ import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/course.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/habits/habits.dart';
+import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/features/news/news.dart';
-import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
@@ -57,6 +59,12 @@ class FakeShellState extends ChangeNotifier implements AppState {
   int? get profileAvatarColorValue => null;
 
   @override
+  Uint8List? get profileAvatarImage => null;
+
+  @override
+  HomeSummaryRange get homeSummaryRange => HomeSummaryRange.off;
+
+  @override
   int get streakCount => 0;
 
   @override
@@ -93,7 +101,20 @@ class FakeShellState extends ChangeNotifier implements AppState {
   WeekStart get weekStart => WeekStart.monday;
 
   @override
+  bool get isHydrated => true;
+
+  @override
   int todayTotalSeconds() => 0;
+
+  @override
+  Future<List<Map<String, int>>> dailySeries(DateTime start, int days) async =>
+      List.generate(days, (_) => const {});
+
+  @override
+  Future<Map<String, int>> secondsByCourseBetween(
+    DateTime startLocal,
+    DateTime endLocal,
+  ) async => const {};
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -150,7 +171,6 @@ Future<void> pumpShell(
   NotificationPermission? permission,
 }) async {
   final prefs = await SharedPreferences.getInstance();
-  final lastCourse = LastCourseStore(prefs);
   await tester.pumpWidget(
     MultiProvider(
       providers: [
@@ -170,7 +190,9 @@ Future<void> pumpShell(
             signOut: () async {},
           ),
         ),
-        ChangeNotifierProvider<LastCourseStore>.value(value: lastCourse),
+        ChangeNotifierProvider<HomeLayoutStore>(
+          create: (_) => HomeLayoutStore(prefs),
+        ),
         ChangeNotifierProvider<UpcomingStore>(
           create: (_) => UpcomingStore(prefs, cancelNotification: (_) async {}),
         ),

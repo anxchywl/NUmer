@@ -1,231 +1,254 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
-import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/sync_service.dart';
-import 'package:numer_app/core/upcoming/upcoming_item.dart';
-import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
-import 'package:numer_app/features/courses/courses.dart';
-import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/news/news.dart';
-import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
+import 'package:numer_app/shared/widgets/tab_swipe_lock.dart';
 
-import 'course_picker_sheet.dart';
-import 'streak_title.dart';
-import 'today_block.dart';
-import 'upcoming_section.dart';
+import 'faces/home_face.dart';
+import 'gallery/home_floater.dart';
+import 'gallery/home_gallery_sheet.dart';
+import 'grid/home_grid_announcer.dart';
+import 'grid/home_grid_controller.dart';
+import 'grid/home_grid_packing.dart';
+import 'grid/home_grid_view.dart';
+import 'grid/home_grid_viewport.dart';
+import 'grid/home_layout_store.dart';
+import 'grid/home_tile_surface.dart';
+import 'grid/home_widget.dart';
+import 'header/home_header.dart';
+import 'header/home_header_layout.dart';
+import 'header/studied_days.dart';
+import 'home_anchors.dart';
+import 'home_backdrop.dart';
+import 'home_banners.dart';
+import 'home_dim.dart';
 
-const _shownNews = 5;
+const _maxGridWidth = 460.0;
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
-    required this.onOpenStudy,
-    required this.onOpenHabits,
-    required this.openableModules,
-    required this.openUpcoming,
-    required this.openInModule,
+    required this.actions,
+    this.faceBuilder,
+    this.previewBuilder,
+    this.studiedDays = localStudiedDays,
   });
 
-  final VoidCallback onOpenStudy;
-  final VoidCallback onOpenHabits;
-  final Set<String> openableModules;
-  final bool Function(BuildContext, UpcomingItem) openUpcoming;
-  final bool Function(BuildContext, FeedItem) openInModule;
+  final HomeActions actions;
+
+  // stand-ins for the real faces in tests
+  final HomeFaceBuilder? faceBuilder;
+  final HomeFaceBuilder? previewBuilder;
+  final int Function(DateTime today) studiedDays;
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  State<HomeScreen> createState() => HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  late final SyncService _sync;
-  late Stream<List<Habit>> _habits;
+class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
+  final _viewport = HomeGridViewport();
+  late final HomeGridController _grid;
+  late final HomeFloater _floater;
+  late final HomeAnchors anchors;
+  late final StreamSubscription<HomeGridEvent> _events;
+  late HomeFaceBuilder _face;
+  ScrollPosition? _tabs;
+
+  Set<HomeWidgetKind> get _hidden => {
+    if (widget.actions.openGpa == null) HomeWidgetKind.gpa,
+  };
 
   @override
   void initState() {
     super.initState();
-    _sync = context.read<SyncService>();
-    _habits = _watchHabits();
-    _sync.addAfterPullListener(_reloadHabits);
+    _grid = HomeGridController(
+      vsync: this,
+      store: context.read<HomeLayoutStore>(),
+      viewport: _viewport,
+    );
+    _floater = HomeFloater(_grid);
+    anchors = HomeAnchors(_grid);
+    _face = _buildFace;
+    _events = _grid.events.listen((event) {
+      if (mounted) announceHomeEvent(context, _grid, event);
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) context.read<FeedRepository>().refresh();
     });
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _grid.drag.swipeLock = TabSwipeLock.maybeOf(context);
+    final tabs = Scrollable.maybeOf(context, axis: Axis.horizontal)?.position;
+    if (tabs == _tabs) return;
+    _tabs?.removeListener(_onTabsMoved);
+    _tabs = tabs?..addListener(_onTabsMoved);
+  }
+
+  @override
+  void didUpdateWidget(HomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // a new function tells the tiles to build their faces with the new actions
+    if (oldWidget.actions != widget.actions) {
+      _face = (kind, size) => _buildFace(kind, size);
+    }
+  }
+
+  @override
   void dispose() {
-    _sync.removeAfterPullListener(_reloadHabits);
+    _tabs?.removeListener(_onTabsMoved);
+    _events.cancel();
+    _floater.dispose();
+    _grid.dispose();
+    _viewport.dispose();
     super.dispose();
   }
 
-  Stream<List<Habit>> _watchHabits() {
-    final uid = context.read<AuthController>().currentUser?.uid ?? '';
-    return context.read<HabitService>().habitsStream(uid);
+  // home is the first page of the tabs and stays alive behind the others
+  void _onTabsMoved() {
+    final tabs = _tabs;
+    if (tabs == null || !tabs.hasPixels || !tabs.hasViewportDimension) return;
+    _grid.setVisible(tabs.pixels < tabs.viewportDimension);
   }
 
-  // a pull writes habits to hive without telling an open stream
-  Future<void> _reloadHabits() async {
-    if (!mounted) return;
-    setState(() {
-      _habits = _watchHabits();
-    });
-  }
+  Widget _buildFace(HomeWidgetKind kind, HomeWidgetSize size) =>
+      widget.faceBuilder?.call(kind, size) ??
+      HomeFace(kind: kind, size: size, actions: widget.actions);
+
+  Widget _buildPreview(HomeWidgetKind kind, HomeWidgetSize size) =>
+      widget.previewBuilder?.call(kind, size) ??
+      HomeFacePreview(kind: kind, size: size);
 
   Future<void> _pull() => Future.wait([
     context.read<SyncService>().syncNow(force: true),
     context.read<FeedRepository>().refresh(force: true),
   ]);
 
-  double _iosBottomNavClearance(BuildContext context) {
-    final bottomInset = MediaQuery.of(context).padding.bottom;
-    final navBottomOffset = bottomInset > 0 ? (bottomInset * 0.38) : 4.0;
-    const navHeight = 66.0;
-    const extra = 8.0;
-    return navHeight + navBottomOffset + extra;
+  void _openGallery() {
+    _grid.closeMenu();
+    showHomeGallery(
+      context,
+      controller: _grid,
+      floater: _floater,
+      hidden: _hidden,
+      previewBuilder: _buildPreview,
+    );
   }
+
+  void _stepBack() => _grid.isMenuOpen ? _grid.closeMenu() : _grid.leaveEdit();
 
   @override
   Widget build(BuildContext context) {
-    final isIos = Theme.of(context).platform == TargetPlatform.iOS;
+    _grid.bind(
+      uid: context.select<AuthController, String>(
+        (auth) => auth.currentUser?.uid ?? '',
+      ),
+      hidden: _hidden,
+      reduced: MediaQuery.disableAnimationsOf(context),
+    );
     return Scaffold(
-      body: RefreshIndicator(
-        // starts below the pinned header
-        edgeOffset: MediaQuery.paddingOf(context).top + kToolbarHeight,
-        onRefresh: _pull,
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            const ShellHeader(title: StreakTitle()),
-            SliverToBoxAdapter(child: _syncLine(context)),
-            const SliverToBoxAdapter(
-              child: Column(
-                children: [
-                  FirstRunCreditsGate(),
-                  AutoFinishWatcher(),
-                  ActiveSessionBar(),
-                ],
+      body: ListenableBuilder(
+        listenable: _grid,
+        builder: (context, child) => PopScope(
+          canPop: !_grid.isEditing && !_grid.isMenuOpen,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _stepBack();
+          },
+          child: child!,
+        ),
+        child: LayoutBuilder(builder: _page),
+      ),
+    );
+  }
+
+  Widget _page(BuildContext context, BoxConstraints box) {
+    final layout = HomeHeaderLayout.of(context);
+    final gridWidth = min(box.maxWidth - HomeGrid.side * 2, _maxGridWidth);
+    final sideInset = (box.maxWidth - gridWidth) / 2;
+    final clearance = tabBarClearance(context);
+    _viewport
+      ..scale = gridWidth / HomeGrid.width
+      ..topEdgeAt = layout.extentAt
+      ..bottomEdge = box.maxHeight - clearance;
+    return HomeTileScale(
+      scale: _viewport.scale,
+      child: NotificationListener<ScrollStartNotification>(
+        onNotification: (start) {
+          if (start.dragDetails != null) _grid.closeMenu();
+          return false;
+        },
+        child: RefreshIndicator(
+          // starts below the pinned header
+          edgeOffset: layout.maxExtent,
+          onRefresh: _pull,
+          child: CustomScrollView(
+            controller: _viewport.scroll,
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              HomeHeader(
+                controller: _grid,
+                anchors: anchors,
+                layout: layout,
+                sideInset: sideInset,
+                studiedDays: widget.studiedDays,
+                onAdd: _openGallery,
               ),
-            ),
-            SliverToBoxAdapter(child: _today(context)),
-            SliverToBoxAdapter(
-              child: UpcomingSection(
-                uid: context.select<AuthController, String>(
-                  (auth) => auth.currentUser?.uid ?? '',
+              SliverToBoxAdapter(
+                child: Stack(
+                  children: [
+                    HomeBanners(sideInset: sideInset),
+                    Positioned.fill(child: HomeDim(controller: _grid)),
+                  ],
                 ),
-                openableModules: widget.openableModules,
-                openInModule: widget.openUpcoming,
               ),
-            ),
-            SliverToBoxAdapter(child: _news(context)),
-            SliverPadding(
-              padding: EdgeInsets.only(
-                bottom: isIos
-                    ? _iosBottomNavClearance(context)
-                    : MediaQuery.of(context).padding.bottom + 80,
+              SliverToBoxAdapter(
+                child: HomeBackdrop(
+                  controller: _grid,
+                  child: HomeGridView(
+                    controller: _grid,
+                    faceBuilder: _face,
+                    sideInset: sideInset,
+                  ),
+                ),
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _syncLine(BuildContext context) {
-    final sync = context.watch<SyncService>();
-    final l10n = AppLocalizations.of(context)!;
-    final String message;
-    // a failed sync also reports offline
-    if (sync.lastError != null) {
-      message = l10n.homeSyncFailed;
-    } else if (sync.status == SyncStatus.offline) {
-      message = l10n.homeOffline;
-    } else if (sync.hasParkedRecords) {
-      message = l10n.homeSyncParked;
-    } else {
-      return const SizedBox.shrink();
-    }
-    return Padding(
-      padding: const EdgeInsets.only(
-        left: NumerSpace.lg,
-        right: NumerSpace.lg,
-        bottom: NumerSpace.sm,
-      ),
-      child: Text(message, style: context.text.meta),
-    );
-  }
-
-  Widget _news(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return NumerSection(
-      title: l10n.newsTitle,
-      actionLabel: l10n.newsAll,
-      onAction: () => Navigator.of(context, rootNavigator: true).push(
-        MaterialPageRoute<void>(
-          builder: (_) => NewsScreen(openInModule: widget.openInModule),
-        ),
-      ),
-      child: NewsStates(
-        limit: _shownNews,
-        onOpen: (item) => openNewsItem(context, item, widget.openInModule),
-      ),
-    );
-  }
-
-  Widget _today(BuildContext context) {
-    final running = context.select<AppState, bool>(
-      (state) => state.hasAnyActiveSession,
-    );
-    return NumerSection(
-      title: AppLocalizations.of(context)!.today,
-      child: Column(
-        children: [
-          TodayBlock(
-            habits: _habits,
-            onOpenStudy: widget.onOpenStudy,
-            onOpenHabits: widget.onOpenHabits,
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: HomeBackdrop(
+                  controller: _grid,
+                  child: _tail(context, clearance),
+                ),
+              ),
+            ],
           ),
-          if (!running) ...[
-            const SizedBox(height: NumerSpace.md),
-            const _StudyButton(),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _StudyButton extends StatelessWidget {
-  const _StudyButton();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final courses = context.watch<AppState>().courses;
-    final lastId = context.watch<LastCourseStore>().id;
-    final last = courses.where((course) => course.id == lastId).firstOrNull;
-    final (label, onPressed) = switch (last) {
-      _ when courses.isEmpty => (
-        l10n.addCourse,
-        () => showAddCourseSheet(context),
-      ),
-      final Course course => (
-        l10n.homeContinueCourse(course.name),
-        () => showCourseTimeSheet(context, course),
-      ),
-      null => (l10n.homeStartSession, () => showCoursePickerSheet(context)),
-    };
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: NumerSpace.lg),
-      child: SizedBox(
-        width: double.infinity,
-        child: FilledButton(
-          onPressed: onPressed,
-          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
       ),
     );
   }
+
+  Widget _tail(BuildContext context, double clearance) => Padding(
+    padding: EdgeInsets.only(top: NumerSpace.xl, bottom: clearance),
+    child: Align(
+      alignment: Alignment.topCenter,
+      child: ListenableBuilder(
+        listenable: _grid,
+        builder: (context, _) => Visibility.maintain(
+          visible: !_grid.isEditing,
+          child: TextButton(
+            onPressed: _grid.enterEdit,
+            child: Text(AppLocalizations.of(context)!.homeEdit),
+          ),
+        ),
+      ),
+    ),
+  );
 }

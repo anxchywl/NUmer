@@ -11,7 +11,6 @@ import 'package:numer_app/shared/widgets/app_toast.dart';
 import 'package:numer_app/shared/widgets/sheet_focus.dart';
 import 'package:numer_ui/numer_ui.dart';
 
-import '../../data/last_course_store.dart';
 import '../../models/active_session_info.dart';
 import '../../models/session_limits.dart';
 import 'course_time_footer.dart';
@@ -26,21 +25,18 @@ part 'course_time_actions.dart';
 Future<void> showCourseTimeSheet(BuildContext context, Course course) {
   final appState = context.read<AppState>();
   appState.setCourseSheetOpen(true);
-  return showModalBottomSheet(
+  return showNumerCappedSheet(
     context: context,
-    isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: Theme.of(context).colorScheme.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
-    builder: (context) {
-      final isIos = Theme.of(context).platform == TargetPlatform.iOS;
-      return FractionallySizedBox(
-        heightFactor: isIos ? 0.85 : 0.8,
-        child: _CourseTimeMenu(course: course),
-      );
-    },
+    // always as tall as a sheet may be, so switching tabs never resizes it
+    builder: (_) => SizedBox(
+      height: double.infinity,
+      child: _CourseTimeMenu(course: course),
+    ),
   ).whenComplete(() => appState.setCourseSheetOpen(false));
 }
 

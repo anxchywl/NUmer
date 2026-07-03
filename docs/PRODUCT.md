@@ -22,20 +22,25 @@ the server deploys that go with it ([status](numer2/STATUS.md),
   when switched on for you; a module that needs a server also stays hidden until its address
   is configured. Modules never add tabs, and none loads before it is opened.
 - Screens opened from a tab cover the tab bar. All of them close when the account changes.
+- Every start shows a short picture of a galaxy and the letter N while the app loads, then Home.
+  The first start of a new account, right after its profile setup, plays it once in full and a
+  tap skips it. Any other first screen, such as sign-in, appears without waiting for it.
 - A build older than the supported minimum shows only a screen that links to its store page.
 - **Connections** (`connections`), a private log of contacts with classmates and friends, is
   built but has no entry point.
 
 ## Home
 
-### Today — `home`
+### Widgets — `home`
 
-- The header shows the study streak. A sync line appears only when offline or after a failed
-  sync. A running session shows its bar.
-- **Today** shows the time studied (with the daily goal when goal bars are on) and the habits
-  done. The rows open Study and Habits; the habits row is hidden when no habit is due.
-- One button continues the last used course, picks a course to start, or adds the first one.
-  It is hidden while a session runs.
+- The header shows the study streak and which of the last seven days had study. A sync line
+  appears only when offline or after a failed sync. A running session shows its bar.
+- Below it is a grid of widgets: today's study, habits, upcoming, this week, study group, GPA
+  and news, each in three sizes. A new account starts with the first four. GPA is there only
+  while its module is visible.
+- Holding a widget changes its size, removes it or moves it. "Edit Home" does the same for all of
+  them and adds new ones from a sheet. A widget can be on Home more than once.
+- The layout is kept per account on this device and does not sync.
 - Pulling down syncs and refreshes the news.
 
 ### Upcoming
@@ -49,7 +54,7 @@ appear.
 
 - Announcements from editors and approved upcoming events: pinned announcements first (at most
   two), then newest first. Ended events drop out. Everyone signed in sees the same list.
-- Home shows five items; "All" opens up to 30.
+- Home shows the newest in its News widget; the News screen lists up to 30.
 - An announcement opens its text and optional link. An event opens in Events when that module
   is visible, otherwise News shows its date, time and place.
 - Editors publish and retract announcements through the server; the app has no publishing
@@ -278,7 +283,7 @@ for up to 72 hours. A disabled account changes nothing in the modules.
 | Area | Works offline | Needs a connection | What the user sees offline |
 |---|---|---|---|
 | Sign-in, codes, password reset | an already signed-in device stays signed in | signing in, signing up, codes, reset | an error asking to reconnect |
-| Home | today, study button, Upcoming, cached news | sync, news refresh | the offline sync line |
+| Home | every widget, with cached news and group data | sync, news refresh | the offline sync line |
 | News | the last list read | refresh | cached items with their age; with no cache, an error and retry |
 | Habits | everything | sync | local data |
 | Courses, timers, statistics, history, exports | everything | sync | local data |

@@ -658,15 +658,7 @@
     }
   },
   "skip": "Өткізіп жіберу",
-  "streakDays": "{count} күндік серия",
   "noStreakYet": "Серия жоқ",
-  "@streakDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "nudgeWaitMinutes": "Қайта түртпес бұрын {minutes} минут күте тұрыңыз.",
   "@nudgeWaitMinutes": {
     "placeholders": {
@@ -1150,21 +1142,121 @@
   "campusNoMatch": "Ештеңе табылмады.",
   "campusClearSearch": "Тазалау",
   "homeOffline": "Байланыс жоқ. Өзгерістер құрылғыда сақталды.",
-  "homeSyncFailed": "Синхрондау мүмкін болмады. Өзгерістер құрылғыда сақталды.",
-  "homeSyncParked": "Кейбір өзгерістер синхрондалмады. Олар құрылғыда сақталды.",
-  "homeGoalProgress": "Мақсат: {goal} ішінен {done}",
-  "@homeGoalProgress": {
+  "homeDayStreak": "{count, plural, other{күн қатарынан}}",
+  "@homeDayStreak": {
     "placeholders": {
-      "done": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeStudiedToday": "Бүгін оқыдыңыз",
+  "homeNotStudiedToday": "Бүгін әлі жоқ",
+  "homeStartStreak": "Серияны бүгін бастаңыз",
+  "homeStudiedDays": "Соңғы 7 күннің {days} күнінде оқылды",
+  "@homeStudiedDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeEdit": "Бастыны өзгерту",
+  "homeAddWidget": "Виджет қосу",
+  "homeNoWidgets": "Бастыда виджет жоқ.",
+  "homeOnHome": "Бастыда",
+  "homeSizeSmall": "Шағын",
+  "homeSizeMedium": "Орташа",
+  "homeSizeLarge": "Үлкен",
+  "homeWidgetRemove": "Алу",
+  "homeWidgetOptions": "өлшемін өзгерту немесе алу",
+  "homeMoveEarlier": "Алдыға жылжыту",
+  "homeMoveLater": "Артқа жылжыту",
+  "homeWidgetPosition": "{name}, {total} ішінен {index}-орын",
+  "@homeWidgetPosition": {
+    "placeholders": {
+      "name": {
         "type": "String"
       },
-      "goal": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWidgetAdded": "Қосылды: {name}",
+  "@homeWidgetAdded": {
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }
   },
-  "habitsDoneSummary": "{total} ішінен {done} орындалды",
-  "@habitsDoneSummary": {
+  "homeWidgetRemoved": "Алынды: {name}",
+  "@homeWidgetRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRemoveTitle": "«{name}» виджетін алу керек пе?",
+  "@homeRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRemoveBody": "Оны галереядан қайта қосуға болады.",
+  "homeWidgetToday": "Бүгінгі оқу",
+  "homeWidgetWeek": "Оқу аптасы",
+  "homeWidgetGroup": "Оқу тобы",
+  "homeWidgetTodayInfo": "Бүгінгі минуттар және күндік мақсатыңыз.",
+  "homeWidgetHabitsInfo": "Әдеттерді белгілеп, күн өткізіп алмаңыз.",
+  "homeWidgetUpcomingInfo": "Кампустағы жақын брондар мен шаралар.",
+  "homeWidgetWeekInfo": "Осы аптаны өткен аптамен салыстырыңыз.",
+  "homeWidgetGroupInfo": "Топтың мақсаты және кім алда.",
+  "homeWidgetGpaInfo": "Семестрдегі GPA және мақсатыңыз.",
+  "homeWidgetNewsInfo": "Кампустың соңғы жаңалықтары.",
+  "homeSyncFailed": "Синхрондау мүмкін болмады. Өзгерістер құрылғыда сақталды.",
+  "homeSyncParked": "Кейбір өзгерістер синхрондалмады. Олар құрылғыда сақталды.",
+  "homeOf": "/ {total}",
+  "@homeOf": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCountOf": "{done} / {total}",
+  "@homeCountOf": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGoalReached": "Орындалды",
+  "homeNoCourses": "Әзірге курс жоқ",
+  "homeNoStudyToday": "Бүгін әлі сабақ болған жоқ",
+  "homeSessionNow": "{course}, қазір",
+  "@homeSessionNow": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "homeHabitsDone": "орындалды",
+  "homeHabitsWord": "әдет",
+  "homeHabitsToday": "Бүгін {done} / {total}",
+  "@homeHabitsToday": {
     "placeholders": {
       "done": {
         "type": "int"
@@ -1174,15 +1266,106 @@
       }
     }
   },
-  "homeContinueCourse": "Жалғастыру: {course}",
-  "@homeContinueCourse": {
+  "homeHabitsLeft": "{count} қалды",
+  "@homeHabitsLeft": {
     "placeholders": {
-      "course": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitsAllDone": "Бәрі орындалды",
+  "homeHabitsEveryDone": "Барлық әдет орындалды",
+  "homeHabitsNone": "Әзірге әдет жоқ",
+  "homeHabitsPitch": "Күн сайын шағын істерді белгілеңіз",
+  "homeHabitsHint": "Әдеттеріңіз бен серияларыңыз осында көрінеді.",
+  "homeHabitsNothingDue": "Бүгінге әдет жоқ",
+  "homeHabitsWeekDone": "Соңғы 7 күннің {count} күнінде бәрі орындалды",
+  "@homeHabitsWeekDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitDays": "{count, plural, other{{count} күн}}",
+  "@homeHabitDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitWeeks": "{count, plural, other{{count} апта}}",
+  "@homeHabitWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitMonths": "{count, plural, other{{count} ай}}",
+  "@homeHabitMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitYears": "{count, plural, other{{count} жыл}}",
+  "@homeHabitYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUpcomingNone": "Жоспар жоқ",
+  "homeUpcomingNoneWeek": "Бұл аптаға жоспар жоқ",
+  "homeUpcomingNoneElse": "Басқа жоспар жоқ",
+  "homeUpcomingHint": "Брондар мен іс-шара ескертулері осында көрінеді",
+  "homeUpcomingBrowse": "Іс-шараларды көру",
+  "homeUpcomingMore": "Тағы {count}",
+  "@homeUpcomingMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUpcomingSoon": "Жақында басталады",
+  "homeUpcomingBooking": "Бронь",
+  "homeUpcomingEvent": "Іс-шара",
+  "homeWeekTitle": "Осы апта",
+  "homeWeekUp": "Бір апта бұрынғыдан {time} артық",
+  "@homeWeekUp": {
+    "placeholders": {
+      "time": {
         "type": "String"
       }
     }
   },
-  "homeStartSession": "Сеансты бастау",
+  "homeWeekDown": "Бір апта бұрынғыдан {time} кем",
+  "@homeWeekDown": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWeekSame": "Бір апта бұрынғыдай",
+  "homeWeekStarts": "Аптаңыз осыдан басталады",
+  "homeWeekStudyOnce": "Бір рет оқысаңыз, күндер толады",
+  "homeWeekDaysHere": "Күндер осында көрінеді",
+  "homeWeekOnceStudied": "Сабақ оқыған соң",
+  "homeWeekTopCourse": "Басты курс",
+  "homeExampleCourseA": "Матанализ II",
+  "homeExampleCourseB": "Жалпы физика I",
+  "homeExampleHabitRead": "20 бет оқу",
+  "homeExampleHabitGym": "Спортзал",
+  "homeExampleHabitWater": "Су ішу",
+  "homeExampleHabitNotes": "Конспект қайталау",
+  "homeExampleEvent": "Жұмыс жәрмеңкесі",
   "durationHoursMinutes": "{hours} сағ {minutes} мин",
   "@durationHoursMinutes": {
     "placeholders": {
@@ -1211,7 +1394,6 @@
     }
   },
   "newsTitle": "Жаңалықтар",
-  "newsAll": "Барлығы",
   "newsPinned": "Бекітілген",
   "newsEmpty": "Әзірге жаңалық жоқ.",
   "newsRefresh": "Жаңарту",
@@ -1237,6 +1419,164 @@
   "newsOpenLink": "Сілтемені ашу",
   "moduleGradusTitle": "GPA",
   "moduleGradusSubtitle": "Семестр бойынша бағалар мен GPA",
+  "homeGpaAboveTarget": "Мақсаттан жоғары: {gap}",
+  "@homeGpaAboveTarget": {
+    "placeholders": {
+      "gap": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGpaBelowTarget": "Мақсаттан төмен: {gap}",
+  "@homeGpaBelowTarget": {
+    "placeholders": {
+      "gap": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGpaOnTarget": "Мақсатқа тең",
+  "homeGpaTarget": "Мақсат",
+  "homeGpaCumulative": "CGPA",
+  "homeGpaSemester": "Семестр",
+  "homeGpaCredits": "{count, plural, one{{value} кредит} other{{value} кредит}}",
+  "@homeGpaCredits": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGpaEmpty": "Әзірге баға жоқ",
+  "homeGpaNone": "Әзірге GPA жоқ",
+  "homeGroupTitle": "Оқу тобы",
+  "homeGroupEmpty": "Әзірге топ жоқ",
+  "homeGroupEmptyHint": "Ортақ аптаны көру үшін топқа қосылыңыз",
+  "homeGroupUnavailable": "Топты жүктеу мүмкін болмады",
+  "homeGroupNewWeek": "Жаңа апта",
+  "homeGroupNobodyYet": "Әзірге ешкім оқымады",
+  "homeGroupThisWeek": "осы аптада",
+  "homeGroupAhead": "{name} {time} артта",
+  "@homeGroupAhead": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupBehind": "{name} {time} алда",
+  "@homeGroupBehind": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupLevel": "{name}: уақыты тең",
+  "@homeGroupLevel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupAlone": "Әзірге тек сіз",
+  "homeGroupRankSuffix": "{form, select, many{-шы} other{-ші}}",
+  "@homeGroupRankSuffix": {
+    "placeholders": {
+      "form": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupHoursShort": "{hours} сағ {minutes}",
+  "@homeGroupHoursShort": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupQuiet": "0 мин, {days, plural, one{{days} күн} other{{days} күн}} үзіліс",
+  "@homeGroupQuiet": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNudge": "Түрту: {name}",
+  "@homeNudge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNudged": "Түртілді: {name}",
+  "@homeNudged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNudgeFailed": "Түрту мүмкін болмады.",
+  "homeNudgeDailyLimit": "Бүгінгі түрту саны таусылды.",
+  "homeNewsNew": "{count} жаңа",
+  "@homeNewsNew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNewsMarkRead": "Оқылды деп белгілеу: {title}",
+  "@homeNewsMarkRead": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNewsSeeAll": "Барлығын көру",
+  "homeNewsCaughtUp": "Бәрі оқылды",
+  "homeNewsPosted": "Жарияланды: {day}",
+  "@homeNewsPosted": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNewsPinnedPosted": "Бекітілген, {day}",
+  "@homeNewsPinnedPosted": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNewsToday": "бүгін",
+  "homeNewsYesterday": "кеше",
+  "homeExampleSemester": "2026 күз",
+  "homeExampleGrades": "Анализ,Физика,Код,Тарих,Алгебра,Химия",
+  "homeExampleGroup": "Оқу клубы",
+  "homeExampleNames": "Аружан,Данияр,Мәди,Зарина",
+  "homeExampleNewsTitle": "Емтихан кестесі шықты",
+  "homeExampleNewsBody": "Емтихан күндері мен аудиторияларын қараңыз",
   "moduleClavisTitle": "Фортепиано бөлмесі",
   "moduleClavisSubtitle": "Жаттығу бөлмесін брондау",
   "clavisReminderBody": "Фортепиано бөлмесін брондау сағат {time}-да басталады.",

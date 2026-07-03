@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/app/launch/launch_scope.dart';
 import 'package:numer_app/app/shell/app_shell.dart';
 import 'package:numer_app/app/shell/notification_prompt.dart';
 import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
@@ -40,6 +42,10 @@ mixin ShellHooks on State<AppShell> {
       _authController = auth;
       auth.addListener(_handleAuthChanged);
       _watchNotificationSwitches(appState, auth);
+      // a prompt opened under the launch picture could not be seen
+      final launch = LaunchScope.read(context);
+      if (launch != null) await launch.finished;
+      if (!mounted) return;
       await _maybeShowProfileDialog(appState);
       if (mounted) await _maybeAskForNotifications();
       if (mounted) {
@@ -260,9 +266,9 @@ mixin ShellHooks on State<AppShell> {
     final item = state.pendingReflections.first;
 
     try {
-      await showModalBottomSheet(
+      await showNumerCappedSheet(
         context: context,
-        isScrollControlled: true,
+        scrolls: true,
         builder: (_) => ReflectionBottomSheet(
           sessionId: item.sessionId,
           durationSeconds: item.duration,

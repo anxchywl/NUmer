@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
+import 'package:numer_app/app/launch/launch_controller.dart';
+import 'package:numer_app/app/launch/launch_scope.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 // well past a first sign-in's 15 s wait, which already holds its reconnect retries
@@ -81,10 +83,13 @@ class _LoadingGuardState extends State<LoadingGuard> {
   @override
   Widget build(BuildContext context) {
     if (_retrying || !(_stalled || widget.failed)) return widget.loader;
-    return LoadFailedView(
-      message: AppLocalizations.of(context)!.loadingProfileFailed,
-      onRetry: () => unawaited(_retry()),
-      onSignOut: widget.onSignOut,
+    return LaunchMarker(
+      view: LaunchView.screen,
+      child: LoadFailedView(
+        message: AppLocalizations.of(context)!.loadingProfileFailed,
+        onRetry: () => unawaited(_retry()),
+        onSignOut: widget.onSignOut,
+      ),
     );
   }
 }

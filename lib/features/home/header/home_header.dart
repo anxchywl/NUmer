@@ -1,0 +1,161 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:numer_ui/numer_ui.dart';
+import 'package:provider/provider.dart';
+
+import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/data/calendar_days.dart';
+
+import '../grid/home_grid_controller.dart';
+import '../home_anchors.dart';
+import '../home_dim.dart';
+import 'home_header_actions.dart';
+import 'home_header_layout.dart';
+import 'home_streak.dart';
+
+class HomeHeader extends StatelessWidget {
+  const HomeHeader({
+    super.key,
+    required this.controller,
+    required this.anchors,
+    required this.layout,
+    required this.sideInset,
+    required this.studiedDays,
+    required this.onAdd,
+  });
+
+  final HomeGridController controller;
+  final HomeAnchors anchors;
+  final HomeHeaderLayout layout;
+  final double sideInset;
+  final int Function(DateTime today) studiedDays;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final today = DateTime.now().startOfDay;
+    final (count, hasToday, studied) = context
+        .select<AppState, (int, bool, int)>(
+          (state) =>
+              (state.streakCount, state.hasStudyToday, studiedDays(today)),
+        );
+    return SliverPersistentHeader(
+      pinned: true,
+      delegate: _HeaderDelegate(
+        layout: layout,
+        sideInset: sideInset,
+        controller: controller,
+        anchors: anchors,
+        onAdd: onAdd,
+        data: HomeStreakData(
+          count: count,
+          hasToday: hasToday,
+          studied: studied,
+          today: today,
+        ),
+      ),
+    );
+  }
+}
+
+class _HeaderDelegate extends SliverPersistentHeaderDelegate {
+  const _HeaderDelegate({
+    required this.layout,
+    required this.sideInset,
+    required this.controller,
+    required this.anchors,
+    required this.onAdd,
+    required this.data,
+  });
+
+  final HomeHeaderLayout layout;
+  final double sideInset;
+  final HomeGridController controller;
+  final HomeAnchors anchors;
+  final VoidCallback onAdd;
+  final HomeStreakData data;
+
+  @override
+  double get maxExtent => layout.maxExtent;
+  @override
+  double get minExtent => layout.minExtent;
+
+  // built again only by its parent, which rebuilds when any of this changes
+  @override
+  bool shouldRebuild(_HeaderDelegate old) => true;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
+    final progress = (shrinkOffset / (maxExtent - minExtent)).clamp(0.0, 1.0);
+    final scheme = Theme.of(context).colorScheme;
+    return MediaQuery.withClampedTextScaling(
+      minScaleFactor: layout.textScale,
+      maxScaleFactor: layout.textScale,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ColoredBox(color: scheme.surface),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: sideInset),
+            child: LayoutBuilder(
+              builder: (context, box) => Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  _date(context, progress),
+                  Positioned.fill(
+                    child: HomeStreak(
+                      key: anchors.streak,
+                      data: data,
+                      layout: layout,
+                      progress: progress,
+                      width: box.maxWidth,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Positioned(
+            right: sideInset - NumerSpace.sm,
+            top: layout.barCentre - 24 - 15 * (1 - progress),
+            child: HomeHeaderActions(
+              controller: controller,
+              anchors: anchors,
+              onAdd: onAdd,
+            ),
+          ),
+          _hairline(scheme, progress),
+          HomeDim(controller: controller),
+        ],
+      ),
+    );
+  }
+
+  Widget _date(BuildContext context, double progress) {
+    final locale = Localizations.localeOf(context).toString();
+    return Positioned(
+      left: 0,
+      top: layout.y(4) - 6 * progress,
+      child: FadeTransition(
+        opacity: AlwaysStoppedAnimation(homeHeaderFade(progress, 2.5)),
+        child: Text(
+          DateFormat.MMMEd(locale).format(data.today),
+          style: context.text.label,
+        ),
+      ),
+    );
+  }
+
+  Widget _hairline(ColorScheme scheme, double progress) => Align(
+    alignment: Alignment.bottomCenter,
+    child: SizedBox(
+      width: double.infinity,
+      height: 1,
+      child: ColoredBox(
+        color: scheme.outlineVariant.withValues(
+          alpha: ((progress - 0.85) / 0.15).clamp(0.0, 1.0),
+        ),
+      ),
+    ),
+  );
+}

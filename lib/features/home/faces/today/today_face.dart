@@ -1,0 +1,111 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/features/courses/courses.dart';
+import 'package:numer_app/features/sessions/sessions.dart';
+import 'package:numer_app/l10n/app_localizations.dart';
+
+import '../../grid/home_widget.dart';
+import '../../home_goal.dart';
+import '../home_face.dart';
+import '../parts/face_day.dart';
+import 'today_face_data.dart';
+import 'today_face_view.dart';
+
+class TodayFace extends StatefulWidget {
+  const TodayFace({super.key, required this.size, required this.actions});
+
+  final HomeWidgetSize size;
+  final HomeActions actions;
+
+  @override
+  State<TodayFace> createState() => _TodayFaceState();
+}
+
+class _TodayFaceState extends State<TodayFace> with FaceDay {
+  TodayFaceData? _last;
+
+  @override
+  void onNewDay() => setState(() {});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+    // a pull empties the state for a moment before it reads it again
+    if (state.isHydrated || _last == null) _last = todayFaceDataOf(state);
+    return TodayFaceView(
+      data: _last!,
+      size: widget.size,
+      onOpen: widget.actions.openStudy,
+    );
+  }
+}
+
+TodayFaceData todayFaceDataOf(AppState state) {
+  // the statistics screen leaves out sessions of deleted courses too
+  final studied = [
+    for (final course in state.courses)
+      if (state.todaySecondsFor(course.id) case final seconds && > 0)
+        TodayCourse(
+          id: course.id,
+          name: courseNameWithoutParentheses(course.name),
+          color: course.color,
+          seconds: seconds,
+        ),
+  ]..sort((a, b) => b.seconds.compareTo(a.seconds));
+  return TodayFaceData(
+    studied: studied,
+    goalSeconds: dailyGoalSeconds(state),
+    hasCourses: state.courses.isNotEmpty,
+    session: _sessionOf(state),
+  );
+}
+
+TodaySession? _sessionOf(AppState state) {
+  final active = activeSessionInfo(state);
+  if (active == null) return null;
+  final course = state.courses.where((c) => c.id == active.id).firstOrNull;
+  if (course == null) return null;
+  return TodaySession(
+    courseName: courseNameWithoutParentheses(course.name),
+    shown: () => switch (active.kind) {
+      'timer' => state.currentElapsedTimer(active.id),
+      'stopwatch' => state.currentElapsedStopwatch(active.id),
+      _ => state.currentPomodoroRemaining(active.id),
+    },
+  );
+}
+
+class TodayFaceExample extends StatelessWidget {
+  const TodayFaceExample({super.key, required this.size});
+
+  final HomeWidgetSize size;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: TodayFaceView(
+      data: todayExample(AppLocalizations.of(context)!),
+      size: size,
+    ),
+  );
+}
+
+TodayFaceData todayExample(AppLocalizations l10n) => TodayFaceData(
+  studied: [
+    TodayCourse(
+      id: 'a',
+      name: l10n.homeExampleCourseA,
+      color: courseColorChoices[4],
+      seconds: 50 * 60,
+    ),
+    TodayCourse(
+      id: 'b',
+      name: l10n.homeExampleCourseB,
+      color: courseColorChoices[1],
+      seconds: 30 * 60,
+    ),
+  ],
+  goalSeconds: 2 * 60 * 60,
+  hasCourses: true,
+);

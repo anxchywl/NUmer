@@ -1498,18 +1498,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skip => 'Пропустить';
 
   @override
-  String streakDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count-дневная серия',
-      few: '$count-дневная серия',
-      one: '$count-дневная серия',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get noStreakYet => 'Серии пока нет';
 
   @override
@@ -2433,6 +2421,119 @@ class AppLocalizationsRu extends AppLocalizations {
       'Нет соединения. Изменения сохранены на устройстве.';
 
   @override
+  String homeDayStreak(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'дня подряд',
+      many: 'дней подряд',
+      few: 'дня подряд',
+      one: 'день подряд',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeStudiedToday => 'Сегодня учились';
+
+  @override
+  String get homeNotStudiedToday => 'Сегодня ещё нет';
+
+  @override
+  String get homeStartStreak => 'Начните серию сегодня';
+
+  @override
+  String homeStudiedDays(int days) {
+    return 'Занятия в $days из последних 7 дней';
+  }
+
+  @override
+  String get homeEdit => 'Изменить главную';
+
+  @override
+  String get homeAddWidget => 'Добавить виджет';
+
+  @override
+  String get homeNoWidgets => 'На главной нет виджетов.';
+
+  @override
+  String get homeOnHome => 'На главной';
+
+  @override
+  String get homeSizeSmall => 'Малый';
+
+  @override
+  String get homeSizeMedium => 'Средний';
+
+  @override
+  String get homeSizeLarge => 'Большой';
+
+  @override
+  String get homeWidgetRemove => 'Убрать';
+
+  @override
+  String get homeWidgetOptions => 'изменить размер или убрать';
+
+  @override
+  String get homeMoveEarlier => 'Переместить раньше';
+
+  @override
+  String get homeMoveLater => 'Переместить дальше';
+
+  @override
+  String homeWidgetPosition(String name, int index, int total) {
+    return '$name, место $index из $total';
+  }
+
+  @override
+  String homeWidgetAdded(String name) {
+    return 'Добавлено: $name';
+  }
+
+  @override
+  String homeWidgetRemoved(String name) {
+    return 'Убрано: $name';
+  }
+
+  @override
+  String homeRemoveTitle(String name) {
+    return 'Убрать виджет «$name»?';
+  }
+
+  @override
+  String get homeRemoveBody => 'Его можно снова добавить из галереи.';
+
+  @override
+  String get homeWidgetToday => 'Учёба сегодня';
+
+  @override
+  String get homeWidgetWeek => 'Неделя учёбы';
+
+  @override
+  String get homeWidgetGroup => 'Учебная группа';
+
+  @override
+  String get homeWidgetTodayInfo => 'Минуты за сегодня и ваша цель на день.';
+
+  @override
+  String get homeWidgetHabitsInfo => 'Отмечайте привычки и не пропускайте дни.';
+
+  @override
+  String get homeWidgetUpcomingInfo => 'Ближайшие брони и события кампуса.';
+
+  @override
+  String get homeWidgetWeekInfo => 'Сравните эту неделю с прошлой.';
+
+  @override
+  String get homeWidgetGroupInfo => 'Цель группы и кто впереди.';
+
+  @override
+  String get homeWidgetGpaInfo => 'GPA за семестр и ваша цель.';
+
+  @override
+  String get homeWidgetNewsInfo => 'Последние новости кампуса.';
+
+  @override
   String get homeSyncFailed =>
       'Не удалось синхронизировать. Изменения сохранены на устройстве.';
 
@@ -2441,22 +2542,201 @@ class AppLocalizationsRu extends AppLocalizations {
       'Часть изменений не синхронизировалась. Они сохранены на устройстве.';
 
   @override
-  String homeGoalProgress(String done, String goal) {
-    return 'Цель: $done из $goal';
+  String homeOf(String total) {
+    return 'из $total';
   }
 
   @override
-  String habitsDoneSummary(int done, int total) {
-    return '$done из $total выполнено';
+  String homeCountOf(String done, String total) {
+    return '$done из $total';
   }
 
   @override
-  String homeContinueCourse(String course) {
-    return 'Продолжить: $course';
+  String get homeGoalReached => 'Цель достигнута';
+
+  @override
+  String get homeNoCourses => 'Курсов пока нет';
+
+  @override
+  String get homeNoStudyToday => 'Сегодня занятий ещё не было';
+
+  @override
+  String homeSessionNow(String course) {
+    return '$course, сейчас';
   }
 
   @override
-  String get homeStartSession => 'Начать сеанс';
+  String get homeHabitsDone => 'готово';
+
+  @override
+  String get homeHabitsWord => 'привычек';
+
+  @override
+  String homeHabitsToday(int done, int total) {
+    return '$done из $total сегодня';
+  }
+
+  @override
+  String homeHabitsLeft(int count) {
+    return 'Осталось $count';
+  }
+
+  @override
+  String get homeHabitsAllDone => 'Всё готово';
+
+  @override
+  String get homeHabitsEveryDone => 'Все привычки выполнены';
+
+  @override
+  String get homeHabitsNone => 'Привычек пока нет';
+
+  @override
+  String get homeHabitsPitch => 'Отмечайте небольшие дела каждый день';
+
+  @override
+  String get homeHabitsHint => 'Здесь появятся ваши привычки и серии.';
+
+  @override
+  String get homeHabitsNothingDue => 'На сегодня ничего нет';
+
+  @override
+  String homeHabitsWeekDone(int count) {
+    return 'Всё готово в $count из последних 7 дней';
+  }
+
+  @override
+  String homeHabitDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дня',
+      many: '$count дней',
+      few: '$count дня',
+      one: '$count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeHabitWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count недели',
+      many: '$count недель',
+      few: '$count недели',
+      one: '$count неделя',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeHabitMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count месяца',
+      many: '$count месяцев',
+      few: '$count месяца',
+      one: '$count месяц',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeHabitYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count года',
+      many: '$count лет',
+      few: '$count года',
+      one: '$count год',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeUpcomingNone => 'Ничего не запланировано';
+
+  @override
+  String get homeUpcomingNoneWeek => 'На этой неделе ничего не запланировано';
+
+  @override
+  String get homeUpcomingNoneElse => 'Больше ничего не запланировано';
+
+  @override
+  String get homeUpcomingHint =>
+      'Здесь появятся брони и напоминания о событиях';
+
+  @override
+  String get homeUpcomingBrowse => 'Смотреть события';
+
+  @override
+  String homeUpcomingMore(int count) {
+    return 'Ещё $count';
+  }
+
+  @override
+  String get homeUpcomingSoon => 'Скоро начнётся';
+
+  @override
+  String get homeUpcomingBooking => 'Бронь';
+
+  @override
+  String get homeUpcomingEvent => 'Событие';
+
+  @override
+  String get homeWeekTitle => 'Эта неделя';
+
+  @override
+  String homeWeekUp(String time) {
+    return 'На $time больше, чем неделю назад';
+  }
+
+  @override
+  String homeWeekDown(String time) {
+    return 'На $time меньше, чем неделю назад';
+  }
+
+  @override
+  String get homeWeekSame => 'Как неделю назад';
+
+  @override
+  String get homeWeekStarts => 'Неделя начнётся здесь';
+
+  @override
+  String get homeWeekStudyOnce => 'Позанимайтесь, и здесь появятся дни';
+
+  @override
+  String get homeWeekDaysHere => 'Здесь появятся дни';
+
+  @override
+  String get homeWeekOnceStudied => 'Когда вы позанимаетесь';
+
+  @override
+  String get homeWeekTopCourse => 'Главный курс';
+
+  @override
+  String get homeExampleCourseA => 'Матанализ II';
+
+  @override
+  String get homeExampleCourseB => 'Общая физика I';
+
+  @override
+  String get homeExampleHabitRead => 'Читать 20 страниц';
+
+  @override
+  String get homeExampleHabitGym => 'Спортзал';
+
+  @override
+  String get homeExampleHabitWater => 'Пить воду';
+
+  @override
+  String get homeExampleHabitNotes => 'Повторить конспект';
+
+  @override
+  String get homeExampleEvent => 'Ярмарка вакансий';
 
   @override
   String durationHoursMinutes(int hours, int minutes) {
@@ -2475,9 +2755,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get newsTitle => 'Новости';
-
-  @override
-  String get newsAll => 'Все';
 
   @override
   String get newsPinned => 'Закреплено';
@@ -2515,6 +2792,184 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get moduleGradusSubtitle => 'Оценки и GPA по семестрам';
+
+  @override
+  String homeGpaAboveTarget(String gap) {
+    return 'На $gap выше цели';
+  }
+
+  @override
+  String homeGpaBelowTarget(String gap) {
+    return 'На $gap ниже цели';
+  }
+
+  @override
+  String get homeGpaOnTarget => 'Ровно по цели';
+
+  @override
+  String get homeGpaTarget => 'Цель';
+
+  @override
+  String get homeGpaCumulative => 'CGPA';
+
+  @override
+  String get homeGpaSemester => 'Семестр';
+
+  @override
+  String homeGpaCredits(num count, String value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$value кредита',
+      many: '$value кредитов',
+      few: '$value кредита',
+      one: '$value кредит',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeGpaEmpty => 'Оценок пока нет';
+
+  @override
+  String get homeGpaNone => 'GPA пока нет';
+
+  @override
+  String get homeGroupTitle => 'Учебная группа';
+
+  @override
+  String get homeGroupEmpty => 'Группы пока нет';
+
+  @override
+  String get homeGroupEmptyHint => 'Вступите, чтобы видеть общую неделю';
+
+  @override
+  String get homeGroupUnavailable => 'Не удалось загрузить группу';
+
+  @override
+  String get homeGroupNewWeek => 'Новая неделя';
+
+  @override
+  String get homeGroupNobodyYet => 'Пока никто не занимался';
+
+  @override
+  String get homeGroupThisWeek => 'за неделю';
+
+  @override
+  String homeGroupAhead(String time, String name) {
+    return '$name позади на $time';
+  }
+
+  @override
+  String homeGroupBehind(String time, String name) {
+    return '$name впереди на $time';
+  }
+
+  @override
+  String homeGroupLevel(String name) {
+    return '$name: столько же';
+  }
+
+  @override
+  String get homeGroupAlone => 'Пока только вы';
+
+  @override
+  String homeGroupRankSuffix(String form) {
+    String _temp0 = intl.Intl.selectLogic(form, {'other': '-е'});
+    return '$_temp0';
+  }
+
+  @override
+  String homeGroupHoursShort(int hours, String minutes) {
+    return '$hours ч $minutes';
+  }
+
+  @override
+  String homeGroupQuiet(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days дня',
+      many: '$days дней',
+      few: '$days дня',
+      one: '$days день',
+    );
+    return '0 мин, пауза $_temp0';
+  }
+
+  @override
+  String homeNudge(String name) {
+    return 'Подтолкнуть: $name';
+  }
+
+  @override
+  String homeNudged(String name) {
+    return 'Уже подтолкнули: $name';
+  }
+
+  @override
+  String get homeNudgeFailed => 'Не удалось подтолкнуть.';
+
+  @override
+  String get homeNudgeDailyLimit => 'На сегодня подталкивания закончились.';
+
+  @override
+  String homeNewsNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count новой',
+      many: '$count новых',
+      few: '$count новые',
+      one: '$count новая',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeNewsMarkRead(String title) {
+    return 'Отметить прочитанным: $title';
+  }
+
+  @override
+  String get homeNewsSeeAll => 'Все новости';
+
+  @override
+  String get homeNewsCaughtUp => 'Всё прочитано';
+
+  @override
+  String homeNewsPosted(String day) {
+    return 'Опубликовано $day';
+  }
+
+  @override
+  String homeNewsPinnedPosted(String day) {
+    return 'Закреплено, $day';
+  }
+
+  @override
+  String get homeNewsToday => 'сегодня';
+
+  @override
+  String get homeNewsYesterday => 'вчера';
+
+  @override
+  String get homeExampleSemester => 'Осень 2026';
+
+  @override
+  String get homeExampleGrades => 'Анализ,Физика,Код,История,Алгебра,Химия';
+
+  @override
+  String get homeExampleGroup => 'Учебный клуб';
+
+  @override
+  String get homeExampleNames => 'Аружан,Данияр,Мади,Зарина';
+
+  @override
+  String get homeExampleNewsTitle => 'Расписание экзаменов готово';
+
+  @override
+  String get homeExampleNewsBody => 'Проверьте даты и аудитории экзаменов';
 
   @override
   String get moduleClavisTitle => 'Комната с пианино';

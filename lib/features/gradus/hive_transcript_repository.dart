@@ -7,6 +7,8 @@ import 'package:numer_app/core/data/grade_entities.dart';
 import 'package:numer_app/core/data/grade_storage.dart';
 import 'package:numer_app/features/courses/courses.dart';
 
+import 'hive_transcript_reader.dart';
+
 const int _newCourseColor = 0xFF3B82F6;
 
 final class TranscriptWriteException implements Exception {
@@ -21,90 +23,17 @@ class HiveTranscriptRepository implements gradus.TranscriptRepository {
     required AppState appState,
     gradus.GradeScale scale = const gradus.FourPointScale(),
   }) : _appState = appState,
-       _scale = scale;
+       _reader = HiveTranscriptReader(scale);
 
   final AppState _appState;
-  final gradus.GradeScale _scale;
+  final HiveTranscriptReader _reader;
 
   // what storage holds, as far as gradus knows it
   gradus.Transcript _current = gradus.Transcript.empty;
 
   @override
-  Future<gradus.Transcript> load() async {
-    final semesters = [
-      for (final s in GradeStorage.semesters())
-        gradus.Semester(id: s.id, name: s.name, position: s.position),
-    ];
-    final semesterIds = {for (final s in semesters) s.id};
-    final courses = {for (final c in _appState.courses) c.id: c};
-    return _current = gradus.Transcript(
-      semesters: semesters,
-      courses: [
-        for (final record in GradeStorage.courseGrades())
-          if (courses[record.id] case final course?
-              when semesterIds.contains(record.semesterId) && _fits(course))
-            _toGradus(course, record),
-      ],
-    );
-  }
-
-  // a course gradus would refuse is left out and its records stay as they are
-  bool _fits(Course course) {
-    final credits = course.credits;
-    return course.name.trim().isNotEmpty &&
-        credits != null &&
-        credits > 0 &&
-        credits <= gradus.Course.maximumCredits;
-  }
-
-  gradus.Course _toGradus(Course course, LocalCourseGrade record) {
-    gradus.Course build(List<gradus.Assignment> assignments) => gradus.Course(
-      id: course.id,
-      semesterId: record.semesterId,
-      title: course.name,
-      credits: course.credits!,
-      code: GradeStorage.courseCode(course.id) ?? '',
-      grade: _gradeFor(record.gradeLetter),
-      assignments: assignments,
-    );
-
-    var result = build(const []);
-    for (final stored in record.assignments) {
-      final assignment = _assignment(course.id, stored);
-      if (assignment == null) continue;
-      try {
-        result = build([...result.assignments, assignment]);
-      } on gradus.InvalidCourseFailure {
-        // gradus owns the weight budget, whatever would break it is dropped
-        continue;
-      }
-    }
-    return result;
-  }
-
-  gradus.Grade? _gradeFor(String? letter) {
-    if (letter == null) return null;
-    try {
-      return _scale.byLetter(letter);
-    } on gradus.UnknownGradeFailure {
-      return null;
-    }
-  }
-
-  gradus.Assignment? _assignment(String courseId, LocalAssignment stored) {
-    try {
-      return gradus.Assignment(
-        id: stored.id,
-        courseId: courseId,
-        name: stored.name,
-        weight: stored.weight,
-        maximumScore: stored.maximumScore,
-        earnedScore: stored.earnedScore,
-      );
-    } on gradus.InvalidAssignmentFailure {
-      return null;
-    }
-  }
+  Future<gradus.Transcript> load() async =>
+      _current = _reader.read(_appState.courses);
 
   @override
   Future<void> save(gradus.Transcript transcript) async {

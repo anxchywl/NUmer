@@ -37,6 +37,7 @@ Sections:
 4. Hierarchy comes from type and spacing. A screen has exactly one primary element: one
    filled button, or one large number, never both competing.
 5. Lists of real content come first. No grids of decorative tiles, no rows of equal cards.
+   Home is the exception: its grid holds the user's own widgets (section 2.8).
 6. A container holds one self-contained item. No container inside a container.
 7. Dark mode is designed, not derived by accident: every UI task shows both.
 8. If this document and a module's own styling disagree, this document wins.
@@ -110,7 +111,7 @@ extension), which reads the Material text theme and applies the weight and colou
 | button text | `labelLarge` | 14 / 20 | 500 | from the button | never styled by hand |
 
 Rules:
-- Allowed weights: 400, 500, 700. Nothing else.
+- Allowed weights: 400, 500, 700. The tile scale (section 2.8) also uses 600.
 - No `TextStyle(` and no `fontSize:` outside `packages/numer_ui/lib/src/tokens/`.
 - At most five of these styles on one screen.
 - Never shrink text for a language. A label that does not fit wraps to two lines, then
@@ -148,20 +149,23 @@ From `NumerRadius`. Each value has one job.
 | `md` | 12 | buttons, text fields, segmented controls, images in rows |
 | `lg` | 16 | blocks, toasts, hero images |
 | `xl` | 20 | the top corners of bottom sheets |
+| `tile` | 24 | Home widgets and the cards of the redesigned tabs |
 | `full` | 999 | avatars, dots, the floating action |
 
-Material's own defaults stay for system dialogs. The floating iOS tab bar keeps its own radii
-(34 and 28); it is the single grandfathered component.
+Material's own defaults stay for system dialogs. The floating tab bar is a pill: its radius is
+half its height (32).
 
 ### 2.5 Elevation, borders, shadows
 
 - Elevation is 0 everywhere, including the floating action. Separation comes from a surface
   role or a 1 px `outlineVariant` divider.
-- No `BoxShadow` in new UI. The only shadows that remain are the toast's default and the iOS
-  tab bar highlight.
+- No `BoxShadow` in new UI. Two shadows remain: the toast's default and `NumerShadow.lift`,
+  under a Home tile that is held and the bar that belongs to it.
+- Blur exists in one component, `NumerTabBar`: `surface` at 70% (64% in dark) over a blur of
+  22, with a 1 px `onSurface` line at 8%. `check_design` exempts that one file.
 - An element gets at most one of: a fill, a border. Never both, and never a fill plus a
-  border plus a tint. One exception: a filled input shows focus or an error with a 2 px
-  border (`primary` or `error`) on top of its fill.
+  border plus a tint. Two exceptions: a filled input shows focus or an error with a
+  2 px border (`primary` or `error`) on top of its fill, and the tab bar has its line.
 - No coloured stripe on the side of a container.
 
 ### 2.6 Icons
@@ -183,6 +187,24 @@ Material's own defaults stay for system dialogs. The floating iOS tab bar keeps 
 
 Every interactive element is at least 48 by 48 pt, even when its visual is smaller.
 
+### 2.8 Tiles, press and springs
+
+Home and the redesigned tabs are built from tiles: `surfaceContainerLow`, radius `tile`, 16
+inner padding, no border, no shadow. Side padding is 18 and the gap between tiles is 14.
+
+- Text on tiles uses the tile scale in `NumerTileText` (`micro`, `label`, `labelStrong`,
+  `item`, `itemStrong`, `heading`, `figureSmall`, `pageTitle`, `figure`, `figureLarge`,
+  `clock`). One figure per tile, the accent at most once.
+- Home widgets are drawn at 170 by 170 (small), 354 by 170 (medium) or 354 by 354 (large)
+  and scaled to the screen. Text inside them grows with the system setting up to 1.15.
+- No icons in Home widgets. Copy is short enough to need no ellipsis.
+- A tile or a control reacts to a press through `NumerPressable`: a small scale down and a
+  spring back. The background never changes colour and there is no ripple.
+- Movement uses the springs in `NumerSpring`, never a hand-made curve. With reduce motion on,
+  things fade instead of moving.
+- A sheet covers at most 80% of the screen height. Only pushed screens are full height.
+- An empty tab shows one plain sentence on the background: no panel, icon or button.
+
 ---
 
 ## 3. Navigation and information architecture
@@ -202,19 +224,30 @@ module is visible to the user; otherwise the bar has four items.
 
 Reuse the existing ARB keys for Home, Habits and Groups. Add `navStudy` and `navCampus`.
 
-The bars themselves do not change visually:
-- iOS: the existing floating bar (`RESEARCH.md` 8.4), fed from the destination list.
-- Android: the existing Material `NavigationBar`.
-- No haptic on tab change (as today).
+Both platforms use one floating bar, `NumerTabBar`:
+
+- 64 high, 16 from the sides. From the bottom: 24 over a gesture strip (an inset up to 34),
+  8 above a taller row of system buttons, 16 when there is no inset.
+- An icon (24) over a `micro` label. The current tab is `primary` with the filled icon, the
+  others `onSurfaceVariant`; the change fades over `base`. A press scales the slot, no ripple
+  and no haptic. Labels grow up to 1.15 and shrink rather than being cut.
+- The page scrolls under the bar and ends at `tabBarClearance(context)`
+  (`lib/shared/widgets/tab_bar_clearance.dart`), the only source of that number.
+- The keyboard covers the bar. A toast appears above the bar, or above the keyboard.
+- A swipe turns the page. A tab whose own sideways drag must win holds `TabSwipeLock`
+  (`lib/shared/widgets/tab_swipe_lock.dart`) while the drag runs and always releases it.
 
 ### 3.2 Tab root header
 
-Every tab root uses `NumerShellHeader` (a `SliverAppBar`, `centerTitle: false`, background
-`surface`, no elevation when scrolled under):
+Every tab root uses `NumerShellHeader`, a pinned sliver on `surface` with 18 side padding:
 
-- Title: the `screenTitle` text of the tab. Home keeps its streak title widget in that slot.
+- Title: the name of the tab in `pageTitle` (24, bold, `primary`), which the header applies
+  itself. A long title shrinks first. Home has its own header (section 4.1).
+- Collapse: 68 high below the safe area, 56 when scrolled. Over the first 32 of scrolling the
+  title scales to 17 and a 1 px `outlineVariant` line appears at the end. Below a tall status
+  bar the row starts up to 11 higher, so a 47 inset gives 104 and 92 in all.
 - Actions, right to left: the avatar button (the user's avatar at 32 pt inside a 48 pt
-  target, tooltip "Settings", opens Settings), then at most two icon actions for that tab.
+  target, tooltip "Settings", opens Settings), then at most two `NumerIconAction` for that tab.
 - The Habits "Progress / List" switch leaves the title slot and becomes a `SegmentedButton`
   directly under the header.
 
@@ -244,11 +277,11 @@ descriptors as rows. Adding a module never changes the tab bar.
 
 | Existing screen or element | NUmer 2.0 location |
 |---|---|
-| Home: streak title | Home header title, unchanged |
-| Home: sync status pill | Home header, shown only when offline or failing, as `meta` text under the title; hidden when up to date |
+| Home: streak title | Home streak header (section 4.1) |
+| Home: sync status pill | `meta` text under the Home header, only when offline or failing |
 | Home: active session bar | Home, top, unchanged; also shown at the top of Study |
 | Home: course list, reorder, swipe to delete | Study root, "Courses" section, unchanged behaviour |
-| Home: course time sheet (timer, stopwatch, pomodoro) | unchanged; opened from a course row in Study, and from "Continue" on Home |
+| Home: course time sheet (timer, stopwatch, pomodoro) | unchanged; opened from a course row in Study |
 | Home: add course (pill or FAB) | Study header action (`add`) and the empty-state button |
 | Home: AI analysis (pill or FAB) | Study root, row "Course analysis" |
 | Home: goals popup from the credits badge | unchanged, from the course row in Study |
@@ -265,7 +298,7 @@ descriptors as rows. Adding a module never changes the tab bar.
 | Connections feature | stays hidden |
 | GPA (Gradus) | Study root row "GPA" |
 | Events, Marketplace (Muto), Piano room (Clavis) | Campus root rows |
-| News | Home section, and the "News" screen behind "All" |
+| News | Home widget, and the "News" screen |
 
 ---
 
@@ -276,31 +309,47 @@ Vertical order is exact. Paddings follow section 2.3.
 ### 4.1 Home
 
 ```
-NumerShellHeader   title: streak widget         actions: avatar
-[offline line]     meta text, only when offline or sync failed
-[ActiveSessionBar] only while a session runs (existing widget)
-
-Section "Today"
-  Block
-    Row  Study     value: time studied today   subtitle: goal progress, if goals are on   -> Study tab
-    Row  Habits    value: "3 of 5"                                                         -> Habits tab
-  Primary button (full width, one of):
-    "Continue <course name>"   a last-used course exists      -> that course's time sheet
-    "Start session"            courses exist, none used yet   -> course picker sheet
-    "Add course"               no courses                     -> add course sheet
-    (hidden while a session runs)
-
-Section "Upcoming"            hidden when empty
-  Block, up to 3 rows
-    Row  leading icon by kind, title, meta "Today, 18:00"    -> the module screen
-
-Section "News"   trailing text action "All"
-  up to 5 news rows, separated by dividers, no block
+Streak header      date, streak, last seven days    action: avatar
+[sync line]        meta text, only when offline or sync failed
+[ActiveSessionBar] only while a session runs
+Widget grid        two columns of small, medium and large tiles
+"Edit Home"        text button under the grid, hidden while editing
 ```
 
-- The Habits row is hidden when the user has no habits.
-- "Upcoming" reads a local store only. Kinds and icons: piano booking `piano_outlined`, event
-  reminder `event_outlined`. Past items disappear.
+Streak header (`lib/features/home/header/`), pinned:
+
+- The date in `label`, the streak in `figureLarge` and the accent, "day streak" and, in the
+  success colour, "Studied today". Seven dots show the last seven days, today last; they are
+  left out where they do not fit.
+- Without a streak the number gives way to one line of text.
+- On scroll the date, the second line and the dots fade, the number shrinks into one row and a
+  1 px line appears.
+- While editing, a plus button and "Done" take the place of the avatar.
+
+Grid (`lib/features/home/grid/`):
+
+- Tiles keep the order of the user and fill the first free slot. The column is the screen less
+  18 on each side, at most 460 wide and centred.
+- A tap opens what the widget shows. Holding a tile opens a bar with the three sizes and
+  "Remove". Moving the finger, or holding on, picks the tile up.
+- While editing, tiles sway and carry a minus badge, a tap opens the same bar, and a tile can be
+  dragged at once. A dragged tile casts `NumerShadow.lift`; the others move aside, and the page
+  scrolls near its edges. "Done", back or a tap on empty space ends editing.
+- "Remove" asks in a small centred box.
+- With reduce motion tiles have an outline instead of swaying, and fade instead of moving.
+- Moving, resizing and removing are also accessibility actions of each tile. With a keyboard the
+  arrows move a tile and Enter opens its bar.
+
+"Add widget" sheet (`lib/features/home/gallery/`), on `surface`:
+
+- A wall of previews at the size they have on Home. A widget that is there already says
+  "On Home" and can be added again.
+- A tap opens the widget in its three sizes, changed by a swipe or the switch, with one button
+  that adds it. Holding a preview carries it onto Home while the sheet leaves.
+
+Rules:
+
+- The GPA widget is neither offered nor drawn while its module is hidden, its place is kept.
 - Pull to refresh runs a sync pull and a feed refresh.
 - Home makes no module network call and creates no module object.
 
@@ -463,6 +512,12 @@ action pills.
 in `sectionTitle`, content padding 16, the primary button pinned at the bottom above the
 safe area. It opens on the root navigator.
 
+A sheet covers at most 80% of the screen height, handle and keyboard included, and its content
+scrolls inside. On a short screen it may rise while the keyboard is up, to keep 280 above the
+keyboard. A sheet with its own layout opens with `showNumerCappedSheet`, which applies the same
+cap; pass `scrolls: true` when its content is a plain column. Never call
+`showModalBottomSheet` directly.
+
 `showNumerConfirm`: a sheet with a one-sentence title, at most one sentence of `body`, a
 primary or destructive button, and a text button "Cancel". Use it for every confirmation.
 `AlertDialog` is reserved for operating-system permission rationales.
@@ -505,7 +560,9 @@ recoverable error. One sentence. No raw `SnackBar`.
 
 ### 5.11 Avatar
 
-The existing avatar rendering, sizes 32 (header), 40 (rows), 48 (profile).
+`UniversalAvatar`, sizes 32 (header), 40 (rows), 48 (profile). A saved photo or a chosen icon
+shows as it is. Without either it is a `primaryContainer` circle with the initials of the first
+two words of the name in `onPrimaryContainer`, or a person icon when there is no name.
 
 ---
 
@@ -515,7 +572,7 @@ Every screen that loads data ships all four states. A widget test covers each.
 
 | State | Rule |
 |---|---|
-| Loading | Show cached content if any exists. Otherwise show nothing for the first 300 ms, then `NumerSkeleton`. Never a full-screen or centred spinner |
+| Loading | Show cached content if any exists. Otherwise show nothing for the first 300 ms, then `NumerSkeleton`. Never a full-screen or centred spinner. The start of the app is the exception, [section 7.3](#73-launch) |
 | Empty | One plain sentence in `body`, `onSurfaceVariant`, centred, 32 below the header, plus one action (a text or primary button). No illustration, no large icon |
 | Error | One sentence that names what failed, and "Retry". Same layout as empty |
 | Offline | Keep showing what is cached and keep local actions working. Say it once, in `meta` text, not in a banner that pushes content |
@@ -548,12 +605,11 @@ From `NumerMotion`:
 - Curves: `Curves.easeOutCubic` for entering and moving, `Curves.easeInCubic` for leaving.
 - Page transitions are the platform defaults. Do not write custom route transitions.
 - Motion exists only to show a change of state. No entrance animation on load, no staggered
-  lists, no looping animation, no parallax.
+  lists, no looping animation, no parallax. The one exception is the [launch](#73-launch).
 - Reduce motion: get durations through `NumerMotion.of(context, token)`, which returns
   `Duration.zero` when `MediaQuery.disableAnimationsOf(context)` is true.
 - Lists use `ListView.builder` or slivers. An animating element sits in a `RepaintBoundary`.
   No `Opacity` widget around large subtrees; use `AnimatedOpacity` or `FadeTransition`.
-- The existing iOS tab bar timings (220 ms and 180 ms) stay.
 
 ### 7.2 Haptics
 
@@ -564,6 +620,27 @@ From `NumerMotion`:
 | none | navigation, tab changes, errors, opening sheets |
 
 At most one haptic per user action.
+
+### 7.3 Launch
+
+One picture (`lib/app/launch/`) lies above every page from the first Flutter frame until Home:
+a quiet sky, a dive into a galaxy, ten stars joined by thin lines into an N, then Home. The
+letter is never bold. Colours come from the primary and surface roles in light and dark.
+
+| Case | What plays |
+|---|---|
+| Home is ready within 150 ms | only the N; Home starts to appear about 0.8 s after the first frame |
+| Home needs longer | the galaxy turns until Home is ready, then the dive and the N, at most 1.6 s |
+| The account finished its profile setup just now | the whole picture once, 6.75 s until Home appears; a tap skips ahead |
+| Sign-in, code, terms, profile setup, required update, a load error | the picture fades away in 240 ms and takes no touches |
+| Reduce motion | no sky: the splash colour fades to the page in 200 ms; a wait over 1 s shows the plain loading message |
+
+- It starts from the native splash colours and has no text. Screen readers hear the loading
+  label of the page under it.
+- Pieces of Home come in with `EntranceReveal` (`lib/shared/launch/entrance_reveal.dart`):
+  the header, each tile in order, the tab bar. A piece with an `outlineRadius` is where a line
+  of the N ends. Nothing else uses it.
+- Signing out and loading after a sign-in show the plain message, never the sky.
 
 ---
 
@@ -784,9 +861,9 @@ It fails when a count rises or a new file contains a pattern. The baseline may o
 
 | Pattern | Banned because | Allowed where |
 |---|---|---|
-| `LinearGradient`, `RadialGradient`, `SweepGradient` | decorative gradients | the colour picker's hue control; the iOS tab bar highlight |
-| `BackdropFilter`, `ImageFilter.blur` | glass | the iOS tab bar |
-| `BoxShadow`, `elevation:` above 0 | flat surfaces | the iOS tab bar highlight; the toast |
+| `LinearGradient`, `RadialGradient`, `SweepGradient` | decorative gradients | the colour picker's hue control |
+| `BackdropFilter`, `ImageFilter.blur` | glass | `NumerTabBar` in `numer_ui` |
+| `BoxShadow`, `elevation:` above 0 | flat surfaces | the toast |
 | `Chip(`, `ChoiceChip`, `FilterChip`, `InputChip`, `ActionChip`, `Badge(` | no chips or badge clusters | nowhere |
 | `Colors.` other than `Colors.transparent`; `Color(0x` | colours come from roles | `numer_ui` tokens, the avatar catalogue, user colour presets |
 | `TextStyle(`, `fontSize:`, `fontFamily:`, `GoogleFonts` | one type scale, system font | `numer_ui` tokens; icon data `fontFamily` for stored habit icons |

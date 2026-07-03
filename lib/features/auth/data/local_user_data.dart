@@ -1,6 +1,7 @@
 import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/core/data/user_storage.dart';
+import 'package:numer_app/core/notifications/notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 bool hasUnsyncedChanges(LocalDatabase db) =>
@@ -53,6 +54,26 @@ Future<void> closeLocalUserData(String uid, {required bool erase}) async {
   await Storage.closeForSignOut();
   if (erase) await Storage.eraseUser(uid);
   await _clearUserPreferences(uid);
+}
+
+// choices kept only on this device, they outlive a sign-out but not the account
+Future<void> _forgetDeviceChoices(String uid) async {
+  final prefs = await SharedPreferences.getInstance();
+  for (final key in [
+    'home_layout_v1_$uid',
+    'home_tour_done_v1_$uid',
+    'home_news_read_v1_$uid',
+    'gpa_target_v1_$uid',
+    'gpa_semester_v1_$uid',
+  ]) {
+    await prefs.remove(key);
+  }
+}
+
+Future<void> eraseDeletedAccount(String uid) async {
+  await closeLocalUserData(uid, erase: true);
+  await _forgetDeviceChoices(uid);
+  await Notifs.cancelAll();
 }
 
 Map<String, dynamic> completedProfile(String name) => {

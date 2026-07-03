@@ -1,13 +1,19 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/features/auth/data/local_user_data.dart';
 import 'package:numer_app/features/courses/courses.dart';
+import 'package:numer_app/features/gradus/gradus.dart';
+import 'package:numer_app/features/home/grid/home_widget.dart';
+import 'package:numer_app/features/home/home.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../support/module_fakes.dart';
 
 const _boxes = [
   'user',
@@ -31,6 +37,12 @@ void main() {
 
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
+    AndroidFlutterLocalNotificationsPlugin.registerWith();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('dexterous.com/flutter/local_notifications'),
+          (call) async => call.method == 'initialize' ? true : null,
+        );
     directory = await Directory.systemTemp.createTemp('local_user_data');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
@@ -99,6 +111,35 @@ void main() {
       'notifications_campus_v1_someone',
     });
   });
+
+  test(
+    'a deleted account takes its choices with it, a sign-out does not',
+    () async {
+      final uid = await signedIn();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.clear();
+      final state = FakeAppState();
+      final layout = HomeLayoutStore(prefs);
+      final grades = GradesStore(prefs, state);
+      final news = NewsReadStore(prefs);
+      for (final account in [uid, 'someone']) {
+        layout.add(account, HomeWidgetKind.gpa, HomeWidgetSize.small);
+        await layout.finishTour(account);
+        await grades.setTarget(account, 3.5);
+        await grades.setCurrentSemester(account, 's1');
+        await news.markRead(account, 'a', feedIds: ['a']);
+      }
+      Iterable<String> keysOf(String account) =>
+          prefs.getKeys().where((key) => key.endsWith(account));
+
+      await closeLocalUserData(uid, erase: true);
+      expect(keysOf(uid), hasLength(5));
+
+      await eraseDeletedAccount(uid);
+      expect(keysOf(uid), isEmpty);
+      expect(keysOf('someone'), hasLength(5));
+    },
+  );
 
   test('reports unsynced changes until they are pushed', () async {
     await signedIn();

@@ -1,10 +1,8 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/modules/module_registry.dart';
-import 'package:numer_app/app/shell/android_tab_bar.dart';
-import 'package:numer_app/app/shell/ios_tab_bar.dart';
 import 'package:numer_app/app/shell/notification_routing.dart';
 import 'package:numer_app/app/shell/shell_hooks.dart';
 import 'package:numer_app/app/shell/shell_tabs.dart';
@@ -13,6 +11,7 @@ import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/core/notifications/notification_payload.dart';
 import 'package:numer_app/core/notifications/notification_taps.dart';
 import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/shared/widgets/tab_swipe_lock.dart';
 
 // main navigation shell that hosts the bottom-tab pages
 class AppShell extends StatefulWidget {
@@ -46,9 +45,42 @@ class _KeepAlivePageState extends State<_KeepAlivePage>
   }
 }
 
+// holds the height of the bar in the scaffold, so a toast appears above it
+class _TabBarSpace extends StatelessWidget {
+  const _TabBarSpace();
+
+  @override
+  Widget build(BuildContext context) {
+    // the keyboard covers the bar, the toast then sits right above the keyboard
+    final hidden = MediaQuery.viewInsetsOf(context).bottom > 0;
+    return SizedBox(height: hidden ? 0 : NumerTabBar.topOf(context));
+  }
+}
+
+// the scaffold reports the bar as padding, tabs add it through tabBarClearance
+class _RawSafeArea extends StatelessWidget {
+  const _RawSafeArea({required this.bottom, required this.child});
+
+  final double bottom;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    return MediaQuery(
+      data: media.copyWith(
+        padding: media.padding.copyWith(bottom: bottom),
+        viewPadding: media.viewPadding.copyWith(bottom: bottom),
+      ),
+      child: SafeArea(top: false, bottom: false, child: child),
+    );
+  }
+}
+
 class _ShellState extends State<AppShell> with ShellHooks {
   int _index = 0;
   late final PageController _pageController;
+  final _swipeLock = TabSwipeLock();
   List<ShellTab> _tabs = const [];
 
   @override
@@ -66,6 +98,7 @@ class _ShellState extends State<AppShell> with ShellHooks {
   void dispose() {
     NotificationTaps.instance.removeListener(_openTappedNotification);
     _pageController.dispose();
+    _swipeLock.dispose();
     super.dispose();
   }
 
@@ -141,49 +174,55 @@ class _ShellState extends State<AppShell> with ShellHooks {
       onSelect: _selectDestination,
     );
     _leaveRemovedTab(tabs.length);
-    final isIOS = !kIsWeb && Theme.of(context).platform == TargetPlatform.iOS;
-    final tabPages = tabs
-        .map((tab) => _KeepAlivePage(child: tab.builder(context)))
-        .toList(growable: false);
-
-    return Scaffold(
-      extendBody: isIOS,
-      body: Stack(
+    return ChangeNotifierProvider<TabSwipeLock>.value(
+      value: _swipeLock,
+      child: Stack(
         children: [
-          SafeArea(
-            top: false,
-            bottom: !isIOS,
-            child: PageView(
-              controller: _pageController,
-              physics: const PageScrollPhysics(),
-              onPageChanged: (index) {
-                if (_index != index) {
-                  setState(() => _index = index);
-                }
-              },
-              children: tabPages,
+          Scaffold(
+            extendBody: true,
+            bottomNavigationBar: const _TabBarSpace(),
+            body: _RawSafeArea(
+              bottom: MediaQuery.viewPaddingOf(context).bottom,
+              child: _pages(context, tabs),
             ),
           ),
-          if (isIOS)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: IosTabBar(
-                currentIndex: _index,
-                onTap: _onTabSelected,
-                tabs: tabs,
-              ),
-            ),
-        ],
-      ),
-      bottomNavigationBar: isIOS
-          ? null
-          : AndroidTabBar(
+          // outside the scaffold, so the keyboard covers it instead of lifting it
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: NumerTabBar(
               currentIndex: _index,
               onTap: _onTabSelected,
-              tabs: tabs,
+              items: [
+                for (final tab in tabs)
+                  NumerTabItem(
+                    label: tab.label,
+                    icon: tab.icon,
+                    selectedIcon: tab.selectedIcon,
+                  ),
+              ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _pages(BuildContext context, List<ShellTab> tabs) {
+    final pages = [
+      for (final tab in tabs) _KeepAlivePage(child: tab.builder(context)),
+    ];
+    return ListenableBuilder(
+      listenable: _swipeLock,
+      builder: (context, _) => PageView(
+        controller: _pageController,
+        physics: _swipeLock.isLocked
+            ? const NeverScrollableScrollPhysics()
+            : const PageScrollPhysics(),
+        onPageChanged: (index) {
+          if (_index != index) setState(() => _index = index);
+        },
+        children: pages,
+      ),
     );
   }
 }

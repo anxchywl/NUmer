@@ -1496,17 +1496,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get skip => 'Skip';
 
   @override
-  String streakDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count days streak',
-      one: '$count day streak',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get noStreakYet => 'No streak yet';
 
   @override
@@ -2427,6 +2416,120 @@ class AppLocalizationsEn extends AppLocalizations {
       'No connection. Your changes are saved on this device.';
 
   @override
+  String homeDayStreak(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'day streak',
+      one: 'day streak',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeStudiedToday => 'Studied today';
+
+  @override
+  String get homeNotStudiedToday => 'Not yet today';
+
+  @override
+  String get homeStartStreak => 'Study today to start your streak';
+
+  @override
+  String homeStudiedDays(int days) {
+    return 'Studied on $days of the last 7 days';
+  }
+
+  @override
+  String get homeEdit => 'Edit Home';
+
+  @override
+  String get homeAddWidget => 'Add widget';
+
+  @override
+  String get homeNoWidgets => 'No widgets on Home.';
+
+  @override
+  String get homeOnHome => 'On Home';
+
+  @override
+  String get homeSizeSmall => 'Small';
+
+  @override
+  String get homeSizeMedium => 'Medium';
+
+  @override
+  String get homeSizeLarge => 'Large';
+
+  @override
+  String get homeWidgetRemove => 'Remove';
+
+  @override
+  String get homeWidgetOptions => 'change size or remove';
+
+  @override
+  String get homeMoveEarlier => 'Move earlier';
+
+  @override
+  String get homeMoveLater => 'Move later';
+
+  @override
+  String homeWidgetPosition(String name, int index, int total) {
+    return '$name, position $index of $total';
+  }
+
+  @override
+  String homeWidgetAdded(String name) {
+    return 'Added $name';
+  }
+
+  @override
+  String homeWidgetRemoved(String name) {
+    return 'Removed $name';
+  }
+
+  @override
+  String homeRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get homeRemoveBody => 'You can add it again from the gallery.';
+
+  @override
+  String get homeWidgetToday => 'Today\'s study';
+
+  @override
+  String get homeWidgetWeek => 'Study week';
+
+  @override
+  String get homeWidgetGroup => 'Study group';
+
+  @override
+  String get homeWidgetTodayInfo =>
+      'See your minutes today against your daily goal.';
+
+  @override
+  String get homeWidgetHabitsInfo => 'Check off today and keep the week whole.';
+
+  @override
+  String get homeWidgetUpcomingInfo =>
+      'See what is next from your campus modules.';
+
+  @override
+  String get homeWidgetWeekInfo => 'Compare this week with the last one.';
+
+  @override
+  String get homeWidgetGroupInfo => 'Follow the group goal and who leads it.';
+
+  @override
+  String get homeWidgetGpaInfo =>
+      'Track your semester GPA against your target.';
+
+  @override
+  String get homeWidgetNewsInfo => 'Read the latest from campus.';
+
+  @override
   String get homeSyncFailed =>
       'Could not sync. Your changes are saved on this device.';
 
@@ -2435,22 +2538,192 @@ class AppLocalizationsEn extends AppLocalizations {
       'Some changes could not sync. They are kept on this device.';
 
   @override
-  String homeGoalProgress(String done, String goal) {
-    return 'Goal: $done of $goal';
+  String homeOf(String total) {
+    return 'of $total';
   }
 
   @override
-  String habitsDoneSummary(int done, int total) {
-    return '$done of $total done';
+  String homeCountOf(String done, String total) {
+    return '$done of $total';
   }
 
   @override
-  String homeContinueCourse(String course) {
-    return 'Continue $course';
+  String get homeGoalReached => 'Goal reached';
+
+  @override
+  String get homeNoCourses => 'No courses yet';
+
+  @override
+  String get homeNoStudyToday => 'No study yet today';
+
+  @override
+  String homeSessionNow(String course) {
+    return '$course, now';
   }
 
   @override
-  String get homeStartSession => 'Start session';
+  String get homeHabitsDone => 'done';
+
+  @override
+  String get homeHabitsWord => 'habits';
+
+  @override
+  String homeHabitsToday(int done, int total) {
+    return '$done of $total today';
+  }
+
+  @override
+  String homeHabitsLeft(int count) {
+    return '$count left';
+  }
+
+  @override
+  String get homeHabitsAllDone => 'All done';
+
+  @override
+  String get homeHabitsEveryDone => 'Every habit done';
+
+  @override
+  String get homeHabitsNone => 'No habits yet';
+
+  @override
+  String get homeHabitsPitch => 'Track a few small things each day';
+
+  @override
+  String get homeHabitsHint => 'Your habits and streaks will show here.';
+
+  @override
+  String get homeHabitsNothingDue => 'Nothing due today';
+
+  @override
+  String homeHabitsWeekDone(int count) {
+    return 'All done on $count of the last 7 days';
+  }
+
+  @override
+  String homeHabitDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '$count day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeHabitWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks',
+      one: '$count week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeHabitMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '$count month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeHabitYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '$count year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeUpcomingNone => 'Nothing planned';
+
+  @override
+  String get homeUpcomingNoneWeek => 'Nothing planned this week';
+
+  @override
+  String get homeUpcomingNoneElse => 'Nothing else planned';
+
+  @override
+  String get homeUpcomingHint => 'Bookings and event reminders will show here';
+
+  @override
+  String get homeUpcomingBrowse => 'Browse events';
+
+  @override
+  String homeUpcomingMore(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String get homeUpcomingSoon => 'Starting soon';
+
+  @override
+  String get homeUpcomingBooking => 'Booking';
+
+  @override
+  String get homeUpcomingEvent => 'Event';
+
+  @override
+  String get homeWeekTitle => 'This week';
+
+  @override
+  String homeWeekUp(String time) {
+    return 'Up $time on this time last week';
+  }
+
+  @override
+  String homeWeekDown(String time) {
+    return '$time less than this time last week';
+  }
+
+  @override
+  String get homeWeekSame => 'Same as this time last week';
+
+  @override
+  String get homeWeekStarts => 'Your week starts here';
+
+  @override
+  String get homeWeekStudyOnce => 'Study once to fill the bars';
+
+  @override
+  String get homeWeekDaysHere => 'Days show up here';
+
+  @override
+  String get homeWeekOnceStudied => 'Once you study';
+
+  @override
+  String get homeWeekTopCourse => 'Top course';
+
+  @override
+  String get homeExampleCourseA => 'Calculus II';
+
+  @override
+  String get homeExampleCourseB => 'General Physics I';
+
+  @override
+  String get homeExampleHabitRead => 'Read 20 pages';
+
+  @override
+  String get homeExampleHabitGym => 'Gym';
+
+  @override
+  String get homeExampleHabitWater => 'Drink water';
+
+  @override
+  String get homeExampleHabitNotes => 'Review notes';
+
+  @override
+  String get homeExampleEvent => 'Career fair';
 
   @override
   String durationHoursMinutes(int hours, int minutes) {
@@ -2469,9 +2742,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newsTitle => 'News';
-
-  @override
-  String get newsAll => 'All';
 
   @override
   String get newsPinned => 'Pinned';
@@ -2509,6 +2779,178 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moduleGradusSubtitle => 'Grades and GPA by semester';
+
+  @override
+  String homeGpaAboveTarget(String gap) {
+    return '$gap above target';
+  }
+
+  @override
+  String homeGpaBelowTarget(String gap) {
+    return '$gap below target';
+  }
+
+  @override
+  String get homeGpaOnTarget => 'On target';
+
+  @override
+  String get homeGpaTarget => 'Target';
+
+  @override
+  String get homeGpaCumulative => 'CGPA';
+
+  @override
+  String get homeGpaSemester => 'Semester';
+
+  @override
+  String homeGpaCredits(num count, String value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$value credits',
+      one: '$value credit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeGpaEmpty => 'No grades yet';
+
+  @override
+  String get homeGpaNone => 'No GPA yet';
+
+  @override
+  String get homeGroupTitle => 'Study group';
+
+  @override
+  String get homeGroupEmpty => 'No group yet';
+
+  @override
+  String get homeGroupEmptyHint => 'Join one to see the week together';
+
+  @override
+  String get homeGroupUnavailable => 'Could not load the group';
+
+  @override
+  String get homeGroupNewWeek => 'New week';
+
+  @override
+  String get homeGroupNobodyYet => 'Nobody has studied yet';
+
+  @override
+  String get homeGroupThisWeek => 'this week';
+
+  @override
+  String homeGroupAhead(String time, String name) {
+    return '$time ahead of $name';
+  }
+
+  @override
+  String homeGroupBehind(String time, String name) {
+    return '$time behind $name';
+  }
+
+  @override
+  String homeGroupLevel(String name) {
+    return 'Level with $name';
+  }
+
+  @override
+  String get homeGroupAlone => 'Only you so far';
+
+  @override
+  String homeGroupRankSuffix(String form) {
+    String _temp0 = intl.Intl.selectLogic(form, {
+      'one': 'st',
+      'two': 'nd',
+      'few': 'rd',
+      'other': 'th',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String homeGroupHoursShort(int hours, String minutes) {
+    return '$hours h $minutes';
+  }
+
+  @override
+  String homeGroupQuiet(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '$days day',
+    );
+    return '0 min, quiet for $_temp0';
+  }
+
+  @override
+  String homeNudge(String name) {
+    return 'Nudge $name';
+  }
+
+  @override
+  String homeNudged(String name) {
+    return 'Nudged $name';
+  }
+
+  @override
+  String get homeNudgeFailed => 'Could not send the nudge.';
+
+  @override
+  String get homeNudgeDailyLimit => 'You have used your nudges for today.';
+
+  @override
+  String homeNewsNew(int count) {
+    return '$count new';
+  }
+
+  @override
+  String homeNewsMarkRead(String title) {
+    return 'Mark $title as read';
+  }
+
+  @override
+  String get homeNewsSeeAll => 'See all';
+
+  @override
+  String get homeNewsCaughtUp => 'All caught up';
+
+  @override
+  String homeNewsPosted(String day) {
+    return 'Posted $day';
+  }
+
+  @override
+  String homeNewsPinnedPosted(String day) {
+    return 'Pinned, posted $day';
+  }
+
+  @override
+  String get homeNewsToday => 'today';
+
+  @override
+  String get homeNewsYesterday => 'yesterday';
+
+  @override
+  String get homeExampleSemester => 'Fall 2026';
+
+  @override
+  String get homeExampleGrades =>
+      'Calculus,Physics,Coding,History,Algebra,Biology';
+
+  @override
+  String get homeExampleGroup => 'Study squad';
+
+  @override
+  String get homeExampleNames => 'Aruzhan,Daniyar,Madi,Zarina';
+
+  @override
+  String get homeExampleNewsTitle => 'Exam timetable is out';
+
+  @override
+  String get homeExampleNewsBody => 'Check your final exam dates and rooms';
 
   @override
   String get moduleClavisTitle => 'Piano room';

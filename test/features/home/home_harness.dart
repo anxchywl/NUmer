@@ -7,9 +7,11 @@ import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/habits/habits.dart';
+import 'package:numer_app/features/home/grid/home_grid_controller.dart';
+import 'package:numer_app/features/home/grid/home_tile_surface.dart';
+import 'package:numer_app/features/home/grid/home_widget.dart';
 import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/features/news/news.dart';
-import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
@@ -27,34 +29,47 @@ class HomeHarness {
   final FakeState state;
   final FakeSync sync;
   final FakeFeed feed;
+  final auth = FakeAuth();
   final habits = FakeHabits();
   final session = CountingSession();
-  late final LastCourseStore lastCourse;
   late final UpcomingStore upcoming;
   final upcomingOpened = <UpcomingItem>[];
-  int studyOpened = 0;
-  int habitsOpened = 0;
+  final opened = <String>[];
+  late final HomeLayoutStore layout;
+  late HomeActions actions;
+  int studiedDays = 0;
 
   Future<void> pump(
     WidgetTester tester, {
-    String? lastCourseId,
     Locale locale = const Locale('en'),
     TargetPlatform platform = TargetPlatform.android,
     double textScale = 1,
+    Brightness brightness = Brightness.light,
+    bool reduceMotion = false,
+    bool hasGpa = true,
+    Map<String, Object> stored = const {},
+    HomeFaceBuilder? face,
+    HomeFaceBuilder? preview,
+    Widget Function(Widget home)? wrap,
   }) async {
-    SharedPreferences.setMockInitialValues({
-      'home_last_course_id_v1': ?lastCourseId,
-    });
+    SharedPreferences.setMockInitialValues(stored);
     final prefs = await SharedPreferences.getInstance();
-    lastCourse = LastCourseStore(prefs);
     upcoming = UpcomingStore(prefs, cancelNotification: (_) async {});
+    layout = HomeLayoutStore(prefs);
+    actions = _actions(hasGpa: hasGpa);
+    final home = HomeScreen(
+      actions: actions,
+      faceBuilder: face ?? fakeFace,
+      previewBuilder: preview ?? fakePreview,
+      studiedDays: (_) => studiedDays,
+    );
     await tester.pumpWidget(
       MultiProvider(
         providers: [
           ChangeNotifierProvider<AppState>.value(value: state),
           ChangeNotifierProvider<SyncService>.value(value: sync),
-          ChangeNotifierProvider<AuthController>(create: (_) => FakeAuth()),
-          ChangeNotifierProvider<LastCourseStore>.value(value: lastCourse),
+          ChangeNotifierProvider<AuthController>.value(value: auth),
+          ChangeNotifierProvider<HomeLayoutStore>.value(value: layout),
           Provider<HabitService>.value(value: habits),
           Provider<ModuleSession>.value(value: session),
           ChangeNotifierProvider<UpcomingStore>.value(value: upcoming),
@@ -63,29 +78,64 @@ class HomeHarness {
         child: MaterialApp(
           theme: NumerTheme.build(
             seed: Colors.indigo,
-            brightness: Brightness.light,
+            brightness: brightness,
           ).copyWith(platform: platform),
           locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(textScale),
+              disableAnimations: reduceMotion,
+            ),
             child: child!,
           ),
-          home: HomeScreen(
-            onOpenStudy: () => studyOpened++,
-            onOpenHabits: () => habitsOpened++,
-            openableModules: const {'clavis'},
-            openUpcoming: (_, item) {
-              upcomingOpened.add(item);
-              return true;
-            },
-            openInModule: (_, _) => false,
-          ),
+          home: wrap?.call(home) ?? home,
         ),
       ),
     );
   }
+
+  HomeActions _actions({required bool hasGpa}) => HomeActions(
+    openStudy: () => opened.add('study'),
+    openHabits: () => opened.add('habits'),
+    openGroups: () => opened.add('groups'),
+    openGpa: hasGpa ? () => opened.add('gpa') : null,
+    openableModules: const {'clavis'},
+    openUpcoming: (_, item) {
+      upcomingOpened.add(item);
+      return true;
+    },
+    openInModule: (_, _) => false,
+  );
+
+  // a face that counts how often it is built
+  final faceBuilds = <HomeWidgetKind, int>{};
+
+  Widget fakeFace(HomeWidgetKind kind, HomeWidgetSize size) => Builder(
+    builder: (context) {
+      faceBuilds.update(kind, (n) => n + 1, ifAbsent: () => 1);
+      return NumerPressable(
+        style: NumerPressStyle.tile,
+        onTap: () => opened.add(kind.name),
+        child: Center(child: Text('${kind.name} ${size.name}')),
+      );
+    },
+  );
+
+  Widget fakePreview(HomeWidgetKind kind, HomeWidgetSize size) =>
+      Center(child: Text('preview ${kind.name} ${size.name}'));
+
+  HomeScreenState screen(WidgetTester tester) =>
+      tester.state<HomeScreenState>(find.byType(HomeScreen));
+
+  HomeGridController grid(WidgetTester tester) =>
+      screen(tester).anchors.controller;
+
+  Rect tile(WidgetTester tester, int id) =>
+      screen(tester).anchors.tileRect(id)!;
+
+  List<String> get kinds => [
+    for (final tile in layout.tiles('u1')) tile.kind.name,
+  ];
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -48,7 +49,6 @@ class FakeState extends ChangeNotifier implements AppState {
   List<Course> courses;
   ProgressView goals;
   int studiedSeconds = 0;
-  bool startAccepted = true;
 
   @override
   Map<String, bool> timerRunning = {};
@@ -83,25 +83,21 @@ class FakeState extends ChangeNotifier implements AppState {
   int? get profileAvatarIndex => null;
   @override
   int? get profileAvatarColorValue => null;
+
+  @override
+  Uint8List? get profileAvatarImage => null;
   @override
   bool get requiresProfileSetup => true;
   @override
-  int get streakCount => 0;
+  int streakCount = 0;
   @override
-  bool get hasStudyToday => false;
+  bool hasStudyToday = false;
 
   bool _sheetOpen = false;
   @override
   bool get courseSheetOpen => _sheetOpen;
   @override
   void setCourseSheetOpen(bool open) => _sheetOpen = open;
-
-  @override
-  bool startTimer(String id) => startAccepted;
-  @override
-  bool startStopwatch(String id) => startAccepted;
-  @override
-  bool startPomodoro(String id) => startAccepted;
 
   @override
   Duration currentElapsedTimer(String id) => Duration.zero;
@@ -176,16 +172,25 @@ class FakeHabits implements HabitService {
 }
 
 class _FakeUser implements User {
+  _FakeUser(this.uid);
+
   @override
-  String get uid => 'u1';
+  final String uid;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class FakeAuth extends ChangeNotifier implements AuthController {
+  String uid = 'u1';
+
+  void switchTo(String next) {
+    uid = next;
+    notifyListeners();
+  }
+
   @override
-  User? get currentUser => _FakeUser();
+  User? get currentUser => _FakeUser(uid);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

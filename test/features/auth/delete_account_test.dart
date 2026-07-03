@@ -1,10 +1,15 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/features/auth/auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeUser implements User {
   _FakeUser({this.email = 'a@x.test'});
@@ -32,6 +37,35 @@ class _FakeUser implements User {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _WillingUser extends _FakeUser {
+  @override
+  Future<UserCredential> reauthenticateWithCredential(
+    AuthCredential credential,
+  ) async => _FakeCredential();
+
+  @override
+  Future<String?> getIdToken([bool forceRefresh = false]) async => 'token';
+}
+
+class _FakeCredential implements UserCredential {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeResult<T> implements HttpsCallableResult<T> {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeCallable implements HttpsCallable {
+  @override
+  Future<HttpsCallableResult<T>> call<T>([dynamic parameters]) async =>
+      _FakeResult<T>();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _FakeAuth implements FirebaseAuth {
   final users = StreamController<User?>();
   int signOuts = 0;
@@ -48,10 +82,12 @@ class _FakeAuth implements FirebaseAuth {
 
 class _FakeFunctions implements FirebaseFunctions {
   final called = <String>[];
+  bool answers = false;
 
   @override
   HttpsCallable httpsCallable(String name, {HttpsCallableOptions? options}) {
     called.add(name);
+    if (answers) return _FakeCallable();
     throw UnimplementedError();
   }
 
@@ -137,6 +173,36 @@ void main() {
 
       expect(failure, DeleteAccountFailure.failed);
       expect(functions.called, isEmpty);
+    });
+
+    test('a deleted account leaves no choices on this device', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      AndroidFlutterLocalNotificationsPlugin.registerWith();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('dexterous.com/flutter/local_notifications'),
+            (call) async => call.method == 'initialize' ? true : null,
+          );
+      final directory = await Directory.systemTemp.createTemp('delete_account');
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('plugins.flutter.io/path_provider'),
+            (call) async => directory.path,
+          );
+      SharedPreferences.setMockInitialValues({
+        'gpa_target_v1_deleting-user': 3.5,
+        'home_layout_v1_deleting-user': '[]',
+        'home_layout_v1_someone': '[]',
+      });
+      functions.answers = true;
+      await Storage.configureForUser('deleting-user');
+      await signIn(_WillingUser());
+
+      expect(await controller.deleteAccount(password: 'right'), isNull);
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getKeys(), {'home_layout_v1_someone'});
+      await directory.delete(recursive: true);
     });
   });
 }

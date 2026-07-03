@@ -39,9 +39,9 @@ class StudyScreen extends StatelessWidget {
       body: CustomScrollView(
         slivers: [
           ShellHeader(
-            title: Text(l10n.navStudy, style: context.text.screenTitle),
+            title: Text(l10n.navStudy),
             actions: [
-              IconButton(
+              NumerIconAction(
                 icon: const Icon(Icons.add),
                 tooltip: l10n.addCourse,
                 onPressed: () => showAddCourseSheet(context),

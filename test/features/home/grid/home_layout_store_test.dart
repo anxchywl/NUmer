@@ -1,0 +1,72 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/features/home/grid/home_layout_store.dart';
+import 'package:numer_app/features/home/grid/home_widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<HomeLayoutStore> _store([Map<String, Object> values = const {}]) async {
+  SharedPreferences.setMockInitialValues(values);
+  return HomeLayoutStore(await SharedPreferences.getInstance());
+}
+
+void main() {
+  test('starts with the default tiles', () async {
+    final store = await _store();
+    expect(store.tiles('a').map((t) => t.kind), [
+      HomeWidgetKind.today,
+      HomeWidgetKind.habits,
+      HomeWidgetKind.upcoming,
+      HomeWidgetKind.week,
+    ]);
+  });
+
+  test('changes survive a restart and stay with their account', () async {
+    final store = await _store();
+    final added = store.add('a', HomeWidgetKind.gpa, HomeWidgetSize.large);
+    await store.remove('a', 1);
+    await store.resize('a', 2, HomeWidgetSize.medium);
+    await store.reorder('a', [added.id, 2, 3, 4]);
+
+    final again = HomeLayoutStore(await SharedPreferences.getInstance());
+    expect(again.tiles('a'), store.tiles('a'));
+    expect(again.tiles('a').first, added);
+    expect(again.tiles('b').length, 4);
+    expect(again.tiles('b').first.kind, HomeWidgetKind.today);
+  });
+
+  test('an order that misses a tile is refused', () async {
+    final store = await _store();
+    final before = store.tiles('a');
+    await store.reorder('a', [1, 2, 3]);
+    await store.reorder('a', [1, 1, 2, 3]);
+    expect(store.tiles('a'), before);
+  });
+
+  test('an empty home stays empty', () async {
+    final store = await _store();
+    for (final tile in store.tiles('a')) {
+      await store.remove('a', tile.id);
+    }
+    final again = HomeLayoutStore(await SharedPreferences.getInstance());
+    expect(again.tiles('a'), isEmpty);
+  });
+
+  test('broken data falls back and unknown kinds are skipped', () async {
+    final store = await _store({
+      'home_layout_v1_a': 'nope',
+      'home_layout_v1_b':
+          '[{"id":1,"kind":"market","size":"small"},'
+          '{"id":2,"kind":"gpa","size":"small"}]',
+      'home_layout_v1_c': '[{"id":"x","kind":"gpa","size":"small"}]',
+    });
+    expect(store.tiles('a').length, 4);
+    expect(store.tiles('b').single.kind, HomeWidgetKind.gpa);
+    expect(store.tiles('c').length, 4);
+  });
+
+  test('the tour is remembered per account', () async {
+    final store = await _store();
+    await store.finishTour('a');
+    expect(store.isTourDone('a'), isTrue);
+    expect(store.isTourDone('b'), isFalse);
+  });
+}

@@ -12,6 +12,13 @@ abstract final class GradeStorage {
 
   static int _now() => DateTime.now().toUtc().millisecondsSinceEpoch;
 
+  static String? get openUid => _db.currentUid;
+
+  static List<Stream<Object?>> changes() {
+    _ensureUser();
+    return _db.gradeChanges();
+  }
+
   static List<LocalCourseGrade> courseGrades() {
     _ensureUser();
     return _db.courseGrades().map(_copyGrade).toList();

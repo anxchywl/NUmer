@@ -20,6 +20,7 @@ class LocalDatabase {
   String? _currentUid;
   // completes once the last requested open settles, never with an error
   Future<void>? _openQueue;
+  Future<void>? _closing;
 
   Box<LocalUserDoc>? _userBox;
   Box<LocalCourse>? _coursesBox;
@@ -95,7 +96,13 @@ class LocalDatabase {
     _currentUid = uid;
   }
 
-  Future<void> close() async {
+  // whoever opens next waits for the same close
+  Future<void> close() =>
+      _closing ??= _closeBoxes().whenComplete(() => _closing = null);
+
+  Future<void> _closeBoxes() async {
+    // nobody may take a box that is shutting for an open account
+    _currentUid = null;
     await Future.wait([
       _userBox?.close() ?? Future.value(),
       _coursesBox?.close() ?? Future.value(),
@@ -124,7 +131,6 @@ class LocalDatabase {
     _habitHistoryBox = null;
     _courseGradesBox = null;
     _semestersBox = null;
-    _currentUid = null;
   }
 
   String? get currentUid => _currentUid;
@@ -334,19 +340,6 @@ class LocalDatabase {
 
   Future<void> clearMetaKey(String key) async {
     await _metaBox?.delete(key);
-  }
-
-  List<String> allIds(String collection) {
-    switch (collection) {
-      case 'sessions':
-        return _sessionsBox?.keys.cast<String>().toList() ?? [];
-      case 'courses':
-        return _coursesBox?.keys.cast<String>().toList() ?? [];
-      case 'goals':
-        return _goalsBox?.keys.cast<String>().toList() ?? [];
-      default:
-        return [];
-    }
   }
 
   int _now() => DateTime.now().toUtc().millisecondsSinceEpoch;

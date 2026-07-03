@@ -673,15 +673,7 @@
     }
   },
   "skip": "Skip",
-  "streakDays": "{count, plural, one{{count} day streak} other{{count} days streak}}",
   "noStreakYet": "No streak yet",
-  "@streakDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "nudgeWaitMinutes": "Please wait {minutes} {minutes, plural, one{minute} other{minutes}} before nudging again.",
   "@nudgeWaitMinutes": {
     "placeholders": {
@@ -1157,21 +1149,121 @@
   "campusNoMatch": "No matches.",
   "campusClearSearch": "Clear",
   "homeOffline": "No connection. Your changes are saved on this device.",
-  "homeSyncFailed": "Could not sync. Your changes are saved on this device.",
-  "homeSyncParked": "Some changes could not sync. They are kept on this device.",
-  "homeGoalProgress": "Goal: {done} of {goal}",
-  "@homeGoalProgress": {
+  "homeDayStreak": "{count, plural, one{day streak} other{day streak}}",
+  "@homeDayStreak": {
     "placeholders": {
-      "done": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeStudiedToday": "Studied today",
+  "homeNotStudiedToday": "Not yet today",
+  "homeStartStreak": "Study today to start your streak",
+  "homeStudiedDays": "Studied on {days} of the last 7 days",
+  "@homeStudiedDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeEdit": "Edit Home",
+  "homeAddWidget": "Add widget",
+  "homeNoWidgets": "No widgets on Home.",
+  "homeOnHome": "On Home",
+  "homeSizeSmall": "Small",
+  "homeSizeMedium": "Medium",
+  "homeSizeLarge": "Large",
+  "homeWidgetRemove": "Remove",
+  "homeWidgetOptions": "change size or remove",
+  "homeMoveEarlier": "Move earlier",
+  "homeMoveLater": "Move later",
+  "homeWidgetPosition": "{name}, position {index} of {total}",
+  "@homeWidgetPosition": {
+    "placeholders": {
+      "name": {
         "type": "String"
       },
-      "goal": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWidgetAdded": "Added {name}",
+  "@homeWidgetAdded": {
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }
   },
-  "habitsDoneSummary": "{done} of {total} done",
-  "@habitsDoneSummary": {
+  "homeWidgetRemoved": "Removed {name}",
+  "@homeWidgetRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRemoveTitle": "Remove {name}?",
+  "@homeRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRemoveBody": "You can add it again from the gallery.",
+  "homeWidgetToday": "Today's study",
+  "homeWidgetWeek": "Study week",
+  "homeWidgetGroup": "Study group",
+  "homeWidgetTodayInfo": "See your minutes today against your daily goal.",
+  "homeWidgetHabitsInfo": "Check off today and keep the week whole.",
+  "homeWidgetUpcomingInfo": "See what is next from your campus modules.",
+  "homeWidgetWeekInfo": "Compare this week with the last one.",
+  "homeWidgetGroupInfo": "Follow the group goal and who leads it.",
+  "homeWidgetGpaInfo": "Track your semester GPA against your target.",
+  "homeWidgetNewsInfo": "Read the latest from campus.",
+  "homeSyncFailed": "Could not sync. Your changes are saved on this device.",
+  "homeSyncParked": "Some changes could not sync. They are kept on this device.",
+  "homeOf": "of {total}",
+  "@homeOf": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCountOf": "{done} of {total}",
+  "@homeCountOf": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGoalReached": "Goal reached",
+  "homeNoCourses": "No courses yet",
+  "homeNoStudyToday": "No study yet today",
+  "homeSessionNow": "{course}, now",
+  "@homeSessionNow": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "homeHabitsDone": "done",
+  "homeHabitsWord": "habits",
+  "homeHabitsToday": "{done} of {total} today",
+  "@homeHabitsToday": {
     "placeholders": {
       "done": {
         "type": "int"
@@ -1181,15 +1273,106 @@
       }
     }
   },
-  "homeContinueCourse": "Continue {course}",
-  "@homeContinueCourse": {
+  "homeHabitsLeft": "{count} left",
+  "@homeHabitsLeft": {
     "placeholders": {
-      "course": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitsAllDone": "All done",
+  "homeHabitsEveryDone": "Every habit done",
+  "homeHabitsNone": "No habits yet",
+  "homeHabitsPitch": "Track a few small things each day",
+  "homeHabitsHint": "Your habits and streaks will show here.",
+  "homeHabitsNothingDue": "Nothing due today",
+  "homeHabitsWeekDone": "All done on {count} of the last 7 days",
+  "@homeHabitsWeekDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitDays": "{count, plural, one{{count} day} other{{count} days}}",
+  "@homeHabitDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitWeeks": "{count, plural, one{{count} week} other{{count} weeks}}",
+  "@homeHabitWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitMonths": "{count, plural, one{{count} month} other{{count} months}}",
+  "@homeHabitMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitYears": "{count, plural, one{{count} year} other{{count} years}}",
+  "@homeHabitYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUpcomingNone": "Nothing planned",
+  "homeUpcomingNoneWeek": "Nothing planned this week",
+  "homeUpcomingNoneElse": "Nothing else planned",
+  "homeUpcomingHint": "Bookings and event reminders will show here",
+  "homeUpcomingBrowse": "Browse events",
+  "homeUpcomingMore": "+{count} more",
+  "@homeUpcomingMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUpcomingSoon": "Starting soon",
+  "homeUpcomingBooking": "Booking",
+  "homeUpcomingEvent": "Event",
+  "homeWeekTitle": "This week",
+  "homeWeekUp": "Up {time} on this time last week",
+  "@homeWeekUp": {
+    "placeholders": {
+      "time": {
         "type": "String"
       }
     }
   },
-  "homeStartSession": "Start session",
+  "homeWeekDown": "{time} less than this time last week",
+  "@homeWeekDown": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWeekSame": "Same as this time last week",
+  "homeWeekStarts": "Your week starts here",
+  "homeWeekStudyOnce": "Study once to fill the bars",
+  "homeWeekDaysHere": "Days show up here",
+  "homeWeekOnceStudied": "Once you study",
+  "homeWeekTopCourse": "Top course",
+  "homeExampleCourseA": "Calculus II",
+  "homeExampleCourseB": "General Physics I",
+  "homeExampleHabitRead": "Read 20 pages",
+  "homeExampleHabitGym": "Gym",
+  "homeExampleHabitWater": "Drink water",
+  "homeExampleHabitNotes": "Review notes",
+  "homeExampleEvent": "Career fair",
   "durationHoursMinutes": "{hours} h {minutes} min",
   "@durationHoursMinutes": {
     "placeholders": {
@@ -1218,7 +1401,6 @@
     }
   },
   "newsTitle": "News",
-  "newsAll": "All",
   "newsPinned": "Pinned",
   "newsEmpty": "No news yet.",
   "newsRefresh": "Refresh",
@@ -1244,6 +1426,164 @@
   "newsOpenLink": "Open link",
   "moduleGradusTitle": "GPA",
   "moduleGradusSubtitle": "Grades and GPA by semester",
+  "homeGpaAboveTarget": "{gap} above target",
+  "@homeGpaAboveTarget": {
+    "placeholders": {
+      "gap": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGpaBelowTarget": "{gap} below target",
+  "@homeGpaBelowTarget": {
+    "placeholders": {
+      "gap": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGpaOnTarget": "On target",
+  "homeGpaTarget": "Target",
+  "homeGpaCumulative": "CGPA",
+  "homeGpaSemester": "Semester",
+  "homeGpaCredits": "{count, plural, one{{value} credit} other{{value} credits}}",
+  "@homeGpaCredits": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGpaEmpty": "No grades yet",
+  "homeGpaNone": "No GPA yet",
+  "homeGroupTitle": "Study group",
+  "homeGroupEmpty": "No group yet",
+  "homeGroupEmptyHint": "Join one to see the week together",
+  "homeGroupUnavailable": "Could not load the group",
+  "homeGroupNewWeek": "New week",
+  "homeGroupNobodyYet": "Nobody has studied yet",
+  "homeGroupThisWeek": "this week",
+  "homeGroupAhead": "{time} ahead of {name}",
+  "@homeGroupAhead": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupBehind": "{time} behind {name}",
+  "@homeGroupBehind": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupLevel": "Level with {name}",
+  "@homeGroupLevel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupAlone": "Only you so far",
+  "homeGroupRankSuffix": "{form, select, one{st} two{nd} few{rd} other{th}}",
+  "@homeGroupRankSuffix": {
+    "placeholders": {
+      "form": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupHoursShort": "{hours} h {minutes}",
+  "@homeGroupHoursShort": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupQuiet": "0 min, quiet for {days, plural, one{{days} day} other{{days} days}}",
+  "@homeGroupQuiet": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNudge": "Nudge {name}",
+  "@homeNudge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNudged": "Nudged {name}",
+  "@homeNudged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNudgeFailed": "Could not send the nudge.",
+  "homeNudgeDailyLimit": "You have used your nudges for today.",
+  "homeNewsNew": "{count} new",
+  "@homeNewsNew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNewsMarkRead": "Mark {title} as read",
+  "@homeNewsMarkRead": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNewsSeeAll": "See all",
+  "homeNewsCaughtUp": "All caught up",
+  "homeNewsPosted": "Posted {day}",
+  "@homeNewsPosted": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNewsPinnedPosted": "Pinned, posted {day}",
+  "@homeNewsPinnedPosted": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNewsToday": "today",
+  "homeNewsYesterday": "yesterday",
+  "homeExampleSemester": "Fall 2026",
+  "homeExampleGrades": "Calculus,Physics,Coding,History,Algebra,Biology",
+  "homeExampleGroup": "Study squad",
+  "homeExampleNames": "Aruzhan,Daniyar,Madi,Zarina",
+  "homeExampleNewsTitle": "Exam timetable is out",
+  "homeExampleNewsBody": "Check your final exam dates and rooms",
   "moduleClavisTitle": "Piano room",
   "moduleClavisSubtitle": "Book the practice room",
   "clavisReminderBody": "Your piano room booking starts at {time}.",

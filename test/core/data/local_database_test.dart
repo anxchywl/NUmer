@@ -38,6 +38,16 @@ void main() {
     expect(doc.updatedAtMs, 0);
   });
 
+  test('an account opened again while it closes ends up open', () async {
+    final uid = db.currentUid!;
+    final closing = Storage.closeForSignOut();
+    expect(db.currentUid, isNull);
+    await Storage.configureForUser(uid);
+    await closing;
+    expect(db.currentUid, uid);
+    expect(db.coursesBox.isOpen, isTrue);
+  });
+
   test('clearing removes habits and their history', () async {
     final uid = db.currentUid!;
     await db.putHabitHistory(

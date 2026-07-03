@@ -525,15 +525,7 @@
     }
   },
   "skip": "Пропустить",
-  "streakDays": "{count, plural, one{{count}-дневная серия} few{{count}-дневная серия} other{{count}-дневная серия}}",
   "noStreakYet": "Серии пока нет",
-  "@streakDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "nudgeWaitMinutes": "Пожалуйста, подождите {minutes} {minutes, plural, one{минуту} few{минуты} other{минут}} перед повторным подталкиванием.",
   "@nudgeWaitMinutes": {
     "placeholders": {
@@ -1028,21 +1020,121 @@
   "campusNoMatch": "Ничего не найдено.",
   "campusClearSearch": "Очистить",
   "homeOffline": "Нет соединения. Изменения сохранены на устройстве.",
-  "homeSyncFailed": "Не удалось синхронизировать. Изменения сохранены на устройстве.",
-  "homeSyncParked": "Часть изменений не синхронизировалась. Они сохранены на устройстве.",
-  "homeGoalProgress": "Цель: {done} из {goal}",
-  "@homeGoalProgress": {
+  "homeDayStreak": "{count, plural, one{день подряд} few{дня подряд} many{дней подряд} other{дня подряд}}",
+  "@homeDayStreak": {
     "placeholders": {
-      "done": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeStudiedToday": "Сегодня учились",
+  "homeNotStudiedToday": "Сегодня ещё нет",
+  "homeStartStreak": "Начните серию сегодня",
+  "homeStudiedDays": "Занятия в {days} из последних 7 дней",
+  "@homeStudiedDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeEdit": "Изменить главную",
+  "homeAddWidget": "Добавить виджет",
+  "homeNoWidgets": "На главной нет виджетов.",
+  "homeOnHome": "На главной",
+  "homeSizeSmall": "Малый",
+  "homeSizeMedium": "Средний",
+  "homeSizeLarge": "Большой",
+  "homeWidgetRemove": "Убрать",
+  "homeWidgetOptions": "изменить размер или убрать",
+  "homeMoveEarlier": "Переместить раньше",
+  "homeMoveLater": "Переместить дальше",
+  "homeWidgetPosition": "{name}, место {index} из {total}",
+  "@homeWidgetPosition": {
+    "placeholders": {
+      "name": {
         "type": "String"
       },
-      "goal": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWidgetAdded": "Добавлено: {name}",
+  "@homeWidgetAdded": {
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }
   },
-  "habitsDoneSummary": "{done} из {total} выполнено",
-  "@habitsDoneSummary": {
+  "homeWidgetRemoved": "Убрано: {name}",
+  "@homeWidgetRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRemoveTitle": "Убрать виджет «{name}»?",
+  "@homeRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRemoveBody": "Его можно снова добавить из галереи.",
+  "homeWidgetToday": "Учёба сегодня",
+  "homeWidgetWeek": "Неделя учёбы",
+  "homeWidgetGroup": "Учебная группа",
+  "homeWidgetTodayInfo": "Минуты за сегодня и ваша цель на день.",
+  "homeWidgetHabitsInfo": "Отмечайте привычки и не пропускайте дни.",
+  "homeWidgetUpcomingInfo": "Ближайшие брони и события кампуса.",
+  "homeWidgetWeekInfo": "Сравните эту неделю с прошлой.",
+  "homeWidgetGroupInfo": "Цель группы и кто впереди.",
+  "homeWidgetGpaInfo": "GPA за семестр и ваша цель.",
+  "homeWidgetNewsInfo": "Последние новости кампуса.",
+  "homeSyncFailed": "Не удалось синхронизировать. Изменения сохранены на устройстве.",
+  "homeSyncParked": "Часть изменений не синхронизировалась. Они сохранены на устройстве.",
+  "homeOf": "из {total}",
+  "@homeOf": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCountOf": "{done} из {total}",
+  "@homeCountOf": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGoalReached": "Цель достигнута",
+  "homeNoCourses": "Курсов пока нет",
+  "homeNoStudyToday": "Сегодня занятий ещё не было",
+  "homeSessionNow": "{course}, сейчас",
+  "@homeSessionNow": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "homeHabitsDone": "готово",
+  "homeHabitsWord": "привычек",
+  "homeHabitsToday": "{done} из {total} сегодня",
+  "@homeHabitsToday": {
     "placeholders": {
       "done": {
         "type": "int"
@@ -1052,15 +1144,106 @@
       }
     }
   },
-  "homeContinueCourse": "Продолжить: {course}",
-  "@homeContinueCourse": {
+  "homeHabitsLeft": "Осталось {count}",
+  "@homeHabitsLeft": {
     "placeholders": {
-      "course": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitsAllDone": "Всё готово",
+  "homeHabitsEveryDone": "Все привычки выполнены",
+  "homeHabitsNone": "Привычек пока нет",
+  "homeHabitsPitch": "Отмечайте небольшие дела каждый день",
+  "homeHabitsHint": "Здесь появятся ваши привычки и серии.",
+  "homeHabitsNothingDue": "На сегодня ничего нет",
+  "homeHabitsWeekDone": "Всё готово в {count} из последних 7 дней",
+  "@homeHabitsWeekDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitDays": "{count, plural, one{{count} день} few{{count} дня} many{{count} дней} other{{count} дня}}",
+  "@homeHabitDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitWeeks": "{count, plural, one{{count} неделя} few{{count} недели} many{{count} недель} other{{count} недели}}",
+  "@homeHabitWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitMonths": "{count, plural, one{{count} месяц} few{{count} месяца} many{{count} месяцев} other{{count} месяца}}",
+  "@homeHabitMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHabitYears": "{count, plural, one{{count} год} few{{count} года} many{{count} лет} other{{count} года}}",
+  "@homeHabitYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUpcomingNone": "Ничего не запланировано",
+  "homeUpcomingNoneWeek": "На этой неделе ничего не запланировано",
+  "homeUpcomingNoneElse": "Больше ничего не запланировано",
+  "homeUpcomingHint": "Здесь появятся брони и напоминания о событиях",
+  "homeUpcomingBrowse": "Смотреть события",
+  "homeUpcomingMore": "Ещё {count}",
+  "@homeUpcomingMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUpcomingSoon": "Скоро начнётся",
+  "homeUpcomingBooking": "Бронь",
+  "homeUpcomingEvent": "Событие",
+  "homeWeekTitle": "Эта неделя",
+  "homeWeekUp": "На {time} больше, чем неделю назад",
+  "@homeWeekUp": {
+    "placeholders": {
+      "time": {
         "type": "String"
       }
     }
   },
-  "homeStartSession": "Начать сеанс",
+  "homeWeekDown": "На {time} меньше, чем неделю назад",
+  "@homeWeekDown": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWeekSame": "Как неделю назад",
+  "homeWeekStarts": "Неделя начнётся здесь",
+  "homeWeekStudyOnce": "Позанимайтесь, и здесь появятся дни",
+  "homeWeekDaysHere": "Здесь появятся дни",
+  "homeWeekOnceStudied": "Когда вы позанимаетесь",
+  "homeWeekTopCourse": "Главный курс",
+  "homeExampleCourseA": "Матанализ II",
+  "homeExampleCourseB": "Общая физика I",
+  "homeExampleHabitRead": "Читать 20 страниц",
+  "homeExampleHabitGym": "Спортзал",
+  "homeExampleHabitWater": "Пить воду",
+  "homeExampleHabitNotes": "Повторить конспект",
+  "homeExampleEvent": "Ярмарка вакансий",
   "durationHoursMinutes": "{hours} ч {minutes} мин",
   "@durationHoursMinutes": {
     "placeholders": {
@@ -1089,7 +1272,6 @@
     }
   },
   "newsTitle": "Новости",
-  "newsAll": "Все",
   "newsPinned": "Закреплено",
   "newsEmpty": "Новостей пока нет.",
   "newsRefresh": "Обновить",
@@ -1115,6 +1297,164 @@
   "newsOpenLink": "Открыть ссылку",
   "moduleGradusTitle": "GPA",
   "moduleGradusSubtitle": "Оценки и GPA по семестрам",
+  "homeGpaAboveTarget": "На {gap} выше цели",
+  "@homeGpaAboveTarget": {
+    "placeholders": {
+      "gap": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGpaBelowTarget": "На {gap} ниже цели",
+  "@homeGpaBelowTarget": {
+    "placeholders": {
+      "gap": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGpaOnTarget": "Ровно по цели",
+  "homeGpaTarget": "Цель",
+  "homeGpaCumulative": "CGPA",
+  "homeGpaSemester": "Семестр",
+  "homeGpaCredits": "{count, plural, one{{value} кредит} few{{value} кредита} many{{value} кредитов} other{{value} кредита}}",
+  "@homeGpaCredits": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGpaEmpty": "Оценок пока нет",
+  "homeGpaNone": "GPA пока нет",
+  "homeGroupTitle": "Учебная группа",
+  "homeGroupEmpty": "Группы пока нет",
+  "homeGroupEmptyHint": "Вступите, чтобы видеть общую неделю",
+  "homeGroupUnavailable": "Не удалось загрузить группу",
+  "homeGroupNewWeek": "Новая неделя",
+  "homeGroupNobodyYet": "Пока никто не занимался",
+  "homeGroupThisWeek": "за неделю",
+  "homeGroupAhead": "{name} позади на {time}",
+  "@homeGroupAhead": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupBehind": "{name} впереди на {time}",
+  "@homeGroupBehind": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupLevel": "{name}: столько же",
+  "@homeGroupLevel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupAlone": "Пока только вы",
+  "homeGroupRankSuffix": "{form, select, other{-е}}",
+  "@homeGroupRankSuffix": {
+    "placeholders": {
+      "form": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupHoursShort": "{hours} ч {minutes}",
+  "@homeGroupHoursShort": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGroupQuiet": "0 мин, пауза {days, plural, one{{days} день} few{{days} дня} many{{days} дней} other{{days} дня}}",
+  "@homeGroupQuiet": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNudge": "Подтолкнуть: {name}",
+  "@homeNudge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNudged": "Уже подтолкнули: {name}",
+  "@homeNudged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNudgeFailed": "Не удалось подтолкнуть.",
+  "homeNudgeDailyLimit": "На сегодня подталкивания закончились.",
+  "homeNewsNew": "{count, plural, one{{count} новая} few{{count} новые} many{{count} новых} other{{count} новой}}",
+  "@homeNewsNew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNewsMarkRead": "Отметить прочитанным: {title}",
+  "@homeNewsMarkRead": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNewsSeeAll": "Все новости",
+  "homeNewsCaughtUp": "Всё прочитано",
+  "homeNewsPosted": "Опубликовано {day}",
+  "@homeNewsPosted": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNewsPinnedPosted": "Закреплено, {day}",
+  "@homeNewsPinnedPosted": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNewsToday": "сегодня",
+  "homeNewsYesterday": "вчера",
+  "homeExampleSemester": "Осень 2026",
+  "homeExampleGrades": "Анализ,Физика,Код,История,Алгебра,Химия",
+  "homeExampleGroup": "Учебный клуб",
+  "homeExampleNames": "Аружан,Данияр,Мади,Зарина",
+  "homeExampleNewsTitle": "Расписание экзаменов готово",
+  "homeExampleNewsBody": "Проверьте даты и аудитории экзаменов",
   "moduleClavisTitle": "Комната с пианино",
   "moduleClavisSubtitle": "Бронирование комнаты для занятий",
   "clavisReminderBody": "Бронь комнаты с пианино начинается в {time}.",

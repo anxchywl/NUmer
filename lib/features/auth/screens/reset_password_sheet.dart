@@ -23,11 +23,10 @@ Future<void> showResetPasswordSheet(
   BuildContext context, {
   String? initialEmail,
 }) {
-  return showModalBottomSheet<void>(
+  return showNumerCappedSheet<void>(
     context: context,
     useRootNavigator: true,
     useSafeArea: true,
-    isScrollControlled: true,
     showDragHandle: true,
     backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
     shape: const RoundedRectangleBorder(
