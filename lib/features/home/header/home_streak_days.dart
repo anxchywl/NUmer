@@ -5,6 +5,7 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
 
 import 'home_header_layout.dart';
+import 'home_streak_entrance.dart';
 
 const _dot = 10.0;
 const _ring = 1.5;
@@ -18,6 +19,7 @@ class HomeStreakDays extends StatelessWidget {
     required this.pitch,
     required this.today,
     required this.studied,
+    required this.shown,
   });
 
   final HomeHeaderLayout layout;
@@ -27,6 +29,7 @@ class HomeStreakDays extends StatelessWidget {
 
   // counted back from today
   final List<bool> studied;
+  final HomeStreakShown shown;
 
   @override
   Widget build(BuildContext context) {
@@ -69,18 +72,34 @@ class HomeStreakDays extends StatelessWidget {
                 : micro,
           ),
           SizedBox(height: 6 * layout.textScale),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: studied[back] ? scheme.primary : null,
-              border: studied[back]
-                  ? null
-                  : Border.all(color: scheme.outline, width: _ring),
-            ),
-            child: const SizedBox.square(dimension: _dot),
-          ),
+          _dayDot(scheme, studied[back] ? shown.dot(back) : 0),
         ],
       ),
     );
   }
+
+  Widget _dayDot(ColorScheme scheme, double filled) => DecoratedBox(
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      border: filled >= 1
+          ? null
+          : Border.all(color: scheme.outline, width: _ring),
+    ),
+    child: SizedBox.square(
+      dimension: _dot,
+      child: filled <= 0
+          ? null
+          : Transform.scale(
+              scale: mix(0.3, 1, filled),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: scheme.primary.withValues(
+                    alpha: filled.clamp(0.0, 1.0),
+                  ),
+                ),
+              ),
+            ),
+    ),
+  );
 }

@@ -340,6 +340,23 @@ Grid (`lib/features/home/grid/`):
 - Moving, resizing and removing are also accessibility actions of each tile. With a keyboard the
   arrows move a tile and Enter opens its bar.
 
+First-run tour (`lib/features/home/tour/`), over Home and the tab bar, once per account:
+
+- The page is dimmed with `scrim` at 50%, except for a light around the target: 18 larger than
+  it, with an edge blurred by 10. This is the only soft mask in the app.
+- The light glides to the next target with `NumerSpring.glide`; the bubble fades out before and
+  in after. A widget or the plus that has to be touched hops every 1.6 s; a ring in the accent
+  closes around the widget while it is held.
+- The bubble is at most 340 wide on `surfaceContainerLow` (dark: `surfaceContainerHigh` with an
+  `outlineVariant` border): a row with a bare back arrow, four dots and a bare forward arrow,
+  then `heading` and one short text, both centred. "Skip" stands in place of the back arrow on
+  the first step. A step the user has to do has no forward arrow.
+- The bubble never covers its target: it goes below, above or beside it, and where two rows of
+  widgets leave no room only one is lit.
+- Touches outside the target do nothing. With reduce motion the light fades from place to place
+  and nothing hops. Screen readers move to the bubble at every step, and it has an action that
+  does the step.
+
 "Add widget" sheet (`lib/features/home/gallery/`), on `surface`:
 
 - A wall of previews at the size they have on Home. A widget that is there already says
@@ -605,7 +622,8 @@ From `NumerMotion`:
 - Curves: `Curves.easeOutCubic` for entering and moving, `Curves.easeInCubic` for leaving.
 - Page transitions are the platform defaults. Do not write custom route transitions.
 - Motion exists only to show a change of state. No entrance animation on load, no staggered
-  lists, no looping animation, no parallax. The one exception is the [launch](#73-launch).
+  lists, no looping animation, no parallax. The exceptions are the [launch](#73-launch), and
+  on [Home](#41-home) the sway of tiles while editing and the hop in the tour.
 - Reduce motion: get durations through `NumerMotion.of(context, token)`, which returns
   `Duration.zero` when `MediaQuery.disableAnimationsOf(context)` is true.
 - Lists use `ListView.builder` or slivers. An animating element sits in a `RepaintBoundary`.
@@ -639,7 +657,7 @@ letter is never bold. Colours come from the primary and surface roles in light a
   label of the page under it.
 - Pieces of Home come in with `EntranceReveal` (`lib/shared/launch/entrance_reveal.dart`):
   the header, each tile in order, the tab bar. A piece with an `outlineRadius` is where a line
-  of the N ends. Nothing else uses it.
+  of the N ends. Nothing else uses it. After a first run the streak counts up and its days fill.
 - Signing out and loading after a sign-in show the plain message, never the sky.
 
 ---

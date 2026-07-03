@@ -22,6 +22,7 @@ class HomeLayoutStore extends ChangeNotifier {
 
   String _tilesKey(String uid) => 'home_layout_v1_$uid';
   String _tourKey(String uid) => 'home_tour_done_v1_$uid';
+  String _tourDueKey(String uid) => 'home_tour_due_v1_$uid';
 
   List<HomePlacement> tiles(String uid) {
     if (_uid != uid) {
@@ -33,7 +34,16 @@ class HomeLayoutStore extends ChangeNotifier {
 
   bool isTourDone(String uid) => _prefs.getBool(_tourKey(uid)) ?? false;
 
-  Future<void> finishTour(String uid) => _prefs.setBool(_tourKey(uid), true);
+  // only a first run plans it, so an account that just updated never sees it
+  bool isTourDue(String uid) =>
+      !isTourDone(uid) && (_prefs.getBool(_tourDueKey(uid)) ?? false);
+
+  Future<void> planTour(String uid) => _prefs.setBool(_tourDueKey(uid), true);
+
+  Future<void> finishTour(String uid) async {
+    await _prefs.setBool(_tourKey(uid), true);
+    await _prefs.remove(_tourDueKey(uid));
+  }
 
   Future<void> reorder(String uid, List<int> ids) {
     final byId = {for (final tile in tiles(uid)) tile.id: tile};

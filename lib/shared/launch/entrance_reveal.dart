@@ -18,23 +18,31 @@ class EntranceReveal extends StatefulWidget {
   const EntranceReveal.header({super.key, required this.child})
     : _part = _Part.header,
       order = 0,
-      outlineRadius = null;
+      outlineRadius = null,
+      outlineMargin = EdgeInsets.zero;
 
   const EntranceReveal.tile({
     super.key,
     required this.order,
     this.outlineRadius,
     required this.child,
-  }) : _part = _Part.tile;
+  }) : _part = _Part.tile,
+       outlineMargin = EdgeInsets.zero;
 
-  const EntranceReveal.bar({super.key, this.outlineRadius, required this.child})
-    : _part = _Part.bar,
-      order = 0;
+  const EntranceReveal.bar({
+    super.key,
+    this.outlineRadius,
+    this.outlineMargin = EdgeInsets.zero,
+    required this.child,
+  }) : _part = _Part.bar,
+       order = 0;
 
   final _Part _part;
   final int order;
   // with a radius the lines of the launch picture end on this piece's outline
   final double? outlineRadius;
+  // room the child keeps around the shape that is seen
+  final EdgeInsets outlineMargin;
   final Widget child;
 
   @override
@@ -83,7 +91,10 @@ class _EntranceRevealState extends State<EntranceReveal>
     if (radius == null || box is! RenderBox || !box.hasSize) return null;
     final toScreen = box.getTransformTo(null);
     return RRect.fromRectAndRadius(
-      MatrixUtils.transformRect(toScreen, Offset.zero & box.size),
+      MatrixUtils.transformRect(
+        toScreen,
+        widget.outlineMargin.deflateRect(Offset.zero & box.size),
+      ),
       Radius.circular(radius * toScreen.getMaxScaleOnAxis()),
     );
   }

@@ -526,6 +526,31 @@
   },
   "skip": "Пропустить",
   "noStreakYet": "Серии пока нет",
+  "homeTourTip": "Подсказка {step} из {total}",
+  "@homeTourTip": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTourStreakTitle": "Ваша серия",
+  "homeTourStreakBody": "Каждый день учёбы добавляет один. Первая сессия начнёт серию.",
+  "homeTourWidgetsTitle": "Ваши виджеты",
+  "homeTourWidgetsBody": "Каждый виджет показывает часть вашего дня. Нажмите, чтобы открыть.",
+  "homeTourHoldTitle": "Настройте главную",
+  "homeTourHoldBody": "Удерживайте этот виджет, затем перетащите его на новое место.",
+  "homeTourMoveTitle": "Теперь переместите",
+  "homeTourMoveBody": "Перетащите виджет на новое место и отпустите.",
+  "homeTourAddTitle": "Добавьте виджет",
+  "homeTourAddBody": "Нажмите + и выберите виджет в галерее. Главную можно изменить в любой момент.",
+  "homeTourKeepHolding": "Удерживайте, пока кольцо не заполнится.",
+  "homeTourNotMoved": "Виджет на том же месте. Перетащите его на другой виджет.",
+  "homeTourMoveForMe": "Переместить этот виджет за меня",
+  "homeTourClosed": "Подсказки закрыты. Кнопка «Изменить главную» находится под виджетами.",
   "nudgeWaitMinutes": "Пожалуйста, подождите {minutes} {minutes, plural, one{минуту} few{минуты} other{минут}} перед повторным подталкиванием.",
   "@nudgeWaitMinutes": {
     "placeholders": {

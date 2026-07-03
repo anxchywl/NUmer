@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
+import 'package:numer_app/shared/launch/entrance_reveal.dart';
 
 import '../grid/home_grid_controller.dart';
 import '../home_anchors.dart';
@@ -12,6 +13,7 @@ import '../home_dim.dart';
 import 'home_header_actions.dart';
 import 'home_header_layout.dart';
 import 'home_streak.dart';
+import 'home_streak_entrance.dart';
 
 class HomeHeader extends StatelessWidget {
   const HomeHeader({
@@ -95,41 +97,51 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
         fit: StackFit.expand,
         children: [
           ColoredBox(color: scheme.surface),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: sideInset),
-            child: LayoutBuilder(
-              builder: (context, box) => Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  _date(context, progress),
-                  Positioned.fill(
-                    child: HomeStreak(
-                      key: anchors.streak,
-                      data: data,
-                      layout: layout,
-                      progress: progress,
-                      width: box.maxWidth,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Positioned(
-            right: sideInset - NumerSpace.sm,
-            top: layout.barCentre - 24 - 15 * (1 - progress),
-            child: HomeHeaderActions(
-              controller: controller,
-              anchors: anchors,
-              onAdd: onAdd,
-            ),
-          ),
+          EntranceReveal.header(child: _content(context, progress)),
           _hairline(scheme, progress),
           HomeDim(controller: controller),
         ],
       ),
     );
   }
+
+  Widget _content(BuildContext context, double progress) => Stack(
+    fit: StackFit.expand,
+    children: [
+      Padding(
+        padding: EdgeInsets.symmetric(horizontal: sideInset),
+        child: LayoutBuilder(
+          builder: (context, box) => Stack(
+            clipBehavior: Clip.none,
+            children: [
+              _date(context, progress),
+              Positioned.fill(
+                child: HomeStreakEntrance(
+                  builder: (context, shown) => HomeStreak(
+                    anchor: anchors.streak,
+                    data: data,
+                    layout: layout,
+                    progress: progress,
+                    width: box.maxWidth,
+                    shown: shown,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      Positioned(
+        right: sideInset - NumerSpace.sm,
+        top: layout.barCentre - 24 - 15 * (1 - progress),
+        child: HomeHeaderActions(
+          controller: controller,
+          anchors: anchors,
+          onAdd: onAdd,
+        ),
+      ),
+    ],
+  );
 
   Widget _date(BuildContext context, double progress) {
     final locale = Localizations.localeOf(context).toString();

@@ -111,7 +111,8 @@ class HomeTileDrag {
     _slack.value = 1;
     _slack.springTo(0, NumerSpring.follow);
     _lastTick = Duration.zero;
-    if (!_scroller.isActive) _scroller.start();
+    // a tour keeps the page still
+    if (!_scroller.isActive && _grid.guide == null) _scroller.start();
   }
 
   void _place() {
@@ -177,6 +178,11 @@ class HomeTileDrag {
     if (wasLifted) {
       _slack.value = 0;
       _place();
+      // a quick drop in a tour still counts when it was over a new place
+      final candidate = _candidate;
+      if (_grid.guide != null && candidate != null) {
+        _grid.reorderHeld(candidate);
+      }
     }
     release();
     if (wasLifted) {

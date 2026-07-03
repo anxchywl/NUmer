@@ -1501,6 +1501,60 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noStreakYet => 'Серии пока нет';
 
   @override
+  String homeTourTip(int step, int total) {
+    return 'Подсказка $step из $total';
+  }
+
+  @override
+  String get homeTourStreakTitle => 'Ваша серия';
+
+  @override
+  String get homeTourStreakBody =>
+      'Каждый день учёбы добавляет один. Первая сессия начнёт серию.';
+
+  @override
+  String get homeTourWidgetsTitle => 'Ваши виджеты';
+
+  @override
+  String get homeTourWidgetsBody =>
+      'Каждый виджет показывает часть вашего дня. Нажмите, чтобы открыть.';
+
+  @override
+  String get homeTourHoldTitle => 'Настройте главную';
+
+  @override
+  String get homeTourHoldBody =>
+      'Удерживайте этот виджет, затем перетащите его на новое место.';
+
+  @override
+  String get homeTourMoveTitle => 'Теперь переместите';
+
+  @override
+  String get homeTourMoveBody =>
+      'Перетащите виджет на новое место и отпустите.';
+
+  @override
+  String get homeTourAddTitle => 'Добавьте виджет';
+
+  @override
+  String get homeTourAddBody =>
+      'Нажмите + и выберите виджет в галерее. Главную можно изменить в любой момент.';
+
+  @override
+  String get homeTourKeepHolding => 'Удерживайте, пока кольцо не заполнится.';
+
+  @override
+  String get homeTourNotMoved =>
+      'Виджет на том же месте. Перетащите его на другой виджет.';
+
+  @override
+  String get homeTourMoveForMe => 'Переместить этот виджет за меня';
+
+  @override
+  String get homeTourClosed =>
+      'Подсказки закрыты. Кнопка «Изменить главную» находится под виджетами.';
+
+  @override
   String nudgeWaitMinutes(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
