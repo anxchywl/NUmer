@@ -69,4 +69,17 @@ void main() {
     expect(store.isTourDone('a'), isTrue);
     expect(store.isTourDone('b'), isFalse);
   });
+
+  test('a planned tour is due until it is finished', () async {
+    final store = await _store();
+    expect(store.isTourDue('a'), isFalse);
+    await store.planTour('a');
+    final again = HomeLayoutStore(await SharedPreferences.getInstance());
+    expect(again.isTourDue('a'), isTrue);
+    expect(again.isTourDue('b'), isFalse);
+    await again.finishTour('a');
+    expect(again.isTourDue('a'), isFalse);
+    await again.planTour('a');
+    expect(again.isTourDue('a'), isFalse);
+  });
 }
