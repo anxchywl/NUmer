@@ -14,6 +14,7 @@ import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
+import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 
 mixin ShellHooks on State<AppShell> {
@@ -24,6 +25,10 @@ mixin ShellHooks on State<AppShell> {
   bool _permissionPromptActive = false;
   CampusReminderSetting? _campus;
   NotificationSwitchWatch? _switchWatch;
+  bool _missedChange = false;
+
+  // home opens it when its tour is over or there is none
+  final tourGate = HomeTourGate();
 
   bool get isPromptOpen =>
       _profileDialogActive || _reflectionSheetActive || _permissionPromptActive;
@@ -45,12 +50,14 @@ mixin ShellHooks on State<AppShell> {
       // a prompt opened under the launch picture could not be seen
       final launch = LaunchScope.read(context);
       if (launch != null) await launch.finished;
+      await tourGate.opened;
       if (!mounted) return;
       await _maybeShowProfileDialog(appState);
       if (mounted) await _maybeAskForNotifications();
       if (mounted) {
         await _maybeReopenActivePomodoro();
       }
+      if (_missedChange) _handleAppStateChanged();
     });
   }
 
@@ -66,12 +73,16 @@ mixin ShellHooks on State<AppShell> {
     if (!mounted) return;
     final state = _appState ?? context.read<AppState>();
     _checkNotificationSwitches();
+    if (!tourGate.isOpen) {
+      _missedChange = true;
+      return;
+    }
     unawaited(_maybeShowProfileDialog(state));
     unawaited(_maybeShowReflectionSheet(state));
   }
 
   void _handleAuthChanged() {
-    if (!mounted) return;
+    if (!mounted || !tourGate.isOpen) return;
     final state = _appState ?? context.read<AppState>();
     unawaited(_maybeShowProfileDialog(state));
   }
