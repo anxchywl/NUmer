@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -7,6 +9,7 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/shared/launch/entrance_reveal.dart';
 
+import '../face_day.dart';
 import '../grid/home_grid_controller.dart';
 import '../home_anchors.dart';
 import '../home_dim.dart';
@@ -14,8 +17,9 @@ import 'home_header_actions.dart';
 import 'home_header_layout.dart';
 import 'home_streak.dart';
 import 'home_streak_entrance.dart';
+import 'studied_days.dart';
 
-class HomeHeader extends StatelessWidget {
+class HomeHeader extends StatefulWidget {
   const HomeHeader({
     super.key,
     required this.controller,
@@ -24,6 +28,7 @@ class HomeHeader extends StatelessWidget {
     required this.sideInset,
     required this.studiedDays,
     required this.onAdd,
+    this.clock = DateTime.now,
   });
 
   final HomeGridController controller;
@@ -32,26 +37,39 @@ class HomeHeader extends StatelessWidget {
   final double sideInset;
   final int Function(DateTime today) studiedDays;
   final VoidCallback onAdd;
+  final DateTime Function() clock;
+
+  @override
+  State<HomeHeader> createState() => _HomeHeaderState();
+}
+
+class _HomeHeaderState extends State<HomeHeader> with FaceDay {
+  @override
+  DateTime Function() get clock => widget.clock;
+
+  @override
+  void onNewDay() {
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
-    final today = DateTime.now().startOfDay;
-    final (count, hasToday, studied) = context
-        .select<AppState, (int, bool, int)>(
-          (state) =>
-              (state.streakCount, state.hasStudyToday, studiedDays(today)),
-        );
+    final today = clock().startOfDay;
+    final (count, studied) = context.select<AppState, (int, int)>(
+      (state) => (state.streakCount, widget.studiedDays(today)),
+    );
     return SliverPersistentHeader(
       pinned: true,
       delegate: _HeaderDelegate(
-        layout: layout,
-        sideInset: sideInset,
-        controller: controller,
-        anchors: anchors,
-        onAdd: onAdd,
+        layout: widget.layout,
+        sideInset: widget.sideInset,
+        controller: widget.controller,
+        anchors: widget.anchors,
+        onAdd: widget.onAdd,
         data: HomeStreakData(
           count: count,
-          hasToday: hasToday,
+          // the same source as the dots, so the two always agree
+          hasToday: studiedDaysAgo(studied, 0),
           studied: studied,
           today: today,
         ),
@@ -133,7 +151,8 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
       ),
       Positioned(
         right: sideInset - NumerSpace.sm,
-        top: layout.barCentre - 24 - 15 * (1 - progress),
+        // without a status bar there is no room to rise into
+        top: max(0, layout.barCentre - 24 - 15 * (1 - progress)),
         child: HomeHeaderActions(
           controller: controller,
           anchors: anchors,

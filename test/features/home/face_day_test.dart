@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/features/home/faces/parts/face_day.dart';
+import 'package:numer_app/features/home/face_day.dart';
 
 DateTime _now = DateTime(2026, 12, 3, 23, 59);
 

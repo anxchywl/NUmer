@@ -42,6 +42,7 @@ class HomeScreen extends StatefulWidget {
     this.faceBuilder,
     this.previewBuilder,
     this.studiedDays = localStudiedDays,
+    this.clock = DateTime.now,
   });
 
   final HomeActions actions;
@@ -50,6 +51,7 @@ class HomeScreen extends StatefulWidget {
   final HomeFaceBuilder? faceBuilder;
   final HomeFaceBuilder? previewBuilder;
   final int Function(DateTime today) studiedDays;
+  final DateTime Function() clock;
 
   @override
   State<HomeScreen> createState() => HomeScreenState();
@@ -219,6 +221,7 @@ class HomeScreenState extends State<HomeScreen>
                 layout: layout,
                 sideInset: sideInset,
                 studiedDays: widget.studiedDays,
+                clock: widget.clock,
                 onAdd: tour.isRunning ? addFromTour : openGallery,
               ),
               SliverToBoxAdapter(

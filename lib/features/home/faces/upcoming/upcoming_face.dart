@@ -11,7 +11,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../../grid/home_widget.dart';
 import '../home_face.dart';
-import '../parts/face_day.dart';
+import '../../face_day.dart';
 import 'upcoming_face_data.dart';
 import 'upcoming_face_view.dart';
 

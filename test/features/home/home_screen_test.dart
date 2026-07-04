@@ -47,10 +47,9 @@ void main() {
   });
 
   testWidgets('the header shows a running streak', (tester) async {
-    final state = FakeState()
-      ..streakCount = 12
-      ..hasStudyToday = true;
-    await HomeHarness(state: state).pump(tester);
+    final home = HomeHarness(state: FakeState()..streakCount = 12)
+      ..studiedDays = 1;
+    await home.pump(tester);
 
     expect(find.text('12'), findsWidgets);
     expect(find.text('Studied today'), findsOneWidget);
@@ -144,10 +143,8 @@ void main() {
         tester.view.devicePixelRatio = 1;
         tester.view.physicalSize = const Size(320, 568);
         addTearDown(tester.view.reset);
-        final state = FakeState()
-          ..streakCount = 123
-          ..hasStudyToday = brightness == Brightness.dark;
-        final home = HomeHarness(state: state)..studiedDays = 0x55;
+        final home = HomeHarness(state: FakeState()..streakCount = 123)
+          ..studiedDays = brightness == Brightness.dark ? 0x55 : 0x54;
         await home.pump(
           tester,
           locale: Locale(locale),
