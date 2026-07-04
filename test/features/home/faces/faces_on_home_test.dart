@@ -10,6 +10,7 @@ import 'package:numer_ui/numer_ui.dart';
 
 import '../home_fakes.dart';
 import '../home_harness.dart';
+import '../../../time_zones/session_storage.dart';
 import 'face_harness.dart';
 
 const _kinds = [
@@ -140,6 +141,8 @@ class _Home {
 }
 
 void main() {
+  useSessionStorage();
+
   for (final size in HomeWidgetSize.values) {
     testWidgets('a hold on any part of a ${size.name} tile lets go of it', (
       tester,

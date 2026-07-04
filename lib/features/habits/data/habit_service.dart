@@ -10,7 +10,7 @@ import 'package:numer_app/features/habits/models/habit_category.dart';
 import 'package:numer_app/core/data/storage.dart';
 
 class HabitService {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  late final FirebaseFirestore _db = FirebaseFirestore.instance;
   final _writeMutex = _Mutex();
 
   // -- Categories (Local Only) --
@@ -56,6 +56,8 @@ class HabitService {
 
     // Helper to load & emit local habits
     void emitLocal() {
+      // sign out closes storage before the last listener is gone
+      if (LocalDatabase.instance.currentUid == null) return;
       final locals =
           Storage.getHabitsFromCache(); // This is synchronous and fast
       final activeLocals = locals.where((h) => !h.archived);
@@ -68,9 +70,7 @@ class HabitService {
         return a.createdAt.compareTo(b.createdAt);
       });
 
-      if (!controller.isClosed) {
-        controller.add(habits);
-      }
+      if (!controller.isClosed) controller.add(habits);
     }
 
     // 2. Initial Emit

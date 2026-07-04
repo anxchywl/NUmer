@@ -46,7 +46,7 @@ class _HabitsFaceState extends State<HabitsFace> with FaceDay {
     final uid = context.watch<AuthController>().currentUser?.uid ?? '';
     if (uid == _uid) return;
     _uid = uid;
-    _habits = null;
+    if (uid.isNotEmpty) _habits = null;
     _listen();
   }
 
@@ -62,6 +62,8 @@ class _HabitsFaceState extends State<HabitsFace> with FaceDay {
 
   void _listen() {
     _watch?.cancel();
+    // home outlives the account by a moment when it is signed out
+    if (_uid!.isEmpty) return;
     _watch = context.read<HabitService>().habitsStream(_uid!).listen((habits) {
       if (mounted) setState(() => _habits = habits);
     });
