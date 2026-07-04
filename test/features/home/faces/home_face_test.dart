@@ -32,7 +32,9 @@ void main() {
     );
   });
 
-  testWidgets('a part of a tile takes the tap from the tile', (tester) async {
+  testWidgets('a part of a tile opens its own page or that of the tile', (
+    tester,
+  ) async {
     final taps = <String>[];
     await pumpFace(
       tester,
@@ -45,15 +47,15 @@ void main() {
               onTap: () => taps.add('part'),
               child: const Text('part'),
             ),
-            const HomeFaceBounce(child: Text('still')),
+            const HomeFaceBounce(child: Text('plain')),
           ],
         ),
       ),
     );
     await tester.tap(find.text('part'));
-    await tester.tap(find.text('still'));
+    await tester.tap(find.text('plain'));
     await tester.tapAt(tester.getCenter(find.byType(HomeFaceFrame)));
-    expect(taps, ['part', 'tile']);
+    expect(taps, ['part', 'tile', 'tile']);
   });
 
   testWidgets('examples fill their tile and ignore taps', (tester) async {

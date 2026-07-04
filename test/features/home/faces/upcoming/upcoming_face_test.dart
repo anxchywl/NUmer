@@ -122,6 +122,20 @@ void main() {
     expect(find.text('+2 more'), findsOneWidget);
   });
 
+  testWidgets('the days and what is hidden open what the tile opens', (
+    tester,
+  ) async {
+    for (var hour = 9; hour < 15; hour++) {
+      await store.put('u1', _item('$hour', DateTime(2026, 12, 1, hour)));
+    }
+    for (final size in [HomeWidgetSize.medium, HomeWidgetSize.large]) {
+      await pump(tester, size: size);
+      await tester.tap(find.textContaining('more'));
+    }
+    await tester.tap(find.text('Mon'));
+    expect(calls.opened, ['clavis:9', 'clavis:9', 'clavis:9']);
+  });
+
   testWidgets('a row opens its module only when it is there', (tester) async {
     await store.put('u1', _item('a', DateTime(2026, 12, 1, 9)));
     await store.put('u1', _item('b', DateTime(2026, 12, 1, 10), isEvent: true));

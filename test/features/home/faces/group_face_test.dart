@@ -75,6 +75,24 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  for (final size in [HomeWidgetSize.medium, HomeWidgetSize.large]) {
+    testWidgets('a member opens the group at ${size.name}', (tester) async {
+      final groups = FakeGroups();
+      var opened = 0;
+      await _pump(tester, groups, size: size, onOpen: () => opened++);
+      await _answer(tester, groups);
+      final isLarge = size == HomeWidgetSize.large;
+      // the row shows only initials
+      await tester.tap(find.text(isLarge ? 'Daniyar' : 'D'));
+      expect(opened, 1);
+      if (isLarge) {
+        await tester.tap(find.text('Zarina'));
+        expect(opened, 2);
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
   testWidgets('no group and a failure are plain text', (tester) async {
     final groups = FakeGroups();
     var opened = 0;

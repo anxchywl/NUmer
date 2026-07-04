@@ -40,7 +40,7 @@ class HomeFaceFrame extends StatelessWidget {
               onTap: onTap,
               style: NumerPressStyle.tile,
               semanticLabel: semanticLabel,
-              child: sized,
+              child: _TileTap(onTap: onTap, child: sized),
             ),
     );
   }
@@ -52,13 +52,28 @@ class HomeFaceBounce extends StatelessWidget {
 
   final Widget child;
 
-  // usually what the tile opens, without it the part only bounces
+  // opens what the tile opens when left out
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: ExcludeFocus(
-      child: NumerPressable(onTap: onTap ?? () {}, child: child),
+      child: NumerPressable(
+        onTap: onTap ?? _TileTap.of(context) ?? () {},
+        child: child,
+      ),
     ),
   );
+}
+
+class _TileTap extends InheritedWidget {
+  const _TileTap({required this.onTap, required super.child});
+
+  final VoidCallback? onTap;
+
+  static VoidCallback? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_TileTap>()?.onTap;
+
+  @override
+  bool updateShouldNotify(_TileTap old) => old.onTap != onTap;
 }
