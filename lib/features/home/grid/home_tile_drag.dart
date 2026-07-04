@@ -92,6 +92,7 @@ class HomeTileDrag {
           _lift();
         }
       case PointerUpEvent():
+        _applyCandidate();
         _finish(_velocity?.getVelocity().pixelsPerSecond ?? Offset.zero);
       case PointerCancelEvent():
         _opensMenu = false;
@@ -172,17 +173,20 @@ class HomeTileDrag {
     if (viewport.scrollBy(pull * _edgeSpeed * seconds)) _place();
   }
 
+  // a drop counts at once, only a passing tile waits for the dwell
+  void _applyCandidate() {
+    if (!_isLifted) return;
+    _slack.value = 0;
+    _place();
+    if (_candidate case final candidate?) _grid.reorderHeld(candidate);
+  }
+
   void _finish(Offset velocity) {
     final wasLifted = _isLifted;
     final opensMenu = _opensMenu;
     if (wasLifted) {
       _slack.value = 0;
       _place();
-      // a quick drop in a tour still counts when it was over a new place
-      final candidate = _candidate;
-      if (_grid.guide != null && candidate != null) {
-        _grid.reorderHeld(candidate);
-      }
     }
     release();
     if (wasLifted) {

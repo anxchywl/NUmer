@@ -86,8 +86,15 @@ class _GallerySheetState extends State<_GallerySheet>
   HomeWidgetKind? _kind;
   bool _showsSizes = false;
   HomePlacement? _carried;
+  ModalRoute<void>? _route;
 
   HomeGridController get _grid => widget.controller;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _route = ModalRoute.of(context);
+  }
 
   @override
   void dispose() {
@@ -158,7 +165,11 @@ class _GallerySheetState extends State<_GallerySheet>
   void _closeAfterCarry() {
     if (_grid.heldId == _carried?.id || !mounted) return;
     _grid.removeListener(_closeAfterCarry);
-    Navigator.of(context).pop();
+    final route = _route;
+    // back or another account closed it already, which is what ended the carry
+    if (route == null || !route.isActive) return;
+    final navigator = Navigator.of(context);
+    route.isCurrent ? navigator.pop() : navigator.removeRoute(route);
   }
 
   @override
