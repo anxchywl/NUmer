@@ -71,7 +71,9 @@ class FakeState extends ChangeNotifier implements AppState {
   @override
   ProgressView get progressView => goals;
   @override
-  WeekStart get weekStart => WeekStart.monday;
+  bool get isHydrated => true;
+  @override
+  WeekStart weekStart = WeekStart.monday;
   @override
   double? goalHoursForCourse(String id) => null;
   @override
