@@ -31,6 +31,11 @@ class _State extends FakeGradusState {
 
   @override
   Future<void> loadThemeMode() async {}
+
+  int dayChecks = 0;
+
+  @override
+  void refreshDay() => dayChecks++;
 }
 
 class _User implements User {
@@ -146,6 +151,15 @@ Future<void> _settle(WidgetTester tester) async {
 void main() {
   useGradusStorage();
   tearDown(NotificationTaps.instance.clear);
+
+  testWidgets('coming back to the app checks for a new day', (tester) async {
+    await _pumpApp(tester, _Auth());
+    final state = rootNavigatorKey.currentContext!.read<AppState>() as _State;
+    for (final to in [AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(to);
+    }
+    expect(state.dayChecks, 1);
+  });
 
   testWidgets('signing out closes an open module', (tester) async {
     final auth = _Auth();
