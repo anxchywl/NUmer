@@ -7,6 +7,7 @@ import 'package:numer_app/app/launch/launch_host.dart';
 import 'package:numer_app/app/launch/launch_painter.dart';
 import 'package:numer_app/app/launch/launch_scope.dart';
 import 'package:numer_app/shared/launch/entrance.dart';
+import 'package:numer_app/shared/launch/entrance_reveal.dart';
 import 'package:numer_app/shared/widgets/loading_screen.dart';
 
 const _frame = Duration(milliseconds: 16);
@@ -140,6 +141,31 @@ void main() {
     await tester.pump();
     expect(launch.isOver, isTrue);
     expect(_picture, findsNothing);
+  });
+
+  // as a notification that launched the app does
+  testWidgets('a page opened over home fades in with the picture', (
+    tester,
+  ) async {
+    showHome(child: const EntranceReveal.tile(order: 0, child: Text('home')));
+    final launch = await pump(tester);
+    await until(tester, () => launch.t > 0);
+    Navigator.of(tester.element(find.text('home'))).push(
+      PageRouteBuilder<void>(pageBuilder: (_, _, _) => const Text('piano')),
+    );
+    await tester.pump(_frame);
+
+    var last = 1.0;
+    await until(tester, () {
+      expect(last - launch.veil, lessThan(0.2));
+      // no line may stay over a page that is already seen
+      expect(launch.light, lessThanOrEqualTo(launch.veil + 0.01));
+      last = launch.veil;
+      return launch.isOver;
+    });
+    await tester.pump();
+    expect(_picture, findsNothing);
+    expect(launch.entrance.value.phase, EntrancePhase.done);
   });
 
   testWidgets('touches never reach a page that cannot be seen', (tester) async {

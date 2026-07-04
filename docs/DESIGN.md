@@ -650,7 +650,7 @@ letter is never bold. Colours come from the primary and surface roles in light a
 | Home is ready within 150 ms | only the N; Home starts to appear about 0.8 s after the first frame |
 | Home needs longer | the galaxy turns until Home is ready, then the dive and the N, at most 1.6 s |
 | The account finished its profile setup just now | the whole picture once, 6.75 s until Home appears; a tap skips ahead |
-| Sign-in, code, terms, profile setup, required update, a load error | the picture fades away in 240 ms and takes no touches |
+| Sign-in, code, terms, profile setup, required update, a load error, a page a notification opened over Home | the picture fades away in 240 ms and takes no touches |
 | Reduce motion | no sky: the splash colour fades to the page in 200 ms; a wait over 1 s shows the plain loading message |
 
 - It starts from the native splash colours and has no text. Screen readers hear the loading

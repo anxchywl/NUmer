@@ -31,9 +31,15 @@ class LaunchMarker extends StatefulWidget {
 }
 
 class _LaunchMarkerState extends State<LaunchMarker> {
+  bool? _isOnTop;
+
+  // a tapped notification can open a page over this one while it is covered
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isOnTop = ModalRoute.isCurrentOf(context) ?? true;
+    if (isOnTop == _isOnTop) return;
+    _isOnTop = isOnTop;
     _tell();
   }
 
@@ -53,7 +59,7 @@ class _LaunchMarkerState extends State<LaunchMarker> {
       if (view != LaunchView.loading) {
         launch.scheme = Theme.of(context).colorScheme;
       }
-      launch.show(view);
+      launch.show(_isOnTop! ? view : LaunchView.screen);
     });
   }
 
