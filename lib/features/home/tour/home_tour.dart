@@ -203,6 +203,7 @@ class HomeTour extends ChangeNotifier {
     _orderBefore = null;
     if (step == HomeTourStep.add) _grid.enterEdit();
     _light();
+    _showTarget();
   }
 
   // the light sets off, the bubble comes back once it is there
@@ -216,6 +217,15 @@ class HomeTour extends ChangeNotifier {
       _isBubbleOn = true;
       notifyListeners();
     });
+  }
+
+  // the page stands still for the user, so it comes to the step by itself
+  void _showTarget() {
+    final slot = _step == HomeTourStep.move
+        ? _grid.slotOf(_tileId ?? -1)
+        : null;
+    if (slot != null) return _grid.viewport.reveal(slot, reduced: reduced);
+    if (!_step.isTask) _grid.viewport.toTop(reduced: reduced);
   }
 
   void _pickTile() {

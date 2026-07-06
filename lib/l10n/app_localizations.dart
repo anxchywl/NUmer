@@ -4981,7 +4981,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeWeekStudyOnce.
   ///
   /// In en, this message translates to:
-  /// **'Study once to fill the bars'**
+  /// **'Study once to fill your week'**
   String get homeWeekStudyOnce;
 
   /// No description provided for @homeWeekDaysHere.

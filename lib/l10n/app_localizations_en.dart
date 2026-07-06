@@ -2744,7 +2744,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeWeekStarts => 'Your week starts here';
 
   @override
-  String get homeWeekStudyOnce => 'Study once to fill the bars';
+  String get homeWeekStudyOnce => 'Study once to fill your week';
 
   @override
   String get homeWeekDaysHere => 'Days show up here';
