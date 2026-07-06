@@ -31,6 +31,7 @@ import 'home_anchors.dart';
 import 'home_backdrop.dart';
 import 'home_banners.dart';
 import 'home_dim.dart';
+import 'home_menu_link.dart';
 import 'tour/home_tour_runner.dart';
 
 const _maxGridWidth = 460.0;
@@ -42,6 +43,7 @@ class HomeScreen extends StatefulWidget {
     this.faceBuilder,
     this.previewBuilder,
     this.studiedDays = localStudiedDays,
+    this.clock = DateTime.now,
   });
 
   final HomeActions actions;
@@ -50,6 +52,7 @@ class HomeScreen extends StatefulWidget {
   final HomeFaceBuilder? faceBuilder;
   final HomeFaceBuilder? previewBuilder;
   final int Function(DateTime today) studiedDays;
+  final DateTime Function() clock;
 
   @override
   State<HomeScreen> createState() => HomeScreenState();
@@ -64,6 +67,8 @@ class HomeScreenState extends State<HomeScreen>
   late final HomeAnchors anchors;
   late final StreamSubscription<HomeGridEvent> _events;
   late HomeFaceBuilder _face;
+  late HomeActions _faceActions;
+  HomeMenuLink? _menuLink;
   ScrollPosition? _tabs;
 
   Set<HomeWidgetKind> get _hidden => {
@@ -80,12 +85,15 @@ class HomeScreenState extends State<HomeScreen>
     );
     _floater = HomeFloater(_grid);
     anchors = HomeAnchors(_grid);
-    _face = _buildFace;
+    _renewFaces();
+    _menuLink = context.read<HomeMenuLink?>();
     _events = _grid.events.listen((event) {
       if (mounted) announceHomeEvent(context, _grid, event);
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.read<FeedRepository>().refresh();
+      if (!mounted) return;
+      _menuLink?.attach(_grid);
+      context.read<FeedRepository>().refresh();
     });
   }
 
@@ -102,16 +110,15 @@ class HomeScreenState extends State<HomeScreen>
   @override
   void didUpdateWidget(HomeScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // a new function tells the tiles to build their faces with the new actions
-    if (oldWidget.actions != widget.actions) {
-      _face = (kind, size) => _buildFace(kind, size);
-    }
+    // the shell brings new actions with every tab, the faces care only for what they offer
+    if (!oldWidget.actions.offersTheSame(widget.actions)) _renewFaces();
   }
 
   @override
   void dispose() {
     _tabs?.removeListener(_onTabsMoved);
     _events.cancel();
+    _menuLink?.detach();
     _floater.dispose();
     _grid.dispose();
     _viewport.dispose();
@@ -131,9 +138,13 @@ class HomeScreenState extends State<HomeScreen>
     return tabs == null || !tabs.hasPixels || tabs.pixels < 1;
   }
 
-  Widget _buildFace(HomeWidgetKind kind, HomeWidgetSize size) =>
-      widget.faceBuilder?.call(kind, size) ??
-      HomeFace(kind: kind, size: size, actions: widget.actions);
+  // a new function tells the tiles to build their faces again
+  void _renewFaces() {
+    _faceActions = HomeActions.latest(() => widget.actions);
+    _face = (kind, size) =>
+        widget.faceBuilder?.call(kind, size) ??
+        HomeFace(kind: kind, size: size, actions: _faceActions);
+  }
 
   Widget _buildPreview(HomeWidgetKind kind, HomeWidgetSize size) =>
       widget.previewBuilder?.call(kind, size) ??
@@ -219,20 +230,23 @@ class HomeScreenState extends State<HomeScreen>
                 layout: layout,
                 sideInset: sideInset,
                 studiedDays: widget.studiedDays,
+                clock: widget.clock,
                 onAdd: tour.isRunning ? addFromTour : openGallery,
               ),
               SliverToBoxAdapter(
-                child: Stack(
-                  children: [
-                    EntranceReveal.tile(
-                      order: 0,
-                      child: HomeBanners(
-                        sideInset: sideInset,
-                        allowsPrompts: isTourSettled,
+                child: HomeDimArea(
+                  child: Stack(
+                    children: [
+                      EntranceReveal.tile(
+                        order: 0,
+                        child: HomeBanners(
+                          sideInset: sideInset,
+                          allowsPrompts: isTourSettled,
+                        ),
                       ),
-                    ),
-                    Positioned.fill(child: HomeDim(controller: _grid)),
-                  ],
+                      Positioned.fill(child: HomeDim(controller: _grid)),
+                    ],
+                  ),
                 ),
               ),
               SliverToBoxAdapter(
@@ -268,13 +282,23 @@ class HomeScreenState extends State<HomeScreen>
       alignment: Alignment.topCenter,
       child: ListenableBuilder(
         listenable: _grid,
-        builder: (context, _) => Visibility.maintain(
-          visible: !_grid.isEditing,
-          child: TextButton(
-            onPressed: _grid.enterEdit,
-            child: Text(AppLocalizations.of(context)!.homeEdit),
-          ),
-        ),
+        builder: (context, _) {
+          // under the dim a touch belongs to the page around it
+          final isOff = _grid.isEditing || _grid.isMenuOpen;
+          return IgnorePointer(
+            ignoring: isOff,
+            child: ExcludeFocus(
+              excluding: isOff,
+              child: Visibility.maintain(
+                visible: !_grid.isEditing,
+                child: TextButton(
+                  onPressed: _grid.enterEdit,
+                  child: Text(AppLocalizations.of(context)!.homeEdit),
+                ),
+              ),
+            ),
+          );
+        },
       ),
     ),
   );

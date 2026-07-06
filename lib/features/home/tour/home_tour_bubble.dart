@@ -20,11 +20,12 @@ double homeTourBubbleHeight(
   BuildContext context,
   (HomeTourStep, bool) told,
   double width,
+  TextScaler scaler,
 ) =>
     NumerSpace.sm +
     _topRow +
     NumerSpace.xs +
-    homeTourTextHeight(context, told, width - NumerSpace.lg * 2) +
+    homeTourTextHeight(context, told, width - NumerSpace.lg * 2, scaler) +
     NumerSpace.lg;
 
 class HomeTourBubble extends StatelessWidget {

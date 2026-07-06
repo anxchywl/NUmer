@@ -331,7 +331,8 @@ Grid (`lib/features/home/grid/`):
 - Tiles keep the order of the user and fill the first free slot. The column is the screen less
   18 on each side, at most 460 wide and centred.
 - A tap opens what the widget shows. Holding a tile opens a bar with the three sizes and
-  "Remove". Moving the finger, or holding on, picks the tile up.
+  "Remove". Moving the finger, or holding on, picks the tile up. The page and the tab bar are
+  dimmed around the open bar, and a tap anywhere else, the tile included, only closes it.
 - While editing, tiles sway and carry a minus badge, a tap opens the same bar, and a tile can be
   dragged at once. A dragged tile casts `NumerShadow.lift`; the others move aside, and the page
   scrolls near its edges. "Done", back or a tap on empty space ends editing.
@@ -352,7 +353,8 @@ First-run tour (`lib/features/home/tour/`), over Home and the tab bar, once per 
   then `heading` and one short text, both centred. "Skip" stands in place of the back arrow on
   the first step. A step the user has to do has no forward arrow.
 - The bubble never covers its target: it goes below, above or beside it, and where two rows of
-  widgets leave no room only one is lit.
+  widgets leave no room only one is lit. Text grows with the system up to 1.6, and less where
+  the bubble would cover its target. A widget that has to be touched is scrolled into view.
 - Touches outside the target do nothing. With reduce motion the light fades from place to place
   and nothing hops. Screen readers move to the bubble at every step, and it has an action that
   does the step.

@@ -37,6 +37,7 @@ class HomeTourSpot {
     required this.target,
     required this.bubble,
     required this.side,
+    this.textLimit = double.infinity,
   });
 
   final RRect light;
@@ -45,16 +46,29 @@ class HomeTourSpot {
   final Rect bubble;
   final HomeTourSide side;
 
+  // how far the text may grow with the system setting
+  final double textLimit;
+
+  HomeTourSpot withTextLimit(double limit) => HomeTourSpot(
+    light: light,
+    ring: ring,
+    target: target,
+    bubble: bubble,
+    side: side,
+    textLimit: limit,
+  );
+
   @override
   bool operator ==(Object other) =>
       other is HomeTourSpot &&
       other.light == light &&
       other.target == target &&
       other.bubble == bubble &&
-      other.side == side;
+      other.side == side &&
+      other.textLimit == textLimit;
 
   @override
-  int get hashCode => Object.hash(light, target, bubble, side);
+  int get hashCode => Object.hash(light, target, bubble, side, textLimit);
 }
 
 typedef BubbleHeight = double Function(double width);

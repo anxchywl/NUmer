@@ -83,6 +83,7 @@ class _ShellState extends State<AppShell> with ShellHooks {
   int _index = 0;
   late final PageController _pageController;
   final _swipeLock = TabSwipeLock();
+  final _homeMenu = HomeMenuLink();
   List<ShellTab> _tabs = const [];
 
   @override
@@ -101,6 +102,7 @@ class _ShellState extends State<AppShell> with ShellHooks {
     NotificationTaps.instance.removeListener(_openTappedNotification);
     _pageController.dispose();
     _swipeLock.dispose();
+    _homeMenu.dispose();
     super.dispose();
   }
 
@@ -180,6 +182,7 @@ class _ShellState extends State<AppShell> with ShellHooks {
       providers: [
         ChangeNotifierProvider<TabSwipeLock>.value(value: _swipeLock),
         Provider<HomeTourGate>.value(value: tourGate),
+        ListenableProvider<HomeMenuLink>.value(value: _homeMenu),
       ],
       child: Stack(
         children: [
@@ -197,7 +200,7 @@ class _ShellState extends State<AppShell> with ShellHooks {
             child: EntranceReveal.bar(
               outlineRadius: NumerTabBar.height / 2,
               outlineMargin: NumerTabBar.marginOf(context),
-              child: _bar(tabs),
+              child: HomeMenuBarDim(link: _homeMenu, child: _bar(tabs)),
             ),
           ),
         ],

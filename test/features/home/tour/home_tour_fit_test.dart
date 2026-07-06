@@ -10,6 +10,13 @@ const _screens = [
   ('iPhone SE', Size(375, 667), EdgeInsets.only(top: 20), 1.3),
   ('a narrow phone', Size(320, 568), EdgeInsets.only(top: 20), 1.0),
   ('iPhone', Size(390, 844), EdgeInsets.only(top: 47, bottom: 34), 1.3),
+  (
+    'a narrow phone with large text',
+    Size(320, 568),
+    EdgeInsets.only(top: 20),
+    1.6,
+  ),
+  ('a phone on its side', Size(667, 375), EdgeInsets.zero, 1.6),
   ('a tablet', Size(820, 1180), EdgeInsets.only(top: 24, bottom: 20), 1.3),
 ];
 
@@ -66,6 +73,37 @@ void main() {
       });
     }
   }
+
+  testWidgets('the page comes to a widget that is under the tab bar', (
+    tester,
+  ) async {
+    setScreen(
+      tester,
+      const Size(375, 667),
+      safe: const EdgeInsets.only(top: 20),
+    );
+    final tour = TourHarness();
+    await tour.pump(
+      tester,
+      stored: {
+        ...tourDue,
+        'home_layout_v1_u1':
+            '[{"id":1,"kind":"week","size":"large"},'
+            '{"id":2,"kind":"upcoming","size":"large"},'
+            '{"id":3,"kind":"today","size":"small"}]',
+      },
+    );
+    await tour.open(tester);
+    await tour.goTo(tester, HomeTourStep.move);
+    await waitTour(tester, 15);
+
+    final target = _target(tester, tour);
+    final barTop = 667 - NumerTabBar.topOf(tester.element(tourLayer));
+    expect(target.bottom, lessThanOrEqualTo(barTop));
+    expect(target.top, greaterThanOrEqualTo(20));
+    expect(tester.getRect(tourBubble).overlaps(target), isFalse);
+    expect(tester.takeException(), isNull);
+  });
 
   group('placeHomeTour', () {
     const screen = HomeTourScreen(

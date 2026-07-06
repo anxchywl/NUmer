@@ -81,6 +81,7 @@ class HomeTileMenu extends StatelessWidget {
             namesRoute: true,
             explicitChildNodes: true,
             label: homeWidgetName(l10n, tile.kind),
+            onDismiss: controller.closeMenu,
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: scheme.surfaceContainerHigh,

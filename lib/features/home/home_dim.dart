@@ -35,3 +35,14 @@ class HomeDim extends StatelessWidget {
     );
   }
 }
+
+// a dim silences all that is painted before it, which must not reach the open menu
+class HomeDimArea extends StatelessWidget {
+  const HomeDimArea({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      Semantics(container: true, explicitChildNodes: true, child: child);
+}

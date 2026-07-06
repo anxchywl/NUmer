@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:numer_app/core/upcoming/upcoming_item.dart';
@@ -24,6 +25,17 @@ class HomeActions {
     required this.openInModule,
   });
 
+  // the same offers, each asked for only when it is used
+  factory HomeActions.latest(HomeActions Function() now) => HomeActions(
+    openStudy: () => now().openStudy(),
+    openHabits: () => now().openHabits(),
+    openGroups: () => now().openGroups(),
+    openGpa: now().openGpa == null ? null : () => now().openGpa?.call(),
+    openableModules: now().openableModules,
+    openUpcoming: (context, item) => now().openUpcoming(context, item),
+    openInModule: (context, item) => now().openInModule(context, item),
+  );
+
   final VoidCallback openStudy;
   final VoidCallback openHabits;
   final VoidCallback openGroups;
@@ -33,6 +45,10 @@ class HomeActions {
   final Set<String> openableModules;
   final bool Function(BuildContext, UpcomingItem) openUpcoming;
   final bool Function(BuildContext, FeedItem) openInModule;
+
+  bool offersTheSame(HomeActions other) =>
+      (openGpa == null) == (other.openGpa == null) &&
+      setEquals(openableModules, other.openableModules);
 }
 
 // draws at homeTileSize(size), the grid scales it, clips it and gives it its fill

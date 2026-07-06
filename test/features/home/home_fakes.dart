@@ -49,6 +49,10 @@ class FakeState extends ChangeNotifier implements AppState {
   List<Course> courses;
   ProgressView goals;
   int studiedSeconds = 0;
+  int dayRefreshes = 0;
+
+  @override
+  void refreshDay() => dayRefreshes++;
 
   @override
   Map<String, bool> timerRunning = {};

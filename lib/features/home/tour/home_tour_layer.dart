@@ -14,7 +14,8 @@ import 'home_tour_targets.dart';
 import 'home_tour_tip.dart';
 import 'home_tour_touch.dart';
 
-const _maxTextScale = 1.6;
+// a bubble that would cover its target takes the next smaller text
+const _textLimits = [1.6, 1.3, 1.15, 1.0];
 const _opening = 16.0;
 const _plusTouch = 8.0;
 const _bubbleRise = 8.0;
@@ -65,8 +66,7 @@ class _HomeTourLayerState extends State<HomeTourLayer>
   );
   final _scope = FocusScopeNode(debugLabel: 'home tour');
   final _textKey = GlobalKey();
-  final _scaledKey = GlobalKey();
-  final _heights = <(HomeTourStep, bool, double), double>{};
+  final _heights = <(HomeTourStep, bool, double, double), double>{};
 
   HomeTourBeam? _beam;
   HomeTourSpot? _spot;
@@ -130,29 +130,36 @@ class _HomeTourLayerState extends State<HomeTourLayer>
     final found = homeTourTargets(_tour, scale);
     if (found == null) return null;
     final size = media.size;
-    return placeHomeTour(
-      targets: found.targets,
-      radius: found.radius,
-      screen: HomeTourScreen(
-        size: size,
-        safe: media.viewPadding,
-        barTop: size.height - NumerTabBar.topOf(context),
-      ),
-      heightOf: _heightOf,
+    final screen = HomeTourScreen(
+      size: size,
+      safe: media.viewPadding,
+      barTop: size.height - NumerTabBar.topOf(context),
     );
+    late HomeTourSpot spot;
+    for (final limit in _textLimits) {
+      spot = placeHomeTour(
+        targets: found.targets,
+        radius: found.radius,
+        screen: screen,
+        heightOf: (width) => _heightOf(width, limit),
+      ).withTextLimit(limit);
+      if (spot.side != HomeTourSide.docked) break;
+    }
+    return spot;
   }
 
-  double _heightOf(double width) {
+  double _heightOf(double width, double limit) {
     final (step, isMoving) = _tour.lit;
+    final scaler = MediaQuery.textScalerOf(
+      context,
+    ).clamp(maxScaleFactor: limit);
     return _heights.putIfAbsent((
       step,
       isMoving,
       width,
-    ), () => homeTourBubbleHeight(_scaled, _tour.lit, width));
+      limit,
+    ), () => homeTourBubbleHeight(context, _tour.lit, width, scaler));
   }
-
-  // the context under the clamped text size, where the bubble is laid out
-  BuildContext get _scaled => _scaledKey.currentContext ?? context;
 
   void _aim(HomeTourSpot spot) {
     final isNew = _lit != _tour.lit;
@@ -238,31 +245,27 @@ class _HomeTourLayerState extends State<HomeTourLayer>
   }
 
   @override
-  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
-    maxScaleFactor: _maxTextScale,
-    child: Material(
-      key: _scaledKey,
-      type: MaterialType.transparency,
-      child: BlockSemantics(
-        blocking: !_tour.isLeaving,
-        child: Semantics(
-          scopesRoute: !_tour.isLeaving,
-          explicitChildNodes: true,
-          onDismiss: _tour.skip,
-          child: CallbackShortcuts(
-            bindings: {
-              const SingleActivator(LogicalKeyboardKey.escape): _tour.skip,
-            },
-            child: FocusScope(
-              node: _scope,
-              child: HomeTourTouch(
-                isOn: !_tour.isLeaving,
-                open: _open,
-                slop: homeDragSlop,
-                onDown: _tour.touchDown,
-                onLost: _tour.touchLost,
-                child: Builder(builder: _stack),
-              ),
+  Widget build(BuildContext context) => Material(
+    type: MaterialType.transparency,
+    child: BlockSemantics(
+      blocking: !_tour.isLeaving,
+      child: Semantics(
+        scopesRoute: !_tour.isLeaving,
+        explicitChildNodes: true,
+        onDismiss: _tour.skip,
+        child: CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.escape): _tour.skip,
+          },
+          child: FocusScope(
+            node: _scope,
+            child: HomeTourTouch(
+              isOn: !_tour.isLeaving,
+              open: _open,
+              slop: homeDragSlop,
+              onDown: _tour.touchDown,
+              onLost: _tour.touchLost,
+              child: Builder(builder: _stack),
             ),
           ),
         ),
@@ -337,11 +340,14 @@ class _HomeTourLayerState extends State<HomeTourLayer>
           opacity: _bubbleOpacity,
           // read out from its first frame, when it is still clear
           alwaysIncludeSemantics: _tour.isBubbleOn,
-          child: HomeTourBubble(
-            tour: _tour,
-            spot: spot,
-            textKey: _textKey,
-            onAdd: widget.onAdd,
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: spot.textLimit,
+            child: HomeTourBubble(
+              tour: _tour,
+              spot: spot,
+              textKey: _textKey,
+              onAdd: widget.onAdd,
+            ),
           ),
         ),
       ),

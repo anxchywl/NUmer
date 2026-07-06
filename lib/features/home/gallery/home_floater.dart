@@ -158,10 +158,14 @@ class _CarriedTileState extends State<_CarriedTile>
   @override
   void initState() {
     super.initState();
+    // the tile can vanish while its copy still fades
+    _motion;
     widget.sheet.addStatusListener(_onSheet);
     // without animations the sheet left before this was built
     if (widget.sheet.isDismissed) _onSheet(AnimationStatus.dismissed);
   }
+
+  late final _motion = widget.controller.motionOf(widget.tile.id);
 
   void _onSheet(AnimationStatus status) {
     if (status != AnimationStatus.dismissed) return;
@@ -179,7 +183,7 @@ class _CarriedTileState extends State<_CarriedTile>
 
   @override
   Widget build(BuildContext context) {
-    final motion = widget.controller.motionOf(widget.tile.id);
+    final motion = _motion;
     return _Copy(
       controller: widget.controller,
       size: widget.tile.size,

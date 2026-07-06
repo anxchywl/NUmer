@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -98,12 +99,24 @@ class HomeLayoutStore extends ChangeNotifier {
         for (final entry in jsonDecode(stored) as List)
           ?_parse(entry as Map<String, dynamic>),
       ];
-      return tiles;
+      return _withOwnIds(tiles);
     } on FormatException {
       return _defaultTiles();
     } on TypeError {
       return _defaultTiles();
     }
+  }
+
+  // two tiles with one id cannot stand on the same page
+  List<HomePlacement> _withOwnIds(List<HomePlacement> tiles) {
+    final seen = <int>{};
+    var top = tiles.fold(0, (top, tile) => max(top, tile.id));
+    return [
+      for (final tile in tiles)
+        seen.add(tile.id)
+            ? tile
+            : HomePlacement(id: ++top, kind: tile.kind, size: tile.size),
+    ];
   }
 
   // a kind this version does not know is left out

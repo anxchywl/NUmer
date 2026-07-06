@@ -59,18 +59,23 @@ TextStyle _bold(BuildContext context, TextStyle style) =>
     ? style.copyWith(fontWeight: FontWeight.w700)
     : style;
 
-TextPainter _painter(BuildContext context, String text, TextStyle style) =>
-    TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    );
+TextPainter _painter(
+  BuildContext context,
+  String text,
+  TextStyle style, [
+  TextScaler? scaler,
+]) => TextPainter(
+  text: TextSpan(text: text, style: style),
+  textDirection: Directionality.of(context),
+  textScaler: scaler ?? MediaQuery.textScalerOf(context),
+);
 
 // room for every text the step can show, so the bubble keeps its size
 double homeTourTextHeight(
   BuildContext context,
   (HomeTourStep, bool) told,
   double width,
+  TextScaler scaler,
 ) {
   final l10n = AppLocalizations.of(context)!;
   double tallest(String Function(HomeTourTip) pick, TextStyle style) => [
@@ -80,6 +85,7 @@ double homeTourTextHeight(
         pick(HomeTourTip.of(l10n, told, hint: hint)),
         style,
         width,
+        scaler,
       ),
   ].reduce((a, b) => a > b ? a : b);
 
@@ -93,8 +99,10 @@ double _height(
   String text,
   TextStyle style,
   double width,
+  TextScaler scaler,
 ) {
-  final painter = _painter(context, text, style)..layout(maxWidth: width);
+  final painter = _painter(context, text, style, scaler)
+    ..layout(maxWidth: width);
   final height = painter.height.ceilToDouble();
   painter.dispose();
   return height;

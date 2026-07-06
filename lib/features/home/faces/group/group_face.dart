@@ -9,7 +9,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 
 import '../../grid/home_widget.dart';
-import '../parts/face_day.dart';
+import '../../face_day.dart';
 import 'group_face_data.dart';
 import 'group_face_view.dart';
 import 'group_watch.dart';

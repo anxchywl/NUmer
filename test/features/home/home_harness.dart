@@ -20,6 +20,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../news/news_fakes.dart';
 import 'home_fakes.dart';
 
+void phoneSize(WidgetTester tester, [Size size = const Size(390, 844)]) {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  addTearDown(tester.view.reset);
+}
+
+// tiles sway for as long as home is edited, so nothing ever settles
+Future<void> waitHome(WidgetTester tester, [int tenths = 10]) async {
+  for (var i = 0; i < tenths; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 class HomeHarness {
   HomeHarness({FakeState? state, FakeSync? sync, FakeFeed? feed})
     : state = state ?? FakeState(),
@@ -38,6 +51,7 @@ class HomeHarness {
   late final HomeLayoutStore layout;
   late HomeActions actions;
   int studiedDays = 0;
+  DateTime Function() clock = DateTime.now;
 
   Future<void> pump(
     WidgetTester tester, {
@@ -62,6 +76,7 @@ class HomeHarness {
       faceBuilder: face ?? fakeFace,
       previewBuilder: preview ?? fakePreview,
       studiedDays: (_) => studiedDays,
+      clock: () => clock(),
     );
     await tester.pumpWidget(
       MultiProvider(

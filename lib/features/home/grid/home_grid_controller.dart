@@ -66,6 +66,7 @@ class HomeGridController extends ChangeNotifier {
   int? _heldId;
   int? _landingId;
   HomeGuide? _guide;
+  bool _isDisposed = false;
 
   // lifted and dropped are what a tour waits for
   Stream<HomeGridEvent> get events => _events.stream;
@@ -110,7 +111,8 @@ class HomeGridController extends ChangeNotifier {
     drag.release();
     _heldId = _landingId = _menuId = null;
     _isEditing = _isMenuOpen = false;
-    menuShow.value = 0;
+    // the shell also listens and is not part of this build
+    _tellAfterBuild(resetsMenu: true);
     _leaving.clear();
     for (final motion in _motions.values) {
       motion.dispose();
@@ -133,8 +135,35 @@ class HomeGridController extends ChangeNotifier {
       shown.sort((a, b) => (place[a.id] ?? 0).compareTo(place[b.id] ?? 0));
     }
     _tiles = shown;
+    _letGoOfMissing();
     _arrange();
   }
+
+  // a flag can hide the module of a tile that is in the hand or has its menu open
+  void _letGoOfMissing() {
+    final hadMenu = _isMenuOpen;
+    bool isMissing(int? id) => id != null && tileOf(id) == null;
+    if (!isMissing(_heldId) && !isMissing(_landingId) && !isMissing(_menuId)) {
+      return;
+    }
+    if (isMissing(_heldId)) {
+      drag.release();
+      _heldId = null;
+    }
+    if (isMissing(_landingId)) _landingId = null;
+    if (isMissing(_menuId)) {
+      _menuId = null;
+      _isMenuOpen = false;
+    }
+    _tellAfterBuild(resetsMenu: hadMenu && !_isMenuOpen);
+  }
+
+  void _tellAfterBuild({required bool resetsMenu}) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_isDisposed) return;
+        if (resetsMenu && !_isMenuOpen) menuShow.value = 0;
+        notifyListeners();
+      });
 
   void _arrange() {
     final rects = packHomeGrid(_tiles).rects;
@@ -344,6 +373,7 @@ class HomeGridController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _isDisposed = true;
     store.removeListener(_onStore);
     drag.dispose();
     _landingId = null;
