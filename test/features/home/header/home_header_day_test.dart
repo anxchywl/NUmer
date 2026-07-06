@@ -54,4 +54,16 @@ void main() {
     await waitHome(tester);
     expect(home.screen(tester).anchors.plusRect!.top, greaterThanOrEqualTo(0));
   });
+
+  testWidgets('screen readers lose the edit button while home is edited', (
+    tester,
+  ) async {
+    phoneSize(tester);
+    final home = HomeHarness();
+    await home.pump(tester);
+    expect(find.semantics.byLabel('Edit Home'), findsOneWidget);
+    home.grid(tester).enterEdit();
+    await waitHome(tester);
+    expect(find.semantics.byLabel('Edit Home'), findsNothing);
+  });
 }

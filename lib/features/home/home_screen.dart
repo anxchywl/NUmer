@@ -289,8 +289,11 @@ class HomeScreenState extends State<HomeScreen>
             ignoring: isOff,
             child: ExcludeFocus(
               excluding: isOff,
-              child: Visibility.maintain(
+              child: Visibility(
                 visible: !_grid.isEditing,
+                maintainState: true,
+                maintainAnimation: true,
+                maintainSize: true,
                 child: TextButton(
                   onPressed: _grid.enterEdit,
                   child: Text(AppLocalizations.of(context)!.homeEdit),
