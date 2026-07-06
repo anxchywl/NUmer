@@ -76,6 +76,9 @@ class _HomeTileState extends State<HomeTile> {
     builder: widget.faceBuilder,
   );
 
+  // its own menu is open and the tile stands above the dimmed page
+  bool get _hasMenu => _grid.isMenuOpen && _grid.menuId == _id;
+
   bool get _hops {
     final guide = _grid.guide;
     return guide != null && guide.hops && guide.tileId == _id;
@@ -240,9 +243,9 @@ class _HomeTileState extends State<HomeTile> {
         // a moving tile is a moving layer, its face is painted once
         child: RepaintBoundary(
           child: AbsorbPointer(
-            absorbing: _grid.isEditing || _grid.guide != null,
+            absorbing: _grid.isEditing || _hasMenu || _grid.guide != null,
             child: ExcludeSemantics(
-              excluding: _grid.isEditing,
+              excluding: _grid.isEditing || _hasMenu,
               child: ExcludeFocus(excluding: _grid.isEditing, child: _face),
             ),
           ),
@@ -264,7 +267,11 @@ class _HomeTileState extends State<HomeTile> {
           : name,
       onLongPressHint: l10n.homeWidgetOptions,
       onLongPress: () => _grid.openMenu(_id),
-      onTap: _grid.isEditing ? () => _grid.openMenu(_id) : null,
+      onTap: _hasMenu
+          ? _grid.closeMenu
+          : _grid.isEditing
+          ? () => _grid.openMenu(_id)
+          : null,
       customSemanticsActions: {
         if (_grid.canMove(_id, -1))
           CustomSemanticsAction(label: l10n.homeMoveEarlier): () =>

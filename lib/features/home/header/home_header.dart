@@ -111,14 +111,16 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
     return MediaQuery.withClampedTextScaling(
       minScaleFactor: layout.textScale,
       maxScaleFactor: layout.textScale,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          ColoredBox(color: scheme.surface),
-          EntranceReveal.header(child: _content(context, progress)),
-          _hairline(scheme, progress),
-          HomeDim(controller: controller),
-        ],
+      child: HomeDimArea(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ColoredBox(color: scheme.surface),
+            EntranceReveal.header(child: _content(context, progress)),
+            _hairline(scheme, progress),
+            HomeDim(controller: controller),
+          ],
+        ),
       ),
     );
   }
