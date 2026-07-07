@@ -1162,6 +1162,135 @@
   "navStudy": "Study",
   "studyCoursesTitle": "Courses",
   "studyMoreTitle": "More",
+  "studySeeAll": "See all",
+  "studyNoSessions": "No sessions yet",
+  "courseStudied": "{label} {time}",
+  "@courseStudied": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "courseNotStudiedToday": "Not studied today",
+  "courseWeekProgress": "{done} of {goal} this week",
+  "@courseWeekProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "courseDayProgress": "{done} of {goal} today",
+  "@courseDayProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "courseGoalOf": "of {goal}",
+  "@courseGoalOf": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "courseSetGoal": "Set a weekly goal",
+  "courseDeleteTitle": "Delete {name}?",
+  "@courseDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "courseDeleteBody": "Its grades, sessions and time go with it.",
+  "goalWeeklyTitle": "Weekly goal",
+  "goalWeekSoFar": "{time} this week so far",
+  "@goalWeekSoFar": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionNoteTitle": "Note",
+  "sessionTitle": "Session",
+  "sessionDeleteAction": "Delete session",
+  "statsUpNow": "{period, select, week{Up {time} on this time last week} month{Up {time} on this time last month} other{Up {time} on this time last year}}",
+  "@statsUpNow": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsDownNow": "{period, select, week{{time} less than this time last week} month{{time} less than this time last month} other{{time} less than this time last year}}",
+  "@statsDownNow": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsUpPast": "{period, select, week{Up {time} on the week before} month{Up {time} on the month before} other{Up {time} on the year before}}",
+  "@statsUpPast": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsDownPast": "{period, select, week{{time} less than the week before} month{{time} less than the month before} other{{time} less than the year before}}",
+  "@statsDownPast": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsSame": "{period, select, week{Same as the week before} month{Same as the month before} other{Same as the year before}}",
+  "@statsSame": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsFirst": "{period, select, week{Your first week} month{Your first month} other{Your first year}}",
+  "@statsFirst": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsAverageDay": "Average day",
+  "statsBestNone": "None yet",
+  "statsCalendar": "Study days",
   "comingSoon": "Coming soon",
   "navCampus": "Campus",
   "settingsTooltip": "Settings",

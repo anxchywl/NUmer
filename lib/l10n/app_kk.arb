@@ -1155,6 +1155,135 @@
   "navStudy": "Оқу",
   "studyCoursesTitle": "Курстар",
   "studyMoreTitle": "Тағы",
+  "studySeeAll": "Барлығын көру",
+  "studyNoSessions": "Әзірге сессия жоқ",
+  "courseStudied": "{label}: {time}",
+  "@courseStudied": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "courseNotStudiedToday": "Бүгін оқылмады",
+  "courseWeekProgress": "Осы апта: {done} / {goal}",
+  "@courseWeekProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "courseDayProgress": "Бүгін: {done} / {goal}",
+  "@courseDayProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "courseGoalOf": "/ {goal}",
+  "@courseGoalOf": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "courseSetGoal": "Апталық мақсат қою",
+  "courseDeleteTitle": "{name} жойылсын ба?",
+  "@courseDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "courseDeleteBody": "Бағалары, сессиялары мен уақыты бірге жойылады.",
+  "goalWeeklyTitle": "Апталық мақсат",
+  "goalWeekSoFar": "Осы аптада {time}",
+  "@goalWeekSoFar": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionNoteTitle": "Жазба",
+  "sessionTitle": "Сессия",
+  "sessionDeleteAction": "Сессияны жою",
+  "statsUpNow": "{period, select, week{Бір апта бұрынғыдан {time} артық} month{Бір ай бұрынғыдан {time} артық} other{Бір жыл бұрынғыдан {time} артық}}",
+  "@statsUpNow": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsDownNow": "{period, select, week{Бір апта бұрынғыдан {time} кем} month{Бір ай бұрынғыдан {time} кем} other{Бір жыл бұрынғыдан {time} кем}}",
+  "@statsDownNow": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsUpPast": "{period, select, week{Алдыңғы аптадан {time} артық} month{Алдыңғы айдан {time} артық} other{Алдыңғы жылдан {time} артық}}",
+  "@statsUpPast": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsDownPast": "{period, select, week{Алдыңғы аптадан {time} кем} month{Алдыңғы айдан {time} кем} other{Алдыңғы жылдан {time} кем}}",
+  "@statsDownPast": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsSame": "{period, select, week{Алдыңғы аптамен бірдей} month{Алдыңғы аймен бірдей} other{Алдыңғы жылмен бірдей}}",
+  "@statsSame": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsFirst": "{period, select, week{Алғашқы аптаңыз} month{Алғашқы айыңыз} other{Алғашқы жылыңыз}}",
+  "@statsFirst": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsAverageDay": "Күніне орташа",
+  "statsBestNone": "Әзірге жоқ",
+  "statsCalendar": "Оқу күндері",
   "comingSoon": "Жақында",
   "navCampus": "Кампус",
   "settingsTooltip": "Баптаулар",

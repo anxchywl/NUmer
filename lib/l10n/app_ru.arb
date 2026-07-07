@@ -1033,6 +1033,135 @@
   "navStudy": "Учёба",
   "studyCoursesTitle": "Курсы",
   "studyMoreTitle": "Ещё",
+  "studySeeAll": "Показать все",
+  "studyNoSessions": "Сессий пока нет",
+  "courseStudied": "{label}: {time}",
+  "@courseStudied": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "courseNotStudiedToday": "Сегодня не занимались",
+  "courseWeekProgress": "{done} из {goal} за неделю",
+  "@courseWeekProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "courseDayProgress": "{done} из {goal} сегодня",
+  "@courseDayProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "courseGoalOf": "из {goal}",
+  "@courseGoalOf": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "courseSetGoal": "Задать цель на неделю",
+  "courseDeleteTitle": "Удалить {name}?",
+  "@courseDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "courseDeleteBody": "Вместе с ним удалятся оценки, сессии и время.",
+  "goalWeeklyTitle": "Цель на неделю",
+  "goalWeekSoFar": "{time} на этой неделе",
+  "@goalWeekSoFar": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionNoteTitle": "Заметка",
+  "sessionTitle": "Сессия",
+  "sessionDeleteAction": "Удалить сессию",
+  "statsUpNow": "{period, select, week{На {time} больше, чем неделю назад} month{На {time} больше, чем месяц назад} other{На {time} больше, чем год назад}}",
+  "@statsUpNow": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsDownNow": "{period, select, week{На {time} меньше, чем неделю назад} month{На {time} меньше, чем месяц назад} other{На {time} меньше, чем год назад}}",
+  "@statsDownNow": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsUpPast": "{period, select, week{На {time} больше, чем неделей раньше} month{На {time} больше, чем месяцем раньше} other{На {time} больше, чем годом раньше}}",
+  "@statsUpPast": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsDownPast": "{period, select, week{На {time} меньше, чем неделей раньше} month{На {time} меньше, чем месяцем раньше} other{На {time} меньше, чем годом раньше}}",
+  "@statsDownPast": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsSame": "{period, select, week{Столько же, сколько неделей раньше} month{Столько же, сколько месяцем раньше} other{Столько же, сколько годом раньше}}",
+  "@statsSame": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsFirst": "{period, select, week{Ваша первая неделя} month{Ваш первый месяц} other{Ваш первый год}}",
+  "@statsFirst": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsAverageDay": "В среднем за день",
+  "statsBestNone": "Пока нет",
+  "statsCalendar": "Дни учёбы",
   "comingSoon": "Скоро",
   "navCampus": "Кампус",
   "settingsTooltip": "Настройки",
