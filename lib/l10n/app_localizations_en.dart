@@ -2430,6 +2430,132 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studyMoreTitle => 'More';
 
   @override
+  String get studySeeAll => 'See all';
+
+  @override
+  String get studyNoSessions => 'No sessions yet';
+
+  @override
+  String courseStudied(String label, String time) {
+    return '$label $time';
+  }
+
+  @override
+  String get courseNotStudiedToday => 'Not studied today';
+
+  @override
+  String courseWeekProgress(String done, String goal) {
+    return '$done of $goal this week';
+  }
+
+  @override
+  String courseDayProgress(String done, String goal) {
+    return '$done of $goal today';
+  }
+
+  @override
+  String courseGoalOf(String goal) {
+    return 'of $goal';
+  }
+
+  @override
+  String get courseSetGoal => 'Set a weekly goal';
+
+  @override
+  String courseDeleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get courseDeleteBody => 'Its grades, sessions and time go with it.';
+
+  @override
+  String get goalWeeklyTitle => 'Weekly goal';
+
+  @override
+  String goalWeekSoFar(String time) {
+    return '$time this week so far';
+  }
+
+  @override
+  String get sessionNoteTitle => 'Note';
+
+  @override
+  String get sessionTitle => 'Session';
+
+  @override
+  String get sessionDeleteAction => 'Delete session';
+
+  @override
+  String statsUpNow(String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'Up $time on this time last week',
+      'month': 'Up $time on this time last month',
+      'other': 'Up $time on this time last year',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsDownNow(String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': '$time less than this time last week',
+      'month': '$time less than this time last month',
+      'other': '$time less than this time last year',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsUpPast(String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'Up $time on the week before',
+      'month': 'Up $time on the month before',
+      'other': 'Up $time on the year before',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsDownPast(String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': '$time less than the week before',
+      'month': '$time less than the month before',
+      'other': '$time less than the year before',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsSame(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'Same as the week before',
+      'month': 'Same as the month before',
+      'other': 'Same as the year before',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsFirst(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'Your first week',
+      'month': 'Your first month',
+      'other': 'Your first year',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get statsAverageDay => 'Average day';
+
+  @override
+  String get statsBestNone => 'None yet';
+
+  @override
+  String get statsCalendar => 'Study days';
+
+  @override
   String get comingSoon => 'Coming soon';
 
   @override

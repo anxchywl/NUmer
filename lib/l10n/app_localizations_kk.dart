@@ -2421,6 +2421,133 @@ class AppLocalizationsKk extends AppLocalizations {
   String get studyMoreTitle => 'Тағы';
 
   @override
+  String get studySeeAll => 'Барлығын көру';
+
+  @override
+  String get studyNoSessions => 'Әзірге сессия жоқ';
+
+  @override
+  String courseStudied(String label, String time) {
+    return '$label: $time';
+  }
+
+  @override
+  String get courseNotStudiedToday => 'Бүгін оқылмады';
+
+  @override
+  String courseWeekProgress(String done, String goal) {
+    return 'Осы апта: $done / $goal';
+  }
+
+  @override
+  String courseDayProgress(String done, String goal) {
+    return 'Бүгін: $done / $goal';
+  }
+
+  @override
+  String courseGoalOf(String goal) {
+    return '/ $goal';
+  }
+
+  @override
+  String get courseSetGoal => 'Апталық мақсат қою';
+
+  @override
+  String courseDeleteTitle(String name) {
+    return '$name жойылсын ба?';
+  }
+
+  @override
+  String get courseDeleteBody =>
+      'Бағалары, сессиялары мен уақыты бірге жойылады.';
+
+  @override
+  String get goalWeeklyTitle => 'Апталық мақсат';
+
+  @override
+  String goalWeekSoFar(String time) {
+    return 'Осы аптада $time';
+  }
+
+  @override
+  String get sessionNoteTitle => 'Жазба';
+
+  @override
+  String get sessionTitle => 'Сессия';
+
+  @override
+  String get sessionDeleteAction => 'Сессияны жою';
+
+  @override
+  String statsUpNow(String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'Бір апта бұрынғыдан $time артық',
+      'month': 'Бір ай бұрынғыдан $time артық',
+      'other': 'Бір жыл бұрынғыдан $time артық',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsDownNow(String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'Бір апта бұрынғыдан $time кем',
+      'month': 'Бір ай бұрынғыдан $time кем',
+      'other': 'Бір жыл бұрынғыдан $time кем',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsUpPast(String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'Алдыңғы аптадан $time артық',
+      'month': 'Алдыңғы айдан $time артық',
+      'other': 'Алдыңғы жылдан $time артық',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsDownPast(String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'Алдыңғы аптадан $time кем',
+      'month': 'Алдыңғы айдан $time кем',
+      'other': 'Алдыңғы жылдан $time кем',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsSame(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'Алдыңғы аптамен бірдей',
+      'month': 'Алдыңғы аймен бірдей',
+      'other': 'Алдыңғы жылмен бірдей',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsFirst(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'Алғашқы аптаңыз',
+      'month': 'Алғашқы айыңыз',
+      'other': 'Алғашқы жылыңыз',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get statsAverageDay => 'Күніне орташа';
+
+  @override
+  String get statsBestNone => 'Әзірге жоқ';
+
+  @override
+  String get statsCalendar => 'Оқу күндері';
+
+  @override
   String get comingSoon => 'Жақында';
 
   @override

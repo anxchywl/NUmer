@@ -2438,6 +2438,133 @@ class AppLocalizationsRu extends AppLocalizations {
   String get studyMoreTitle => 'Ещё';
 
   @override
+  String get studySeeAll => 'Показать все';
+
+  @override
+  String get studyNoSessions => 'Сессий пока нет';
+
+  @override
+  String courseStudied(String label, String time) {
+    return '$label: $time';
+  }
+
+  @override
+  String get courseNotStudiedToday => 'Сегодня не занимались';
+
+  @override
+  String courseWeekProgress(String done, String goal) {
+    return '$done из $goal за неделю';
+  }
+
+  @override
+  String courseDayProgress(String done, String goal) {
+    return '$done из $goal сегодня';
+  }
+
+  @override
+  String courseGoalOf(String goal) {
+    return 'из $goal';
+  }
+
+  @override
+  String get courseSetGoal => 'Задать цель на неделю';
+
+  @override
+  String courseDeleteTitle(String name) {
+    return 'Удалить $name?';
+  }
+
+  @override
+  String get courseDeleteBody =>
+      'Вместе с ним удалятся оценки, сессии и время.';
+
+  @override
+  String get goalWeeklyTitle => 'Цель на неделю';
+
+  @override
+  String goalWeekSoFar(String time) {
+    return '$time на этой неделе';
+  }
+
+  @override
+  String get sessionNoteTitle => 'Заметка';
+
+  @override
+  String get sessionTitle => 'Сессия';
+
+  @override
+  String get sessionDeleteAction => 'Удалить сессию';
+
+  @override
+  String statsUpNow(String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'На $time больше, чем неделю назад',
+      'month': 'На $time больше, чем месяц назад',
+      'other': 'На $time больше, чем год назад',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsDownNow(String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'На $time меньше, чем неделю назад',
+      'month': 'На $time меньше, чем месяц назад',
+      'other': 'На $time меньше, чем год назад',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsUpPast(String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'На $time больше, чем неделей раньше',
+      'month': 'На $time больше, чем месяцем раньше',
+      'other': 'На $time больше, чем годом раньше',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsDownPast(String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'На $time меньше, чем неделей раньше',
+      'month': 'На $time меньше, чем месяцем раньше',
+      'other': 'На $time меньше, чем годом раньше',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsSame(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'Столько же, сколько неделей раньше',
+      'month': 'Столько же, сколько месяцем раньше',
+      'other': 'Столько же, сколько годом раньше',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsFirst(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'Ваша первая неделя',
+      'month': 'Ваш первый месяц',
+      'other': 'Ваш первый год',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get statsAverageDay => 'В среднем за день';
+
+  @override
+  String get statsBestNone => 'Пока нет';
+
+  @override
+  String get statsCalendar => 'Дни учёбы';
+
+  @override
   String get comingSoon => 'Скоро';
 
   @override

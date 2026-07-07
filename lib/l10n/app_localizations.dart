@@ -4498,6 +4498,150 @@ abstract class AppLocalizations {
   /// **'More'**
   String get studyMoreTitle;
 
+  /// No description provided for @studySeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get studySeeAll;
+
+  /// No description provided for @studyNoSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'No sessions yet'**
+  String get studyNoSessions;
+
+  /// No description provided for @courseStudied.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} {time}'**
+  String courseStudied(String label, String time);
+
+  /// No description provided for @courseNotStudiedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Not studied today'**
+  String get courseNotStudiedToday;
+
+  /// No description provided for @courseWeekProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {goal} this week'**
+  String courseWeekProgress(String done, String goal);
+
+  /// No description provided for @courseDayProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {goal} today'**
+  String courseDayProgress(String done, String goal);
+
+  /// No description provided for @courseGoalOf.
+  ///
+  /// In en, this message translates to:
+  /// **'of {goal}'**
+  String courseGoalOf(String goal);
+
+  /// No description provided for @courseSetGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a weekly goal'**
+  String get courseSetGoal;
+
+  /// No description provided for @courseDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String courseDeleteTitle(String name);
+
+  /// No description provided for @courseDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its grades, sessions and time go with it.'**
+  String get courseDeleteBody;
+
+  /// No description provided for @goalWeeklyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly goal'**
+  String get goalWeeklyTitle;
+
+  /// No description provided for @goalWeekSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} this week so far'**
+  String goalWeekSoFar(String time);
+
+  /// No description provided for @sessionNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get sessionNoteTitle;
+
+  /// No description provided for @sessionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Session'**
+  String get sessionTitle;
+
+  /// No description provided for @sessionDeleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete session'**
+  String get sessionDeleteAction;
+
+  /// No description provided for @statsUpNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, week{Up {time} on this time last week} month{Up {time} on this time last month} other{Up {time} on this time last year}}'**
+  String statsUpNow(String period, String time);
+
+  /// No description provided for @statsDownNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, week{{time} less than this time last week} month{{time} less than this time last month} other{{time} less than this time last year}}'**
+  String statsDownNow(String period, String time);
+
+  /// No description provided for @statsUpPast.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, week{Up {time} on the week before} month{Up {time} on the month before} other{Up {time} on the year before}}'**
+  String statsUpPast(String period, String time);
+
+  /// No description provided for @statsDownPast.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, week{{time} less than the week before} month{{time} less than the month before} other{{time} less than the year before}}'**
+  String statsDownPast(String period, String time);
+
+  /// No description provided for @statsSame.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, week{Same as the week before} month{Same as the month before} other{Same as the year before}}'**
+  String statsSame(String period);
+
+  /// No description provided for @statsFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, week{Your first week} month{Your first month} other{Your first year}}'**
+  String statsFirst(String period);
+
+  /// No description provided for @statsAverageDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Average day'**
+  String get statsAverageDay;
+
+  /// No description provided for @statsBestNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None yet'**
+  String get statsBestNone;
+
+  /// No description provided for @statsCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Study days'**
+  String get statsCalendar;
+
   /// No description provided for @comingSoon.
   ///
   /// In en, this message translates to:
