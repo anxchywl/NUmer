@@ -9,15 +9,21 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import '../../grid/home_widget.dart';
 import '../../home_goal.dart';
 import '../home_face.dart';
-import '../parts/face_day.dart';
+import '../../face_day.dart';
 import 'today_face_data.dart';
 import 'today_face_view.dart';
 
 class TodayFace extends StatefulWidget {
-  const TodayFace({super.key, required this.size, required this.actions});
+  const TodayFace({
+    super.key,
+    required this.size,
+    required this.actions,
+    this.now = DateTime.now,
+  });
 
   final HomeWidgetSize size;
   final HomeActions actions;
+  final DateTime Function() now;
 
   @override
   State<TodayFace> createState() => _TodayFaceState();
@@ -27,12 +33,15 @@ class _TodayFaceState extends State<TodayFace> with FaceDay {
   TodayFaceData? _last;
 
   @override
-  void onNewDay() => setState(() {});
+  DateTime Function() get clock => widget.now;
+
+  @override
+  void onNewDay() => context.read<AppState>().refreshDay();
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
-    // a pull empties the state for a moment before it reads it again
+    // signing out empties the state while home is still fading away
     if (state.isHydrated || _last == null) _last = todayFaceDataOf(state);
     return TodayFaceView(
       data: _last!,

@@ -44,6 +44,29 @@ void main() {
       .opacity
       .value;
 
+  testWidgets('an outline leaves out the margin of its piece', (tester) async {
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: EntranceScope(
+          controller: entrance,
+          child: const Align(
+            alignment: Alignment.topLeft,
+            child: EntranceReveal.bar(
+              outlineRadius: 8,
+              outlineMargin: EdgeInsets.fromLTRB(10, 0, 20, 30),
+              child: SizedBox.square(dimension: 100),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(
+      entrance.outlines().single.outerRect,
+      const Rect.fromLTRB(10, 0, 80, 70),
+    );
+  });
+
   testWidgets('without a launch above, everything is there', (tester) async {
     await pump(tester, scoped: false);
     expect(shown(tester, 'header'), 1);

@@ -659,6 +659,31 @@
   },
   "skip": "Өткізіп жіберу",
   "noStreakYet": "Серия жоқ",
+  "homeTourTip": "{total} кеңестің {step}-кеңесі",
+  "@homeTourTip": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTourStreakTitle": "Сіздің серияңыз",
+  "homeTourStreakBody": "Оқыған әр күн серияға қосылады. Ол алғашқы сессиядан басталады.",
+  "homeTourWidgetsTitle": "Сіздің виджеттеріңіз",
+  "homeTourWidgetsBody": "Әр виджет күніңіздің бір бөлігін көрсетеді. Ашу үшін түртіңіз.",
+  "homeTourHoldTitle": "Бастыны өзіңізге бейімдеңіз",
+  "homeTourHoldBody": "Осы виджетті басып тұрып, жаңа орынға сүйреңіз.",
+  "homeTourMoveTitle": "Енді жылжытыңыз",
+  "homeTourMoveBody": "Виджетті жаңа орынға сүйреп, жіберіңіз.",
+  "homeTourAddTitle": "Виджет қосыңыз",
+  "homeTourAddBody": "+ түймесін түртіп, галереядан таңдаңыз. Бастыны кез келген уақытта өзгертуге болады.",
+  "homeTourKeepHolding": "Сақина толғанша басып тұрыңыз.",
+  "homeTourNotMoved": "Виджет орнында қалды. Оны басқа виджеттің үстіне сүйреңіз.",
+  "homeTourMoveForMe": "Бұл виджетті мен үшін жылжыту",
+  "homeTourClosed": "Кеңестер жабылды. «Бастыны өзгерту» түймесі виджеттердің астында.",
   "nudgeWaitMinutes": "Қайта түртпес бұрын {minutes} минут күте тұрыңыз.",
   "@nudgeWaitMinutes": {
     "placeholders": {

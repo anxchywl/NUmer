@@ -331,7 +331,8 @@ Grid (`lib/features/home/grid/`):
 - Tiles keep the order of the user and fill the first free slot. The column is the screen less
   18 on each side, at most 460 wide and centred.
 - A tap opens what the widget shows. Holding a tile opens a bar with the three sizes and
-  "Remove". Moving the finger, or holding on, picks the tile up.
+  "Remove". Moving the finger, or holding on, picks the tile up. The page and the tab bar are
+  dimmed around the open bar, and a tap anywhere else, the tile included, only closes it.
 - While editing, tiles sway and carry a minus badge, a tap opens the same bar, and a tile can be
   dragged at once. A dragged tile casts `NumerShadow.lift`; the others move aside, and the page
   scrolls near its edges. "Done", back or a tap on empty space ends editing.
@@ -339,6 +340,24 @@ Grid (`lib/features/home/grid/`):
 - With reduce motion tiles have an outline instead of swaying, and fade instead of moving.
 - Moving, resizing and removing are also accessibility actions of each tile. With a keyboard the
   arrows move a tile and Enter opens its bar.
+
+First-run tour (`lib/features/home/tour/`), over Home and the tab bar, once per account:
+
+- The page is dimmed with `scrim` at 50%, except for a light around the target: 18 larger than
+  it, with an edge blurred by 10. This is the only soft mask in the app.
+- The light glides to the next target with `NumerSpring.glide`; the bubble fades out before and
+  in after. A widget or the plus that has to be touched hops every 1.6 s; a ring in the accent
+  closes around the widget while it is held.
+- The bubble is at most 340 wide on `surfaceContainerLow` (dark: `surfaceContainerHigh` with an
+  `outlineVariant` border): a row with a bare back arrow, four dots and a bare forward arrow,
+  then `heading` and one short text, both centred. "Skip" stands in place of the back arrow on
+  the first step. A step the user has to do has no forward arrow.
+- The bubble never covers its target: it goes below, above or beside it, and where two rows of
+  widgets leave no room only one is lit. Text grows with the system up to 1.6, and less where
+  the bubble would cover its target. A widget that has to be touched is scrolled into view.
+- Touches outside the target do nothing. With reduce motion the light fades from place to place
+  and nothing hops. Screen readers move to the bubble at every step, and it has an action that
+  does the step.
 
 "Add widget" sheet (`lib/features/home/gallery/`), on `surface`:
 
@@ -605,7 +624,8 @@ From `NumerMotion`:
 - Curves: `Curves.easeOutCubic` for entering and moving, `Curves.easeInCubic` for leaving.
 - Page transitions are the platform defaults. Do not write custom route transitions.
 - Motion exists only to show a change of state. No entrance animation on load, no staggered
-  lists, no looping animation, no parallax. The one exception is the [launch](#73-launch).
+  lists, no looping animation, no parallax. The exceptions are the [launch](#73-launch), and
+  on [Home](#41-home) the sway of tiles while editing and the hop in the tour.
 - Reduce motion: get durations through `NumerMotion.of(context, token)`, which returns
   `Duration.zero` when `MediaQuery.disableAnimationsOf(context)` is true.
 - Lists use `ListView.builder` or slivers. An animating element sits in a `RepaintBoundary`.
@@ -632,14 +652,14 @@ letter is never bold. Colours come from the primary and surface roles in light a
 | Home is ready within 150 ms | only the N; Home starts to appear about 0.8 s after the first frame |
 | Home needs longer | the galaxy turns until Home is ready, then the dive and the N, at most 1.6 s |
 | The account finished its profile setup just now | the whole picture once, 6.75 s until Home appears; a tap skips ahead |
-| Sign-in, code, terms, profile setup, required update, a load error | the picture fades away in 240 ms and takes no touches |
+| Sign-in, code, terms, profile setup, required update, a load error, a page a notification opened over Home | the picture fades away in 240 ms and takes no touches |
 | Reduce motion | no sky: the splash colour fades to the page in 200 ms; a wait over 1 s shows the plain loading message |
 
 - It starts from the native splash colours and has no text. Screen readers hear the loading
   label of the page under it.
 - Pieces of Home come in with `EntranceReveal` (`lib/shared/launch/entrance_reveal.dart`):
   the header, each tile in order, the tab bar. A piece with an `outlineRadius` is where a line
-  of the N ends. Nothing else uses it.
+  of the N ends. Nothing else uses it. After a first run the streak counts up and its days fill.
 - Signing out and loading after a sign-in show the plain message, never the sky.
 
 ---

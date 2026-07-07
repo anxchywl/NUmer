@@ -54,9 +54,13 @@ String activeSessionSignature({
 // central app state, holds profile, courses, sessions, timers and settings and
 // notifies the ui on change, backed by hive and synced through syncservice
 class AppState extends ChangeNotifier {
-  AppState({@visibleForTesting this.loadOverride});
+  AppState({
+    @visibleForTesting this.loadOverride,
+    @visibleForTesting DateTime Function() now = DateTime.now,
+  }) : _now = now;
 
   final Future<void> Function({required bool force})? loadOverride;
+  final DateTime Function() _now;
 
   static ThemeMode? _initialThemeMode;
   static void setInitialThemeMode(ThemeMode mode) {
@@ -386,9 +390,21 @@ class AppState extends ChangeNotifier {
   Future<void> _performLoad({required bool force}) async {
     // a remote refresh keeps the running timers, the saved copy can lag behind them
     final keepTimers = force && _isLoaded;
-    if (force || !_isLoaded) _resetFields(keepTimers: keepTimers);
+    if (!keepTimers) _resetFields();
 
-    // parallelise independent storage reads used for shell hydration
+    await Future.wait([
+      loadLocale(),
+      loadWeekStart(),
+      loadHomeSummaryRange(),
+      loadProgressView(),
+      loadQuickNotesEnabled(),
+      loadAllowNudges(),
+      loadEisenhowerMatrixEnabled(),
+      loadSessionNotificationsEnabled(),
+      loadUserColorPresets(),
+      loadThemeMode(),
+    ]);
+    // read last and swapped in without a wait, so nobody sees a half loaded state
     final results = await Future.wait([
       Storage.getMajor(), // 0
       Storage.getProfileName(), // 1
@@ -402,20 +418,11 @@ class AppState extends ChangeNotifier {
       Storage.getAlarms(), // 9
       Storage.getCourseMinutes(), // 10
       Storage.getCourseGoalHours(), // 11
-      loadLocale(), // 12
-      loadWeekStart(), // 13
-      loadHomeSummaryRange(), // 14
-      loadProgressView(), // 15
-      loadQuickNotesEnabled(), // 16
-      loadAllowNudges(), // 17
-      loadEisenhowerMatrixEnabled(), // 18
-      loadSessionNotificationsEnabled(), // 19
-      Storage.getPomodoroLongBreakMinutes(), // 20
-      Storage.getOnboardingCompleted(), // 21
-      Storage.getBootstrapVersionFlag(), // 22
-      Storage.getAccentColor(), // 23
-      loadUserColorPresets(), // 24
-      loadThemeMode(), // 25
+      Storage.getPomodoroLongBreakMinutes(), // 12
+      Storage.getOnboardingCompleted(), // 13
+      Storage.getBootstrapVersionFlag(), // 14
+      Storage.getAccentColor(), // 15
+      Storage.getDailyState(), // 16
     ]);
 
     major = results[0] as String?;
@@ -427,28 +434,25 @@ class AppState extends ChangeNotifier {
     profileAvatarImage = results[6] as Uint8List?;
     _profilePromptCompleted = results[7] as bool;
     courses = results[8] as List<Course>;
-    await cancelStoredAlarms(
-      (results[9] as List<AlarmItem>).map((a) => a.id),
-      cancel: Notifs.cancel,
-      clear: () => Storage.saveAlarms(const []),
-    );
     courseMinutes = results[10] as Map<String, int>;
     _courseGoalHours = results[11] as Map<String, double>;
-    onboardingCompleted = (results[21] as bool?) ?? false;
-    bootstrapVersion = results[22] as int?;
+    onboardingCompleted = (results[13] as bool?) ?? false;
+    bootstrapVersion = results[14] as int?;
 
-    final accentVal = results[23] as int?;
+    final accentVal = results[15] as int?;
     if (accentVal != null) {
       _accentColor = Color(accentVal);
     }
 
     profileComplete = Storage.getProfileComplete();
+    _hydrateDailyState(results[16] as Map<String, Object?>?);
+    _hydrateStreakFromCache();
 
     _courseGoalHours.removeWhere(
       (id, _) => courses.every((Course c) => c.id != id),
     );
 
-    final storedLongBreaks = results[20] as Map<String, int>;
+    final storedLongBreaks = results[12] as Map<String, int>;
 
     for (final c in courses) {
       courseMinutes.putIfAbsent(c.id, () => 0);
@@ -469,11 +473,13 @@ class AppState extends ChangeNotifier {
       );
     }
 
+    await cancelStoredAlarms(
+      (results[9] as List<AlarmItem>).map((a) => a.id),
+      cancel: Notifs.cancel,
+      clear: () => Storage.saveAlarms(const []),
+    );
     await Storage.saveCourseMinutes(courseMinutes);
-    await _hydrateDailyStateFromCache();
-    _ensureTodayKeyUpToDate();
     _scheduleMidnightReset();
-    _hydrateStreakFromCache();
 
     final session = keepTimers ? null : await Storage.getActiveSession();
     if (session != null) {
@@ -552,19 +558,13 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  Future<void> _hydrateDailyStateFromCache() async {
-    final cached = await Storage.getDailyState();
-    final todayKey = _dateKey(DateTime.now());
-    _todayKey = todayKey;
-    if (cached != null && cached['dateKey'] == todayKey) {
-      final map = cached['map'] as Map<String, int>?;
-      if (map != null) {
-        _todayByCourseSeconds = Map<String, int>.from(map);
-      }
-    }
-    for (final c in courses) {
-      _todayByCourseSeconds.putIfAbsent(c.id, () => 0);
-    }
+  void _hydrateDailyState(Map<String, Object?>? cached) {
+    _todayKey = _dateKey(_now());
+    _todayByCourseSeconds = {
+      for (final c in courses) c.id: 0,
+      if (cached?['dateKey'] == _todayKey)
+        ...?cached?['map'] as Map<String, int>?,
+    };
   }
 
   void _hydrateStreakFromCache() {
@@ -593,8 +593,8 @@ class AppState extends ChangeNotifier {
 
   Future<void> _recomputeTodayFromSessions() async {
     try {
-      _todayKey = _dateKey(DateTime.now());
-      final calculated = await secondsByCourseForDay(DateTime.now());
+      _todayKey = _dateKey(_now());
+      final calculated = await secondsByCourseForDay(_now());
       _todayByCourseSeconds = Map<String, int>.from(calculated);
       for (final c in courses) {
         _todayByCourseSeconds.putIfAbsent(c.id, () => 0);
@@ -836,17 +836,16 @@ class AppState extends ChangeNotifier {
   static String _dateKey(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-  void _ensureTodayKeyUpToDate() {
-    final nowKey = _dateKey(DateTime.now());
-    if (_todayKey != nowKey) {
-      _todayKey = nowKey;
-      _todayByCourseSeconds.clear();
-      for (final c in courses) {
-        _todayByCourseSeconds.putIfAbsent(c.id, () => 0);
-      }
-      _saveDailyState();
-      notifyListeners();
-    }
+  // timers stand still while the device sleeps, so a resume asks as well
+  void refreshDay() {
+    final today = _dateKey(_now());
+    final isOpen = LocalDatabase.instance.currentUid != null;
+    if (_todayKey == today || !_isLoaded || !isOpen) return;
+    _todayKey = today;
+    _todayByCourseSeconds = {for (final c in courses) c.id: 0};
+    unawaited(_saveDailyState());
+    _updateStreak();
+    notifyListeners();
   }
 
   Future<void> _saveDailyState() async =>
@@ -875,11 +874,9 @@ class AppState extends ChangeNotifier {
 
   void _scheduleMidnightReset() {
     _midnightTimer?.cancel();
-    final now = DateTime.now();
-    final nextMidnight = now.addDays(1);
-    final duration = nextMidnight.difference(now);
-    _midnightTimer = Timer(duration, () {
-      _ensureTodayKeyUpToDate();
+    final now = _now();
+    _midnightTimer = Timer(now.addDays(1).difference(now), () {
+      refreshDay();
       _scheduleMidnightReset();
     });
   }
@@ -1074,30 +1071,14 @@ class AppState extends ChangeNotifier {
   }
 
   void _updateStreak() {
-    final sessions = LocalDatabase.instance.sessions().toList();
-    if (sessions.isEmpty) {
-      _streakCount = 0;
-      _hasStudyToday = false;
-      unawaited(Storage.saveStreakSnapshot(_streakCount, _hasStudyToday));
-      return;
-    }
-
-    final dates = sessions.map((s) {
-      final dt = DateTime.fromMillisecondsSinceEpoch(s.startUtcMs);
-      return DateTime(dt.year, dt.month, dt.day);
-    }).toSet();
-
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    if (LocalDatabase.instance.currentUid == null) return;
+    final dates = {
+      for (final session in LocalDatabase.instance.sessions())
+        DateTime.fromMillisecondsSinceEpoch(session.startUtcMs).startOfDay,
+    };
+    final today = _now().startOfDay;
     _hasStudyToday = dates.contains(today);
-
-    final count = studyStreak(dates, today);
-    if (count == 0) {
-      _streakCount = 0;
-      return;
-    }
-
-    _streakCount = count;
+    _streakCount = studyStreak(dates, today);
     unawaited(Storage.saveStreakSnapshot(_streakCount, _hasStudyToday));
   }
 
@@ -2324,7 +2305,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _resetFields({bool keepTimers = false}) {
+  void _resetFields() {
     major = null;
     profileName = null;
     profileGoal = null;
@@ -2340,10 +2321,9 @@ class AppState extends ChangeNotifier {
     courses = [];
     courseMinutes = {};
     _todayByCourseSeconds = {};
-    _todayKey = _dateKey(DateTime.now());
+    _todayKey = _dateKey(_now());
     _streakCount = 0;
     _hasStudyToday = false;
-    if (keepTimers) return;
     timerRunning.clear();
     stopwatchRunning.clear();
     timerStart.clear();
@@ -2554,7 +2534,7 @@ class AppState extends ChangeNotifier {
         await Storage.saveCourseMinutes(courseMinutes);
       }
 
-      _ensureTodayKeyUpToDate();
+      refreshDay();
       final todayOverlap = _secondsOverlapToday(start, end);
       if (todayOverlap > 0) {
         _todayByCourseSeconds[courseId] =

@@ -9,6 +9,7 @@ import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/news/news.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/launch/entrance_reveal.dart';
 import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 import 'package:numer_app/shared/widgets/tab_swipe_lock.dart';
 
@@ -30,6 +31,8 @@ import 'home_anchors.dart';
 import 'home_backdrop.dart';
 import 'home_banners.dart';
 import 'home_dim.dart';
+import 'home_menu_link.dart';
+import 'tour/home_tour_runner.dart';
 
 const _maxGridWidth = 460.0;
 
@@ -40,6 +43,7 @@ class HomeScreen extends StatefulWidget {
     this.faceBuilder,
     this.previewBuilder,
     this.studiedDays = localStudiedDays,
+    this.clock = DateTime.now,
   });
 
   final HomeActions actions;
@@ -48,18 +52,23 @@ class HomeScreen extends StatefulWidget {
   final HomeFaceBuilder? faceBuilder;
   final HomeFaceBuilder? previewBuilder;
   final int Function(DateTime today) studiedDays;
+  final DateTime Function() clock;
 
   @override
   State<HomeScreen> createState() => HomeScreenState();
 }
 
-class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
+class HomeScreenState extends State<HomeScreen>
+    with TickerProviderStateMixin, HomeTourRunner {
   final _viewport = HomeGridViewport();
   late final HomeGridController _grid;
   late final HomeFloater _floater;
+  @override
   late final HomeAnchors anchors;
   late final StreamSubscription<HomeGridEvent> _events;
   late HomeFaceBuilder _face;
+  late HomeActions _faceActions;
+  HomeMenuLink? _menuLink;
   ScrollPosition? _tabs;
 
   Set<HomeWidgetKind> get _hidden => {
@@ -76,12 +85,15 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     );
     _floater = HomeFloater(_grid);
     anchors = HomeAnchors(_grid);
-    _face = _buildFace;
+    _renewFaces();
+    _menuLink = context.read<HomeMenuLink?>();
     _events = _grid.events.listen((event) {
       if (mounted) announceHomeEvent(context, _grid, event);
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.read<FeedRepository>().refresh();
+      if (!mounted) return;
+      _menuLink?.attach(_grid);
+      context.read<FeedRepository>().refresh();
     });
   }
 
@@ -98,16 +110,15 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   @override
   void didUpdateWidget(HomeScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // a new function tells the tiles to build their faces with the new actions
-    if (oldWidget.actions != widget.actions) {
-      _face = (kind, size) => _buildFace(kind, size);
-    }
+    // the shell brings new actions with every tab, the faces care only for what they offer
+    if (!oldWidget.actions.offersTheSame(widget.actions)) _renewFaces();
   }
 
   @override
   void dispose() {
     _tabs?.removeListener(_onTabsMoved);
     _events.cancel();
+    _menuLink?.detach();
     _floater.dispose();
     _grid.dispose();
     _viewport.dispose();
@@ -121,9 +132,19 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     _grid.setVisible(tabs.pixels < tabs.viewportDimension);
   }
 
-  Widget _buildFace(HomeWidgetKind kind, HomeWidgetSize size) =>
-      widget.faceBuilder?.call(kind, size) ??
-      HomeFace(kind: kind, size: size, actions: widget.actions);
+  @override
+  bool get isTabInFront {
+    final tabs = _tabs;
+    return tabs == null || !tabs.hasPixels || tabs.pixels < 1;
+  }
+
+  // a new function tells the tiles to build their faces again
+  void _renewFaces() {
+    _faceActions = HomeActions.latest(() => widget.actions);
+    _face = (kind, size) =>
+        widget.faceBuilder?.call(kind, size) ??
+        HomeFace(kind: kind, size: size, actions: _faceActions);
+  }
 
   Widget _buildPreview(HomeWidgetKind kind, HomeWidgetSize size) =>
       widget.previewBuilder?.call(kind, size) ??
@@ -134,9 +155,10 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     context.read<FeedRepository>().refresh(force: true),
   ]);
 
-  void _openGallery() {
+  @override
+  Future<void> openGallery() {
     _grid.closeMenu();
-    showHomeGallery(
+    return showHomeGallery(
       context,
       controller: _grid,
       floater: _floater,
@@ -145,14 +167,19 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     );
   }
 
-  void _stepBack() => _grid.isMenuOpen ? _grid.closeMenu() : _grid.leaveEdit();
+  void _stepBack() {
+    if (tour.isRunning) return tour.skip();
+    _grid.isMenuOpen ? _grid.closeMenu() : _grid.leaveEdit();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final uid = context.select<AuthController, String>(
+      (auth) => auth.currentUser?.uid ?? '',
+    );
+    followTourAccount(uid);
     _grid.bind(
-      uid: context.select<AuthController, String>(
-        (auth) => auth.currentUser?.uid ?? '',
-      ),
+      uid: uid,
       hidden: _hidden,
       reduced: MediaQuery.disableAnimationsOf(context),
     );
@@ -160,7 +187,7 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       body: ListenableBuilder(
         listenable: _grid,
         builder: (context, child) => PopScope(
-          canPop: !_grid.isEditing && !_grid.isMenuOpen,
+          canPop: !_grid.isEditing && !_grid.isMenuOpen && !tour.isRunning,
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) _stepBack();
           },
@@ -193,7 +220,9 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           onRefresh: _pull,
           child: CustomScrollView(
             controller: _viewport.scroll,
-            physics: const AlwaysScrollableScrollPhysics(),
+            physics: tour.isRunning
+                ? const NeverScrollableScrollPhysics()
+                : const AlwaysScrollableScrollPhysics(),
             slivers: [
               HomeHeader(
                 controller: _grid,
@@ -201,14 +230,23 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 layout: layout,
                 sideInset: sideInset,
                 studiedDays: widget.studiedDays,
-                onAdd: _openGallery,
+                clock: widget.clock,
+                onAdd: tour.isRunning ? addFromTour : openGallery,
               ),
               SliverToBoxAdapter(
-                child: Stack(
-                  children: [
-                    HomeBanners(sideInset: sideInset),
-                    Positioned.fill(child: HomeDim(controller: _grid)),
-                  ],
+                child: HomeDimArea(
+                  child: Stack(
+                    children: [
+                      EntranceReveal.tile(
+                        order: 0,
+                        child: HomeBanners(
+                          sideInset: sideInset,
+                          allowsPrompts: isTourSettled,
+                        ),
+                      ),
+                      Positioned.fill(child: HomeDim(controller: _grid)),
+                    ],
+                  ),
                 ),
               ),
               SliverToBoxAdapter(
@@ -225,7 +263,10 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 hasScrollBody: false,
                 child: HomeBackdrop(
                   controller: _grid,
-                  child: _tail(context, clearance),
+                  child: EntranceReveal.tile(
+                    order: _grid.tiles.length,
+                    child: _tail(context, clearance),
+                  ),
                 ),
               ),
             ],
@@ -241,13 +282,26 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       alignment: Alignment.topCenter,
       child: ListenableBuilder(
         listenable: _grid,
-        builder: (context, _) => Visibility.maintain(
-          visible: !_grid.isEditing,
-          child: TextButton(
-            onPressed: _grid.enterEdit,
-            child: Text(AppLocalizations.of(context)!.homeEdit),
-          ),
-        ),
+        builder: (context, _) {
+          // under the dim a touch belongs to the page around it
+          final isOff = _grid.isEditing || _grid.isMenuOpen;
+          return IgnorePointer(
+            ignoring: isOff,
+            child: ExcludeFocus(
+              excluding: isOff,
+              child: Visibility(
+                visible: !_grid.isEditing,
+                maintainState: true,
+                maintainAnimation: true,
+                maintainSize: true,
+                child: TextButton(
+                  onPressed: _grid.enterEdit,
+                  child: Text(AppLocalizations.of(context)!.homeEdit),
+                ),
+              ),
+            ),
+          );
+        },
       ),
     ),
   );

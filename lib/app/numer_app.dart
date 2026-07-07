@@ -56,6 +56,7 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      context.read<AppState>().refreshDay();
       _syncActiveSessions();
       _refreshConfig();
     }

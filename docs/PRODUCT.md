@@ -42,6 +42,14 @@ the server deploys that go with it ([status](numer2/STATUS.md),
   them and adds new ones from a sheet. A widget can be on Home more than once.
 - The layout is kept per account on this device and does not sync.
 - Pulling down syncs and refreshes the news.
+- After the first start of a new account a short tour shows Home in four steps: the streak, the
+  widgets, holding and moving one widget, and the plus that adds more. The third step waits for a
+  real move, or its screen reader action; the last ends when the plus opens the sheet. Skip, on
+  the first step, or the system back button ends it for good.
+- A tour that was cut off by closing the app, by a tapped notification or by another account
+  comes back on the next start. It also waits for the next start while a session runs. An account
+  that only updated the app never sees it. Other prompts wait until the tour is over and Home is
+  no longer being edited.
 
 ### Upcoming
 

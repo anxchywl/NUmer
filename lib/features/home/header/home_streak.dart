@@ -5,6 +5,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'home_header_layout.dart';
 import 'home_streak_days.dart';
+import 'home_streak_entrance.dart';
 import 'studied_days.dart';
 
 const _numberGap = 10.0;
@@ -34,12 +35,18 @@ class HomeStreak extends StatelessWidget {
     required this.layout,
     required this.progress,
     required this.width,
+    this.shown = HomeStreakShown.all,
+    this.anchor,
   });
 
   final HomeStreakData data;
   final HomeHeaderLayout layout;
   final double progress;
   final double width;
+  final HomeStreakShown shown;
+
+  // sits on a box around the count and its words
+  final Key? anchor;
 
   bool get _has => data.count > 0;
 
@@ -81,7 +88,17 @@ class HomeStreak extends StatelessWidget {
       ].join(', '),
       child: Stack(
         children: [
-          _headline(headline, headlineStyle),
+          Positioned(
+            left: 0,
+            top: layout.y(26),
+            width: taken,
+            height: 48 * layout.textScale,
+            child: SizedBox(key: anchor),
+          ),
+          _headline(
+            _has ? '${shown.count(data.count)}' : headline,
+            headlineStyle,
+          ),
           if (_has)
             ..._streakLines(context, headlineWidth, title, sub, subStyle)
           else
@@ -94,6 +111,7 @@ class HomeStreak extends StatelessWidget {
               pitch: pitch,
               today: data.today,
               studied: studied,
+              shown: shown,
             ),
         ],
       ),

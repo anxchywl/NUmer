@@ -53,8 +53,19 @@ class HomeGridViewport {
     final top = shown.top + offset - target;
     final edge = topEdgeAt(target) + _revealTop;
     if (top < edge) target -= edge - top;
+    _scrollTo(target, reduced: reduced);
+  }
+
+  void toTop({required bool reduced}) {
+    if (scroll.hasClients) _scrollTo(0, reduced: reduced);
+  }
+
+  void _scrollTo(double wanted, {required bool reduced}) {
     final position = scroll.position;
-    target = target.clamp(position.minScrollExtent, position.maxScrollExtent);
+    final target = wanted.clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
     if ((target - offset).abs() < 1) return;
     if (reduced) {
       position.jumpTo(target);

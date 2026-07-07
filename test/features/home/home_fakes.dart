@@ -49,6 +49,10 @@ class FakeState extends ChangeNotifier implements AppState {
   List<Course> courses;
   ProgressView goals;
   int studiedSeconds = 0;
+  int dayRefreshes = 0;
+
+  @override
+  void refreshDay() => dayRefreshes++;
 
   @override
   Map<String, bool> timerRunning = {};
@@ -71,7 +75,9 @@ class FakeState extends ChangeNotifier implements AppState {
   @override
   ProgressView get progressView => goals;
   @override
-  WeekStart get weekStart => WeekStart.monday;
+  bool get isHydrated => true;
+  @override
+  WeekStart weekStart = WeekStart.monday;
   @override
   double? goalHoursForCourse(String id) => null;
   @override

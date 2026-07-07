@@ -1499,6 +1499,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noStreakYet => 'No streak yet';
 
   @override
+  String homeTourTip(int step, int total) {
+    return 'Tip $step of $total';
+  }
+
+  @override
+  String get homeTourStreakTitle => 'Your streak';
+
+  @override
+  String get homeTourStreakBody =>
+      'Each day you study adds one. Your first session starts it.';
+
+  @override
+  String get homeTourWidgetsTitle => 'Your widgets';
+
+  @override
+  String get homeTourWidgetsBody =>
+      'Each widget shows one part of your day. Tap one to open it.';
+
+  @override
+  String get homeTourHoldTitle => 'Make Home yours';
+
+  @override
+  String get homeTourHoldBody =>
+      'Press and hold this widget, then drag it to a new spot.';
+
+  @override
+  String get homeTourMoveTitle => 'Now move it';
+
+  @override
+  String get homeTourMoveBody => 'Drag it to a new spot, then let go.';
+
+  @override
+  String get homeTourAddTitle => 'Add a widget';
+
+  @override
+  String get homeTourAddBody =>
+      'Tap + to pick one from the gallery. You can change Home any time.';
+
+  @override
+  String get homeTourKeepHolding => 'Keep holding until the ring fills.';
+
+  @override
+  String get homeTourNotMoved => 'Not moved yet. Drag it onto another widget.';
+
+  @override
+  String get homeTourMoveForMe => 'Move this widget for me';
+
+  @override
+  String get homeTourClosed => 'Tips closed. Edit Home is below your widgets.';
+
+  @override
   String nudgeWaitMinutes(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
@@ -2693,7 +2744,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeWeekStarts => 'Your week starts here';
 
   @override
-  String get homeWeekStudyOnce => 'Study once to fill the bars';
+  String get homeWeekStudyOnce => 'Study once to fill your week';
 
   @override
   String get homeWeekDaysHere => 'Days show up here';

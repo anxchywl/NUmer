@@ -12,11 +12,11 @@ Future<WeekFaceData> loadWeekFace(AppState state, DateTime now) async {
   };
   final (thisWeek, _) = weekBoundsAround(now, state.weekStart);
   final start = thisWeek.addDays(-7 * (weekFaceWeeks - 1));
-  final series = await state.dailySeries(start, weekFaceWeeks * 7);
-  final lastWeek = await state.secondsByCourseBetween(
-    thisWeek.addDays(-7),
-    _weekBefore(now),
-  );
+  // both read before the first wait, storage may close during it
+  final (series, lastWeek) = await (
+    state.dailySeries(start, weekFaceWeeks * 7),
+    state.secondsByCourseBetween(thisWeek.addDays(-7), _weekBefore(now)),
+  ).wait;
   final byCourse = <String, int>{};
   final days = <int>[];
   for (final (index, day) in series.indexed) {

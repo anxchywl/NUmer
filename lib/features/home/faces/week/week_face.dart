@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
+import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
@@ -12,7 +13,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import '../../grid/home_widget.dart';
 import '../home_face.dart';
 import '../home_face_frame.dart';
-import '../parts/face_day.dart';
+import '../../face_day.dart';
 import 'week_face_data.dart';
 import 'week_face_loader.dart';
 import 'week_face_view.dart';
@@ -49,6 +50,7 @@ class _WeekFaceState extends State<WeekFace> with FaceDay {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final state = context.watch<AppState>();
+    if (!state.isHydrated) return;
     // the state also tells about timers, which change nothing that is stored
     final version = [
       state.weekStart,
@@ -84,6 +86,8 @@ class _WeekFaceState extends State<WeekFace> with FaceDay {
   }
 
   Future<void> _load() async {
+    // home outlives the account by a moment when it is signed out
+    if (LocalDatabase.instance.currentUid == null) return;
     final load = ++_loads;
     final data = await loadWeekFace(context.read<AppState>(), clock());
     if (!mounted || load != _loads) return;

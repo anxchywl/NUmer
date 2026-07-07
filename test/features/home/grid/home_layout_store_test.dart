@@ -63,10 +63,39 @@ void main() {
     expect(store.tiles('c').length, 4);
   });
 
+  test('a repeated id gets one of its own', () async {
+    final store = await _store({
+      'home_layout_v1_a':
+          '[{"id":1,"kind":"today","size":"small"},'
+          '{"id":1,"kind":"habits","size":"small"},'
+          '{"id":2,"kind":"week","size":"medium"}]',
+    });
+    expect(store.tiles('a').map((tile) => tile.id), [1, 3, 2]);
+    expect(store.tiles('a').map((tile) => tile.kind.name), [
+      'today',
+      'habits',
+      'week',
+    ]);
+    expect(store.add('a', HomeWidgetKind.news, HomeWidgetSize.small).id, 4);
+  });
+
   test('the tour is remembered per account', () async {
     final store = await _store();
     await store.finishTour('a');
     expect(store.isTourDone('a'), isTrue);
     expect(store.isTourDone('b'), isFalse);
+  });
+
+  test('a planned tour is due until it is finished', () async {
+    final store = await _store();
+    expect(store.isTourDue('a'), isFalse);
+    await store.planTour('a');
+    final again = HomeLayoutStore(await SharedPreferences.getInstance());
+    expect(again.isTourDue('a'), isTrue);
+    expect(again.isTourDue('b'), isFalse);
+    await again.finishTour('a');
+    expect(again.isTourDue('a'), isFalse);
+    await again.planTour('a');
+    expect(again.isTourDue('a'), isFalse);
   });
 }

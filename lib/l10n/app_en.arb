@@ -674,6 +674,31 @@
   },
   "skip": "Skip",
   "noStreakYet": "No streak yet",
+  "homeTourTip": "Tip {step} of {total}",
+  "@homeTourTip": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTourStreakTitle": "Your streak",
+  "homeTourStreakBody": "Each day you study adds one. Your first session starts it.",
+  "homeTourWidgetsTitle": "Your widgets",
+  "homeTourWidgetsBody": "Each widget shows one part of your day. Tap one to open it.",
+  "homeTourHoldTitle": "Make Home yours",
+  "homeTourHoldBody": "Press and hold this widget, then drag it to a new spot.",
+  "homeTourMoveTitle": "Now move it",
+  "homeTourMoveBody": "Drag it to a new spot, then let go.",
+  "homeTourAddTitle": "Add a widget",
+  "homeTourAddBody": "Tap + to pick one from the gallery. You can change Home any time.",
+  "homeTourKeepHolding": "Keep holding until the ring fills.",
+  "homeTourNotMoved": "Not moved yet. Drag it onto another widget.",
+  "homeTourMoveForMe": "Move this widget for me",
+  "homeTourClosed": "Tips closed. Edit Home is below your widgets.",
   "nudgeWaitMinutes": "Please wait {minutes} {minutes, plural, one{minute} other{minutes}} before nudging again.",
   "@nudgeWaitMinutes": {
     "placeholders": {
@@ -1362,7 +1387,7 @@
   },
   "homeWeekSame": "Same as this time last week",
   "homeWeekStarts": "Your week starts here",
-  "homeWeekStudyOnce": "Study once to fill the bars",
+  "homeWeekStudyOnce": "Study once to fill your week",
   "homeWeekDaysHere": "Days show up here",
   "homeWeekOnceStudied": "Once you study",
   "homeWeekTopCourse": "Top course",

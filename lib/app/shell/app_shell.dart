@@ -11,6 +11,8 @@ import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/core/notifications/notification_payload.dart';
 import 'package:numer_app/core/notifications/notification_taps.dart';
 import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/features/home/home.dart';
+import 'package:numer_app/shared/launch/entrance_reveal.dart';
 import 'package:numer_app/shared/widgets/tab_swipe_lock.dart';
 
 // main navigation shell that hosts the bottom-tab pages
@@ -81,6 +83,7 @@ class _ShellState extends State<AppShell> with ShellHooks {
   int _index = 0;
   late final PageController _pageController;
   final _swipeLock = TabSwipeLock();
+  final _homeMenu = HomeMenuLink();
   List<ShellTab> _tabs = const [];
 
   @override
@@ -99,6 +102,7 @@ class _ShellState extends State<AppShell> with ShellHooks {
     NotificationTaps.instance.removeListener(_openTappedNotification);
     _pageController.dispose();
     _swipeLock.dispose();
+    _homeMenu.dispose();
     super.dispose();
   }
 
@@ -174,8 +178,12 @@ class _ShellState extends State<AppShell> with ShellHooks {
       onSelect: _selectDestination,
     );
     _leaveRemovedTab(tabs.length);
-    return ChangeNotifierProvider<TabSwipeLock>.value(
-      value: _swipeLock,
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<TabSwipeLock>.value(value: _swipeLock),
+        Provider<HomeTourGate>.value(value: tourGate),
+        ListenableProvider<HomeMenuLink>.value(value: _homeMenu),
+      ],
       child: Stack(
         children: [
           Scaffold(
@@ -189,23 +197,29 @@ class _ShellState extends State<AppShell> with ShellHooks {
           // outside the scaffold, so the keyboard covers it instead of lifting it
           Align(
             alignment: Alignment.bottomCenter,
-            child: NumerTabBar(
-              currentIndex: _index,
-              onTap: _onTabSelected,
-              items: [
-                for (final tab in tabs)
-                  NumerTabItem(
-                    label: tab.label,
-                    icon: tab.icon,
-                    selectedIcon: tab.selectedIcon,
-                  ),
-              ],
+            child: EntranceReveal.bar(
+              outlineRadius: NumerTabBar.height / 2,
+              outlineMargin: NumerTabBar.marginOf(context),
+              child: HomeMenuBarDim(link: _homeMenu, child: _bar(tabs)),
             ),
           ),
         ],
       ),
     );
   }
+
+  Widget _bar(List<ShellTab> tabs) => NumerTabBar(
+    currentIndex: _index,
+    onTap: _onTabSelected,
+    items: [
+      for (final tab in tabs)
+        NumerTabItem(
+          label: tab.label,
+          icon: tab.icon,
+          selectedIcon: tab.selectedIcon,
+        ),
+    ],
+  );
 
   Widget _pages(BuildContext context, List<ShellTab> tabs) {
     final pages = [

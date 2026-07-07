@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/auth/auth.dart';
 
 import 'data/habit_service.dart';
@@ -29,6 +30,7 @@ Future<void> toggleHabit(
       habit: habit,
       date: date,
       completed: logged == null,
+      mondayFirst: context.read<AppState>().weekStart == WeekStart.monday,
     );
     return;
   }

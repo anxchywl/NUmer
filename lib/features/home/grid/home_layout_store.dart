@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,6 +23,7 @@ class HomeLayoutStore extends ChangeNotifier {
 
   String _tilesKey(String uid) => 'home_layout_v1_$uid';
   String _tourKey(String uid) => 'home_tour_done_v1_$uid';
+  String _tourDueKey(String uid) => 'home_tour_due_v1_$uid';
 
   List<HomePlacement> tiles(String uid) {
     if (_uid != uid) {
@@ -33,7 +35,16 @@ class HomeLayoutStore extends ChangeNotifier {
 
   bool isTourDone(String uid) => _prefs.getBool(_tourKey(uid)) ?? false;
 
-  Future<void> finishTour(String uid) => _prefs.setBool(_tourKey(uid), true);
+  // only a first run plans it, so an account that just updated never sees it
+  bool isTourDue(String uid) =>
+      !isTourDone(uid) && (_prefs.getBool(_tourDueKey(uid)) ?? false);
+
+  Future<void> planTour(String uid) => _prefs.setBool(_tourDueKey(uid), true);
+
+  Future<void> finishTour(String uid) async {
+    await _prefs.setBool(_tourKey(uid), true);
+    await _prefs.remove(_tourDueKey(uid));
+  }
 
   Future<void> reorder(String uid, List<int> ids) {
     final byId = {for (final tile in tiles(uid)) tile.id: tile};
@@ -88,12 +99,24 @@ class HomeLayoutStore extends ChangeNotifier {
         for (final entry in jsonDecode(stored) as List)
           ?_parse(entry as Map<String, dynamic>),
       ];
-      return tiles;
+      return _withOwnIds(tiles);
     } on FormatException {
       return _defaultTiles();
     } on TypeError {
       return _defaultTiles();
     }
+  }
+
+  // two tiles with one id cannot stand on the same page
+  List<HomePlacement> _withOwnIds(List<HomePlacement> tiles) {
+    final seen = <int>{};
+    var top = tiles.fold(0, (top, tile) => max(top, tile.id));
+    return [
+      for (final tile in tiles)
+        seen.add(tile.id)
+            ? tile
+            : HomePlacement(id: ++top, kind: tile.kind, size: tile.size),
+    ];
   }
 
   // a kind this version does not know is left out

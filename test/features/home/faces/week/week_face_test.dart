@@ -22,8 +22,6 @@ import '../face_harness.dart';
 class _State extends FakeState {
   _State({super.courses});
 
-  @override
-  WeekStart weekStart = WeekStart.monday;
   List<int> days = List.filled(91, 0);
   int reads = 0;
 
@@ -45,10 +43,9 @@ class _State extends FakeState {
 }
 
 class _StoredState extends FakeState {
-  _StoredState(this.weekStart) : super(courses: [course('math', 'Math')]);
-
-  @override
-  final WeekStart weekStart;
+  _StoredState(WeekStart start) : super(courses: [course('math', 'Math')]) {
+    weekStart = start;
+  }
 
   @override
   Future<List<Map<String, int>>> dailySeries(DateTime start, int days) =>

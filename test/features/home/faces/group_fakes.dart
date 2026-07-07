@@ -46,6 +46,9 @@ class FakeGroups implements GroupService {
   final nudged = <String>[];
   Object? nudgeError;
 
+  // the answer of the server, at once without one
+  Completer<void>? nudgeAnswer;
+
   bool get isWatched =>
       memberships.hasListener || stats.hasListener || cooldowns.hasListener;
 
@@ -91,6 +94,7 @@ class FakeGroups implements GroupService {
     required String targetUserId,
   }) async {
     nudged.add(targetUserId);
+    await nudgeAnswer?.future;
     if (nudgeError case final error?) throw error;
   }
 

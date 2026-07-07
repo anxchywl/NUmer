@@ -92,6 +92,7 @@ class HomeTileDrag {
           _lift();
         }
       case PointerUpEvent():
+        _applyCandidate();
         _finish(_velocity?.getVelocity().pixelsPerSecond ?? Offset.zero);
       case PointerCancelEvent():
         _opensMenu = false;
@@ -111,7 +112,8 @@ class HomeTileDrag {
     _slack.value = 1;
     _slack.springTo(0, NumerSpring.follow);
     _lastTick = Duration.zero;
-    if (!_scroller.isActive) _scroller.start();
+    // a tour keeps the page still
+    if (!_scroller.isActive && _grid.guide == null) _scroller.start();
   }
 
   void _place() {
@@ -169,6 +171,14 @@ class HomeTileDrag {
     if (_at.dy > bottom) pull = min(1.0, (_at.dy - bottom) / _edge);
     if (pull == 0) return;
     if (viewport.scrollBy(pull * _edgeSpeed * seconds)) _place();
+  }
+
+  // a drop counts at once, only a passing tile waits for the dwell
+  void _applyCandidate() {
+    if (!_isLifted) return;
+    _slack.value = 0;
+    _place();
+    if (_candidate case final candidate?) _grid.reorderHeld(candidate);
   }
 
   void _finish(Offset velocity) {

@@ -2872,6 +2872,96 @@ abstract class AppLocalizations {
   /// **'No streak yet'**
   String get noStreakYet;
 
+  /// No description provided for @homeTourTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip {step} of {total}'**
+  String homeTourTip(int step, int total);
+
+  /// No description provided for @homeTourStreakTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your streak'**
+  String get homeTourStreakTitle;
+
+  /// No description provided for @homeTourStreakBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each day you study adds one. Your first session starts it.'**
+  String get homeTourStreakBody;
+
+  /// No description provided for @homeTourWidgetsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your widgets'**
+  String get homeTourWidgetsTitle;
+
+  /// No description provided for @homeTourWidgetsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each widget shows one part of your day. Tap one to open it.'**
+  String get homeTourWidgetsBody;
+
+  /// No description provided for @homeTourHoldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make Home yours'**
+  String get homeTourHoldTitle;
+
+  /// No description provided for @homeTourHoldBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Press and hold this widget, then drag it to a new spot.'**
+  String get homeTourHoldBody;
+
+  /// No description provided for @homeTourMoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Now move it'**
+  String get homeTourMoveTitle;
+
+  /// No description provided for @homeTourMoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag it to a new spot, then let go.'**
+  String get homeTourMoveBody;
+
+  /// No description provided for @homeTourAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a widget'**
+  String get homeTourAddTitle;
+
+  /// No description provided for @homeTourAddBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to pick one from the gallery. You can change Home any time.'**
+  String get homeTourAddBody;
+
+  /// No description provided for @homeTourKeepHolding.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep holding until the ring fills.'**
+  String get homeTourKeepHolding;
+
+  /// No description provided for @homeTourNotMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not moved yet. Drag it onto another widget.'**
+  String get homeTourNotMoved;
+
+  /// No description provided for @homeTourMoveForMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Move this widget for me'**
+  String get homeTourMoveForMe;
+
+  /// No description provided for @homeTourClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Tips closed. Edit Home is below your widgets.'**
+  String get homeTourClosed;
+
   /// No description provided for @nudgeWaitMinutes.
   ///
   /// In en, this message translates to:
@@ -4891,7 +4981,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeWeekStudyOnce.
   ///
   /// In en, this message translates to:
-  /// **'Study once to fill the bars'**
+  /// **'Study once to fill your week'**
   String get homeWeekStudyOnce;
 
   /// No description provided for @homeWeekDaysHere.

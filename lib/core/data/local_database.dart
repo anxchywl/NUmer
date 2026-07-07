@@ -103,7 +103,7 @@ class LocalDatabase {
   Future<void> _closeBoxes() async {
     // nobody may take a box that is shutting for an open account
     _currentUid = null;
-    await Future.wait([
+    final closing = Future.wait([
       _userBox?.close() ?? Future.value(),
       _coursesBox?.close() ?? Future.value(),
       _sessionsBox?.close() ?? Future.value(),
@@ -118,6 +118,7 @@ class LocalDatabase {
       _courseGradesBox?.close() ?? Future.value(),
       _semestersBox?.close() ?? Future.value(),
     ]);
+    // forgotten at once, a box that is still shutting throws when it is read
     _userBox = null;
     _coursesBox = null;
     _sessionsBox = null;
@@ -131,6 +132,7 @@ class LocalDatabase {
     _habitHistoryBox = null;
     _courseGradesBox = null;
     _semestersBox = null;
+    await closing;
   }
 
   String? get currentUid => _currentUid;

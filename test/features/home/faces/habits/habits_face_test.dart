@@ -18,6 +18,7 @@ import '../face_harness.dart';
 
 class _Habits extends FakeHabits {
   final toggled = <(String, bool)>[];
+  bool? mondayFirst;
 
   @override
   Stream<String> get historyUpdates => const Stream.empty();
@@ -34,7 +35,10 @@ class _Habits extends FakeHabits {
     required bool completed,
     double? value,
     bool mondayFirst = true,
-  }) async => toggled.add((habit.id, completed));
+  }) async {
+    toggled.add((habit.id, completed));
+    this.mondayFirst = mondayFirst;
+  }
 }
 
 Habit _habit(
@@ -75,12 +79,13 @@ void main() {
     WidgetTester tester,
     List<Habit> list, [
     HomeWidgetSize size = HomeWidgetSize.large,
+    AppState? state,
   ]) async {
     await pumpFace(
       tester,
       HabitsFace(size: size, actions: calls.actions()),
       providers: [
-        ChangeNotifierProvider<AppState>.value(value: FakeState()),
+        ChangeNotifierProvider<AppState>.value(value: state ?? FakeState()),
         ChangeNotifierProvider<SyncService>.value(value: sync),
         ChangeNotifierProvider<AuthController>(create: (_) => FakeAuth()),
         Provider<HabitService>.value(value: habits),
@@ -152,6 +157,19 @@ void main() {
       await tester.tap(find.text('read'));
       expect(habits.toggled, [('gym', true), ('read', false)]);
       expect(calls.opened, isEmpty);
+    });
+  }
+
+  for (final start in WeekStart.values) {
+    testWidgets('a check counts the week from ${start.name}', (tester) async {
+      await pump(
+        tester,
+        [_habit('gym')],
+        HomeWidgetSize.large,
+        FakeState()..weekStart = start,
+      );
+      await tester.tap(find.text('gym'));
+      expect(habits.mondayFirst, start == WeekStart.monday);
     });
   }
 

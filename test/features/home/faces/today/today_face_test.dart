@@ -19,6 +19,7 @@ class _State extends FakeState {
 
   Map<String, int> seconds;
   Duration elapsed = Duration.zero;
+  int dayChecks = 0;
 
   @override
   bool isHydrated = true;
@@ -28,6 +29,9 @@ class _State extends FakeState {
   double? goalHoursForCourse(String id) => null;
   @override
   Duration currentElapsedStopwatch(String id) => elapsed;
+
+  @override
+  void refreshDay() => dayChecks++;
 
   void changed() => notifyListeners();
 }
@@ -90,7 +94,27 @@ void main() {
     expect(todayFaceDataOf(state).totalSeconds, 1800);
   });
 
-  testWidgets('keeps the last numbers while a pull reloads the state', (
+  testWidgets('a night asleep asks the state for the new day', (tester) async {
+    var now = DateTime(2026, 12, 2, 23);
+    final state = _State();
+    await pumpFace(
+      tester,
+      TodayFace(
+        size: HomeWidgetSize.small,
+        actions: calls.actions(),
+        now: () => now,
+      ),
+      providers: [ChangeNotifierProvider<AppState>.value(value: state)],
+    );
+    now = DateTime(2026, 12, 3, 8);
+    for (final to in [AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(to);
+    }
+    expect(state.dayChecks, 1);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('keeps the last numbers while home fades at sign out', (
     tester,
   ) async {
     final state = _State(
