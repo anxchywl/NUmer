@@ -4,9 +4,9 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/upcoming/upcoming_item.dart';
+import 'package:numer_app/shared/widgets/figure_text.dart';
 
 import '../home_face_frame.dart';
-import '../parts/face_figure.dart';
 import '../parts/face_pill.dart';
 import 'upcoming_parts.dart';
 import 'upcoming_texts.dart';
@@ -151,7 +151,7 @@ class UpcomingLarge extends StatelessWidget {
         if (minutes == null)
           Text(texts.time(next), maxLines: 1, style: text.figure)
         else
-          FaceFigure(
+          FigureText(
             parts: durationParts(texts.l10n, minutes * 60),
             numberStyle: text.figure,
             unitStyle: text.itemStrong,

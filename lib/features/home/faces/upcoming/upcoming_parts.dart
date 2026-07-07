@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/core/upcoming/upcoming_item.dart';
+import 'package:numer_app/shared/widgets/figure_text.dart';
+import 'package:numer_app/shared/widgets/spring_in.dart';
 
 import '../home_face_frame.dart';
-import '../parts/face_figure.dart';
-import '../parts/face_motion.dart';
 import '../parts/face_ring.dart';
 import 'upcoming_texts.dart';
 
@@ -25,7 +25,7 @@ class UpcomingCountdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
-    return FaceSpring(
+    return SpringIn(
       value: 1 - minutes / 60,
       builder: (context, value) => FaceRing(
         size: size,

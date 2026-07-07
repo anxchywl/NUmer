@@ -21,8 +21,8 @@ List<FigurePart> compactDurationParts(AppLocalizations l10n, int seconds) {
   ];
 }
 
-class FaceFigure extends StatelessWidget {
-  const FaceFigure({
+class FigureText extends StatelessWidget {
+  const FigureText({
     super.key,
     required this.parts,
     required this.numberStyle,

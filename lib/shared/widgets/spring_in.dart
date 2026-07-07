@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 // springs a number to each new value, and jumps with reduce motion
-class FaceSpring extends StatefulWidget {
-  const FaceSpring({
+class SpringIn extends StatefulWidget {
+  const SpringIn({
     super.key,
     required this.value,
     required this.builder,
@@ -15,10 +15,10 @@ class FaceSpring extends StatefulWidget {
   final Widget Function(BuildContext context, double value) builder;
 
   @override
-  State<FaceSpring> createState() => _FaceSpringState();
+  State<SpringIn> createState() => _SpringInState();
 }
 
-class _FaceSpringState extends State<FaceSpring>
+class _SpringInState extends State<SpringIn>
     with SingleTickerProviderStateMixin {
   late final AnimationController _shown = AnimationController.unbounded(
     vsync: this,
@@ -35,7 +35,7 @@ class _FaceSpringState extends State<FaceSpring>
   }
 
   @override
-  void didUpdateWidget(FaceSpring oldWidget) {
+  void didUpdateWidget(SpringIn oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.value != widget.value) _go();
   }

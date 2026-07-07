@@ -3,9 +3,9 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/duration_format.dart';
+import 'package:numer_app/shared/widgets/figure_text.dart';
+import 'package:numer_app/shared/widgets/spring_in.dart';
 
-import '../parts/face_figure.dart';
-import '../parts/face_motion.dart';
 import '../parts/face_ring.dart';
 import 'session_clock.dart';
 import 'today_face_data.dart';
@@ -119,9 +119,9 @@ class _TodayRingState extends State<TodayRing>
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          FaceSpring(
+          SpringIn(
             value: data.totalSeconds.toDouble(),
-            builder: (context, seconds) => FaceFigure(
+            builder: (context, seconds) => FigureText(
               parts: compactDurationParts(l10n, seconds.round()),
               numberStyle: context.text.figure,
               unitStyle: context.text.itemStrong,
