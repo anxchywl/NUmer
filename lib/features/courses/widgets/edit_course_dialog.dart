@@ -6,40 +6,38 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/color_picker_button.dart';
-import 'package:numer_app/shared/widgets/sheet_focus.dart';
 
 import '../course.dart';
 import '../course_format.dart';
 
-Future<void> showEditCourseDialog(BuildContext context, Course course) {
-  final state = context.read<AppState>();
+const _maxName = 32;
+const _swatchSize = 36.0;
 
-  final live = state.courses.firstWhere(
+Future<void> showEditCourseDialog(BuildContext context, Course course) {
+  final live = context.read<AppState>().courses.firstWhere(
     (c) => c.id == course.id,
     orElse: () => course,
   );
-
-  return showDialog<void>(
-    context: context,
-    builder: (_) => _EditCourseDialog(course: live, host: context),
+  return showNumerFormSheet<void>(
+    context,
+    builder: (_) => _EditCourseSheet(course: live),
   );
 }
 
-class _EditCourseDialog extends StatefulWidget {
-  const _EditCourseDialog({required this.course, required this.host});
+class _EditCourseSheet extends StatefulWidget {
+  const _EditCourseSheet({required this.course});
 
   final Course course;
-  final BuildContext host;
 
   @override
-  State<_EditCourseDialog> createState() => _EditCourseDialogState();
+  State<_EditCourseSheet> createState() => _EditCourseSheetState();
 }
 
-class _EditCourseDialogState extends State<_EditCourseDialog> {
+class _EditCourseSheetState extends State<_EditCourseSheet> {
   final _focus = NumerSheetFocusMode();
   late final _name = TextEditingController(text: widget.course.name);
-  late Color _selected = widget.course.color;
-  bool _showCustomPicker = false;
+  late Color _color = widget.course.color;
+  bool _hasPicker = false;
 
   @override
   void dispose() {
@@ -48,202 +46,106 @@ class _EditCourseDialogState extends State<_EditCourseDialog> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) =>
-      SheetFocusBuilder(focus: _focus, builder: _dialog);
-
-  Widget _dialog(BuildContext context) {
-    return AlertDialog(
-      title: NumerFocusFold(
-        hidden: _focus.hidesChrome,
-        child: Text(AppLocalizations.of(widget.host)!.editCourse),
-      ),
-      content: _editContent(
-        widget.host,
-        context,
-        _name,
-        focus: _focus,
-        selected: _selected,
-        showCustomPicker: _showCustomPicker,
-        onSwatch: (c) => setState(() {
-          _selected = c;
-          _showCustomPicker = false;
-        }),
-        onToggleCustom: () =>
-            setState(() => _showCustomPicker = !_showCustomPicker),
-        onColorPicked: (color) => setState(() => _selected = color),
-      ),
-      actions: [
-        if (!_focus.hidesChrome)
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-        FilledButton(
-          onPressed: () => _saveCourse(
-            widget.host,
-            context,
-            widget.course,
-            _name.text,
-            _selected,
-          ),
-          child: const Text('Save'),
-        ),
-      ],
+  Future<void> _save() async {
+    final name = _name.text.trim();
+    if (name.isEmpty) return;
+    final navigator = Navigator.of(context);
+    await context.read<AppState>().updateCourse(
+      widget.course.copyWith(name: name, colorValue: _color.toARGB32()),
     );
+    if (mounted) navigator.pop();
   }
-}
 
-Widget _editContent(
-  BuildContext context,
-  BuildContext ctx,
-  TextEditingController nameCtrl, {
-  required NumerSheetFocusMode focus,
-  required Color selected,
-  required bool showCustomPicker,
-  required ValueChanged<Color> onSwatch,
-  required VoidCallback onToggleCustom,
-  required ValueChanged<Color> onColorPicked,
-}) {
-  final chrome = focus.hidesChrome;
-  return SingleChildScrollView(
-    child: Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return NumerSheetBody(
+      title: l10n.editCourse,
+      focusMode: _focus,
+      doneLabel: l10n.focusDone,
+      primaryAction: FilledButton(onPressed: _save, child: Text(l10n.save)),
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _editNameField(context, nameCtrl, focus.nodeFor('name')),
-          NumerFocusGap(hidden: chrome, height: 12),
+          _nameField(context),
           NumerFocusFold(
-            hidden: chrome,
+            hidden: _focus.hidesChrome,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    AppLocalizations.of(context)!.color,
-                    style: Theme.of(ctx).textTheme.labelLarge,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                _editSwatches(
-                  selected: selected,
-                  onSwatch: onSwatch,
-                  onToggleCustom: onToggleCustom,
-                  onColorPicked: onColorPicked,
-                ),
-                _editCustomPicker(showCustomPicker, selected, onColorPicked),
+                const SizedBox(height: NumerSpace.xl),
+                _swatches(),
+                _picker(context),
               ],
             ),
           ),
         ],
       ),
-    ),
-  );
-}
+    );
+  }
 
-Widget _editCustomPicker(
-  bool shown,
-  Color selected,
-  ValueChanged<Color> onColorPicked,
-) {
-  return AnimatedCrossFade(
-    duration: const Duration(milliseconds: 220),
-    crossFadeState: shown
-        ? CrossFadeState.showSecond
-        : CrossFadeState.showFirst,
-    firstChild: const SizedBox.shrink(),
-    secondChild: Column(
-      children: [
-        const SizedBox(height: 16),
-        CustomColorPicker(initial: selected, onChanged: onColorPicked),
-      ],
-    ),
-  );
-}
-
-Widget _editNameField(
-  BuildContext context,
-  TextEditingController nameCtrl,
-  FocusNode node,
-) {
-  return TextField(
-    controller: nameCtrl,
-    focusNode: node,
-    autofocus: true,
+  Widget _nameField(BuildContext context) => TextField(
+    controller: _name,
+    focusNode: _focus.nodeFor('name'),
+    style: context.text.heading,
     textCapitalization: TextCapitalization.words,
     inputFormatters: [
-      LengthLimitingTextInputFormatter(32),
+      LengthLimitingTextInputFormatter(_maxName),
       FilteringTextInputFormatter.allow(
         RegExp(r'[\p{L}\p{N} ]', unicode: true),
       ),
     ],
     decoration: InputDecoration(
       labelText: AppLocalizations.of(context)!.courseName,
-      border: const OutlineInputBorder(),
+      border: const UnderlineInputBorder(),
     ),
   );
-}
 
-Widget _editSwatches({
-  required Color selected,
-  required ValueChanged<Color> onSwatch,
-  required VoidCallback onToggleCustom,
-  required ValueChanged<Color> onColorPicked,
-}) {
-  return Wrap(
-    spacing: 12,
-    runSpacing: 12,
+  Widget _swatches() => Wrap(
+    spacing: NumerSpace.md,
+    runSpacing: NumerSpace.md,
     children: [
-      for (final c in courseColorChoices)
+      for (final color in courseColorChoices)
         GestureDetector(
-          onTap: () => onSwatch(c),
+          onTap: () => setState(() {
+            _color = color;
+            _hasPicker = false;
+          }),
           child: Container(
-            width: 34,
-            height: 34,
+            width: _swatchSize,
+            height: _swatchSize,
             decoration: BoxDecoration(
-              color: c,
+              color: color,
               shape: BoxShape.circle,
-              border: selected.toARGB32() == c.toARGB32()
-                  ? Border.all(width: 3, color: Colors.black54)
+              border: _color.toARGB32() == color.toARGB32()
+                  ? Border.all(
+                      width: 3,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    )
                   : null,
             ),
           ),
         ),
       ColorPickerButton(
-        color: selected,
-        onCustomTap: () {
-          FocusManager.instance.primaryFocus?.unfocus();
-          onToggleCustom();
-        },
-        onColorPicked: onColorPicked,
+        color: _color,
+        onCustomTap: () => setState(() => _hasPicker = !_hasPicker),
+        onColorPicked: (color) => setState(() => _color = color),
       ),
     ],
   );
-}
 
-Future<void> _saveCourse(
-  BuildContext context,
-  BuildContext ctx,
-  Course course,
-  String name,
-  Color selected,
-) async {
-  final newName = name.trim();
-  if (newName.isEmpty) return;
-
-  final updated = course.copyWith(
-    name: newName,
-    colorValue: selected.toARGB32(),
+  Widget _picker(BuildContext context) => AnimatedCrossFade(
+    duration: NumerMotion.of(context, NumerMotion.slow),
+    crossFadeState: _hasPicker
+        ? CrossFadeState.showSecond
+        : CrossFadeState.showFirst,
+    firstChild: const SizedBox(width: double.infinity),
+    secondChild: Padding(
+      padding: const EdgeInsets.only(top: NumerSpace.lg),
+      child: CustomColorPicker(
+        initial: _color,
+        onChanged: (color) => setState(() => _color = color),
+      ),
+    ),
   );
-
-  final navigator = Navigator.of(ctx);
-  final appState = ctx.read<AppState>();
-
-  await appState.updateCourse(updated);
-
-  if (!context.mounted) {
-    return;
-  }
-  navigator.pop();
 }
