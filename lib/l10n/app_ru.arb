@@ -1322,6 +1322,221 @@
   "newsOpenLink": "Открыть ссылку",
   "moduleGradusTitle": "GPA",
   "moduleGradusSubtitle": "Оценки и GPA по семестрам",
+  "gradesTitle": "Оценки",
+  "gradesAdd": "Добавить",
+  "gradesAddTitle": "Новая оценка",
+  "gradesEditTitle": "Изменить оценку",
+  "gradesDelete": "Удалить оценку",
+  "gradesDeleted": "Удалено: {name}",
+  "@gradesDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesUndo": "Вернуть",
+  "gradesSaveFailed": "Не удалось сохранить оценку.",
+  "gradesNeedCredits": "Чтобы вести оценки, укажите кредиты курса, не больше 24",
+  "gradesEmpty": "Оценок пока нет, {credits}",
+  "@gradesEmpty": {
+    "placeholders": {
+      "credits": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesNoneGraded": "Пока ничего не оценено, {credits}",
+  "@gradesNoneGraded": {
+    "placeholders": {
+      "credits": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesPoints": "{points} балла, {credits}",
+  "@gradesPoints": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "credits": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesFinalLetter": "Итоговая буква",
+  "gradesSetLetter": "Указать итоговую букву",
+  "gradesRemoveLetter": "Убрать букву",
+  "gradesWeightOf": "{weight}% оценки",
+  "@gradesWeightOf": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesScoreOf": "{score} из {maximum}",
+  "@gradesScoreOf": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      },
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesNotYet": "Пока нет",
+  "gradesNeedOn": "{count, plural, one{{percent}% за «{work}» сохранит {letter}} other{{percent}% за «{work}» сохранят {letter}}}",
+  "@gradesNeedOn": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "work": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "gradesNeedLeft": "{count, plural, one{{percent}% за остальное сохранит {letter}} other{{percent}% за остальное сохранят {letter}}}",
+  "@gradesNeedLeft": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "gradesPassOn": "{count, plural, one{{percent}% за «{work}» даст {letter}} other{{percent}% за «{work}» дадут {letter}}}",
+  "@gradesPassOn": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "work": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "gradesPassLeft": "{count, plural, one{{percent}% за остальное даст {letter}} other{{percent}% за остальное дадут {letter}}}",
+  "@gradesPassLeft": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "gradesSafe": "{letter} уже не потерять",
+  "@gradesSafe": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesNothingLeft": "Всё уже оценено",
+  "gradesOutOfReach": "Сдать курс уже не получится",
+  "gradesNameHint": "Название, например Мидтерм 1",
+  "gradesName": "Название",
+  "gradesScore": "Баллы",
+  "gradesOutOf": "Максимум",
+  "gradesWeight": "Вес, %",
+  "gradesHintLater": "Оставьте баллы пустыми, пока нет оценки",
+  "gradesHintFull": "Вместе веса дают 100%",
+  "gradesHintAfter": "После этого останется {weight}% оценки",
+  "@gradesHintAfter": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesHintOver": "Осталось только {weight}% оценки",
+  "@gradesHintOver": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesHintTaken": "Все 100% оценки уже заняты",
+  "gradesHintScore": "Баллы больше {maximum}",
+  "@gradesHintScore": {
+    "placeholders": {
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesHintZero": "Вес и максимум должны быть больше 0",
+  "semesterFall": "Осень {year}",
+  "@semesterFall": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "semesterSpring": "Весна {year}",
+  "@semesterSpring": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "semesterSummer": "Лето {year}",
+  "@semesterSummer": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "gpaAllSemesters": "Все семестры",
+  "gpaCurrentSemester": "Текущий семестр",
+  "gpaEditSemesters": "Изменить семестры",
+  "gpaSemesterFigures": "{gpa} за {credits}",
+  "@gpaSemesterFigures": {
+    "placeholders": {
+      "gpa": {
+        "type": "String"
+      },
+      "credits": {
+        "type": "String"
+      }
+    }
+  },
+  "gpaNoGrade": "Нет оценки",
+  "gpaTargetNotSet": "Не задана",
+  "gpaTargetClear": "Убрать цель",
+  "gpaTargetHint": "GPA не выше 4,00",
+  "gpaTargetRaise": "Повысить на 0,01",
+  "gpaTargetLower": "Понизить на 0,01",
   "homeGpaAboveTarget": "На {gap} выше цели",
   "@homeGpaAboveTarget": {
     "placeholders": {

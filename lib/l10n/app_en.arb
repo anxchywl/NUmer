@@ -1451,6 +1451,221 @@
   "newsOpenLink": "Open link",
   "moduleGradusTitle": "GPA",
   "moduleGradusSubtitle": "Grades and GPA by semester",
+  "gradesTitle": "Grades",
+  "gradesAdd": "Add grade",
+  "gradesAddTitle": "Add grade",
+  "gradesEditTitle": "Edit grade",
+  "gradesDelete": "Delete grade",
+  "gradesDeleted": "{name} deleted",
+  "@gradesDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesUndo": "Undo",
+  "gradesSaveFailed": "Could not save the grade.",
+  "gradesNeedCredits": "To keep grades, give this course credits, up to 24",
+  "gradesEmpty": "No grades yet, {credits}",
+  "@gradesEmpty": {
+    "placeholders": {
+      "credits": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesNoneGraded": "Nothing graded yet, {credits}",
+  "@gradesNoneGraded": {
+    "placeholders": {
+      "credits": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesPoints": "{points} points, {credits}",
+  "@gradesPoints": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "credits": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesFinalLetter": "Final letter",
+  "gradesSetLetter": "Set the final letter",
+  "gradesRemoveLetter": "Remove the letter",
+  "gradesWeightOf": "{weight}% of the grade",
+  "@gradesWeightOf": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesScoreOf": "{score} of {maximum}",
+  "@gradesScoreOf": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      },
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesNotYet": "Not yet",
+  "gradesNeedOn": "{percent}% on the {work} keeps {letter}",
+  "@gradesNeedOn": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "work": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "gradesNeedLeft": "{percent}% in what is left keeps {letter}",
+  "@gradesNeedLeft": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "gradesPassOn": "{percent}% on the {work} gets a {letter}",
+  "@gradesPassOn": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "work": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "gradesPassLeft": "{percent}% in what is left gets a {letter}",
+  "@gradesPassLeft": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "gradesSafe": "{letter} is safe",
+  "@gradesSafe": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesNothingLeft": "Everything is graded",
+  "gradesOutOfReach": "A pass is out of reach",
+  "gradesNameHint": "Name, like Midterm 1",
+  "gradesName": "Name",
+  "gradesScore": "Score",
+  "gradesOutOf": "Out of",
+  "gradesWeight": "Weight, %",
+  "gradesHintLater": "Leave the score empty until it is graded",
+  "gradesHintFull": "The weights add up to 100%",
+  "gradesHintAfter": "{weight}% of the grade is left after this",
+  "@gradesHintAfter": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesHintOver": "Only {weight}% of the grade is left",
+  "@gradesHintOver": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesHintTaken": "All 100% of the grade is taken",
+  "gradesHintScore": "The score is above {maximum}",
+  "@gradesHintScore": {
+    "placeholders": {
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesHintZero": "The weight and the maximum must be above 0",
+  "semesterFall": "Fall {year}",
+  "@semesterFall": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "semesterSpring": "Spring {year}",
+  "@semesterSpring": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "semesterSummer": "Summer {year}",
+  "@semesterSummer": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "gpaAllSemesters": "All semesters",
+  "gpaCurrentSemester": "Current semester",
+  "gpaEditSemesters": "Edit semesters",
+  "gpaSemesterFigures": "{gpa}, {credits}",
+  "@gpaSemesterFigures": {
+    "placeholders": {
+      "gpa": {
+        "type": "String"
+      },
+      "credits": {
+        "type": "String"
+      }
+    }
+  },
+  "gpaNoGrade": "No grade",
+  "gpaTargetNotSet": "Not set",
+  "gpaTargetClear": "Clear target",
+  "gpaTargetHint": "A GPA up to 4.00",
+  "gpaTargetRaise": "Raise by 0.01",
+  "gpaTargetLower": "Lower by 0.01",
   "homeGpaAboveTarget": "{gap} above target",
   "@homeGpaAboveTarget": {
     "placeholders": {
