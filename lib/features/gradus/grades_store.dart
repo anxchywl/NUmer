@@ -7,6 +7,7 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/course_storage.dart';
 import 'package:numer_app/core/data/grade_storage.dart';
 
+import 'grade_writer.dart';
 import 'grades_overview.dart';
 import 'hive_transcript_reader.dart';
 
@@ -22,6 +23,7 @@ class GradesStore extends ChangeNotifier {
   }
 
   static const _reader = HiveTranscriptReader(gradusScale);
+  static const _writer = GradeWriter(_reader);
 
   final SharedPreferences _prefs;
   final AppState _state;
@@ -53,6 +55,7 @@ class GradesStore extends ChangeNotifier {
     if (target != null && !(target > 0 && target <= _maximumGpa)) {
       throw ArgumentError.value(target, 'target');
     }
+    if (GradeStorage.openUid != uid) return;
     final written = target == null
         ? _prefs.remove(_targetKey(uid))
         : _prefs.setDouble(_targetKey(uid), target);
@@ -62,11 +65,57 @@ class GradesStore extends ChangeNotifier {
 
   // null goes back to the newest semester
   Future<void> setCurrentSemester(String uid, String? semesterId) async {
+    if (GradeStorage.openUid != uid) return;
     final written = semesterId == null
         ? _prefs.remove(_semesterKey(uid))
         : _prefs.setString(_semesterKey(uid), semesterId);
     _refresh();
     await written;
+  }
+
+  // every write answers whether it was kept, a refused one changes nothing
+  Future<bool> saveWork(
+    String uid,
+    String courseId,
+    CourseWork work, {
+    required String newSemesterName,
+    int? at,
+  }) => _write(
+    () => _writer.saveWork(
+      _placeOf(uid, courseId, newSemesterName),
+      work,
+      at: at,
+    ),
+  );
+
+  Future<bool> deleteWork(String uid, String courseId, String workId) =>
+      _write(() => _writer.deleteWork(uid, courseId, workId));
+
+  // null takes the letter away
+  Future<bool> setLetter(
+    String uid,
+    String courseId,
+    String? letter, {
+    required String newSemesterName,
+  }) => _write(
+    () => _writer.setLetter(_placeOf(uid, courseId, newSemesterName), letter),
+  );
+
+  Future<bool> putInSemester(String uid, String courseId, String semesterId) =>
+      _write(() => _writer.putInSemester(uid, courseId, semesterId));
+
+  GradePlace _placeOf(String uid, String courseId, String newSemesterName) =>
+      GradePlace(
+        uid: uid,
+        courseId: courseId,
+        currentSemesterId: overview(uid).current?.id,
+        newSemesterName: newSemesterName,
+      );
+
+  Future<bool> _write(Future<bool> Function() write) async {
+    final kept = await write();
+    if (kept) _refresh();
+    return kept;
   }
 
   void _open(String uid) {
@@ -114,12 +163,16 @@ class GradesStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  GradesOverview _read(String uid) => GradesOverview.of(
+  GradesOverview _read(String uid) {
     // not from the app state, which is empty while it reloads
-    _reader.read(CourseStorage.storedCourses()),
-    chosenSemesterId: _prefs.getString(_semesterKey(uid)),
-    target: target(uid),
-  );
+    final courses = CourseStorage.storedCourses();
+    return GradesOverview.of(
+      _reader.read(courses),
+      chosenSemesterId: _prefs.getString(_semesterKey(uid)),
+      target: target(uid),
+      colors: {for (final course in courses) course.id: course.colorValue},
+    );
+  }
 
   @override
   void dispose() {
