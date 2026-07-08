@@ -2832,6 +2832,193 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moduleGradusSubtitle => 'Grades and GPA by semester';
 
   @override
+  String get gradesTitle => 'Grades';
+
+  @override
+  String get gradesAdd => 'Add grade';
+
+  @override
+  String get gradesAddTitle => 'Add grade';
+
+  @override
+  String get gradesEditTitle => 'Edit grade';
+
+  @override
+  String get gradesDelete => 'Delete grade';
+
+  @override
+  String gradesDeleted(String name) {
+    return '$name deleted';
+  }
+
+  @override
+  String get gradesUndo => 'Undo';
+
+  @override
+  String get gradesSaveFailed => 'Could not save the grade.';
+
+  @override
+  String get gradesNeedCredits =>
+      'To keep grades, give this course credits, up to 24';
+
+  @override
+  String gradesEmpty(String credits) {
+    return 'No grades yet, $credits';
+  }
+
+  @override
+  String gradesNoneGraded(String credits) {
+    return 'Nothing graded yet, $credits';
+  }
+
+  @override
+  String gradesPoints(String points, String credits) {
+    return '$points points, $credits';
+  }
+
+  @override
+  String get gradesFinalLetter => 'Final letter';
+
+  @override
+  String get gradesSetLetter => 'Set the final letter';
+
+  @override
+  String get gradesRemoveLetter => 'Remove the letter';
+
+  @override
+  String gradesWeightOf(String weight) {
+    return '$weight% of the grade';
+  }
+
+  @override
+  String gradesScoreOf(String score, String maximum) {
+    return '$score of $maximum';
+  }
+
+  @override
+  String get gradesNotYet => 'Not yet';
+
+  @override
+  String gradesNeedOn(String percent, String work, String letter, num count) {
+    return '$percent% on the $work keeps $letter';
+  }
+
+  @override
+  String gradesNeedLeft(String percent, String letter, num count) {
+    return '$percent% in what is left keeps $letter';
+  }
+
+  @override
+  String gradesPassOn(String percent, String work, String letter, num count) {
+    return '$percent% on the $work gets a $letter';
+  }
+
+  @override
+  String gradesPassLeft(String percent, String letter, num count) {
+    return '$percent% in what is left gets a $letter';
+  }
+
+  @override
+  String gradesSafe(String letter) {
+    return '$letter is safe';
+  }
+
+  @override
+  String get gradesNothingLeft => 'Everything is graded';
+
+  @override
+  String get gradesOutOfReach => 'A pass is out of reach';
+
+  @override
+  String get gradesNameHint => 'Name, like Midterm 1';
+
+  @override
+  String get gradesName => 'Name';
+
+  @override
+  String get gradesScore => 'Score';
+
+  @override
+  String get gradesOutOf => 'Out of';
+
+  @override
+  String get gradesWeight => 'Weight, %';
+
+  @override
+  String get gradesHintLater => 'Leave the score empty until it is graded';
+
+  @override
+  String get gradesHintFull => 'The weights add up to 100%';
+
+  @override
+  String gradesHintAfter(String weight) {
+    return '$weight% of the grade is left after this';
+  }
+
+  @override
+  String gradesHintOver(String weight) {
+    return 'Only $weight% of the grade is left';
+  }
+
+  @override
+  String get gradesHintTaken => 'All 100% of the grade is taken';
+
+  @override
+  String gradesHintScore(String maximum) {
+    return 'The score is above $maximum';
+  }
+
+  @override
+  String get gradesHintZero => 'The weight and the maximum must be above 0';
+
+  @override
+  String semesterFall(String year) {
+    return 'Fall $year';
+  }
+
+  @override
+  String semesterSpring(String year) {
+    return 'Spring $year';
+  }
+
+  @override
+  String semesterSummer(String year) {
+    return 'Summer $year';
+  }
+
+  @override
+  String get gpaAllSemesters => 'All semesters';
+
+  @override
+  String get gpaCurrentSemester => 'Current semester';
+
+  @override
+  String get gpaEditSemesters => 'Edit semesters';
+
+  @override
+  String gpaSemesterFigures(String gpa, String credits) {
+    return '$gpa, $credits';
+  }
+
+  @override
+  String get gpaNoGrade => 'No grade';
+
+  @override
+  String get gpaTargetNotSet => 'Not set';
+
+  @override
+  String get gpaTargetClear => 'Clear target';
+
+  @override
+  String get gpaTargetHint => 'A GPA up to 4.00';
+
+  @override
+  String get gpaTargetRaise => 'Raise by 0.01';
+
+  @override
+  String get gpaTargetLower => 'Lower by 0.01';
+
+  @override
   String homeGpaAboveTarget(String gap) {
     return '$gap above target';
   }
