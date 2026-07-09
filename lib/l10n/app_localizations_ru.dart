@@ -2975,6 +2975,217 @@ class AppLocalizationsRu extends AppLocalizations {
   String get moduleGradusSubtitle => 'Оценки и GPA по семестрам';
 
   @override
+  String get gradesTitle => 'Оценки';
+
+  @override
+  String get gradesAdd => 'Добавить';
+
+  @override
+  String get gradesAddTitle => 'Новая оценка';
+
+  @override
+  String get gradesEditTitle => 'Изменить оценку';
+
+  @override
+  String get gradesDelete => 'Удалить оценку';
+
+  @override
+  String gradesDeleted(String name) {
+    return 'Удалено: $name';
+  }
+
+  @override
+  String get gradesUndo => 'Вернуть';
+
+  @override
+  String get gradesSaveFailed => 'Не удалось сохранить оценку.';
+
+  @override
+  String get gradesNeedCredits =>
+      'Чтобы вести оценки, укажите кредиты курса, не больше 24';
+
+  @override
+  String gradesEmpty(String credits) {
+    return 'Оценок пока нет, $credits';
+  }
+
+  @override
+  String gradesNoneGraded(String credits) {
+    return 'Пока ничего не оценено, $credits';
+  }
+
+  @override
+  String gradesPoints(String points, String credits) {
+    return '$points балла, $credits';
+  }
+
+  @override
+  String get gradesFinalLetter => 'Итоговая буква';
+
+  @override
+  String get gradesSetLetter => 'Указать итоговую букву';
+
+  @override
+  String get gradesRemoveLetter => 'Убрать букву';
+
+  @override
+  String gradesWeightOf(String weight) {
+    return '$weight% оценки';
+  }
+
+  @override
+  String gradesScoreOf(String score, String maximum) {
+    return '$score из $maximum';
+  }
+
+  @override
+  String get gradesNotYet => 'Пока нет';
+
+  @override
+  String gradesNeedOn(String percent, String work, String letter, num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$percent% за «$work» сохранят $letter',
+      one: '$percent% за «$work» сохранит $letter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gradesNeedLeft(String percent, String letter, num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$percent% за остальное сохранят $letter',
+      one: '$percent% за остальное сохранит $letter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gradesPassOn(String percent, String work, String letter, num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$percent% за «$work» дадут $letter',
+      one: '$percent% за «$work» даст $letter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gradesPassLeft(String percent, String letter, num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$percent% за остальное дадут $letter',
+      one: '$percent% за остальное даст $letter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gradesSafe(String letter) {
+    return '$letter уже не потерять';
+  }
+
+  @override
+  String get gradesNothingLeft => 'Всё уже оценено';
+
+  @override
+  String get gradesOutOfReach => 'Сдать курс уже не получится';
+
+  @override
+  String get gradesNameHint => 'Название, например Мидтерм 1';
+
+  @override
+  String get gradesName => 'Название';
+
+  @override
+  String get gradesScore => 'Баллы';
+
+  @override
+  String get gradesOutOf => 'Максимум';
+
+  @override
+  String get gradesWeight => 'Вес, %';
+
+  @override
+  String get gradesHintLater => 'Оставьте баллы пустыми, пока нет оценки';
+
+  @override
+  String get gradesHintFull => 'Вместе веса дают 100%';
+
+  @override
+  String gradesHintAfter(String weight) {
+    return 'После этого останется $weight% оценки';
+  }
+
+  @override
+  String gradesHintOver(String weight) {
+    return 'Осталось только $weight% оценки';
+  }
+
+  @override
+  String get gradesHintTaken => 'Все 100% оценки уже заняты';
+
+  @override
+  String gradesHintScore(String maximum) {
+    return 'Баллы больше $maximum';
+  }
+
+  @override
+  String get gradesHintZero => 'Вес и максимум должны быть больше 0';
+
+  @override
+  String semesterFall(String year) {
+    return 'Осень $year';
+  }
+
+  @override
+  String semesterSpring(String year) {
+    return 'Весна $year';
+  }
+
+  @override
+  String semesterSummer(String year) {
+    return 'Лето $year';
+  }
+
+  @override
+  String get gpaAllSemesters => 'Все семестры';
+
+  @override
+  String get gpaCurrentSemester => 'Текущий семестр';
+
+  @override
+  String get gpaEditSemesters => 'Изменить семестры';
+
+  @override
+  String gpaSemesterFigures(String gpa, String credits) {
+    return '$gpa за $credits';
+  }
+
+  @override
+  String get gpaNoGrade => 'Нет оценки';
+
+  @override
+  String get gpaTargetNotSet => 'Не задана';
+
+  @override
+  String get gpaTargetClear => 'Убрать цель';
+
+  @override
+  String get gpaTargetHint => 'GPA не выше 4,00';
+
+  @override
+  String get gpaTargetRaise => 'Повысить на 0,01';
+
+  @override
+  String get gpaTargetLower => 'Понизить на 0,01';
+
+  @override
   String homeGpaAboveTarget(String gap) {
     return 'На $gap выше цели';
   }
