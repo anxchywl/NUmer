@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
-import '../stats_format.dart';
+import '../stats_labels.dart';
 
 class HabitReportSelectionView extends StatelessWidget {
   final AppLocalizations l10n;
@@ -90,7 +90,7 @@ class HabitReportSelectionView extends StatelessWidget {
       ),
       child: Center(
         child: Text(
-          "${monthName(context, selectedMonth.month)} ${selectedMonth.year}",
+          "${monthName(l10n, selectedMonth.month)} ${selectedMonth.year}",
           style: TextStyle(
             fontWeight: FontWeight.w700,
             color: theme.colorScheme.onSurface,
