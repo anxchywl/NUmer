@@ -5,144 +5,118 @@ import 'package:numer_app/features/courses/courses.dart';
 
 import '../models/stats_models.dart';
 
-DateTime strip(DateTime d) => DateTime(d.year, d.month, d.day);
+// nothing was recorded before the first version
+final statsMinDate = DateTime(2025);
 
-Future<PiePayload> loadPieForDay(DateTime day, List<Course> courses) async {
-  final valid = courses.map((c) => c.id).toSet();
-  final start = strip(day);
-  final isToday = strip(day) == strip(DateTime.now());
-  final end = isToday ? DateTime.now() : start.addDays(1);
-  final perCourse = await Storage.secondsByCourseBetween(start, end);
+Future<StatsPeriod> loadStats({
+  required Range range,
+  required int shift,
+  required WeekStart weekStart,
+  required Set<String> courseIds,
+  required DateTime now,
+}) async {
+  final (start, end) = rangeBounds(now, range, shift, weekStart);
+  final (before, _) = rangeBounds(now, range, shift - 1, weekStart);
+  final dayCount = end.calendarDaysSince(start);
+  // all read before the first wait, storage may close during it
+  final (series, previous, earlier) = await (
+    Storage.dailySeries(start, dayCount),
+    Storage.secondsByCourseBetween(
+      before,
+      shift == 0 ? _sameMoment(now, range, before, start) : start,
+    ),
+    Storage.secondsByCourseBetween(DateTime(1970), start),
+  ).wait;
 
-  final slices = <Slice>[];
-  int total = 0;
-  perCourse.forEach((courseId, secs0) {
-    if (!valid.contains(courseId)) return;
-    final secs = secs0 < 0 ? 0 : secs0;
-    if (secs <= 0) return;
-    final course = courses.firstWhere((c) => c.id == courseId);
-    slices.add(
-      Slice(
-        id: courseId,
-        name: course.name,
-        color: course.color,
-        seconds: secs,
-      ),
-    );
-    total += secs;
-  });
+  int known(Map<String, int> seconds) => [
+    for (final MapEntry(key: id, :value) in seconds.entries)
+      if (courseIds.contains(id)) value,
+  ].fold(0, (total, value) => total + value);
 
-  slices.sort((a, b) => b.seconds.compareTo(a.seconds));
-  return PiePayload(slices: slices, totalSeconds: total);
-}
-
-Future<BucketsPayload> loadBucketsForRange(
-  DateTime start,
-  DateTime end,
-  Range r,
-  List<Course> courses,
-) async {
-  final valid = courses.map((c) => c.id).toSet();
-  final buckets = r == Range.week || r == Range.month
-      ? await _dayBuckets(start, end, courses, valid)
-      : await _monthBuckets(start, courses, valid);
-  final totalSecs = buckets.fold<int>(0, (sum, b) => sum + b.totalSeconds);
-
-  return BucketsPayload(buckets: buckets, totalSeconds: totalSecs);
-}
-
-Future<List<Bucket>> _dayBuckets(
-  DateTime start,
-  DateTime end,
-  List<Course> courses,
-  Set<String> valid,
-) async {
-  final buckets = <Bucket>[];
-  final days = end.calendarDaysSince(start);
-  final now = DateTime.now();
-  final todayKey = DateTime(now.year, now.month, now.day);
-
-  for (var i = 0; i < days; i++) {
-    final dayStart = start.addDays(i);
-    final isToday =
-        DateTime(dayStart.year, dayStart.month, dayStart.day) == todayKey;
-    final dayEnd = isToday ? now : dayStart.addDays(1);
-
-    final map = await Storage.secondsByCourseBetween(dayStart, dayEnd);
-
-    final cleaned = _cleanSeconds(map, courses, valid);
-
-    buckets.add(Bucket(date: dayStart, secondsByCourse: cleaned));
+  final days = [
+    for (final (index, seconds) in series.indexed)
+      StatsBar(start.addDays(index), known(seconds)),
+  ];
+  final byCourse = <String, int>{};
+  for (final day in series) {
+    for (final MapEntry(key: id, value: seconds) in day.entries) {
+      if (seconds <= 0 || !courseIds.contains(id)) continue;
+      byCourse[id] = (byCourse[id] ?? 0) + seconds;
+    }
   }
-  return buckets;
+  final daysSoFar = shift == 0 ? now.calendarDaysSince(start) + 1 : dayCount;
+  final total = days.fold(0, (total, day) => total + day.seconds);
+  return StatsPeriod(
+    range: range,
+    shift: shift,
+    start: start,
+    end: end,
+    bars: range == Range.year ? _months(days) : days,
+    byCourse: byCourse,
+    previous: known(previous),
+    isFirst: known(earlier) == 0,
+    averageDay: total ~/ daysSoFar,
+    bestDay: _best(days),
+  );
 }
 
-Future<List<Bucket>> _monthBuckets(
-  DateTime start,
-  List<Course> courses,
-  Set<String> valid,
-) async {
-  final buckets = <Bucket>[];
-  for (var month = 1; month <= 12; month++) {
-    final monthStart = DateTime(start.year, month, 1);
-    final monthEnd = DateTime(start.year, month + 1, 1);
-    final now = DateTime.now();
-    final effectiveEnd = (monthEnd.isAfter(now) && now.isAfter(monthStart))
-        ? now
-        : monthEnd;
+List<StatsBar> _months(List<StatsBar> days) => [
+  for (var month = 1; month <= 12; month++)
+    StatsBar(
+      DateTime(days.first.date.year, month),
+      days
+          .where((day) => day.date.month == month)
+          .fold(0, (total, day) => total + day.seconds),
+    ),
+];
 
-    final map = await Storage.secondsByCourseBetween(monthStart, effectiveEnd);
-    final cleaned = _cleanSeconds(map, courses, valid);
-    buckets.add(
-      Bucket(date: monthStart, secondsByCourse: cleaned, isMonth: true),
-    );
+// the earlier of two equal days, null without study
+StatsBar? _best(List<StatsBar> days) {
+  StatsBar? best;
+  for (final day in days) {
+    if (day.seconds > (best?.seconds ?? 0)) best = day;
   }
-  return buckets;
+  return best;
 }
 
-Map<String, int> _cleanSeconds(
-  Map<String, int> map,
-  List<Course> courses,
-  Set<String> valid,
+// where the period before stood at this moment, a shorter month ends with it
+DateTime _sameMoment(
+  DateTime now,
+  Range range,
+  DateTime before,
+  DateTime start,
 ) {
-  final cleaned = <String, int>{};
-  map.forEach((k, v) {
-    if (!valid.contains(k)) return;
-    final secs = v < 0 ? 0 : v;
-    if (secs > 0) cleaned[k] = secs;
-  });
-  for (final c in courses) {
-    cleaned.putIfAbsent(c.id, () => 0);
-  }
-  return cleaned;
+  final (month, day) = range == Range.year
+      ? (now.month, now.day)
+      : (before.month, before.day + now.calendarDaysSince(start));
+  final moment = DateTime(
+    before.year,
+    month,
+    day,
+    now.hour,
+    now.minute,
+    now.second,
+  );
+  return moment.isAfter(start) ? start : moment;
 }
 
 (DateTime, DateTime) rangeBounds(
   DateTime base,
-  Range r,
+  Range range,
   int shift,
   WeekStart weekStart,
 ) {
-  switch (r) {
+  switch (range) {
     case Range.week:
-      final int delta = (weekStart == WeekStart.monday)
-          ? (base.weekday - DateTime.monday)
-          : (base.weekday % 7);
-      final anchor = base.addDays(-delta);
-      final start = anchor.addDays(7 * shift);
-      final end = start.addDays(7);
-      return (start, end);
-
+      final (thisWeek, _) = weekBoundsAround(base, weekStart);
+      final start = thisWeek.addDays(7 * shift);
+      return (start, start.addDays(7));
     case Range.month:
-      final start0 = DateTime(base.year, base.month, 1);
-      final start = DateTime(start0.year, start0.month + shift, 1);
-      final end = DateTime(start.year, start.month + 1, 1);
-      return (strip(start), strip(end));
-
+      return (
+        DateTime(base.year, base.month + shift),
+        DateTime(base.year, base.month + shift + 1),
+      );
     case Range.year:
-      final start0 = DateTime(base.year, 1, 1);
-      final start = DateTime(start0.year + shift, 1, 1);
-      final end = DateTime(start.year + 1, 1, 1);
-      return (strip(start), strip(end));
+      return (DateTime(base.year + shift), DateTime(base.year + shift + 1));
   }
 }

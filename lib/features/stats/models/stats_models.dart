@@ -1,83 +1,86 @@
-import 'package:flutter/material.dart';
-
-class SliceTooltip {
-  final Offset local;
-  final String id;
-  final String name;
-  final int seconds;
-  SliceTooltip({
-    required this.local,
-    required this.id,
-    required this.name,
-    required this.seconds,
-  });
-}
-
-class Bucket {
-  final DateTime date;
-  final Map<String, int> secondsByCourse;
-  final bool isMonth;
-  Bucket({
-    required this.date,
-    required this.secondsByCourse,
-    this.isMonth = false,
-  });
-
-  int get totalSeconds =>
-      secondsByCourse.values.fold<int>(0, (a, b) => a + (b < 0 ? 0 : b));
-}
-
-class BucketTooltip {
-  final Offset anchor;
-  final String title;
-  final List<TooltipItem> items;
-  BucketTooltip({
-    required this.anchor,
-    required this.title,
-    required this.items,
-  });
-}
-
-class TooltipItem {
-  final Color color;
-  final String label;
-  final String valueHms;
-  TooltipItem({
-    required this.color,
-    required this.label,
-    required this.valueHms,
-  });
-}
-
-class Slice {
-  final String id;
-  final String name;
-  final Color color;
-  final int seconds;
-  const Slice({
-    required this.id,
-    required this.name,
-    required this.color,
-    required this.seconds,
-  });
-}
-
-class PiePayload {
-  final List<Slice> slices;
-  final int totalSeconds;
-  const PiePayload({required this.slices, required this.totalSeconds});
-}
-
-class BucketsPayload {
-  final List<Bucket> buckets;
-  final int totalSeconds;
-  const BucketsPayload({required this.buckets, required this.totalSeconds});
-  const BucketsPayload.empty() : buckets = const [], totalSeconds = 0;
-}
+import 'package:flutter/foundation.dart';
 
 enum Range { week, month, year }
 
-enum TimeUnit { seconds, minutes, hours }
+// a day, or a month in the year range
+@immutable
+class StatsBar {
+  const StatsBar(this.date, this.seconds);
+
+  final DateTime date;
+  final int seconds;
+
+  @override
+  bool operator ==(Object other) =>
+      other is StatsBar && other.date == date && other.seconds == seconds;
+
+  @override
+  int get hashCode => Object.hash(date, seconds);
+}
+
+@immutable
+class StatsPeriod {
+  const StatsPeriod({
+    required this.range,
+    required this.shift,
+    required this.start,
+    required this.end,
+    required this.bars,
+    required this.byCourse,
+    required this.previous,
+    required this.isFirst,
+    required this.averageDay,
+    required this.bestDay,
+  });
+
+  final Range range;
+
+  // zero is the running period, one less for each step back
+  final int shift;
+  final DateTime start;
+  final DateTime end;
+  final List<StatsBar> bars;
+  final Map<String, int> byCourse;
+
+  // the period before, up to the same moment while this one still runs
+  final int previous;
+
+  // nothing was studied before it
+  final bool isFirst;
+
+  // over the days that have come, also those without study
+  final int averageDay;
+  final StatsBar? bestDay;
+
+  int get total => bars.fold(0, (total, bar) => total + bar.seconds);
+
+  @override
+  bool operator ==(Object other) =>
+      other is StatsPeriod &&
+      other.range == range &&
+      other.shift == shift &&
+      other.start == start &&
+      other.end == end &&
+      listEquals(other.bars, bars) &&
+      mapEquals(other.byCourse, byCourse) &&
+      other.previous == previous &&
+      other.isFirst == isFirst &&
+      other.averageDay == averageDay &&
+      other.bestDay == bestDay;
+
+  @override
+  int get hashCode => Object.hash(
+    range,
+    shift,
+    start,
+    end,
+    Object.hashAll(bars),
+    previous,
+    isFirst,
+    averageDay,
+    bestDay,
+  );
+}
 
 class HabitStatsResult {
   final int required;
