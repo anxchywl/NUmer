@@ -62,7 +62,12 @@ List<ShellTab> buildShellTabs(
           openStudy: () => onSelect(ShellDestination.study),
           openHabits: () => onSelect(ShellDestination.habits),
           openGroups: () => onSelect(ShellDestination.groups),
-          openGpa: gpa == null ? null : () => openModule(context, gpa),
+          openGpa: gpa == null
+              ? null
+              : () => openGpaPage(
+                  context,
+                  onEditSemesters: (context) => openModule(context, gpa),
+                ),
           openableModules: {for (final module in openable) module.id},
           openUpcoming: (context, item) =>
               openUpcomingItem(context, item, openable),
