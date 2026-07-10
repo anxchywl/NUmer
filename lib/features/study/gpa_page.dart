@@ -1,0 +1,26 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/features/gradus/gradus.dart';
+
+import 'course_page.dart';
+
+Future<void> openGpaPage(
+  BuildContext context, {
+  required void Function(BuildContext context) onEditSemesters,
+}) => Navigator.of(context, rootNavigator: true).push(
+  MaterialPageRoute<void>(
+    builder: (_) =>
+        GpaScreen(onOpenCourse: _openCourse, onEditSemesters: onEditSemesters),
+  ),
+);
+
+void _openCourse(BuildContext context, String courseId) {
+  final course = context
+      .read<AppState>()
+      .courses
+      .where((course) => course.id == courseId)
+      .firstOrNull;
+  if (course != null) openCoursePage(context, course);
+}
