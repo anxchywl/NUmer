@@ -5,15 +5,24 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/account/account.dart';
-import 'package:numer_app/features/ai_analysis/ai_analysis.dart';
 import 'package:numer_app/features/courses/courses.dart';
+import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/features/stats/stats.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 
-class StudyScreen extends StatelessWidget {
+import 'course_page.dart';
+import 'gpa_page.dart';
+import 'study_grades.dart';
+import 'study_overview.dart';
+import 'study_tiles.dart';
+
+const _sidePadding = 18.0;
+const _tileGap = 14.0;
+
+class StudyScreen extends StatefulWidget {
   const StudyScreen({
     super.key,
     required this.modules,
@@ -23,18 +32,40 @@ class StudyScreen extends StatelessWidget {
   final List<ModuleDescriptor> modules;
   final void Function(ModuleDescriptor) onOpenModule;
 
-  void _open(BuildContext context, Widget screen) {
-    Navigator.of(
-      context,
-      rootNavigator: true,
-    ).push(MaterialPageRoute<void>(builder: (_) => screen));
-  }
+  @override
+  State<StudyScreen> createState() => _StudyScreenState();
+}
+
+class _StudyScreenState extends State<StudyScreen>
+    with StudyLoader<StudyScreen, StudyOverview> {
+  @override
+  Future<StudyOverview> loadStudy(AppState state) =>
+      loadStudyOverview(state, DateTime.now());
+
+  void _open(Widget screen) => Navigator.of(
+    context,
+    rootNavigator: true,
+  ).push(MaterialPageRoute<void>(builder: (_) => screen));
+
+  void _openGpa(ModuleDescriptor gpa) =>
+      openGpaPage(context, onEditSemesters: (_) => widget.onOpenModule(gpa));
+
+  bool _hasGrades(GradesOverview? grades) =>
+      grades?.semesters.any((semester) => semester.courses.isNotEmpty) ?? false;
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final l10n = AppLocalizations.of(context)!;
+    final gpa = widget.modules
+        .where((module) => module.id == gradusModule.id)
+        .firstOrNull;
     final hasCourses = state.courses.isNotEmpty;
+    final grades = StudyGrades.watch(
+      context,
+      state.courses,
+      isVisible: gpa != null,
+    );
     return Scaffold(
       body: CustomScrollView(
         slivers: [
@@ -49,73 +80,160 @@ class StudyScreen extends StatelessWidget {
             ],
           ),
           const SliverToBoxAdapter(child: ActiveSessionBar()),
-          ..._courses(context, hasCourses),
-          SliverToBoxAdapter(child: _more(context, hasCourses)),
-          SliverPadding(
-            padding: EdgeInsets.only(bottom: tabBarClearance(context)),
+          if (hasCourses) ...[
+            SliverToBoxAdapter(child: _tiles(grades.overview, gpa)),
+            CourseListSliver(
+              hidden: grades.earlier,
+              letterOf: grades.letterOf,
+              onOpenCourse: (course) => openCoursePage(context, course),
+            ),
+            SliverToBoxAdapter(child: _history(state.courses)),
+          ],
+          SliverToBoxAdapter(
+            child: _modules(
+              gpa: hasCourses && !_hasGrades(grades.overview) ? gpa : null,
+            ),
           ),
+          // an account that is still loading has no courses either
+          if (!hasCourses && state.isHydrated)
+            SliverFillRemaining(hasScrollBody: false, child: _noCourses())
+          else
+            SliverPadding(
+              padding: EdgeInsets.only(bottom: tabBarClearance(context)),
+            ),
         ],
       ),
     );
   }
 
-  // the course list is a sliver, so this section cannot be a NumerSection
-  List<Widget> _courses(BuildContext context, bool hasCourses) {
-    final l10n = AppLocalizations.of(context)!;
-    return [
-      SliverToBoxAdapter(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: NumerSpace.lg),
-          child: Text(l10n.studyCoursesTitle, style: context.text.sectionTitle),
+  Widget _tiles(GradesOverview? grades, ModuleDescriptor? gpa) {
+    final study = this.study;
+    final tiles = [
+      if (grades != null && _hasGrades(grades) && gpa != null)
+        GpaTile(overview: grades, onTap: () => _openGpa(gpa)),
+      if (study != null && study.latest.list.isNotEmpty)
+        WeekTile(
+          week: study.week,
+          now: DateTime.now(),
+          onTap: () => _open(const StatsScreen(onOpenCourse: openCoursePage)),
         ),
-      ),
-      const SliverToBoxAdapter(child: SizedBox(height: NumerSpace.sm)),
-      if (hasCourses)
-        CourseListSliver(onOpenCourse: (c) => showCourseTimeSheet(context, c))
-      else
-        SliverToBoxAdapter(
-          child: NumerEmptyState(
-            message: l10n.noCoursesYet,
-            actionLabel: l10n.addCourse,
-            onAction: () => showAddCourseSheet(context),
-            primaryAction: true,
-          ),
-        ),
-      const SliverToBoxAdapter(child: SizedBox(height: NumerSpace.xl)),
     ];
+    if (tiles.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        _sidePadding,
+        NumerSpace.md,
+        _sidePadding,
+        20,
+      ),
+      child: Row(
+        spacing: _tileGap,
+        children: [for (final tile in tiles) Expanded(child: tile)],
+      ),
+    );
   }
 
-  Widget _more(BuildContext context, bool hasCourses) {
+  Widget _history(List<Course> courses) {
     final l10n = AppLocalizations.of(context)!;
-    return NumerSection(
-      title: l10n.studyMoreTitle,
-      child: NumerBlock(
+    final latest = study?.latest.list;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(_sidePadding, 24, _sidePadding, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          NumerRow(
-            title: l10n.statistics,
-            showChevron: true,
-            onTap: () => _open(context, const StatsScreen()),
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(l10n.history, style: context.text.heading),
+                ),
+              ),
+              NumerPressable(
+                onTap: () => _open(const HistoryScreen()),
+                child: SizedBox(
+                  height: 44,
+                  child: Center(
+                    child: Text(
+                      l10n.studySeeAll,
+                      style: context.text.itemStrong.copyWith(
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-          NumerRow(
-            title: l10n.history,
-            showChevron: true,
-            onTap: () => _open(context, const HistoryScreen()),
-          ),
-          if (hasCourses)
-            NumerRow(
-              title: l10n.courseAnalysis,
-              trailing: NumerStatusLabel(l10n.comingSoon),
-              onTap: () => _open(context, const AiAnalysisScreen()),
+          if (latest != null && latest.isEmpty)
+            Text(
+              l10n.studyNoSessions,
+              style: context.text.item.copyWith(
+                fontWeight: FontWeight.w400,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
-          for (final module in modules)
+          for (final session in latest ?? const <StudySession>[])
+            _session(l10n, session, courses),
+        ],
+      ),
+    );
+  }
+
+  Widget _session(
+    AppLocalizations l10n,
+    StudySession session,
+    List<Course> courses,
+  ) {
+    final course = courses.where((c) => c.id == session.courseId).firstOrNull;
+    return SessionRow(
+      key: ValueKey(session.id),
+      color: course?.color ?? Theme.of(context).colorScheme.outline,
+      title: course?.name ?? l10n.courseFallback,
+      details: [
+        dayName(l10n, session.day),
+        clockTime(l10n, session.start),
+        session.note,
+      ],
+      seconds: session.seconds,
+      onTap: course == null ? null : () => openCoursePage(context, course),
+    );
+  }
+
+  // the gpa is a row until there is a grade for its tile
+  Widget _modules({required ModuleDescriptor? gpa}) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      children: [
+        for (final module in widget.modules)
+          if (module.id != gradusModule.id || module == gpa)
             NumerRow(
               title: module.title(l10n),
               subtitle: module.subtitle(l10n),
               showChevron: true,
-              onTap: () => onOpenModule(module),
+              onTap: () => module == gpa
+                  ? _openGpa(module)
+                  : widget.onOpenModule(module),
             ),
-        ],
-      ),
+      ],
     );
   }
+
+  Widget _noCourses() => Padding(
+    padding: EdgeInsets.fromLTRB(
+      _sidePadding,
+      0,
+      _sidePadding,
+      tabBarClearance(context),
+    ),
+    child: Center(
+      child: Text(
+        AppLocalizations.of(context)!.noCoursesYet,
+        textAlign: TextAlign.center,
+        style: context.text.heading.copyWith(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      ),
+    ),
+  );
 }
