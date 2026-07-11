@@ -41,7 +41,7 @@ String? comparison(AppLocalizations l10n, StatsPeriod period) {
   if (total == 0 && change == 0) return null;
   // less than a minute would read as up 0 min
   if (change.abs() < 60) return l10n.statsSame(range);
-  final time = formatDuration(l10n, change.abs()).replaceAll(' ', '\u00a0');
+  final time = unbrokenDuration(l10n, change.abs());
   return switch ((change > 0, period.shift == 0)) {
     (true, true) => l10n.statsUpNow(range, time),
     (false, true) => l10n.statsDownNow(range, time),
@@ -77,7 +77,7 @@ String bestDayName(AppLocalizations l10n, StatsPeriod period) {
             l10n.localeName,
           ).format(best.date).replaceAll('.', ''),
         );
-  return '$name, ${formatDuration(l10n, best.seconds)}';
+  return '$name, ${unbrokenDuration(l10n, best.seconds)}';
 }
 
 String monthName(AppLocalizations l10n, int month) =>

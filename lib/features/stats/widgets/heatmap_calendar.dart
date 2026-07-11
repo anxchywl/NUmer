@@ -93,6 +93,7 @@ class _HeatmapCalendarState extends State<HeatmapCalendar> {
         _fetchMonth(focusedDay);
       },
       calendarFormat: CalendarFormat.month,
+      daysOfWeekHeight: MediaQuery.textScalerOf(context).scale(20),
       headerStyle: const HeaderStyle(
         formatButtonVisible: false,
         titleCentered: true,

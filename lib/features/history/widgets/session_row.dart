@@ -41,8 +41,8 @@ class SessionRow extends StatelessWidget {
               if (color != null) ...[
                 Container(
                   width: _dotSize,
-                  height: _dotSize,
-                  margin: const EdgeInsets.only(top: NumerSpace.xs),
+                  // the middle of the first line, at any text size
+                  height: MediaQuery.textScalerOf(context).scale(20),
                   decoration: BoxDecoration(
                     color: color,
                     shape: BoxShape.circle,

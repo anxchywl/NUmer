@@ -1,5 +1,9 @@
 import 'package:numer_app/l10n/app_localizations.dart';
 
+// for a duration in a sentence, a number stays with its unit
+String unbrokenDuration(AppLocalizations l10n, int seconds) =>
+    formatDuration(l10n, seconds).replaceAll(' ', '\u00a0');
+
 String formatDuration(AppLocalizations l10n, int seconds) {
   final totalMinutes = seconds ~/ 60;
   final hours = totalMinutes ~/ 60;

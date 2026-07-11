@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/underlined_field.dart';
 import 'package:numer_app/shared/widgets/color_picker_button.dart';
 
 import '../course.dart';
@@ -95,9 +96,9 @@ class _EditCourseSheetState extends State<_EditCourseSheet> {
         RegExp(r'[\p{L}\p{N} ]', unicode: true),
       ),
     ],
-    decoration: InputDecoration(
-      labelText: AppLocalizations.of(context)!.courseName,
-      border: const UnderlineInputBorder(),
+    decoration: underlinedField(
+      context,
+      label: AppLocalizations.of(context)!.courseName,
     ),
   );
 

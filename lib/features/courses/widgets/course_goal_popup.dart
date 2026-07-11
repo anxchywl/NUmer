@@ -5,6 +5,7 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/duration_format.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
@@ -13,6 +14,7 @@ import 'package:numer_app/shared/widgets/figure_text.dart';
 import '../course.dart';
 import '../course_format.dart';
 import '../course_goal.dart';
+import '../study_loader.dart';
 
 const _semesterWeeks = 14;
 
@@ -31,7 +33,8 @@ class _GoalSheet extends StatefulWidget {
   State<_GoalSheet> createState() => _GoalSheetState();
 }
 
-class _GoalSheetState extends State<_GoalSheet> {
+class _GoalSheetState extends State<_GoalSheet>
+    with StudyLoader<_GoalSheet, int> {
   late double _hours;
   late final double _least;
   late final double _most;
@@ -45,6 +48,13 @@ class _GoalSheetState extends State<_GoalSheet> {
     _hours = saved > 0 ? saved : usual;
     _least = math.min(usual * 0.5, _hours);
     _most = math.max(usual * 1.5, _hours);
+  }
+
+  @override
+  Future<int> loadStudy(AppState state) async {
+    final (start, end) = weekBoundsAround(DateTime.now(), state.weekStart);
+    final week = await Storage.secondsByCourseBetween(start, end);
+    return week[widget.course.id] ?? 0;
   }
 
   Future<void> _save() async {
@@ -96,22 +106,21 @@ class _GoalSheetState extends State<_GoalSheet> {
   }
 
   Widget _name(BuildContext context) {
-    final course = widget.course;
+    final l10n = AppLocalizations.of(context)!;
+    final done = study;
     return Column(
       children: [
         Text(
-          course.name,
+          widget.course.name,
           textAlign: TextAlign.center,
           style: context.text.itemStrong,
         ),
-        if (course.hasCredits) ...[
-          const SizedBox(height: 2),
-          Text(
-            expShortLabel(context, course.expLevel!),
-            textAlign: TextAlign.center,
-            style: context.text.label,
-          ),
-        ],
+        const SizedBox(height: 2),
+        Text(
+          done == null ? '' : l10n.goalWeekSoFar(formatDuration(l10n, done)),
+          textAlign: TextAlign.center,
+          style: context.text.label.copyWith(fontWeight: FontWeight.w400),
+        ),
       ],
     );
   }

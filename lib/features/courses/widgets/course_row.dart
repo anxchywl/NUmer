@@ -123,30 +123,45 @@ class CourseRow extends StatelessWidget {
 
   Widget _name(BuildContext context) {
     final credits = _credits;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Text(
-            course.name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: context.text.rowTitle.copyWith(
-              fontWeight: FontWeight.w600,
-              height: 22 / 16,
-            ),
-          ),
-        ),
-        // the room of the pill, which lies over the row
-        if (credits != null) ...[
-          const SizedBox(width: NumerSpace.sm),
-          Visibility.maintain(
-            visible: false,
-            child: CreditsPillFace(credits: credits),
-          ),
-        ],
-      ],
+    final style = context.text.rowTitle.copyWith(
+      fontWeight: context.text.itemStrong.fontWeight,
+      height: 22 / 16,
+      letterSpacing: 0,
     );
+    final name = Text(
+      course.name,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: style,
+    );
+    if (credits == null) return name;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final pill = CreditsPillFace.widthOf(context, credits);
+        final room = constraints.maxWidth - pill - NumerSpace.sm;
+        final isTight = _longestWord(context, style) > room;
+        // the pill lies over the row, a name that would break in a word goes under it
+        return Padding(
+          padding: isTight
+              ? EdgeInsets.only(
+                  top: MediaQuery.textScalerOf(context).scale(NumerSpace.xl),
+                )
+              : EdgeInsetsDirectional.only(end: pill + NumerSpace.sm),
+          child: name,
+        );
+      },
+    );
+  }
+
+  double _longestWord(BuildContext context, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: course.name, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final width = painter.minIntrinsicWidth;
+    painter.dispose();
+    return width;
   }
 
   Widget _summary(BuildContext context) {
@@ -162,7 +177,7 @@ class CourseRow extends StatelessWidget {
           ? l10n.courseNotStudiedToday
           : l10n.courseStudied(
               state.homeSummaryLabel(context),
-              formatDuration(l10n, seconds),
+              unbrokenDuration(l10n, seconds),
             ),
       style: _quiet(context),
     );
@@ -178,8 +193,8 @@ class CourseRow extends StatelessWidget {
     final figures = this.figures;
     if (figures == null) return Text('', style: _quiet(context));
     final seconds = figures.progress[course.id] ?? 0;
-    final done = formatDuration(l10n, seconds);
-    final whole = formatDuration(l10n, goal);
+    final done = unbrokenDuration(l10n, seconds);
+    final whole = unbrokenDuration(l10n, goal);
     return Row(
       children: [
         Flexible(

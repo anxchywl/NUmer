@@ -27,6 +27,21 @@ class CreditsPillFace extends StatelessWidget {
 
   final double credits;
 
+  // what a row beside it leaves free
+  static double widthOf(BuildContext context, double credits) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: _label(context, credits),
+        style: context.text.labelStrong,
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final width = painter.width + NumerSpace.sm * 2;
+    painter.dispose();
+    return width;
+  }
+
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: NumerSpace.sm, vertical: 3),
@@ -34,12 +49,12 @@ class CreditsPillFace extends StatelessWidget {
       color: Theme.of(context).colorScheme.surfaceContainerHigh,
       borderRadius: BorderRadius.circular(NumerRadius.md),
     ),
-    child: Text(
-      AppLocalizations.of(context)!.homeGpaCredits(credits, _plain(credits)),
-      style: context.text.labelStrong,
-    ),
+    child: Text(_label(context, credits), style: context.text.labelStrong),
   );
 
-  static String _plain(double credits) =>
-      credits.toStringAsFixed(credits % 1 == 0 ? 0 : 1);
+  static String _label(BuildContext context, double credits) =>
+      AppLocalizations.of(context)!.homeGpaCredits(
+        credits,
+        credits.toStringAsFixed(credits % 1 == 0 ? 0 : 1),
+      );
 }

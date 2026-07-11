@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/underlined_field.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 import 'package:numer_app/shared/widgets/figure_text.dart';
 
@@ -101,6 +102,8 @@ class _SessionSheetState extends State<SessionSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    // the focus mode does not tell when only the keyboard moves
+    MediaQuery.viewInsetsOf(context);
     return NumerSheetBody(
       title: widget.hasNote ? l10n.sessionNoteTitle : l10n.sessionTitle,
       focusMode: _focus,
@@ -149,9 +152,9 @@ class _SessionSheetState extends State<SessionSheet> {
   Widget _field(BuildContext context) => TextField(
     controller: _note,
     focusNode: _focus.nodeFor('note'),
-    decoration: InputDecoration(
-      hintText: AppLocalizations.of(context)!.sessionNotesHint,
-      border: const UnderlineInputBorder(),
+    decoration: underlinedField(
+      context,
+      hint: AppLocalizations.of(context)!.sessionNotesHint,
     ),
     minLines: 1,
     maxLines: 4,

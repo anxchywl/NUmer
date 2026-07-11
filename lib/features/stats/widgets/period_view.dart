@@ -34,9 +34,7 @@ class PeriodTotal extends StatelessWidget {
         FigureText(
           parts: durationParts(l10n, period.total),
           numberStyle: context.text.figureLarge,
-          unitStyle: context.text.figureSmall.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+          unitStyle: context.text.figureSmall,
         ),
         if (change != null)
           Padding(
@@ -188,25 +186,31 @@ class PeriodDays extends StatelessWidget {
       MergeSemantics(
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 52),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: context.text.rowTitle.copyWith(
-                    fontWeight: FontWeight.w500,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: NumerSpace.sm),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    title,
+                    style: context.text.rowTitle.copyWith(
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: 0,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: NumerSpace.md),
-              Flexible(
-                child: Text(
-                  value,
-                  textAlign: TextAlign.end,
-                  style: _muted(context),
+                const SizedBox(width: NumerSpace.md),
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    value,
+                    textAlign: TextAlign.end,
+                    style: _muted(context),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       );
