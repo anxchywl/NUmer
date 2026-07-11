@@ -411,21 +411,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Вы уже создали анализ для этого периода.';
 
   @override
-  String get dayStatsTipLine1 =>
-      '• Календарь показывает вашу учебную активность. Чем зеленее день, тем больше вы учились.';
-
-  @override
-  String get dayStatsTipLine2 =>
-      '• Вы можете редактировать время сессии и заметки в Истории.';
-
-  @override
-  String get dayStatsTipLine3 =>
-      '• Вы можете нажать на любой курс, и экран истории покажет сессии только по этому курсу.';
-
-  @override
-  String get setGoals => 'Цели';
-
-  @override
   String get daily => 'День';
 
   @override
@@ -435,7 +420,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get studyTimer => 'Таймер учебы';
 
   @override
-  String get noCoursesYet => 'Курсов пока нет.';
+  String get noCoursesYet => 'Курсов пока нет';
 
   @override
   String get chooseACourse => 'Выберите курс';
@@ -612,23 +597,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get expLevelDefault => 'Уверенно';
 
   @override
-  String get dayStatistics => 'Статистика дня';
-
-  @override
-  String get periodStatistics => 'Статистика периода';
-
-  @override
   String get tip => 'Совет';
-
-  @override
-  String get chartTip =>
-      '• Удерживайте палец на графике и ведите влево или вправо для перемещения между днями или месяцами.';
-
-  @override
-  String get courseStatistics => 'Статистика курсов';
-
-  @override
-  String get previousDay => 'Предыдущий день';
 
   @override
   String get nextDay => 'Следующий день';
@@ -646,25 +615,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get year => 'Год';
 
   @override
-  String get previousWeek => 'предыдущая неделя';
+  String get previousWeek => 'Предыдущая неделя';
 
   @override
-  String get previousMonth => 'предыдущий месяц';
+  String get previousMonth => 'Предыдущий месяц';
 
   @override
-  String get previousYear => 'предыдущий год';
+  String get previousYear => 'Предыдущий год';
 
   @override
-  String get nextWeek => 'следующая неделя';
+  String get nextWeek => 'Следующая неделя';
 
   @override
-  String get nextMonth => 'следующий месяц';
+  String get nextMonth => 'Следующий месяц';
 
   @override
-  String get nextYear => 'следующий год';
-
-  @override
-  String get noData => 'Нет данных';
+  String get nextYear => 'Следующий год';
 
   @override
   String get hours => 'Часы';
@@ -678,31 +644,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get avgPerDay => 'Среднее в день';
-
-  @override
-  String get mostStudied => 'Больше всего';
-
-  @override
-  String get leastStudied => 'Меньше всего';
-
-  @override
-  String get adjustWeeklyGoal => 'Настройте еженедельную цель';
-
-  @override
-  String get targetPerWeek => 'Цель в неделю';
-
-  @override
-  String get targetPerDay => 'Цель в день';
+  String get targetPerDay => 'В день';
 
   @override
   String semester(int weeks) {
-    return 'Семестр (~$weeks нед)';
-  }
-
-  @override
-  String hPerWeek(String hours) {
-    return '$hours ч/нед';
+    return 'Семестр, $weeks недель';
   }
 
   @override
@@ -940,9 +886,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dailyGoal => 'В день';
 
   @override
-  String get weeklyGoal => 'В неделю';
-
-  @override
   String get hUnit => 'ч';
 
   @override
@@ -991,21 +934,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mon => 'Пн';
 
   @override
-  String get tue => 'Вт';
-
-  @override
-  String get wed => 'Ср';
-
-  @override
-  String get thu => 'Чт';
-
-  @override
-  String get fri => 'Пт';
-
-  @override
-  String get sat => 'Сб';
-
-  @override
   String get sunday => 'Воскресенье';
 
   @override
@@ -1027,40 +955,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get saturday => 'Суббота';
 
   @override
-  String get january => 'Январь';
-
-  @override
-  String get february => 'Февраль';
-
-  @override
-  String get march => 'Март';
-
-  @override
-  String get april => 'Апрель';
-
-  @override
   String get may => 'Май';
 
   @override
   String get june => 'Июнь';
 
   @override
-  String get july => 'Июль';
-
-  @override
   String get august => 'Август';
-
-  @override
-  String get september => 'Сентябрь';
-
-  @override
-  String get october => 'Октябрь';
-
-  @override
-  String get november => 'Ноябрь';
-
-  @override
-  String get december => 'Декабрь';
 
   @override
   String get total => 'Всего';
@@ -1108,19 +1009,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get monthDataTable => 'Месяц';
 
   @override
-  String get overThisWeek => 'за эту неделю';
-
-  @override
-  String get overThisMonth => 'за этот месяц';
-
-  @override
-  String get overThisYear => 'за этот год';
-
-  @override
   String get hour => 'час';
-
-  @override
-  String get hours_plural => 'часов';
 
   @override
   String get minute => 'минута';
@@ -1132,58 +1021,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get second => 'секунда';
 
   @override
-  String get seconds_plural => 'секунд';
-
-  @override
-  String get jan => 'Янв';
-
-  @override
-  String get feb => 'Фев';
-
-  @override
-  String get mar => 'Мар';
-
-  @override
-  String get apr => 'Апр';
-
-  @override
-  String get mayShort => 'Май';
-
-  @override
-  String get jun => 'Июн';
-
-  @override
-  String get jul => 'Июл';
-
-  @override
-  String get aug => 'Авг';
-
-  @override
-  String get sep => 'Сен';
-
-  @override
-  String get oct => 'Окт';
-
-  @override
-  String get nov => 'Ноя';
-
-  @override
-  String get dec => 'Дек';
-
-  @override
   String get via => 'через';
-
-  @override
-  String get viaTimer => 'через Таймер';
-
-  @override
-  String get viaStopwatch => 'через Секундомер';
-
-  @override
-  String get viaPomodoro => 'Через Помидоро';
-
-  @override
-  String get viaManualRecording => 'Через ручной ввод';
 
   @override
   String get startTime => 'Начало';
@@ -1202,9 +1040,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get credits => 'Кредит';
-
-  @override
-  String get credits_plural => 'Кредитов';
 
   @override
   String get deleteSession => 'Удалить сеанс?';
@@ -1464,16 +1299,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get invalidEmailFormat => 'Введите корректный email.';
 
   @override
-  String get sessionNotes => 'Заметки к сессии';
-
-  @override
   String get sessionNotesHint => 'Добавьте заметки к этой сессии';
-
-  @override
-  String get sendNotes => 'Отправить заметки';
-
-  @override
-  String get updateNotes => 'Обновить заметки';
 
   @override
   String get notesSaved => 'Заметки сохранены';
@@ -2435,9 +2261,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get studyCoursesTitle => 'Курсы';
 
   @override
-  String get studyMoreTitle => 'Ещё';
-
-  @override
   String get studySeeAll => 'Показать все';
 
   @override
@@ -2563,9 +2386,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get statsCalendar => 'Дни учёбы';
-
-  @override
-  String get comingSoon => 'Скоро';
 
   @override
   String get navCampus => 'Кампус';
