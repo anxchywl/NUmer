@@ -410,21 +410,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'ve already generated an analysis for this period.';
 
   @override
-  String get dayStatsTipLine1 =>
-      '• The calendar highlights your study activity. The greener the day, the more you studied.';
-
-  @override
-  String get dayStatsTipLine2 =>
-      '• You can edit session time and notes in the History screen.';
-
-  @override
-  String get dayStatsTipLine3 =>
-      '• You can tap on any course, and the history screen will show only the sessions for that course.';
-
-  @override
-  String get setGoals => 'Set goals';
-
-  @override
   String get daily => 'Daily';
 
   @override
@@ -434,7 +419,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studyTimer => 'Study timer';
 
   @override
-  String get noCoursesYet => 'No courses yet.';
+  String get noCoursesYet => 'No courses yet';
 
   @override
   String get chooseACourse => 'Choose a course';
@@ -612,23 +597,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expLevelDefault => 'Comfortable';
 
   @override
-  String get dayStatistics => 'Day statistics';
-
-  @override
-  String get periodStatistics => 'Period statistics';
-
-  @override
   String get tip => 'Tip';
-
-  @override
-  String get chartTip =>
-      '• Hold your finger on the chart and slide left or right to move between days or months.';
-
-  @override
-  String get courseStatistics => 'Course statistics';
-
-  @override
-  String get previousDay => 'Previous day';
 
   @override
   String get nextDay => 'Next day';
@@ -646,25 +615,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get year => 'Year';
 
   @override
-  String get previousWeek => 'previous week';
+  String get previousWeek => 'Previous week';
 
   @override
-  String get previousMonth => 'previous month';
+  String get previousMonth => 'Previous month';
 
   @override
-  String get previousYear => 'previous year';
+  String get previousYear => 'Previous year';
 
   @override
-  String get nextWeek => 'next week';
+  String get nextWeek => 'Next week';
 
   @override
-  String get nextMonth => 'next month';
+  String get nextMonth => 'Next month';
 
   @override
-  String get nextYear => 'next year';
-
-  @override
-  String get noData => 'No data';
+  String get nextYear => 'Next year';
 
   @override
   String get hours => 'Hours';
@@ -678,31 +644,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get avgPerDay => 'Average per day';
-
-  @override
-  String get mostStudied => 'Most studied';
-
-  @override
-  String get leastStudied => 'Least studied';
-
-  @override
-  String get adjustWeeklyGoal => 'Adjust weekly goal';
-
-  @override
-  String get targetPerWeek => 'Target per week';
-
-  @override
-  String get targetPerDay => 'Target per day';
+  String get targetPerDay => 'A day';
 
   @override
   String semester(int weeks) {
-    return 'Semester (~$weeks wks)';
-  }
-
-  @override
-  String hPerWeek(String hours) {
-    return '$hours h/week';
+    return 'Semester, $weeks weeks';
   }
 
   @override
@@ -937,9 +883,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyGoal => 'Daily';
 
   @override
-  String get weeklyGoal => 'Weekly';
-
-  @override
   String get hUnit => 'h';
 
   @override
@@ -990,21 +933,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mon => 'Mon';
 
   @override
-  String get tue => 'Tue';
-
-  @override
-  String get wed => 'Wed';
-
-  @override
-  String get thu => 'Thu';
-
-  @override
-  String get fri => 'Fri';
-
-  @override
-  String get sat => 'Sat';
-
-  @override
   String get sunday => 'Sunday';
 
   @override
@@ -1026,40 +954,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saturday => 'Saturday';
 
   @override
-  String get january => 'January';
-
-  @override
-  String get february => 'February';
-
-  @override
-  String get march => 'March';
-
-  @override
-  String get april => 'April';
-
-  @override
   String get may => 'May';
 
   @override
   String get june => 'June';
 
   @override
-  String get july => 'July';
-
-  @override
   String get august => 'August';
-
-  @override
-  String get september => 'September';
-
-  @override
-  String get october => 'October';
-
-  @override
-  String get november => 'November';
-
-  @override
-  String get december => 'December';
 
   @override
   String get total => 'Total';
@@ -1107,19 +1008,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get monthDataTable => 'Month';
 
   @override
-  String get overThisWeek => 'over this week';
-
-  @override
-  String get overThisMonth => 'over this month';
-
-  @override
-  String get overThisYear => 'over this year';
-
-  @override
   String get hour => 'hour';
-
-  @override
-  String get hours_plural => 'hours';
 
   @override
   String get minute => 'minute';
@@ -1131,58 +1020,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get second => 'second';
 
   @override
-  String get seconds_plural => 'seconds';
-
-  @override
-  String get jan => 'Jan';
-
-  @override
-  String get feb => 'Feb';
-
-  @override
-  String get mar => 'Mar';
-
-  @override
-  String get apr => 'Apr';
-
-  @override
-  String get mayShort => 'May';
-
-  @override
-  String get jun => 'Jun';
-
-  @override
-  String get jul => 'Jul';
-
-  @override
-  String get aug => 'Aug';
-
-  @override
-  String get sep => 'Sep';
-
-  @override
-  String get oct => 'Oct';
-
-  @override
-  String get nov => 'Nov';
-
-  @override
-  String get dec => 'Dec';
-
-  @override
   String get via => 'via';
-
-  @override
-  String get viaTimer => 'via Timer';
-
-  @override
-  String get viaStopwatch => 'via Stopwatch';
-
-  @override
-  String get viaPomodoro => 'via Pomodoro';
-
-  @override
-  String get viaManualRecording => 'via manual recording';
 
   @override
   String get startTime => 'Start';
@@ -1201,9 +1039,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get credits => 'Credit';
-
-  @override
-  String get credits_plural => 'Credits';
 
   @override
   String get deleteSession => 'Delete session?';
@@ -1462,16 +1297,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidEmailFormat => 'Enter a valid email address.';
 
   @override
-  String get sessionNotes => 'Session notes';
-
-  @override
   String get sessionNotesHint => 'Add notes for this session';
-
-  @override
-  String get sendNotes => 'Send notes';
-
-  @override
-  String get updateNotes => 'Update notes';
 
   @override
   String get notesSaved => 'Notes saved';
@@ -2427,9 +2253,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studyCoursesTitle => 'Courses';
 
   @override
-  String get studyMoreTitle => 'More';
-
-  @override
   String get studySeeAll => 'See all';
 
   @override
@@ -2554,9 +2377,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsCalendar => 'Study days';
-
-  @override
-  String get comingSoon => 'Coming soon';
 
   @override
   String get navCampus => 'Campus';

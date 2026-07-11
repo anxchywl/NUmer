@@ -409,21 +409,6 @@ class AppLocalizationsKk extends AppLocalizations {
       'Бұл кезең үшін талдау бұрын жасалған.';
 
   @override
-  String get dayStatsTipLine1 =>
-      '• Күнтізбе оқу белсенділігін көрсетеді. Күн неғұрлым жасыл болса, соғұрлым көп оқыдыңыз.';
-
-  @override
-  String get dayStatsTipLine2 =>
-      '• Сессия уақытын және жазбаларды Тарих бөлімінде өңдей аласыз.';
-
-  @override
-  String get dayStatsTipLine3 =>
-      '• Кез келген курсты түртсеңіз, тарих экранында тек сол курстың сессиялары көрсетіледі.';
-
-  @override
-  String get setGoals => 'Мақсат қою';
-
-  @override
   String get daily => 'Күндік';
 
   @override
@@ -433,7 +418,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get studyTimer => 'Оқу таймері';
 
   @override
-  String get noCoursesYet => 'Әзірге курс жоқ.';
+  String get noCoursesYet => 'Әзірге курс жоқ';
 
   @override
   String get chooseACourse => 'Курсты таңдаңыз';
@@ -610,23 +595,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get expLevelDefault => 'Сенімді';
 
   @override
-  String get dayStatistics => 'Күндік статистика';
-
-  @override
-  String get periodStatistics => 'Кезең статистикасы';
-
-  @override
   String get tip => 'Кеңес';
-
-  @override
-  String get chartTip =>
-      '• Графикте саусағыңызды ұстап тұрып, күндер немесе айлар арасында ауысу үшін солға немесе оңға сырғытыңыз.';
-
-  @override
-  String get courseStatistics => 'Курс статистикасы';
-
-  @override
-  String get previousDay => 'Алдыңғы күн';
 
   @override
   String get nextDay => 'Келесі күн';
@@ -644,25 +613,22 @@ class AppLocalizationsKk extends AppLocalizations {
   String get year => 'Жыл';
 
   @override
-  String get previousWeek => 'алдыңғы апта';
+  String get previousWeek => 'Алдыңғы апта';
 
   @override
-  String get previousMonth => 'алдыңғы ай';
+  String get previousMonth => 'Алдыңғы ай';
 
   @override
-  String get previousYear => 'алдыңғы жыл';
+  String get previousYear => 'Алдыңғы жыл';
 
   @override
-  String get nextWeek => 'келесі апта';
+  String get nextWeek => 'Келесі апта';
 
   @override
-  String get nextMonth => 'келесі ай';
+  String get nextMonth => 'Келесі ай';
 
   @override
-  String get nextYear => 'келесі жыл';
-
-  @override
-  String get noData => 'Дерек жоқ';
+  String get nextYear => 'Келесі жыл';
 
   @override
   String get hours => 'Сағат';
@@ -676,31 +642,11 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String get avgPerDay => 'Күніне орташа';
-
-  @override
-  String get mostStudied => 'Ең көп';
-
-  @override
-  String get leastStudied => 'Ең аз';
-
-  @override
-  String get adjustWeeklyGoal => 'Апталық мақсатты түзету';
-
-  @override
-  String get targetPerWeek => 'Апталық мақсат';
-
-  @override
-  String get targetPerDay => 'Күндік мақсат';
+  String get targetPerDay => 'Күніне';
 
   @override
   String semester(int weeks) {
-    return 'Семестр (~$weeks апта)';
-  }
-
-  @override
-  String hPerWeek(String hours) {
-    return '$hours сағ/апта';
+    return 'Семестр, $weeks апта';
   }
 
   @override
@@ -935,9 +881,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get dailyGoal => 'Күндік';
 
   @override
-  String get weeklyGoal => 'Апталық';
-
-  @override
   String get hUnit => 'сағ';
 
   @override
@@ -988,21 +931,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get mon => 'Дс';
 
   @override
-  String get tue => 'Сс';
-
-  @override
-  String get wed => 'Ср';
-
-  @override
-  String get thu => 'Бс';
-
-  @override
-  String get fri => 'Жм';
-
-  @override
-  String get sat => 'Сн';
-
-  @override
   String get sunday => 'Жексенбі';
 
   @override
@@ -1024,40 +952,13 @@ class AppLocalizationsKk extends AppLocalizations {
   String get saturday => 'Сенбі';
 
   @override
-  String get january => 'Қаңтар';
-
-  @override
-  String get february => 'Ақпан';
-
-  @override
-  String get march => 'Наурыз';
-
-  @override
-  String get april => 'Сәуір';
-
-  @override
   String get may => 'Мамыр';
 
   @override
   String get june => 'Маусым';
 
   @override
-  String get july => 'Шілде';
-
-  @override
   String get august => 'Тамыз';
-
-  @override
-  String get september => 'Қыркүйек';
-
-  @override
-  String get october => 'Қазан';
-
-  @override
-  String get november => 'Қараша';
-
-  @override
-  String get december => 'Желтоқсан';
 
   @override
   String get total => 'Барлығы';
@@ -1105,19 +1006,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get monthDataTable => 'Ай';
 
   @override
-  String get overThisWeek => 'осы аптада';
-
-  @override
-  String get overThisMonth => 'осы айда';
-
-  @override
-  String get overThisYear => 'осы жылы';
-
-  @override
   String get hour => 'сағат';
-
-  @override
-  String get hours_plural => 'сағат';
 
   @override
   String get minute => 'минут';
@@ -1129,58 +1018,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get second => 'секунд';
 
   @override
-  String get seconds_plural => 'секунд';
-
-  @override
-  String get jan => 'Қаң';
-
-  @override
-  String get feb => 'Ақп';
-
-  @override
-  String get mar => 'Нау';
-
-  @override
-  String get apr => 'Сәу';
-
-  @override
-  String get mayShort => 'Мам';
-
-  @override
-  String get jun => 'Мау';
-
-  @override
-  String get jul => 'Шіл';
-
-  @override
-  String get aug => 'Там';
-
-  @override
-  String get sep => 'Қыр';
-
-  @override
-  String get oct => 'Қаз';
-
-  @override
-  String get nov => 'Қар';
-
-  @override
-  String get dec => 'Жел';
-
-  @override
   String get via => 'арқылы';
-
-  @override
-  String get viaTimer => 'Таймер арқылы';
-
-  @override
-  String get viaStopwatch => 'Секундомер арқылы';
-
-  @override
-  String get viaPomodoro => 'Помодоро арқылы';
-
-  @override
-  String get viaManualRecording => 'қолмен жазу арқылы';
 
   @override
   String get startTime => 'Бастау';
@@ -1199,9 +1037,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get credits => 'Кредит';
-
-  @override
-  String get credits_plural => 'Кредиттер';
 
   @override
   String get deleteSession => 'Сеансты жою керек пе?';
@@ -1462,16 +1297,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get invalidEmailFormat => 'Дұрыс email енгізіңіз.';
 
   @override
-  String get sessionNotes => 'Сессия жазбалары';
-
-  @override
   String get sessionNotesHint => 'Осы сессияға жазба қосыңыз';
-
-  @override
-  String get sendNotes => 'Жазбаларды жіберу';
-
-  @override
-  String get updateNotes => 'Жазбаларды жаңарту';
 
   @override
   String get notesSaved => 'Жазбалар сақталды';
@@ -2418,9 +2244,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get studyCoursesTitle => 'Курстар';
 
   @override
-  String get studyMoreTitle => 'Тағы';
-
-  @override
   String get studySeeAll => 'Барлығын көру';
 
   @override
@@ -2546,9 +2369,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get statsCalendar => 'Оқу күндері';
-
-  @override
-  String get comingSoon => 'Жақында';
 
   @override
   String get navCampus => 'Кампус';

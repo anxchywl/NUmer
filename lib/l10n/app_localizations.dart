@@ -838,30 +838,6 @@ abstract class AppLocalizations {
   /// **'You\'ve already generated an analysis for this period.'**
   String get analysisAlreadyGenerated;
 
-  /// No description provided for @dayStatsTipLine1.
-  ///
-  /// In en, this message translates to:
-  /// **'• The calendar highlights your study activity. The greener the day, the more you studied.'**
-  String get dayStatsTipLine1;
-
-  /// No description provided for @dayStatsTipLine2.
-  ///
-  /// In en, this message translates to:
-  /// **'• You can edit session time and notes in the History screen.'**
-  String get dayStatsTipLine2;
-
-  /// No description provided for @dayStatsTipLine3.
-  ///
-  /// In en, this message translates to:
-  /// **'• You can tap on any course, and the history screen will show only the sessions for that course.'**
-  String get dayStatsTipLine3;
-
-  /// No description provided for @setGoals.
-  ///
-  /// In en, this message translates to:
-  /// **'Set goals'**
-  String get setGoals;
-
   /// No description provided for @daily.
   ///
   /// In en, this message translates to:
@@ -883,7 +859,7 @@ abstract class AppLocalizations {
   /// No description provided for @noCoursesYet.
   ///
   /// In en, this message translates to:
-  /// **'No courses yet.'**
+  /// **'No courses yet'**
   String get noCoursesYet;
 
   /// No description provided for @chooseACourse.
@@ -1210,41 +1186,11 @@ abstract class AppLocalizations {
   /// **'Comfortable'**
   String get expLevelDefault;
 
-  /// No description provided for @dayStatistics.
-  ///
-  /// In en, this message translates to:
-  /// **'Day statistics'**
-  String get dayStatistics;
-
-  /// No description provided for @periodStatistics.
-  ///
-  /// In en, this message translates to:
-  /// **'Period statistics'**
-  String get periodStatistics;
-
   /// No description provided for @tip.
   ///
   /// In en, this message translates to:
   /// **'Tip'**
   String get tip;
-
-  /// No description provided for @chartTip.
-  ///
-  /// In en, this message translates to:
-  /// **'• Hold your finger on the chart and slide left or right to move between days or months.'**
-  String get chartTip;
-
-  /// No description provided for @courseStatistics.
-  ///
-  /// In en, this message translates to:
-  /// **'Course statistics'**
-  String get courseStatistics;
-
-  /// No description provided for @previousDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Previous day'**
-  String get previousDay;
 
   /// No description provided for @nextDay.
   ///
@@ -1279,44 +1225,38 @@ abstract class AppLocalizations {
   /// No description provided for @previousWeek.
   ///
   /// In en, this message translates to:
-  /// **'previous week'**
+  /// **'Previous week'**
   String get previousWeek;
 
   /// No description provided for @previousMonth.
   ///
   /// In en, this message translates to:
-  /// **'previous month'**
+  /// **'Previous month'**
   String get previousMonth;
 
   /// No description provided for @previousYear.
   ///
   /// In en, this message translates to:
-  /// **'previous year'**
+  /// **'Previous year'**
   String get previousYear;
 
   /// No description provided for @nextWeek.
   ///
   /// In en, this message translates to:
-  /// **'next week'**
+  /// **'Next week'**
   String get nextWeek;
 
   /// No description provided for @nextMonth.
   ///
   /// In en, this message translates to:
-  /// **'next month'**
+  /// **'Next month'**
   String get nextMonth;
 
   /// No description provided for @nextYear.
   ///
   /// In en, this message translates to:
-  /// **'next year'**
+  /// **'Next year'**
   String get nextYear;
-
-  /// No description provided for @noData.
-  ///
-  /// In en, this message translates to:
-  /// **'No data'**
-  String get noData;
 
   /// No description provided for @hours.
   ///
@@ -1336,53 +1276,17 @@ abstract class AppLocalizations {
   /// **'Total this {period}'**
   String totalThisPeriod(String period);
 
-  /// No description provided for @avgPerDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Average per day'**
-  String get avgPerDay;
-
-  /// No description provided for @mostStudied.
-  ///
-  /// In en, this message translates to:
-  /// **'Most studied'**
-  String get mostStudied;
-
-  /// No description provided for @leastStudied.
-  ///
-  /// In en, this message translates to:
-  /// **'Least studied'**
-  String get leastStudied;
-
-  /// No description provided for @adjustWeeklyGoal.
-  ///
-  /// In en, this message translates to:
-  /// **'Adjust weekly goal'**
-  String get adjustWeeklyGoal;
-
-  /// No description provided for @targetPerWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'Target per week'**
-  String get targetPerWeek;
-
   /// No description provided for @targetPerDay.
   ///
   /// In en, this message translates to:
-  /// **'Target per day'**
+  /// **'A day'**
   String get targetPerDay;
 
   /// No description provided for @semester.
   ///
   /// In en, this message translates to:
-  /// **'Semester (~{weeks} wks)'**
+  /// **'Semester, {weeks} weeks'**
   String semester(int weeks);
-
-  /// No description provided for @hPerWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'{hours} h/week'**
-  String hPerWeek(String hours);
 
   /// No description provided for @createGroup.
   ///
@@ -1798,12 +1702,6 @@ abstract class AppLocalizations {
   /// **'Daily'**
   String get dailyGoal;
 
-  /// No description provided for @weeklyGoal.
-  ///
-  /// In en, this message translates to:
-  /// **'Weekly'**
-  String get weeklyGoal;
-
   /// No description provided for @hUnit.
   ///
   /// In en, this message translates to:
@@ -1888,36 +1786,6 @@ abstract class AppLocalizations {
   /// **'Mon'**
   String get mon;
 
-  /// No description provided for @tue.
-  ///
-  /// In en, this message translates to:
-  /// **'Tue'**
-  String get tue;
-
-  /// No description provided for @wed.
-  ///
-  /// In en, this message translates to:
-  /// **'Wed'**
-  String get wed;
-
-  /// No description provided for @thu.
-  ///
-  /// In en, this message translates to:
-  /// **'Thu'**
-  String get thu;
-
-  /// No description provided for @fri.
-  ///
-  /// In en, this message translates to:
-  /// **'Fri'**
-  String get fri;
-
-  /// No description provided for @sat.
-  ///
-  /// In en, this message translates to:
-  /// **'Sat'**
-  String get sat;
-
   /// No description provided for @sunday.
   ///
   /// In en, this message translates to:
@@ -1960,30 +1828,6 @@ abstract class AppLocalizations {
   /// **'Saturday'**
   String get saturday;
 
-  /// No description provided for @january.
-  ///
-  /// In en, this message translates to:
-  /// **'January'**
-  String get january;
-
-  /// No description provided for @february.
-  ///
-  /// In en, this message translates to:
-  /// **'February'**
-  String get february;
-
-  /// No description provided for @march.
-  ///
-  /// In en, this message translates to:
-  /// **'March'**
-  String get march;
-
-  /// No description provided for @april.
-  ///
-  /// In en, this message translates to:
-  /// **'April'**
-  String get april;
-
   /// No description provided for @may.
   ///
   /// In en, this message translates to:
@@ -1996,41 +1840,11 @@ abstract class AppLocalizations {
   /// **'June'**
   String get june;
 
-  /// No description provided for @july.
-  ///
-  /// In en, this message translates to:
-  /// **'July'**
-  String get july;
-
   /// No description provided for @august.
   ///
   /// In en, this message translates to:
   /// **'August'**
   String get august;
-
-  /// No description provided for @september.
-  ///
-  /// In en, this message translates to:
-  /// **'September'**
-  String get september;
-
-  /// No description provided for @october.
-  ///
-  /// In en, this message translates to:
-  /// **'October'**
-  String get october;
-
-  /// No description provided for @november.
-  ///
-  /// In en, this message translates to:
-  /// **'November'**
-  String get november;
-
-  /// No description provided for @december.
-  ///
-  /// In en, this message translates to:
-  /// **'December'**
-  String get december;
 
   /// No description provided for @total.
   ///
@@ -2122,35 +1936,11 @@ abstract class AppLocalizations {
   /// **'Month'**
   String get monthDataTable;
 
-  /// No description provided for @overThisWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'over this week'**
-  String get overThisWeek;
-
-  /// No description provided for @overThisMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'over this month'**
-  String get overThisMonth;
-
-  /// No description provided for @overThisYear.
-  ///
-  /// In en, this message translates to:
-  /// **'over this year'**
-  String get overThisYear;
-
   /// No description provided for @hour.
   ///
   /// In en, this message translates to:
   /// **'hour'**
   String get hour;
-
-  /// No description provided for @hours_plural.
-  ///
-  /// In en, this message translates to:
-  /// **'hours'**
-  String get hours_plural;
 
   /// No description provided for @minute.
   ///
@@ -2170,113 +1960,11 @@ abstract class AppLocalizations {
   /// **'second'**
   String get second;
 
-  /// No description provided for @seconds_plural.
-  ///
-  /// In en, this message translates to:
-  /// **'seconds'**
-  String get seconds_plural;
-
-  /// No description provided for @jan.
-  ///
-  /// In en, this message translates to:
-  /// **'Jan'**
-  String get jan;
-
-  /// No description provided for @feb.
-  ///
-  /// In en, this message translates to:
-  /// **'Feb'**
-  String get feb;
-
-  /// No description provided for @mar.
-  ///
-  /// In en, this message translates to:
-  /// **'Mar'**
-  String get mar;
-
-  /// No description provided for @apr.
-  ///
-  /// In en, this message translates to:
-  /// **'Apr'**
-  String get apr;
-
-  /// No description provided for @mayShort.
-  ///
-  /// In en, this message translates to:
-  /// **'May'**
-  String get mayShort;
-
-  /// No description provided for @jun.
-  ///
-  /// In en, this message translates to:
-  /// **'Jun'**
-  String get jun;
-
-  /// No description provided for @jul.
-  ///
-  /// In en, this message translates to:
-  /// **'Jul'**
-  String get jul;
-
-  /// No description provided for @aug.
-  ///
-  /// In en, this message translates to:
-  /// **'Aug'**
-  String get aug;
-
-  /// No description provided for @sep.
-  ///
-  /// In en, this message translates to:
-  /// **'Sep'**
-  String get sep;
-
-  /// No description provided for @oct.
-  ///
-  /// In en, this message translates to:
-  /// **'Oct'**
-  String get oct;
-
-  /// No description provided for @nov.
-  ///
-  /// In en, this message translates to:
-  /// **'Nov'**
-  String get nov;
-
-  /// No description provided for @dec.
-  ///
-  /// In en, this message translates to:
-  /// **'Dec'**
-  String get dec;
-
   /// No description provided for @via.
   ///
   /// In en, this message translates to:
   /// **'via'**
   String get via;
-
-  /// No description provided for @viaTimer.
-  ///
-  /// In en, this message translates to:
-  /// **'via Timer'**
-  String get viaTimer;
-
-  /// No description provided for @viaStopwatch.
-  ///
-  /// In en, this message translates to:
-  /// **'via Stopwatch'**
-  String get viaStopwatch;
-
-  /// No description provided for @viaPomodoro.
-  ///
-  /// In en, this message translates to:
-  /// **'via Pomodoro'**
-  String get viaPomodoro;
-
-  /// No description provided for @viaManualRecording.
-  ///
-  /// In en, this message translates to:
-  /// **'via manual recording'**
-  String get viaManualRecording;
 
   /// No description provided for @startTime.
   ///
@@ -2313,12 +2001,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Credit'**
   String get credits;
-
-  /// No description provided for @credits_plural.
-  ///
-  /// In en, this message translates to:
-  /// **'Credits'**
-  String get credits_plural;
 
   /// No description provided for @deleteSession.
   ///
@@ -2806,29 +2488,11 @@ abstract class AppLocalizations {
   /// **'Enter a valid email address.'**
   String get invalidEmailFormat;
 
-  /// No description provided for @sessionNotes.
-  ///
-  /// In en, this message translates to:
-  /// **'Session notes'**
-  String get sessionNotes;
-
   /// No description provided for @sessionNotesHint.
   ///
   /// In en, this message translates to:
   /// **'Add notes for this session'**
   String get sessionNotesHint;
-
-  /// No description provided for @sendNotes.
-  ///
-  /// In en, this message translates to:
-  /// **'Send notes'**
-  String get sendNotes;
-
-  /// No description provided for @updateNotes.
-  ///
-  /// In en, this message translates to:
-  /// **'Update notes'**
-  String get updateNotes;
 
   /// No description provided for @notesSaved.
   ///
@@ -4492,12 +4156,6 @@ abstract class AppLocalizations {
   /// **'Courses'**
   String get studyCoursesTitle;
 
-  /// No description provided for @studyMoreTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'More'**
-  String get studyMoreTitle;
-
   /// No description provided for @studySeeAll.
   ///
   /// In en, this message translates to:
@@ -4641,12 +4299,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Study days'**
   String get statsCalendar;
-
-  /// No description provided for @comingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming soon'**
-  String get comingSoon;
 
   /// No description provided for @navCampus.
   ///
