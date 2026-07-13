@@ -97,8 +97,6 @@ void main() {
               pageController: controller,
               reportMonth: DateTime(2026, 5),
               onLoadStats: (_) {},
-              onHabitsShown: (_) {},
-              onHabitSelected: (_) {},
             ),
           ),
         ),

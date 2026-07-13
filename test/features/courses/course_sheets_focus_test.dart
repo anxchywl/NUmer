@@ -61,7 +61,7 @@ void main() {
     }
   });
 
-  testWidgets('edit course keeps the name and its save', (tester) async {
+  testWidgets('edit course keeps the typed name and done', (tester) async {
     await _open(
       tester,
       (context) => showEditCourseDialog(context, course('a', 'Algebra')),
@@ -70,13 +70,12 @@ void main() {
     await typeIn(tester, fieldLabeled('Course name'));
 
     expect(find.text('Edit course'), findsNothing);
-    expect(find.text('Color'), findsNothing);
-    expect(find.text('Cancel'), findsNothing);
-    expectAboveKeyboard(tester, find.widgetWithText(FilledButton, 'Save'));
+    expect(find.text('Save'), findsNothing);
+    expectAboveKeyboard(tester, find.widgetWithText(FilledButton, 'Done'));
 
-    await hideKeyboard(tester);
+    await tapDone(tester);
 
     expect(find.text('Edit course'), findsOneWidget);
-    expect(find.text('Cancel'), findsOneWidget);
+    expect(find.text('Save'), findsOneWidget);
   });
 }
