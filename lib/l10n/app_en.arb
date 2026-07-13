@@ -170,16 +170,13 @@
   "setGoals": "Set goals",
   "daily": "Daily",
   "weekly": "Weekly",
-  "studyTimer": "Study timer",
   "noCoursesYet": "No courses yet.",
   "chooseACourse": "Choose a course",
   "start": "Start",
   "stop": "Stop",
   "reset": "Reset",
   "ok": "OK",
-  "timerStoppedAndSaved": "Timer stopped and saved.",
-  "nothingToReset": "Nothing to reset.",
-  "anotherSessionRunning": "Another {sessionType} is already running.",
+  "anotherSessionRunning": "A {sessionType} is already running",
   "@anotherSessionRunning": {
     "placeholders": {
       "sessionType": {
@@ -187,7 +184,7 @@
       }
     }
   },
-  "anotherSessionRunningOn": "Another {sessionType} is already running on \"{courseName}\".",
+  "anotherSessionRunningOn": "A {sessionType} is already running for {courseName}",
   "@anotherSessionRunningOn": {
     "placeholders": {
       "sessionType": {
@@ -198,19 +195,11 @@
       }
     }
   },
-  "anotherSessionRunningSilly": "Another {sessionType} is already running, silly.",
-  "@anotherSessionRunningSilly": {
-    "placeholders": {
-      "sessionType": {
-        "type": "String"
-      }
-    }
-  },
   "alreadyStudiedThisPeriod": "You already studied during this time period.",
   "friendJoinPrompt": "Your friend can join by typing your group’s name into the search bar.",
   "enterTimeFirst": "Enter time first",
   "nothingToSave": "Nothing to save",
-  "maxTimeCapped": "Max is 3:00:00 — capped",
+  "maxTimeCapped": "3 h is the longest session",
   "studiedLabel": "Studied",
   "goalsUpdated": "Goals updated",
   "studiedToday": "Studied today",
@@ -230,21 +219,60 @@
   "timerTab": "Timer",
   "stopwatchTab": "Stopwatch",
   "pomodoroTab": "Pomodoro",
-  "typeTimeToStudy": "Here type the time you need to study for",
-  "maxTime": "Max: 3:00:00",
-  "elapsed": "elapsed",
-  "completedPomodoros": "Completed pomodoros: {completed} / 4",
-  "@completedPomodoros": {
+  "sessionHours": "hours",
+  "sessionMinutes": "minutes",
+  "sessionSeconds": "seconds",
+  "sessionLeftOf": "left of {duration}",
+  "@sessionLeftOf": {
     "placeholders": {
-      "completed": {
-        "type": "int"
+      "duration": {
+        "type": "String"
       }
     }
   },
-  "longBreakLength": "Long break length ({minutes} min)",
-  "@longBreakLength": {
+  "sessionSpent": "{spent} of {total}",
+  "@sessionSpent": {
     "placeholders": {
-      "minutes": {
+      "spent": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionClock": "{name} {clock}",
+  "@sessionClock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionClockLeft": "{name} {clock} left",
+  "@sessionClockLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "pomodoroReset": "Reset",
+  "pomodoroResetDone": "Pomodoro reset",
+  "longBreakShorter": "Shorter long break",
+  "longBreakLonger": "Longer long break",
+  "unknownCourse": "Unknown course",
+  "maxTime": "Up to 3 h",
+  "completedPomodoros": "{completed} of 4 rounds done",
+  "@completedPomodoros": {
+    "placeholders": {
+      "completed": {
         "type": "int"
       }
     }
@@ -256,7 +284,6 @@
   "resume": "Resume",
   "pause": "Pause",
   "skipBreak": "Skip break",
-  "pomodoroExitWarning": "A pomodoro session is running. Exit anyway?",
   "exitAnyway": "Exit anyway",
   "expLevel1": "Complete noob",
   "expLevel2": "Know some basics",
@@ -610,10 +637,8 @@
   "iconColor": "Icon color",
   "saved": "Saved",
   "done": "Done",
-  "stay": "Stay",
-  "resetAndLeave": "Reset & Leave",
-  "leavePomodoroTitle": "Leave pomodoro?",
-  "leavePomodoroMessage": "A Pomodoro cycle is running. Reset it before leaving this tab?",
+  "leavePomodoroTitle": "Leave Pomodoro?",
+  "leavePomodoroMessage": "The rounds start over. Your time is saved.",
   "timeFormatHint": "HH:MM:SS",
   "addCourseFirst": "Add a course first",
   "invalidTimeFormat": "Enter times as {format}",

@@ -155,16 +155,13 @@
   "setGoals": "Мақсат қою",
   "daily": "Күндік",
   "weekly": "Апталық",
-  "studyTimer": "Оқу таймері",
   "noCoursesYet": "Әзірге курс жоқ.",
   "chooseACourse": "Курсты таңдаңыз",
   "start": "Бастау",
   "stop": "Тоқтату",
   "reset": "Қалпына\nкелтіру",
   "ok": "ОК",
-  "timerStoppedAndSaved": "Таймер тоқтатылып, сақталды.",
-  "nothingToReset": "Қалпына келтіретін ештеңе жоқ.",
-  "anotherSessionRunning": "Басқа {sessionType} қазірдің өзінде жұмыс істеп тұр. Алдымен оны тоқтатыңыз.",
+  "anotherSessionRunning": "Қазір {sessionType} жүріп тұр",
   "@anotherSessionRunning": {
     "placeholders": {
       "sessionType": {
@@ -172,16 +169,8 @@
       }
     }
   },
-  "anotherSessionRunningOn": "Басқа {sessionType} \"{courseName}\" бойынша жұмыс істеп тұр. Алдымен оны тоқтатыңыз.",
+  "anotherSessionRunningOn": "Қазір {sessionType} жүріп тұр: {courseName}",
   "alreadyStudiedThisPeriod": "Сіз бұл уақыт аралығында бұрыннан оқығансыз.",
-  "anotherSessionRunningSilly": "Тағы бір {sessionType} қазір жұмыс істеп тұр, silly.",
-  "@anotherSessionRunningSilly": {
-    "placeholders": {
-      "sessionType": {
-        "type": "String"
-      }
-    }
-  },
   "friendJoinPrompt": "Досыңыз іздеу жолағына тобыңыздың атын теру арқылы қосыла алады.",
   "@anotherSessionRunningOn": {
     "placeholders": {
@@ -196,7 +185,7 @@
   "goalsUpdated": "Мақсаттар жаңартылды",
   "enterTimeFirst": "Алдымен уақытты енгізіңіз",
   "nothingToSave": "Сақтайтын ештеңе жоқ",
-  "maxTimeCapped": "Максимум 3:00:00 — шектелген",
+  "maxTimeCapped": "Ең ұзақ сессия: 3 сағ",
   "studiedLabel": "Оқылды",
   "studiedToday": "Бүгін оқылды",
   "studiedThisWeek": "Осы аптада оқылды",
@@ -215,21 +204,60 @@
   "timerTab": "Таймер",
   "stopwatchTab": "Секундомер",
   "pomodoroTab": "Помодоро",
-  "typeTimeToStudy": "Оқу үшін қажет уақытты осында енгізіңіз",
-  "maxTime": "Макс: 3:00:00",
-  "elapsed": "өткен",
-  "completedPomodoros": "Аяқталған помодоро: {completed} / 4",
-  "@completedPomodoros": {
+  "sessionHours": "сағат",
+  "sessionMinutes": "минут",
+  "sessionSeconds": "секунд",
+  "sessionLeftOf": "қалды, барлығы {duration}",
+  "@sessionLeftOf": {
     "placeholders": {
-      "completed": {
-        "type": "int"
+      "duration": {
+        "type": "String"
       }
     }
   },
-  "longBreakLength": "Ұзын үзіліс ұзақтығы ({minutes} мин)",
-  "@longBreakLength": {
+  "sessionSpent": "{spent} / {total}",
+  "@sessionSpent": {
     "placeholders": {
-      "minutes": {
+      "spent": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionClock": "{name} {clock}",
+  "@sessionClock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionClockLeft": "{name}, {clock} қалды",
+  "@sessionClockLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "pomodoroReset": "Тазарту",
+  "pomodoroResetDone": "Помодоро тазартылды",
+  "longBreakShorter": "Ұзын үзілісті қысқарту",
+  "longBreakLonger": "Ұзын үзілісті ұзарту",
+  "unknownCourse": "Белгісіз курс",
+  "maxTime": "3 сағатқа дейін",
+  "completedPomodoros": "4 раундтан {completed} аяқталды",
+  "@completedPomodoros": {
+    "placeholders": {
+      "completed": {
         "type": "int"
       }
     }
@@ -241,7 +269,6 @@
   "resume": "Жалғастыру",
   "pause": "Кідірту",
   "skipBreak": "Үзілісті өткізіп жіберу",
-  "pomodoroExitWarning": "Помодоро сеансы жүріп жатыр. Шығасыз ба?",
   "exitAnyway": "Қалай болғанда да шығу",
   "expLevel1": "Мүлде бастаушы",
   "expLevel2": "Негіздерін білемін",
@@ -595,10 +622,8 @@
   "iconColor": "Белгіше түсі",
   "saved": "Сақталды",
   "done": "Дайын",
-  "stay": "Қалу",
-  "resetAndLeave": "Қалпына келтіру және шығу",
   "leavePomodoroTitle": "Помодородан шығу керек пе?",
-  "leavePomodoroMessage": "Помодоро циклі жүріп жатыр. Осы қойындыдан шығар алдында оны қалпына келтіресіз бе?",
+  "leavePomodoroMessage": "Раундтар басынан басталады. Уақыт сақталады.",
   "timeFormatHint": "HH:MM:SS",
   "addCourseFirst": "Алдымен курс қосыңыз",
   "invalidTimeFormat": "Уақытты {format} түрінде енгізіңіз",

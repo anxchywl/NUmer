@@ -155,30 +155,19 @@
   "setGoals": "Цели",
   "daily": "День",
   "weekly": "Неделя",
-  "studyTimer": "Таймер учебы",
   "noCoursesYet": "Курсов пока нет.",
   "chooseACourse": "Выберите курс",
   "start": "Старт",
   "stop": "Стоп",
   "reset": "Сброс",
   "ok": "ОК",
-  "timerStoppedAndSaved": "Таймер остановлен и сохранен.",
-  "nothingToReset": "Нечего сбрасывать.",
-  "anotherSessionRunning": "Другой {sessionType} уже запущен. Остановите его сначала.",
-  "anotherSessionRunningOn": "Другой {sessionType} уже запущен на \"{courseName}\". Остановите его сначала.",
+  "anotherSessionRunning": "Уже идёт {sessionType}",
+  "anotherSessionRunningOn": "Уже идёт {sessionType}: {courseName}",
   "alreadyStudiedThisPeriod": "Вы уже занимались в этот период времени.",
-  "anotherSessionRunningSilly": "Другой {sessionType} уже запущен, глупышка.",
-  "@anotherSessionRunningSilly": {
-    "placeholders": {
-      "sessionType": {
-        "type": "String"
-      }
-    }
-  },
   "friendJoinPrompt": "Ваш друг может присоединиться, введя название вашей группы в строку поиска.",
   "enterTimeFirst": "Сначала введите время",
   "nothingToSave": "Нечего сохранять",
-  "maxTimeCapped": "Максимум 3:00:00 — ограничено",
+  "maxTimeCapped": "Самая длинная сессия: 3 ч",
   "studiedLabel": "Изучено",
   "goalsUpdated": "Цели обновлены",
   "studiedToday": "Изучено сегодня",
@@ -198,11 +187,57 @@
   "timerTab": "Таймер",
   "stopwatchTab": "Секундомер",
   "pomodoroTab": "Помодоро",
-  "typeTimeToStudy": "Введите время, которое вам нужно для учебы",
-  "maxTime": "Макс: 3:00:00",
-  "elapsed": "прошло",
-  "completedPomodoros": "Завершено помодоро: {completed} / 4",
-  "longBreakLength": "Длина длинного перерыва ({minutes} мин)",
+  "sessionHours": "часы",
+  "sessionMinutes": "минуты",
+  "sessionSeconds": "секунды",
+  "sessionLeftOf": "осталось из {duration}",
+  "@sessionLeftOf": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionSpent": "{spent} из {total}",
+  "@sessionSpent": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionClock": "{name} {clock}",
+  "@sessionClock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionClockLeft": "{name}, ещё {clock}",
+  "@sessionClockLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "pomodoroReset": "Сбросить",
+  "pomodoroResetDone": "Помодоро сброшен",
+  "longBreakShorter": "Сократить длинный перерыв",
+  "longBreakLonger": "Увеличить длинный перерыв",
+  "unknownCourse": "Неизвестный курс",
+  "maxTime": "До 3 ч",
+  "completedPomodoros": "Раундов пройдено: {completed} из 4",
   "work": "Работа",
   "shortBreak": "Короткий перерыв",
   "longBreak": "Длинный перерыв",
@@ -210,7 +245,6 @@
   "resume": "Продолжить",
   "pause": "Пауза",
   "skipBreak": "Пропустить перерыв",
-  "pomodoroExitWarning": "Сеанс помодоро запущен. Все равно выйти?",
   "exitAnyway": "Выйти в любом случае",
   "expLevel1": "Полный новичок",
   "expLevel2": "Знаю основы",
@@ -462,10 +496,8 @@
   "iconColor": "Цвет иконки",
   "saved": "Сохранено",
   "done": "Готово",
-  "stay": "Остаться",
-  "resetAndLeave": "Сбросить и выйти",
-  "leavePomodoroTitle": "Покинуть Помодоро?",
-  "leavePomodoroMessage": "Цикл Помодоро запущен. Сбросить его перед выходом из этой вкладки?",
+  "leavePomodoroTitle": "Выйти из Помодоро?",
+  "leavePomodoroMessage": "Раунды начнутся заново. Время сохранится.",
   "timeFormatHint": "ЧЧ:ММ:СС",
   "addCourseFirst": "Сначала добавьте курс",
   "invalidTimeFormat": "Введите время как {format}",
