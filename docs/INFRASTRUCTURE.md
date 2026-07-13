@@ -138,7 +138,7 @@ Data flow, end to end:
 | Framework | Flutter (Dart SDK 3.10 or later) |
 | State management | `provider` with `ChangeNotifier` |
 | Local persistence | `hive`, `hive_flutter`, `shared_preferences` |
-| Charts and calendar | `fl_chart`, `table_calendar` |
+| Calendar | `table_calendar` |
 | Notifications | `flutter_local_notifications`, `firebase_messaging`, `timezone` |
 | Export | `excel` (`.xlsx`), plus generated `.csv` and `.ics` |
 | Firebase SDKs | `firebase_core`, `firebase_auth`, `cloud_firestore`, `cloud_functions`, `firebase_messaging`, `firebase_app_check`, `firebase_crashlytics` |

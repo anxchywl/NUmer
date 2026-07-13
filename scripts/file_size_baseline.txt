@@ -19,5 +19,4 @@
 543 lib/features/habits/screens/habits_calendar_screen.dart
 602 lib/features/habits/widgets/habit_logging_sheet.dart
 823 lib/features/habits/widgets/habit_schedule_editor.dart
-473 lib/features/history/screens/history.dart
 569 lib/features/history/widgets/export_session_dialog.dart
