@@ -1,13 +1,13 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/intl.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/habits/habit_dates.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/habits/widgets/habit_logging_sheet.dart';
 import 'package:numer_app/features/habits/widgets/habit_week_strip.dart';
+import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/features/stats/stats.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -85,26 +85,24 @@ void main() {
   group('screens across a clock change', () {
     useSessionStorage();
 
-    for (final (from, button, shown) in [
-      (DateTime(2026, 10, 25), 'Next day', DateTime(2026, 10, 26)),
-      (DateTime(2026, 3, 30), 'Previous day', DateTime(2026, 3, 29)),
-    ]) {
-      testWidgets('statistics: $button from ${from.month}/${from.day}', (
+    testWidgets('a bar of the statistics opens its own day', (tester) async {
+      await tester.runAsync(() => study(DateTime(2026, 10, 25, 23, 15)));
+      await _pump(
         tester,
-      ) async {
-        await _pump(tester, StatsScreen(initialDay: from));
+        StatsScreen(
+          onOpenCourse: (_, _) {},
+          clock: () => DateTime(2026, 10, 25, 23, 50),
+        ),
+      );
 
-        await tester.tap(find.byTooltip(button));
-        await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel(RegExp(r'25 Oct.*30 min')));
+      await tester.pumpAndSettle();
 
-        final label = DateFormat.d('en').format(shown);
-        final month = DateFormat.MMM('en').format(shown);
-        expect(
-          find.textContaining(RegExp('$month.*\\b$label\\b')),
-          findsWidgets,
-        );
-      });
-    }
+      final history = tester.widget<HistoryScreen>(find.byType(HistoryScreen));
+      expect(history.startLocal, DateTime(2026, 10, 25));
+      expect(history.endLocal, DateTime(2026, 10, 26));
+      expect(find.byType(SessionRow), findsOneWidget);
+    });
 
     testWidgets('the logging sheet counts the last hour of the long day', (
       tester,

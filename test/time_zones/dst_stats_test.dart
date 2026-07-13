@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/habits/habits.dart';
+import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/features/stats/data/habit_stats_loader.dart';
-import 'package:numer_app/features/stats/data/stats_labels.dart';
 import 'package:numer_app/features/stats/data/stats_loader.dart';
 import 'package:numer_app/features/stats/models/stats_models.dart';
+import 'package:numer_app/features/stats/stats_labels.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
-import '../features/home/home_fakes.dart' show course;
 import 'session_storage.dart';
 import 'zone.dart';
 
@@ -57,13 +58,21 @@ Future<void> _complete(Iterable<String> dateKeys) async {
   }
 }
 
+Future<StatsPeriod> _week(DateTime now, {int shift = 0, WeekStart? start}) =>
+    loadStats(
+      range: Range.week,
+      shift: shift,
+      weekStart: start ?? WeekStart.monday,
+      courseIds: const {'math'},
+      now: now,
+    );
+
 // central europe moves the clock on 2026-03-29 and 2026-10-25
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('statistics across a clock change', () {
     useSessionStorage();
-    final courses = [course('math', 'Math')];
 
     test('the weeks around both changes start and end at midnight', () {
       final spring = rangeBounds(
@@ -86,69 +95,63 @@ void main() {
     test('a spring week keeps its seventh bar', () async {
       await study(DateTime(2026, 3, 29, 12));
 
-      final payload = await loadBucketsForRange(
-        DateTime(2026, 3, 23),
-        DateTime(2026, 3, 30),
-        Range.week,
-        courses,
-      );
+      final week = await _week(DateTime(2026, 3, 29, 23));
 
-      expect(payload.buckets.map((b) => b.date), [
+      expect(week.bars.map((bar) => bar.date), [
         for (var day = 23; day <= 29; day++) DateTime(2026, 3, day),
       ]);
-      expect(payload.totalSeconds, 1800);
+      expect(week.bars.last.seconds, 1800);
+      expect(week.averageDay, 1800 ~/ 7);
     });
 
     test('the bars of an autumn week start at midnight', () async {
       await study(DateTime(2026, 10, 25, 23, 15));
 
-      final payload = await loadBucketsForRange(
-        DateTime(2026, 10, 25),
-        DateTime(2026, 11, 1),
-        Range.week,
-        courses,
+      final week = await _week(
+        DateTime(2026, 10, 28, 12),
+        start: WeekStart.sunday,
       );
 
-      expect(payload.buckets.map((b) => b.date), [
+      expect(week.bars.map((bar) => bar.date), [
         DateTime(2026, 10, 25),
         for (var day = 26; day <= 31; day++) DateTime(2026, 10, day),
       ]);
-      expect(payload.buckets.first.totalSeconds, 1800);
+      expect(week.bars.first.seconds, 1800);
     });
 
-    test('the day pie holds the last hour of the long day', () async {
+    test('last week is compared up to the same time on the clock', () async {
+      // the sunday before the change, an hour is missing since then
+      await study(DateTime(2026, 3, 22, 12));
+      await study(DateTime(2026, 3, 22, 12, 30));
+
+      final week = await _week(DateTime(2026, 3, 29, 12, 30));
+
+      expect(week.previous, 1800);
+    });
+
+    test('the history puts the last hour of the long day in it', () async {
       await study(DateTime(2026, 10, 25, 23, 15));
+      await study(DateTime(2026, 10, 26, 0, 15));
 
-      final pie = await loadPieForDay(DateTime(2026, 10, 25), courses);
-
-      expect(pie.totalSeconds, 1800);
-    });
-
-    testWidgets('the week label ends on the sunday of the change', (
-      tester,
-    ) async {
-      late String label;
-      await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Builder(
-            builder: (context) {
-              label = periodLabel(
-                context,
-                DateTime(2026, 3, 23),
-                DateTime(2026, 3, 30),
-                Range.week,
-              );
-              return const SizedBox();
-            },
-          ),
-        ),
+      final all = await loadSessions();
+      final day = await loadSessions(
+        from: DateTime(2026, 10, 25),
+        to: DateTime(2026, 10, 26),
       );
 
-      expect(label, contains('29'));
-      expect(label, isNot(contains('28')));
+      expect(all.days.map((day) => day.day), [
+        DateTime(2026, 10, 26),
+        DateTime(2026, 10, 25),
+      ]);
+      expect(day.list.single.start, DateTime(2026, 10, 25, 23, 15));
+    });
+
+    test('the week label ends on the sunday of the change', () async {
+      final week = await _week(DateTime(2026, 4, 1), shift: -1);
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      await initializeDateFormatting('en');
+
+      expect(periodTitle(l10n, week), '23 - 29 Mar');
     });
 
     test('daily habit statistics count every day of the spring week', () async {
