@@ -850,12 +850,6 @@ abstract class AppLocalizations {
   /// **'Weekly'**
   String get weekly;
 
-  /// No description provided for @studyTimer.
-  ///
-  /// In en, this message translates to:
-  /// **'Study timer'**
-  String get studyTimer;
-
   /// No description provided for @noCoursesYet.
   ///
   /// In en, this message translates to:
@@ -892,35 +886,17 @@ abstract class AppLocalizations {
   /// **'OK'**
   String get ok;
 
-  /// No description provided for @timerStoppedAndSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Timer stopped and saved.'**
-  String get timerStoppedAndSaved;
-
-  /// No description provided for @nothingToReset.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing to reset.'**
-  String get nothingToReset;
-
   /// No description provided for @anotherSessionRunning.
   ///
   /// In en, this message translates to:
-  /// **'Another {sessionType} is already running.'**
+  /// **'A {sessionType} is already running'**
   String anotherSessionRunning(String sessionType);
 
   /// No description provided for @anotherSessionRunningOn.
   ///
   /// In en, this message translates to:
-  /// **'Another {sessionType} is already running on \"{courseName}\".'**
+  /// **'A {sessionType} is already running for {courseName}'**
   String anotherSessionRunningOn(String sessionType, String courseName);
-
-  /// No description provided for @anotherSessionRunningSilly.
-  ///
-  /// In en, this message translates to:
-  /// **'Another {sessionType} is already running, silly.'**
-  String anotherSessionRunningSilly(String sessionType);
 
   /// No description provided for @alreadyStudiedThisPeriod.
   ///
@@ -949,7 +925,7 @@ abstract class AppLocalizations {
   /// No description provided for @maxTimeCapped.
   ///
   /// In en, this message translates to:
-  /// **'Max is 3:00:00 — capped'**
+  /// **'3 h is the longest session'**
   String get maxTimeCapped;
 
   /// No description provided for @studiedLabel.
@@ -1066,35 +1042,89 @@ abstract class AppLocalizations {
   /// **'Pomodoro'**
   String get pomodoroTab;
 
-  /// No description provided for @typeTimeToStudy.
+  /// No description provided for @sessionHours.
   ///
   /// In en, this message translates to:
-  /// **'Here type the time you need to study for'**
-  String get typeTimeToStudy;
+  /// **'hours'**
+  String get sessionHours;
+
+  /// No description provided for @sessionMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'minutes'**
+  String get sessionMinutes;
+
+  /// No description provided for @sessionSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'seconds'**
+  String get sessionSeconds;
+
+  /// No description provided for @sessionLeftOf.
+  ///
+  /// In en, this message translates to:
+  /// **'left of {duration}'**
+  String sessionLeftOf(String duration);
+
+  /// No description provided for @sessionSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'{spent} of {total}'**
+  String sessionSpent(String spent, String total);
+
+  /// No description provided for @sessionClock.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} {clock}'**
+  String sessionClock(String name, String clock);
+
+  /// No description provided for @sessionClockLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} {clock} left'**
+  String sessionClockLeft(String name, String clock);
+
+  /// No description provided for @pomodoroReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get pomodoroReset;
+
+  /// No description provided for @pomodoroResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Pomodoro reset'**
+  String get pomodoroResetDone;
+
+  /// No description provided for @longBreakShorter.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorter long break'**
+  String get longBreakShorter;
+
+  /// No description provided for @longBreakLonger.
+  ///
+  /// In en, this message translates to:
+  /// **'Longer long break'**
+  String get longBreakLonger;
+
+  /// No description provided for @unknownCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown course'**
+  String get unknownCourse;
 
   /// No description provided for @maxTime.
   ///
   /// In en, this message translates to:
-  /// **'Max: 3:00:00'**
+  /// **'Up to 3 h'**
   String get maxTime;
-
-  /// No description provided for @elapsed.
-  ///
-  /// In en, this message translates to:
-  /// **'elapsed'**
-  String get elapsed;
 
   /// No description provided for @completedPomodoros.
   ///
   /// In en, this message translates to:
-  /// **'Completed pomodoros: {completed} / 4'**
+  /// **'{completed} of 4 rounds done'**
   String completedPomodoros(int completed);
-
-  /// No description provided for @longBreakLength.
-  ///
-  /// In en, this message translates to:
-  /// **'Long break length ({minutes} min)'**
-  String longBreakLength(int minutes);
 
   /// No description provided for @work.
   ///
@@ -1137,12 +1167,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skip break'**
   String get skipBreak;
-
-  /// No description provided for @pomodoroExitWarning.
-  ///
-  /// In en, this message translates to:
-  /// **'A pomodoro session is running. Exit anyway?'**
-  String get pomodoroExitWarning;
 
   /// No description provided for @exitAnyway.
   ///
@@ -2296,28 +2320,16 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get done;
 
-  /// No description provided for @stay.
-  ///
-  /// In en, this message translates to:
-  /// **'Stay'**
-  String get stay;
-
-  /// No description provided for @resetAndLeave.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset & Leave'**
-  String get resetAndLeave;
-
   /// No description provided for @leavePomodoroTitle.
   ///
   /// In en, this message translates to:
-  /// **'Leave pomodoro?'**
+  /// **'Leave Pomodoro?'**
   String get leavePomodoroTitle;
 
   /// No description provided for @leavePomodoroMessage.
   ///
   /// In en, this message translates to:
-  /// **'A Pomodoro cycle is running. Reset it before leaving this tab?'**
+  /// **'The rounds start over. Your time is saved.'**
   String get leavePomodoroMessage;
 
   /// No description provided for @timeFormatHint.

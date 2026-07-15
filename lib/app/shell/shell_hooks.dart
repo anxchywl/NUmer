@@ -13,7 +13,6 @@ import 'package:numer_app/core/notifications/notification_permission.dart';
 import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
-import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 
@@ -228,24 +227,15 @@ mixin ShellHooks on State<AppShell> {
     if (appState.activeSessionKind != 'pomodoro') return;
     final courseId = appState.activeSessionCourseId;
     if (courseId == null) return;
-    final course = appState.courses.firstWhere(
-      (Course c) => c.id == courseId,
-      orElse: () => Course(
-        id: courseId,
-        name: 'Unknown',
-        day: '',
-        start: '',
-        end: '',
-        colorValue: 0xFF94A3B8,
-      ),
-    );
+    final course = courseOfSession(appState, courseId);
+    if (course == null) return;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       // a tapped notification may have opened another screen meanwhile
       if (ModalRoute.of(context)?.isCurrent == false) return;
 
-      showCourseTimeSheet(context, course);
+      widget.openCourse(context, course);
     });
   }
 
@@ -263,15 +253,6 @@ mixin ShellHooks on State<AppShell> {
 
     // We only show if there is no other modal (profile dialog)
     if (_profileDialogActive || _permissionPromptActive) return;
-
-    if (state.courseSheetOpen && Navigator.of(context).canPop()) {
-      Navigator.of(context).pop();
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        unawaited(_maybeShowReflectionSheet(state));
-      });
-      return;
-    }
 
     _reflectionSheetActive = true;
     final item = state.pendingReflections.first;

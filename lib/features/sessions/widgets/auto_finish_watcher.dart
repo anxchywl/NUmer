@@ -2,14 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 
+import '../models/active_session_info.dart';
 import '../models/session_limits.dart';
+import '../models/timer_plan.dart';
 
 class AutoFinishWatcher extends StatefulWidget {
   const AutoFinishWatcher({super.key});
@@ -46,12 +47,14 @@ class _AutoFinishWatcherState extends State<AutoFinishWatcher> {
       _activeId = id;
       _plannedSecs = null;
       if (kind == 'timer') {
-        final p = await SharedPreferences.getInstance();
-        _plannedSecs = p.getInt('timer_planned_$id');
+        _plannedSecs = await TimerPlan.load(id);
       }
     }
 
-    final courseName = _courseName(state, id);
+    if (!mounted) return;
+    final courseName =
+        courseOfSession(state, id)?.name ??
+        AppLocalizations.of(context)!.unknownCourse;
 
     if (kind == 'timer') {
       await _finishTimer(state, id, courseName);
@@ -93,22 +96,6 @@ class _AutoFinishWatcherState extends State<AutoFinishWatcher> {
     return (kind: kind, id: id);
   }
 
-  String _courseName(AppState state, String id) {
-    return state.courses
-        .firstWhere(
-          (c) => c.id == id,
-          orElse: () => Course(
-            id: id,
-            name: 'Course',
-            day: '',
-            start: '',
-            end: '',
-            colorValue: 0xFF94A3B8,
-          ),
-        )
-        .name;
-  }
-
   Future<void> _finishTimer(
     AppState state,
     String id,
@@ -123,8 +110,7 @@ class _AutoFinishWatcherState extends State<AutoFinishWatcher> {
       }
 
       await state.stopTimer(id, forcedEnd: forcedEnd);
-      final p = await SharedPreferences.getInstance();
-      await p.remove('timer_planned_$id');
+      await TimerPlan.clear(id);
 
       if (!mounted) return;
       showAppMessage(

@@ -169,6 +169,7 @@ Future<void> pumpShell(
   List<FeedItem> news = const [],
   FakeShellState? state,
   NotificationPermission? permission,
+  void Function(BuildContext context, Course course)? openCourse,
 }) async {
   final prefs = await SharedPreferences.getInstance();
   await tester.pumpWidget(
@@ -209,7 +210,7 @@ Future<void> pumpShell(
         ),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AppShell(registry: registry),
+        home: AppShell(registry: registry, openCourse: openCourse ?? (_, _) {}),
       ),
     ),
   );

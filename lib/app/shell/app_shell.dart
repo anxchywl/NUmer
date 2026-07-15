@@ -11,15 +11,22 @@ import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/core/notifications/notification_payload.dart';
 import 'package:numer_app/core/notifications/notification_taps.dart';
 import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/home/home.dart';
+import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/shared/launch/entrance_reveal.dart';
 import 'package:numer_app/shared/widgets/tab_swipe_lock.dart';
 
 // main navigation shell that hosts the bottom-tab pages
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, this.registry = moduleRegistry});
+  const AppShell({
+    super.key,
+    this.registry = moduleRegistry,
+    this.openCourse = showCourseTimeSheet,
+  });
 
   final List<ModuleDescriptor> registry;
+  final void Function(BuildContext context, Course course) openCourse;
 
   @override
   State<AppShell> createState() => _ShellState();
