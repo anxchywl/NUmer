@@ -13,6 +13,7 @@ import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/features/stats/stats.dart';
+import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/features/study/study.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -301,7 +302,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: sheet, matching: find.byType(TabBarView)),
+      find.descendant(of: sheet, matching: find.byType(CourseTimerCard)),
       findsOneWidget,
     );
     expect(state.sheetOpen, [true]);
