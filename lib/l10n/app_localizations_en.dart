@@ -431,9 +431,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weekly => 'Weekly';
 
   @override
-  String get studyTimer => 'Study timer';
-
-  @override
   String get noCoursesYet => 'No courses yet.';
 
   @override
@@ -452,24 +449,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ok => 'OK';
 
   @override
-  String get timerStoppedAndSaved => 'Timer stopped and saved.';
-
-  @override
-  String get nothingToReset => 'Nothing to reset.';
-
-  @override
   String anotherSessionRunning(String sessionType) {
-    return 'Another $sessionType is already running.';
+    return 'A $sessionType is already running';
   }
 
   @override
   String anotherSessionRunningOn(String sessionType, String courseName) {
-    return 'Another $sessionType is already running on \"$courseName\".';
-  }
-
-  @override
-  String anotherSessionRunningSilly(String sessionType) {
-    return 'Another $sessionType is already running, silly.';
+    return 'A $sessionType is already running for $courseName';
   }
 
   @override
@@ -487,7 +473,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nothingToSave => 'Nothing to save';
 
   @override
-  String get maxTimeCapped => 'Max is 3:00:00 — capped';
+  String get maxTimeCapped => '3 h is the longest session';
 
   @override
   String get studiedLabel => 'Studied';
@@ -547,22 +533,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pomodoroTab => 'Pomodoro';
 
   @override
-  String get typeTimeToStudy => 'Here type the time you need to study for';
+  String get sessionHours => 'hours';
 
   @override
-  String get maxTime => 'Max: 3:00:00';
+  String get sessionMinutes => 'minutes';
 
   @override
-  String get elapsed => 'elapsed';
+  String get sessionSeconds => 'seconds';
 
   @override
-  String completedPomodoros(int completed) {
-    return 'Completed pomodoros: $completed / 4';
+  String sessionLeftOf(String duration) {
+    return 'left of $duration';
   }
 
   @override
-  String longBreakLength(int minutes) {
-    return 'Long break length ($minutes min)';
+  String sessionSpent(String spent, String total) {
+    return '$spent of $total';
+  }
+
+  @override
+  String sessionClock(String name, String clock) {
+    return '$name $clock';
+  }
+
+  @override
+  String sessionClockLeft(String name, String clock) {
+    return '$name $clock left';
+  }
+
+  @override
+  String get pomodoroReset => 'Reset';
+
+  @override
+  String get pomodoroResetDone => 'Pomodoro reset';
+
+  @override
+  String get longBreakShorter => 'Shorter long break';
+
+  @override
+  String get longBreakLonger => 'Longer long break';
+
+  @override
+  String get unknownCourse => 'Unknown course';
+
+  @override
+  String get maxTime => 'Up to 3 h';
+
+  @override
+  String completedPomodoros(int completed) {
+    return '$completed of 4 rounds done';
   }
 
   @override
@@ -585,10 +604,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get skipBreak => 'Skip break';
-
-  @override
-  String get pomodoroExitWarning =>
-      'A pomodoro session is running. Exit anyway?';
 
   @override
   String get exitAnyway => 'Exit anyway';
@@ -1359,17 +1374,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get done => 'Done';
 
   @override
-  String get stay => 'Stay';
-
-  @override
-  String get resetAndLeave => 'Reset & Leave';
-
-  @override
-  String get leavePomodoroTitle => 'Leave pomodoro?';
+  String get leavePomodoroTitle => 'Leave Pomodoro?';
 
   @override
   String get leavePomodoroMessage =>
-      'A Pomodoro cycle is running. Reset it before leaving this tab?';
+      'The rounds start over. Your time is saved.';
 
   @override
   String get timeFormatHint => 'HH:MM:SS';

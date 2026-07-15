@@ -432,9 +432,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get weekly => 'Неделя';
 
   @override
-  String get studyTimer => 'Таймер учебы';
-
-  @override
   String get noCoursesYet => 'Курсов пока нет.';
 
   @override
@@ -453,24 +450,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ok => 'ОК';
 
   @override
-  String get timerStoppedAndSaved => 'Таймер остановлен и сохранен.';
-
-  @override
-  String get nothingToReset => 'Нечего сбрасывать.';
-
-  @override
   String anotherSessionRunning(String sessionType) {
-    return 'Другой $sessionType уже запущен. Остановите его сначала.';
+    return 'Уже идёт $sessionType';
   }
 
   @override
   String anotherSessionRunningOn(String sessionType, String courseName) {
-    return 'Другой $sessionType уже запущен на \"$courseName\". Остановите его сначала.';
-  }
-
-  @override
-  String anotherSessionRunningSilly(String sessionType) {
-    return 'Другой $sessionType уже запущен, глупышка.';
+    return 'Уже идёт $sessionType: $courseName';
   }
 
   @override
@@ -488,7 +474,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get nothingToSave => 'Нечего сохранять';
 
   @override
-  String get maxTimeCapped => 'Максимум 3:00:00 — ограничено';
+  String get maxTimeCapped => 'Самая длинная сессия: 3 ч';
 
   @override
   String get studiedLabel => 'Изучено';
@@ -548,22 +534,55 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pomodoroTab => 'Помодоро';
 
   @override
-  String get typeTimeToStudy => 'Введите время, которое вам нужно для учебы';
+  String get sessionHours => 'часы';
 
   @override
-  String get maxTime => 'Макс: 3:00:00';
+  String get sessionMinutes => 'минуты';
 
   @override
-  String get elapsed => 'прошло';
+  String get sessionSeconds => 'секунды';
 
   @override
-  String completedPomodoros(int completed) {
-    return 'Завершено помодоро: $completed / 4';
+  String sessionLeftOf(String duration) {
+    return 'осталось из $duration';
   }
 
   @override
-  String longBreakLength(int minutes) {
-    return 'Длина длинного перерыва ($minutes мин)';
+  String sessionSpent(String spent, String total) {
+    return '$spent из $total';
+  }
+
+  @override
+  String sessionClock(String name, String clock) {
+    return '$name $clock';
+  }
+
+  @override
+  String sessionClockLeft(String name, String clock) {
+    return '$name, ещё $clock';
+  }
+
+  @override
+  String get pomodoroReset => 'Сбросить';
+
+  @override
+  String get pomodoroResetDone => 'Помодоро сброшен';
+
+  @override
+  String get longBreakShorter => 'Сократить длинный перерыв';
+
+  @override
+  String get longBreakLonger => 'Увеличить длинный перерыв';
+
+  @override
+  String get unknownCourse => 'Неизвестный курс';
+
+  @override
+  String get maxTime => 'До 3 ч';
+
+  @override
+  String completedPomodoros(int completed) {
+    return 'Раундов пройдено: $completed из 4';
   }
 
   @override
@@ -586,9 +605,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get skipBreak => 'Пропустить перерыв';
-
-  @override
-  String get pomodoroExitWarning => 'Сеанс помодоро запущен. Все равно выйти?';
 
   @override
   String get exitAnyway => 'Выйти в любом случае';
@@ -1361,17 +1377,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get done => 'Готово';
 
   @override
-  String get stay => 'Остаться';
-
-  @override
-  String get resetAndLeave => 'Сбросить и выйти';
-
-  @override
-  String get leavePomodoroTitle => 'Покинуть Помодоро?';
+  String get leavePomodoroTitle => 'Выйти из Помодоро?';
 
   @override
   String get leavePomodoroMessage =>
-      'Цикл Помодоро запущен. Сбросить его перед выходом из этой вкладки?';
+      'Раунды начнутся заново. Время сохранится.';
 
   @override
   String get timeFormatHint => 'ЧЧ:ММ:СС';

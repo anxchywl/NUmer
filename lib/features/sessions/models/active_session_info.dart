@@ -1,4 +1,6 @@
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/features/courses/courses.dart';
+import 'package:numer_app/l10n/app_localizations.dart';
 
 bool hasAnyActiveSessionIn(AppState s) =>
     s.timerRunning.values.any((v) => v == true) ||
@@ -23,3 +25,14 @@ bool hasAnyActiveSessionIn(AppState s) =>
   if (sw.value == true) return (kind: 'stopwatch', id: sw.key);
   return null;
 }
+
+// null for a session whose course is gone
+Course? courseOfSession(AppState s, String id) =>
+    s.courses.where((course) => course.id == id).firstOrNull;
+
+String pomodoroPhaseLabel(AppLocalizations l10n, PomodoroPhase phase) =>
+    switch (phase) {
+      PomodoroPhase.work => l10n.work,
+      PomodoroPhase.shortBreak => l10n.shortBreak,
+      PomodoroPhase.longBreak => l10n.longBreak,
+    };
