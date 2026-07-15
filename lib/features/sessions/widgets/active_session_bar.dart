@@ -1,238 +1,242 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/app_toast.dart';
+import 'package:numer_app/shared/widgets/spring_value.dart';
 
 import '../models/active_session_info.dart';
+import '../models/session_clock.dart';
 import '../models/session_limits.dart';
+import '../models/timer_plan.dart';
+import '../session_actions.dart';
+import 'session_tick.dart';
 
+const double _sideInset = 18;
+const double _below = 18;
+const double _height = 68;
+const double _dot = 24;
+const double _dotFromWidth = 280;
+const double _button = 44;
+
+typedef _Session = ({String kind, String id});
+
+// the running session on a tab, no height at all without one
 class ActiveSessionBar extends StatefulWidget {
-  const ActiveSessionBar({super.key});
+  const ActiveSessionBar({super.key, this.onOpen, this.sideInset = _sideInset});
+
+  final void Function(BuildContext context, Course course)? onOpen;
+  final double sideInset;
 
   @override
   State<ActiveSessionBar> createState() => _ActiveSessionBarState();
 }
 
 class _ActiveSessionBarState extends State<ActiveSessionBar> {
-  Timer? _ticker;
-  String? _cachedCourseId;
-  int? _plannedSecs;
+  // stays while the bar folds away
+  _Session? _shown;
+  Course? _course;
+  bool _isRunning = false;
+  int? _planned;
+  bool _knowsPlan = false;
+  String _line = '';
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final state = context.watch<AppState>();
+    final session = activeSessionInfo(state);
+    final isNew = session != null && (!_isRunning || session != _shown);
+    _isRunning = session != null;
+    if (session == null) return;
+    _shown = session;
+    _course = courseOfSession(state, session.id);
+    if (isNew) _loadPlan(session);
+  }
 
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
+  Future<void> _loadPlan(_Session session) async {
+    _planned = null;
+    _knowsPlan = session.kind != 'timer';
+    if (_knowsPlan) return;
+    final planned = await TimerPlan.load(session.id);
+    if (!mounted || _shown != session) return;
+    setState(() {
+      _planned = planned;
+      _knowsPlan = true;
     });
   }
 
   @override
-  void dispose() {
-    _ticker?.cancel();
-    super.dispose();
-  }
-
-  Future<void> _loadPlannedIfNeeded(String courseId) async {
-    if (_cachedCourseId == courseId) return;
-    _cachedCourseId = courseId;
-    final prefs = await SharedPreferences.getInstance();
-    _plannedSecs = prefs.getInt('timer_planned_$courseId');
-    if (mounted) setState(() {});
-  }
-
-  String _fmtHMSLocal(int s) {
-    final h = (s ~/ 3600).toString().padLeft(2, '0');
-    final m = ((s % 3600) ~/ 60).toString().padLeft(2, '0');
-    final sec = (s % 60).toString().padLeft(2, '0');
-    return '$h:$m:$sec';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
-    if (!hasAnyActiveSessionIn(state)) {
-      return const SizedBox.shrink();
-    }
-
-    final info = activeSessionInfo(state)!;
-    final courseId = info.id;
-    final kind = info.kind;
-    final course = state.courses.firstWhere(
-      (c) => c.id == courseId,
-      orElse: () => Course(
-        id: courseId,
-        name: 'Unknown',
-        day: '',
-        start: '',
-        end: '',
-        colorValue: 0xFF94A3B8,
-      ),
-    );
-
-    if (kind == 'timer') {
-      _loadPlannedIfNeeded(courseId);
-    } else {
-      _plannedSecs = null;
-      _cachedCourseId = null;
-    }
-
-    final (timeText, subtitleKind) = _sessionTexts(state, courseId, kind);
-
-    final theme = Theme.of(context);
-    final bg = theme.colorScheme.primaryContainer;
-    final fg = theme.colorScheme.onPrimaryContainer;
-
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 250),
-      switchInCurve: Curves.easeOutCubic,
-      switchOutCurve: Curves.easeInCubic,
-      child: Material(
-        key: ValueKey('$courseId-$kind'),
-        color: bg,
-        elevation: 0,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-          child: Row(
-            children: [
-              CircleAvatar(radius: 12, backgroundColor: course.color),
-              const SizedBox(width: 10),
-              _labels(theme, fg, course.name, '$subtitleKind • $timeText'),
-              const SizedBox(width: 12),
-              _stopButton(state, course, courseId, kind),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  (String, String) _sessionTexts(AppState state, String courseId, String kind) {
-    String timeText;
-    String subtitleKind;
-    if (kind == 'timer') {
-      final elapsed = state.currentElapsedTimer(courseId).inSeconds;
-      if (_plannedSecs != null && _plannedSecs! > 0) {
-        final remaining = (_plannedSecs! - elapsed).clamp(
-          0,
-          kMaxSessionSeconds,
-        );
-        timeText = '${_fmtHMSLocal(remaining)} remaining';
-      } else {
-        timeText = '${_fmtHMSLocal(elapsed)} elapsed';
+  Widget build(BuildContext context) => SpringValue(
+    value: _isRunning ? 1 : 0,
+    spring: NumerSpring.reflow,
+    builder: (context, shown) {
+      final session = _shown;
+      if (session == null || (shown <= 0 && !_isRunning)) {
+        return const SizedBox.shrink();
       }
-      subtitleKind = 'Timer';
-    } else if (kind == 'stopwatch') {
-      final elapsed = state.currentElapsedStopwatch(courseId).inSeconds;
-      timeText = _fmtHMSLocal(elapsed);
-      subtitleKind = 'Stopwatch';
-    } else {
-      final remaining = state.currentPomodoroRemaining(courseId).inSeconds;
-      final phase = state.pomodoroPhase[courseId] ?? PomodoroPhase.work;
-      final paused = state.pomodoroPaused[courseId] ?? false;
-      timeText =
-          '${_pomodoroPhaseLabel(phase)} • ${_fmtHMSLocal(remaining)} remaining${paused ? ' (paused)' : ''}';
-      subtitleKind = 'Pomodoro';
-    }
-
-    return (timeText, subtitleKind);
-  }
-
-  Widget _labels(ThemeData theme, Color fg, String title, String subtitle) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: fg,
-              fontWeight: FontWeight.w700,
+      return ClipRect(
+        child: Align(
+          alignment: Alignment.topCenter,
+          heightFactor: shown.clamp(0, 1),
+          child: FadeTransition(
+            opacity: AlwaysStoppedAnimation(shown.clamp(0, 1)),
+            child: IgnorePointer(
+              ignoring: !_isRunning,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  widget.sideInset,
+                  0,
+                  widget.sideInset,
+                  _below,
+                ),
+                child: _block(context, session),
+              ),
             ),
           ),
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall?.copyWith(color: fg),
-          ),
+        ),
+      );
+    },
+  );
+
+  Widget _block(BuildContext context, _Session session) {
+    final scheme = Theme.of(context).colorScheme;
+    final course = _course;
+    final open = widget.onOpen;
+    final block = Container(
+      constraints: const BoxConstraints(minHeight: _height),
+      padding: const EdgeInsets.fromLTRB(
+        NumerSpace.lg,
+        NumerSpace.md,
+        NumerSpace.md,
+        NumerSpace.md,
+      ),
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        borderRadius: BorderRadius.circular(NumerRadius.tile),
+      ),
+      child: Row(
+        spacing: NumerSpace.md,
+        children: [
+          if (_hasRoomForDot(context))
+            Container(
+              width: _dot,
+              height: _dot,
+              decoration: BoxDecoration(
+                color: course?.color ?? scheme.onSurfaceVariant,
+                shape: BoxShape.circle,
+              ),
+            ),
+          Expanded(child: _texts(context, session)),
+          _StopButton(session: session),
         ],
       ),
     );
-  }
-
-  Widget _stopButton(
-    AppState state,
-    Course course,
-    String courseId,
-    String kind,
-  ) {
-    return FilledButton.tonalIcon(
-      onPressed: () => _stop(state, course, courseId, kind),
-      icon: const Icon(Icons.stop_circle_outlined),
-      label: Text(
-        kind == 'timer' ? 'Done' : (kind == 'stopwatch' ? 'Stop' : 'Reset'),
-      ),
+    if (open == null || course == null) return block;
+    return NumerPressable(
+      style: NumerPressStyle.tile,
+      onTap: () => open(context, course),
+      child: block,
     );
   }
 
-  Future<void> _stop(
-    AppState state,
-    Course course,
-    String courseId,
-    String kind,
-  ) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
+  // large text on a small phone needs the width for whole words
+  bool _hasRoomForDot(BuildContext context) =>
+      MediaQuery.sizeOf(context).width >=
+      MediaQuery.textScalerOf(context).scale(_dotFromWidth);
 
-    int seconds = 0;
-    String? snackMessage;
-
-    if (kind == 'timer') {
-      snackMessage = AppLocalizations.of(
-        context,
-      )!.timeSavedMessage(courseNameWithoutParentheses(course.name));
-      seconds = await state.stopTimer(courseId);
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove('timer_planned_$courseId');
-    } else if (kind == 'stopwatch') {
-      snackMessage = AppLocalizations.of(
-        context,
-      )!.timeSavedMessage(courseNameWithoutParentheses(course.name));
-      seconds = await state.stopStopwatch(courseId);
-    } else {
-      await state.resetPomodoro(courseId);
-      snackMessage =
-          'Pomodoro for "${courseNameWithoutParentheses(course.name)}" reset.';
-    }
-
-    if (kind != 'pomodoro' && seconds > 0) {
-      // Global listener handles reflection now
-    }
-
-    if (messenger.mounted) {
-      showAppMessage(navigator.context, snackMessage);
-    }
+  Widget _texts(BuildContext context, _Session session) {
+    final color = Theme.of(context).colorScheme.onPrimaryContainer;
+    final state = context.read<AppState>();
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          _course?.name ?? l10n.unknownCourse,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: context.text.itemStrong.copyWith(color: color),
+        ),
+        SessionTick(
+          elapsed: _isRunning ? () => _elapsed(state, session) : null,
+          runs: state.pomodoroPaused[session.id] != true,
+          builder: (context, seconds) {
+            // a stopped session has nothing left to read
+            if (_isRunning) _line = _lineOf(l10n, state, session, seconds);
+            return Text(
+              _line,
+              style: context.text.label.copyWith(color: color),
+            );
+          },
+        ),
+      ],
+    );
   }
 
-  String _pomodoroPhaseLabel(PomodoroPhase phase) {
-    final l10n = AppLocalizations.of(context)!;
-    switch (phase) {
-      case PomodoroPhase.work:
-        return l10n.work;
-      case PomodoroPhase.shortBreak:
-        return l10n.shortBreak;
-      case PomodoroPhase.longBreak:
-        return l10n.longBreak;
+  Duration _elapsed(AppState state, _Session session) => switch (session.kind) {
+    'timer' => state.currentElapsedTimer(session.id),
+    'stopwatch' => state.currentElapsedStopwatch(session.id),
+    _ => state.currentPomodoroElapsed(session.id),
+  };
+
+  String _lineOf(
+    AppLocalizations l10n,
+    AppState state,
+    _Session session,
+    int seconds,
+  ) {
+    String left(String name, int total) =>
+        l10n.sessionClockLeft(name, clockText(total - seconds.clamp(0, total)));
+
+    switch (session.kind) {
+      case 'timer':
+        final planned = _planned;
+        if (planned != null) return left(l10n.timerTab, planned);
+        if (!_knowsPlan) return l10n.timerTab;
+        return l10n.sessionClock(l10n.timerTab, clockText(seconds));
+      case 'stopwatch':
+        final spent = seconds.clamp(0, kMaxSessionSeconds);
+        return l10n.sessionClock(l10n.stopwatchTab, clockText(spent));
+      default:
+        final phase = state.pomodoroPhase[session.id] ?? PomodoroPhase.work;
+        final line = left(
+          pomodoroPhaseLabel(l10n, phase),
+          state.pomodoroPhaseDurationFor(session.id).inSeconds,
+        );
+        final isPaused = state.pomodoroPaused[session.id] ?? false;
+        return isPaused ? '$line, ${l10n.paused}' : line;
     }
+  }
+}
+
+class _StopButton extends StatelessWidget {
+  const _StopButton({required this.session});
+
+  final _Session session;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    return NumerPressable(
+      onTap: () => finishSession(context, id: session.id, kind: session.kind),
+      child: Container(
+        height: _button,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        decoration: BoxDecoration(
+          color: scheme.primary,
+          borderRadius: BorderRadius.circular(NumerRadius.full),
+        ),
+        child: Text(switch (session.kind) {
+          'timer' => l10n.done,
+          'stopwatch' => l10n.stop,
+          _ => l10n.pomodoroReset,
+        }, style: context.text.itemStrong.copyWith(color: scheme.onPrimary)),
+      ),
+    );
   }
 }
