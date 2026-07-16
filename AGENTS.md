@@ -77,7 +77,7 @@ scripts/                 # checks, measurements and environment scripts
 | Tab roots | `home`, `habits`, `study`, `groups`, `campus` |
 | Domains | `auth`, `terms`, `account` (also `ShellHeader`, whose avatar opens Settings), `courses`, `sessions`, `stats`, `history`, `news` |
 | Module hosts | `gradus`, `events`, `muto`, `clavis` |
-| Placeholder | `ai_analysis` (paused, coming-soon screen only) |
+| Placeholder | `ai_analysis` (paused, coming-soon screen without an entry point) |
 | Hidden | `connections` (built, not shown, see the marker in `lib/app/shell/shell_tabs.dart`) |
 
 A feature starts flat and has one barrel, `<name>.dart`, its public surface. Add `models/`,
@@ -118,8 +118,9 @@ Work in one feature folder where you can, reading its barrel first. New shared U
 
 ## Modules
 
-A module is a row on the Study or Campus root that opens a pushed screen. Its UI is a package
-from its own repository, pinned by tag in `pubspec.yaml`.
+A module is a row on the Study or Campus root that opens a pushed screen. GPA is a tile there and
+its module opens from the GPA page. The UI of a module is a package from its own repository,
+pinned by tag in `pubspec.yaml`.
 
 | Module | Repository | Package and tag | Host folder | Flag id | Needs a base URL | Account events handler, under its `backend/` |
 |--------|------------|-----------------|-------------|---------|------------------|----------------------------------|
@@ -331,7 +332,7 @@ imperative, no period, subject line only, no trailers.
 ## Known debt
 
 - **Layer violations**: the 19 lines of `test/boundaries/allowlist.txt`.
-- **Files over the size limit**: the 23 entries of `scripts/file_size_baseline.txt`. The
+- **Files over the size limit**: the 22 entries of `scripts/file_size_baseline.txt`. The
   largest are `lib/app/app_state.dart`, `lib/core/data/storage.dart`,
   `lib/features/groups/data/group_service.dart` and `lib/features/habits/data/habit_service.dart`.
 - **Peer data**: the member sheet downloads peers' sessions and courses, so the rules still
