@@ -7,8 +7,12 @@ typedef FigurePart = ({String text, bool isUnit});
 
 // the localized duration cut into numbers and their units
 List<FigurePart> durationParts(AppLocalizations l10n, int seconds) => [
-  for (final word in formatDuration(l10n, seconds).split(' '))
-    (text: word, isUnit: int.tryParse(word) == null),
+  // the sign of under a minute stays with its number
+  for (final word in formatDuration(
+    l10n,
+    seconds,
+  ).replaceFirst('< ', '<\u00a0').split(' '))
+    (text: word, isUnit: !word.contains(RegExp(r'\d'))),
 ];
 
 // hours with bare minutes, the way a ring has room for: 1 h 05

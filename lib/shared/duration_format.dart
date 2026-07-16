@@ -5,6 +5,7 @@ String unbrokenDuration(AppLocalizations l10n, int seconds) =>
     formatDuration(l10n, seconds).replaceAll(' ', '\u00a0');
 
 String formatDuration(AppLocalizations l10n, int seconds) {
+  if (seconds > 0 && seconds < 60) return l10n.durationUnderMinute;
   final totalMinutes = seconds ~/ 60;
   final hours = totalMinutes ~/ 60;
   final minutes = totalMinutes % 60;
