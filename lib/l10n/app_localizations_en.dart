@@ -3245,4 +3245,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get termsAcceptFailed => 'Could not save your answer. Try again.';
+
+  @override
+  String get courseCredits => 'Credits';
+
+  @override
+  String get creditsFewer => 'Fewer credits';
+
+  @override
+  String get creditsMore => 'More credits';
+
+  @override
+  String get gradesSetCredits => 'Set credits';
+
+  @override
+  String get durationUnderMinute => '< 1 min';
+
+  @override
+  String courseColorName(String color) {
+    String _temp0 = intl.Intl.selectLogic(color, {
+      'red': 'Red',
+      'orange': 'Orange',
+      'yellow': 'Yellow',
+      'green': 'Green',
+      'blue': 'Blue',
+      'indigo': 'Indigo',
+      'violet': 'Violet',
+      'lime': 'Lime',
+      'teal': 'Teal',
+      'cyan': 'Cyan',
+      'brown': 'Brown',
+      'magenta': 'Magenta',
+      'pink': 'Pink',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String sessionSpan(String start, String end) {
+    return '$start to $end';
+  }
 }

@@ -3231,4 +3231,45 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get termsAcceptFailed =>
       'Жауабыңызды сақтау мүмкін болмады. Қайталап көріңіз.';
+
+  @override
+  String get courseCredits => 'Кредит';
+
+  @override
+  String get creditsFewer => 'Кредитті азайту';
+
+  @override
+  String get creditsMore => 'Кредитті көбейту';
+
+  @override
+  String get gradesSetCredits => 'Кредит көрсету';
+
+  @override
+  String get durationUnderMinute => '< 1 мин';
+
+  @override
+  String courseColorName(String color) {
+    String _temp0 = intl.Intl.selectLogic(color, {
+      'red': 'Қызыл',
+      'orange': 'Қызғылт сары',
+      'yellow': 'Сары',
+      'green': 'Жасыл',
+      'blue': 'Көк',
+      'indigo': 'Индиго',
+      'violet': 'Күлгін',
+      'lime': 'Ашық жасыл',
+      'teal': 'Көгілдір жасыл',
+      'cyan': 'Көгілдір',
+      'brown': 'Қоңыр',
+      'magenta': 'Қызыл күлгін',
+      'pink': 'Қызғылт',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String sessionSpan(String start, String end) {
+    return '$start - $end';
+  }
 }

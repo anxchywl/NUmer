@@ -1951,5 +1951,29 @@
   "termsAgreement": "«Қабылдау» түймесін басу арқылы пайдалану шарттарына келісесіз.",
   "termsReadFull": "Шарттардың толық мәтіні",
   "termsAccept": "Қабылдау",
-  "termsAcceptFailed": "Жауабыңызды сақтау мүмкін болмады. Қайталап көріңіз."
+  "termsAcceptFailed": "Жауабыңызды сақтау мүмкін болмады. Қайталап көріңіз.",
+  "courseCredits": "Кредит",
+  "creditsFewer": "Кредитті азайту",
+  "creditsMore": "Кредитті көбейту",
+  "gradesSetCredits": "Кредит көрсету",
+  "durationUnderMinute": "< 1 мин",
+  "courseColorName": "{color, select, red{Қызыл} orange{Қызғылт сары} yellow{Сары} green{Жасыл} blue{Көк} indigo{Индиго} violet{Күлгін} lime{Ашық жасыл} teal{Көгілдір жасыл} cyan{Көгілдір} brown{Қоңыр} magenta{Қызыл күлгін} pink{Қызғылт} other{}}",
+  "@courseColorName": {
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionSpan": "{start} - {end}",
+  "@sessionSpan": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  }
 }

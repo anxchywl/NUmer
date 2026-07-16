@@ -5661,6 +5661,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save your answer. Try again.'**
   String get termsAcceptFailed;
+
+  /// No description provided for @courseCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits'**
+  String get courseCredits;
+
+  /// No description provided for @creditsFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer credits'**
+  String get creditsFewer;
+
+  /// No description provided for @creditsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More credits'**
+  String get creditsMore;
+
+  /// No description provided for @gradesSetCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Set credits'**
+  String get gradesSetCredits;
+
+  /// No description provided for @durationUnderMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'< 1 min'**
+  String get durationUnderMinute;
+
+  /// No description provided for @courseColorName.
+  ///
+  /// In en, this message translates to:
+  /// **'{color, select, red{Red} orange{Orange} yellow{Yellow} green{Green} blue{Blue} indigo{Indigo} violet{Violet} lime{Lime} teal{Teal} cyan{Cyan} brown{Brown} magenta{Magenta} pink{Pink} other{}}'**
+  String courseColorName(String color);
+
+  /// No description provided for @sessionSpan.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to {end}'**
+  String sessionSpan(String start, String end);
 }
 
 class _AppLocalizationsDelegate

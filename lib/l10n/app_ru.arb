@@ -1843,5 +1843,29 @@
   "termsAgreement": "Нажимая «Принять», вы соглашаетесь с условиями использования.",
   "termsReadFull": "Полный текст условий",
   "termsAccept": "Принять",
-  "termsAcceptFailed": "Не удалось сохранить ответ. Попробуйте ещё раз."
+  "termsAcceptFailed": "Не удалось сохранить ответ. Попробуйте ещё раз.",
+  "courseCredits": "Кредиты",
+  "creditsFewer": "Меньше кредитов",
+  "creditsMore": "Больше кредитов",
+  "gradesSetCredits": "Указать кредиты",
+  "durationUnderMinute": "< 1 мин",
+  "courseColorName": "{color, select, red{Красный} orange{Оранжевый} yellow{Жёлтый} green{Зелёный} blue{Синий} indigo{Индиго} violet{Фиолетовый} lime{Лаймовый} teal{Бирюзовый} cyan{Голубой} brown{Коричневый} magenta{Пурпурный} pink{Розовый} other{}}",
+  "@courseColorName": {
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionSpan": "с {start} до {end}",
+  "@sessionSpan": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -1965,5 +1965,29 @@
   "termsAgreement": "By accepting, you agree to the terms of use.",
   "termsReadFull": "Full terms of use",
   "termsAccept": "Accept",
-  "termsAcceptFailed": "Could not save your answer. Try again."
+  "termsAcceptFailed": "Could not save your answer. Try again.",
+  "courseCredits": "Credits",
+  "creditsFewer": "Fewer credits",
+  "creditsMore": "More credits",
+  "gradesSetCredits": "Set credits",
+  "durationUnderMinute": "< 1 min",
+  "courseColorName": "{color, select, red{Red} orange{Orange} yellow{Yellow} green{Green} blue{Blue} indigo{Indigo} violet{Violet} lime{Lime} teal{Teal} cyan{Cyan} brown{Brown} magenta{Magenta} pink{Pink} other{}}",
+  "@courseColorName": {
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionSpan": "{start} to {end}",
+  "@sessionSpan": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -3296,4 +3296,45 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get termsAcceptFailed =>
       'Не удалось сохранить ответ. Попробуйте ещё раз.';
+
+  @override
+  String get courseCredits => 'Кредиты';
+
+  @override
+  String get creditsFewer => 'Меньше кредитов';
+
+  @override
+  String get creditsMore => 'Больше кредитов';
+
+  @override
+  String get gradesSetCredits => 'Указать кредиты';
+
+  @override
+  String get durationUnderMinute => '< 1 мин';
+
+  @override
+  String courseColorName(String color) {
+    String _temp0 = intl.Intl.selectLogic(color, {
+      'red': 'Красный',
+      'orange': 'Оранжевый',
+      'yellow': 'Жёлтый',
+      'green': 'Зелёный',
+      'blue': 'Синий',
+      'indigo': 'Индиго',
+      'violet': 'Фиолетовый',
+      'lime': 'Лаймовый',
+      'teal': 'Бирюзовый',
+      'cyan': 'Голубой',
+      'brown': 'Коричневый',
+      'magenta': 'Пурпурный',
+      'pink': 'Розовый',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String sessionSpan(String start, String end) {
+    return 'с $start до $end';
+  }
 }
