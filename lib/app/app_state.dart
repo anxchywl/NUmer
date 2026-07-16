@@ -82,14 +82,6 @@ class AppState extends ChangeNotifier {
   bool get profilePromptCompleted => _profilePromptCompleted;
   bool get shouldShowProfilePrompt =>
       requiresProfileSetup && !_profilePromptCompleted;
-  bool _courseSheetOpen = false;
-  bool get courseSheetOpen => _courseSheetOpen;
-
-  void setCourseSheetOpen(bool value) {
-    if (_courseSheetOpen == value) return;
-    _courseSheetOpen = value;
-    notifyListeners();
-  }
 
   String? major;
   String? profileName;

@@ -40,9 +40,6 @@ class _SwitchState extends FakeShellState {
 
   @override
   bool get quickNotesEnabled => true;
-
-  @override
-  bool get courseSheetOpen => false;
 }
 
 void main() {

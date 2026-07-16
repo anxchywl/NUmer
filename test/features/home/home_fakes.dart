@@ -99,12 +99,6 @@ class FakeState extends ChangeNotifier implements AppState {
   @override
   bool hasStudyToday = false;
 
-  bool _sheetOpen = false;
-  @override
-  bool get courseSheetOpen => _sheetOpen;
-  @override
-  void setCourseSheetOpen(bool open) => _sheetOpen = open;
-
   @override
   Duration currentElapsedTimer(String id) => Duration.zero;
   @override

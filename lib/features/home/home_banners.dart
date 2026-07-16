@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
+import 'package:numer_app/features/study/study.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 // what stands between the header and the grid, usually nothing
@@ -27,7 +28,7 @@ class HomeBanners extends StatelessWidget {
       _SyncLine(sideInset: sideInset),
       if (allowsPrompts) const FirstRunCreditsGate(),
       const AutoFinishWatcher(),
-      const ActiveSessionBar(),
+      ActiveSessionBar(onOpen: openCoursePage, sideInset: sideInset),
     ],
   );
 }

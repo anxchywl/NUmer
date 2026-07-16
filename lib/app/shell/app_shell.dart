@@ -13,7 +13,7 @@ import 'package:numer_app/core/notifications/notification_taps.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/home/home.dart';
-import 'package:numer_app/features/sessions/sessions.dart';
+import 'package:numer_app/features/study/study.dart';
 import 'package:numer_app/shared/launch/entrance_reveal.dart';
 import 'package:numer_app/shared/widgets/tab_swipe_lock.dart';
 
@@ -22,7 +22,7 @@ class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
     this.registry = moduleRegistry,
-    this.openCourse = showCourseTimeSheet,
+    this.openCourse = openCoursePage,
   });
 
   final List<ModuleDescriptor> registry;

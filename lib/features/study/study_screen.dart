@@ -79,7 +79,12 @@ class _StudyScreenState extends State<StudyScreen>
               ),
             ],
           ),
-          const SliverToBoxAdapter(child: ActiveSessionBar()),
+          const SliverToBoxAdapter(
+            child: ActiveSessionBar(
+              onOpen: openCoursePage,
+              sideInset: _sidePadding,
+            ),
+          ),
           if (hasCourses) ...[
             SliverToBoxAdapter(child: _tiles(grades.overview, gpa)),
             CourseListSliver(
