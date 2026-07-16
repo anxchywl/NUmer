@@ -8,8 +8,8 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 
 const _dotSize = 24.0;
-const _iconSize = 22.0;
-const _disabledAlpha = 0.35;
+const _iconSize = 20.0;
+const _disabledAlpha = 0.38;
 const _maxTextScale = 1.3;
 
 class CoursePageHeader extends StatelessWidget implements PreferredSizeWidget {

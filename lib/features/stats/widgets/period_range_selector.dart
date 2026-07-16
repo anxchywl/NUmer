@@ -86,7 +86,7 @@ class PeriodNavigator extends StatelessWidget {
       onPressed: onTap,
       icon: Icon(
         icon,
-        color: onTap == null ? color.withValues(alpha: 0.35) : color,
+        color: onTap == null ? color.withValues(alpha: 0.38) : color,
       ),
     );
   }

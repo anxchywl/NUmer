@@ -778,18 +778,6 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get delete;
 
-  /// No description provided for @deleteCourseTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete course'**
-  String get deleteCourseTitle;
-
-  /// No description provided for @deleteCourseMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure? All data for this course will be deleted.'**
-  String get deleteCourseMessage;
-
   /// No description provided for @timeSavedMessage.
   ///
   /// In en, this message translates to:
@@ -1971,12 +1959,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'minute'**
   String get minute;
-
-  /// No description provided for @minutes_plural.
-  ///
-  /// In en, this message translates to:
-  /// **'minutes'**
-  String get minutes_plural;
 
   /// No description provided for @second.
   ///

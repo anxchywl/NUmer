@@ -4,6 +4,7 @@ import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/history/history.dart';
+import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/features/study/course_page.dart';
 import 'package:numer_app/features/study/study.dart';
 import 'package:numer_app/features/study/study_tiles.dart';
@@ -187,6 +188,23 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
     }
+  });
+
+  testWidgets('the running session opens its course', (tester) async {
+    final state = _state()..stopwatchRunning = {'b': true};
+    await _pump(tester, state, grades: _grades());
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ActiveSessionBar),
+        matching: find.text('Biology'),
+      ),
+    );
+    // the clock of the session keeps ticking, so nothing settles
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(tester.widget<CoursePage>(find.byType(CoursePage)).course.id, 'b');
   });
 
   testWidgets('see all opens the history', (tester) async {

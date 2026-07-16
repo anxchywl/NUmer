@@ -61,9 +61,6 @@ bool _isEnabled(WidgetTester tester, String tooltip) =>
         .onPressed !=
     null;
 
-// the card has no size before its own part is merged
-final _timerCard = find.byType(CourseTimerCard, skipOffstage: false);
-
 const _actions = ['Hide from Leaderboard', 'Edit course', 'Delete'];
 
 void main() {
@@ -74,7 +71,7 @@ void main() {
   ) async {
     await _open(tester, _state());
 
-    expect(_timerCard, findsOneWidget);
+    expect(find.byType(CourseTimerCard), findsOneWidget);
     expect(find.byType(CourseGradesSection), findsOneWidget);
     expect(find.text('This week'), findsOneWidget);
     expect(find.text('of 12 h'), findsOneWidget);
@@ -89,7 +86,7 @@ void main() {
 
     expect(find.byType(CourseGradesSection), findsNothing);
     // no grades, no earlier semester either
-    expect(_timerCard, findsOneWidget);
+    expect(find.byType(CourseTimerCard), findsOneWidget);
   });
 
   testWidgets('an earlier course has no timer and no goal', (tester) async {
@@ -97,7 +94,7 @@ void main() {
 
     expect(find.text('Spring 2026'), findsOneWidget);
     expect(find.byType(CourseGradesSection), findsOneWidget);
-    expect(_timerCard, findsNothing);
+    expect(find.byType(CourseTimerCard), findsNothing);
     expect(find.text('This week'), findsNothing);
   });
 
@@ -174,6 +171,40 @@ void main() {
     await tester.tap(find.byType(SessionRow).first);
     await tester.pumpAndSettle();
     expect(find.text('Note'), findsOneWidget);
+  });
+
+  testWidgets('the timer keeps what was typed while out of sight', (
+    tester,
+  ) async {
+    for (var day = 1; day <= 12; day++) {
+      await addStudy(tester, 'a', daysAgo(day));
+    }
+    await _open(tester, _state(), size: const Size(390, 700));
+    await tester.enterText(find.byType(TextField).at(1), '25');
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('See all'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('See all'));
+    await tester.pumpAndSettle();
+
+    final page = find.byType(CustomScrollView);
+    await tester.drag(page, const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    expect(find.text('25'), findsNothing);
+    await tester.drag(page, const Offset(0, 4000));
+    await tester.pumpAndSettle();
+
+    expect(find.text('25'), findsOneWidget);
   });
 
   testWidgets('the week opens the goal', (tester) async {

@@ -376,13 +376,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get delete => 'Удалить';
 
   @override
-  String get deleteCourseTitle => 'Удалить курс';
-
-  @override
-  String get deleteCourseMessage =>
-      'Вы уверены? Все данные этого курса будут удалены.';
-
-  @override
   String timeSavedMessage(String courseName) {
     return 'Время для \"$courseName\" сохранено';
   }
@@ -1029,9 +1022,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get minute => 'минута';
-
-  @override
-  String get minutes_plural => 'минут';
 
   @override
   String get second => 'секунда';

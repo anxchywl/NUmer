@@ -102,23 +102,27 @@ class _CoursePageState extends State<CoursePage>
               _sidePadding,
               0,
             ),
-            sliver: SliverList.list(
-              children: [
-                if (isEarlier)
-                  ..._semester(context, grades.semesterOf(_course.id))
-                else ...[
-                  CourseTimerCard(course: _course),
-                  const SizedBox(height: 20),
+            // not a lazy list, the timer card keeps what was typed while out of sight
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (isEarlier)
+                    ..._semester(context, grades.semesterOf(_course.id))
+                  else ...[
+                    CourseTimerCard(course: _course),
+                    const SizedBox(height: NumerSpace.xxl),
+                  ],
+                  if (hasGrades) ...[
+                    CourseGradesSection(course: _course),
+                    const SizedBox(height: NumerSpace.xxl),
+                  ],
+                  if (isEarlier)
+                    _heading(context, AppLocalizations.of(context)!.history)
+                  else
+                    CourseWeek(course: _course, seconds: study?.weekSeconds),
                 ],
-                if (hasGrades) ...[
-                  CourseGradesSection(course: _course),
-                  const SizedBox(height: NumerSpace.xxl),
-                ],
-                if (isEarlier)
-                  _heading(context, AppLocalizations.of(context)!.history)
-                else
-                  CourseWeek(course: _course, seconds: study?.weekSeconds),
-              ],
+              ),
             ),
           ),
           _sessions(context),

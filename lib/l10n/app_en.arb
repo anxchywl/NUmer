@@ -140,8 +140,6 @@
   "save": "Save",
   "cancel": "Cancel",
   "delete": "Delete",
-  "deleteCourseTitle": "Delete course",
-  "deleteCourseMessage": "Are you sure? All data for this course will be deleted.",
   "timeSavedMessage": "Time for \"{courseName}\" saved",
   "@timeSavedMessage": {
     "placeholders": {
@@ -512,7 +510,6 @@
   "monthDataTable": "Month",
   "hour": "hour",
   "minute": "minute",
-  "minutes_plural": "minutes",
   "second": "second",
   "via": "via",
   "startTime": "Start",
