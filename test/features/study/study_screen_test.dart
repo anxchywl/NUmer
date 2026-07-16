@@ -153,10 +153,19 @@ void main() {
       grades: _grades(),
     );
 
-    expect(find.byType(NumerRow), findsOneWidget);
+    expect(find.byType(NumerRow), findsNWidgets(2));
     await tester.tap(find.text('Other'));
 
     expect(opened, [_other]);
+  });
+
+  testWidgets('statistics stay reachable before the first session', (
+    tester,
+  ) async {
+    await _pump(tester, _state());
+
+    expect(find.byType(WeekTile), findsNothing);
+    expect(find.widgetWithText(NumerRow, 'Statistics'), findsOneWidget);
   });
 
   testWidgets('the gpa tile opens the gpa and its semesters the module', (

@@ -47,6 +47,11 @@ class _StudyScreenState extends State<StudyScreen>
     rootNavigator: true,
   ).push(MaterialPageRoute<void>(builder: (_) => screen));
 
+  void _openStats() => _open(const StatsScreen(onOpenCourse: openCoursePage));
+
+  // false until the sessions are read, so the row never flashes
+  bool get _hasNoSessions => study?.latest.list.isEmpty ?? false;
+
   void _openGpa(ModuleDescriptor gpa) =>
       openGpaPage(context, onEditSemesters: (_) => widget.onOpenModule(gpa));
 
@@ -96,6 +101,7 @@ class _StudyScreenState extends State<StudyScreen>
           ],
           SliverToBoxAdapter(
             child: _modules(
+              hasCourses: hasCourses,
               gpa: hasCourses && !_hasGrades(grades.overview) ? gpa : null,
             ),
           ),
@@ -117,11 +123,7 @@ class _StudyScreenState extends State<StudyScreen>
       if (grades != null && _hasGrades(grades) && gpa != null)
         GpaTile(overview: grades, onTap: () => _openGpa(gpa)),
       if (study != null && study.latest.list.isNotEmpty)
-        WeekTile(
-          week: study.week,
-          now: DateTime.now(),
-          onTap: () => _open(const StatsScreen(onOpenCourse: openCoursePage)),
-        ),
+        WeekTile(week: study.week, now: DateTime.now(), onTap: _openStats),
     ];
     if (tiles.isEmpty) return const SizedBox.shrink();
     return Padding(
@@ -205,11 +207,17 @@ class _StudyScreenState extends State<StudyScreen>
     );
   }
 
-  // the gpa is a row until there is a grade for its tile
-  Widget _modules({required ModuleDescriptor? gpa}) {
+  // what has no figure for a tile yet stays reachable as a row
+  Widget _modules({required bool hasCourses, required ModuleDescriptor? gpa}) {
     final l10n = AppLocalizations.of(context)!;
     return Column(
       children: [
+        if (hasCourses && _hasNoSessions)
+          NumerRow(
+            title: l10n.statistics,
+            showChevron: true,
+            onTap: _openStats,
+          ),
         for (final module in widget.modules)
           if (module.id != gradusModule.id || module == gpa)
             NumerRow(

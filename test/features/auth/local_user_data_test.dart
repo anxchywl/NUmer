@@ -125,10 +125,13 @@ void main() {
       for (final account in [uid, 'someone']) {
         layout.add(account, HomeWidgetKind.gpa, HomeWidgetSize.small);
         await layout.finishTour(account);
-        await grades.setTarget(account, 3.5);
-        await grades.setCurrentSemester(account, 's1');
         await news.markRead(account, 'a', feedIds: ['a']);
       }
+      await grades.setTarget(uid, 3.5);
+      await grades.setCurrentSemester(uid, 's1');
+      // the store refuses an account that is not open
+      await prefs.setDouble('gpa_target_v1_someone', 3.5);
+      await prefs.setString('gpa_semester_v1_someone', 's1');
       Iterable<String> keysOf(String account) =>
           prefs.getKeys().where((key) => key.endsWith(account));
 
