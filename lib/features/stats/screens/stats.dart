@@ -81,7 +81,7 @@ class _StatsScreenState extends State<StatsScreen>
     final l10n = AppLocalizations.of(context)!;
     final period = study;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.statistics)),
+      appBar: AppBar(titleSpacing: 0, title: Text(l10n.statistics)),
       body: period == null
           ? const NumerSkeleton()
           : ListView(
@@ -96,10 +96,18 @@ class _StatsScreenState extends State<StatsScreen>
                 ),
                 const SizedBox(height: NumerSpace.xl),
                 _heading(context, l10n.statsCalendar),
-                HeatmapCalendar(
-                  focusedDay: widget.clock(),
-                  selectedDay: null,
-                  onDaySelected: (day, _) => _openDay(day),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: _sidePadding),
+                  child: HeatmapCalendar(
+                    focusedDay: widget.clock(),
+                    selectedDay: null,
+                    startsOnSunday:
+                        context.select<AppState, WeekStart>(
+                          (state) => state.weekStart,
+                        ) ==
+                        WeekStart.sunday,
+                    onDaySelected: (day, _) => _openDay(day),
+                  ),
                 ),
                 const SizedBox(height: NumerSpace.xl),
                 _heading(context, l10n.habitStatistics),

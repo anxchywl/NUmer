@@ -3,7 +3,7 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
 
-const _touchHeight = 44.0;
+const _touchHeight = 48.0;
 
 // drawn low but touched at full height
 class CreditsPill extends StatelessWidget {

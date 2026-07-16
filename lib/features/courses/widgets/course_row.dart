@@ -42,11 +42,13 @@ class CourseRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final credits = _credits;
+    final l10n = AppLocalizations.of(context)!;
     return Stack(
       children: [
         NumerPressable(
           onTap: onOpen,
           style: NumerPressStyle.tile,
+          semanticLabel: _spoken(l10n, context),
           child: Padding(
             padding: const EdgeInsets.only(left: _sidePadding),
             child: Row(
@@ -75,7 +77,7 @@ class CourseRow extends StatelessWidget {
         // beside the row and not inside it, so each of them reacts alone
         if (credits != null)
           Positioned(
-            top: 2,
+            top: 0,
             right: _dotsWidth,
             child: CreditsPill(
               credits: credits,
@@ -164,24 +166,47 @@ class CourseRow extends StatelessWidget {
     return width;
   }
 
-  Widget _summary(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+  String _spoken(AppLocalizations l10n, BuildContext context) {
+    final goal = goalSecondsShown(state, course);
+    final hasSummary = state.homeSummaryRange != HomeSummaryRange.off;
+    final seconds = figures?.progress[course.id] ?? 0;
+    return [
+      course.name,
+      if (hasSummary) _summaryText(l10n, context),
+      if (goal != null) _progressText(l10n, goal),
+      if (goal != null && figures != null && seconds >= goal)
+        l10n.homeGoalReached,
+      ?letter,
+    ].where((part) => part.isNotEmpty).join(', ');
+  }
+
+  String _summaryText(AppLocalizations l10n, BuildContext context) {
     final figures = this.figures;
-    final seconds = figures?.summary[course.id] ?? 0;
-    final isIdleToday =
-        seconds < 60 && state.homeSummaryRange == HomeSummaryRange.today;
-    return Text(
-      figures == null
-          ? ''
-          : isIdleToday
-          ? l10n.courseNotStudiedToday
-          : l10n.courseStudied(
-              state.homeSummaryLabel(context),
-              unbrokenDuration(l10n, seconds),
-            ),
-      style: _quiet(context),
+    if (figures == null) return '';
+    final seconds = figures.summary[course.id] ?? 0;
+    if (seconds == 0 && state.homeSummaryRange == HomeSummaryRange.today) {
+      return l10n.courseNotStudiedToday;
+    }
+    return l10n.courseStudied(
+      state.homeSummaryLabel(context),
+      unbrokenDuration(l10n, seconds),
     );
   }
+
+  String _progressText(AppLocalizations l10n, int goal) {
+    final figures = this.figures;
+    if (figures == null) return '';
+    final done = unbrokenDuration(l10n, figures.progress[course.id] ?? 0);
+    final whole = unbrokenDuration(l10n, goal);
+    return state.progressView == ProgressView.day
+        ? l10n.courseDayProgress(done, whole)
+        : l10n.courseWeekProgress(done, whole);
+  }
+
+  Widget _summary(BuildContext context) => Text(
+    _summaryText(AppLocalizations.of(context)!, context),
+    style: _quiet(context),
+  );
 
   Widget _bar(int goal) => Padding(
     padding: const EdgeInsets.only(top: NumerSpace.sm, bottom: 6),
@@ -190,21 +215,11 @@ class CourseRow extends StatelessWidget {
 
   Widget _progress(BuildContext context, int goal) {
     final l10n = AppLocalizations.of(context)!;
-    final figures = this.figures;
-    if (figures == null) return Text('', style: _quiet(context));
-    final seconds = figures.progress[course.id] ?? 0;
-    final done = unbrokenDuration(l10n, seconds);
-    final whole = unbrokenDuration(l10n, goal);
+    final text = _progressText(l10n, goal);
+    final seconds = figures?.progress[course.id] ?? 0;
     return Row(
       children: [
-        Flexible(
-          child: Text(
-            state.progressView == ProgressView.day
-                ? l10n.courseDayProgress(done, whole)
-                : l10n.courseWeekProgress(done, whole),
-            style: _quiet(context),
-          ),
-        ),
+        Flexible(child: Text(text, style: _quiet(context))),
         if (seconds >= goal) ...[
           const SizedBox(width: 6),
           Icon(

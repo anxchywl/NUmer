@@ -24,6 +24,9 @@ class CourseWeek extends StatelessWidget {
     final goal = (weeklyGoalHours(context.watch<AppState>(), course) * 3600)
         .round();
     final done = seconds ?? 0;
+    final goalText = goal > 0
+        ? l10n.courseGoalOf(formatDuration(l10n, goal))
+        : l10n.courseSetGoal;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -33,43 +36,39 @@ class CourseWeek extends StatelessWidget {
         ),
         NumerPressable(
           onTap: () => openCourseGoalPopup(context, course),
+          semanticLabel:
+              '${formatDuration(l10n, done)}${goal > 0 ? ' ' : ', '}$goalText',
           child: Padding(
             padding: const EdgeInsets.only(top: NumerSpace.md, bottom: 14),
-            child: MergeSemantics(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.end,
-                    spacing: 6,
-                    children: [
-                      FigureText(
-                        parts: durationParts(l10n, done),
-                        numberStyle: context.text.figure,
-                        unitStyle: context.text.heading,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 3),
-                        child: Text(
-                          goal > 0
-                              ? l10n.courseGoalOf(formatDuration(l10n, goal))
-                              : l10n.courseSetGoal,
-                          style: context.text.item.copyWith(
-                            fontWeight: FontWeight.w400,
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  spacing: 6,
+                  children: [
+                    FigureText(
+                      parts: durationParts(l10n, done),
+                      numberStyle: context.text.figure,
+                      unitStyle: context.text.heading,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 3),
+                      child: Text(
+                        goalText,
+                        style: context.text.item.copyWith(
+                          fontWeight: FontWeight.w400,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
-                    ],
-                  ),
-                  if (goal > 0) ...[
-                    const SizedBox(height: NumerSpace.sm),
-                    ProgressBar(value: done / goal),
+                    ),
                   ],
+                ),
+                if (goal > 0) ...[
+                  const SizedBox(height: NumerSpace.sm),
+                  ProgressBar(value: done / goal),
                 ],
-              ),
+              ],
             ),
           ),
         ),

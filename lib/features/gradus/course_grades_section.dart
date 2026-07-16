@@ -19,13 +19,21 @@ import 'hive_transcript_reader.dart';
 
 // the grade of one course and the marked work it comes from
 class CourseGradesSection extends StatelessWidget {
-  const CourseGradesSection({super.key, required this.course});
+  const CourseGradesSection({
+    super.key,
+    required this.course,
+    required this.onSetCredits,
+  });
 
   final Course course;
+
+  // null while the course may not be changed
+  final VoidCallback? onSetCredits;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final onSetCredits = this.onSetCredits;
     final uid = context.select<AuthController, String>(
       (auth) => auth.currentUser?.uid ?? '',
     );
@@ -41,9 +49,19 @@ class CourseGradesSection extends StatelessWidget {
           child: Text(l10n.gradesTitle, style: context.text.heading),
         ),
         const SizedBox(height: NumerSpace.sm),
-        if (!canGrade)
-          Text(l10n.gradesNeedCredits, style: _quietLine(context))
-        else ...[
+        if (!canGrade) ...[
+          Text(l10n.gradesNeedCredits, style: _quietLine(context)),
+          if (onSetCredits != null) ...[
+            const SizedBox(height: NumerSpace.md),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: GradesSoftButton(
+                label: l10n.gradesSetCredits,
+                onTap: onSetCredits,
+              ),
+            ),
+          ],
+        ] else ...[
           _head(context, l10n, uid, result),
           for (final work in result?.work ?? const <CourseWork>[])
             _WorkRow(
@@ -99,7 +117,7 @@ class CourseGradesSection extends StatelessWidget {
                   child: _Figure(result: result),
                 )
               else
-                MergeSemantics(child: _Figure(result: result)),
+                _Figure(result: result),
               add,
             ],
           ),
@@ -176,39 +194,36 @@ class _Figure extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final credits = formatCredits(l10n, result.credits);
     final (percent, points) = (result.percent, result.points);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: NumerSpace.md,
-      children: [
-        Text(
-          result.letter!,
-          style: context.text.figureLarge.copyWith(
-            color: Theme.of(context).colorScheme.primary,
+    final source = percent == null || result.isChosen
+        ? l10n.gradesFinalLetter
+        : '${formatPercent(l10n.localeName, percent)}%';
+    final worth = points == null
+        ? credits
+        : l10n.gradesPoints(formatGpa(l10n.localeName, points), credits);
+    return Semantics(
+      label: '${result.letter!}, $source, $worth',
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: NumerSpace.md,
+        children: [
+          Text(
+            result.letter!,
+            style: context.text.figureLarge.copyWith(
+              color: Theme.of(context).colorScheme.primary,
+            ),
           ),
-        ),
-        Flexible(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                percent == null || result.isChosen
-                    ? l10n.gradesFinalLetter
-                    : '${formatPercent(l10n.localeName, percent)}%',
-                style: context.text.heading,
-              ),
-              Text(
-                points == null
-                    ? credits
-                    : l10n.gradesPoints(
-                        formatGpa(l10n.localeName, points),
-                        credits,
-                      ),
-                style: gradesQuiet(context),
-              ),
-            ],
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(source, style: context.text.heading),
+                Text(worth, style: gradesQuiet(context)),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -224,8 +239,15 @@ class _WorkRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final score = work.score;
     String amount(double value) => formatAmount(l10n.localeName, value);
+    final weight = l10n.gradesWeightOf(amount(work.weight));
+    final mark = score == null
+        ? l10n.gradesNotYet
+        : work.outOf == 100
+        ? '${amount(score)}%'
+        : l10n.gradesScoreOf(amount(score), amount(work.outOf));
     return NumerPressable(
       onTap: onTap,
+      semanticLabel: '${work.name}, $weight, $mark',
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: gradesTarget),
         child: Padding(
@@ -238,28 +260,19 @@ class _WorkRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(work.name, style: context.text.itemStrong),
-                    Text(
-                      l10n.gradesWeightOf(amount(work.weight)),
-                      style: gradesQuiet(context),
-                    ),
+                    Text(weight, style: gradesQuiet(context)),
                   ],
                 ),
               ),
-              if (score == null)
-                Text(
-                  l10n.gradesNotYet,
-                  style: context.text.item.copyWith(
-                    fontWeight: FontWeight.w400,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                )
-              else
-                Text(
-                  work.outOf == 100
-                      ? '${amount(score)}%'
-                      : l10n.gradesScoreOf(amount(score), amount(work.outOf)),
-                  style: context.text.itemStrong,
-                ),
+              Text(
+                mark,
+                style: score == null
+                    ? context.text.item.copyWith(
+                        fontWeight: FontWeight.w400,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      )
+                    : context.text.itemStrong,
+              ),
             ],
           ),
         ),

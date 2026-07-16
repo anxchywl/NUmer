@@ -60,6 +60,7 @@ class _HistoryScreenState extends State<HistoryScreen>
     };
     return Scaffold(
       appBar: AppBar(
+        titleSpacing: 0,
         title: Text(l10n.history),
         actions: [
           NumerIconAction(

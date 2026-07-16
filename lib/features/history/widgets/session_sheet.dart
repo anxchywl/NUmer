@@ -140,7 +140,7 @@ class _SessionSheetState extends State<SessionSheet> {
         ),
         const SizedBox(height: 2),
         Text(
-          '${dayName(l10n, session.day)}, ${clockTime(l10n, session.start)}',
+          '${dayName(l10n, session.day)}, ${l10n.sessionSpan(clockTime(l10n, session.start), clockTime(l10n, session.end))}',
           textAlign: TextAlign.center,
           style: context.text.label.copyWith(fontWeight: FontWeight.w400),
         ),

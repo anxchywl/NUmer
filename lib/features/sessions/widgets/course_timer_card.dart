@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/mode_switch.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 import 'package:numer_app/shared/widgets/spring_size.dart';
 
@@ -17,7 +18,6 @@ import '../models/timer_plan.dart';
 import '../session_actions.dart';
 import 'session_button.dart';
 import 'session_tick.dart';
-import 'timer_card/mode_switch.dart';
 import 'timer_card/pomodoro_face.dart';
 import 'timer_card/session_clock_text.dart';
 import 'timer_card/time_fields.dart';

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/mode_switch.dart';
 
 import '../models/stats_models.dart';
 import '../stats_labels.dart';
@@ -20,17 +21,20 @@ class PeriodRangeControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return SegmentedButton<Range>(
-      segments: [
-        ButtonSegment(value: Range.week, label: Text(l10n.week)),
-        ButtonSegment(value: Range.month, label: Text(l10n.month)),
-        ButtonSegment(value: Range.year, label: Text(l10n.year)),
+    return ModeSwitch(
+      labels: [
+        for (final range in Range.values)
+          switch (range) {
+            Range.week => l10n.week,
+            Range.month => l10n.month,
+            Range.year => l10n.year,
+          },
       ],
-      selected: {range},
-      showSelectedIcon: false,
-      onSelectionChanged: (selection) {
+      selected: range.index,
+      onSelect: (index) {
+        if (index == range.index) return;
         HapticFeedback.selectionClick();
-        onSetRange(selection.first);
+        onSetRange(Range.values[index]);
       },
     );
   }

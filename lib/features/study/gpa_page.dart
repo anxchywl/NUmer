@@ -11,8 +11,16 @@ Future<void> openGpaPage(
   required void Function(BuildContext context) onEditSemesters,
 }) => Navigator.of(context, rootNavigator: true).push(
   MaterialPageRoute<void>(
-    builder: (_) =>
-        GpaScreen(onOpenCourse: _openCourse, onEditSemesters: onEditSemesters),
+    builder: (context) => Theme(
+      // the title stands by the arrow as on the other pages of this tab
+      data: Theme.of(context).copyWith(
+        appBarTheme: Theme.of(context).appBarTheme.copyWith(titleSpacing: 0),
+      ),
+      child: GpaScreen(
+        onOpenCourse: _openCourse,
+        onEditSemesters: onEditSemesters,
+      ),
+    ),
   ),
 );
 

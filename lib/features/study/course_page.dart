@@ -86,11 +86,12 @@ class _CoursePageState extends State<CoursePage>
       state.courses,
       isVisible: hasGrades,
     );
+    final isRunning = activeSessionInfo(state)?.id == _course.id;
     final isEarlier = grades.earlier.contains(_course.id);
     return Scaffold(
       appBar: CoursePageHeader(
         course: _course,
-        isRunning: activeSessionInfo(state)?.id == _course.id,
+        isRunning: isRunning,
         onDelete: _delete,
       ),
       body: CustomScrollView(
@@ -108,13 +109,22 @@ class _CoursePageState extends State<CoursePage>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (isEarlier)
-                    ..._semester(context, grades.semesterOf(_course.id))
-                  else ...[
-                    CourseTimerCard(course: _course),
+                    ..._semester(context, grades.semesterOf(_course.id)),
+                  // a running session can always be stopped here
+                  if (!isEarlier || isRunning) ...[
+                    CourseTimerCard(
+                      key: const ValueKey('timer'),
+                      course: _course,
+                    ),
                     const SizedBox(height: NumerSpace.xxl),
                   ],
                   if (hasGrades) ...[
-                    CourseGradesSection(course: _course),
+                    CourseGradesSection(
+                      course: _course,
+                      onSetCredits: isRunning
+                          ? null
+                          : () => showEditCourseDialog(context, _course),
+                    ),
                     const SizedBox(height: NumerSpace.xxl),
                   ],
                   if (isEarlier)
@@ -196,7 +206,7 @@ class _CoursePageState extends State<CoursePage>
     child: NumerPressable(
       onTap: () => setState(() => _showsAll = true),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints: const BoxConstraints(minHeight: 48),
         child: Center(
           widthFactor: 1,
           heightFactor: 1,

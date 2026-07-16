@@ -133,9 +133,15 @@ class TimeFields extends StatelessWidget {
         ],
         onChanged: (value) => _typed(index, value),
         decoration: InputDecoration(
-          hintText: '0',
-          hintStyle: style.copyWith(
-            color: scheme.onSurfaceVariant.withValues(alpha: _hintOpacity),
+          // read out it would run into the label of the field
+          hint: ExcludeSemantics(
+            child: Text(
+              '0',
+              textAlign: TextAlign.center,
+              style: style.copyWith(
+                color: scheme.onSurfaceVariant.withValues(alpha: _hintOpacity),
+              ),
+            ),
           ),
           filled: true,
           fillColor: scheme.surfaceContainerHigh,

@@ -120,6 +120,8 @@ class PeriodCourses extends StatelessWidget {
         for (final course in studied)
           NumerPressable(
             onTap: () => onOpen(course),
+            semanticLabel:
+                '${course.name}, ${formatDuration(l10n, secondsOf(course))}',
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: Column(
@@ -145,15 +147,13 @@ class PeriodCourses extends StatelessWidget {
     AppLocalizations l10n,
     Course course,
     int seconds,
-  ) => MergeSemantics(
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(child: Text(course.name, style: context.text.itemStrong)),
-        const SizedBox(width: NumerSpace.md),
-        Text(formatDuration(l10n, seconds), style: _muted(context)),
-      ],
-    ),
+  ) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(child: Text(course.name, style: context.text.itemStrong)),
+      const SizedBox(width: NumerSpace.md),
+      Text(formatDuration(l10n, seconds), style: _muted(context)),
+    ],
   );
 }
 
@@ -182,38 +182,39 @@ class PeriodDays extends StatelessWidget {
     );
   }
 
-  Widget _line(BuildContext context, String title, String value) =>
-      MergeSemantics(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 52),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: NumerSpace.sm),
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: Text(
-                    title,
-                    style: context.text.rowTitle.copyWith(
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: 0,
-                    ),
-                  ),
+  Widget _line(BuildContext context, String title, String value) => Semantics(
+    label: '$title, $value',
+    excludeSemantics: true,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 52),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: NumerSpace.sm),
+        child: Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: Text(
+                title,
+                style: context.text.rowTitle.copyWith(
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0,
                 ),
-                const SizedBox(width: NumerSpace.md),
-                Expanded(
-                  flex: 3,
-                  child: Text(
-                    value,
-                    textAlign: TextAlign.end,
-                    style: _muted(context),
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
+            const SizedBox(width: NumerSpace.md),
+            Expanded(
+              flex: 3,
+              child: Text(
+                value,
+                textAlign: TextAlign.end,
+                style: _muted(context),
+              ),
+            ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
 
 TextStyle _muted(BuildContext context) => context.text.itemStrong.copyWith(
