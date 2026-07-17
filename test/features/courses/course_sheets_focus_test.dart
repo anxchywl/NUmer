@@ -5,6 +5,7 @@ import 'package:numer_app/features/courses/courses.dart';
 import 'package:provider/provider.dart';
 
 import '../../shared/sheet_focus_harness.dart';
+import '../../time_zones/session_storage.dart';
 import '../home/home_fakes.dart';
 
 Future<void> _open(
@@ -17,6 +18,8 @@ Future<void> _open(
 );
 
 void main() {
+  useSessionStorage();
+
   testWidgets('add course keeps the typed field and done', (tester) async {
     await _open(tester, showAddCourseSheet);
 
@@ -70,6 +73,7 @@ void main() {
     await typeIn(tester, fieldLabeled('Course name'));
 
     expect(find.text('Edit course'), findsNothing);
+    expect(find.text('Credits'), findsNothing);
     expect(find.text('Save'), findsNothing);
     expectAboveKeyboard(tester, find.widgetWithText(FilledButton, 'Done'));
 

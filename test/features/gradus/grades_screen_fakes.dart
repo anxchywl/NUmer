@@ -200,11 +200,11 @@ Future<void> pumpGrades(
 }
 
 // the course page pads its sections, so the tests do too
-Widget sectionOf(Course course) => Scaffold(
+Widget sectionOf(Course course, {VoidCallback? onSetCredits}) => Scaffold(
   body: SafeArea(
     child: SingleChildScrollView(
       padding: const EdgeInsets.all(18),
-      child: CourseGradesSection(course: course),
+      child: CourseGradesSection(course: course, onSetCredits: onSetCredits),
     ),
   ),
 );

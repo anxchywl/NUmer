@@ -87,6 +87,44 @@ void main() {
     }
   });
 
+  testWidgets('a course without credits offers to set them', (tester) async {
+    var opened = 0;
+    for (final (language, label) in [
+      ('en', 'Set credits'),
+      ('ru', 'Указать кредиты'),
+      ('kk', 'Кредит көрсету'),
+    ]) {
+      await pumpGrades(
+        tester,
+        FakeGrades(boardTranscript()),
+        sectionOf(
+          plainCourse('New', credits: null),
+          onSetCredits: () => opened++,
+        ),
+        language: language,
+        textScale: 1.3,
+        size: const Size(320, 700),
+      );
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+    expect(opened, 3);
+  });
+
+  testWidgets('a grade and a work are read in one line', (tester) async {
+    await pump(tester);
+
+    expect(
+      find.bySemanticsLabel('A-, 93.4%, 3.67 points, 6 credits'),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel('Quizzes, 20% of the grade, 96%'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a grade is added with a comma or a dot', (tester) async {
     final grades = await pump(
       tester,

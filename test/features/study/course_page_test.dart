@@ -98,6 +98,24 @@ void main() {
     expect(find.text('This week'), findsNothing);
   });
 
+  testWidgets('an earlier course that runs keeps its timer card', (
+    tester,
+  ) async {
+    final state = _state()..stopwatchRunning = {'old': true};
+    await _open(tester, state, course: 1);
+
+    expect(find.text('Spring 2026'), findsOneWidget);
+    expect(find.byType(CourseTimerCard), findsOneWidget);
+    expect(find.text('Done'), findsOneWidget);
+    expect(find.text('This week'), findsNothing);
+    expect(_isEnabled(tester, 'Delete'), isFalse);
+
+    state.change(() => state.stopwatchRunning = {});
+    await tester.pumpAndSettle();
+    expect(find.byType(CourseTimerCard), findsNothing);
+    expect(_isEnabled(tester, 'Delete'), isTrue);
+  });
+
   testWidgets('a running course cannot be changed', (tester) async {
     final state = _state()..stopwatchRunning = {'a': true};
     await _open(tester, state);
@@ -171,6 +189,53 @@ void main() {
     await tester.tap(find.byType(SessionRow).first);
     await tester.pumpAndSettle();
     expect(find.text('Note'), findsOneWidget);
+  });
+
+  testWidgets('credits are set from the grades', (tester) async {
+    final state = StudyState(
+      courses: [studyCourse('a', name: 'Algebra', credits: null)],
+    );
+    await _open(tester, state);
+    await tester.tap(find.text('Set credits'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('More credits'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(state.updated.single.credits, 1);
+    expect(find.text('Set credits'), findsNothing);
+    expect(find.text('Add grade'), findsOneWidget);
+  });
+
+  testWidgets('credits wait while the course is running', (tester) async {
+    final state = StudyState(
+      courses: [studyCourse('a', name: 'Algebra', credits: null)],
+    )..stopwatchRunning = {'a': true};
+    await pumpStudy(tester, state, CoursePage(course: state.courses.single));
+
+    expect(find.textContaining('give this course credits'), findsOneWidget);
+    expect(find.text('Set credits'), findsNothing);
+  });
+
+  testWidgets('the week, sessions and time fields are read clearly', (
+    tester,
+  ) async {
+    final today = daysAgo(0, 0, 5);
+    await addStudy(tester, 'a', today, minutes: 1);
+    final state = StudyState(
+      courses: [studyCourse('a', name: 'Algebra', credits: null)],
+    );
+    await _open(tester, state, hasGpa: false);
+
+    expect(find.bySemanticsLabel('1 min, Set a weekly goal'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp(r'^Today, \S*0?0:05.*, 1 min$')),
+      findsOneWidget,
+    );
+    for (final label in ['hours', 'minutes', 'seconds']) {
+      expect(find.bySemanticsLabel(label), findsOneWidget);
+    }
   });
 
   testWidgets('the timer keeps what was typed while out of sight', (

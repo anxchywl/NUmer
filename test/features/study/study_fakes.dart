@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth, User;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gradus_feature/gradus_feature.dart' as gradus;
@@ -7,6 +8,7 @@ import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
+import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
@@ -125,6 +127,22 @@ class StudyState extends FakeState {
   }) async => deletedSessions.add(id);
 }
 
+class _Habits extends FakeHabits {
+  @override
+  Stream<void> get historyUpdates => const Stream.empty();
+
+  @override
+  Stream<List<Habit>> habitsStream(String userId) => Stream.value(const []);
+}
+
+class _SignedIn implements FirebaseAuth {
+  @override
+  User? get currentUser => FakeAuth().currentUser;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _Config extends ChangeNotifier implements AppConfigService {
   _Config(this.hasGpa);
 
@@ -212,6 +230,8 @@ Future<void> pumpStudy(
         ChangeNotifierProvider<AppState>.value(value: state),
         ChangeNotifierProvider<GradesStore>.value(value: grades ?? noGrades()),
         ChangeNotifierProvider<AuthController>(create: (_) => FakeAuth()),
+        Provider<HabitService>(create: (_) => _Habits()),
+        Provider<FirebaseAuth?>(create: (_) => _SignedIn()),
         ChangeNotifierProvider<AppConfigService>(
           create: (_) => _Config(hasGpa),
         ),

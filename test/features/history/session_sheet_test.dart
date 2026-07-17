@@ -36,6 +36,27 @@ void main() {
     expect(find.byType(BottomSheet), findsNothing);
   });
 
+  testWidgets('the sheet shows when a session began and ended', (tester) async {
+    for (final (language, span) in [
+      ('en', '13:10 to 13:40'),
+      ('ru', 'с 13:10 до 13:40'),
+      ('kk', '13:10 - 13:40'),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      if (language == 'en') await addStudy(tester, 'a', daysAgo(1));
+      await pumpStudy(
+        tester,
+        StudyState(courses: [studyCourse('a', name: 'Algebra')]),
+        const HistoryScreen(),
+        language: language,
+      );
+      expect(find.textContaining('13:40'), findsNothing);
+      await tester.tap(find.text('Algebra'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(span), findsOneWidget);
+    }
+  });
+
   testWidgets('an unchanged note is not written', (tester) async {
     final state = await _open(tester);
 

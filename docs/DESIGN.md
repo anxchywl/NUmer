@@ -408,7 +408,8 @@ NumerShellHeader   title: "Study"    actions: add course (Icons.add, tooltip "Ad
 Course rows                          no heading
 "History"                 "See all"  -> History screen
   the three newest sessions          a tap opens the course page
-Row per other study module           bottom of the list
+Row Statistics                       only before the first session
+Row per other study module           bottom of the list, text at 18 like the rest
 ```
 
 - **Tiles** look and move like Home tiles (section 2.8). GPA opens the GPA page, This week opens
@@ -426,15 +427,20 @@ Row per other study module           bottom of the list
 disabled while the course is running. Below: the timer card, grades while GPA is visible, this
 week with its goal bar, and the newest three sessions with "See all", which opens the rest in
 place. A session opens its note sheet. A course of an earlier semester shows the semester, grades
-and sessions only.
+and sessions only. Edit course holds the name, the colours and a stepper for the credits, up to
+24. Without credits the grades say so and offer "Set credits", which opens the same sheet. A
+course with a grade record keeps at least one credit.
 
-**Statistics** (pushed): week, month or year with steps back and forward; the total, one line that
+**Statistics** (pushed): week, month or year on the sliding switch of the timer card, with steps back and forward; the total, one line that
 compares it with the period before, bars, the courses as bars in their colour, the average and the
-best day; then the calendar of study days and the habit statistics. A running period is compared
+best day; then the calendar of study days, which follows the week start setting, and the habit statistics. A running period is compared
 with the same moment of the one before.
 
 **History** (pushed): sessions under their day with its total, and an action that adds time. A row
 opens the note sheet, which also deletes the session.
+
+The title of a pushed page stands right after the arrow (`titleSpacing` 0). Study time above zero
+and under a minute reads "< 1 min", never "0 min".
 
 ### 4.4 Campus
 
@@ -528,7 +534,8 @@ Three kinds only.
   the floating label inside the fill (never across its top edge). No visible border at rest; a
   2 pt `primary` border only when focused, a 2 pt `error` border in the error state. Helper
   and error text below in `meta` (`error` colour for errors).
-- A choice among 2 to 4 modes: Material `SegmentedButton`.
+- A choice among 2 to 4 modes: Material `SegmentedButton`. The timer card and Statistics use
+  `ModeSwitch`, a pill 44 high whose thumb slides.
 - A choice among more options: a row showing the current value that opens a sheet with a
   list.
 - Never `ChoiceChip`, `FilterChip`, `InputChip`, `ActionChip` or `Chip`.

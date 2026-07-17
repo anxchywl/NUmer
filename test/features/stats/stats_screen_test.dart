@@ -1,36 +1,31 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/features/habits/habits.dart';
+import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/features/stats/stats.dart';
 import 'package:numer_app/shared/widgets/bar_row.dart';
-import 'package:provider/provider.dart';
 
 import '../../time_zones/session_storage.dart';
-import '../home/home_fakes.dart';
 import '../study/study_fakes.dart';
 
 final _now = DateTime(2026, 6, 17, 14);
 
-class _Habits extends FakeHabits {
-  @override
-  Stream<void> get historyUpdates => const Stream.empty();
-
-  @override
-  Stream<List<Habit>> habitsStream(String userId) => Stream.value(const []);
-}
-
-class _SignedIn implements FirebaseAuth {
-  @override
-  User? get currentUser => FakeAuth().currentUser;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+class _State extends StudyState {
+  _State(WeekStart start)
+    : super(
+        courses: [
+          studyCourse('a', name: 'Algebra'),
+          studyCourse('b', name: 'Biology'),
+        ],
+      ) {
+    weekStart = start;
+  }
 }
 
 Future<void> _pump(
   WidgetTester tester, {
+  WeekStart weekStart = WeekStart.monday,
   List<String>? opened,
   String language = 'en',
   Brightness brightness = Brightness.light,
@@ -38,21 +33,10 @@ Future<void> _pump(
   Size size = const Size(390, 1600),
 }) => pumpStudy(
   tester,
-  StudyState(
-    courses: [
-      studyCourse('a', name: 'Algebra'),
-      studyCourse('b', name: 'Biology'),
-    ],
-  ),
-  MultiProvider(
-    providers: [
-      Provider<HabitService>(create: (_) => _Habits()),
-      Provider<FirebaseAuth?>(create: (_) => _SignedIn()),
-    ],
-    child: StatsScreen(
-      clock: () => _now,
-      onOpenCourse: (_, course) => opened?.add(course.id),
-    ),
+  _State(weekStart),
+  StatsScreen(
+    clock: () => _now,
+    onOpenCourse: (_, course) => opened?.add(course.id),
   ),
   language: language,
   brightness: brightness,
@@ -147,6 +131,44 @@ void main() {
       tester.widget<HistoryScreen>(find.byType(HistoryScreen)).startLocal,
       DateTime(2026, 6, 9),
     );
+  });
+
+  testWidgets('the calendar follows the week start of the app', (tester) async {
+    for (final (start, first) in [
+      (WeekStart.monday, 'Mon'),
+      (WeekStart.sunday, 'Sun'),
+    ]) {
+      await _pump(tester, weekStart: start);
+      final calendar = find.byType(HeatmapCalendar);
+      double left(String text) => tester
+          .getCenter(find.descendant(of: calendar, matching: find.text(text)))
+          .dx;
+
+      for (final day in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']) {
+        if (day != first) expect(left(day), greaterThan(left(first)));
+      }
+      // the fifteenth of june 2026 is a monday
+      expect(left('15'), closeTo(left('Mon'), 1));
+      expect(tester.getTopLeft(calendar).dx, 18);
+      expect(tester.getTopRight(calendar).dx, 390 - 18);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a study day under a minute is not zero', (tester) async {
+    await tester.runAsync(
+      () => Storage.addSession(
+        courseId: 'a',
+        startLocal: DateTime(2026, 6, 16, 10),
+        endLocal: DateTime(2026, 6, 16, 10, 0, 40),
+        kind: 'manual',
+      ),
+    );
+    await _pump(tester);
+
+    expect(find.text('< 1 min'), findsWidgets);
+    expect(find.text('Tuesday, <\u00a01\u00a0min'), findsOneWidget);
+    expect(find.text('0 min'), findsNothing);
   });
 
   for (final language in ['ru', 'kk']) {

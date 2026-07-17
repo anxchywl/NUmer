@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/core/data/entities.dart';
+import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
+import 'package:numer_app/features/stats/stats.dart';
 import 'package:numer_app/features/study/course_page.dart';
 import 'package:numer_app/features/study/study.dart';
 import 'package:numer_app/features/study/study_tiles.dart';
@@ -59,6 +62,31 @@ Future<void> _pump(
   size: size,
 );
 
+LocalHabit _habit({bool archived = false}) => LocalHabit(
+  id: 'h1',
+  uid: 'u1',
+  updatedAtMs: 1,
+  name: 'read',
+  colorValue: 0,
+  iconCodePoint: 0,
+  category: 'study',
+  typeIndex: 0,
+  targetValue: 1,
+  comparatorIndex: 0,
+  frequencyTypeIndex: 0,
+  weekDays: const [],
+  intervalDays: 1,
+  startDateMs: 1,
+  createdAtMs: 1,
+  currentStreak: 0,
+  longestStreak: 0,
+  totalCompletions: 0,
+  last7Json: '[]',
+  connectedCourseIds: const [],
+  sortOrder: 0,
+  archived: archived,
+);
+
 void main() {
   useSessionStorage();
 
@@ -72,6 +100,50 @@ void main() {
     expect(find.text('History'), findsNothing);
     expect(find.byType(GpaTile), findsNothing);
     expect(find.byType(WeekTile), findsNothing);
+  });
+
+  testWidgets('without courses old sessions keep statistics open', (
+    tester,
+  ) async {
+    await addStudy(tester, 'gone', daysAgo(3));
+    await _pump(tester, StudyState(courses: []));
+
+    expect(find.text('No courses yet'), findsOneWidget);
+    expect(find.byType(NumerRow), findsNothing);
+    await tester.tap(find.text('Statistics'));
+    await tester.pumpAndSettle();
+    expect(find.byType(StatsScreen), findsOneWidget);
+  });
+
+  testWidgets('without courses a first habit brings statistics', (
+    tester,
+  ) async {
+    await _pump(tester, StudyState(courses: []));
+    expect(find.text('Statistics'), findsNothing);
+
+    await tester.runAsync(() => Storage.putHabit(_habit(archived: true)));
+    await tester.pumpAndSettle();
+    expect(find.text('Statistics'), findsNothing);
+
+    await tester.runAsync(() => Storage.putHabit(_habit()));
+    await tester.pumpAndSettle();
+    expect(find.text('Statistics'), findsOneWidget);
+  });
+
+  testWidgets('see all is touched at 48', (tester) async {
+    await _pump(tester, _state());
+
+    expect(
+      tester
+          .getSize(
+            find.ancestor(
+              of: find.text('See all'),
+              matching: find.byType(NumerPressable),
+            ),
+          )
+          .height,
+      48,
+    );
   });
 
   testWidgets('nothing is said while the courses still load', (tester) async {
@@ -214,6 +286,40 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(tester.widget<CoursePage>(find.byType(CoursePage)).course.id, 'b');
+  });
+
+  testWidgets('the rows at the bottom start where the rest does', (
+    tester,
+  ) async {
+    await _pump(tester, _state(), grades: noGrades());
+
+    final edge = tester.getTopLeft(find.text('History')).dx;
+    expect(edge, 18);
+    for (final title in ['Statistics', 'GPA']) {
+      expect(tester.getTopLeft(find.text(title)).dx, edge, reason: title);
+    }
+  });
+
+  testWidgets('the pushed pages have their title by the arrow', (tester) async {
+    await _pump(tester, _state(), grades: noGrades());
+    for (final (row, title) in [
+      ('Statistics', 'Statistics'),
+      ('GPA', 'GPA'),
+      ('See all', 'History'),
+    ]) {
+      await tester.tap(find.text(row));
+      await tester.pumpAndSettle();
+      final bar = find.byType(AppBar);
+      Finder inBar(Finder finder) => find.descendant(of: bar, matching: finder);
+
+      expect(
+        tester.getTopLeft(inBar(find.text(title))).dx,
+        tester.getTopLeft(bar).dx + kToolbarHeight,
+        reason: title,
+      );
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets('see all opens the history', (tester) async {
