@@ -103,6 +103,29 @@ void main() {
     );
   });
 
+  test('a blank name or one with spaces around it is no trouble', () {
+    GradeNeed on(String name) =>
+        GradeNeed(GradeNeedKind.keep, letter: 'A-', percent: 82, on: name);
+    for (final name in ['', ' ', '   ']) {
+      expect(
+        gradeNeedText(AppLocalizationsEn(), on(name)),
+        '82% in what is left keeps A-',
+      );
+      expect(
+        gradeNeedText(AppLocalizationsRu(), on(name)),
+        '82% за остальное сохранят A-',
+      );
+    }
+    expect(
+      gradeNeedText(AppLocalizationsEn(), on('  Final exam ')),
+      '82% on the final exam keeps A-',
+    );
+    expect(
+      gradeNeedText(AppLocalizationsEn(), on('Q')),
+      '82% on the Q keeps A-',
+    );
+  });
+
   test('a percent is never rounded up to the next letter', () {
     expect(formatPercent('en', 94.96), '94.9');
     expect(formatPercent('ru', 93.4), '93,4');
