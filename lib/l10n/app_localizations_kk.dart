@@ -2788,6 +2788,10 @@ class AppLocalizationsKk extends AppLocalizations {
   String get gradesSaveFailed => 'Бағаны сақтау мүмкін болмады.';
 
   @override
+  String get gradesStillSyncing =>
+      'Синхрондау әлі жүріп жатыр, сәлден кейін қайталап көріңіз.';
+
+  @override
   String get gradesNeedCredits =>
       'Баға жүргізу үшін курстың кредитін көрсетіңіз, ең көбі 24';
 

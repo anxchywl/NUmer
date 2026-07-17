@@ -5,6 +5,7 @@ import 'package:hive/hive.dart';
 import 'package:numer_app/core/data/course_storage.dart';
 import 'package:numer_app/core/data/grade_entities.dart';
 import 'package:numer_app/core/data/grade_storage.dart';
+import 'package:numer_app/core/data/local_database.dart';
 
 import 'grades_overview.dart';
 import 'hive_transcript_reader.dart';
@@ -58,6 +59,8 @@ class GradeWriter {
     if (record == null || !record.assignments.any((a) => a.id == workId)) {
       return false;
     }
+    // the undo could not be written either
+    if (_awaitsSemester(record)) return false;
     return _put(
       record,
       assignments: [
@@ -97,6 +100,7 @@ class GradeWriter {
     if (course == null || !_reader.accepts(course)) return false;
     final record =
         _recordOf(place.courseId) ?? _newRecord(place.uid, place.courseId);
+    if (_awaitsSemester(record)) return false;
     final semesterId = _hasSemester(record.semesterId)
         ? record.semesterId
         : place.currentSemesterId ?? _firstSemesterId;
@@ -162,6 +166,17 @@ class GradeWriter {
 
   Future<void> _addSemester(String id, String name) =>
       GradeStorage.putSemester(id: id, name: name, position: 0);
+
+  bool awaitsSemester(String uid, String courseId) {
+    if (GradeStorage.openUid != uid) return false;
+    final record = _recordOf(courseId);
+    return record != null && _awaitsSemester(record);
+  }
+
+  // a deleted semester leaves a tombstone, one without a trace has not been pulled yet
+  bool _awaitsSemester(LocalCourseGrade record) =>
+      record.semesterId.isNotEmpty &&
+      LocalDatabase.instance.getSemesterById(record.semesterId) == null;
 
   bool _hasSemester(String id) => GradeStorage.semesters().any(
     (semester) => semester.id == id && !semester.deleted,

@@ -4972,6 +4972,12 @@ abstract class AppLocalizations {
   /// **'Could not save the grade.'**
   String get gradesSaveFailed;
 
+  /// No description provided for @gradesStillSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Still syncing, try again in a moment.'**
+  String get gradesStillSyncing;
+
   /// No description provided for @gradesNeedCredits.
   ///
   /// In en, this message translates to:

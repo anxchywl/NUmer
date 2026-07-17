@@ -1437,6 +1437,7 @@
   },
   "gradesUndo": "Вернуть",
   "gradesSaveFailed": "Не удалось сохранить оценку.",
+  "gradesStillSyncing": "Синхронизация ещё идёт, попробуйте чуть позже.",
   "gradesNeedCredits": "Чтобы вести оценки, укажите кредиты курса, не больше 24",
   "gradesEmpty": "Оценок пока нет, {credits}",
   "@gradesEmpty": {

@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gradus_feature/gradus_feature.dart' as gradus;
 import 'package:numer_app/core/data/grade_entities.dart';
 import 'package:numer_app/core/data/grade_storage.dart';
+import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/storage.dart';
+import 'package:numer_app/core/data/study_sync.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/gradus/hive_transcript_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -201,6 +203,94 @@ void main() {
     expect(store.overview('u1').courseIdsOutsideCurrentSemester, isEmpty);
     await store.setCurrentSemester('u1', 's1');
     expect(store.overview('u1').courseIdsOutsideCurrentSemester, {'c1'});
+  });
+
+  group('a record whose semester is not usable', () {
+    List<(String, double, double?)> workOf(LocalCourseGrade record) => [
+      for (final a in record.assignments) (a.id, a.weight, a.earnedScore),
+    ];
+
+    Future<void> pullGrade(String semesterId) => applyRemoteCourseGrade(
+      LocalDatabase.instance,
+      uid: 'u1',
+      id: 'c1',
+      data: {
+        'semesterId': semesterId,
+        'gradeLetter': 'W',
+        'assignments': [
+          {
+            'id': 'old',
+            'name': 'Old',
+            'weight': 30,
+            'maximumScore': 100,
+            'earnedScore': 88,
+          },
+        ],
+        'updatedAt': 1000,
+      },
+    );
+
+    Future<void> pullSemester(String id, {bool deleted = false}) =>
+        applyRemoteSemester(
+          LocalDatabase.instance,
+          uid: 'u1',
+          id: id,
+          data: {
+            'name': id,
+            'position': 1,
+            'deleted': deleted,
+            'updatedAt': 900,
+          },
+        );
+
+    for (final hasOther in [true, false]) {
+      test('waits for an unknown one, other semester: $hasOther', () async {
+        if (hasOther) await pullSemester('other');
+        final semesters = GradeStorage.semesters().length;
+        await pullGrade('coming');
+        expect(store.awaitsSemester('u1', 'c1'), isTrue);
+
+        expect(await save(_work('new')), isFalse);
+        expect(
+          await store.setLetter('u1', 'c1', 'A', newSemesterName: 'Fall'),
+          isFalse,
+        );
+        expect(await store.deleteWork('u1', 'c1', 'old'), isFalse);
+        expect(record().semesterId, 'coming');
+        expect(record().gradeLetter, 'W');
+        expect(record().dirty, isFalse);
+        expect(workOf(record()), [('old', 30, 88)]);
+        expect(GradeStorage.semesters(), hasLength(semesters));
+
+        await pullSemester('coming');
+        expect(store.awaitsSemester('u1', 'c1'), isFalse);
+        expect(await save(_work('new')), isTrue);
+        expect(record().semesterId, 'coming');
+        expect(workOf(record()), [('old', 30, 88), ('new', 20, null)]);
+      });
+    }
+
+    for (final (name, id) in [('deleted', 'gone'), ('empty', '')]) {
+      test('leaves a $name one for the current semester', () async {
+        await pullSemester('now');
+        if (id.isNotEmpty) await pullSemester(id, deleted: true);
+        await pullGrade(id);
+        expect(store.awaitsSemester('u1', 'c1'), isFalse);
+        expect(await save(_work('new')), isTrue);
+        expect(record().semesterId, 'now');
+        expect(record().gradeLetter, 'W');
+        expect(workOf(record()), [('old', 30, 88), ('new', 20, null)]);
+        expect(GradeStorage.semesters().single.id, 'now');
+      });
+
+      test('leaves a $name one for a new first semester', () async {
+        if (id.isNotEmpty) await pullSemester(id, deleted: true);
+        await pullGrade(id);
+        expect(await save(_work('new')), isTrue);
+        expect(record().semesterId, GradeStorage.semesters().single.id);
+        expect(workOf(record()), [('old', 30, 88), ('new', 20, null)]);
+      });
+    }
   });
 
   test('nothing is written for an account that is not open', () async {

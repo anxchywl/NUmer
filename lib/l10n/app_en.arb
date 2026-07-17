@@ -1552,6 +1552,7 @@
   },
   "gradesUndo": "Undo",
   "gradesSaveFailed": "Could not save the grade.",
+  "gradesStillSyncing": "Still syncing, try again in a moment.",
   "gradesNeedCredits": "To keep grades, give this course credits, up to 24",
   "gradesEmpty": "No grades yet, {credits}",
   "@gradesEmpty": {
