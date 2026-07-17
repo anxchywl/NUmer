@@ -32,8 +32,19 @@ class GpaTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final gpa = overview.current?.gpa;
     final target = overview.target;
+    final goal = target == null
+        ? null
+        : '${l10n.homeGpaTarget} ${formatGpa(l10n.localeName, target)}';
     return _Tile(
       onTap: onTap,
+      label: [
+        l10n.moduleGradusTitle,
+        if (gpa == null)
+          l10n.homeGpaNone
+        else
+          '${formatGpa(l10n.localeName, gpa)} ${gpaLetter(gpa)}',
+        ?goal,
+      ].join(', '),
       children: [
         Text(l10n.moduleGradusTitle, style: context.text.label),
         const Spacer(),
@@ -41,9 +52,9 @@ class GpaTile extends StatelessWidget {
           Text(l10n.homeGpaNone, style: context.text.heading)
         else
           _figure(context, l10n, gpa),
-        if (target != null)
+        if (goal != null)
           Text(
-            '${l10n.homeGpaTarget} ${formatGpa(l10n.localeName, target)}',
+            goal,
             style: context.text.label.copyWith(fontWeight: FontWeight.w400),
           ),
       ],
@@ -120,11 +131,15 @@ class WeekTile extends StatelessWidget {
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile({required this.onTap, required this.children, this.label});
+  const _Tile({
+    required this.onTap,
+    required this.children,
+    required this.label,
+  });
 
   final VoidCallback onTap;
   final List<Widget> children;
-  final String? label;
+  final String label;
 
   @override
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(

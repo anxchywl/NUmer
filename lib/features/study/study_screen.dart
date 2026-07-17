@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/courses/courses.dart';
@@ -38,9 +41,23 @@ class StudyScreen extends StatefulWidget {
 
 class _StudyScreenState extends State<StudyScreen>
     with StudyLoader<StudyScreen, StudyOverview> {
+  StreamSubscription<void>? _habits;
+
   @override
-  Future<StudyOverview> loadStudy(AppState state) =>
-      loadStudyOverview(state, DateTime.now());
+  Future<StudyOverview> loadStudy(AppState state) {
+    // the state is silent about habits, the box closes with its account
+    _habits ??= LocalDatabase.instance.habitChanges().listen(
+      (_) => refreshStudy(),
+      onDone: () => _habits = null,
+    );
+    return loadStudyOverview(state, DateTime.now());
+  }
+
+  @override
+  void dispose() {
+    _habits?.cancel();
+    super.dispose();
+  }
 
   void _open(Widget screen) => Navigator.of(
     context,
@@ -107,7 +124,10 @@ class _StudyScreenState extends State<StudyScreen>
           ),
           // an account that is still loading has no courses either
           if (!hasCourses && state.isHydrated)
-            SliverFillRemaining(hasScrollBody: false, child: _noCourses())
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: study == null ? null : _noCourses(study!),
+            )
           else
             SliverPadding(
               padding: EdgeInsets.only(bottom: tabBarClearance(context)),
@@ -159,7 +179,7 @@ class _StudyScreenState extends State<StudyScreen>
               NumerPressable(
                 onTap: () => _open(const HistoryScreen()),
                 child: SizedBox(
-                  height: 44,
+                  height: 48,
                   child: Center(
                     child: Text(
                       l10n.studySeeAll,
@@ -210,43 +230,74 @@ class _StudyScreenState extends State<StudyScreen>
   // what has no figure for a tile yet stays reachable as a row
   Widget _modules({required bool hasCourses, required ModuleDescriptor? gpa}) {
     final l10n = AppLocalizations.of(context)!;
-    return Column(
-      children: [
-        if (hasCourses && _hasNoSessions)
-          NumerRow(
-            title: l10n.statistics,
-            showChevron: true,
-            onTap: _openStats,
-          ),
-        for (final module in widget.modules)
-          if (module.id != gradusModule.id || module == gpa)
+    return Padding(
+      // the row brings its own inset, which is a little smaller
+      padding: const EdgeInsets.symmetric(
+        horizontal: _sidePadding - NumerSpace.lg,
+      ),
+      child: Column(
+        children: [
+          if (hasCourses && _hasNoSessions)
             NumerRow(
-              title: module.title(l10n),
-              subtitle: module.subtitle(l10n),
+              title: l10n.statistics,
               showChevron: true,
-              onTap: () => module == gpa
-                  ? _openGpa(module)
-                  : widget.onOpenModule(module),
+              onTap: _openStats,
             ),
-      ],
+          for (final module in widget.modules)
+            if (module.id != gradusModule.id || module == gpa)
+              NumerRow(
+                title: module.title(l10n),
+                subtitle: module.subtitle(l10n),
+                showChevron: true,
+                onTap: () => module == gpa
+                    ? _openGpa(module)
+                    : widget.onOpenModule(module),
+              ),
+        ],
+      ),
     );
   }
 
-  Widget _noCourses() => Padding(
-    padding: EdgeInsets.fromLTRB(
-      _sidePadding,
-      0,
-      _sidePadding,
-      tabBarClearance(context),
-    ),
-    child: Center(
-      child: Text(
-        AppLocalizations.of(context)!.noCoursesYet,
-        textAlign: TextAlign.center,
-        style: context.text.heading.copyWith(
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
+  Widget _noCourses(StudyOverview study) {
+    final l10n = AppLocalizations.of(context)!;
+    final quiet = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        _sidePadding,
+        0,
+        _sidePadding,
+        tabBarClearance(context),
       ),
-    ),
-  );
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            l10n.noCoursesYet,
+            textAlign: TextAlign.center,
+            style: context.text.heading.copyWith(color: quiet),
+          ),
+          // habits and older sessions have their figures there
+          if (study.hasHabits || study.latest.list.isNotEmpty)
+            NumerPressable(
+              onTap: _openStats,
+              semanticLabel: l10n.statistics,
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 48),
+                padding: const EdgeInsets.symmetric(horizontal: NumerSpace.lg),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.statistics,
+                      style: context.text.item.copyWith(color: quiet),
+                    ),
+                    Icon(Icons.chevron_right, size: 20, color: quiet),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
