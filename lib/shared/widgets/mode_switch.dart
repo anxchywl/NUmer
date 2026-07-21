@@ -59,6 +59,7 @@ class ModeSwitch extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           Container(
+            width: double.infinity,
             height: _height,
             decoration: BoxDecoration(
               color: scheme.surfaceContainerHigh,
