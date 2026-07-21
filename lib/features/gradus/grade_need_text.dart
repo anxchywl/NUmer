@@ -4,7 +4,8 @@ import 'grade_need.dart';
 
 String gradeNeedText(AppLocalizations l10n, GradeNeed need) {
   final (percent, letter) = (need.percent, need.letter);
-  final on = switch (need.on) {
+  final on = switch (need.on?.trim()) {
+    '' => null,
     final name? when l10n.localeName == 'en' => _midSentence(name),
     final name => name,
   };

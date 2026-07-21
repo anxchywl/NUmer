@@ -1545,6 +1545,7 @@
   },
   "gradesUndo": "Қайтару",
   "gradesSaveFailed": "Бағаны сақтау мүмкін болмады.",
+  "gradesStillSyncing": "Синхрондау әлі жүріп жатыр, сәлден кейін қайталап көріңіз.",
   "gradesNeedCredits": "Баға жүргізу үшін курстың кредитін көрсетіңіз, ең көбі 24",
   "gradesEmpty": "Әзірге баға жоқ, {credits}",
   "@gradesEmpty": {

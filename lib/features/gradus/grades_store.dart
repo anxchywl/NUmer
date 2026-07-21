@@ -104,6 +104,10 @@ class GradesStore extends ChangeNotifier {
   Future<bool> putInSemester(String uid, String courseId, String semesterId) =>
       _write(() => _writer.putInSemester(uid, courseId, semesterId));
 
+  // the grades name a semester that has not reached this device, so writes are refused
+  bool awaitsSemester(String uid, String courseId) =>
+      _writer.awaitsSemester(uid, courseId);
+
   GradePlace _placeOf(String uid, String courseId, String newSemesterName) =>
       GradePlace(
         uid: uid,

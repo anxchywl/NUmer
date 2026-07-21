@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
 
+import 'grade_failure.dart';
 import 'grade_form_check.dart';
 import 'grade_format.dart';
 import 'grade_parts.dart';
@@ -76,7 +77,7 @@ class _GradeFormState extends State<_GradeForm> {
   final _given = <_Field, (String, double)>{};
   bool _isFilled = false;
   bool _isSaving = false;
-  bool _failed = false;
+  String? _failure;
 
   @override
   void didChangeDependencies() {
@@ -137,7 +138,12 @@ class _GradeFormState extends State<_GradeForm> {
     if (kept) return Navigator.pop(context, left);
     setState(() {
       _isSaving = false;
-      _failed = true;
+      _failure = gradeFailureText(
+        AppLocalizations.of(context)!,
+        context.read<GradesStore>(),
+        uid: widget.uid,
+        courseId: widget.courseId,
+      );
     });
   }
 
@@ -175,7 +181,7 @@ class _GradeFormState extends State<_GradeForm> {
     );
   }
 
-  void _changed() => setState(() => _failed = false);
+  void _changed() => setState(() => _failure = null);
 
   @override
   Widget build(BuildContext context) {
@@ -249,9 +255,10 @@ class _GradeFormState extends State<_GradeForm> {
                   _numberField(_Field.weight, l10n.gradesWeight, '0'),
                 ],
               ),
-              _failed
-                  ? GradesHint(l10n.gradesSaveFailed, isError: true)
-                  : GradesHint(check.text, isError: check.isError),
+              GradesHint(
+                _failure ?? check.text,
+                isError: _failure != null || check.isError,
+              ),
             ],
           ),
         ),

@@ -2803,6 +2803,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gradesSaveFailed => 'Could not save the grade.';
 
   @override
+  String get gradesStillSyncing => 'Still syncing, try again in a moment.';
+
+  @override
   String get gradesNeedCredits =>
       'To keep grades, give this course credits, up to 24';
 

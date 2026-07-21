@@ -2821,6 +2821,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get gradesSaveFailed => 'Не удалось сохранить оценку.';
 
   @override
+  String get gradesStillSyncing =>
+      'Синхронизация ещё идёт, попробуйте чуть позже.';
+
+  @override
   String get gradesNeedCredits =>
       'Чтобы вести оценки, укажите кредиты курса, не больше 24';
 

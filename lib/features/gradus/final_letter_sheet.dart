@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 
+import 'grade_failure.dart';
 import 'grade_format.dart';
 import 'grades_overview.dart';
 import 'grades_store.dart';
@@ -36,7 +37,11 @@ Future<void> showFinalLetterSheet(
     newSemesterName: semesterNameOn(l10n, DateTime.now()),
   );
   if (kept || !context.mounted) return;
-  showAppMessage(context, l10n.gradesSaveFailed, isError: true);
+  showAppMessage(
+    context,
+    gradeFailureText(l10n, store, uid: uid, courseId: courseId),
+    isError: true,
+  );
 }
 
 class _Letters extends StatelessWidget {

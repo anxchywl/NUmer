@@ -18,6 +18,7 @@ class FakeGrades extends ChangeNotifier implements GradesStore {
   double? goal;
   String? chosen;
   bool refuses = false;
+  bool isAwaiting = false;
   final saved = <(String, CourseWork, int?)>[];
   final letters = <(String, String?)>[];
   final semesterChoices = <String?>[];
@@ -29,6 +30,9 @@ class FakeGrades extends ChangeNotifier implements GradesStore {
     target: goal,
     colors: const {'Calculus II': 0xFF3B82F6, 'General Physics I': 0xFFF59E0B},
   );
+
+  @override
+  bool awaitsSemester(String uid, String courseId) => isAwaiting;
 
   @override
   double? target(String uid) => goal;
@@ -86,6 +90,7 @@ class FakeGrades extends ChangeNotifier implements GradesStore {
     String? letter, {
     required String newSemesterName,
   }) async {
+    if (refuses) return false;
     letters.add((courseId, letter));
     return true;
   }
