@@ -20,6 +20,9 @@ const double _height = 68;
 const double _dot = 24;
 const double _dotFromWidth = 280;
 const double _button = 44;
+// the button takes taps a little around what it draws
+const double _buttonTarget = 48;
+const double _inset = (_height - _buttonTarget) / 2;
 
 typedef _Session = ({String kind, String id});
 
@@ -109,9 +112,9 @@ class _ActiveSessionBarState extends State<ActiveSessionBar> {
       constraints: const BoxConstraints(minHeight: _height),
       padding: const EdgeInsets.fromLTRB(
         NumerSpace.lg,
+        _inset,
         NumerSpace.md,
-        NumerSpace.md,
-        NumerSpace.md,
+        _inset,
       ),
       decoration: BoxDecoration(
         color: scheme.primaryContainer,
@@ -225,6 +228,9 @@ class _StopButton extends StatelessWidget {
       onTap: () => finishSession(context, id: session.id, kind: session.kind),
       child: Container(
         height: _button,
+        margin: const EdgeInsets.symmetric(
+          vertical: (_buttonTarget - _button) / 2,
+        ),
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: 18),
         decoration: BoxDecoration(
