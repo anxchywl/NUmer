@@ -8,6 +8,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 
 import 'final_letter_sheet.dart';
+import 'grade_failure.dart';
 import 'grade_form_sheet.dart';
 import 'grade_format.dart';
 import 'grade_need.dart';
@@ -40,6 +41,9 @@ class CourseGradesSection extends StatelessWidget {
     final result = context.select<GradesStore, CourseResult?>(
       (store) => store.overview(uid).courseResult(course.id),
     );
+    final isAwaiting = context.select<GradesStore, bool>(
+      (store) => store.awaitsSemester(uid, course.id),
+    );
     final canGrade = const HiveTranscriptReader(gradusScale).accepts(course);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -61,7 +65,9 @@ class CourseGradesSection extends StatelessWidget {
               ),
             ),
           ],
-        ] else ...[
+        ] else if (result == null && isAwaiting)
+          Text(l10n.gradesStillSyncing, style: _quietLine(context))
+        else ...[
           _head(context, l10n, uid, result),
           for (final work in result?.work ?? const <CourseWork>[])
             _WorkRow(
@@ -178,7 +184,11 @@ class CourseGradesSection extends StatelessWidget {
           newSemesterName: semesterNameOn(l10n, DateTime.now()),
         );
         if (kept || !context.mounted) return;
-        showAppMessage(context, l10n.gradesSaveFailed, isError: true);
+        showAppMessage(
+          context,
+          gradeFailureText(l10n, store, uid: uid, courseId: course.id),
+          isError: true,
+        );
       },
     );
   }

@@ -421,13 +421,14 @@ Row per other study module           bottom of the list, text at 18 like the res
   asks before it deletes. A name whose words do not fit beside the pill goes under it.
 - Courses with a grade record in another semester than the current one are left out, unless that
   would leave the list empty.
-- **No courses:** only "No courses yet", centred on the background. The header adds one.
+- **No courses:** only "No courses yet", centred on the background. The header adds one. An account
+  that has habits or older sessions gets a quiet "Statistics" under it.
 
 **Course page** (pushed): back, dot, name, then hide from leaderboards, edit and delete, which are
 disabled while the course is running. Below: the timer card, grades while GPA is visible, this
 week with its goal bar, and the newest three sessions with "See all", which opens the rest in
-place. A session opens its note sheet. A course of an earlier semester shows the semester, grades
-and sessions only. Edit course holds the name, the colours and a stepper for the credits, up to
+place. A session opens its note sheet, which also says when it began and ended. A course of an earlier
+semester shows the semester, grades and sessions only, and its timer card while it is running. Edit course holds the name, the colours and a stepper for the credits, up to
 24. Without credits the grades say so and offer "Set credits", which opens the same sheet. A
 course with a grade record keeps at least one credit.
 

@@ -228,6 +228,43 @@ void main() {
     expect((work.name, work.score, at), ('Midterm 1', 92, 2));
   });
 
+  testWidgets('a refused undo says why', (tester) async {
+    for (final (isAwaiting, text) in [
+      (true, 'Still syncing, try again in a moment.'),
+      (false, 'Could not save the grade.'),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      final grades = await pump(tester);
+      await tester.tap(find.text('Midterm 1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete grade'));
+      await tester.pumpAndSettle();
+      grades
+        ..refuses = true
+        ..isAwaiting = isAwaiting;
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(text), findsOneWidget);
+    }
+  });
+
+  testWidgets('grades that wait for their semester say so', (tester) async {
+    final grades = FakeGrades(boardTranscript())..isAwaiting = true;
+    await pump(tester, course: plainCourse('New'), grades: grades);
+
+    expect(find.text('Still syncing, try again in a moment.'), findsOneWidget);
+    expect(find.textContaining('No grades yet'), findsNothing);
+    expect(find.text('Add grade'), findsNothing);
+
+    grades
+      ..isAwaiting = false
+      ..setCurrentSemester('u1', 'fall');
+    await tester.pumpAndSettle();
+    expect(find.text('No grades yet, 6 credits'), findsOneWidget);
+    expect(find.text('Add grade'), findsOneWidget);
+  });
+
   testWidgets('typing leaves the active group and done', (tester) async {
     await pump(tester);
     await tester.tap(find.text('Quizzes'));
