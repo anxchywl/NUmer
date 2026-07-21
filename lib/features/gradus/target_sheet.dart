@@ -38,7 +38,8 @@ class _TargetFormState extends State<_TargetForm> {
     super.didChangeDependencies();
     if (_isFilled) return;
     _isFilled = true;
-    if (_target case final target?) _show(gpaHundredths(target));
+    final target = _target;
+    _show(target == null ? _suggested : gpaHundredths(target));
   }
 
   @override
@@ -52,6 +53,12 @@ class _TargetFormState extends State<_TargetForm> {
       formatGpa(AppLocalizations.of(context)!.localeName, value / 100);
 
   void _show(int value) => _text.text = _format(value);
+
+  // a new target replaces the shown one, it is rarely edited by a digit
+  void _selectAll() => _text.selection = TextSelection(
+    baseOffset: 0,
+    extentOffset: _text.text.length,
+  );
 
   // null while the field holds no gpa
   int? get _value {
@@ -125,6 +132,7 @@ class _TargetFormState extends State<_TargetForm> {
                 child: TextField(
                   controller: _text,
                   focusNode: _focus.nodeFor('target'),
+                  onTap: _selectAll,
                   onChanged: (_) => setState(() {}),
                   onSubmitted: (_) => _focus.release(),
                   keyboardType: const TextInputType.numberWithOptions(

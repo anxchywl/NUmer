@@ -91,7 +91,8 @@ void main() {
 
     expect(find.text('Not set'), findsOneWidget);
     await open();
-    expect(save().onPressed, isNull);
+    expect(tester.widget<TextField>(letterField()).controller!.text, '3.50');
+    expect(save().onPressed, isNotNull);
     expect(find.text('Clear target'), findsNothing);
     for (final wrong in ['4.01', '0', ',']) {
       await tester.enterText(letterField(), wrong);
