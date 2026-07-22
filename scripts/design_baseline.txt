@@ -40,7 +40,6 @@ chip	lib/features/connections/widgets/person_extras.dart	1
 text_literal	lib/features/connections/widgets/person_extras.dart	2
 color_literal	lib/features/courses/course.dart	1
 color_literal	lib/features/courses/course_format.dart	13
-color_literal	lib/features/courses/widgets/add_course_sheet.dart	2
 print	lib/features/groups/data/group_service.dart	10
 shadow	lib/features/groups/screens/groups_screen.dart	1
 color_literal	lib/features/groups/screens/groups_screen.dart	1

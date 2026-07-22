@@ -343,23 +343,10 @@ class AppLocalizationsKk extends AppLocalizations {
   String get courseName => 'Курс атауы';
 
   @override
-  String get courseNameHint => '';
-
-  @override
   String get required => 'Міндетті';
 
   @override
   String get color => 'Түс';
-
-  @override
-  String get creditsOptional => 'Кредиттер (міндетті емес)';
-
-  @override
-  String get creditsHint => 'мысалы, 6 немесе 7';
-
-  @override
-  String get creditsHelper =>
-      'Өзіндік оқу мақсаттарын қосу үшін кредиттерді енгізіңіз';
 
   @override
   String get experienceLevel => 'Тәжірибе деңгейі';

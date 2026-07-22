@@ -718,12 +718,6 @@ abstract class AppLocalizations {
   /// **'Course name'**
   String get courseName;
 
-  /// No description provided for @courseNameHint.
-  ///
-  /// In en, this message translates to:
-  /// **''**
-  String get courseNameHint;
-
   /// No description provided for @required.
   ///
   /// In en, this message translates to:
@@ -735,24 +729,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Color'**
   String get color;
-
-  /// No description provided for @creditsOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'Credits (optional)'**
-  String get creditsOptional;
-
-  /// No description provided for @creditsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'6 or 7 for example'**
-  String get creditsHint;
-
-  /// No description provided for @creditsHelper.
-  ///
-  /// In en, this message translates to:
-  /// **'Add credits to enable self-study goals'**
-  String get creditsHelper;
 
   /// No description provided for @experienceLevel.
   ///

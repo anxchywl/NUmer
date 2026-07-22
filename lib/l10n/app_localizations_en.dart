@@ -345,22 +345,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courseName => 'Course name';
 
   @override
-  String get courseNameHint => '';
-
-  @override
   String get required => 'Required';
 
   @override
   String get color => 'Color';
-
-  @override
-  String get creditsOptional => 'Credits (optional)';
-
-  @override
-  String get creditsHint => '6 or 7 for example';
-
-  @override
-  String get creditsHelper => 'Add credits to enable self-study goals';
 
   @override
   String get experienceLevel => 'Experience level';

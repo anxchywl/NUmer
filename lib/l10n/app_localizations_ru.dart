@@ -346,22 +346,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get courseName => 'Название курса';
 
   @override
-  String get courseNameHint => '';
-
-  @override
   String get required => 'Обязательно';
 
   @override
   String get color => 'Цвет';
-
-  @override
-  String get creditsOptional => 'Кредиты (необязательно)';
-
-  @override
-  String get creditsHint => 'например, 6 или 7';
-
-  @override
-  String get creditsHelper => 'Добавьте кредиты для целей самообучения';
 
   @override
   String get experienceLevel => 'Уровень опыта';
