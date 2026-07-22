@@ -29,6 +29,7 @@ class StudyState extends FakeState {
   @override
   bool isHydrated = true;
 
+  final added = <Course>[];
   final updated = <Course>[];
   final removed = <String>[];
   final reorders = <(int, int)>[];
@@ -79,6 +80,12 @@ class StudyState extends FakeState {
   ) {
     reads++;
     return Storage.secondsByCourseBetween(startLocal, endLocal);
+  }
+
+  @override
+  Future<void> addCourse(Course c) async {
+    added.add(c);
+    change(() => courses = [...courses, c]);
   }
 
   @override

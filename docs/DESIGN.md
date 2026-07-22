@@ -430,7 +430,8 @@ week with its goal bar, and the newest three sessions with "See all", which open
 place. A session opens its note sheet, which also says when it began and ended. A course of an earlier
 semester shows the semester, grades and sessions only, and its timer card while it is running. Edit course holds the name, the colours and a stepper for the credits, up to
 24. Without credits the grades say so and offer "Set credits", which opens the same sheet. A
-course with a grade record keeps at least one credit.
+course with a grade record keeps at least one credit. Add course is the same sheet, where the
+credits may stay at 0; with credits it also asks for the experience level.
 
 **Statistics** (pushed): week, month or year on the sliding switch of the timer card, with steps back and forward; the total, one line that
 compares it with the period before, bars, the courses as bars in their colour, the average and the
