@@ -167,7 +167,7 @@ Future<void> pumpShell(
   AppConfigService config, {
   List<ModuleDescriptor> registry = const [],
   List<FeedItem> news = const [],
-  FakeShellState? state,
+  AppState? state,
   NotificationPermission? permission,
   void Function(BuildContext context, Course course)? openCourse,
 }) async {
@@ -177,8 +177,8 @@ Future<void> pumpShell(
       providers: [
         ChangeNotifierProvider<AppConfigService>.value(value: config),
         ChangeNotifierProvider<AuthController>(create: (_) => _FakeAuth()),
-        ChangeNotifierProvider<AppState>(
-          create: (_) => state ?? FakeShellState(),
+        ChangeNotifierProvider<AppState>.value(
+          value: state ?? FakeShellState(),
         ),
         ChangeNotifierProvider<SyncService>(create: (_) => _FakeSync()),
         Provider<GroupService>(create: (_) => _FakeGroups()),

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/sessions/models/timer_plan.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
+import 'package:numer_ui/numer_ui.dart';
 
 import 'session_harness.dart';
 
@@ -27,6 +28,7 @@ void main() {
     expect(_height(tester), inExclusiveRange(0, 86));
     await tester.pump(const Duration(seconds: 2));
     expect(_height(tester), 86);
+    expect(tester.getSize(find.byType(NumerPressable)).height, 48);
     expect(find.textContaining('Stopwatch 0:0'), findsOneWidget);
 
     h.state.stopwatchStart['math'] = ago(minutes(2));

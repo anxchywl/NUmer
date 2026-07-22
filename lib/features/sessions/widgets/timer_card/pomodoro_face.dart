@@ -13,7 +13,7 @@ import 'session_clock_text.dart';
 const int _rounds = 4;
 const Size _mark = Size(24, 8);
 const int _step = 5;
-const double _target = 44;
+const double _target = 48;
 const double _stepper = 32;
 const double _stepperIcon = 18;
 const double _disabled = 0.4;
@@ -55,7 +55,6 @@ class PomodoroFace extends StatelessWidget {
         ),
         const SizedBox(height: NumerSpace.md),
         _progress(context, state),
-        const SizedBox(height: NumerSpace.xs),
         if (isActive)
           _SkipBreak(
             onTap: state.pomodoroIsOnBreak(courseId)
@@ -196,7 +195,7 @@ class _LongBreak extends StatelessWidget {
           onTap: change(-_step),
         ),
         ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 64),
+          constraints: const BoxConstraints(minWidth: 60),
           child: Text(
             l10n.durationMinutes(minutes),
             textAlign: TextAlign.center,

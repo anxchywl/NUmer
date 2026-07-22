@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -35,7 +37,34 @@ bool refusesSecondSession(BuildContext context) {
 }
 
 // saving takes a moment, in which a second tap would save the time again
-final _finishing = <String>{};
+Future<void>? _saving;
+
+bool get isSavingSession => _saving != null;
+
+// a session started earlier would lose its plan and notification to the ending one
+Future<void> sessionSaved() async => _saving;
+
+// stops the timer and forgets its plan, the seconds are what was saved
+Future<int> stopPlannedTimer(
+  AppState state,
+  String id, {
+  DateTime? forcedEnd,
+}) => _whileSaving(() async {
+  final seconds = await state.stopTimer(id, forcedEnd: forcedEnd);
+  await TimerPlan.clear(id);
+  return seconds;
+});
+
+Future<T> _whileSaving<T>(Future<T> Function() save) async {
+  final done = Completer<void>();
+  _saving = done.future;
+  try {
+    return await save();
+  } finally {
+    _saving = null;
+    done.complete();
+  }
+}
 
 // stops the session, keeps its time and says so
 Future<void> finishSession(
@@ -46,19 +75,15 @@ Future<void> finishSession(
   final state = context.read<AppState>();
   final now = activeSessionInfo(state);
   // the watcher was faster
-  if (now?.id != id || now?.kind != kind) return;
-  if (!_finishing.add(id)) return;
+  if (now?.id != id || now?.kind != kind || isSavingSession) return;
   final l10n = AppLocalizations.of(context)!;
   final name = courseOfSession(state, id)?.name ?? l10n.unknownCourse;
   // the page may close while the session is saved
   final host = Navigator.of(context).context;
 
-  final bool isSaved;
-  try {
-    isSaved = await _stop(state, id, kind);
-  } finally {
-    _finishing.remove(id);
-  }
+  final isSaved = kind == 'timer'
+      ? await stopPlannedTimer(state, id) > 0
+      : await _whileSaving(() => _stop(state, id, kind));
 
   if (!host.mounted) return;
   final message = isSaved
@@ -71,18 +96,10 @@ Future<void> finishSession(
 
 // whether there was time to save
 Future<bool> _stop(AppState state, String id, String kind) async {
-  switch (kind) {
-    case 'timer':
-      final seconds = await state.stopTimer(id);
-      await TimerPlan.clear(id);
-      return seconds > 0;
-    case 'stopwatch':
-      return await state.stopStopwatch(id) > 0;
-    default:
-      final hasWork =
-          !state.pomodoroIsOnBreak(id) &&
-          state.currentPomodoroElapsed(id).inSeconds > 0;
-      await state.resetPomodoroAndSave(id);
-      return hasWork;
-  }
+  if (kind == 'stopwatch') return await state.stopStopwatch(id) > 0;
+  final hasWork =
+      !state.pomodoroIsOnBreak(id) &&
+      state.currentPomodoroElapsed(id).inSeconds > 0;
+  await state.resetPomodoroAndSave(id);
+  return hasWork;
 }

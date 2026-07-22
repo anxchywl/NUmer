@@ -331,7 +331,7 @@ imperative, no period, subject line only, no trailers.
 
 ## Known debt
 
-- **Layer violations**: the 19 lines of `test/boundaries/allowlist.txt`.
+- **Layer violations**: the 18 lines of `test/boundaries/allowlist.txt`.
 - **Files over the size limit**: the 22 entries of `scripts/file_size_baseline.txt`. The
   largest are `lib/app/app_state.dart`, `lib/core/data/storage.dart`,
   `lib/features/groups/data/group_service.dart` and `lib/features/habits/data/habit_service.dart`.
