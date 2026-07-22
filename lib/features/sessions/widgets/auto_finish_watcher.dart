@@ -11,6 +11,7 @@ import 'package:numer_app/shared/widgets/app_toast.dart';
 import '../models/active_session_info.dart';
 import '../models/session_limits.dart';
 import '../models/timer_plan.dart';
+import '../session_actions.dart';
 
 class AutoFinishWatcher extends StatefulWidget {
   const AutoFinishWatcher({super.key});
@@ -21,7 +22,7 @@ class AutoFinishWatcher extends StatefulWidget {
 
 class _AutoFinishWatcherState extends State<AutoFinishWatcher> {
   Timer? _ticker;
-  String? _activeId;
+  DateTime? _activeStart;
   int? _plannedSecs;
 
   @override
@@ -31,20 +32,22 @@ class _AutoFinishWatcherState extends State<AutoFinishWatcher> {
   }
 
   Future<void> _tick() async {
-    if (!mounted) return;
+    if (!mounted || isSavingSession) return;
     final state = context.read<AppState>();
 
     final active = _runningSession(state);
 
     if (active == null) {
-      _activeId = null;
+      _activeStart = null;
       _plannedSecs = null;
       return;
     }
     final (:kind, :id) = active;
 
-    if (_activeId != id) {
-      _activeId = id;
+    // the same course may start again with another plan between two ticks
+    final start = state.timerStart[id] ?? state.stopwatchStart[id];
+    if (_activeStart != start) {
+      _activeStart = start;
       _plannedSecs = null;
       if (kind == 'timer') {
         _plannedSecs = await TimerPlan.load(id);
@@ -109,8 +112,7 @@ class _AutoFinishWatcherState extends State<AutoFinishWatcher> {
         forcedEnd = start.add(Duration(seconds: _plannedSecs!));
       }
 
-      await state.stopTimer(id, forcedEnd: forcedEnd);
-      await TimerPlan.clear(id);
+      await stopPlannedTimer(state, id, forcedEnd: forcedEnd);
 
       if (!mounted) return;
       showAppMessage(
@@ -119,7 +121,7 @@ class _AutoFinishWatcherState extends State<AutoFinishWatcher> {
           context,
         )!.timeSavedMessage(courseNameWithoutParentheses(courseName)),
       );
-      _activeId = null;
+      _activeStart = null;
       _plannedSecs = null;
     }
   }
@@ -140,7 +142,7 @@ class _AutoFinishWatcherState extends State<AutoFinishWatcher> {
           context,
         )!.timeSavedMessage(courseNameWithoutParentheses(courseName)),
       );
-      _activeId = null;
+      _activeStart = null;
       _plannedSecs = null;
     }
   }

@@ -55,6 +55,10 @@ class FakeState extends ChangeNotifier implements AppState {
   void refreshDay() => dayRefreshes++;
 
   @override
+  Map<String, DateTime?> timerStart = {};
+  @override
+  Map<String, DateTime?> stopwatchStart = {};
+  @override
   Map<String, bool> timerRunning = {};
   @override
   Map<String, bool> stopwatchRunning = {};

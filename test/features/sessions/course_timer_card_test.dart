@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/features/sessions/models/timer_plan.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/features/sessions/widgets/session_button.dart';
+import 'package:numer_ui/numer_ui.dart';
 
 import '../home/home_fakes.dart';
 import 'session_harness.dart';
@@ -111,6 +113,71 @@ void main() {
     await tester.tap(_button('Reset'));
     await h.settle();
     expect(savedSessions, hasLength(1));
+  });
+
+  sessionTest('start right after done keeps the plan of the new timer', (
+    tester,
+    h,
+  ) async {
+    await h.pump(_page());
+    await type(tester, 1, '45');
+    await h.tap(_button('Start'));
+    h.state.timerStart['math'] = ago(minutes(10));
+    await tester.tap(_button('Done'));
+    await tester.pump();
+    expect(_works(tester, 'Start'), isTrue);
+    await tester.tap(_button('Start'));
+    await h.settle();
+    expect(h.state.timerRunning['math'], isTrue);
+    expect(savedSessions, hasLength(1));
+    expect(await tester.runAsync(() => TimerPlan.load('math')), 45 * 60);
+  });
+
+  sessionTest('a round that saves slowly counts once', (tester, h) async {
+    await h.pump(_page());
+    h.state.startPomodoro('math');
+    h.state.pomodoroPhaseStart['math'] = ago(minutes(26));
+    // three ticks, and storage answers none of them yet
+    for (var tick = 0; tick < 3; tick++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await h.settle();
+    expect(h.state.pomodoroPhase['math'], PomodoroPhase.shortBreak);
+    expect(h.state.pomodoroCompletedWorkFor('math'), 1);
+    expect(savedSessions, hasLength(1));
+    expect(h.state.todaySecondsFor('math'), lessThanOrEqualTo(25 * 60));
+    h.state.resetPomodoro('math').ignore();
+  });
+
+  sessionTest('a reset during a slow save does not start a break', (
+    tester,
+    h,
+  ) async {
+    await h.pump(_page());
+    h.state.startPomodoro('math');
+    h.state.pomodoroPhaseStart['math'] = ago(minutes(26));
+    await tester.pump(const Duration(seconds: 1));
+    h.state.resetPomodoroAndSave('math').ignore();
+    await h.settle();
+    expect(h.state.hasAnyActiveSession, isFalse);
+    expect(savedSessions, hasLength(1));
+  });
+
+  sessionTest('small pomodoro controls take taps on 48 points', (
+    tester,
+    h,
+  ) async {
+    await h.pump(_page());
+    await h.tap(find.text('Pomodoro'));
+    Size target(Finder inside) => tester.getSize(
+      find.ancestor(of: inside, matching: find.byType(NumerPressable)).first,
+    );
+    for (final icon in [Icons.add_rounded, Icons.remove_rounded]) {
+      expect(target(find.byIcon(icon)), const Size.square(48));
+    }
+    await h.tap(_button('Start'));
+    expect(target(find.text('Skip break')).height, 48);
+    h.state.resetPomodoro('math').ignore();
   });
 
   sessionTest('another running session is named and keeps running', (

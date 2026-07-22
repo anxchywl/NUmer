@@ -111,7 +111,8 @@ class _CourseTimerCardState extends State<CourseTimerCard>
 
   Future<void> _start() async {
     _focus.release();
-    if (refusesSecondSession(context)) return;
+    if (isSavingSession) await sessionSaved();
+    if (!mounted || refusesSecondSession(context)) return;
     final state = context.read<AppState>();
     switch (_mode) {
       case _Mode.timer:
