@@ -52,6 +52,13 @@ void main() {
             );
           }
         }
+        for (final medal in [semantic.gold, semantic.silver, semantic.bronze]) {
+          expect(
+            _contrast(semantic.onMedal, medal),
+            greaterThanOrEqualTo(4.5),
+            reason: 'onMedal on $medal',
+          );
+        }
         expect(
           _contrast(scheme.primary, scheme.surface),
           greaterThanOrEqualTo(3),
