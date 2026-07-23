@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/duration_format.dart';
 import 'package:numer_app/shared/widgets/spring_value.dart';
@@ -9,7 +10,6 @@ import '../home_face_frame.dart';
 import 'group_face_data.dart';
 import 'group_face_view.dart';
 import 'group_text.dart';
-import 'nudge_button.dart';
 
 const double _minimumBar = 6;
 
