@@ -8,6 +8,8 @@ extension LocalDatabaseHabits on LocalDatabase {
     return values.where((h) => !h.deleted);
   }
 
+  Stream<void> habitChanges() => habitsBox.watch();
+
   List<LocalHabit> dirtyHabits() =>
       (_habitsBox?.values ?? const Iterable<LocalHabit>.empty())
           .where((h) => h.dirty)

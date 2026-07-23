@@ -108,20 +108,15 @@ void main() {
       final state = _StoredState(weekStart);
 
       final face = await loadWeekFace(state, now);
-      final (start, end) = rangeBounds(
-        now.startOfDay,
-        Range.week,
-        0,
-        weekStart,
+      final stats = await loadStats(
+        range: Range.week,
+        shift: 0,
+        weekStart: weekStart,
+        courseIds: {for (final course in state.courses) course.id},
+        now: now,
       );
-      final stats = await loadBucketsForRange(
-        start,
-        end,
-        Range.week,
-        state.courses,
-      );
-      expect(face.total, stats.totalSeconds);
-      expect(face.thisWeek, [for (final b in stats.buckets) b.totalSeconds]);
+      expect(face.total, stats.total);
+      expect(face.thisWeek, [for (final bar in stats.bars) bar.seconds]);
       expect(face.start.addDays(face.today), now.startOfDay);
       expect(face.topCourse?.seconds, face.total);
     });

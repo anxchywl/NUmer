@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/app/app_state.dart';
@@ -64,13 +63,6 @@ String formatHms(int s) {
 
 String courseNameWithoutParentheses(String value) {
   return value.replaceAll(RegExp(r'\s*\([^)]*\)'), '').trim();
-}
-
-Future<int> weeklyElapsedForCourse(BuildContext context, String id) async {
-  final s = context.read<AppState>();
-  final (weekStart, weekEnd) = weekBoundsAround(DateTime.now(), s.weekStart);
-  final map = await s.secondsByCourseBetween(weekStart, weekEnd);
-  return map[id] ?? 0;
 }
 
 // local midnight that opens the week of the given time, and the one that closes it

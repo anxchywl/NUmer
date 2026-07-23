@@ -122,18 +122,12 @@
   "addCourse": "Добавить курс",
   "addTime": "Добавить время",
   "courseName": "Название курса",
-  "courseNameHint": "",
   "required": "Обязательно",
   "color": "Цвет",
-  "creditsOptional": "Кредиты (необязательно)",
-  "creditsHint": "например, 6 или 7",
-  "creditsHelper": "Добавьте кредиты для целей самообучения",
   "experienceLevel": "Уровень опыта",
   "save": "Сохранить",
   "cancel": "Отмена",
   "delete": "Удалить",
-  "deleteCourseTitle": "Удалить курс",
-  "deleteCourseMessage": "Вы уверены? Все данные этого курса будут удалены.",
   "timeSavedMessage": "Время для \"{courseName}\" сохранено",
   "aiAnalysisComingSoon": "Анализ курса скоро появится.",
   "courseAnalysis": "Анализ курса",
@@ -149,36 +143,21 @@
       }
     }
   },
-  "dayStatsTipLine1": "• Календарь показывает вашу учебную активность. Чем зеленее день, тем больше вы учились.",
-  "dayStatsTipLine2": "• Вы можете редактировать время сессии и заметки в Истории.",
-  "dayStatsTipLine3": "• Вы можете нажать на любой курс, и экран истории покажет сессии только по этому курсу.",
-  "setGoals": "Цели",
   "daily": "День",
   "weekly": "Неделя",
-  "studyTimer": "Таймер учебы",
-  "noCoursesYet": "Курсов пока нет.",
+  "noCoursesYet": "Курсов пока нет",
   "chooseACourse": "Выберите курс",
   "start": "Старт",
   "stop": "Стоп",
   "reset": "Сброс",
   "ok": "ОК",
-  "timerStoppedAndSaved": "Таймер остановлен и сохранен.",
-  "nothingToReset": "Нечего сбрасывать.",
-  "anotherSessionRunning": "Другой {sessionType} уже запущен. Остановите его сначала.",
-  "anotherSessionRunningOn": "Другой {sessionType} уже запущен на \"{courseName}\". Остановите его сначала.",
+  "anotherSessionRunning": "Уже идёт {sessionType}",
+  "anotherSessionRunningOn": "Уже идёт {sessionType}: {courseName}",
   "alreadyStudiedThisPeriod": "Вы уже занимались в этот период времени.",
-  "anotherSessionRunningSilly": "Другой {sessionType} уже запущен, глупышка.",
-  "@anotherSessionRunningSilly": {
-    "placeholders": {
-      "sessionType": {
-        "type": "String"
-      }
-    }
-  },
   "friendJoinPrompt": "Ваш друг может присоединиться, введя название вашей группы в строку поиска.",
   "enterTimeFirst": "Сначала введите время",
   "nothingToSave": "Нечего сохранять",
-  "maxTimeCapped": "Максимум 3:00:00 — ограничено",
+  "maxTimeCapped": "Самая длинная сессия: 3 ч",
   "studiedLabel": "Изучено",
   "goalsUpdated": "Цели обновлены",
   "studiedToday": "Изучено сегодня",
@@ -198,11 +177,57 @@
   "timerTab": "Таймер",
   "stopwatchTab": "Секундомер",
   "pomodoroTab": "Помодоро",
-  "typeTimeToStudy": "Введите время, которое вам нужно для учебы",
-  "maxTime": "Макс: 3:00:00",
-  "elapsed": "прошло",
-  "completedPomodoros": "Завершено помодоро: {completed} / 4",
-  "longBreakLength": "Длина длинного перерыва ({minutes} мин)",
+  "sessionHours": "часы",
+  "sessionMinutes": "минуты",
+  "sessionSeconds": "секунды",
+  "sessionLeftOf": "осталось из {duration}",
+  "@sessionLeftOf": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionSpent": "{spent} из {total}",
+  "@sessionSpent": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionClock": "{name} {clock}",
+  "@sessionClock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionClockLeft": "{name}, ещё {clock}",
+  "@sessionClockLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "pomodoroReset": "Сбросить",
+  "pomodoroResetDone": "Помодоро сброшен",
+  "longBreakShorter": "Сократить длинный перерыв",
+  "longBreakLonger": "Увеличить длинный перерыв",
+  "unknownCourse": "Неизвестный курс",
+  "maxTime": "До 3 ч",
+  "completedPomodoros": "Раундов пройдено: {completed} из 4",
   "work": "Работа",
   "shortBreak": "Короткий перерыв",
   "longBreak": "Длинный перерыв",
@@ -210,7 +235,6 @@
   "resume": "Продолжить",
   "pause": "Пауза",
   "skipBreak": "Пропустить перерыв",
-  "pomodoroExitWarning": "Сеанс помодоро запущен. Все равно выйти?",
   "exitAnyway": "Выйти в любом случае",
   "expLevel1": "Полный новичок",
   "expLevel2": "Знаю основы",
@@ -218,35 +242,23 @@
   "expLevel4": "Продвинутый уровень знаний",
   "expLevel5": "Широкий опыт",
   "expLevelDefault": "Уверенно",
-  "dayStatistics": "Статистика дня",
-  "periodStatistics": "Статистика периода",
   "tip": "Совет",
-  "chartTip": "• Удерживайте палец на графике и ведите влево или вправо для перемещения между днями или месяцами.",
-  "courseStatistics": "Статистика курсов",
-  "previousDay": "Предыдущий день",
   "nextDay": "Следующий день",
   "history": "История",
   "week": "Неделя",
   "month": "Месяц",
   "year": "Год",
-  "previousWeek": "предыдущая неделя",
-  "previousMonth": "предыдущий месяц",
-  "previousYear": "предыдущий год",
-  "nextWeek": "следующая неделя",
-  "nextMonth": "следующий месяц",
-  "nextYear": "следующий год",
-  "noData": "Нет данных",
+  "previousWeek": "Предыдущая неделя",
+  "previousMonth": "Предыдущий месяц",
+  "previousYear": "Предыдущий год",
+  "nextWeek": "Следующая неделя",
+  "nextMonth": "Следующий месяц",
+  "nextYear": "Следующий год",
   "hours": "Часы",
   "minutes": "Минуты",
   "totalThisPeriod": "Всего за {period}",
-  "avgPerDay": "Среднее в день",
-  "mostStudied": "Больше всего",
-  "leastStudied": "Меньше всего",
-  "adjustWeeklyGoal": "Настройте еженедельную цель",
-  "targetPerWeek": "Цель в неделю",
-  "targetPerDay": "Цель в день",
-  "semester": "Семестр (~{weeks} нед)",
-  "hPerWeek": "{hours} ч/нед",
+  "targetPerDay": "В день",
+  "semester": "Семестр, {weeks} недель",
   "createGroup": "Создать группу",
   "createGroupTitle": "Создать группу",
   "joinGroup": "Присоедиться",
@@ -323,7 +335,6 @@
   "failedToRemoveMember": "Ошибка удаления участника: {error}",
   "groupCodeLabel": "Код группы",
   "dailyGoal": "В день",
-  "weeklyGoal": "В неделю",
   "hUnit": "ч",
   "mUnit": "м",
   "sUnit": "с",
@@ -334,11 +345,6 @@
   "failedToLoadUserData": "Ошибка загрузки данных пользователя: {error}",
   "sun": "Вс",
   "mon": "Пн",
-  "tue": "Вт",
-  "wed": "Ср",
-  "thu": "Чт",
-  "fri": "Пт",
-  "sat": "Сб",
   "sunday": "Воскресенье",
   "monday": "Понедельник",
   "tuesday": "Вторник",
@@ -346,18 +352,9 @@
   "thursday": "Четверг",
   "friday": "Пятница",
   "saturday": "Суббота",
-  "january": "Январь",
-  "february": "Февраль",
-  "march": "Март",
-  "april": "Апрель",
   "may": "Май",
   "june": "Июнь",
-  "july": "Июль",
   "august": "Август",
-  "september": "Сентябрь",
-  "october": "Октябрь",
-  "november": "Ноябрь",
-  "december": "Декабрь",
   "total": "Всего",
   "groupSummary": "Сводка группы",
   "average": "Среднее",
@@ -373,39 +370,16 @@
   "member": "Участник",
   "todayDataTable": "Сегодня",
   "monthDataTable": "Месяц",
-  "overThisWeek": "за эту неделю",
-  "overThisMonth": "за этот месяц",
-  "overThisYear": "за этот год",
   "hour": "час",
-  "hours_plural": "часов",
   "minute": "минута",
-  "minutes_plural": "минут",
   "second": "секунда",
-  "seconds_plural": "секунд",
-  "jan": "Янв",
-  "feb": "Фев",
-  "mar": "Мар",
-  "apr": "Апр",
-  "mayShort": "Май",
-  "jun": "Июн",
-  "jul": "Июл",
-  "aug": "Авг",
-  "sep": "Сен",
-  "oct": "Окт",
-  "nov": "Ноя",
-  "dec": "Дек",
   "via": "через",
-  "viaTimer": "через Таймер",
-  "viaStopwatch": "через Секундомер",
-  "viaPomodoro": "Через Помидоро",
-  "viaManualRecording": "Через ручной ввод",
   "startTime": "Начало",
   "endTime": "Окончание",
   "duration": "Длительность",
   "reflection": "Заметка",
   "overThis": "за",
   "credits": "Кредит",
-  "credits_plural": "Кредитов",
   "deleteSession": "Удалить сеанс?",
   "deleteSessionMessage": "Это удалит сеанс из вашей истории и статистики.",
   "sessionDeleted": "Сеанс удален",
@@ -462,10 +436,8 @@
   "iconColor": "Цвет иконки",
   "saved": "Сохранено",
   "done": "Готово",
-  "stay": "Остаться",
-  "resetAndLeave": "Сбросить и выйти",
-  "leavePomodoroTitle": "Покинуть Помодоро?",
-  "leavePomodoroMessage": "Цикл Помодоро запущен. Сбросить его перед выходом из этой вкладки?",
+  "leavePomodoroTitle": "Выйти из Помодоро?",
+  "leavePomodoroMessage": "Раунды начнутся заново. Время сохранится.",
   "timeFormatHint": "ЧЧ:ММ:СС",
   "addCourseFirst": "Сначала добавьте курс",
   "invalidTimeFormat": "Введите время как {format}",
@@ -501,10 +473,7 @@
   "resetPasswordSubtitle": "Введите почту. Мы отправим 6-значный код.",
   "backToSignIn": "Назад к входу",
   "invalidEmailFormat": "Введите корректный email.",
-  "sessionNotes": "Заметки к сессии",
   "sessionNotesHint": "Добавьте заметки к этой сессии",
-  "sendNotes": "Отправить заметки",
-  "updateNotes": "Обновить заметки",
   "notesSaved": "Заметки сохранены",
   "failedToPrepareData": "Не удалось подготовить данные.",
   "sessionFinished": "Занятие завершено: {duration}",
@@ -1032,8 +1001,135 @@
   "nudgeNotificationTitle": "Напоминание",
   "navStudy": "Учёба",
   "studyCoursesTitle": "Курсы",
-  "studyMoreTitle": "Ещё",
-  "comingSoon": "Скоро",
+  "studySeeAll": "Показать все",
+  "studyNoSessions": "Сессий пока нет",
+  "courseStudied": "{label}: {time}",
+  "@courseStudied": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "courseNotStudiedToday": "Сегодня не занимались",
+  "courseWeekProgress": "{done} из {goal} за неделю",
+  "@courseWeekProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "courseDayProgress": "{done} из {goal} сегодня",
+  "@courseDayProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "courseGoalOf": "из {goal}",
+  "@courseGoalOf": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "courseSetGoal": "Задать цель на неделю",
+  "courseDeleteTitle": "Удалить {name}?",
+  "@courseDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "courseDeleteBody": "Вместе с ним удалятся оценки, сессии и время.",
+  "goalWeeklyTitle": "Цель на неделю",
+  "goalWeekSoFar": "{time} на этой неделе",
+  "@goalWeekSoFar": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionNoteTitle": "Заметка",
+  "sessionTitle": "Сессия",
+  "sessionDeleteAction": "Удалить сессию",
+  "statsUpNow": "{period, select, week{На {time} больше, чем неделю назад} month{На {time} больше, чем месяц назад} other{На {time} больше, чем год назад}}",
+  "@statsUpNow": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsDownNow": "{period, select, week{На {time} меньше, чем неделю назад} month{На {time} меньше, чем месяц назад} other{На {time} меньше, чем год назад}}",
+  "@statsDownNow": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsUpPast": "{period, select, week{На {time} больше, чем неделей раньше} month{На {time} больше, чем месяцем раньше} other{На {time} больше, чем годом раньше}}",
+  "@statsUpPast": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsDownPast": "{period, select, week{На {time} меньше, чем неделей раньше} month{На {time} меньше, чем месяцем раньше} other{На {time} меньше, чем годом раньше}}",
+  "@statsDownPast": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsSame": "{period, select, week{Столько же, сколько неделей раньше} month{Столько же, сколько месяцем раньше} other{Столько же, сколько годом раньше}}",
+  "@statsSame": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsFirst": "{period, select, week{Ваша первая неделя} month{Ваш первый месяц} other{Ваш первый год}}",
+  "@statsFirst": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsAverageDay": "В среднем за день",
+  "statsBestNone": "Пока нет",
+  "statsCalendar": "Дни учёбы",
   "navCampus": "Кампус",
   "settingsTooltip": "Настройки",
   "aboutTitle": "О приложении",
@@ -1322,6 +1418,222 @@
   "newsOpenLink": "Открыть ссылку",
   "moduleGradusTitle": "GPA",
   "moduleGradusSubtitle": "Оценки и GPA по семестрам",
+  "gradesTitle": "Оценки",
+  "gradesAdd": "Добавить",
+  "gradesAddTitle": "Новая оценка",
+  "gradesEditTitle": "Изменить оценку",
+  "gradesDelete": "Удалить оценку",
+  "gradesDeleted": "Удалено: {name}",
+  "@gradesDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesUndo": "Вернуть",
+  "gradesSaveFailed": "Не удалось сохранить оценку.",
+  "gradesStillSyncing": "Синхронизация ещё идёт, попробуйте чуть позже.",
+  "gradesNeedCredits": "Чтобы вести оценки, укажите кредиты курса, не больше 24",
+  "gradesEmpty": "Оценок пока нет, {credits}",
+  "@gradesEmpty": {
+    "placeholders": {
+      "credits": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesNoneGraded": "Пока ничего не оценено, {credits}",
+  "@gradesNoneGraded": {
+    "placeholders": {
+      "credits": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesPoints": "{points} балла, {credits}",
+  "@gradesPoints": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "credits": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesFinalLetter": "Итоговая буква",
+  "gradesSetLetter": "Указать итоговую букву",
+  "gradesRemoveLetter": "Убрать букву",
+  "gradesWeightOf": "{weight}% оценки",
+  "@gradesWeightOf": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesScoreOf": "{score} из {maximum}",
+  "@gradesScoreOf": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      },
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesNotYet": "Пока нет",
+  "gradesNeedOn": "{count, plural, one{{percent}% за «{work}» сохранит {letter}} other{{percent}% за «{work}» сохранят {letter}}}",
+  "@gradesNeedOn": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "work": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "gradesNeedLeft": "{count, plural, one{{percent}% за остальное сохранит {letter}} other{{percent}% за остальное сохранят {letter}}}",
+  "@gradesNeedLeft": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "gradesPassOn": "{count, plural, one{{percent}% за «{work}» даст {letter}} other{{percent}% за «{work}» дадут {letter}}}",
+  "@gradesPassOn": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "work": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "gradesPassLeft": "{count, plural, one{{percent}% за остальное даст {letter}} other{{percent}% за остальное дадут {letter}}}",
+  "@gradesPassLeft": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "gradesSafe": "{letter} уже не потерять",
+  "@gradesSafe": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesNothingLeft": "Всё уже оценено",
+  "gradesOutOfReach": "Сдать курс уже не получится",
+  "gradesNameHint": "Название, например Мидтерм 1",
+  "gradesName": "Название",
+  "gradesScore": "Баллы",
+  "gradesOutOf": "Максимум",
+  "gradesWeight": "Вес, %",
+  "gradesHintLater": "Оставьте баллы пустыми, пока нет оценки",
+  "gradesHintFull": "Вместе веса дают 100%",
+  "gradesHintAfter": "После этого останется {weight}% оценки",
+  "@gradesHintAfter": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesHintOver": "Осталось только {weight}% оценки",
+  "@gradesHintOver": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesHintTaken": "Все 100% оценки уже заняты",
+  "gradesHintScore": "Баллы больше {maximum}",
+  "@gradesHintScore": {
+    "placeholders": {
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesHintZero": "Вес и максимум должны быть больше 0",
+  "semesterFall": "Осень {year}",
+  "@semesterFall": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "semesterSpring": "Весна {year}",
+  "@semesterSpring": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "semesterSummer": "Лето {year}",
+  "@semesterSummer": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "gpaAllSemesters": "Все семестры",
+  "gpaCurrentSemester": "Текущий семестр",
+  "gpaEditSemesters": "Изменить семестры",
+  "gpaSemesterFigures": "{gpa} за {credits}",
+  "@gpaSemesterFigures": {
+    "placeholders": {
+      "gpa": {
+        "type": "String"
+      },
+      "credits": {
+        "type": "String"
+      }
+    }
+  },
+  "gpaNoGrade": "Нет оценки",
+  "gpaTargetNotSet": "Не задана",
+  "gpaTargetClear": "Убрать цель",
+  "gpaTargetHint": "GPA не выше 4,00",
+  "gpaTargetRaise": "Повысить на 0,01",
+  "gpaTargetLower": "Понизить на 0,01",
   "homeGpaAboveTarget": "На {gap} выше цели",
   "@homeGpaAboveTarget": {
     "placeholders": {
@@ -1528,5 +1840,29 @@
   "termsAgreement": "Нажимая «Принять», вы соглашаетесь с условиями использования.",
   "termsReadFull": "Полный текст условий",
   "termsAccept": "Принять",
-  "termsAcceptFailed": "Не удалось сохранить ответ. Попробуйте ещё раз."
+  "termsAcceptFailed": "Не удалось сохранить ответ. Попробуйте ещё раз.",
+  "courseCredits": "Кредиты",
+  "creditsFewer": "Меньше кредитов",
+  "creditsMore": "Больше кредитов",
+  "gradesSetCredits": "Указать кредиты",
+  "durationUnderMinute": "< 1 мин",
+  "courseColorName": "{color, select, red{Красный} orange{Оранжевый} yellow{Жёлтый} green{Зелёный} blue{Синий} indigo{Индиго} violet{Фиолетовый} lime{Лаймовый} teal{Бирюзовый} cyan{Голубой} brown{Коричневый} magenta{Пурпурный} pink{Розовый} other{}}",
+  "@courseColorName": {
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionSpan": "с {start} до {end}",
+  "@sessionSpan": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  }
 }

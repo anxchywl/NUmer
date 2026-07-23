@@ -24,6 +24,12 @@ abstract final class GradeStorage {
     return _db.courseGrades().map(_copyGrade).toList();
   }
 
+  static bool hasCourseGrade(String courseId) {
+    _ensureUser();
+    final entry = _db.getCourseGradeById(courseId);
+    return entry != null && !entry.deleted;
+  }
+
   static List<LocalSemester> semesters() {
     _ensureUser();
     return _db.semesters().map(_copySemester).toList();

@@ -4,6 +4,7 @@ import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
+import 'package:numer_app/features/study/study.dart';
 
 import 'home_fakes.dart';
 import 'home_harness.dart';
@@ -34,6 +35,15 @@ void main() {
     ]) {
       expect(find.byType(type, skipOffstage: false), findsOneWidget);
     }
+  });
+
+  testWidgets('the running session opens the course page', (tester) async {
+    await HomeHarness().pump(tester);
+
+    final bar = tester.widget<ActiveSessionBar>(
+      find.byType(ActiveSessionBar, skipOffstage: false),
+    );
+    expect(bar.onOpen, openCoursePage);
   });
 
   testWidgets('a tap on a tile reaches its face', (tester) async {

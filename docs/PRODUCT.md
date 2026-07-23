@@ -18,7 +18,7 @@ the server deploys that go with it ([status](numer2/STATUS.md),
 - Five tabs: **Home, Habits, Study, Groups, Campus**. Campus appears only while at least one
   campus module is visible to the user, so otherwise there are four.
 - **Settings** is not a tab. It opens from the user's avatar in the header of every tab.
-- A **module** is a row on Study or Campus that opens a screen above the tab bar. It is shown
+- A **module** is a row on Study or Campus that opens a screen above the tab bar; GPA is a tile. It is shown
   when switched on for you; a module that needs a server also stays hidden until its address
   is configured. Modules never add tabs, and none loads before it is opened.
 - Screens opened from a tab cover the tab bar. All of them close when the account changes.
@@ -82,9 +82,17 @@ the server only, so a device that still shows it brings it back when it is edite
 
 ## Study
 
-The Study tab — `study` — holds the running session and the course list, an add-course action
-in the header, then rows for Statistics, History, Course analysis and the visible study
-modules.
+The Study tab — `study` — holds the running session, a GPA tile, a tile with this week's study,
+the course list and the three newest sessions, with an add-course action in the header. The tiles
+open the GPA page and Statistics, and appear once there is something to show. Other visible study
+modules are rows at the bottom.
+
+A course opens as a page: its timer, its grades while GPA is visible, this week against its goal,
+and its sessions. The page edits, deletes and hides the course, except while it is running. It
+closes by itself when the course is deleted on another device.
+
+While GPA is visible, the list leaves out courses graded in another semester than the current one.
+They stay on the GPA page, where they open without a timer or a goal.
 
 ### Courses and goals — `courses`
 
@@ -95,7 +103,7 @@ leaderboards; see [Who can see what](#who-can-see-what) for what hiding covers.
 ### Timers and sessions — `sessions`
 
 - Three modes: stopwatch, countdown timer, and Pomodoro with work and break pings, started
-  from a course row or from Home.
+  from the page of the course.
 - Sessions save automatically; a stopwatch stops itself after three hours. With quick notes on,
   the user can add a note after a session.
 - A running session shows a bar on Home and Study, plus an iOS Live Activity or a recording
@@ -103,8 +111,10 @@ leaderboards; see [Who can see what](#who-can-see-what) for what hiding covers.
 
 ### Statistics — `stats`
 
-Charts, calendars and heatmaps of study time and habit progress. Habit reports export as
-`.csv` or `.xlsx`.
+Study time by week, month or year: the total against the period before, bars, time per course, the
+average and the best day. Below are a calendar of study days and habit progress. A day opens its
+sessions, a month of the year opens as a month. The average counts every day that has come, also
+those without study. Habit reports export as `.csv` or `.xlsx`.
 
 Shared statistics count a session only from its own day, at most 24 hours a day and the newest
 2,000 sessions of the last 35 days. A session that spans midnight counts whole on the day it
@@ -120,8 +130,8 @@ added by hand or deleted. Sessions export to an `.ics` calendar file from Settin
 
 ### Course analysis — `ai_analysis`
 
-Paused. The row appears once a course exists and opens a "coming soon" screen. No session data
-is sent to an AI model.
+Paused and without an entry point. Its screen says "coming soon". No session data is sent to an
+AI model.
 
 ### GPA — `gradus`
 
@@ -295,7 +305,6 @@ for up to 72 hours. A disabled account changes nothing in the modules.
 | News | the last list read | refresh | cached items with their age; with no cache, an error and retry |
 | Habits | everything | sync | local data |
 | Courses, timers, statistics, history, exports | everything | sync | local data |
-| Course analysis | the coming-soon screen | nothing | the same screen |
 | GPA | grades and averages | sync, syllabus import | local data; import reports no connection |
 | Groups | data already cached on the device | current leaderboards and member data, joining, creating, managing, nudges | cached data, loading placeholders or a load error |
 | Events | saved data, event reminders already set | current data, submitting, moderation, Telegram link | "Offline. Showing saved data." or a connection error |

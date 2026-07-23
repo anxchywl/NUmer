@@ -718,12 +718,6 @@ abstract class AppLocalizations {
   /// **'Course name'**
   String get courseName;
 
-  /// No description provided for @courseNameHint.
-  ///
-  /// In en, this message translates to:
-  /// **''**
-  String get courseNameHint;
-
   /// No description provided for @required.
   ///
   /// In en, this message translates to:
@@ -735,24 +729,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Color'**
   String get color;
-
-  /// No description provided for @creditsOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'Credits (optional)'**
-  String get creditsOptional;
-
-  /// No description provided for @creditsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'6 or 7 for example'**
-  String get creditsHint;
-
-  /// No description provided for @creditsHelper.
-  ///
-  /// In en, this message translates to:
-  /// **'Add credits to enable self-study goals'**
-  String get creditsHelper;
 
   /// No description provided for @experienceLevel.
   ///
@@ -777,18 +753,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get delete;
-
-  /// No description provided for @deleteCourseTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete course'**
-  String get deleteCourseTitle;
-
-  /// No description provided for @deleteCourseMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure? All data for this course will be deleted.'**
-  String get deleteCourseMessage;
 
   /// No description provided for @timeSavedMessage.
   ///
@@ -838,30 +802,6 @@ abstract class AppLocalizations {
   /// **'You\'ve already generated an analysis for this period.'**
   String get analysisAlreadyGenerated;
 
-  /// No description provided for @dayStatsTipLine1.
-  ///
-  /// In en, this message translates to:
-  /// **'• The calendar highlights your study activity. The greener the day, the more you studied.'**
-  String get dayStatsTipLine1;
-
-  /// No description provided for @dayStatsTipLine2.
-  ///
-  /// In en, this message translates to:
-  /// **'• You can edit session time and notes in the History screen.'**
-  String get dayStatsTipLine2;
-
-  /// No description provided for @dayStatsTipLine3.
-  ///
-  /// In en, this message translates to:
-  /// **'• You can tap on any course, and the history screen will show only the sessions for that course.'**
-  String get dayStatsTipLine3;
-
-  /// No description provided for @setGoals.
-  ///
-  /// In en, this message translates to:
-  /// **'Set goals'**
-  String get setGoals;
-
   /// No description provided for @daily.
   ///
   /// In en, this message translates to:
@@ -874,16 +814,10 @@ abstract class AppLocalizations {
   /// **'Weekly'**
   String get weekly;
 
-  /// No description provided for @studyTimer.
-  ///
-  /// In en, this message translates to:
-  /// **'Study timer'**
-  String get studyTimer;
-
   /// No description provided for @noCoursesYet.
   ///
   /// In en, this message translates to:
-  /// **'No courses yet.'**
+  /// **'No courses yet'**
   String get noCoursesYet;
 
   /// No description provided for @chooseACourse.
@@ -916,35 +850,17 @@ abstract class AppLocalizations {
   /// **'OK'**
   String get ok;
 
-  /// No description provided for @timerStoppedAndSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Timer stopped and saved.'**
-  String get timerStoppedAndSaved;
-
-  /// No description provided for @nothingToReset.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing to reset.'**
-  String get nothingToReset;
-
   /// No description provided for @anotherSessionRunning.
   ///
   /// In en, this message translates to:
-  /// **'Another {sessionType} is already running.'**
+  /// **'A {sessionType} is already running'**
   String anotherSessionRunning(String sessionType);
 
   /// No description provided for @anotherSessionRunningOn.
   ///
   /// In en, this message translates to:
-  /// **'Another {sessionType} is already running on \"{courseName}\".'**
+  /// **'A {sessionType} is already running for {courseName}'**
   String anotherSessionRunningOn(String sessionType, String courseName);
-
-  /// No description provided for @anotherSessionRunningSilly.
-  ///
-  /// In en, this message translates to:
-  /// **'Another {sessionType} is already running, silly.'**
-  String anotherSessionRunningSilly(String sessionType);
 
   /// No description provided for @alreadyStudiedThisPeriod.
   ///
@@ -973,7 +889,7 @@ abstract class AppLocalizations {
   /// No description provided for @maxTimeCapped.
   ///
   /// In en, this message translates to:
-  /// **'Max is 3:00:00 — capped'**
+  /// **'3 h is the longest session'**
   String get maxTimeCapped;
 
   /// No description provided for @studiedLabel.
@@ -1090,35 +1006,89 @@ abstract class AppLocalizations {
   /// **'Pomodoro'**
   String get pomodoroTab;
 
-  /// No description provided for @typeTimeToStudy.
+  /// No description provided for @sessionHours.
   ///
   /// In en, this message translates to:
-  /// **'Here type the time you need to study for'**
-  String get typeTimeToStudy;
+  /// **'hours'**
+  String get sessionHours;
+
+  /// No description provided for @sessionMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'minutes'**
+  String get sessionMinutes;
+
+  /// No description provided for @sessionSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'seconds'**
+  String get sessionSeconds;
+
+  /// No description provided for @sessionLeftOf.
+  ///
+  /// In en, this message translates to:
+  /// **'left of {duration}'**
+  String sessionLeftOf(String duration);
+
+  /// No description provided for @sessionSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'{spent} of {total}'**
+  String sessionSpent(String spent, String total);
+
+  /// No description provided for @sessionClock.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} {clock}'**
+  String sessionClock(String name, String clock);
+
+  /// No description provided for @sessionClockLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} {clock} left'**
+  String sessionClockLeft(String name, String clock);
+
+  /// No description provided for @pomodoroReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get pomodoroReset;
+
+  /// No description provided for @pomodoroResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Pomodoro reset'**
+  String get pomodoroResetDone;
+
+  /// No description provided for @longBreakShorter.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorter long break'**
+  String get longBreakShorter;
+
+  /// No description provided for @longBreakLonger.
+  ///
+  /// In en, this message translates to:
+  /// **'Longer long break'**
+  String get longBreakLonger;
+
+  /// No description provided for @unknownCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown course'**
+  String get unknownCourse;
 
   /// No description provided for @maxTime.
   ///
   /// In en, this message translates to:
-  /// **'Max: 3:00:00'**
+  /// **'Up to 3 h'**
   String get maxTime;
-
-  /// No description provided for @elapsed.
-  ///
-  /// In en, this message translates to:
-  /// **'elapsed'**
-  String get elapsed;
 
   /// No description provided for @completedPomodoros.
   ///
   /// In en, this message translates to:
-  /// **'Completed pomodoros: {completed} / 4'**
+  /// **'{completed} of 4 rounds done'**
   String completedPomodoros(int completed);
-
-  /// No description provided for @longBreakLength.
-  ///
-  /// In en, this message translates to:
-  /// **'Long break length ({minutes} min)'**
-  String longBreakLength(int minutes);
 
   /// No description provided for @work.
   ///
@@ -1162,12 +1132,6 @@ abstract class AppLocalizations {
   /// **'Skip break'**
   String get skipBreak;
 
-  /// No description provided for @pomodoroExitWarning.
-  ///
-  /// In en, this message translates to:
-  /// **'A pomodoro session is running. Exit anyway?'**
-  String get pomodoroExitWarning;
-
   /// No description provided for @exitAnyway.
   ///
   /// In en, this message translates to:
@@ -1210,41 +1174,11 @@ abstract class AppLocalizations {
   /// **'Comfortable'**
   String get expLevelDefault;
 
-  /// No description provided for @dayStatistics.
-  ///
-  /// In en, this message translates to:
-  /// **'Day statistics'**
-  String get dayStatistics;
-
-  /// No description provided for @periodStatistics.
-  ///
-  /// In en, this message translates to:
-  /// **'Period statistics'**
-  String get periodStatistics;
-
   /// No description provided for @tip.
   ///
   /// In en, this message translates to:
   /// **'Tip'**
   String get tip;
-
-  /// No description provided for @chartTip.
-  ///
-  /// In en, this message translates to:
-  /// **'• Hold your finger on the chart and slide left or right to move between days or months.'**
-  String get chartTip;
-
-  /// No description provided for @courseStatistics.
-  ///
-  /// In en, this message translates to:
-  /// **'Course statistics'**
-  String get courseStatistics;
-
-  /// No description provided for @previousDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Previous day'**
-  String get previousDay;
 
   /// No description provided for @nextDay.
   ///
@@ -1279,44 +1213,38 @@ abstract class AppLocalizations {
   /// No description provided for @previousWeek.
   ///
   /// In en, this message translates to:
-  /// **'previous week'**
+  /// **'Previous week'**
   String get previousWeek;
 
   /// No description provided for @previousMonth.
   ///
   /// In en, this message translates to:
-  /// **'previous month'**
+  /// **'Previous month'**
   String get previousMonth;
 
   /// No description provided for @previousYear.
   ///
   /// In en, this message translates to:
-  /// **'previous year'**
+  /// **'Previous year'**
   String get previousYear;
 
   /// No description provided for @nextWeek.
   ///
   /// In en, this message translates to:
-  /// **'next week'**
+  /// **'Next week'**
   String get nextWeek;
 
   /// No description provided for @nextMonth.
   ///
   /// In en, this message translates to:
-  /// **'next month'**
+  /// **'Next month'**
   String get nextMonth;
 
   /// No description provided for @nextYear.
   ///
   /// In en, this message translates to:
-  /// **'next year'**
+  /// **'Next year'**
   String get nextYear;
-
-  /// No description provided for @noData.
-  ///
-  /// In en, this message translates to:
-  /// **'No data'**
-  String get noData;
 
   /// No description provided for @hours.
   ///
@@ -1336,53 +1264,17 @@ abstract class AppLocalizations {
   /// **'Total this {period}'**
   String totalThisPeriod(String period);
 
-  /// No description provided for @avgPerDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Average per day'**
-  String get avgPerDay;
-
-  /// No description provided for @mostStudied.
-  ///
-  /// In en, this message translates to:
-  /// **'Most studied'**
-  String get mostStudied;
-
-  /// No description provided for @leastStudied.
-  ///
-  /// In en, this message translates to:
-  /// **'Least studied'**
-  String get leastStudied;
-
-  /// No description provided for @adjustWeeklyGoal.
-  ///
-  /// In en, this message translates to:
-  /// **'Adjust weekly goal'**
-  String get adjustWeeklyGoal;
-
-  /// No description provided for @targetPerWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'Target per week'**
-  String get targetPerWeek;
-
   /// No description provided for @targetPerDay.
   ///
   /// In en, this message translates to:
-  /// **'Target per day'**
+  /// **'A day'**
   String get targetPerDay;
 
   /// No description provided for @semester.
   ///
   /// In en, this message translates to:
-  /// **'Semester (~{weeks} wks)'**
+  /// **'Semester, {weeks} weeks'**
   String semester(int weeks);
-
-  /// No description provided for @hPerWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'{hours} h/week'**
-  String hPerWeek(String hours);
 
   /// No description provided for @createGroup.
   ///
@@ -1798,12 +1690,6 @@ abstract class AppLocalizations {
   /// **'Daily'**
   String get dailyGoal;
 
-  /// No description provided for @weeklyGoal.
-  ///
-  /// In en, this message translates to:
-  /// **'Weekly'**
-  String get weeklyGoal;
-
   /// No description provided for @hUnit.
   ///
   /// In en, this message translates to:
@@ -1888,36 +1774,6 @@ abstract class AppLocalizations {
   /// **'Mon'**
   String get mon;
 
-  /// No description provided for @tue.
-  ///
-  /// In en, this message translates to:
-  /// **'Tue'**
-  String get tue;
-
-  /// No description provided for @wed.
-  ///
-  /// In en, this message translates to:
-  /// **'Wed'**
-  String get wed;
-
-  /// No description provided for @thu.
-  ///
-  /// In en, this message translates to:
-  /// **'Thu'**
-  String get thu;
-
-  /// No description provided for @fri.
-  ///
-  /// In en, this message translates to:
-  /// **'Fri'**
-  String get fri;
-
-  /// No description provided for @sat.
-  ///
-  /// In en, this message translates to:
-  /// **'Sat'**
-  String get sat;
-
   /// No description provided for @sunday.
   ///
   /// In en, this message translates to:
@@ -1960,30 +1816,6 @@ abstract class AppLocalizations {
   /// **'Saturday'**
   String get saturday;
 
-  /// No description provided for @january.
-  ///
-  /// In en, this message translates to:
-  /// **'January'**
-  String get january;
-
-  /// No description provided for @february.
-  ///
-  /// In en, this message translates to:
-  /// **'February'**
-  String get february;
-
-  /// No description provided for @march.
-  ///
-  /// In en, this message translates to:
-  /// **'March'**
-  String get march;
-
-  /// No description provided for @april.
-  ///
-  /// In en, this message translates to:
-  /// **'April'**
-  String get april;
-
   /// No description provided for @may.
   ///
   /// In en, this message translates to:
@@ -1996,41 +1828,11 @@ abstract class AppLocalizations {
   /// **'June'**
   String get june;
 
-  /// No description provided for @july.
-  ///
-  /// In en, this message translates to:
-  /// **'July'**
-  String get july;
-
   /// No description provided for @august.
   ///
   /// In en, this message translates to:
   /// **'August'**
   String get august;
-
-  /// No description provided for @september.
-  ///
-  /// In en, this message translates to:
-  /// **'September'**
-  String get september;
-
-  /// No description provided for @october.
-  ///
-  /// In en, this message translates to:
-  /// **'October'**
-  String get october;
-
-  /// No description provided for @november.
-  ///
-  /// In en, this message translates to:
-  /// **'November'**
-  String get november;
-
-  /// No description provided for @december.
-  ///
-  /// In en, this message translates to:
-  /// **'December'**
-  String get december;
 
   /// No description provided for @total.
   ///
@@ -2122,35 +1924,11 @@ abstract class AppLocalizations {
   /// **'Month'**
   String get monthDataTable;
 
-  /// No description provided for @overThisWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'over this week'**
-  String get overThisWeek;
-
-  /// No description provided for @overThisMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'over this month'**
-  String get overThisMonth;
-
-  /// No description provided for @overThisYear.
-  ///
-  /// In en, this message translates to:
-  /// **'over this year'**
-  String get overThisYear;
-
   /// No description provided for @hour.
   ///
   /// In en, this message translates to:
   /// **'hour'**
   String get hour;
-
-  /// No description provided for @hours_plural.
-  ///
-  /// In en, this message translates to:
-  /// **'hours'**
-  String get hours_plural;
 
   /// No description provided for @minute.
   ///
@@ -2158,125 +1936,17 @@ abstract class AppLocalizations {
   /// **'minute'**
   String get minute;
 
-  /// No description provided for @minutes_plural.
-  ///
-  /// In en, this message translates to:
-  /// **'minutes'**
-  String get minutes_plural;
-
   /// No description provided for @second.
   ///
   /// In en, this message translates to:
   /// **'second'**
   String get second;
 
-  /// No description provided for @seconds_plural.
-  ///
-  /// In en, this message translates to:
-  /// **'seconds'**
-  String get seconds_plural;
-
-  /// No description provided for @jan.
-  ///
-  /// In en, this message translates to:
-  /// **'Jan'**
-  String get jan;
-
-  /// No description provided for @feb.
-  ///
-  /// In en, this message translates to:
-  /// **'Feb'**
-  String get feb;
-
-  /// No description provided for @mar.
-  ///
-  /// In en, this message translates to:
-  /// **'Mar'**
-  String get mar;
-
-  /// No description provided for @apr.
-  ///
-  /// In en, this message translates to:
-  /// **'Apr'**
-  String get apr;
-
-  /// No description provided for @mayShort.
-  ///
-  /// In en, this message translates to:
-  /// **'May'**
-  String get mayShort;
-
-  /// No description provided for @jun.
-  ///
-  /// In en, this message translates to:
-  /// **'Jun'**
-  String get jun;
-
-  /// No description provided for @jul.
-  ///
-  /// In en, this message translates to:
-  /// **'Jul'**
-  String get jul;
-
-  /// No description provided for @aug.
-  ///
-  /// In en, this message translates to:
-  /// **'Aug'**
-  String get aug;
-
-  /// No description provided for @sep.
-  ///
-  /// In en, this message translates to:
-  /// **'Sep'**
-  String get sep;
-
-  /// No description provided for @oct.
-  ///
-  /// In en, this message translates to:
-  /// **'Oct'**
-  String get oct;
-
-  /// No description provided for @nov.
-  ///
-  /// In en, this message translates to:
-  /// **'Nov'**
-  String get nov;
-
-  /// No description provided for @dec.
-  ///
-  /// In en, this message translates to:
-  /// **'Dec'**
-  String get dec;
-
   /// No description provided for @via.
   ///
   /// In en, this message translates to:
   /// **'via'**
   String get via;
-
-  /// No description provided for @viaTimer.
-  ///
-  /// In en, this message translates to:
-  /// **'via Timer'**
-  String get viaTimer;
-
-  /// No description provided for @viaStopwatch.
-  ///
-  /// In en, this message translates to:
-  /// **'via Stopwatch'**
-  String get viaStopwatch;
-
-  /// No description provided for @viaPomodoro.
-  ///
-  /// In en, this message translates to:
-  /// **'via Pomodoro'**
-  String get viaPomodoro;
-
-  /// No description provided for @viaManualRecording.
-  ///
-  /// In en, this message translates to:
-  /// **'via manual recording'**
-  String get viaManualRecording;
 
   /// No description provided for @startTime.
   ///
@@ -2313,12 +1983,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Credit'**
   String get credits;
-
-  /// No description provided for @credits_plural.
-  ///
-  /// In en, this message translates to:
-  /// **'Credits'**
-  String get credits_plural;
 
   /// No description provided for @deleteSession.
   ///
@@ -2614,28 +2278,16 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get done;
 
-  /// No description provided for @stay.
-  ///
-  /// In en, this message translates to:
-  /// **'Stay'**
-  String get stay;
-
-  /// No description provided for @resetAndLeave.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset & Leave'**
-  String get resetAndLeave;
-
   /// No description provided for @leavePomodoroTitle.
   ///
   /// In en, this message translates to:
-  /// **'Leave pomodoro?'**
+  /// **'Leave Pomodoro?'**
   String get leavePomodoroTitle;
 
   /// No description provided for @leavePomodoroMessage.
   ///
   /// In en, this message translates to:
-  /// **'A Pomodoro cycle is running. Reset it before leaving this tab?'**
+  /// **'The rounds start over. Your time is saved.'**
   String get leavePomodoroMessage;
 
   /// No description provided for @timeFormatHint.
@@ -2806,29 +2458,11 @@ abstract class AppLocalizations {
   /// **'Enter a valid email address.'**
   String get invalidEmailFormat;
 
-  /// No description provided for @sessionNotes.
-  ///
-  /// In en, this message translates to:
-  /// **'Session notes'**
-  String get sessionNotes;
-
   /// No description provided for @sessionNotesHint.
   ///
   /// In en, this message translates to:
   /// **'Add notes for this session'**
   String get sessionNotesHint;
-
-  /// No description provided for @sendNotes.
-  ///
-  /// In en, this message translates to:
-  /// **'Send notes'**
-  String get sendNotes;
-
-  /// No description provided for @updateNotes.
-  ///
-  /// In en, this message translates to:
-  /// **'Update notes'**
-  String get updateNotes;
 
   /// No description provided for @notesSaved.
   ///
@@ -4492,17 +4126,149 @@ abstract class AppLocalizations {
   /// **'Courses'**
   String get studyCoursesTitle;
 
-  /// No description provided for @studyMoreTitle.
+  /// No description provided for @studySeeAll.
   ///
   /// In en, this message translates to:
-  /// **'More'**
-  String get studyMoreTitle;
+  /// **'See all'**
+  String get studySeeAll;
 
-  /// No description provided for @comingSoon.
+  /// No description provided for @studyNoSessions.
   ///
   /// In en, this message translates to:
-  /// **'Coming soon'**
-  String get comingSoon;
+  /// **'No sessions yet'**
+  String get studyNoSessions;
+
+  /// No description provided for @courseStudied.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} {time}'**
+  String courseStudied(String label, String time);
+
+  /// No description provided for @courseNotStudiedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Not studied today'**
+  String get courseNotStudiedToday;
+
+  /// No description provided for @courseWeekProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {goal} this week'**
+  String courseWeekProgress(String done, String goal);
+
+  /// No description provided for @courseDayProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {goal} today'**
+  String courseDayProgress(String done, String goal);
+
+  /// No description provided for @courseGoalOf.
+  ///
+  /// In en, this message translates to:
+  /// **'of {goal}'**
+  String courseGoalOf(String goal);
+
+  /// No description provided for @courseSetGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a weekly goal'**
+  String get courseSetGoal;
+
+  /// No description provided for @courseDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String courseDeleteTitle(String name);
+
+  /// No description provided for @courseDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its grades, sessions and time go with it.'**
+  String get courseDeleteBody;
+
+  /// No description provided for @goalWeeklyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly goal'**
+  String get goalWeeklyTitle;
+
+  /// No description provided for @goalWeekSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} this week so far'**
+  String goalWeekSoFar(String time);
+
+  /// No description provided for @sessionNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get sessionNoteTitle;
+
+  /// No description provided for @sessionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Session'**
+  String get sessionTitle;
+
+  /// No description provided for @sessionDeleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete session'**
+  String get sessionDeleteAction;
+
+  /// No description provided for @statsUpNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, week{Up {time} on this time last week} month{Up {time} on this time last month} other{Up {time} on this time last year}}'**
+  String statsUpNow(String period, String time);
+
+  /// No description provided for @statsDownNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, week{{time} less than this time last week} month{{time} less than this time last month} other{{time} less than this time last year}}'**
+  String statsDownNow(String period, String time);
+
+  /// No description provided for @statsUpPast.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, week{Up {time} on the week before} month{Up {time} on the month before} other{Up {time} on the year before}}'**
+  String statsUpPast(String period, String time);
+
+  /// No description provided for @statsDownPast.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, week{{time} less than the week before} month{{time} less than the month before} other{{time} less than the year before}}'**
+  String statsDownPast(String period, String time);
+
+  /// No description provided for @statsSame.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, week{Same as the week before} month{Same as the month before} other{Same as the year before}}'**
+  String statsSame(String period);
+
+  /// No description provided for @statsFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, week{Your first week} month{Your first month} other{Your first year}}'**
+  String statsFirst(String period);
+
+  /// No description provided for @statsAverageDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Average day'**
+  String get statsAverageDay;
+
+  /// No description provided for @statsBestNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None yet'**
+  String get statsBestNone;
+
+  /// No description provided for @statsCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Study days'**
+  String get statsCalendar;
 
   /// No description provided for @navCampus.
   ///
@@ -5134,6 +4900,312 @@ abstract class AppLocalizations {
   /// **'Grades and GPA by semester'**
   String get moduleGradusSubtitle;
 
+  /// No description provided for @gradesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Grades'**
+  String get gradesTitle;
+
+  /// No description provided for @gradesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add grade'**
+  String get gradesAdd;
+
+  /// No description provided for @gradesAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add grade'**
+  String get gradesAddTitle;
+
+  /// No description provided for @gradesEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit grade'**
+  String get gradesEditTitle;
+
+  /// No description provided for @gradesDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete grade'**
+  String get gradesDelete;
+
+  /// No description provided for @gradesDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} deleted'**
+  String gradesDeleted(String name);
+
+  /// No description provided for @gradesUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get gradesUndo;
+
+  /// No description provided for @gradesSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the grade.'**
+  String get gradesSaveFailed;
+
+  /// No description provided for @gradesStillSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Still syncing, try again in a moment.'**
+  String get gradesStillSyncing;
+
+  /// No description provided for @gradesNeedCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'To keep grades, give this course credits, up to 24'**
+  String get gradesNeedCredits;
+
+  /// No description provided for @gradesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No grades yet, {credits}'**
+  String gradesEmpty(String credits);
+
+  /// No description provided for @gradesNoneGraded.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing graded yet, {credits}'**
+  String gradesNoneGraded(String credits);
+
+  /// No description provided for @gradesPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} points, {credits}'**
+  String gradesPoints(String points, String credits);
+
+  /// No description provided for @gradesFinalLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Final letter'**
+  String get gradesFinalLetter;
+
+  /// No description provided for @gradesSetLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the final letter'**
+  String get gradesSetLetter;
+
+  /// No description provided for @gradesRemoveLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the letter'**
+  String get gradesRemoveLetter;
+
+  /// No description provided for @gradesWeightOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{weight}% of the grade'**
+  String gradesWeightOf(String weight);
+
+  /// No description provided for @gradesScoreOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{score} of {maximum}'**
+  String gradesScoreOf(String score, String maximum);
+
+  /// No description provided for @gradesNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get gradesNotYet;
+
+  /// No description provided for @gradesNeedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% on the {work} keeps {letter}'**
+  String gradesNeedOn(String percent, String work, String letter, num count);
+
+  /// No description provided for @gradesNeedLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% in what is left keeps {letter}'**
+  String gradesNeedLeft(String percent, String letter, num count);
+
+  /// No description provided for @gradesPassOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% on the {work} gets a {letter}'**
+  String gradesPassOn(String percent, String work, String letter, num count);
+
+  /// No description provided for @gradesPassLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% in what is left gets a {letter}'**
+  String gradesPassLeft(String percent, String letter, num count);
+
+  /// No description provided for @gradesSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'{letter} is safe'**
+  String gradesSafe(String letter);
+
+  /// No description provided for @gradesNothingLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is graded'**
+  String get gradesNothingLeft;
+
+  /// No description provided for @gradesOutOfReach.
+  ///
+  /// In en, this message translates to:
+  /// **'A pass is out of reach'**
+  String get gradesOutOfReach;
+
+  /// No description provided for @gradesNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, like Midterm 1'**
+  String get gradesNameHint;
+
+  /// No description provided for @gradesName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get gradesName;
+
+  /// No description provided for @gradesScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get gradesScore;
+
+  /// No description provided for @gradesOutOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of'**
+  String get gradesOutOf;
+
+  /// No description provided for @gradesWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight, %'**
+  String get gradesWeight;
+
+  /// No description provided for @gradesHintLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the score empty until it is graded'**
+  String get gradesHintLater;
+
+  /// No description provided for @gradesHintFull.
+  ///
+  /// In en, this message translates to:
+  /// **'The weights add up to 100%'**
+  String get gradesHintFull;
+
+  /// No description provided for @gradesHintAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'{weight}% of the grade is left after this'**
+  String gradesHintAfter(String weight);
+
+  /// No description provided for @gradesHintOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {weight}% of the grade is left'**
+  String gradesHintOver(String weight);
+
+  /// No description provided for @gradesHintTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'All 100% of the grade is taken'**
+  String get gradesHintTaken;
+
+  /// No description provided for @gradesHintScore.
+  ///
+  /// In en, this message translates to:
+  /// **'The score is above {maximum}'**
+  String gradesHintScore(String maximum);
+
+  /// No description provided for @gradesHintZero.
+  ///
+  /// In en, this message translates to:
+  /// **'The weight and the maximum must be above 0'**
+  String get gradesHintZero;
+
+  /// No description provided for @semesterFall.
+  ///
+  /// In en, this message translates to:
+  /// **'Fall {year}'**
+  String semesterFall(String year);
+
+  /// No description provided for @semesterSpring.
+  ///
+  /// In en, this message translates to:
+  /// **'Spring {year}'**
+  String semesterSpring(String year);
+
+  /// No description provided for @semesterSummer.
+  ///
+  /// In en, this message translates to:
+  /// **'Summer {year}'**
+  String semesterSummer(String year);
+
+  /// No description provided for @gpaAllSemesters.
+  ///
+  /// In en, this message translates to:
+  /// **'All semesters'**
+  String get gpaAllSemesters;
+
+  /// No description provided for @gpaCurrentSemester.
+  ///
+  /// In en, this message translates to:
+  /// **'Current semester'**
+  String get gpaCurrentSemester;
+
+  /// No description provided for @gpaEditSemesters.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit semesters'**
+  String get gpaEditSemesters;
+
+  /// No description provided for @gpaSemesterFigures.
+  ///
+  /// In en, this message translates to:
+  /// **'{gpa}, {credits}'**
+  String gpaSemesterFigures(String gpa, String credits);
+
+  /// No description provided for @gpaNoGrade.
+  ///
+  /// In en, this message translates to:
+  /// **'No grade'**
+  String get gpaNoGrade;
+
+  /// No description provided for @gpaTargetNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get gpaTargetNotSet;
+
+  /// No description provided for @gpaTargetClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear target'**
+  String get gpaTargetClear;
+
+  /// No description provided for @gpaTargetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A GPA up to 4.00'**
+  String get gpaTargetHint;
+
+  /// No description provided for @gpaTargetRaise.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise by 0.01'**
+  String get gpaTargetRaise;
+
+  /// No description provided for @gpaTargetLower.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower by 0.01'**
+  String get gpaTargetLower;
+
   /// No description provided for @homeGpaAboveTarget.
   ///
   /// In en, this message translates to:
@@ -5571,6 +5643,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save your answer. Try again.'**
   String get termsAcceptFailed;
+
+  /// No description provided for @courseCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits'**
+  String get courseCredits;
+
+  /// No description provided for @creditsFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer credits'**
+  String get creditsFewer;
+
+  /// No description provided for @creditsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More credits'**
+  String get creditsMore;
+
+  /// No description provided for @gradesSetCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Set credits'**
+  String get gradesSetCredits;
+
+  /// No description provided for @durationUnderMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'< 1 min'**
+  String get durationUnderMinute;
+
+  /// No description provided for @courseColorName.
+  ///
+  /// In en, this message translates to:
+  /// **'{color, select, red{Red} orange{Orange} yellow{Yellow} green{Green} blue{Blue} indigo{Indigo} violet{Violet} lime{Lime} teal{Teal} cyan{Cyan} brown{Brown} magenta{Magenta} pink{Pink} other{}}'**
+  String courseColorName(String color);
+
+  /// No description provided for @sessionSpan.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to {end}'**
+  String sessionSpan(String start, String end);
 }
 
 class _AppLocalizationsDelegate

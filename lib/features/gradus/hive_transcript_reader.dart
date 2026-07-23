@@ -22,14 +22,14 @@ class HiveTranscriptReader {
       courses: [
         for (final record in GradeStorage.courseGrades())
           if (courses[record.id] case final course?
-              when semesterIds.contains(record.semesterId) && _fits(course))
-            _toGradus(course, record),
+              when semesterIds.contains(record.semesterId) && accepts(course))
+            readCourse(course, record),
       ],
     );
   }
 
   // a course gradus would refuse is left out and its records stay as they are
-  bool _fits(Course course) {
+  bool accepts(Course course) {
     final credits = course.credits;
     return course.name.trim().isNotEmpty &&
         credits != null &&
@@ -37,7 +37,7 @@ class HiveTranscriptReader {
         credits <= gradus.Course.maximumCredits;
   }
 
-  gradus.Course _toGradus(Course course, LocalCourseGrade record) {
+  gradus.Course readCourse(Course course, LocalCourseGrade record) {
     gradus.Course build(List<gradus.Assignment> assignments) => gradus.Course(
       id: course.id,
       semesterId: record.semesterId,

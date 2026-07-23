@@ -345,22 +345,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courseName => 'Course name';
 
   @override
-  String get courseNameHint => '';
-
-  @override
   String get required => 'Required';
 
   @override
   String get color => 'Color';
-
-  @override
-  String get creditsOptional => 'Credits (optional)';
-
-  @override
-  String get creditsHint => '6 or 7 for example';
-
-  @override
-  String get creditsHelper => 'Add credits to enable self-study goals';
 
   @override
   String get experienceLevel => 'Experience level';
@@ -373,13 +361,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get delete => 'Delete';
-
-  @override
-  String get deleteCourseTitle => 'Delete course';
-
-  @override
-  String get deleteCourseMessage =>
-      'Are you sure? All data for this course will be deleted.';
 
   @override
   String timeSavedMessage(String courseName) {
@@ -410,31 +391,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'ve already generated an analysis for this period.';
 
   @override
-  String get dayStatsTipLine1 =>
-      '• The calendar highlights your study activity. The greener the day, the more you studied.';
-
-  @override
-  String get dayStatsTipLine2 =>
-      '• You can edit session time and notes in the History screen.';
-
-  @override
-  String get dayStatsTipLine3 =>
-      '• You can tap on any course, and the history screen will show only the sessions for that course.';
-
-  @override
-  String get setGoals => 'Set goals';
-
-  @override
   String get daily => 'Daily';
 
   @override
   String get weekly => 'Weekly';
 
   @override
-  String get studyTimer => 'Study timer';
-
-  @override
-  String get noCoursesYet => 'No courses yet.';
+  String get noCoursesYet => 'No courses yet';
 
   @override
   String get chooseACourse => 'Choose a course';
@@ -452,24 +415,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ok => 'OK';
 
   @override
-  String get timerStoppedAndSaved => 'Timer stopped and saved.';
-
-  @override
-  String get nothingToReset => 'Nothing to reset.';
-
-  @override
   String anotherSessionRunning(String sessionType) {
-    return 'Another $sessionType is already running.';
+    return 'A $sessionType is already running';
   }
 
   @override
   String anotherSessionRunningOn(String sessionType, String courseName) {
-    return 'Another $sessionType is already running on \"$courseName\".';
-  }
-
-  @override
-  String anotherSessionRunningSilly(String sessionType) {
-    return 'Another $sessionType is already running, silly.';
+    return 'A $sessionType is already running for $courseName';
   }
 
   @override
@@ -487,7 +439,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nothingToSave => 'Nothing to save';
 
   @override
-  String get maxTimeCapped => 'Max is 3:00:00 — capped';
+  String get maxTimeCapped => '3 h is the longest session';
 
   @override
   String get studiedLabel => 'Studied';
@@ -547,22 +499,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pomodoroTab => 'Pomodoro';
 
   @override
-  String get typeTimeToStudy => 'Here type the time you need to study for';
+  String get sessionHours => 'hours';
 
   @override
-  String get maxTime => 'Max: 3:00:00';
+  String get sessionMinutes => 'minutes';
 
   @override
-  String get elapsed => 'elapsed';
+  String get sessionSeconds => 'seconds';
 
   @override
-  String completedPomodoros(int completed) {
-    return 'Completed pomodoros: $completed / 4';
+  String sessionLeftOf(String duration) {
+    return 'left of $duration';
   }
 
   @override
-  String longBreakLength(int minutes) {
-    return 'Long break length ($minutes min)';
+  String sessionSpent(String spent, String total) {
+    return '$spent of $total';
+  }
+
+  @override
+  String sessionClock(String name, String clock) {
+    return '$name $clock';
+  }
+
+  @override
+  String sessionClockLeft(String name, String clock) {
+    return '$name $clock left';
+  }
+
+  @override
+  String get pomodoroReset => 'Reset';
+
+  @override
+  String get pomodoroResetDone => 'Pomodoro reset';
+
+  @override
+  String get longBreakShorter => 'Shorter long break';
+
+  @override
+  String get longBreakLonger => 'Longer long break';
+
+  @override
+  String get unknownCourse => 'Unknown course';
+
+  @override
+  String get maxTime => 'Up to 3 h';
+
+  @override
+  String completedPomodoros(int completed) {
+    return '$completed of 4 rounds done';
   }
 
   @override
@@ -587,10 +572,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get skipBreak => 'Skip break';
 
   @override
-  String get pomodoroExitWarning =>
-      'A pomodoro session is running. Exit anyway?';
-
-  @override
   String get exitAnyway => 'Exit anyway';
 
   @override
@@ -612,23 +593,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expLevelDefault => 'Comfortable';
 
   @override
-  String get dayStatistics => 'Day statistics';
-
-  @override
-  String get periodStatistics => 'Period statistics';
-
-  @override
   String get tip => 'Tip';
-
-  @override
-  String get chartTip =>
-      '• Hold your finger on the chart and slide left or right to move between days or months.';
-
-  @override
-  String get courseStatistics => 'Course statistics';
-
-  @override
-  String get previousDay => 'Previous day';
 
   @override
   String get nextDay => 'Next day';
@@ -646,25 +611,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get year => 'Year';
 
   @override
-  String get previousWeek => 'previous week';
+  String get previousWeek => 'Previous week';
 
   @override
-  String get previousMonth => 'previous month';
+  String get previousMonth => 'Previous month';
 
   @override
-  String get previousYear => 'previous year';
+  String get previousYear => 'Previous year';
 
   @override
-  String get nextWeek => 'next week';
+  String get nextWeek => 'Next week';
 
   @override
-  String get nextMonth => 'next month';
+  String get nextMonth => 'Next month';
 
   @override
-  String get nextYear => 'next year';
-
-  @override
-  String get noData => 'No data';
+  String get nextYear => 'Next year';
 
   @override
   String get hours => 'Hours';
@@ -678,31 +640,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get avgPerDay => 'Average per day';
-
-  @override
-  String get mostStudied => 'Most studied';
-
-  @override
-  String get leastStudied => 'Least studied';
-
-  @override
-  String get adjustWeeklyGoal => 'Adjust weekly goal';
-
-  @override
-  String get targetPerWeek => 'Target per week';
-
-  @override
-  String get targetPerDay => 'Target per day';
+  String get targetPerDay => 'A day';
 
   @override
   String semester(int weeks) {
-    return 'Semester (~$weeks wks)';
-  }
-
-  @override
-  String hPerWeek(String hours) {
-    return '$hours h/week';
+    return 'Semester, $weeks weeks';
   }
 
   @override
@@ -937,9 +879,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyGoal => 'Daily';
 
   @override
-  String get weeklyGoal => 'Weekly';
-
-  @override
   String get hUnit => 'h';
 
   @override
@@ -990,21 +929,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mon => 'Mon';
 
   @override
-  String get tue => 'Tue';
-
-  @override
-  String get wed => 'Wed';
-
-  @override
-  String get thu => 'Thu';
-
-  @override
-  String get fri => 'Fri';
-
-  @override
-  String get sat => 'Sat';
-
-  @override
   String get sunday => 'Sunday';
 
   @override
@@ -1026,40 +950,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saturday => 'Saturday';
 
   @override
-  String get january => 'January';
-
-  @override
-  String get february => 'February';
-
-  @override
-  String get march => 'March';
-
-  @override
-  String get april => 'April';
-
-  @override
   String get may => 'May';
 
   @override
   String get june => 'June';
 
   @override
-  String get july => 'July';
-
-  @override
   String get august => 'August';
-
-  @override
-  String get september => 'September';
-
-  @override
-  String get october => 'October';
-
-  @override
-  String get november => 'November';
-
-  @override
-  String get december => 'December';
 
   @override
   String get total => 'Total';
@@ -1107,82 +1004,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get monthDataTable => 'Month';
 
   @override
-  String get overThisWeek => 'over this week';
-
-  @override
-  String get overThisMonth => 'over this month';
-
-  @override
-  String get overThisYear => 'over this year';
-
-  @override
   String get hour => 'hour';
-
-  @override
-  String get hours_plural => 'hours';
 
   @override
   String get minute => 'minute';
 
   @override
-  String get minutes_plural => 'minutes';
-
-  @override
   String get second => 'second';
 
   @override
-  String get seconds_plural => 'seconds';
-
-  @override
-  String get jan => 'Jan';
-
-  @override
-  String get feb => 'Feb';
-
-  @override
-  String get mar => 'Mar';
-
-  @override
-  String get apr => 'Apr';
-
-  @override
-  String get mayShort => 'May';
-
-  @override
-  String get jun => 'Jun';
-
-  @override
-  String get jul => 'Jul';
-
-  @override
-  String get aug => 'Aug';
-
-  @override
-  String get sep => 'Sep';
-
-  @override
-  String get oct => 'Oct';
-
-  @override
-  String get nov => 'Nov';
-
-  @override
-  String get dec => 'Dec';
-
-  @override
   String get via => 'via';
-
-  @override
-  String get viaTimer => 'via Timer';
-
-  @override
-  String get viaStopwatch => 'via Stopwatch';
-
-  @override
-  String get viaPomodoro => 'via Pomodoro';
-
-  @override
-  String get viaManualRecording => 'via manual recording';
 
   @override
   String get startTime => 'Start';
@@ -1201,9 +1032,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get credits => 'Credit';
-
-  @override
-  String get credits_plural => 'Credits';
 
   @override
   String get deleteSession => 'Delete session?';
@@ -1359,17 +1187,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get done => 'Done';
 
   @override
-  String get stay => 'Stay';
-
-  @override
-  String get resetAndLeave => 'Reset & Leave';
-
-  @override
-  String get leavePomodoroTitle => 'Leave pomodoro?';
+  String get leavePomodoroTitle => 'Leave Pomodoro?';
 
   @override
   String get leavePomodoroMessage =>
-      'A Pomodoro cycle is running. Reset it before leaving this tab?';
+      'The rounds start over. Your time is saved.';
 
   @override
   String get timeFormatHint => 'HH:MM:SS';
@@ -1462,16 +1284,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidEmailFormat => 'Enter a valid email address.';
 
   @override
-  String get sessionNotes => 'Session notes';
-
-  @override
   String get sessionNotesHint => 'Add notes for this session';
-
-  @override
-  String get sendNotes => 'Send notes';
-
-  @override
-  String get updateNotes => 'Update notes';
 
   @override
   String get notesSaved => 'Notes saved';
@@ -2427,10 +2240,130 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studyCoursesTitle => 'Courses';
 
   @override
-  String get studyMoreTitle => 'More';
+  String get studySeeAll => 'See all';
 
   @override
-  String get comingSoon => 'Coming soon';
+  String get studyNoSessions => 'No sessions yet';
+
+  @override
+  String courseStudied(String label, String time) {
+    return '$label $time';
+  }
+
+  @override
+  String get courseNotStudiedToday => 'Not studied today';
+
+  @override
+  String courseWeekProgress(String done, String goal) {
+    return '$done of $goal this week';
+  }
+
+  @override
+  String courseDayProgress(String done, String goal) {
+    return '$done of $goal today';
+  }
+
+  @override
+  String courseGoalOf(String goal) {
+    return 'of $goal';
+  }
+
+  @override
+  String get courseSetGoal => 'Set a weekly goal';
+
+  @override
+  String courseDeleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get courseDeleteBody => 'Its grades, sessions and time go with it.';
+
+  @override
+  String get goalWeeklyTitle => 'Weekly goal';
+
+  @override
+  String goalWeekSoFar(String time) {
+    return '$time this week so far';
+  }
+
+  @override
+  String get sessionNoteTitle => 'Note';
+
+  @override
+  String get sessionTitle => 'Session';
+
+  @override
+  String get sessionDeleteAction => 'Delete session';
+
+  @override
+  String statsUpNow(String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'Up $time on this time last week',
+      'month': 'Up $time on this time last month',
+      'other': 'Up $time on this time last year',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsDownNow(String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': '$time less than this time last week',
+      'month': '$time less than this time last month',
+      'other': '$time less than this time last year',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsUpPast(String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'Up $time on the week before',
+      'month': 'Up $time on the month before',
+      'other': 'Up $time on the year before',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsDownPast(String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': '$time less than the week before',
+      'month': '$time less than the month before',
+      'other': '$time less than the year before',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsSame(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'Same as the week before',
+      'month': 'Same as the month before',
+      'other': 'Same as the year before',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsFirst(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'Your first week',
+      'month': 'Your first month',
+      'other': 'Your first year',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get statsAverageDay => 'Average day';
+
+  @override
+  String get statsBestNone => 'None yet';
+
+  @override
+  String get statsCalendar => 'Study days';
 
   @override
   String get navCampus => 'Campus';
@@ -2832,6 +2765,196 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moduleGradusSubtitle => 'Grades and GPA by semester';
 
   @override
+  String get gradesTitle => 'Grades';
+
+  @override
+  String get gradesAdd => 'Add grade';
+
+  @override
+  String get gradesAddTitle => 'Add grade';
+
+  @override
+  String get gradesEditTitle => 'Edit grade';
+
+  @override
+  String get gradesDelete => 'Delete grade';
+
+  @override
+  String gradesDeleted(String name) {
+    return '$name deleted';
+  }
+
+  @override
+  String get gradesUndo => 'Undo';
+
+  @override
+  String get gradesSaveFailed => 'Could not save the grade.';
+
+  @override
+  String get gradesStillSyncing => 'Still syncing, try again in a moment.';
+
+  @override
+  String get gradesNeedCredits =>
+      'To keep grades, give this course credits, up to 24';
+
+  @override
+  String gradesEmpty(String credits) {
+    return 'No grades yet, $credits';
+  }
+
+  @override
+  String gradesNoneGraded(String credits) {
+    return 'Nothing graded yet, $credits';
+  }
+
+  @override
+  String gradesPoints(String points, String credits) {
+    return '$points points, $credits';
+  }
+
+  @override
+  String get gradesFinalLetter => 'Final letter';
+
+  @override
+  String get gradesSetLetter => 'Set the final letter';
+
+  @override
+  String get gradesRemoveLetter => 'Remove the letter';
+
+  @override
+  String gradesWeightOf(String weight) {
+    return '$weight% of the grade';
+  }
+
+  @override
+  String gradesScoreOf(String score, String maximum) {
+    return '$score of $maximum';
+  }
+
+  @override
+  String get gradesNotYet => 'Not yet';
+
+  @override
+  String gradesNeedOn(String percent, String work, String letter, num count) {
+    return '$percent% on the $work keeps $letter';
+  }
+
+  @override
+  String gradesNeedLeft(String percent, String letter, num count) {
+    return '$percent% in what is left keeps $letter';
+  }
+
+  @override
+  String gradesPassOn(String percent, String work, String letter, num count) {
+    return '$percent% on the $work gets a $letter';
+  }
+
+  @override
+  String gradesPassLeft(String percent, String letter, num count) {
+    return '$percent% in what is left gets a $letter';
+  }
+
+  @override
+  String gradesSafe(String letter) {
+    return '$letter is safe';
+  }
+
+  @override
+  String get gradesNothingLeft => 'Everything is graded';
+
+  @override
+  String get gradesOutOfReach => 'A pass is out of reach';
+
+  @override
+  String get gradesNameHint => 'Name, like Midterm 1';
+
+  @override
+  String get gradesName => 'Name';
+
+  @override
+  String get gradesScore => 'Score';
+
+  @override
+  String get gradesOutOf => 'Out of';
+
+  @override
+  String get gradesWeight => 'Weight, %';
+
+  @override
+  String get gradesHintLater => 'Leave the score empty until it is graded';
+
+  @override
+  String get gradesHintFull => 'The weights add up to 100%';
+
+  @override
+  String gradesHintAfter(String weight) {
+    return '$weight% of the grade is left after this';
+  }
+
+  @override
+  String gradesHintOver(String weight) {
+    return 'Only $weight% of the grade is left';
+  }
+
+  @override
+  String get gradesHintTaken => 'All 100% of the grade is taken';
+
+  @override
+  String gradesHintScore(String maximum) {
+    return 'The score is above $maximum';
+  }
+
+  @override
+  String get gradesHintZero => 'The weight and the maximum must be above 0';
+
+  @override
+  String semesterFall(String year) {
+    return 'Fall $year';
+  }
+
+  @override
+  String semesterSpring(String year) {
+    return 'Spring $year';
+  }
+
+  @override
+  String semesterSummer(String year) {
+    return 'Summer $year';
+  }
+
+  @override
+  String get gpaAllSemesters => 'All semesters';
+
+  @override
+  String get gpaCurrentSemester => 'Current semester';
+
+  @override
+  String get gpaEditSemesters => 'Edit semesters';
+
+  @override
+  String gpaSemesterFigures(String gpa, String credits) {
+    return '$gpa, $credits';
+  }
+
+  @override
+  String get gpaNoGrade => 'No grade';
+
+  @override
+  String get gpaTargetNotSet => 'Not set';
+
+  @override
+  String get gpaTargetClear => 'Clear target';
+
+  @override
+  String get gpaTargetHint => 'A GPA up to 4.00';
+
+  @override
+  String get gpaTargetRaise => 'Raise by 0.01';
+
+  @override
+  String get gpaTargetLower => 'Lower by 0.01';
+
+  @override
   String homeGpaAboveTarget(String gap) {
     return '$gap above target';
   }
@@ -3113,4 +3236,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get termsAcceptFailed => 'Could not save your answer. Try again.';
+
+  @override
+  String get courseCredits => 'Credits';
+
+  @override
+  String get creditsFewer => 'Fewer credits';
+
+  @override
+  String get creditsMore => 'More credits';
+
+  @override
+  String get gradesSetCredits => 'Set credits';
+
+  @override
+  String get durationUnderMinute => '< 1 min';
+
+  @override
+  String courseColorName(String color) {
+    String _temp0 = intl.Intl.selectLogic(color, {
+      'red': 'Red',
+      'orange': 'Orange',
+      'yellow': 'Yellow',
+      'green': 'Green',
+      'blue': 'Blue',
+      'indigo': 'Indigo',
+      'violet': 'Violet',
+      'lime': 'Lime',
+      'teal': 'Teal',
+      'cyan': 'Cyan',
+      'brown': 'Brown',
+      'magenta': 'Magenta',
+      'pink': 'Pink',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String sessionSpan(String start, String end) {
+    return '$start to $end';
+  }
 }

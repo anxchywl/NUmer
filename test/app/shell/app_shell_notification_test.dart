@@ -28,9 +28,6 @@ class _ReflectionState extends FakeShellState {
 
   @override
   bool get quickNotesEnabled => true;
-
-  @override
-  bool get courseSheetOpen => false;
 }
 
 class _PomodoroState extends FakeShellState {

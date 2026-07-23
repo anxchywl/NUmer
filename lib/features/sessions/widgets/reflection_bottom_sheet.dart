@@ -17,6 +17,9 @@ class ReflectionBottomSheet extends StatefulWidget {
     required this.durationSeconds,
   });
 
+  static int _open = 0;
+  static bool get isOpen => _open > 0;
+
   @override
   State<ReflectionBottomSheet> createState() => _ReflectionBottomSheetState();
 }
@@ -27,7 +30,14 @@ class _ReflectionBottomSheetState extends State<ReflectionBottomSheet> {
   bool _isSaving = false;
 
   @override
+  void initState() {
+    super.initState();
+    ReflectionBottomSheet._open++;
+  }
+
+  @override
   void dispose() {
+    ReflectionBottomSheet._open--;
     _controller.dispose();
     _focus.dispose();
     super.dispose();

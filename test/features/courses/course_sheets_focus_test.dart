@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/courses/courses.dart';
+import 'package:numer_app/features/courses/widgets/course_swatches.dart';
 import 'package:provider/provider.dart';
 
 import '../../shared/sheet_focus_harness.dart';
+import '../../time_zones/session_storage.dart';
 import '../home/home_fakes.dart';
 
 Future<void> _open(
@@ -17,23 +19,19 @@ Future<void> _open(
 );
 
 void main() {
+  useSessionStorage();
+
   testWidgets('add course keeps the typed field and done', (tester) async {
     await _open(tester, showAddCourseSheet);
 
     await typeIn(tester, fieldLabeled('Course name'));
 
     expect(find.text('Add course'), findsNothing);
-    expect(find.text('Color'), findsNothing);
-    expect(fieldLabeled('Credits (optional)'), findsNothing);
+    expect(find.text('Credits'), findsNothing);
+    expect(find.byType(CourseSwatches), findsNothing);
     expect(find.text('Save'), findsNothing);
     expectAboveKeyboard(tester, fieldLabeled('Course name'));
     expectAboveKeyboard(tester, find.widgetWithText(FilledButton, 'Done'));
-
-    await tester.testTextInput.receiveAction(TextInputAction.next);
-    await tester.pumpAndSettle();
-
-    expect(fieldLabeled('Course name'), findsNothing);
-    expect(fieldLabeled('Credits (optional)'), findsOneWidget);
 
     await tapDone(tester);
 
@@ -61,7 +59,7 @@ void main() {
     }
   });
 
-  testWidgets('edit course keeps the name and its save', (tester) async {
+  testWidgets('edit course keeps the typed name and done', (tester) async {
     await _open(
       tester,
       (context) => showEditCourseDialog(context, course('a', 'Algebra')),
@@ -70,13 +68,13 @@ void main() {
     await typeIn(tester, fieldLabeled('Course name'));
 
     expect(find.text('Edit course'), findsNothing);
-    expect(find.text('Color'), findsNothing);
-    expect(find.text('Cancel'), findsNothing);
-    expectAboveKeyboard(tester, find.widgetWithText(FilledButton, 'Save'));
+    expect(find.text('Credits'), findsNothing);
+    expect(find.text('Save'), findsNothing);
+    expectAboveKeyboard(tester, find.widgetWithText(FilledButton, 'Done'));
 
-    await hideKeyboard(tester);
+    await tapDone(tester);
 
     expect(find.text('Edit course'), findsOneWidget);
-    expect(find.text('Cancel'), findsOneWidget);
+    expect(find.text('Save'), findsOneWidget);
   });
 }

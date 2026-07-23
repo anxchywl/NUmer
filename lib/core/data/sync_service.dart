@@ -514,11 +514,11 @@ class SyncService extends ChangeNotifier {
     final generation = _generation;
     var readCount = 0;
     readCount += await _pullUser(generation, full: full);
-    // the order keeps courses ahead of the grades, sessions and goals that name them
+    // whatever is named comes first: courses and semesters, then grades, sessions and goals
     final pulls = [
       ('courses', _coursesStateKey, 250, applyRemoteCourse),
-      ('courseGrades', _courseGradesStateKey, 250, applyRemoteCourseGrade),
       ('semesters', _semestersStateKey, 200, applyRemoteSemester),
+      ('courseGrades', _courseGradesStateKey, 250, applyRemoteCourseGrade),
       ('sessions', _sessionsStateKey, 200, applyRemoteSession),
       ('goals', _goalsStateKey, 200, applyRemoteGoal),
       ('habits', _habitsStateKey, 200, applyRemoteHabit),

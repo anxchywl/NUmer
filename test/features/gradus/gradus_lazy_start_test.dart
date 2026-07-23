@@ -8,6 +8,7 @@ import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/identity/module_session.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/gradus/gradus_module.dart';
 import 'package:numer_app/features/study/study.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
@@ -15,6 +16,7 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../study/study_fakes.dart';
 import 'gradus_fakes.dart';
 
 Future<AppConfigService> _config() async {
@@ -40,9 +42,12 @@ Future<AppConfigService> _config() async {
 void main() {
   useGradusStorage();
 
-  testWidgets('gradus starts only when its row is opened', (tester) async {
+  testWidgets('gradus starts only when its semesters are opened', (
+    tester,
+  ) async {
     var tokenCalls = 0;
     final config = await _config();
+    final prefs = await SharedPreferences.getInstance();
     final session = ModuleSession(
       idToken: ({bool forceRefresh = false}) async {
         tokenCalls++;
@@ -54,7 +59,12 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
-          ChangeNotifierProvider<AppState>(create: (_) => FakeGradusState()),
+          ChangeNotifierProvider<AppState>(
+            create: (_) => StudyState(courses: [studyCourse('Algebra')]),
+          ),
+          ChangeNotifierProvider<GradesStore>(
+            create: (context) => GradesStore(prefs, context.read<AppState>()),
+          ),
           ChangeNotifierProvider<AuthController>(
             create: (_) => FakeAuthController(),
           ),
@@ -78,11 +88,18 @@ void main() {
       ),
     );
 
+    await tester.pumpAndSettle();
     expect(tokenCalls, 0);
     expect(find.byType(GradusModuleBody), findsNothing);
 
     await tester.ensureVisible(find.text('GPA'));
     await tester.tap(find.text('GPA'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GpaScreen), findsOneWidget);
+    expect(find.byType(GradusModuleBody), findsNothing);
+
+    await tester.tap(find.text('Edit semesters'));
     await tester.pumpAndSettle();
 
     expect(find.byType(GradusModuleBody), findsOneWidget);

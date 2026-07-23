@@ -346,22 +346,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get courseName => 'Название курса';
 
   @override
-  String get courseNameHint => '';
-
-  @override
   String get required => 'Обязательно';
 
   @override
   String get color => 'Цвет';
-
-  @override
-  String get creditsOptional => 'Кредиты (необязательно)';
-
-  @override
-  String get creditsHint => 'например, 6 или 7';
-
-  @override
-  String get creditsHelper => 'Добавьте кредиты для целей самообучения';
 
   @override
   String get experienceLevel => 'Уровень опыта';
@@ -374,13 +362,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get delete => 'Удалить';
-
-  @override
-  String get deleteCourseTitle => 'Удалить курс';
-
-  @override
-  String get deleteCourseMessage =>
-      'Вы уверены? Все данные этого курса будут удалены.';
 
   @override
   String timeSavedMessage(String courseName) {
@@ -411,31 +392,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Вы уже создали анализ для этого периода.';
 
   @override
-  String get dayStatsTipLine1 =>
-      '• Календарь показывает вашу учебную активность. Чем зеленее день, тем больше вы учились.';
-
-  @override
-  String get dayStatsTipLine2 =>
-      '• Вы можете редактировать время сессии и заметки в Истории.';
-
-  @override
-  String get dayStatsTipLine3 =>
-      '• Вы можете нажать на любой курс, и экран истории покажет сессии только по этому курсу.';
-
-  @override
-  String get setGoals => 'Цели';
-
-  @override
   String get daily => 'День';
 
   @override
   String get weekly => 'Неделя';
 
   @override
-  String get studyTimer => 'Таймер учебы';
-
-  @override
-  String get noCoursesYet => 'Курсов пока нет.';
+  String get noCoursesYet => 'Курсов пока нет';
 
   @override
   String get chooseACourse => 'Выберите курс';
@@ -453,24 +416,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ok => 'ОК';
 
   @override
-  String get timerStoppedAndSaved => 'Таймер остановлен и сохранен.';
-
-  @override
-  String get nothingToReset => 'Нечего сбрасывать.';
-
-  @override
   String anotherSessionRunning(String sessionType) {
-    return 'Другой $sessionType уже запущен. Остановите его сначала.';
+    return 'Уже идёт $sessionType';
   }
 
   @override
   String anotherSessionRunningOn(String sessionType, String courseName) {
-    return 'Другой $sessionType уже запущен на \"$courseName\". Остановите его сначала.';
-  }
-
-  @override
-  String anotherSessionRunningSilly(String sessionType) {
-    return 'Другой $sessionType уже запущен, глупышка.';
+    return 'Уже идёт $sessionType: $courseName';
   }
 
   @override
@@ -488,7 +440,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get nothingToSave => 'Нечего сохранять';
 
   @override
-  String get maxTimeCapped => 'Максимум 3:00:00 — ограничено';
+  String get maxTimeCapped => 'Самая длинная сессия: 3 ч';
 
   @override
   String get studiedLabel => 'Изучено';
@@ -548,22 +500,55 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pomodoroTab => 'Помодоро';
 
   @override
-  String get typeTimeToStudy => 'Введите время, которое вам нужно для учебы';
+  String get sessionHours => 'часы';
 
   @override
-  String get maxTime => 'Макс: 3:00:00';
+  String get sessionMinutes => 'минуты';
 
   @override
-  String get elapsed => 'прошло';
+  String get sessionSeconds => 'секунды';
 
   @override
-  String completedPomodoros(int completed) {
-    return 'Завершено помодоро: $completed / 4';
+  String sessionLeftOf(String duration) {
+    return 'осталось из $duration';
   }
 
   @override
-  String longBreakLength(int minutes) {
-    return 'Длина длинного перерыва ($minutes мин)';
+  String sessionSpent(String spent, String total) {
+    return '$spent из $total';
+  }
+
+  @override
+  String sessionClock(String name, String clock) {
+    return '$name $clock';
+  }
+
+  @override
+  String sessionClockLeft(String name, String clock) {
+    return '$name, ещё $clock';
+  }
+
+  @override
+  String get pomodoroReset => 'Сбросить';
+
+  @override
+  String get pomodoroResetDone => 'Помодоро сброшен';
+
+  @override
+  String get longBreakShorter => 'Сократить длинный перерыв';
+
+  @override
+  String get longBreakLonger => 'Увеличить длинный перерыв';
+
+  @override
+  String get unknownCourse => 'Неизвестный курс';
+
+  @override
+  String get maxTime => 'До 3 ч';
+
+  @override
+  String completedPomodoros(int completed) {
+    return 'Раундов пройдено: $completed из 4';
   }
 
   @override
@@ -588,9 +573,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skipBreak => 'Пропустить перерыв';
 
   @override
-  String get pomodoroExitWarning => 'Сеанс помодоро запущен. Все равно выйти?';
-
-  @override
   String get exitAnyway => 'Выйти в любом случае';
 
   @override
@@ -612,23 +594,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get expLevelDefault => 'Уверенно';
 
   @override
-  String get dayStatistics => 'Статистика дня';
-
-  @override
-  String get periodStatistics => 'Статистика периода';
-
-  @override
   String get tip => 'Совет';
-
-  @override
-  String get chartTip =>
-      '• Удерживайте палец на графике и ведите влево или вправо для перемещения между днями или месяцами.';
-
-  @override
-  String get courseStatistics => 'Статистика курсов';
-
-  @override
-  String get previousDay => 'Предыдущий день';
 
   @override
   String get nextDay => 'Следующий день';
@@ -646,25 +612,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get year => 'Год';
 
   @override
-  String get previousWeek => 'предыдущая неделя';
+  String get previousWeek => 'Предыдущая неделя';
 
   @override
-  String get previousMonth => 'предыдущий месяц';
+  String get previousMonth => 'Предыдущий месяц';
 
   @override
-  String get previousYear => 'предыдущий год';
+  String get previousYear => 'Предыдущий год';
 
   @override
-  String get nextWeek => 'следующая неделя';
+  String get nextWeek => 'Следующая неделя';
 
   @override
-  String get nextMonth => 'следующий месяц';
+  String get nextMonth => 'Следующий месяц';
 
   @override
-  String get nextYear => 'следующий год';
-
-  @override
-  String get noData => 'Нет данных';
+  String get nextYear => 'Следующий год';
 
   @override
   String get hours => 'Часы';
@@ -678,31 +641,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get avgPerDay => 'Среднее в день';
-
-  @override
-  String get mostStudied => 'Больше всего';
-
-  @override
-  String get leastStudied => 'Меньше всего';
-
-  @override
-  String get adjustWeeklyGoal => 'Настройте еженедельную цель';
-
-  @override
-  String get targetPerWeek => 'Цель в неделю';
-
-  @override
-  String get targetPerDay => 'Цель в день';
+  String get targetPerDay => 'В день';
 
   @override
   String semester(int weeks) {
-    return 'Семестр (~$weeks нед)';
-  }
-
-  @override
-  String hPerWeek(String hours) {
-    return '$hours ч/нед';
+    return 'Семестр, $weeks недель';
   }
 
   @override
@@ -940,9 +883,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dailyGoal => 'В день';
 
   @override
-  String get weeklyGoal => 'В неделю';
-
-  @override
   String get hUnit => 'ч';
 
   @override
@@ -991,21 +931,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mon => 'Пн';
 
   @override
-  String get tue => 'Вт';
-
-  @override
-  String get wed => 'Ср';
-
-  @override
-  String get thu => 'Чт';
-
-  @override
-  String get fri => 'Пт';
-
-  @override
-  String get sat => 'Сб';
-
-  @override
   String get sunday => 'Воскресенье';
 
   @override
@@ -1027,40 +952,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get saturday => 'Суббота';
 
   @override
-  String get january => 'Январь';
-
-  @override
-  String get february => 'Февраль';
-
-  @override
-  String get march => 'Март';
-
-  @override
-  String get april => 'Апрель';
-
-  @override
   String get may => 'Май';
 
   @override
   String get june => 'Июнь';
 
   @override
-  String get july => 'Июль';
-
-  @override
   String get august => 'Август';
-
-  @override
-  String get september => 'Сентябрь';
-
-  @override
-  String get october => 'Октябрь';
-
-  @override
-  String get november => 'Ноябрь';
-
-  @override
-  String get december => 'Декабрь';
 
   @override
   String get total => 'Всего';
@@ -1108,82 +1006,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get monthDataTable => 'Месяц';
 
   @override
-  String get overThisWeek => 'за эту неделю';
-
-  @override
-  String get overThisMonth => 'за этот месяц';
-
-  @override
-  String get overThisYear => 'за этот год';
-
-  @override
   String get hour => 'час';
-
-  @override
-  String get hours_plural => 'часов';
 
   @override
   String get minute => 'минута';
 
   @override
-  String get minutes_plural => 'минут';
-
-  @override
   String get second => 'секунда';
 
   @override
-  String get seconds_plural => 'секунд';
-
-  @override
-  String get jan => 'Янв';
-
-  @override
-  String get feb => 'Фев';
-
-  @override
-  String get mar => 'Мар';
-
-  @override
-  String get apr => 'Апр';
-
-  @override
-  String get mayShort => 'Май';
-
-  @override
-  String get jun => 'Июн';
-
-  @override
-  String get jul => 'Июл';
-
-  @override
-  String get aug => 'Авг';
-
-  @override
-  String get sep => 'Сен';
-
-  @override
-  String get oct => 'Окт';
-
-  @override
-  String get nov => 'Ноя';
-
-  @override
-  String get dec => 'Дек';
-
-  @override
   String get via => 'через';
-
-  @override
-  String get viaTimer => 'через Таймер';
-
-  @override
-  String get viaStopwatch => 'через Секундомер';
-
-  @override
-  String get viaPomodoro => 'Через Помидоро';
-
-  @override
-  String get viaManualRecording => 'Через ручной ввод';
 
   @override
   String get startTime => 'Начало';
@@ -1202,9 +1034,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get credits => 'Кредит';
-
-  @override
-  String get credits_plural => 'Кредитов';
 
   @override
   String get deleteSession => 'Удалить сеанс?';
@@ -1361,17 +1190,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get done => 'Готово';
 
   @override
-  String get stay => 'Остаться';
-
-  @override
-  String get resetAndLeave => 'Сбросить и выйти';
-
-  @override
-  String get leavePomodoroTitle => 'Покинуть Помодоро?';
+  String get leavePomodoroTitle => 'Выйти из Помодоро?';
 
   @override
   String get leavePomodoroMessage =>
-      'Цикл Помодоро запущен. Сбросить его перед выходом из этой вкладки?';
+      'Раунды начнутся заново. Время сохранится.';
 
   @override
   String get timeFormatHint => 'ЧЧ:ММ:СС';
@@ -1464,16 +1287,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get invalidEmailFormat => 'Введите корректный email.';
 
   @override
-  String get sessionNotes => 'Заметки к сессии';
-
-  @override
   String get sessionNotesHint => 'Добавьте заметки к этой сессии';
-
-  @override
-  String get sendNotes => 'Отправить заметки';
-
-  @override
-  String get updateNotes => 'Обновить заметки';
 
   @override
   String get notesSaved => 'Заметки сохранены';
@@ -2435,10 +2249,131 @@ class AppLocalizationsRu extends AppLocalizations {
   String get studyCoursesTitle => 'Курсы';
 
   @override
-  String get studyMoreTitle => 'Ещё';
+  String get studySeeAll => 'Показать все';
 
   @override
-  String get comingSoon => 'Скоро';
+  String get studyNoSessions => 'Сессий пока нет';
+
+  @override
+  String courseStudied(String label, String time) {
+    return '$label: $time';
+  }
+
+  @override
+  String get courseNotStudiedToday => 'Сегодня не занимались';
+
+  @override
+  String courseWeekProgress(String done, String goal) {
+    return '$done из $goal за неделю';
+  }
+
+  @override
+  String courseDayProgress(String done, String goal) {
+    return '$done из $goal сегодня';
+  }
+
+  @override
+  String courseGoalOf(String goal) {
+    return 'из $goal';
+  }
+
+  @override
+  String get courseSetGoal => 'Задать цель на неделю';
+
+  @override
+  String courseDeleteTitle(String name) {
+    return 'Удалить $name?';
+  }
+
+  @override
+  String get courseDeleteBody =>
+      'Вместе с ним удалятся оценки, сессии и время.';
+
+  @override
+  String get goalWeeklyTitle => 'Цель на неделю';
+
+  @override
+  String goalWeekSoFar(String time) {
+    return '$time на этой неделе';
+  }
+
+  @override
+  String get sessionNoteTitle => 'Заметка';
+
+  @override
+  String get sessionTitle => 'Сессия';
+
+  @override
+  String get sessionDeleteAction => 'Удалить сессию';
+
+  @override
+  String statsUpNow(String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'На $time больше, чем неделю назад',
+      'month': 'На $time больше, чем месяц назад',
+      'other': 'На $time больше, чем год назад',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsDownNow(String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'На $time меньше, чем неделю назад',
+      'month': 'На $time меньше, чем месяц назад',
+      'other': 'На $time меньше, чем год назад',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsUpPast(String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'На $time больше, чем неделей раньше',
+      'month': 'На $time больше, чем месяцем раньше',
+      'other': 'На $time больше, чем годом раньше',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsDownPast(String period, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'На $time меньше, чем неделей раньше',
+      'month': 'На $time меньше, чем месяцем раньше',
+      'other': 'На $time меньше, чем годом раньше',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsSame(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'Столько же, сколько неделей раньше',
+      'month': 'Столько же, сколько месяцем раньше',
+      'other': 'Столько же, сколько годом раньше',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsFirst(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'Ваша первая неделя',
+      'month': 'Ваш первый месяц',
+      'other': 'Ваш первый год',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get statsAverageDay => 'В среднем за день';
+
+  @override
+  String get statsBestNone => 'Пока нет';
+
+  @override
+  String get statsCalendar => 'Дни учёбы';
 
   @override
   String get navCampus => 'Кампус';
@@ -2848,6 +2783,221 @@ class AppLocalizationsRu extends AppLocalizations {
   String get moduleGradusSubtitle => 'Оценки и GPA по семестрам';
 
   @override
+  String get gradesTitle => 'Оценки';
+
+  @override
+  String get gradesAdd => 'Добавить';
+
+  @override
+  String get gradesAddTitle => 'Новая оценка';
+
+  @override
+  String get gradesEditTitle => 'Изменить оценку';
+
+  @override
+  String get gradesDelete => 'Удалить оценку';
+
+  @override
+  String gradesDeleted(String name) {
+    return 'Удалено: $name';
+  }
+
+  @override
+  String get gradesUndo => 'Вернуть';
+
+  @override
+  String get gradesSaveFailed => 'Не удалось сохранить оценку.';
+
+  @override
+  String get gradesStillSyncing =>
+      'Синхронизация ещё идёт, попробуйте чуть позже.';
+
+  @override
+  String get gradesNeedCredits =>
+      'Чтобы вести оценки, укажите кредиты курса, не больше 24';
+
+  @override
+  String gradesEmpty(String credits) {
+    return 'Оценок пока нет, $credits';
+  }
+
+  @override
+  String gradesNoneGraded(String credits) {
+    return 'Пока ничего не оценено, $credits';
+  }
+
+  @override
+  String gradesPoints(String points, String credits) {
+    return '$points балла, $credits';
+  }
+
+  @override
+  String get gradesFinalLetter => 'Итоговая буква';
+
+  @override
+  String get gradesSetLetter => 'Указать итоговую букву';
+
+  @override
+  String get gradesRemoveLetter => 'Убрать букву';
+
+  @override
+  String gradesWeightOf(String weight) {
+    return '$weight% оценки';
+  }
+
+  @override
+  String gradesScoreOf(String score, String maximum) {
+    return '$score из $maximum';
+  }
+
+  @override
+  String get gradesNotYet => 'Пока нет';
+
+  @override
+  String gradesNeedOn(String percent, String work, String letter, num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$percent% за «$work» сохранят $letter',
+      one: '$percent% за «$work» сохранит $letter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gradesNeedLeft(String percent, String letter, num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$percent% за остальное сохранят $letter',
+      one: '$percent% за остальное сохранит $letter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gradesPassOn(String percent, String work, String letter, num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$percent% за «$work» дадут $letter',
+      one: '$percent% за «$work» даст $letter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gradesPassLeft(String percent, String letter, num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$percent% за остальное дадут $letter',
+      one: '$percent% за остальное даст $letter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gradesSafe(String letter) {
+    return '$letter уже не потерять';
+  }
+
+  @override
+  String get gradesNothingLeft => 'Всё уже оценено';
+
+  @override
+  String get gradesOutOfReach => 'Сдать курс уже не получится';
+
+  @override
+  String get gradesNameHint => 'Название, например Мидтерм 1';
+
+  @override
+  String get gradesName => 'Название';
+
+  @override
+  String get gradesScore => 'Баллы';
+
+  @override
+  String get gradesOutOf => 'Максимум';
+
+  @override
+  String get gradesWeight => 'Вес, %';
+
+  @override
+  String get gradesHintLater => 'Оставьте баллы пустыми, пока нет оценки';
+
+  @override
+  String get gradesHintFull => 'Вместе веса дают 100%';
+
+  @override
+  String gradesHintAfter(String weight) {
+    return 'После этого останется $weight% оценки';
+  }
+
+  @override
+  String gradesHintOver(String weight) {
+    return 'Осталось только $weight% оценки';
+  }
+
+  @override
+  String get gradesHintTaken => 'Все 100% оценки уже заняты';
+
+  @override
+  String gradesHintScore(String maximum) {
+    return 'Баллы больше $maximum';
+  }
+
+  @override
+  String get gradesHintZero => 'Вес и максимум должны быть больше 0';
+
+  @override
+  String semesterFall(String year) {
+    return 'Осень $year';
+  }
+
+  @override
+  String semesterSpring(String year) {
+    return 'Весна $year';
+  }
+
+  @override
+  String semesterSummer(String year) {
+    return 'Лето $year';
+  }
+
+  @override
+  String get gpaAllSemesters => 'Все семестры';
+
+  @override
+  String get gpaCurrentSemester => 'Текущий семестр';
+
+  @override
+  String get gpaEditSemesters => 'Изменить семестры';
+
+  @override
+  String gpaSemesterFigures(String gpa, String credits) {
+    return '$gpa за $credits';
+  }
+
+  @override
+  String get gpaNoGrade => 'Нет оценки';
+
+  @override
+  String get gpaTargetNotSet => 'Не задана';
+
+  @override
+  String get gpaTargetClear => 'Убрать цель';
+
+  @override
+  String get gpaTargetHint => 'GPA не выше 4,00';
+
+  @override
+  String get gpaTargetRaise => 'Повысить на 0,01';
+
+  @override
+  String get gpaTargetLower => 'Понизить на 0,01';
+
+  @override
   String homeGpaAboveTarget(String gap) {
     return 'На $gap выше цели';
   }
@@ -3138,4 +3288,45 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get termsAcceptFailed =>
       'Не удалось сохранить ответ. Попробуйте ещё раз.';
+
+  @override
+  String get courseCredits => 'Кредиты';
+
+  @override
+  String get creditsFewer => 'Меньше кредитов';
+
+  @override
+  String get creditsMore => 'Больше кредитов';
+
+  @override
+  String get gradesSetCredits => 'Указать кредиты';
+
+  @override
+  String get durationUnderMinute => '< 1 мин';
+
+  @override
+  String courseColorName(String color) {
+    String _temp0 = intl.Intl.selectLogic(color, {
+      'red': 'Красный',
+      'orange': 'Оранжевый',
+      'yellow': 'Жёлтый',
+      'green': 'Зелёный',
+      'blue': 'Синий',
+      'indigo': 'Индиго',
+      'violet': 'Фиолетовый',
+      'lime': 'Лаймовый',
+      'teal': 'Бирюзовый',
+      'cyan': 'Голубой',
+      'brown': 'Коричневый',
+      'magenta': 'Пурпурный',
+      'pink': 'Розовый',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String sessionSpan(String start, String end) {
+    return 'с $start до $end';
+  }
 }

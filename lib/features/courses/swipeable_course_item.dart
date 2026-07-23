@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:numer_ui/numer_ui.dart';
+
+import 'package:numer_app/shared/widgets/tab_swipe_lock.dart';
+
+const _binSize = 48.0;
+
+// how far a row is dragged before it asks, as a share of its width
+const _askAt = 0.5;
 
 class SwipeableCourseItem extends StatefulWidget {
-  final Widget child;
-  final Future<bool> Function() confirmDelete;
-  final VoidCallback onDelete;
-
   const SwipeableCourseItem({
     super.key,
     required this.child,
@@ -12,156 +17,125 @@ class SwipeableCourseItem extends StatefulWidget {
     required this.onDelete,
   });
 
+  final Widget child;
+  final Future<bool> Function() confirmDelete;
+  final VoidCallback onDelete;
+
   @override
   State<SwipeableCourseItem> createState() => _SwipeableCourseItemState();
 }
 
 class _SwipeableCourseItemState extends State<SwipeableCourseItem>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  double _dragOffset = 0.0;
-  bool _isDialogShown = false;
-
-  // The threshold triggers the dialog (fraction of width)
-  static const double _kTriggerThreshold = 0.5;
-
-  Animation<double>? _animation;
+  late final AnimationController _offset = AnimationController.unbounded(
+    vsync: this,
+    value: 0,
+  );
+  TabSwipeLock? _lock;
+  bool _isAsking = false;
+  double _width = 0;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 200),
-    );
-    _controller.addListener(() {
-      if (_animation != null) {
-        setState(() {
-          _dragOffset = _animation!.value;
-        });
-      }
-    });
+    _lock = TabSwipeLock.maybeOf(context);
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _lock?.release(this);
+    _offset.dispose();
     super.dispose();
   }
 
-  void _handleHorizontalDragUpdate(DragUpdateDetails details) {
-    if (_controller.isAnimating || _isDialogShown) return;
+  void _start(DragStartDetails details) => _lock?.hold(this);
 
-    setState(() {
-      _dragOffset += details.primaryDelta!;
-
-      // Limit dragging to max distance (same as threshold for this logic)
-      final maxW = MediaQuery.of(context).size.width * _kTriggerThreshold;
-      _dragOffset = _dragOffset.clamp(-maxW, maxW);
-
-      if (_dragOffset.abs() >= maxW && !_isDialogShown) {
-        _showDeleteDialog();
-      }
-    });
+  void _update(DragUpdateDetails details) {
+    if (_isAsking) return;
+    final limit = _width * _askAt;
+    _offset.value = (_offset.value + details.primaryDelta!).clamp(
+      -limit,
+      limit,
+    );
+    if (_offset.value.abs() >= limit) _ask();
   }
 
-  void _showDeleteDialog() async {
-    _isDialogShown = true;
-    // Optional: Add HapticFeedback here if desired, e.g. HapticFeedback.mediumImpact();
+  void _end([DragEndDetails? details]) {
+    _lock?.release(this);
+    if (!_isAsking) _settle();
+  }
 
-    // We pause drag interaction while dialog is open essentially by the check in handleUpdate
-    final ok = await widget.confirmDelete();
-
+  Future<void> _ask() async {
+    _isAsking = true;
+    HapticFeedback.mediumImpact();
+    final isConfirmed = await widget.confirmDelete();
     if (!mounted) return;
+    // a deleted row stays aside until the list drops it
+    if (isConfirmed) return widget.onDelete();
+    _isAsking = false;
+    _settle();
+  }
 
-    if (ok) {
-      widget.onDelete();
-      // Don't reset _isDialogShown or offset, card acts as deleted/dismissed
+  void _settle() {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _offset.value = 0;
     } else {
-      // Reset
-      _runAnimationTo(0.0);
-      _isDialogShown = false;
+      _offset.springTo(0, NumerSpring.release, velocity: _offset.velocity);
     }
   }
 
-  void _handleHorizontalDragEnd(DragEndDetails details) {
-    if (_isDialogShown) return; // Dialog is handling it or cancelling
-
-    // If we released and didn't trigger, snap back
-    _runAnimationTo(0.0);
-  }
-
-  void _runAnimationTo(double target) {
-    _animation = Tween<double>(
-      begin: _dragOffset,
-      end: target,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
-
-    _controller.forward(from: 0);
-  }
-
   @override
-  Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      _width = constraints.maxWidth;
+      return GestureDetector(
+        onHorizontalDragStart: _start,
+        onHorizontalDragUpdate: _update,
+        onHorizontalDragEnd: _end,
+        onHorizontalDragCancel: _end,
+        child: AnimatedBuilder(
+          animation: _offset,
+          builder: (context, child) => Stack(
+            children: [
+              if (_offset.value != 0) _bin(context),
+              Transform.translate(
+                offset: Offset(_offset.value, 0),
+                child: child,
+              ),
+            ],
+          ),
+          child: widget.child,
+        ),
+      );
+    },
+  );
 
-    // Opacity
-    final maxDist = screenWidth * _kTriggerThreshold;
-    final double opacity = (_dragOffset.abs() / (maxDist * 0.2)).clamp(
+  // follows at half the speed, in the middle of what the row uncovers
+  Widget _bin(BuildContext context) {
+    final error = Theme.of(context).colorScheme.error;
+    final shown = (_offset.value.abs() / (_width * _askAt * 0.2)).clamp(
       0.0,
       1.0,
     );
-
-    Widget binIcon = Opacity(
-      opacity: opacity,
-      child: Container(
-        width: 48,
-        height: 48,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: Colors.red.withValues(alpha: 0.1),
-          shape: BoxShape.circle,
+    final aside = _offset.value.abs() / 2 - _binSize / 2;
+    return Positioned(
+      left: _offset.value > 0 ? aside : null,
+      right: _offset.value < 0 ? aside : null,
+      top: 0,
+      bottom: 0,
+      child: Center(
+        child: Container(
+          width: _binSize,
+          height: _binSize,
+          decoration: BoxDecoration(
+            color: error.withValues(alpha: 0.12 * shown),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            Icons.delete_outline,
+            color: error.withValues(alpha: shown),
+          ),
         ),
-        child: const Icon(Icons.delete, color: Colors.red),
-      ),
-    );
-
-    return GestureDetector(
-      onHorizontalDragUpdate: _handleHorizontalDragUpdate,
-      onHorizontalDragEnd: _handleHorizontalDragEnd,
-      child: Stack(
-        children: [
-          // Background
-          Positioned.fill(
-            child: Stack(
-              children: [
-                if (_dragOffset > 0) // Swiping right, icon on the left
-                  Positioned(
-                    left:
-                        (_dragOffset / 2) -
-                        24, // Parallax center: width/2 - iconHalf
-                    top: 0,
-                    bottom: 0,
-                    width: 48,
-                    child: Center(child: binIcon),
-                  ),
-                if (_dragOffset < 0) // Swiping left, icon on the right
-                  Positioned(
-                    right: (_dragOffset.abs() / 2) - 24, // Parallax center
-                    top: 0,
-                    bottom: 0,
-                    width: 48,
-                    child: Center(child: binIcon),
-                  ),
-              ],
-            ),
-          ),
-
-          // Foreground
-          Transform.translate(
-            offset: Offset(_dragOffset, 0),
-            child: Material(color: Colors.transparent, child: widget.child),
-          ),
-        ],
       ),
     );
   }

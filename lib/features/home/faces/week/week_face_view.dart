@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
+import 'package:numer_app/shared/widgets/figure_text.dart';
+import 'package:numer_app/shared/widgets/spring_in.dart';
+
 import '../../grid/home_widget.dart';
 import '../home_face_frame.dart';
-import '../parts/face_figure.dart';
-import '../parts/face_motion.dart';
 import 'week_bars.dart';
 import 'week_face_data.dart';
 import 'week_heat.dart';
@@ -123,9 +124,9 @@ class WeekTotal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = context.text;
-    return FaceSpring(
+    return SpringIn(
       value: data.total.toDouble(),
-      builder: (context, seconds) => FaceFigure(
+      builder: (context, seconds) => FigureText(
         parts: durationParts(
           WeekTexts(context, data).l10n,
           seconds.round().clamp(0, 1 << 31),

@@ -36,8 +36,6 @@ class _ReflectingState extends FakeShellState {
 
   @override
   bool get quickNotesEnabled => true;
-  @override
-  bool get courseSheetOpen => false;
 }
 
 Future<void> _wait(WidgetTester tester, [int tenths = 10]) async {

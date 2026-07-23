@@ -1,320 +1,359 @@
-import 'dart:typed_data';
-
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/app/app_state.dart';
-import 'package:numer_app/app/shell/shell_tabs.dart';
-import 'package:numer_app/core/config/app_config.dart';
-import 'package:numer_app/core/config/app_config_service.dart';
+import 'package:numer_app/core/data/entities.dart';
+import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
-import 'package:numer_app/features/ai_analysis/ai_analysis.dart';
-import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
+import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/history/history.dart';
+import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/features/stats/stats.dart';
+import 'package:numer_app/features/study/course_page.dart';
 import 'package:numer_app/features/study/study.dart';
-import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/features/study/study_tiles.dart';
 import 'package:numer_ui/numer_ui.dart';
-import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-class _FakeState extends ChangeNotifier implements AppState {
-  _FakeState([this.courses = const []]);
+import '../../time_zones/session_storage.dart';
+import 'study_fakes.dart';
 
-  @override
-  final List<Course> courses;
-
-  @override
-  String? get profileName => null;
-
-  @override
-  int? get profileAvatarIndex => null;
-
-  @override
-  int? get profileAvatarColorValue => null;
-
-  @override
-  Uint8List? get profileAvatarImage => null;
-
-  @override
-  HomeSummaryRange get homeSummaryRange => HomeSummaryRange.off;
-
-  @override
-  ProgressView get progressView => ProgressView.off;
-
-  @override
-  double? goalHoursForCourse(String id) => null;
-
-  @override
-  Map<String, bool> get timerRunning => const {};
-
-  @override
-  Map<String, bool> get stopwatchRunning => const {};
-
-  @override
-  Map<String, bool> get pomodoroRunning => const {};
-
-  final List<bool> sheetOpen = [];
-
-  @override
-  void setCourseSheetOpen(bool value) => sheetOpen.add(value);
-
-  @override
-  Map<String, bool> get pomodoroPaused => const {};
-
-  @override
-  Map<String, DateTime?> get timerStart => const {};
-
-  @override
-  Duration currentElapsedTimer(String courseId) => Duration.zero;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _FakeUser implements User {
-  @override
-  String get uid => 'u1';
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _FakeAuth extends ChangeNotifier implements AuthController {
-  @override
-  User? get currentUser => _FakeUser();
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _Routes extends NavigatorObserver {
-  Route<dynamic>? last;
-
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    last = route;
-  }
-}
-
-Course _course(String id, String name) => Course(
-  id: id,
-  name: name,
-  day: 'Mon',
-  start: '09:00',
-  end: '10:00',
-  colorValue: 0xFF3B82F6,
+final _other = ModuleDescriptor(
+  id: 'other',
+  title: (_) => 'Other',
+  subtitle: (_) => 'Something else',
+  icon: Icons.circle,
+  section: ModuleSection.study,
+  flagId: 'other',
+  builder: (_) => const NumerModuleScaffold(title: 'Other', body: SizedBox()),
 );
 
-List<Course> _twoCourses() => [
-  _course('a', 'Algebra'),
-  _course('b', 'Biology'),
-];
+StudyState _state() => StudyState(
+  courses: [
+    studyCourse('a', name: 'Algebra'),
+    studyCourse('b', name: 'Biology'),
+    studyCourse('old', name: 'Calculus I'),
+  ],
+);
 
-Widget _app(Widget home, {_Routes? routes}) => MaterialApp(
-  theme: NumerTheme.build(seed: Colors.indigo, brightness: Brightness.light),
-  navigatorObservers: [?routes],
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
-  supportedLocales: AppLocalizations.supportedLocales,
-  home: home,
+FakeGrades _grades() => grades(
+  goal: 3.5,
+  current: [gradedCourse('a', letter: 'A')],
+  earlier: [gradedCourse('old', semester: 'spring', letter: 'B+')],
 );
 
 Future<void> _pump(
-  WidgetTester tester, {
-  _FakeState? state,
-  _Routes? routes,
-  List<Course> courses = const [],
-  List<ModuleDescriptor> modules = const [],
-  List<ModuleDescriptor>? opened,
-}) {
-  return tester.pumpWidget(
-    ChangeNotifierProvider<AppState>(
-      create: (_) => state ?? _FakeState(courses),
-      child: _app(
-        StudyScreen(
-          modules: modules,
-          onOpenModule: (module) => opened?.add(module),
-        ),
-        routes: routes,
-      ),
-    ),
-  );
-}
-
-// the study tab as the shell builds it, with a test registry
-Future<void> _pumpShellStudy(
   WidgetTester tester,
-  ModuleDescriptor module,
-) async {
-  SharedPreferences.setMockInitialValues({
-    'app_config_v1': AppConfig.fromMap({
-      'modules': {
-        module.flagId: {
-          'enabled': true,
-          'allow': ['u1'],
-        },
-      },
-    }).toJson(),
-  });
-  final config = AppConfigService(
-    prefs: await SharedPreferences.getInstance(),
-    fetch: () async => null,
-    build: 10,
-  );
-  await tester.pumpWidget(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider<AppConfigService>.value(value: config),
-        ChangeNotifierProvider<AuthController>(create: (_) => _FakeAuth()),
-        ChangeNotifierProvider<AppState>(create: (_) => _FakeState()),
-      ],
-      child: _app(
-        Builder(
-          builder: (context) => buildShellTabs(
-            context,
-            registry: [module],
-            onSelect: (_) {},
-          ).singleWhere((tab) => tab.label == 'Study').builder(context),
-        ),
-      ),
-    ),
-  );
-}
-
-ModuleDescriptor _gpaModule(VoidCallback onBuild) => ModuleDescriptor(
-  id: 'gpa',
-  title: (_) => 'GPA',
-  subtitle: (_) => 'Grades and average',
-  icon: Icons.calculate_outlined,
-  section: ModuleSection.study,
-  flagId: 'gpa',
-  builder: (_) {
-    onBuild();
-    return const NumerModuleScaffold(title: 'GPA', body: SizedBox());
-  },
+  StudyState state, {
+  List<ModuleDescriptor> modules = const [gradusModule],
+  List<ModuleDescriptor>? opened,
+  FakeGrades? grades,
+  String language = 'en',
+  Brightness brightness = Brightness.light,
+  double textScale = 1,
+  Size size = const Size(390, 1200),
+}) => pumpStudy(
+  tester,
+  state,
+  StudyScreen(modules: modules, onOpenModule: (module) => opened?.add(module)),
+  grades: grades,
+  hasGpa: modules.contains(gradusModule),
+  language: language,
+  brightness: brightness,
+  textScale: textScale,
+  size: size,
 );
 
-List<String> _rowTitles(WidgetTester tester) => [
-  for (final row in tester.widgetList<NumerRow>(find.byType(NumerRow)))
-    row.title,
-];
+LocalHabit _habit({bool archived = false}) => LocalHabit(
+  id: 'h1',
+  uid: 'u1',
+  updatedAtMs: 1,
+  name: 'read',
+  colorValue: 0,
+  iconCodePoint: 0,
+  category: 'study',
+  typeIndex: 0,
+  targetValue: 1,
+  comparatorIndex: 0,
+  frequencyTypeIndex: 0,
+  weekDays: const [],
+  intervalDays: 1,
+  startDateMs: 1,
+  createdAtMs: 1,
+  currentStreak: 0,
+  longestStreak: 0,
+  totalCompletions: 0,
+  last7Json: '[]',
+  connectedCourseIds: const [],
+  sortOrder: 0,
+  archived: archived,
+);
 
 void main() {
-  for (final (title, matcher, courses) in [
-    ('Statistics', isA<StatsScreen>(), <Course>[]),
-    ('History', isA<HistoryScreen>(), <Course>[]),
-    ('Course analysis', isA<AiAnalysisScreen>(), _twoCourses()),
-  ]) {
-    testWidgets('the $title row opens its screen', (tester) async {
-      final routes = _Routes();
-      await _pump(tester, routes: routes, courses: courses);
+  useSessionStorage();
 
-      await tester.tap(find.text(title));
-      final route = routes.last! as MaterialPageRoute<void>;
+  testWidgets('a new user sees one plain line', (tester) async {
+    await _pump(tester, StudyState(courses: []));
 
-      // the pushed screen needs the full app state, so it is never mounted
-      expect(route.builder(tester.element(find.byType(StudyScreen))), matcher);
-      route.navigator!.removeRoute(route);
-    });
-  }
-
-  testWidgets('without courses it offers to add one', (tester) async {
-    await _pump(tester);
-
-    expect(find.text('No courses yet.'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'Add course'), findsOneWidget);
-    expect(find.byType(CourseListSliver), findsNothing);
-    expect(_rowTitles(tester), ['Statistics', 'History']);
+    expect(find.text('No courses yet'), findsOneWidget);
+    expect(find.byTooltip('Add course'), findsOneWidget);
+    expect(find.byType(FilledButton), findsNothing);
+    expect(find.byType(NumerRow), findsNothing);
+    expect(find.text('History'), findsNothing);
+    expect(find.byType(GpaTile), findsNothing);
+    expect(find.byType(WeekTile), findsNothing);
   });
 
-  testWidgets('with courses it lists them above course analysis', (
+  testWidgets('without courses old sessions keep statistics open', (
     tester,
   ) async {
-    await _pump(tester, courses: _twoCourses());
+    await addStudy(tester, 'gone', daysAgo(3));
+    await _pump(tester, StudyState(courses: []));
 
-    expect(find.text('Algebra'), findsOneWidget);
-    expect(find.text('Biology'), findsOneWidget);
-    expect(find.byType(NumerEmptyState), findsNothing);
-    expect(_rowTitles(tester), ['Statistics', 'History', 'Course analysis']);
-    final analysis = tester.widget<NumerRow>(
-      find.widgetWithText(NumerRow, 'Course analysis'),
-    );
-    expect(analysis.showChevron, isFalse);
+    expect(find.text('No courses yet'), findsOneWidget);
+    expect(find.byType(NumerRow), findsNothing);
+    await tester.tap(find.text('Statistics'));
+    await tester.pumpAndSettle();
+    expect(find.byType(StatsScreen), findsOneWidget);
+  });
+
+  testWidgets('without courses a first habit brings statistics', (
+    tester,
+  ) async {
+    await _pump(tester, StudyState(courses: []));
+    expect(find.text('Statistics'), findsNothing);
+
+    await tester.runAsync(() => Storage.putHabit(_habit(archived: true)));
+    await tester.pumpAndSettle();
+    expect(find.text('Statistics'), findsNothing);
+
+    await tester.runAsync(() => Storage.putHabit(_habit()));
+    await tester.pumpAndSettle();
+    expect(find.text('Statistics'), findsOneWidget);
+  });
+
+  testWidgets('see all is touched at 48', (tester) async {
+    await _pump(tester, _state());
+
     expect(
-      find.widgetWithText(NumerStatusLabel, 'Coming soon'),
-      findsOneWidget,
+      tester
+          .getSize(
+            find.ancestor(
+              of: find.text('See all'),
+              matching: find.byType(NumerPressable),
+            ),
+          )
+          .height,
+      48,
     );
   });
 
-  testWidgets('a study module is the last row and opens through the host', (
+  testWidgets('nothing is said while the courses still load', (tester) async {
+    await _pump(tester, StudyState(courses: [])..isHydrated = false);
+
+    expect(find.text('No courses yet'), findsNothing);
+  });
+
+  testWidgets('tiles, courses and the three newest sessions', (tester) async {
+    for (var day = 1; day <= 4; day++) {
+      await addStudy(tester, 'a', daysAgo(day));
+    }
+    await _pump(tester, _state(), grades: _grades());
+
+    expect(find.text('4.00'), findsOneWidget);
+    expect(find.text('Target 3.50'), findsOneWidget);
+    expect(find.byType(WeekTile), findsOneWidget);
+    expect(find.byType(SessionRow), findsNWidgets(3));
+    // the course of an earlier semester is left out
+    expect(find.text('Calculus I'), findsNothing);
+    expect(find.text('Biology'), findsOneWidget);
+    expect(find.byType(NumerRow), findsNothing);
+  });
+
+  testWidgets('one tile alone fills the width', (tester) async {
+    await _pump(tester, _state(), grades: _grades());
+
+    expect(find.byType(WeekTile), findsNothing);
+    expect(tester.getSize(find.byType(GpaTile)).width, 390 - 36);
+    expect(find.text('No sessions yet'), findsOneWidget);
+  });
+
+  testWidgets('without the gpa module no grade is left', (tester) async {
+    await addStudy(tester, 'a', daysAgo(0));
+    await _pump(tester, _state(), modules: const [], grades: _grades());
+
+    expect(find.byType(GpaTile), findsNothing);
+    expect(tester.getSize(find.byType(WeekTile)).width, 390 - 36);
+    expect(find.text('Calculus I'), findsOneWidget);
+    expect(find.text('A'), findsNothing);
+  });
+
+  testWidgets('every course shows when the current semester has none', (
     tester,
   ) async {
-    final module = _gpaModule(() {});
+    await _pump(
+      tester,
+      StudyState(courses: [studyCourse('old', name: 'Calculus I')]),
+      grades: grades(
+        current: [gradedCourse('elsewhere')],
+        earlier: [gradedCourse('old', semester: 'spring', letter: 'B+')],
+      ),
+    );
+
+    expect(find.text('Calculus I'), findsOneWidget);
+  });
+
+  testWidgets('without grades the gpa stays reachable as a row', (
+    tester,
+  ) async {
+    final opened = <ModuleDescriptor>[];
+    await _pump(tester, _state(), opened: opened);
+    expect(find.byType(GpaTile), findsNothing);
+
+    await tester.tap(find.widgetWithText(NumerRow, 'GPA'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GpaScreen), findsOneWidget);
+    expect(opened, isEmpty);
+  });
+
+  testWidgets('another study module is a row at the bottom', (tester) async {
     final opened = <ModuleDescriptor>[];
     await _pump(
       tester,
-      courses: _twoCourses(),
-      modules: [module],
+      _state(),
+      modules: [gradusModule, _other],
       opened: opened,
+      grades: _grades(),
     );
 
-    expect(_rowTitles(tester), [
-      'Statistics',
-      'History',
-      'Course analysis',
-      'GPA',
-    ]);
-    expect(find.text('Grades and average'), findsOneWidget);
-    await tester.tap(find.text('GPA'));
+    expect(find.byType(NumerRow), findsNWidgets(2));
+    await tester.tap(find.text('Other'));
 
-    expect(opened, [module]);
+    expect(opened, [_other]);
   });
 
-  testWidgets('the shell builds a study module only when its row is tapped', (
+  testWidgets('statistics stay reachable before the first session', (
     tester,
   ) async {
-    var built = 0;
-    await _pumpShellStudy(tester, _gpaModule(() => built++));
+    await _pump(tester, _state());
 
-    expect(built, 0);
-    await tester.tap(find.text('GPA'));
-    await tester.pumpAndSettle();
-
-    expect(built, 1);
-    expect(find.byType(NumerModuleScaffold), findsOneWidget);
+    expect(find.byType(WeekTile), findsNothing);
+    expect(find.widgetWithText(NumerRow, 'Statistics'), findsOneWidget);
   });
 
-  testWidgets('tapping a course row opens its time sheet', (tester) async {
-    tester.view.physicalSize = const Size(400, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final state = _FakeState(_twoCourses());
-    await _pump(tester, state: state);
+  testWidgets('the gpa tile opens the gpa and its semesters the module', (
+    tester,
+  ) async {
+    final opened = <ModuleDescriptor>[];
+    await _pump(tester, _state(), opened: opened, grades: _grades());
 
-    await tester.tap(find.text('Algebra'));
+    await tester.tap(find.byType(GpaTile));
     await tester.pumpAndSettle();
+    final page = tester.widget<GpaScreen>(find.byType(GpaScreen));
+    final context = tester.element(find.byType(GpaScreen));
+    page.onEditSemesters(context);
+    expect(opened, [gradusModule]);
 
-    final sheet = find.byType(BottomSheet);
-    expect(
-      find.descendant(of: sheet, matching: find.text('Algebra')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: sheet, matching: find.byType(TabBarView)),
-      findsOneWidget,
-    );
-    expect(state.sheetOpen, [true]);
+    page.onOpenCourse(context, 'old');
+    await tester.pumpAndSettle();
+    expect(tester.widget<CoursePage>(find.byType(CoursePage)).course.id, 'old');
   });
 
-  testWidgets('the header adds a course and nothing floats', (tester) async {
-    await _pump(tester, courses: _twoCourses());
+  testWidgets('a course row and its session open the course', (tester) async {
+    await addStudy(tester, 'b', daysAgo(1));
+    await _pump(tester, _state(), grades: _grades());
 
-    expect(find.byType(FloatingActionButton), findsNothing);
-    expect(find.byType(AddCourseSheet), findsNothing);
+    for (final row in [find.text('Biology').first, find.byType(SessionRow)]) {
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(tester.widget<CoursePage>(find.byType(CoursePage)).course.id, 'b');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('the running session opens its course', (tester) async {
+    final state = _state()..stopwatchRunning = {'b': true};
+    await _pump(tester, state, grades: _grades());
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ActiveSessionBar),
+        matching: find.text('Biology'),
+      ),
+    );
+    // the clock of the session keeps ticking, so nothing settles
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(tester.widget<CoursePage>(find.byType(CoursePage)).course.id, 'b');
+  });
+
+  testWidgets('the rows at the bottom start where the rest does', (
+    tester,
+  ) async {
+    await _pump(tester, _state(), grades: noGrades());
+
+    final edge = tester.getTopLeft(find.text('History')).dx;
+    expect(edge, 18);
+    for (final title in ['Statistics', 'GPA']) {
+      expect(tester.getTopLeft(find.text(title)).dx, edge, reason: title);
+    }
+  });
+
+  testWidgets('the pushed pages have their title by the arrow', (tester) async {
+    await _pump(tester, _state(), grades: noGrades());
+    for (final (row, title) in [
+      ('Statistics', 'Statistics'),
+      ('GPA', 'GPA'),
+      ('See all', 'History'),
+    ]) {
+      await tester.tap(find.text(row));
+      await tester.pumpAndSettle();
+      final bar = find.byType(AppBar);
+      Finder inBar(Finder finder) => find.descendant(of: bar, matching: finder);
+
+      expect(
+        tester.getTopLeft(inBar(find.text(title))).dx,
+        tester.getTopLeft(bar).dx + kToolbarHeight,
+        reason: title,
+      );
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('see all opens the history', (tester) async {
+    await _pump(tester, _state());
+
+    await tester.tap(find.text('See all'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HistoryScreen), findsOneWidget);
+  });
+
+  testWidgets('the header adds a course', (tester) async {
+    await _pump(tester, _state());
+
     await tester.tap(find.byTooltip('Add course'));
     await tester.pumpAndSettle();
 
     expect(find.byType(AddCourseSheet), findsOneWidget);
   });
+
+  for (final language in ['en', 'ru', 'kk']) {
+    testWidgets('large text fits 320 pt in dark in $language', (tester) async {
+      await addStudy(tester, 'a', daysAgo(0), minutes: 599);
+      await _pump(
+        tester,
+        _state(),
+        grades: _grades(),
+        language: language,
+        brightness: Brightness.dark,
+        textScale: 1.3,
+        size: const Size(320, 700),
+      );
+
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

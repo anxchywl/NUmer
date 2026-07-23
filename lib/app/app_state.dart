@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
-import 'package:numer_app/features/sessions/models/alarm_item.dart';
+import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/features/courses/course.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/storage.dart';
@@ -82,14 +82,6 @@ class AppState extends ChangeNotifier {
   bool get profilePromptCompleted => _profilePromptCompleted;
   bool get shouldShowProfilePrompt =>
       requiresProfileSetup && !_profilePromptCompleted;
-  bool _courseSheetOpen = false;
-  bool get courseSheetOpen => _courseSheetOpen;
-
-  void setCourseSheetOpen(bool value) {
-    if (_courseSheetOpen == value) return;
-    _courseSheetOpen = value;
-    notifyListeners();
-  }
 
   String? major;
   String? profileName;
@@ -287,9 +279,13 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> waitForPendingReflections() async {
-    while (_pendingReflections.isNotEmpty) {
+    // the time is saved already, so a note nobody can ask for holds nothing up
+    for (var idle = 0; _pendingReflections.isNotEmpty && idle < 10; idle++) {
+      if (ReflectionBottomSheet.isOpen) idle = 0;
+      if (!ReflectionBottomSheet.isOpen) notifyListeners();
       await Future.delayed(const Duration(milliseconds: 100));
     }
+    _pendingReflections.clear();
   }
 
   Future<void> loadLocale() async {
@@ -1208,6 +1204,7 @@ class AppState extends ChangeNotifier {
 
     if (sessionId != null && !suppressReflection) {
       _queueReflection(sessionId, totalSecs);
+      notifyListeners();
     }
 
     // sync time habits, mirrors the stopwatch logic
@@ -1329,6 +1326,7 @@ class AppState extends ChangeNotifier {
 
     if (sessionId != null && !suppressReflection) {
       _queueReflection(sessionId, totalSecs);
+      notifyListeners();
     }
 
     // sync time habits
@@ -1593,9 +1591,7 @@ class AppState extends ChangeNotifier {
     _stopPomodoroTickerIfIdle();
     RecordingNotifService.instance.cancel();
     await _saveActiveSession();
-    if (savedWork) {
-      _triggerSync();
-    }
+    if (savedWork) _triggerSync();
     notifyListeners();
   }
 
@@ -1633,13 +1629,9 @@ class AppState extends ChangeNotifier {
     final end = phaseEnd ?? DateTime.now();
     final phase = pomodoroPhase[id] ?? PomodoroPhase.work;
     final elapsed = _currentPomodoroElapsedInternal(id, now: end);
-    var persisted = false;
 
+    // the phase changes before the slow save, or the next tick would end it again
     if (phase == PomodoroPhase.work) {
-      if (elapsed.inSeconds > 0) {
-        await _persistPomodoroWork(id, elapsed, end);
-        persisted = true;
-      }
       final completed = (pomodoroCompletedWork[id] ?? 0) + 1;
       final needsLongBreak = completed >= _pomodoroLongBreakEvery;
       pomodoroCompletedWork[id] = needsLongBreak ? 0 : completed;
@@ -1647,14 +1639,13 @@ class AppState extends ChangeNotifier {
           ? PomodoroPhase.longBreak
           : PomodoroPhase.shortBreak;
       _beginPomodoroPhase(id, nextPhase, startAt: end);
+      await _persistPomodoroWork(id, elapsed, end);
     } else {
       _beginPomodoroPhase(id, PomodoroPhase.work, startAt: end);
     }
 
     await _saveActiveSession();
-    if (persisted) {
-      _triggerSync();
-    }
+    if (phase == PomodoroPhase.work) _triggerSync();
     _showPomodoroRecordingNotification(id);
     notifyListeners();
   }

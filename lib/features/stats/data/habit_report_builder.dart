@@ -4,7 +4,7 @@ import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
-import '../stats_format.dart';
+import '../stats_labels.dart';
 
 Future<String> generateHabitReport(
   BuildContext context,
@@ -15,7 +15,7 @@ Future<String> generateHabitReport(
   // Removed "Generating CSV..." snackbar message
   final l10n = AppLocalizations.of(context)!;
   // Calculate month name early to avoid async gap usage of context
-  final localizedMonth = monthName(context, monthDate.month);
+  final localizedMonth = monthName(l10n, monthDate.month);
 
   final start = DateTime(monthDate.year, monthDate.month, 1);
   final daysInMonth = DateUtils.getDaysInMonth(monthDate.year, monthDate.month);

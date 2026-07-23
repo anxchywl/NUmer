@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/duration_format.dart';
+import 'package:numer_app/shared/widgets/spring_value.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import '../face_text.dart';
 import '../home_face_frame.dart';
-import '../spring_value.dart';
 import 'group_face_data.dart';
 import 'group_face_view.dart';
 import 'group_text.dart';

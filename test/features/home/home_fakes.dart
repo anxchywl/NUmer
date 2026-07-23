@@ -55,6 +55,10 @@ class FakeState extends ChangeNotifier implements AppState {
   void refreshDay() => dayRefreshes++;
 
   @override
+  Map<String, DateTime?> timerStart = {};
+  @override
+  Map<String, DateTime?> stopwatchStart = {};
+  @override
   Map<String, bool> timerRunning = {};
   @override
   Map<String, bool> stopwatchRunning = {};
@@ -98,12 +102,6 @@ class FakeState extends ChangeNotifier implements AppState {
   int streakCount = 0;
   @override
   bool hasStudyToday = false;
-
-  bool _sheetOpen = false;
-  @override
-  bool get courseSheetOpen => _sheetOpen;
-  @override
-  void setCourseSheetOpen(bool open) => _sheetOpen = open;
 
   @override
   Duration currentElapsedTimer(String id) => Duration.zero;

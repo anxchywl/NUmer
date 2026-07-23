@@ -1,106 +1,96 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 
-import '../data/stats_labels.dart';
+import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/mode_switch.dart';
+
 import '../models/stats_models.dart';
-import '../stats_format.dart';
+import '../stats_labels.dart';
 
 class PeriodRangeControl extends StatelessWidget {
-  final Range range;
-  final ValueChanged<Range> onSetRange;
-
   const PeriodRangeControl({
     super.key,
     required this.range,
     required this.onSetRange,
   });
 
+  final Range range;
+  final ValueChanged<Range> onSetRange;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(
-        NumerSpace.lg,
-        NumerSpace.sm,
-        NumerSpace.lg,
-        NumerSpace.xs,
-      ),
-      child: SegmentedButton<Range>(
-        segments: [
-          ButtonSegment(value: Range.week, label: Text(l10n.week)),
-          ButtonSegment(value: Range.month, label: Text(l10n.month)),
-          ButtonSegment(value: Range.year, label: Text(l10n.year)),
-        ],
-        selected: {range},
-        showSelectedIcon: false,
-        onSelectionChanged: (selection) {
-          HapticFeedback.selectionClick();
-          onSetRange(selection.first);
-        },
-      ),
+    return ModeSwitch(
+      labels: [
+        for (final range in Range.values)
+          switch (range) {
+            Range.week => l10n.week,
+            Range.month => l10n.month,
+            Range.year => l10n.year,
+          },
+      ],
+      selected: range.index,
+      onSelect: (index) {
+        if (index == range.index) return;
+        HapticFeedback.selectionClick();
+        onSetRange(Range.values[index]);
+      },
     );
   }
 }
 
-class PeriodRangeNavigator extends StatelessWidget {
-  final Range range;
-  final int shift;
-  final DateTime start;
-  final DateTime end;
-  final VoidCallback onPrev;
-  final VoidCallback onNext;
-
-  const PeriodRangeNavigator({
+class PeriodNavigator extends StatelessWidget {
+  const PeriodNavigator({
     super.key,
-    required this.range,
-    required this.shift,
-    required this.start,
-    required this.end,
-    required this.onPrev,
+    required this.period,
+    required this.onPrevious,
     required this.onNext,
   });
 
+  final StatsPeriod period;
+
+  // null at the first and at the running period
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
+
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Row(
-        children: [
-          IconButton(
-            tooltip: prevLabel(context, range),
-            onPressed: onPrev,
-            icon: const Icon(Icons.chevron_left),
-          ),
-          Expanded(child: _label(context)),
-          IconButton(
-            tooltip: nextLabel(context, range),
-            onPressed: shift >= 0 ? null : onNext,
-            icon: const Icon(Icons.chevron_right),
-          ),
-        ],
-      ),
+    final l10n = AppLocalizations.of(context)!;
+    return Row(
+      children: [
+        Expanded(
+          child: Text(periodTitle(l10n, period), style: context.text.label),
+        ),
+        _step(
+          context,
+          previousLabel(l10n, period.range),
+          Icons.chevron_left,
+          onPrevious,
+        ),
+        _step(
+          context,
+          nextLabel(l10n, period.range),
+          Icons.chevron_right,
+          onNext,
+        ),
+      ],
     );
   }
 
-  Widget _label(BuildContext context) {
-    return TextButton(
-      onPressed: null,
-      style: TextButton.styleFrom(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: Theme.of(context).dividerColor),
-        ),
-      ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          periodLabel(context, start, end, range),
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
+  Widget _step(
+    BuildContext context,
+    String label,
+    IconData icon,
+    VoidCallback? onTap,
+  ) {
+    final color = Theme.of(context).colorScheme.onSurfaceVariant;
+    return NumerIconAction(
+      tooltip: label,
+      onPressed: onTap,
+      icon: Icon(
+        icon,
+        color: onTap == null ? color.withValues(alpha: 0.38) : color,
       ),
     );
   }

@@ -5,12 +5,14 @@ import 'package:numer_app/features/stats/data/heatmap_service.dart';
 class HeatmapCalendar extends StatefulWidget {
   final DateTime focusedDay;
   final DateTime? selectedDay;
+  final bool startsOnSunday;
   final Function(DateTime, DateTime) onDaySelected;
 
   const HeatmapCalendar({
     super.key,
     required this.focusedDay,
     required this.selectedDay,
+    required this.startsOnSunday,
     required this.onDaySelected,
   });
 
@@ -93,9 +95,18 @@ class _HeatmapCalendarState extends State<HeatmapCalendar> {
         _fetchMonth(focusedDay);
       },
       calendarFormat: CalendarFormat.month,
+      startingDayOfWeek: widget.startsOnSunday
+          ? StartingDayOfWeek.sunday
+          : StartingDayOfWeek.monday,
+      daysOfWeekHeight: MediaQuery.textScalerOf(context).scale(20),
       headerStyle: const HeaderStyle(
         formatButtonVisible: false,
         titleCentered: true,
+        // the arrows stand on the edges of the page
+        leftChevronMargin: EdgeInsets.zero,
+        leftChevronPadding: EdgeInsets.fromLTRB(0, 12, 20, 12),
+        rightChevronMargin: EdgeInsets.zero,
+        rightChevronPadding: EdgeInsets.fromLTRB(20, 12, 0, 12),
       ),
       calendarBuilders: CalendarBuilders(
         defaultBuilder: (context, day, focusedDay) {

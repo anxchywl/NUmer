@@ -122,18 +122,12 @@
   "addCourse": "Курсты қосу",
   "addTime": "Уақыт қосу",
   "courseName": "Курс атауы",
-  "courseNameHint": "",
   "required": "Міндетті",
   "color": "Түс",
-  "creditsOptional": "Кредиттер (міндетті емес)",
-  "creditsHint": "мысалы, 6 немесе 7",
-  "creditsHelper": "Өзіндік оқу мақсаттарын қосу үшін кредиттерді енгізіңіз",
   "experienceLevel": "Тәжірибе деңгейі",
   "save": "Сақтау",
   "cancel": "Бас тарту",
   "delete": "Жою",
-  "deleteCourseTitle": "Курсты жою",
-  "deleteCourseMessage": "Сенімдісіз бе? Бұл курстың барлық деректері жойылады.",
   "timeSavedMessage": "\"{courseName}\" үшін уақыт сақталды",
   "@timeSavedMessage": {
     "placeholders": {
@@ -149,22 +143,15 @@
   "sixMonths": "6 ай",
   "analysisUpdatesEveryPeriod": "Талдау әр жаңа кезеңде жаңартылады.",
   "analysisAlreadyGenerated": "Бұл кезең үшін талдау бұрын жасалған.",
-  "dayStatsTipLine1": "• Күнтізбе оқу белсенділігін көрсетеді. Күн неғұрлым жасыл болса, соғұрлым көп оқыдыңыз.",
-  "dayStatsTipLine2": "• Сессия уақытын және жазбаларды Тарих бөлімінде өңдей аласыз.",
-  "dayStatsTipLine3": "• Кез келген курсты түртсеңіз, тарих экранында тек сол курстың сессиялары көрсетіледі.",
-  "setGoals": "Мақсат қою",
   "daily": "Күндік",
   "weekly": "Апталық",
-  "studyTimer": "Оқу таймері",
-  "noCoursesYet": "Әзірге курс жоқ.",
+  "noCoursesYet": "Әзірге курс жоқ",
   "chooseACourse": "Курсты таңдаңыз",
   "start": "Бастау",
   "stop": "Тоқтату",
   "reset": "Қалпына\nкелтіру",
   "ok": "ОК",
-  "timerStoppedAndSaved": "Таймер тоқтатылып, сақталды.",
-  "nothingToReset": "Қалпына келтіретін ештеңе жоқ.",
-  "anotherSessionRunning": "Басқа {sessionType} қазірдің өзінде жұмыс істеп тұр. Алдымен оны тоқтатыңыз.",
+  "anotherSessionRunning": "Қазір {sessionType} жүріп тұр",
   "@anotherSessionRunning": {
     "placeholders": {
       "sessionType": {
@@ -172,16 +159,8 @@
       }
     }
   },
-  "anotherSessionRunningOn": "Басқа {sessionType} \"{courseName}\" бойынша жұмыс істеп тұр. Алдымен оны тоқтатыңыз.",
+  "anotherSessionRunningOn": "Қазір {sessionType} жүріп тұр: {courseName}",
   "alreadyStudiedThisPeriod": "Сіз бұл уақыт аралығында бұрыннан оқығансыз.",
-  "anotherSessionRunningSilly": "Тағы бір {sessionType} қазір жұмыс істеп тұр, silly.",
-  "@anotherSessionRunningSilly": {
-    "placeholders": {
-      "sessionType": {
-        "type": "String"
-      }
-    }
-  },
   "friendJoinPrompt": "Досыңыз іздеу жолағына тобыңыздың атын теру арқылы қосыла алады.",
   "@anotherSessionRunningOn": {
     "placeholders": {
@@ -196,7 +175,7 @@
   "goalsUpdated": "Мақсаттар жаңартылды",
   "enterTimeFirst": "Алдымен уақытты енгізіңіз",
   "nothingToSave": "Сақтайтын ештеңе жоқ",
-  "maxTimeCapped": "Максимум 3:00:00 — шектелген",
+  "maxTimeCapped": "Ең ұзақ сессия: 3 сағ",
   "studiedLabel": "Оқылды",
   "studiedToday": "Бүгін оқылды",
   "studiedThisWeek": "Осы аптада оқылды",
@@ -215,21 +194,60 @@
   "timerTab": "Таймер",
   "stopwatchTab": "Секундомер",
   "pomodoroTab": "Помодоро",
-  "typeTimeToStudy": "Оқу үшін қажет уақытты осында енгізіңіз",
-  "maxTime": "Макс: 3:00:00",
-  "elapsed": "өткен",
-  "completedPomodoros": "Аяқталған помодоро: {completed} / 4",
-  "@completedPomodoros": {
+  "sessionHours": "сағат",
+  "sessionMinutes": "минут",
+  "sessionSeconds": "секунд",
+  "sessionLeftOf": "қалды, барлығы {duration}",
+  "@sessionLeftOf": {
     "placeholders": {
-      "completed": {
-        "type": "int"
+      "duration": {
+        "type": "String"
       }
     }
   },
-  "longBreakLength": "Ұзын үзіліс ұзақтығы ({minutes} мин)",
-  "@longBreakLength": {
+  "sessionSpent": "{spent} / {total}",
+  "@sessionSpent": {
     "placeholders": {
-      "minutes": {
+      "spent": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionClock": "{name} {clock}",
+  "@sessionClock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionClockLeft": "{name}, {clock} қалды",
+  "@sessionClockLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "pomodoroReset": "Тазарту",
+  "pomodoroResetDone": "Помодоро тазартылды",
+  "longBreakShorter": "Ұзын үзілісті қысқарту",
+  "longBreakLonger": "Ұзын үзілісті ұзарту",
+  "unknownCourse": "Белгісіз курс",
+  "maxTime": "3 сағатқа дейін",
+  "completedPomodoros": "4 раундтан {completed} аяқталды",
+  "@completedPomodoros": {
+    "placeholders": {
+      "completed": {
         "type": "int"
       }
     }
@@ -241,7 +259,6 @@
   "resume": "Жалғастыру",
   "pause": "Кідірту",
   "skipBreak": "Үзілісті өткізіп жіберу",
-  "pomodoroExitWarning": "Помодоро сеансы жүріп жатыр. Шығасыз ба?",
   "exitAnyway": "Қалай болғанда да шығу",
   "expLevel1": "Мүлде бастаушы",
   "expLevel2": "Негіздерін білемін",
@@ -249,24 +266,18 @@
   "expLevel4": "Жоғары деңгейдегі білім",
   "expLevel5": "Кең тәжірибе",
   "expLevelDefault": "Сенімді",
-  "dayStatistics": "Күндік статистика",
-  "periodStatistics": "Кезең статистикасы",
   "tip": "Кеңес",
-  "chartTip": "• Графикте саусағыңызды ұстап тұрып, күндер немесе айлар арасында ауысу үшін солға немесе оңға сырғытыңыз.",
-  "courseStatistics": "Курс статистикасы",
-  "previousDay": "Алдыңғы күн",
   "nextDay": "Келесі күн",
   "history": "Тарих",
   "week": "Апта",
   "month": "Ай",
   "year": "Жыл",
-  "previousWeek": "алдыңғы апта",
-  "previousMonth": "алдыңғы ай",
-  "previousYear": "алдыңғы жыл",
-  "nextWeek": "келесі апта",
-  "nextMonth": "келесі ай",
-  "nextYear": "келесі жыл",
-  "noData": "Дерек жоқ",
+  "previousWeek": "Алдыңғы апта",
+  "previousMonth": "Алдыңғы ай",
+  "previousYear": "Алдыңғы жыл",
+  "nextWeek": "Келесі апта",
+  "nextMonth": "Келесі ай",
+  "nextYear": "Келесі жыл",
   "hours": "Сағат",
   "minutes": "Минут",
   "totalThisPeriod": "Осы {period} ішінде барлығы",
@@ -277,25 +288,12 @@
       }
     }
   },
-  "avgPerDay": "Күніне орташа",
-  "mostStudied": "Ең көп",
-  "leastStudied": "Ең аз",
-  "adjustWeeklyGoal": "Апталық мақсатты түзету",
-  "targetPerWeek": "Апталық мақсат",
-  "targetPerDay": "Күндік мақсат",
-  "semester": "Семестр (~{weeks} апта)",
+  "targetPerDay": "Күніне",
+  "semester": "Семестр, {weeks} апта",
   "@semester": {
     "placeholders": {
       "weeks": {
         "type": "int"
-      }
-    }
-  },
-  "hPerWeek": "{hours} сағ/апта",
-  "@hPerWeek": {
-    "placeholders": {
-      "hours": {
-        "type": "String"
       }
     }
   },
@@ -431,7 +429,6 @@
   },
   "groupCodeLabel": "Топ коды",
   "dailyGoal": "Күндік",
-  "weeklyGoal": "Апталық",
   "hUnit": "сағ",
   "mUnit": "мин",
   "sUnit": "с",
@@ -467,11 +464,6 @@
   },
   "sun": "Жс",
   "mon": "Дс",
-  "tue": "Сс",
-  "wed": "Ср",
-  "thu": "Бс",
-  "fri": "Жм",
-  "sat": "Сн",
   "sunday": "Жексенбі",
   "monday": "Дүйсенбі",
   "tuesday": "Сейсенбі",
@@ -479,18 +471,9 @@
   "thursday": "Бейсенбі",
   "friday": "Жұма",
   "saturday": "Сенбі",
-  "january": "Қаңтар",
-  "february": "Ақпан",
-  "march": "Наурыз",
-  "april": "Сәуір",
   "may": "Мамыр",
   "june": "Маусым",
-  "july": "Шілде",
   "august": "Тамыз",
-  "september": "Қыркүйек",
-  "october": "Қазан",
-  "november": "Қараша",
-  "december": "Желтоқсан",
   "total": "Барлығы",
   "groupSummary": "Топ қорытындысы",
   "average": "Орташа",
@@ -506,39 +489,16 @@
   "member": "Қатысушы",
   "todayDataTable": "Бүгін",
   "monthDataTable": "Ай",
-  "overThisWeek": "осы аптада",
-  "overThisMonth": "осы айда",
-  "overThisYear": "осы жылы",
   "hour": "сағат",
-  "hours_plural": "сағат",
   "minute": "минут",
-  "minutes_plural": "минут",
   "second": "секунд",
-  "seconds_plural": "секунд",
-  "jan": "Қаң",
-  "feb": "Ақп",
-  "mar": "Нау",
-  "apr": "Сәу",
-  "mayShort": "Мам",
-  "jun": "Мау",
-  "jul": "Шіл",
-  "aug": "Там",
-  "sep": "Қыр",
-  "oct": "Қаз",
-  "nov": "Қар",
-  "dec": "Жел",
   "via": "арқылы",
-  "viaTimer": "Таймер арқылы",
-  "viaStopwatch": "Секундомер арқылы",
-  "viaPomodoro": "Помодоро арқылы",
-  "viaManualRecording": "қолмен жазу арқылы",
   "startTime": "Бастау",
   "endTime": "Аяқтау",
   "duration": "Ұзақтығы",
   "reflection": "Ескертпе",
   "overThis": "осы",
   "credits": "Кредит",
-  "credits_plural": "Кредиттер",
   "deleteSession": "Сеансты жою керек пе?",
   "deleteSessionMessage": "Бұл сеансты тарих пен статистикадан алып тастайды.",
   "sessionDeleted": "Сеанс жойылды",
@@ -595,10 +555,8 @@
   "iconColor": "Белгіше түсі",
   "saved": "Сақталды",
   "done": "Дайын",
-  "stay": "Қалу",
-  "resetAndLeave": "Қалпына келтіру және шығу",
   "leavePomodoroTitle": "Помодородан шығу керек пе?",
-  "leavePomodoroMessage": "Помодоро циклі жүріп жатыр. Осы қойындыдан шығар алдында оны қалпына келтіресіз бе?",
+  "leavePomodoroMessage": "Раундтар басынан басталады. Уақыт сақталады.",
   "timeFormatHint": "HH:MM:SS",
   "addCourseFirst": "Алдымен курс қосыңыз",
   "invalidTimeFormat": "Уақытты {format} түрінде енгізіңіз",
@@ -634,10 +592,7 @@
   "resetPasswordSubtitle": "Поштаңызды енгізіңіз. 6 таңбалы код жібереміз.",
   "backToSignIn": "Кіру бетіне оралу",
   "invalidEmailFormat": "Дұрыс email енгізіңіз.",
-  "sessionNotes": "Сессия жазбалары",
   "sessionNotesHint": "Осы сессияға жазба қосыңыз",
-  "sendNotes": "Жазбаларды жіберу",
-  "updateNotes": "Жазбаларды жаңарту",
   "notesSaved": "Жазбалар сақталды",
   "failedToPrepareData": "Деректерді дайындау мүмкін болмады.",
   "sessionFinished": "Сабақ аяқталды: {duration}",
@@ -1154,8 +1109,135 @@
   "nudgeNotificationTitle": "Ескерту",
   "navStudy": "Оқу",
   "studyCoursesTitle": "Курстар",
-  "studyMoreTitle": "Тағы",
-  "comingSoon": "Жақында",
+  "studySeeAll": "Барлығын көру",
+  "studyNoSessions": "Әзірге сессия жоқ",
+  "courseStudied": "{label}: {time}",
+  "@courseStudied": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "courseNotStudiedToday": "Бүгін оқылмады",
+  "courseWeekProgress": "Осы апта: {done} / {goal}",
+  "@courseWeekProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "courseDayProgress": "Бүгін: {done} / {goal}",
+  "@courseDayProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "courseGoalOf": "/ {goal}",
+  "@courseGoalOf": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "courseSetGoal": "Апталық мақсат қою",
+  "courseDeleteTitle": "{name} жойылсын ба?",
+  "@courseDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "courseDeleteBody": "Бағалары, сессиялары мен уақыты бірге жойылады.",
+  "goalWeeklyTitle": "Апталық мақсат",
+  "goalWeekSoFar": "Осы аптада {time}",
+  "@goalWeekSoFar": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionNoteTitle": "Жазба",
+  "sessionTitle": "Сессия",
+  "sessionDeleteAction": "Сессияны жою",
+  "statsUpNow": "{period, select, week{Бір апта бұрынғыдан {time} артық} month{Бір ай бұрынғыдан {time} артық} other{Бір жыл бұрынғыдан {time} артық}}",
+  "@statsUpNow": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsDownNow": "{period, select, week{Бір апта бұрынғыдан {time} кем} month{Бір ай бұрынғыдан {time} кем} other{Бір жыл бұрынғыдан {time} кем}}",
+  "@statsDownNow": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsUpPast": "{period, select, week{Алдыңғы аптадан {time} артық} month{Алдыңғы айдан {time} артық} other{Алдыңғы жылдан {time} артық}}",
+  "@statsUpPast": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsDownPast": "{period, select, week{Алдыңғы аптадан {time} кем} month{Алдыңғы айдан {time} кем} other{Алдыңғы жылдан {time} кем}}",
+  "@statsDownPast": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsSame": "{period, select, week{Алдыңғы аптамен бірдей} month{Алдыңғы аймен бірдей} other{Алдыңғы жылмен бірдей}}",
+  "@statsSame": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsFirst": "{period, select, week{Алғашқы аптаңыз} month{Алғашқы айыңыз} other{Алғашқы жылыңыз}}",
+  "@statsFirst": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsAverageDay": "Күніне орташа",
+  "statsBestNone": "Әзірге жоқ",
+  "statsCalendar": "Оқу күндері",
   "navCampus": "Кампус",
   "settingsTooltip": "Баптаулар",
   "aboutTitle": "Қолданба туралы",
@@ -1444,6 +1526,222 @@
   "newsOpenLink": "Сілтемені ашу",
   "moduleGradusTitle": "GPA",
   "moduleGradusSubtitle": "Семестр бойынша бағалар мен GPA",
+  "gradesTitle": "Бағалар",
+  "gradesAdd": "Баға қосу",
+  "gradesAddTitle": "Жаңа баға",
+  "gradesEditTitle": "Бағаны өзгерту",
+  "gradesDelete": "Бағаны жою",
+  "gradesDeleted": "Жойылды: {name}",
+  "@gradesDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesUndo": "Қайтару",
+  "gradesSaveFailed": "Бағаны сақтау мүмкін болмады.",
+  "gradesStillSyncing": "Синхрондау әлі жүріп жатыр, сәлден кейін қайталап көріңіз.",
+  "gradesNeedCredits": "Баға жүргізу үшін курстың кредитін көрсетіңіз, ең көбі 24",
+  "gradesEmpty": "Әзірге баға жоқ, {credits}",
+  "@gradesEmpty": {
+    "placeholders": {
+      "credits": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesNoneGraded": "Әзірге ештеңе бағаланбаған, {credits}",
+  "@gradesNoneGraded": {
+    "placeholders": {
+      "credits": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesPoints": "{points} балл, {credits}",
+  "@gradesPoints": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "credits": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesFinalLetter": "Қорытынды әріп",
+  "gradesSetLetter": "Қорытынды әріпті таңдау",
+  "gradesRemoveLetter": "Әріпті алып тастау",
+  "gradesWeightOf": "Бағаның {weight}%-ы",
+  "@gradesWeightOf": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesScoreOf": "{maximum} ішінен {score}",
+  "@gradesScoreOf": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      },
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesNotYet": "Әзірге жоқ",
+  "gradesNeedOn": "«{work}» үшін {percent}% алсаңыз, {letter} сақталады",
+  "@gradesNeedOn": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "work": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "gradesNeedLeft": "Қалғанынан {percent}% алсаңыз, {letter} сақталады",
+  "@gradesNeedLeft": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "gradesPassOn": "«{work}» үшін {percent}% алсаңыз, {letter} шығады",
+  "@gradesPassOn": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "work": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "gradesPassLeft": "Қалғанынан {percent}% алсаңыз, {letter} шығады",
+  "@gradesPassLeft": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "gradesSafe": "{letter} енді төмендемейді",
+  "@gradesSafe": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesNothingLeft": "Бәрі бағаланған",
+  "gradesOutOfReach": "Курстан өту енді мүмкін емес",
+  "gradesNameHint": "Атауы, мысалы Мидтерм 1",
+  "gradesName": "Атауы",
+  "gradesScore": "Балл",
+  "gradesOutOf": "Ең көбі",
+  "gradesWeight": "Салмағы, %",
+  "gradesHintLater": "Баға қойылғанша баллды бос қалдырыңыз",
+  "gradesHintFull": "Салмақтардың қосындысы 100%",
+  "gradesHintAfter": "Осыдан кейін бағаның {weight}%-ы қалады",
+  "@gradesHintAfter": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesHintOver": "Бағаның тек {weight}%-ы қалды",
+  "@gradesHintOver": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesHintTaken": "Бағаның 100%-ы түгел бөлінген",
+  "gradesHintScore": "Балл {maximum} мәнінен жоғары",
+  "@gradesHintScore": {
+    "placeholders": {
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesHintZero": "Салмақ пен ең көп балл 0-ден жоғары болуы керек",
+  "semesterFall": "Күз {year}",
+  "@semesterFall": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "semesterSpring": "Көктем {year}",
+  "@semesterSpring": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "semesterSummer": "Жаз {year}",
+  "@semesterSummer": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "gpaAllSemesters": "Барлық семестр",
+  "gpaCurrentSemester": "Ағымдағы семестр",
+  "gpaEditSemesters": "Семестрлерді өзгерту",
+  "gpaSemesterFigures": "{credits}, GPA {gpa}",
+  "@gpaSemesterFigures": {
+    "placeholders": {
+      "gpa": {
+        "type": "String"
+      },
+      "credits": {
+        "type": "String"
+      }
+    }
+  },
+  "gpaNoGrade": "Баға жоқ",
+  "gpaTargetNotSet": "Қойылмаған",
+  "gpaTargetClear": "Мақсатты алып тастау",
+  "gpaTargetHint": "GPA 4,00-ден аспайды",
+  "gpaTargetRaise": "0,01-ге көтеру",
+  "gpaTargetLower": "0,01-ге төмендету",
   "homeGpaAboveTarget": "Мақсаттан жоғары: {gap}",
   "@homeGpaAboveTarget": {
     "placeholders": {
@@ -1650,5 +1948,29 @@
   "termsAgreement": "«Қабылдау» түймесін басу арқылы пайдалану шарттарына келісесіз.",
   "termsReadFull": "Шарттардың толық мәтіні",
   "termsAccept": "Қабылдау",
-  "termsAcceptFailed": "Жауабыңызды сақтау мүмкін болмады. Қайталап көріңіз."
+  "termsAcceptFailed": "Жауабыңызды сақтау мүмкін болмады. Қайталап көріңіз.",
+  "courseCredits": "Кредит",
+  "creditsFewer": "Кредитті азайту",
+  "creditsMore": "Кредитті көбейту",
+  "gradesSetCredits": "Кредит көрсету",
+  "durationUnderMinute": "< 1 мин",
+  "courseColorName": "{color, select, red{Қызыл} orange{Қызғылт сары} yellow{Сары} green{Жасыл} blue{Көк} indigo{Индиго} violet{Күлгін} lime{Ашық жасыл} teal{Көгілдір жасыл} cyan{Көгілдір} brown{Қоңыр} magenta{Қызыл күлгін} pink{Қызғылт} other{}}",
+  "@courseColorName": {
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionSpan": "{start} - {end}",
+  "@sessionSpan": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  }
 }
