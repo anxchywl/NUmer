@@ -314,8 +314,19 @@
   },
   "createGroup": "Create group",
   "createGroupTitle": "Create a group",
+  "createGroupHeading": "Start a community",
+  "createGroupNote": "Create a space for your friends or classmates to study together",
+  "createGroupDetails": "Group details",
+  "createGroupAbout": "What is this group about?",
+  "createGroupPrivacy": "Privacy settings",
+  "createGroupCode": "Access code",
+  "createGroupCodeNote": "Members will need this code to join",
+  "createGroupAction": "Create community",
+  "createGroupDone": "Group created",
+  "createGroupFailed": "Could not create the group. Try again.",
   "joinGroup": "Join group",
   "groupName": "Group name",
+  "groupNameRequired": "Enter a name for your group",
   "description": "Description",
   "privacy": "Privacy",
   "public": "Public",
@@ -325,6 +336,32 @@
   "leaveGroup": "Leave group",
   "deleteGroup": "Delete group",
   "groupSettings": "Group settings",
+  "groupRange": "{start} to {end}",
+  "@groupRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "groupPlace": "Place {place}",
+  "@groupPlace": {
+    "placeholders": {
+      "place": {
+        "type": "int"
+      }
+    }
+  },
+  "groupStudyingNow": "studying now",
+  "groupInvite": "Invite friends with the code",
+  "groupCopyCode": "Copy",
+  "groupCodeCopied": "Copied",
+  "groupAlone": "Nobody else is here yet",
+  "groupAloneNote": "Anyone can find this group",
+  "groupNudgeTooSoon": "You already nudged this person. Try again later.",
   "noGroupsYet": "You're not in any groups yet",
   "noSearchResults": "No groups found.",
   "groupsEmpty": "You are not in a group yet.",
@@ -354,6 +391,7 @@
   },
   "joinGroupDialogMessage": "Enter the join code to access this private group.",
   "joinCodeHint": "e.g. ABC123",
+  "joinCodeWrong": "This code does not work",
   "publicGroups": "Public groups",
   "joinLimitReached": "You can join up to 10 groups a day. Try again tomorrow.",
   "joinTooManyAttempts": "Too many join attempts for this group. Try again later.",
@@ -408,6 +446,7 @@
   "youOwner": "You (owner)",
   "removeMemberTitle": "Remove member?",
   "removeMemberMessage": "Remove this member from the group? They will lose access immediately.",
+  "removeMemberAction": "Remove",
   "memberRemoved": "Member removed",
   "groupUpdated": "Group updated",
   "failedToUpdateGroup": "Failed to update group: {error}",

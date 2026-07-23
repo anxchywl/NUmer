@@ -655,10 +655,45 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createGroupTitle => 'Создать группу';
 
   @override
+  String get createGroupHeading => 'Создайте сообщество';
+
+  @override
+  String get createGroupNote =>
+      'Место, где друзья и однокурсники занимаются вместе';
+
+  @override
+  String get createGroupDetails => 'О группе';
+
+  @override
+  String get createGroupAbout => 'О чём эта группа?';
+
+  @override
+  String get createGroupPrivacy => 'Приватность';
+
+  @override
+  String get createGroupCode => 'Код доступа';
+
+  @override
+  String get createGroupCodeNote => 'Этот код понадобится участникам для входа';
+
+  @override
+  String get createGroupAction => 'Создать сообщество';
+
+  @override
+  String get createGroupDone => 'Группа создана';
+
+  @override
+  String get createGroupFailed =>
+      'Не удалось создать группу. Попробуйте ещё раз.';
+
+  @override
   String get joinGroup => 'Присоедиться';
 
   @override
   String get groupName => 'Название группы';
+
+  @override
+  String get groupNameRequired => 'Введите название группы';
 
   @override
   String get description => 'Описание';
@@ -686,6 +721,38 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get groupSettings => 'Настройки группы';
+
+  @override
+  String groupRange(String start, String end) {
+    return 'с $start по $end';
+  }
+
+  @override
+  String groupPlace(int place) {
+    return 'Место $place';
+  }
+
+  @override
+  String get groupStudyingNow => 'сейчас занимается';
+
+  @override
+  String get groupInvite => 'Пригласите друзей по коду';
+
+  @override
+  String get groupCopyCode => 'Копировать';
+
+  @override
+  String get groupCodeCopied => 'Скопировано';
+
+  @override
+  String get groupAlone => 'Здесь пока никого нет';
+
+  @override
+  String get groupAloneNote => 'Эту группу может найти любой';
+
+  @override
+  String get groupNudgeTooSoon =>
+      'Вы уже подтолкнули этого участника. Попробуйте позже.';
 
   @override
   String get noGroupsYet => 'Вы еще не состоите ни в одной группе';
@@ -738,6 +805,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get joinCodeHint => 'например, ABC123';
+
+  @override
+  String get joinCodeWrong => 'Этот код не подходит';
 
   @override
   String get publicGroups => 'Публичные группы';
@@ -849,6 +919,9 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get removeMemberMessage =>
       'Удалить этого участника из группы? Он потеряет доступ немедленно.';
+
+  @override
+  String get removeMemberAction => 'Удалить';
 
   @override
   String get memberRemoved => 'Участник удален';

@@ -652,10 +652,45 @@ class AppLocalizationsKk extends AppLocalizations {
   String get createGroupTitle => 'Топ құру';
 
   @override
+  String get createGroupHeading => 'Қауымдастық құрыңыз';
+
+  @override
+  String get createGroupNote =>
+      'Достарыңыз бен курстастарыңыз бірге оқитын орын';
+
+  @override
+  String get createGroupDetails => 'Топ туралы';
+
+  @override
+  String get createGroupAbout => 'Бұл топ не туралы?';
+
+  @override
+  String get createGroupPrivacy => 'Құпиялылық';
+
+  @override
+  String get createGroupCode => 'Кіру коды';
+
+  @override
+  String get createGroupCodeNote => 'Қатысушыларға қосылу үшін осы код керек';
+
+  @override
+  String get createGroupAction => 'Қауымдастық құру';
+
+  @override
+  String get createGroupDone => 'Топ құрылды';
+
+  @override
+  String get createGroupFailed =>
+      'Топты құру мүмкін болмады. Қайталап көріңіз.';
+
+  @override
   String get joinGroup => 'Топқа қосылу';
 
   @override
   String get groupName => 'Топ атауы';
+
+  @override
+  String get groupNameRequired => 'Топ атауын енгізіңіз';
 
   @override
   String get description => 'Сипаттама';
@@ -683,6 +718,38 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get groupSettings => 'Топ баптаулары';
+
+  @override
+  String groupRange(String start, String end) {
+    return '$start мен $end аралығы';
+  }
+
+  @override
+  String groupPlace(int place) {
+    return '$place-орын';
+  }
+
+  @override
+  String get groupStudyingNow => 'қазір оқып жатыр';
+
+  @override
+  String get groupInvite => 'Достарыңызды код арқылы шақырыңыз';
+
+  @override
+  String get groupCopyCode => 'Көшіру';
+
+  @override
+  String get groupCodeCopied => 'Көшірілді';
+
+  @override
+  String get groupAlone => 'Мұнда әзірге ешкім жоқ';
+
+  @override
+  String get groupAloneNote => 'Бұл топты кез келген адам таба алады';
+
+  @override
+  String get groupNudgeTooSoon =>
+      'Бұл қатысушыны түртіп қойдыңыз. Кейінірек қайталап көріңіз.';
 
   @override
   String get noGroupsYet => 'Сіз әлі бірде-бір топқа кірмедіңіз';
@@ -734,6 +801,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get joinCodeHint => 'мысалы, ABC123';
+
+  @override
+  String get joinCodeWrong => 'Бұл код жарамайды';
 
   @override
   String get publicGroups => 'Ашық топтар';
@@ -843,6 +913,9 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get removeMemberMessage =>
       'Осы қатысушыны топтан жою керек пе? Ол бірден қолжетімділіктен айырылады.';
+
+  @override
+  String get removeMemberAction => 'Жою';
 
   @override
   String get memberRemoved => 'Қатысушы жойылды';

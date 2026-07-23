@@ -654,10 +654,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createGroupTitle => 'Create a group';
 
   @override
+  String get createGroupHeading => 'Start a community';
+
+  @override
+  String get createGroupNote =>
+      'Create a space for your friends or classmates to study together';
+
+  @override
+  String get createGroupDetails => 'Group details';
+
+  @override
+  String get createGroupAbout => 'What is this group about?';
+
+  @override
+  String get createGroupPrivacy => 'Privacy settings';
+
+  @override
+  String get createGroupCode => 'Access code';
+
+  @override
+  String get createGroupCodeNote => 'Members will need this code to join';
+
+  @override
+  String get createGroupAction => 'Create community';
+
+  @override
+  String get createGroupDone => 'Group created';
+
+  @override
+  String get createGroupFailed => 'Could not create the group. Try again.';
+
+  @override
   String get joinGroup => 'Join group';
 
   @override
   String get groupName => 'Group name';
+
+  @override
+  String get groupNameRequired => 'Enter a name for your group';
 
   @override
   String get description => 'Description';
@@ -685,6 +719,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupSettings => 'Group settings';
+
+  @override
+  String groupRange(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String groupPlace(int place) {
+    return 'Place $place';
+  }
+
+  @override
+  String get groupStudyingNow => 'studying now';
+
+  @override
+  String get groupInvite => 'Invite friends with the code';
+
+  @override
+  String get groupCopyCode => 'Copy';
+
+  @override
+  String get groupCodeCopied => 'Copied';
+
+  @override
+  String get groupAlone => 'Nobody else is here yet';
+
+  @override
+  String get groupAloneNote => 'Anyone can find this group';
+
+  @override
+  String get groupNudgeTooSoon =>
+      'You already nudged this person. Try again later.';
 
   @override
   String get noGroupsYet => 'You\'re not in any groups yet';
@@ -736,6 +802,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get joinCodeHint => 'e.g. ABC123';
+
+  @override
+  String get joinCodeWrong => 'This code does not work';
 
   @override
   String get publicGroups => 'Public groups';
@@ -845,6 +914,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get removeMemberMessage =>
       'Remove this member from the group? They will lose access immediately.';
+
+  @override
+  String get removeMemberAction => 'Remove';
 
   @override
   String get memberRemoved => 'Member removed';

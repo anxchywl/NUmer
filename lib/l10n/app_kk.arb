@@ -299,8 +299,19 @@
   },
   "createGroup": "Топ құру",
   "createGroupTitle": "Топ құру",
+  "createGroupHeading": "Қауымдастық құрыңыз",
+  "createGroupNote": "Достарыңыз бен курстастарыңыз бірге оқитын орын",
+  "createGroupDetails": "Топ туралы",
+  "createGroupAbout": "Бұл топ не туралы?",
+  "createGroupPrivacy": "Құпиялылық",
+  "createGroupCode": "Кіру коды",
+  "createGroupCodeNote": "Қатысушыларға қосылу үшін осы код керек",
+  "createGroupAction": "Қауымдастық құру",
+  "createGroupDone": "Топ құрылды",
+  "createGroupFailed": "Топты құру мүмкін болмады. Қайталап көріңіз.",
   "joinGroup": "Топқа қосылу",
   "groupName": "Топ атауы",
+  "groupNameRequired": "Топ атауын енгізіңіз",
   "description": "Сипаттама",
   "privacy": "Құпиялылық",
   "public": "Ашық",
@@ -310,6 +321,32 @@
   "leaveGroup": "Топтан шығу",
   "deleteGroup": "Топты жою",
   "groupSettings": "Топ баптаулары",
+  "groupRange": "{start} мен {end} аралығы",
+  "@groupRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "groupPlace": "{place}-орын",
+  "@groupPlace": {
+    "placeholders": {
+      "place": {
+        "type": "int"
+      }
+    }
+  },
+  "groupStudyingNow": "қазір оқып жатыр",
+  "groupInvite": "Достарыңызды код арқылы шақырыңыз",
+  "groupCopyCode": "Көшіру",
+  "groupCodeCopied": "Көшірілді",
+  "groupAlone": "Мұнда әзірге ешкім жоқ",
+  "groupAloneNote": "Бұл топты кез келген адам таба алады",
+  "groupNudgeTooSoon": "Бұл қатысушыны түртіп қойдыңыз. Кейінірек қайталап көріңіз.",
   "noGroupsYet": "Сіз әлі бірде-бір топқа кірмедіңіз",
   "noSearchResults": "Топтар табылмады.",
   "groupsEmpty": "Сіз әзірге ешбір топта емессіз.",
@@ -339,6 +376,7 @@
   },
   "joinGroupDialogMessage": "Осы жабық топқа кіру үшін қосылу кодын енгізіңіз.",
   "joinCodeHint": "мысалы, ABC123",
+  "joinCodeWrong": "Бұл код жарамайды",
   "publicGroups": "Ашық топтар",
   "joinLimitReached": "Күніне 10 топқа дейін қосылуға болады. Ертең қайталап көріңіз.",
   "joinTooManyAttempts": "Бұл топқа қосылу әрекеттері тым көп. Кейінірек қайталаңыз.",
@@ -393,6 +431,7 @@
   "youOwner": "Сіз (иесі)",
   "removeMemberTitle": "Қатысушыны жою керек пе?",
   "removeMemberMessage": "Осы қатысушыны топтан жою керек пе? Ол бірден қолжетімділіктен айырылады.",
+  "removeMemberAction": "Жою",
   "memberRemoved": "Қатысушы жойылды",
   "groupUpdated": "Топ жаңартылды",
   "failedToUpdateGroup": "Топты жаңарту мүмкін болмады: {error}",
