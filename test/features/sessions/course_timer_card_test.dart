@@ -27,6 +27,9 @@ bool _works(WidgetTester tester, String label) =>
 
 Finder _button(String label) => find.widgetWithText(SessionButton, label);
 
+int _studied() =>
+    savedSessions.fold(0, (sum, session) => sum + session.seconds);
+
 void main() {
   useSessions();
 
@@ -146,6 +149,39 @@ void main() {
     expect(h.state.pomodoroCompletedWorkFor('math'), 1);
     expect(savedSessions, hasLength(1));
     expect(h.state.todaySecondsFor('math'), lessThanOrEqualTo(25 * 60));
+    h.state.resetPomodoro('math').ignore();
+  });
+
+  sessionTest('a forgotten pomodoro stops after four rounds', (
+    tester,
+    h,
+  ) async {
+    await h.pump(_page());
+    await h.tap(find.text('Pomodoro'));
+    h.state.startPomodoro('math');
+    h.state.pomodoroPhaseStart['math'] = ago(minutes(10 * 60));
+    // a phase ends on each tick, and there are eight in a set
+    for (var tick = 0; tick < 10; tick++) {
+      await h.tick();
+    }
+    expect(h.state.hasAnyActiveSession, isFalse);
+    expect(_studied(), 4 * 25 * 60);
+    expect(find.text('25:00'), findsOneWidget);
+    expect(find.text('0 of 4 rounds done'), findsOneWidget);
+  });
+
+  sessionTest('skipping the long break starts the next set', (tester, h) async {
+    await h.pump(_page());
+    h.state.startPomodoro('math');
+    h.state.pomodoroCompletedWork['math'] = 3;
+    h.state.pomodoroPhaseStart['math'] = ago(minutes(26));
+    await h.tick();
+    expect(h.state.pomodoroPhase['math'], PomodoroPhase.longBreak);
+    h.state.skipPomodoroBreak('math').ignore();
+    await h.settle();
+    expect(h.state.pomodoroRunning['math'], isTrue);
+    expect(h.state.pomodoroPhase['math'], PomodoroPhase.work);
+    expect(h.state.pomodoroCompletedWorkFor('math'), 0);
     h.state.resetPomodoro('math').ignore();
   });
 

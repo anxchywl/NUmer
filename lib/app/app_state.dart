@@ -1640,6 +1640,9 @@ class AppState extends ChangeNotifier {
           : PomodoroPhase.shortBreak;
       _beginPomodoroPhase(id, nextPhase, startAt: end);
       await _persistPomodoroWork(id, elapsed, end);
+    } else if (phase == PomodoroPhase.longBreak) {
+      // a forgotten pomodoro would count study time all night
+      return resetPomodoro(id);
     } else {
       _beginPomodoroPhase(id, PomodoroPhase.work, startAt: end);
     }
@@ -1760,16 +1763,11 @@ class AppState extends ChangeNotifier {
 
   Future<void> _catchUpPomodoros() async {
     final now = DateTime.now();
-    for (final entry in pomodoroRunning.entries) {
-      final id = entry.key;
-      if (entry.value != true) continue;
-      if (pomodoroPaused[id] == true) continue;
-      var guard = 0;
-      while (guard++ < 64) {
+    for (final id in pomodoroRunning.keys.toList()) {
+      while (pomodoroRunning[id] == true && pomodoroPaused[id] != true) {
         final finishAt = _pomodoroPhaseFinishAt(id);
         if (now.isBefore(finishAt)) break;
         await _advancePomodoroPhase(id, phaseEnd: finishAt);
-        if (pomodoroPaused[id] == true || pomodoroRunning[id] != true) break;
       }
     }
   }

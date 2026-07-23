@@ -103,7 +103,7 @@ leaderboards; see [Who can see what](#who-can-see-what) for what hiding covers.
 ### Timers and sessions — `sessions`
 
 - Three modes: stopwatch, countdown timer, and Pomodoro with work and break pings, started
-  from the page of the course.
+  from the page of the course. A Pomodoro stops by itself after four rounds and the long break.
 - Sessions save automatically; a stopwatch stops itself after three hours. With quick notes on,
   the user can add a note after a session.
 - A running session shows a bar on Home and Study, plus an iOS Live Activity or a recording

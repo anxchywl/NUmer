@@ -238,4 +238,35 @@ void main() {
     );
     expect(work, hasLength(1));
   });
+
+  test('a restart after a forgotten pomodoro counts four rounds', () async {
+    final start = DateTime.now().subtract(const Duration(hours: 10));
+    await Storage.saveActiveSession({
+      'pomodoros': {
+        'c1': {
+          'running': true,
+          'phase': PomodoroPhase.work.name,
+          'phaseStart': start.toIso8601String(),
+        },
+      },
+    });
+    int studied() => LocalDatabase.instance
+        .sessions()
+        .where((s) => s.kind == 'pomodoro')
+        .fold(0, (sum, s) => sum + s.seconds);
+    final before = studied();
+
+    final state = AppState();
+    await state.load();
+    for (var turn = 0; turn < 100 && state.hasAnyActiveSession; turn++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+
+    expect(state.hasAnyActiveSession, isFalse);
+    expect(studied() - before, 4 * 25 * 60);
+    await pumpEventQueue();
+    final saved = await Storage.getActiveSession();
+    final pomodoros = (saved?['pomodoros'] as Map?) ?? const {};
+    expect((pomodoros['c1'] as Map?)?['running'], isNot(isTrue));
+  });
 }
