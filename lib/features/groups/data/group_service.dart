@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:numer_app/features/groups/models/group.dart';
 import 'package:numer_app/features/groups/models/group_statistics.dart';
 import 'package:numer_app/features/groups/data/group_aggregation_service.dart';
+import 'package:numer_app/features/groups/data/member_ranking.dart';
 import 'package:numer_app/features/groups/data/public_profile_source.dart';
 import 'package:numer_app/features/groups/data/join_failure.dart';
 import 'package:numer_app/features/groups/data/known_memberships.dart';
@@ -101,7 +102,9 @@ class GroupService {
     StatisticsPeriod period,
   ) {
     _dropOtherAccountCaches();
-    final cacheKey = '${groupId}_${period.index}';
+    // a stream still open from last week does not answer for this one
+    final since = period.getDateRange(DateTime.now()).$1;
+    final cacheKey = '${groupId}_${period.index}_$since';
     final existing = _statsCache[cacheKey];
     if (existing != null) return existing;
 
@@ -214,23 +217,9 @@ class GroupService {
       final updatedMembers = List<MemberStudyData>.from(current);
       updatedMembers[index] = updatedMember;
 
-      // Sort by seconds to ensure exact ranking
-      updatedMembers.sort(
-        (a, b) => b.studyTimeSeconds.compareTo(a.studyTimeSeconds),
+      final newStats = lastStats!.copyWith(
+        members: rankMembers(updatedMembers, uid),
       );
-
-      final leaderId = updatedMembers.isNotEmpty
-          ? updatedMembers.first.userId
-          : null;
-      final normalized = updatedMembers
-          .map(
-            (m) => m.copyWith(
-              isLeader: leaderId != null && m.userId == leaderId,
-              isCurrentUser: m.userId == uid,
-            ),
-          )
-          .toList();
-      final newStats = lastStats!.copyWith(members: normalized);
       lastStats = newStats;
       if (!controller.isClosed) {
         controller.add(newStats);
@@ -265,7 +254,7 @@ class GroupService {
         .doc(groupId)
         .collection('aggregates')
         .orderBy(orderField, descending: true)
-        .limit(100);
+        .limit(leaderboardLimit);
 
     aggregatesSub = aggregatesQuery.snapshots().listen((snapshot) async {
       try {
@@ -313,24 +302,9 @@ class GroupService {
           }),
         );
 
-        // Sort by seconds to ensure exact ranking
-        members.sort(
-          (a, b) => b.studyTimeSeconds.compareTo(a.studyTimeSeconds),
-        );
-
-        final leaderId = members.isNotEmpty ? members.first.userId : null;
-        final normalized = members
-            .map(
-              (m) => m.copyWith(
-                isLeader: leaderId != null && m.userId == leaderId,
-                isCurrentUser: m.userId == uid,
-              ),
-            )
-            .toList();
-
         final stats = GroupStatistics(
           groupId: groupId,
-          members: normalized,
+          members: rankMembers(members, uid),
           periodStart: periodRange.$1,
           periodEnd: periodRange.$2,
         );
