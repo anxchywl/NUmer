@@ -363,24 +363,15 @@
   "groupAloneNote": "Anyone can find this group",
   "groupNudgeTooSoon": "You already nudged this person. Try again later.",
   "noGroupsYet": "You're not in any groups yet",
-  "noSearchResults": "No groups found.",
-  "groupsEmpty": "You are not in a group yet.",
-  "publicGroupsEmpty": "No public groups yet.",
+  "noSearchResults": "No groups found",
+  "groupsEmpty": "You are not in a group yet",
+  "publicGroupsEmpty": "No public groups yet",
   "groupsLoadError": "Could not load groups.",
   "createOrJoinPrompt": "Create a new group or join an existing one to collaborate with others",
   "signInPrompt": "Sign in to explore groups.",
-  "errorLoadingMemberships": "Error loading memberships: {error}",
-  "@errorLoadingMemberships": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "findPublicGroupHint": "Find a group...",
+  "findPublicGroupHint": "Find a group",
   "searchResults": "Search results",
-  "joinedSuccessfully": "Joined group successfully",
-  "joinedPrivateSuccessfully": "Joined private group successfully",
+  "joinedSuccessfully": "You joined the group",
   "joinGroupDialogTitle": "Join {groupName}",
   "@joinGroupDialogTitle": {
     "placeholders": {
@@ -390,7 +381,7 @@
     }
   },
   "joinGroupDialogMessage": "Enter the join code to access this private group.",
-  "joinCodeHint": "e.g. ABC123",
+  "joinCodeHint": "e.g. ABC12345",
   "joinCodeWrong": "This code does not work",
   "publicGroups": "Public groups",
   "joinLimitReached": "You can join up to 10 groups a day. Try again tomorrow.",
@@ -403,16 +394,9 @@
       }
     }
   },
-  "joinError": "Could not join group: {error}",
-  "@joinError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "noDescription": "No description provided.",
-  "membersCount": "{count} members",
+  "joinError": "Could not join the group. Try again.",
+  "noDescription": "No description provided",
+  "membersCount": "{count, plural, one{{count} member} other{{count} members}}",
   "@membersCount": {
     "placeholders": {
       "count": {
@@ -420,11 +404,9 @@
       }
     }
   },
-  "yourGroup": "Your group",
   "administrator": "Admin",
   "memberLabel": "Member",
   "unableToLoadGroup": "Unable to load group data",
-  "checkConnection": "Please check your internet connection",
   "retry": "Retry",
   "groupNotFound": "Group not found or was deleted.",
   "signInToManage": "You need to be signed in to manage this group.",
@@ -439,7 +421,6 @@
   "saveChanges": "Save changes",
   "membersTitle": "Members",
   "unableToLoadMembers": "Unable to load member list",
-  "checkConnectionTryAgain": "Please check your connection and try again",
   "noMembersYetLabel": "No members yet.",
   "youAdmin": "You (admin)",
   "youMember": "You",
@@ -449,73 +430,19 @@
   "removeMemberAction": "Remove",
   "memberRemoved": "Member removed",
   "groupUpdated": "Group updated",
-  "failedToUpdateGroup": "Failed to update group: {error}",
-  "@failedToUpdateGroup": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "failedToDeleteGroup": "Failed to delete group: {error}",
-  "@failedToDeleteGroup": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "failedToLeaveGroup": "Failed to leave group: {error}",
-  "@failedToLeaveGroup": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "failedToRemoveMember": "Failed to remove member: {error}",
-  "@failedToRemoveMember": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "failedToUpdateGroup": "Could not update the group. Try again.",
+  "failedToDeleteGroup": "Could not delete the group. Try again.",
+  "failedToLeaveGroup": "Could not leave the group. Try again.",
+  "failedToRemoveMember": "Could not remove the member. Try again.",
   "groupCodeLabel": "Group code",
   "dailyGoal": "Daily",
-  "hUnit": "h",
-  "mUnit": "m",
-  "sUnit": "s",
-  "errorLoadingLeaderboard": "Error loading leaderboard: {error}",
-  "@errorLoadingLeaderboard": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "errorLoadingLeaderboard": "Could not load the leaderboard.",
   "courseHiddenFromLeaderboard": "Course is hidden from the leaderboard.",
   "courseVisibleInLeaderboard": "Course is visible in the leaderboard.",
   "hideFromLeaderboard": "Hide from Leaderboard",
   "unhideFromLeaderboard": "Unhide from Leaderboard",
   "noDataAvailable": "No data available for this period",
   "groupLeaderboard": "Group leaderboard",
-  "rankLabel": "#{rank}",
-  "@rankLabel": {
-    "placeholders": {
-      "rank": {
-        "type": "int"
-      }
-    }
-  },
-  "failedToLoadUserData": "Failed to load user data: {error}",
-  "@failedToLoadUserData": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "sun": "Sun",
   "mon": "Mon",
   "sunday": "Sunday",
@@ -710,18 +637,8 @@
     }
   },
   "memberCannotReceiveNudges": "This member cannot receive nudges yet.",
-  "nudgeSent": "Nudge sent.",
-  "failedToSendNudge": "Failed to send nudge: {error}",
-  "@failedToSendNudge": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "cannotNudgeSelf": "You cannot nudge yourself.",
   "userProhibitedNudge": "This user has disabled nudges.",
-  "leaderboardHintMessage": "• You can tap any user in the leaderboard to view their study time.\n• Tap the hand icon next to a friend’s avatar to nudge him.",
   "habitsNavLabel": "Habits",
   "habitStatistics": "Habit statistics",
   "habitsTabProgress": "Progress",

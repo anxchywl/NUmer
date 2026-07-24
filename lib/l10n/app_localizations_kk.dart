@@ -755,13 +755,13 @@ class AppLocalizationsKk extends AppLocalizations {
   String get noGroupsYet => 'Сіз әлі бірде-бір топқа кірмедіңіз';
 
   @override
-  String get noSearchResults => 'Топтар табылмады.';
+  String get noSearchResults => 'Топтар табылмады';
 
   @override
-  String get groupsEmpty => 'Сіз әзірге ешбір топта емессіз.';
+  String get groupsEmpty => 'Сіз әзірге ешбір топта емессіз';
 
   @override
-  String get publicGroupsEmpty => 'Әзірге ашық топ жоқ.';
+  String get publicGroupsEmpty => 'Әзірге ашық топ жоқ';
 
   @override
   String get groupsLoadError => 'Топтарды жүктеу мүмкін болмады.';
@@ -774,21 +774,13 @@ class AppLocalizationsKk extends AppLocalizations {
   String get signInPrompt => 'Топтарды көру үшін кіріңіз.';
 
   @override
-  String errorLoadingMemberships(String error) {
-    return 'Мүшелік жүктелмеді: $error';
-  }
-
-  @override
-  String get findPublicGroupHint => 'Топты табу...';
+  String get findPublicGroupHint => 'Топты табу';
 
   @override
   String get searchResults => 'Іздеу нәтижелері';
 
   @override
-  String get joinedSuccessfully => 'Топқа сәтті қосылдыңыз';
-
-  @override
-  String get joinedPrivateSuccessfully => 'Жабық топқа сәтті қосылдыңыз';
+  String get joinedSuccessfully => 'Сіз топқа қосылдыңыз';
 
   @override
   String joinGroupDialogTitle(String groupName) {
@@ -800,7 +792,7 @@ class AppLocalizationsKk extends AppLocalizations {
       'Осы жабық топқа кіру үшін қосылу кодын енгізіңіз.';
 
   @override
-  String get joinCodeHint => 'мысалы, ABC123';
+  String get joinCodeHint => 'мысалы, ABC12345';
 
   @override
   String get joinCodeWrong => 'Бұл код жарамайды';
@@ -822,20 +814,15 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String joinError(String error) {
-    return 'Топқа қосылу мүмкін болмады: $error';
-  }
+  String get joinError => 'Топқа қосылу мүмкін болмады. Қайталап көріңіз.';
 
   @override
-  String get noDescription => 'Сипаттама жоқ.';
+  String get noDescription => 'Сипаттама жоқ';
 
   @override
   String membersCount(int count) {
     return '$count қатысушы';
   }
-
-  @override
-  String get yourGroup => 'Сіздің тобыңыз';
 
   @override
   String get administrator => 'Админ';
@@ -845,9 +832,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get unableToLoadGroup => 'Топ деректерін жүктеу мүмкін болмады';
-
-  @override
-  String get checkConnection => 'Интернет байланысын тексеріңіз';
 
   @override
   String get retry => 'Қайталау';
@@ -893,9 +877,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get unableToLoadMembers => 'Қатысушылар тізімін жүктеу мүмкін болмады';
 
   @override
-  String get checkConnectionTryAgain => 'Байланысты тексеріп, қайта көріңіз';
-
-  @override
   String get noMembersYetLabel => 'Әлі қатысушы жоқ.';
 
   @override
@@ -924,24 +905,20 @@ class AppLocalizationsKk extends AppLocalizations {
   String get groupUpdated => 'Топ жаңартылды';
 
   @override
-  String failedToUpdateGroup(String error) {
-    return 'Топты жаңарту мүмкін болмады: $error';
-  }
+  String get failedToUpdateGroup =>
+      'Топты жаңарту мүмкін болмады. Қайталап көріңіз.';
 
   @override
-  String failedToDeleteGroup(String error) {
-    return 'Топты жою мүмкін болмады: $error';
-  }
+  String get failedToDeleteGroup =>
+      'Топты жою мүмкін болмады. Қайталап көріңіз.';
 
   @override
-  String failedToLeaveGroup(String error) {
-    return 'Топтан шығу мүмкін болмады: $error';
-  }
+  String get failedToLeaveGroup =>
+      'Топтан шығу мүмкін болмады. Қайталап көріңіз.';
 
   @override
-  String failedToRemoveMember(String error) {
-    return 'Қатысушыны жою мүмкін болмады: $error';
-  }
+  String get failedToRemoveMember =>
+      'Қатысушыны жою мүмкін болмады. Қайталап көріңіз.';
 
   @override
   String get groupCodeLabel => 'Топ коды';
@@ -950,18 +927,8 @@ class AppLocalizationsKk extends AppLocalizations {
   String get dailyGoal => 'Күндік';
 
   @override
-  String get hUnit => 'сағ';
-
-  @override
-  String get mUnit => 'мин';
-
-  @override
-  String get sUnit => 'с';
-
-  @override
-  String errorLoadingLeaderboard(String error) {
-    return 'Көшбасшылар тақтасын жүктеу қатесі: $error';
-  }
+  String get errorLoadingLeaderboard =>
+      'Көшбасшылар тақтасын жүктеу мүмкін болмады.';
 
   @override
   String get courseHiddenFromLeaderboard =>
@@ -982,16 +949,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get groupLeaderboard => 'Көшбасшылар тақтасы';
-
-  @override
-  String rankLabel(int rank) {
-    return '#$rank';
-  }
-
-  @override
-  String failedToLoadUserData(String error) {
-    return 'Пайдаланушы деректерін жүктеу қатесі: $error';
-  }
 
   @override
   String get sun => 'Жс';
@@ -1452,23 +1409,11 @@ class AppLocalizationsKk extends AppLocalizations {
       'Бұл мүше әлі түртпелерді ала алмайды.';
 
   @override
-  String get nudgeSent => 'Түртпе жіберілді.';
-
-  @override
-  String failedToSendNudge(String error) {
-    return 'Түртпе жіберу сәтсіз аяқталды: $error';
-  }
-
-  @override
   String get cannotNudgeSelf => 'Өзіңізді түртпелей алмайсыз.';
 
   @override
   String get userProhibitedNudge =>
       'Бұл пайдаланушы түртпелерді өшіріп тастаған.';
-
-  @override
-  String get leaderboardHintMessage =>
-      '• Оқу уақытын көру үшін көшбасшылар тақтасындағы кез келген пайдаланушыны басуға болады.\n• Мүшені түрту үшін оның аватарының жанындағы қол белгішесін басыңыз.';
 
   @override
   String get habitsNavLabel => 'Әдеттер';
