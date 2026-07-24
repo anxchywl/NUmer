@@ -5,8 +5,6 @@ import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/home/faces/group/group_face.dart';
 import 'package:numer_app/features/home/faces/group/group_face_data.dart';
 import 'package:numer_app/features/home/faces/group/group_face_view.dart';
-import 'package:numer_app/features/home/faces/group/nudge_button.dart';
-import 'package:numer_app/features/home/faces/group/nudge_painter.dart';
 import 'package:numer_app/features/home/grid/home_widget.dart';
 import 'package:provider/provider.dart';
 

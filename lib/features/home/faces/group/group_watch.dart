@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:numer_app/features/groups/groups.dart';
 
 import 'group_face_data.dart';
-import 'nudge_result.dart';
 
 const _nudgeCooldown = Duration(hours: 1);
 

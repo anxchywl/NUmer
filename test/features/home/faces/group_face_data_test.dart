@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/home/faces/group/group_face_data.dart';
 import 'package:numer_app/features/home/faces/group/group_text.dart';
-import 'package:numer_app/features/home/faces/group/nudge_result.dart';
 import 'package:numer_app/l10n/app_localizations_en.dart';
 import 'package:numer_app/l10n/app_localizations_kk.dart';
 
