@@ -6,11 +6,11 @@ import 'package:numer_app/l10n/app_localizations.dart';
 
 // keeps the way into settings while memberships are loading or failed
 class GroupsStatusView extends StatelessWidget {
-  const GroupsStatusView.loading({super.key}) : error = null;
+  const GroupsStatusView.loading({super.key}) : onRetry = null;
 
-  const GroupsStatusView.error(Object this.error, {super.key});
+  const GroupsStatusView.error({super.key, required VoidCallback this.onRetry});
 
-  final Object? error;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -18,13 +18,16 @@ class GroupsStatusView extends StatelessWidget {
     return CustomScrollView(
       slivers: [
         ShellHeader(title: Text(l10n.groups)),
-        if (error == null)
-          const SliverToBoxAdapter(child: NumerSkeleton())
-        else
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Center(child: Text(l10n.errorLoadingMemberships('$error'))),
-          ),
+        SliverToBoxAdapter(
+          child: switch (onRetry) {
+            null => const NumerSkeleton(),
+            final onRetry => NumerErrorState(
+              message: l10n.groupsLoadError,
+              retryLabel: l10n.retry,
+              onRetry: onRetry,
+            ),
+          },
+        ),
       ],
     );
   }
