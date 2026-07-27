@@ -655,10 +655,45 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createGroupTitle => 'Создать группу';
 
   @override
-  String get joinGroup => 'Присоедиться';
+  String get createGroupHeading => 'Создайте сообщество';
+
+  @override
+  String get createGroupNote =>
+      'Место, где друзья и однокурсники занимаются вместе';
+
+  @override
+  String get createGroupDetails => 'О группе';
+
+  @override
+  String get createGroupAbout => 'О чём эта группа?';
+
+  @override
+  String get createGroupPrivacy => 'Приватность';
+
+  @override
+  String get createGroupCode => 'Код доступа';
+
+  @override
+  String get createGroupCodeNote => 'Этот код понадобится участникам для входа';
+
+  @override
+  String get createGroupAction => 'Создать сообщество';
+
+  @override
+  String get createGroupDone => 'Группа создана';
+
+  @override
+  String get createGroupFailed =>
+      'Не удалось создать группу. Попробуйте ещё раз.';
+
+  @override
+  String get joinGroup => 'Присоединиться';
 
   @override
   String get groupName => 'Название группы';
+
+  @override
+  String get groupNameRequired => 'Введите название группы';
 
   @override
   String get description => 'Описание';
@@ -688,16 +723,48 @@ class AppLocalizationsRu extends AppLocalizations {
   String get groupSettings => 'Настройки группы';
 
   @override
+  String groupRange(String start, String end) {
+    return 'с $start по $end';
+  }
+
+  @override
+  String groupPlace(int place) {
+    return 'Место $place';
+  }
+
+  @override
+  String get groupStudyingNow => 'сейчас занимается';
+
+  @override
+  String get groupInvite => 'Пригласите друзей по коду';
+
+  @override
+  String get groupCopyCode => 'Копировать';
+
+  @override
+  String get groupCodeCopied => 'Скопировано';
+
+  @override
+  String get groupAlone => 'Здесь пока никого нет';
+
+  @override
+  String get groupAloneNote => 'Эту группу может найти любой';
+
+  @override
+  String get groupNudgeTooSoon =>
+      'Вы уже подтолкнули этого участника. Попробуйте позже.';
+
+  @override
   String get noGroupsYet => 'Вы еще не состоите ни в одной группе';
 
   @override
-  String get noSearchResults => 'Группы не найдены.';
+  String get noSearchResults => 'Группы не найдены';
 
   @override
-  String get groupsEmpty => 'Вы пока не состоите в группе.';
+  String get groupsEmpty => 'Вы пока не состоите в группе';
 
   @override
-  String get publicGroupsEmpty => 'Публичных групп пока нет.';
+  String get publicGroupsEmpty => 'Публичных групп пока нет';
 
   @override
   String get groupsLoadError => 'Не удалось загрузить группы.';
@@ -710,22 +777,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get signInPrompt => 'Войдите, чтобы исследовать группы.';
 
   @override
-  String errorLoadingMemberships(String error) {
-    return 'Ошибка загрузки членства: $error';
-  }
-
-  @override
-  String get findPublicGroupHint => 'Найти группу...';
+  String get findPublicGroupHint => 'Найти группу';
 
   @override
   String get searchResults => 'Результаты поиска';
 
   @override
-  String get joinedSuccessfully => 'Вы успешно вступили в группу';
-
-  @override
-  String get joinedPrivateSuccessfully =>
-      'Вы успешно вступили в закрытую группу';
+  String get joinedSuccessfully => 'Вы вступили в группу';
 
   @override
   String joinGroupDialogTitle(String groupName) {
@@ -737,7 +795,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Введите код доступа для входа в эту закрытую группу.';
 
   @override
-  String get joinCodeHint => 'например, ABC123';
+  String get joinCodeHint => 'например, ABC12345';
+
+  @override
+  String get joinCodeWrong => 'Этот код не подходит';
 
   @override
   String get publicGroups => 'Публичные группы';
@@ -756,20 +817,15 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String joinError(String error) {
-    return 'Не удалось вступить в группу: $error';
-  }
+  String get joinError => 'Не удалось вступить в группу. Попробуйте ещё раз.';
 
   @override
-  String get noDescription => 'Описание отсутствует.';
+  String get noDescription => 'Описание отсутствует';
 
   @override
   String membersCount(int count) {
     return 'Участников: $count';
   }
-
-  @override
-  String get yourGroup => 'Ваша группа';
 
   @override
   String get administrator => 'Админ';
@@ -779,9 +835,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get unableToLoadGroup => 'Не удалось загрузить данные группы';
-
-  @override
-  String get checkConnection => 'Пожалуйста, проверьте интернет-соединение';
 
   @override
   String get retry => 'Повторить';
@@ -828,10 +881,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get unableToLoadMembers => 'Не удалось загрузить список участников';
 
   @override
-  String get checkConnectionTryAgain =>
-      'Пожалуйста, проверьте соединение и попробуйте снова';
-
-  @override
   String get noMembersYetLabel => 'Участников пока нет.';
 
   @override
@@ -851,30 +900,29 @@ class AppLocalizationsRu extends AppLocalizations {
       'Удалить этого участника из группы? Он потеряет доступ немедленно.';
 
   @override
+  String get removeMemberAction => 'Удалить';
+
+  @override
   String get memberRemoved => 'Участник удален';
 
   @override
   String get groupUpdated => 'Группа обновлена';
 
   @override
-  String failedToUpdateGroup(String error) {
-    return 'Ошибка обновления группы: $error';
-  }
+  String get failedToUpdateGroup =>
+      'Не удалось обновить группу. Попробуйте ещё раз.';
 
   @override
-  String failedToDeleteGroup(String error) {
-    return 'Ошибка удаления группы: $error';
-  }
+  String get failedToDeleteGroup =>
+      'Не удалось удалить группу. Попробуйте ещё раз.';
 
   @override
-  String failedToLeaveGroup(String error) {
-    return 'Ошибка выхода из группы: $error';
-  }
+  String get failedToLeaveGroup =>
+      'Не удалось покинуть группу. Попробуйте ещё раз.';
 
   @override
-  String failedToRemoveMember(String error) {
-    return 'Ошибка удаления участника: $error';
-  }
+  String get failedToRemoveMember =>
+      'Не удалось удалить участника. Попробуйте ещё раз.';
 
   @override
   String get groupCodeLabel => 'Код группы';
@@ -883,18 +931,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dailyGoal => 'В день';
 
   @override
-  String get hUnit => 'ч';
-
-  @override
-  String get mUnit => 'м';
-
-  @override
-  String get sUnit => 'с';
-
-  @override
-  String errorLoadingLeaderboard(String error) {
-    return 'Ошибка загрузки таблицы лидеров: $error';
-  }
+  String get errorLoadingLeaderboard => 'Не удалось загрузить таблицу лидеров.';
 
   @override
   String get courseHiddenFromLeaderboard => 'Курс скрыт из таблицы лидеров';
@@ -913,16 +950,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get groupLeaderboard => 'Таблица лидеров';
-
-  @override
-  String rankLabel(int rank) {
-    return '#$rank';
-  }
-
-  @override
-  String failedToLoadUserData(String error) {
-    return 'Ошибка загрузки данных пользователя: $error';
-  }
 
   @override
   String get sun => 'Вс';
@@ -1397,22 +1424,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Этот участник пока не может получать уведомления.';
 
   @override
-  String get nudgeSent => 'Уведомление отправлено.';
-
-  @override
-  String failedToSendNudge(String error) {
-    return 'Не удалось отправить уведомление: $error';
-  }
-
-  @override
   String get cannotNudgeSelf => 'Вы не можете подтолкнуть самого себя.';
 
   @override
   String get userProhibitedNudge => 'Этот пользователь отключил уведомления.';
-
-  @override
-  String get leaderboardHintMessage =>
-      '• Вы можете нажать на любого пользователя в таблице лидеров, чтобы просмотреть его время обучения.\n• Нажмите на иконку руки рядом с аватаркой участника, чтобы подтолкнуть его.';
 
   @override
   String get habitsNavLabel => 'Привычки';

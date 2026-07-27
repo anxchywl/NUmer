@@ -55,8 +55,10 @@ void main() {
     }
     final en = lookupAppLocalizations(const Locale('en'));
     expect(
-      joinErrorText(en, Exception('x')),
-      en.joinError(Exception('x').toString()),
+      joinErrorText(en, const JoinFailed('Incorrect join code.')),
+      en.joinCodeWrong,
     );
+    expect(joinErrorText(en, const JoinFailed('internal')), en.joinError);
+    expect(joinErrorText(en, Exception('x')), en.joinError);
   });
 }

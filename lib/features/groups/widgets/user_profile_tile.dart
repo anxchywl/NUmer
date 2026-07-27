@@ -1,124 +1,107 @@
 import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/features/account/account.dart';
-import 'package:numer_app/features/groups/data/public_profile_source.dart';
-import 'package:numer_app/features/groups/models/public_profile.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
-// list tile that streams a member's public profile (avatar, name, major/goal)
+import '../data/public_profile_source.dart';
+import '../models/public_profile.dart';
+
+// a longer label breaks into lines and leaves the name its room
+const _labelRoom = 120.0;
+
+// a tile that follows the public profile of a member
 class UserProfileTile extends StatefulWidget {
   const UserProfileTile({
     super.key,
     required this.userId,
-    this.subtitle,
-    this.trailing,
-    this.showOnlyMajor = false,
+    this.label,
+    this.actions = const [],
   });
 
   final String userId;
-  final Widget? subtitle;
-  final Widget? trailing;
-  final bool showOnlyMajor;
+  final Widget? label;
+  final List<Widget> actions;
 
   @override
   State<UserProfileTile> createState() => _UserProfileTileState();
 }
 
-class _UserProfileTileState extends State<UserProfileTile> {
-  late Stream<PublicProfile?> _profileStream;
+// kept while scrolled away, so names do not load again on the way back
+class _UserProfileTileState extends State<UserProfileTile>
+    with AutomaticKeepAliveClientMixin {
+  late Stream<PublicProfile?> _profile = _watch();
 
   @override
-  void initState() {
-    super.initState();
-    _profileStream = _watchProfile();
-  }
+  bool get wantKeepAlive => true;
 
   @override
   void didUpdateWidget(UserProfileTile oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.userId != widget.userId) _profileStream = _watchProfile();
+    if (oldWidget.userId != widget.userId) _profile = _watch();
   }
 
-  Stream<PublicProfile?> _watchProfile() =>
+  Stream<PublicProfile?> _watch() =>
       context.read<PublicProfileSource>().watch(widget.userId);
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return StreamBuilder<PublicProfile?>(
-      stream: _profileStream,
-      builder: (context, snapshot) {
-        final profile = snapshot.hasError ? null : snapshot.data;
-        final profileName = profile?.profileName ?? '';
-        final name = profileName.isEmpty
-            ? AppLocalizations.of(context)!.memberFallbackName
-            : profileName;
+      stream: _profile,
+      builder: (context, snapshot) =>
+          _tile(context, snapshot.hasError ? null : snapshot.data),
+    );
+  }
 
-        return ListTile(
-          leading: UniversalAvatar(
+  Widget _tile(BuildContext context, PublicProfile? profile) {
+    final known = profile?.profileName ?? '';
+    final name = known.isEmpty
+        ? AppLocalizations.of(context)!.memberFallbackName
+        : known;
+    final major = profile?.major ?? '';
+    return Container(
+      constraints: const BoxConstraints(minHeight: 76),
+      padding: EdgeInsets.fromLTRB(
+        NumerSpace.lg,
+        14,
+        widget.actions.isEmpty ? NumerSpace.lg : NumerSpace.xs,
+        14,
+      ),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(NumerRadius.tile),
+      ),
+      child: Row(
+        children: [
+          UniversalAvatar(
             name: name,
             avatarIndex: profile?.avatarIndex,
             avatarColorValue: profile?.avatarColorValue,
             avatarImageBase64: profile?.avatarImageBase64,
             size: 48,
           ),
-          title: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  name,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  softWrap: true,
-                ),
-              ),
-              if (snapshot.connectionState == ConnectionState.waiting)
-                SizedBox(
-                  width: 12,
-                  height: 12,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Theme.of(context).colorScheme.secondary,
-                  ),
-                ),
-            ],
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: context.text.itemStrong),
+                if (major.isNotEmpty) Text(major, style: context.text.label),
+              ],
+            ),
           ),
-          subtitle: _buildSubtitle(profile),
-          trailing: widget.trailing,
-        );
-      },
-    );
-  }
-
-  // composes major, goal and any custom subtitle, or null when there is nothing to show
-  Widget? _buildSubtitle(PublicProfile? profile) {
-    if (profile == null) return widget.subtitle;
-
-    final major = profile.major;
-    final goal = profile.profileGoal;
-    final subtitle = widget.subtitle;
-    final hasGoal = goal != null && goal.isNotEmpty;
-    final hasMajor = major != null && major.isNotEmpty;
-
-    if (!hasGoal && !hasMajor && subtitle == null) {
-      return null;
-    }
-
-    if (widget.showOnlyMajor) {
-      if (hasMajor) {
-        return Text(major, softWrap: true);
-      }
-      return null;
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (hasMajor) Text(major, softWrap: true),
-        if (hasGoal) Text(goal, softWrap: true),
-        ?subtitle,
-      ],
+          if (widget.label case final label?) ...[
+            const SizedBox(width: NumerSpace.sm),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _labelRoom),
+              child: label,
+            ),
+          ],
+          ...widget.actions,
+        ],
+      ),
     );
   }
 }

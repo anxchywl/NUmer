@@ -33,11 +33,18 @@ class GroupComplaintFooter extends StatelessWidget {
         tabBarClearance(context),
       ),
       child: Center(
-        child: TextButton(
-          onPressed: () => _write(context),
-          child: Text(
-            AppLocalizations.of(context)!.groupComplaint(supportEmail),
-            textAlign: TextAlign.center,
+        child: NumerPressable(
+          onTap: () => _write(context),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            alignment: Alignment.center,
+            child: Text(
+              AppLocalizations.of(context)!.groupComplaint(supportEmail),
+              textAlign: TextAlign.center,
+              style: context.text.labelStrong.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
           ),
         ),
       ),

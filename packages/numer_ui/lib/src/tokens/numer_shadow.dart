@@ -9,4 +9,13 @@ abstract final class NumerShadow {
       blurRadius: 24,
     ),
   ];
+
+  // a soft light around somebody who is studying, never under a surface
+  static List<BoxShadow> halo(Color light) => [
+    BoxShadow(
+      color: light.withValues(alpha: 0.55),
+      blurRadius: 14,
+      spreadRadius: 5,
+    ),
+  ];
 }

@@ -55,23 +55,15 @@ class GroupFaceData {
     required GroupStatistics stats,
     required String uid,
     required DateTime now,
+    int ownSeconds = 0,
   }) {
-    final members = stats.members;
+    final members = rankedWithYou(stats.members, _you(uid, ownSeconds));
     return GroupFaceData(
       status: GroupFaceStatus.ready,
       name: name,
       mates: [
         for (final (i, member) in members.indexed)
           _mate(member, i + 1, uid, now),
-        // the server lists a new member only after its first aggregate
-        if (members.every((member) => member.userId != uid))
-          GroupMate(
-            id: uid,
-            name: '',
-            rank: members.length + 1,
-            seconds: 0,
-            isYou: true,
-          ),
       ],
     );
   }
@@ -119,6 +111,18 @@ class GroupFaceData {
     return [...mates.take(_shownInRow - 1), you];
   }
 }
+
+MemberStudyData _you(String uid, int seconds) => MemberStudyData(
+  userId: uid,
+  name: '',
+  avatarColorValue: 0,
+  studyTimeSeconds: seconds,
+  todayStudyTimeSeconds: 0,
+  monthStudyTimeSeconds: 0,
+  isLeader: false,
+  isCurrentUser: true,
+  dailyBreakdown: const [],
+);
 
 GroupMate _mate(MemberStudyData member, int rank, String uid, DateTime now) {
   final lastDay = DateTime.tryParse(member.lastStudyDate ?? '');

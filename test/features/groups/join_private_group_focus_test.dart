@@ -1,25 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/features/groups/widgets/group_button.dart';
 import 'package:numer_app/features/groups/widgets/join_private_group_dialog.dart';
 
 import '../../shared/sheet_focus_harness.dart';
 
 void main() {
   testWidgets('the join dialog keeps the code and join', (tester) async {
-    await openSheet(
-      tester,
-      (context) => showDialog<void>(
-        context: context,
-        builder: (_) =>
-            JoinPrivateGroupDialog(groupName: 'Robotics', onJoin: (_) {}),
-      ),
-    );
+    await openSheet(tester, (context) => askJoinCode(context, 'Robotics'));
 
     await typeIn(tester, find.byType(TextField));
 
     expect(find.textContaining('Robotics'), findsNothing);
     expect(find.text('Cancel'), findsNothing);
-    expectAboveKeyboard(tester, find.byType(FilledButton));
+    expectAboveKeyboard(tester, find.byType(GroupButton));
 
     await hideKeyboard(tester);
 

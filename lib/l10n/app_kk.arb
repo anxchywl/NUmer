@@ -299,8 +299,19 @@
   },
   "createGroup": "Топ құру",
   "createGroupTitle": "Топ құру",
+  "createGroupHeading": "Қауымдастық құрыңыз",
+  "createGroupNote": "Достарыңыз бен курстастарыңыз бірге оқитын орын",
+  "createGroupDetails": "Топ туралы",
+  "createGroupAbout": "Бұл топ не туралы?",
+  "createGroupPrivacy": "Құпиялылық",
+  "createGroupCode": "Кіру коды",
+  "createGroupCodeNote": "Қатысушыларға қосылу үшін осы код керек",
+  "createGroupAction": "Қауымдастық құру",
+  "createGroupDone": "Топ құрылды",
+  "createGroupFailed": "Топты құру мүмкін болмады. Қайталап көріңіз.",
   "joinGroup": "Топқа қосылу",
   "groupName": "Топ атауы",
+  "groupNameRequired": "Топ атауын енгізіңіз",
   "description": "Сипаттама",
   "privacy": "Құпиялылық",
   "public": "Ашық",
@@ -310,25 +321,42 @@
   "leaveGroup": "Топтан шығу",
   "deleteGroup": "Топты жою",
   "groupSettings": "Топ баптаулары",
-  "noGroupsYet": "Сіз әлі бірде-бір топқа кірмедіңіз",
-  "noSearchResults": "Топтар табылмады.",
-  "groupsEmpty": "Сіз әзірге ешбір топта емессіз.",
-  "publicGroupsEmpty": "Әзірге ашық топ жоқ.",
-  "groupsLoadError": "Топтарды жүктеу мүмкін болмады.",
-  "createOrJoinPrompt": "Жаңа топ құрыңыз немесе бар топқа қосылып, басқалармен бірлесе жұмыс істеңіз",
-  "signInPrompt": "Топтарды көру үшін кіріңіз.",
-  "errorLoadingMemberships": "Мүшелік жүктелмеді: {error}",
-  "@errorLoadingMemberships": {
+  "groupRange": "{start} мен {end} аралығы",
+  "@groupRange": {
     "placeholders": {
-      "error": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
         "type": "String"
       }
     }
   },
-  "findPublicGroupHint": "Топты табу...",
+  "groupPlace": "{place}-орын",
+  "@groupPlace": {
+    "placeholders": {
+      "place": {
+        "type": "int"
+      }
+    }
+  },
+  "groupStudyingNow": "қазір оқып жатыр",
+  "groupInvite": "Достарыңызды код арқылы шақырыңыз",
+  "groupCopyCode": "Көшіру",
+  "groupCodeCopied": "Көшірілді",
+  "groupAlone": "Мұнда әзірге ешкім жоқ",
+  "groupAloneNote": "Бұл топты кез келген адам таба алады",
+  "groupNudgeTooSoon": "Бұл қатысушыны түртіп қойдыңыз. Кейінірек қайталап көріңіз.",
+  "noGroupsYet": "Сіз әлі бірде-бір топқа кірмедіңіз",
+  "noSearchResults": "Топтар табылмады",
+  "groupsEmpty": "Сіз әзірге ешбір топта емессіз",
+  "publicGroupsEmpty": "Әзірге ашық топ жоқ",
+  "groupsLoadError": "Топтарды жүктеу мүмкін болмады.",
+  "createOrJoinPrompt": "Жаңа топ құрыңыз немесе бар топқа қосылып, басқалармен бірлесе жұмыс істеңіз",
+  "signInPrompt": "Топтарды көру үшін кіріңіз.",
+  "findPublicGroupHint": "Топты табу",
   "searchResults": "Іздеу нәтижелері",
-  "joinedSuccessfully": "Топқа сәтті қосылдыңыз",
-  "joinedPrivateSuccessfully": "Жабық топқа сәтті қосылдыңыз",
+  "joinedSuccessfully": "Сіз топқа қосылдыңыз",
   "joinGroupDialogTitle": "{groupName} тобына қосылу",
   "@joinGroupDialogTitle": {
     "placeholders": {
@@ -338,7 +366,8 @@
     }
   },
   "joinGroupDialogMessage": "Осы жабық топқа кіру үшін қосылу кодын енгізіңіз.",
-  "joinCodeHint": "мысалы, ABC123",
+  "joinCodeHint": "мысалы, ABC12345",
+  "joinCodeWrong": "Бұл код жарамайды",
   "publicGroups": "Ашық топтар",
   "joinLimitReached": "Күніне 10 топқа дейін қосылуға болады. Ертең қайталап көріңіз.",
   "joinTooManyAttempts": "Бұл топқа қосылу әрекеттері тым көп. Кейінірек қайталаңыз.",
@@ -350,15 +379,8 @@
       }
     }
   },
-  "joinError": "Топқа қосылу мүмкін болмады: {error}",
-  "@joinError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "noDescription": "Сипаттама жоқ.",
+  "joinError": "Топқа қосылу мүмкін болмады. Қайталап көріңіз.",
+  "noDescription": "Сипаттама жоқ",
   "membersCount": "{count} қатысушы",
   "@membersCount": {
     "placeholders": {
@@ -367,11 +389,9 @@
       }
     }
   },
-  "yourGroup": "Сіздің тобыңыз",
   "administrator": "Админ",
   "memberLabel": "Қатысушы",
   "unableToLoadGroup": "Топ деректерін жүктеу мүмкін болмады",
-  "checkConnection": "Интернет байланысын тексеріңіз",
   "retry": "Қайталау",
   "groupNotFound": "Топ табылмады немесе жойылды.",
   "signInToManage": "Бұл топты басқару үшін жүйеге кіру керек.",
@@ -386,82 +406,28 @@
   "saveChanges": "Өзгерістерді сақтау",
   "membersTitle": "Қатысушылар",
   "unableToLoadMembers": "Қатысушылар тізімін жүктеу мүмкін болмады",
-  "checkConnectionTryAgain": "Байланысты тексеріп, қайта көріңіз",
   "noMembersYetLabel": "Әлі қатысушы жоқ.",
   "youAdmin": "Сіз (админ)",
   "youMember": "Сіз",
   "youOwner": "Сіз (иесі)",
   "removeMemberTitle": "Қатысушыны жою керек пе?",
   "removeMemberMessage": "Осы қатысушыны топтан жою керек пе? Ол бірден қолжетімділіктен айырылады.",
+  "removeMemberAction": "Жою",
   "memberRemoved": "Қатысушы жойылды",
   "groupUpdated": "Топ жаңартылды",
-  "failedToUpdateGroup": "Топты жаңарту мүмкін болмады: {error}",
-  "@failedToUpdateGroup": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "failedToDeleteGroup": "Топты жою мүмкін болмады: {error}",
-  "@failedToDeleteGroup": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "failedToLeaveGroup": "Топтан шығу мүмкін болмады: {error}",
-  "@failedToLeaveGroup": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "failedToRemoveMember": "Қатысушыны жою мүмкін болмады: {error}",
-  "@failedToRemoveMember": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "failedToUpdateGroup": "Топты жаңарту мүмкін болмады. Қайталап көріңіз.",
+  "failedToDeleteGroup": "Топты жою мүмкін болмады. Қайталап көріңіз.",
+  "failedToLeaveGroup": "Топтан шығу мүмкін болмады. Қайталап көріңіз.",
+  "failedToRemoveMember": "Қатысушыны жою мүмкін болмады. Қайталап көріңіз.",
   "groupCodeLabel": "Топ коды",
   "dailyGoal": "Күндік",
-  "hUnit": "сағ",
-  "mUnit": "мин",
-  "sUnit": "с",
-  "errorLoadingLeaderboard": "Көшбасшылар тақтасын жүктеу қатесі: {error}",
-  "@errorLoadingLeaderboard": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "errorLoadingLeaderboard": "Көшбасшылар тақтасын жүктеу мүмкін болмады.",
   "courseHiddenFromLeaderboard": "Курс көшбасшылар тақтасынан жасырылды",
   "courseVisibleInLeaderboard": "Курс көшбасшылар тақтасында көрінеді",
   "hideFromLeaderboard": "Көшбасшылар тақтасынан жасыру",
   "unhideFromLeaderboard": "Көшбасшылар тақтасында көрсету",
   "noDataAvailable": "Бұл кезеңге дерек жоқ",
   "groupLeaderboard": "Көшбасшылар тақтасы",
-  "rankLabel": "#{rank}",
-  "@rankLabel": {
-    "placeholders": {
-      "rank": {
-        "type": "int"
-      }
-    }
-  },
-  "failedToLoadUserData": "Пайдаланушы деректерін жүктеу қатесі: {error}",
-  "@failedToLoadUserData": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "sun": "Жс",
   "mon": "Дс",
   "sunday": "Жексенбі",
@@ -656,18 +622,8 @@
     }
   },
   "memberCannotReceiveNudges": "Бұл мүше әлі түртпелерді ала алмайды.",
-  "nudgeSent": "Түртпе жіберілді.",
-  "failedToSendNudge": "Түртпе жіберу сәтсіз аяқталды: {error}",
-  "@failedToSendNudge": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "cannotNudgeSelf": "Өзіңізді түртпелей алмайсыз.",
   "userProhibitedNudge": "Бұл пайдаланушы түртпелерді өшіріп тастаған.",
-  "leaderboardHintMessage": "• Оқу уақытын көру үшін көшбасшылар тақтасындағы кез келген пайдаланушыны басуға болады.\n• Мүшені түрту үшін оның аватарының жанындағы қол белгішесін басыңыз.",
   "habitsNavLabel": "Әдеттер",
   "habitStatistics": "Әдеттер статистикасы",
   "habitsTabProgress": "Прогресс",

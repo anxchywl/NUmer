@@ -6,6 +6,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'nudge_painter.dart';
+import 'tab_presence.dart';
 
 const double _target = 48;
 const double _usedOpacity = 0.35;
@@ -22,6 +23,9 @@ class NudgeButton extends StatefulWidget {
     required this.name,
     required this.nudged,
     required this.onTap,
+    this.isStill = false,
+    this.isRefused = false,
+    this.drawn = 22,
   });
 
   // how far the target reaches past the drawn finger
@@ -33,75 +37,53 @@ class NudgeButton extends StatefulWidget {
   // also called while nudged, to say how long the wait is
   final VoidCallback? onTap;
 
+  // only a member who has not studied is worth a poke
+  final bool isStill;
+
+  // a tap says why, so nothing flies off the finger
+  final bool isRefused;
+  final double drawn;
+
   @override
   State<NudgeButton> createState() => _NudgeButtonState();
 }
 
 class _NudgeButtonState extends State<NudgeButton>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, TabPresence {
   late final _poke = AnimationController(vsync: this, duration: _pokeLength);
   late final _burst = AnimationController(vsync: this, duration: _burstLength);
-  late final AppLifecycleListener _lifecycle;
-  ScrollPosition? _tabs;
-  bool _isAwake = true;
   Timer? _next;
 
   bool get _still => MediaQuery.disableAnimationsOf(context);
 
-  // home stays alive behind other tabs, screens and apps
-  bool get _isSeen {
-    final tabs = _tabs;
-    final isInTab =
-        tabs == null ||
-        !tabs.hasPixels ||
-        !tabs.hasViewportDimension ||
-        tabs.pixels < tabs.viewportDimension;
-    return _isAwake && isInTab && TickerMode.of(context);
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _lifecycle = AppLifecycleListener(
-      onHide: () => _wake(false),
-      onShow: () => _wake(true),
-    );
-  }
+  bool get _pokes =>
+      !widget.nudged &&
+      !widget.isStill &&
+      !widget.isRefused &&
+      widget.onTap != null &&
+      !_still &&
+      isPresent;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final tabs = Scrollable.maybeOf(context, axis: Axis.horizontal)?.position;
-    if (tabs != _tabs) {
-      _tabs?.removeListener(_onTabsMoved);
-      _tabs = tabs?..addListener(_onTabsMoved);
-    }
     _plan(_firstPoke);
   }
 
-  void _wake(bool awake) {
-    _isAwake = awake;
-    _plan(_firstPoke);
-  }
-
-  void _onTabsMoved() {
-    if (_isSeen != (_next != null)) _plan(_firstPoke);
+  @override
+  void onPresenceChanged() {
+    if (_pokes != (_next != null)) _plan(_firstPoke);
   }
 
   @override
   void didUpdateWidget(NudgeButton oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.nudged != widget.nudged ||
-        (oldWidget.onTap == null) != (widget.onTap == null)) {
-      _plan(_firstPoke);
-    }
+    onPresenceChanged();
   }
 
   @override
   void dispose() {
     _next?.cancel();
-    _lifecycle.dispose();
-    _tabs?.removeListener(_onTabsMoved);
     _poke.dispose();
     _burst.dispose();
     super.dispose();
@@ -110,7 +92,7 @@ class _NudgeButtonState extends State<NudgeButton>
   void _plan(Duration wait) {
     _next?.cancel();
     _next = null;
-    if (widget.nudged || widget.onTap == null || _still || !_isSeen) return;
+    if (!_pokes) return;
     _next = Timer(wait, () {
       _poke.forward(from: 0);
       _plan(_pokeEvery);
@@ -118,7 +100,7 @@ class _NudgeButtonState extends State<NudgeButton>
   }
 
   void _tap() {
-    if (!widget.nudged && !_still) {
+    if (!widget.nudged && !widget.isRefused && !_still) {
       _poke.value = 0;
       _burst.forward(from: 0);
     }
@@ -154,6 +136,7 @@ class _NudgeButtonState extends State<NudgeButton>
                   ? 1 - (1 - _usedOpacity) * max(0, 2 * _burst.value - 1)
                   : _usedOpacity,
               showRays: !widget.nudged,
+              drawn: widget.drawn,
             ),
           ),
         ),

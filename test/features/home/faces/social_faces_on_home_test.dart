@@ -6,7 +6,6 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/home/faces/gpa/gpa_course_strip.dart';
-import 'package:numer_app/features/home/faces/group/nudge_button.dart';
 import 'package:numer_app/features/home/faces/home_face.dart';
 import 'package:numer_app/features/home/grid/home_widget.dart';
 import 'package:numer_app/features/home/home.dart';

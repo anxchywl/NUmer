@@ -159,11 +159,18 @@ A study module, shown when switched on for you.
   A group has an owner, admins and members; admins manage it, and leaving or deleting a group
   asks first.
 - **Leaderboards** compare study time for today, this week (from Monday) and this month. Hidden
-  courses are left out. They show who is studying now.
+  courses are left out. The first three stand on a podium with a gold cup over the first place,
+  the others follow in rows. A green light around a podium circle, or a green dot in a row,
+  shows who is studying now. Members with equal time keep one order, with the user first.
+  Until the server has counted a new member, their own place there and in the Home widget shows
+  the time stored on the phone. The others see them after their next session.
 - **Member stats:** tapping a member shows their avatar, major, study goal, contact if they
   filled it in, and time per course for the chosen period, without hidden courses.
+- **Alone in a group:** a private group whose admin is its only member shows the join code to
+  copy and send.
 - **Nudges:** a member can send another a push message in the recipient's language, at most one
-  per person per hour and 30 a day. Recipients can turn nudges off in Settings. Signing out removes
+  per person per hour and 30 a day. A finger that cannot be
+  used says why when it is tapped. Recipients can turn nudges off in Settings. Signing out removes
   the phone's push token, and a token stays only with the account that registered it last.
 - A group name or description with a word on the operator's list is replaced by the server
   shortly after it is saved: it returns to its earlier text, or the name becomes "Group" and

@@ -1,0 +1,82 @@
+import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
+
+import 'package:numer_app/l10n/app_localizations.dart';
+
+const _target = 48.0;
+
+// the pill of the groups pages, a spinner takes the place of its words
+class GroupButton extends StatelessWidget {
+  const GroupButton({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.semanticLabel,
+    this.isLoading = false,
+    this.isTonal = false,
+  }) : _height = 52;
+
+  const GroupButton.small({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.semanticLabel,
+    this.isLoading = false,
+    this.isTonal = false,
+  }) : _height = 44;
+
+  final String label;
+
+  // null draws it grey
+  final VoidCallback? onTap;
+  final String? semanticLabel;
+  final bool isLoading;
+  final bool isTonal;
+  final double _height;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isOff = onTap == null && !isLoading;
+    final (fill, ink) = isOff
+        ? (scheme.surfaceContainerHighest, scheme.onSurfaceVariant)
+        : isTonal
+        ? (scheme.secondaryContainer, scheme.onSecondaryContainer)
+        : (scheme.primary, scheme.onPrimary);
+    return NumerPressable(
+      onTap: isLoading ? null : onTap,
+      semanticLabel: isLoading ? null : semanticLabel,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: _target),
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: AnimatedContainer(
+            duration: NumerMotion.of(context, NumerMotion.base),
+            constraints: BoxConstraints(minHeight: _height, minWidth: 112),
+            padding: const EdgeInsets.symmetric(
+              horizontal: NumerSpace.lg,
+              vertical: NumerSpace.sm,
+            ),
+            alignment: _height == 52 ? Alignment.center : null,
+            decoration: BoxDecoration(
+              color: fill,
+              borderRadius: BorderRadius.circular(NumerRadius.full),
+            ),
+            child: IconTheme.merge(
+              data: IconThemeData(color: ink),
+              child: DefaultTextStyle(
+                style: context.text.itemStrong.copyWith(color: ink),
+                child: NumerButtonChild(
+                  label: label,
+                  loading: isLoading,
+                  loadingHint: AppLocalizations.of(context)!.loadingHint,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

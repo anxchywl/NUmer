@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/home/faces/group/group_face_data.dart';
 import 'package:numer_app/features/home/faces/group/group_text.dart';
-import 'package:numer_app/features/home/faces/group/nudge_result.dart';
 import 'package:numer_app/l10n/app_localizations_en.dart';
 import 'package:numer_app/l10n/app_localizations_kk.dart';
 
@@ -36,9 +35,22 @@ void main() {
     expect(gapText(en, _data([member('me', 60)])), 'Only you so far');
   });
 
-  test('you are listed even before the server knows you', () {
-    final data = _data([member('a', 10)]);
-    expect((data.you.rank, data.you.seconds), (2, 0));
+  test('you rank by your own time until the server knows you', () {
+    GroupFaceData data(List<MemberStudyData> members) => GroupFaceData.of(
+      name: 'Calc',
+      stats: statistics(members),
+      uid: 'me',
+      now: DateTime(2026, 12, 4),
+      ownSeconds: 20 * 60,
+    );
+    expect(_data([member('a', 10)]).you.rank, 2);
+
+    final unlisted = data([member('a', 30), member('b', 10)]);
+    expect((unlisted.you.rank, unlisted.you.minutes), (2, 20));
+    expect(unlisted.mates.map((mate) => mate.id), ['a', 'me', 'b']);
+
+    final listed = data([member('a', 30), member('me', 0)]);
+    expect((listed.you.rank, listed.you.minutes), (2, 0));
   });
 
   test('you and one quiet member are kept in view below the podium', () {

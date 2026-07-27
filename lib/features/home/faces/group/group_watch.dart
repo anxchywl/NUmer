@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:numer_app/features/groups/groups.dart';
 
 import 'group_face_data.dart';
-import 'nudge_result.dart';
 
 const _nudgeCooldown = Duration(hours: 1);
 
@@ -15,14 +14,28 @@ const _maximumRetries = 5;
 // firestore answers an unknown query offline before the server could
 const _serverPatience = Duration(seconds: 5);
 
+const _period = StatisticsPeriod.last7Days;
+
 // the first group of an account, live between start and stop
 class GroupWatch extends ChangeNotifier {
-  GroupWatch(this._groups, this.uid, {DateTime Function() now = DateTime.now})
-    : _now = now;
+  GroupWatch(
+    this._groups,
+    this.uid, {
+    required Listenable study,
+    DateTime Function() now = DateTime.now,
+    int Function(String uid, StatisticsPeriod period, DateTime now) ownSeconds =
+        ownStudySeconds,
+  }) : _study = study,
+       _now = now,
+       _readOwnSeconds = ownSeconds;
 
   final GroupService _groups;
   final String uid;
   final DateTime Function() _now;
+
+  // tells when something was studied or hidden here
+  final Listenable _study;
+  final int Function(String, StatisticsPeriod, DateTime) _readOwnSeconds;
 
   StreamSubscription<Object?>? _memberships;
   StreamSubscription<Object?>? _group;
@@ -43,6 +56,10 @@ class GroupWatch extends ChangeNotifier {
   String _name = '';
   GroupStatistics? _stats;
 
+  // your time as stored here, only while the server does not list you
+  int _ownSeconds = 0;
+  bool _followsStudy = false;
+
   String? _nudgeTarget;
   DateTime? _confirmedAt;
 
@@ -53,7 +70,13 @@ class GroupWatch extends ChangeNotifier {
     if (_hasNoGroup) return const GroupFaceData(status: GroupFaceStatus.none);
     final stats = _stats;
     if (stats != null) {
-      return GroupFaceData.of(name: _name, stats: stats, uid: uid, now: _now());
+      return GroupFaceData.of(
+        name: _name,
+        stats: stats,
+        uid: uid,
+        now: _now(),
+        ownSeconds: _ownSeconds,
+      );
     }
     return _failed
         ? GroupFaceData(status: GroupFaceStatus.unavailable, name: _name)
@@ -80,6 +103,7 @@ class GroupWatch extends ChangeNotifier {
     if (_started || uid.isEmpty) return;
     _started = true;
     _retries = 0;
+    _followStudy();
     _listen();
   }
 
@@ -106,6 +130,7 @@ class GroupWatch extends ChangeNotifier {
   }
 
   void _stop() {
+    _leaveStudy();
     _silence?.cancel();
     _memberships?.cancel();
     _memberships = null;
@@ -150,14 +175,15 @@ class GroupWatch extends ChangeNotifier {
       _name = group?.name ?? _name;
       notifyListeners();
     }, onError: onError);
-    _statistics = _groups
-        .watchGroupStatistics(groupId, StatisticsPeriod.last7Days)
-        .listen((stats) {
-          _stats = stats;
-          _failed = false;
-          _followNudgeTarget();
-          notifyListeners();
-        }, onError: onError);
+    _statistics = _groups.watchGroupStatistics(groupId, _period).listen((
+      stats,
+    ) {
+      _stats = stats;
+      _followStudy();
+      _failed = false;
+      _followNudgeTarget();
+      notifyListeners();
+    }, onError: onError);
   }
 
   // an error ends its stream, the next memberships or the timer open it again
@@ -178,6 +204,28 @@ class GroupWatch extends ChangeNotifier {
     } else if (groupId != null && _statistics == null) {
       _enterGroup(groupId);
     }
+  }
+
+  void _followStudy() {
+    final stats = _stats;
+    if (stats == null || isListed(stats.members, uid)) return _leaveStudy();
+    _ownSeconds = _readOwnSeconds(uid, _period, _now());
+    if (_followsStudy) return;
+    _followsStudy = true;
+    _study.addListener(_onStudied);
+  }
+
+  void _leaveStudy() {
+    if (_followsStudy) _study.removeListener(_onStudied);
+    _followsStudy = false;
+  }
+
+  void _onStudied() {
+    final before = _ownSeconds;
+    _followStudy();
+    if (before == _ownSeconds) return;
+    _followNudgeTarget();
+    notifyListeners();
   }
 
   void _followNudgeTarget() {

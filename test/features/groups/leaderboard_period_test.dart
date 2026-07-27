@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/mode_switch.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
+
+import 'groups_harness.dart';
 
 class _FakeGroups implements GroupService {
   final watched = <StatisticsPeriod>[];
@@ -43,8 +47,11 @@ void main() {
     );
     final groups = _FakeGroups();
     await tester.pumpWidget(
-      Provider<GroupService>.value(
-        value: groups,
+      MultiProvider(
+        providers: [
+          Provider<GroupService>.value(value: groups),
+          ChangeNotifierProvider<AppState>(create: (_) => FakeState()),
+        ],
         child: MaterialApp(
           theme: NumerTheme.build(
             seed: Colors.indigo,
@@ -60,7 +67,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(SegmentedButton<StatisticsPeriod>), findsOneWidget);
+    expect(find.byType(ModeSwitch), findsOneWidget);
 
     await tester.tap(find.text('Week'));
     await tester.pumpAndSettle();

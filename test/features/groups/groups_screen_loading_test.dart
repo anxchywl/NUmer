@@ -52,7 +52,7 @@ class _SilentGroups implements GroupService {
   final groups = StreamController<List<Group>>();
 
   @override
-  Stream<List<GroupMembership>> watchUserMemberships(String userId) =>
+  Stream<List<GroupMembership>?> watchKnownMemberships(String userId) =>
       memberships.stream;
 
   @override

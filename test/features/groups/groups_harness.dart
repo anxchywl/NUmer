@@ -1,0 +1,411 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/features/groups/groups.dart';
+import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_ui/numer_ui.dart';
+import 'package:provider/provider.dart';
+
+class FakeState extends ChangeNotifier implements AppState {
+  @override
+  String? get profileName => 'Anuar S';
+
+  @override
+  int? get profileAvatarIndex => null;
+
+  @override
+  int? get profileAvatarColorValue => null;
+
+  @override
+  Uint8List? get profileAvatarImage => null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class FakeUser implements User {
+  FakeUser(this.uid);
+
+  @override
+  final String uid;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class FakeAuth extends ChangeNotifier implements AuthController {
+  User? _user = FakeUser('me');
+
+  @override
+  User? get currentUser => _user;
+
+  void switchTo(String? uid) {
+    _user = uid == null ? null : FakeUser(uid);
+    notifyListeners();
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class FakeProfiles implements PublicProfileSource {
+  FakeProfiles(this.profiles);
+
+  final Map<String, PublicProfile> profiles;
+
+  @override
+  Stream<PublicProfile?> watch(String uid) => Stream.value(profiles[uid]);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+// keeps the last value for a late listener, like a snapshot stream does
+class Live<T> {
+  Live(this._value);
+
+  final _changes = StreamController<T>.broadcast();
+  T _value;
+  Object? error;
+
+  set value(T next) {
+    _value = next;
+    _changes.add(next);
+  }
+
+  Stream<T> watch() {
+    if (error case final error?) return Stream.error(error);
+    late final StreamController<T> out;
+    StreamSubscription<T>? inner;
+    out = StreamController(
+      onListen: () {
+        out.add(_value);
+        inner = _changes.stream.listen(out.add);
+      },
+      onCancel: () => inner?.cancel(),
+    );
+    return out.stream;
+  }
+}
+
+Group aGroup({
+  String id = 'g1',
+  String name = 'Calc study squad',
+  String description = 'Calculus II together',
+  GroupVisibility visibility = GroupVisibility.private,
+  String createdBy = 'me',
+  int memberCount = 6,
+}) => Group(
+  id: id,
+  name: name,
+  description: description,
+  visibility: visibility,
+  createdBy: createdBy,
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+  memberCount: memberCount,
+);
+
+GroupMembership membership({GroupRole role = GroupRole.admin}) =>
+    GroupMembership(groupId: 'g1', role: role, joinedAt: DateTime(2026));
+
+GroupMember groupMember(String id, [GroupRole role = GroupRole.member]) =>
+    GroupMember(userId: id, role: role, joinedAt: DateTime(2026));
+
+MemberStudyData student(
+  String id,
+  int minutes, {
+  String? name,
+  bool isStudying = false,
+  bool allowsNudges = true,
+  bool canReceiveNudges = true,
+  int color = 0xFF7C3AED,
+  Map<String, dynamic>? activeSession,
+}) => MemberStudyData(
+  userId: id,
+  name: name ?? id,
+  avatarColorValue: color,
+  studyTimeSeconds: minutes * 60,
+  todayStudyTimeSeconds: 0,
+  monthStudyTimeSeconds: 0,
+  isLeader: false,
+  isCurrentUser: false,
+  dailyBreakdown: const [],
+  isStudying: isStudying,
+  activeSession: activeSession,
+  allowsNudges: allowsNudges,
+  canReceiveNudges: canReceiveNudges,
+);
+
+class FakeGroups implements GroupService {
+  final memberships = Live<List<GroupMembership>?>([membership()]);
+  final theGroup = Live<Group?>(aGroup());
+  final own = Live<GroupMembership?>(membership());
+  final people = Live<List<GroupMember>>([groupMember('me', GroupRole.admin)]);
+  final publicGroups = Live<List<Group>>([]);
+  final cooldown = Live<DateTime?>(null);
+  final ranking = <StatisticsPeriod, Live<List<MemberStudyData>>>{
+    for (final period in StatisticsPeriod.values) period: Live([]),
+  };
+  final calls = <String>[];
+  final watched = <StatisticsPeriod>[];
+  List<Group> found = [];
+  MemberSubjectStats? memberStats;
+  String? code = 'CALC2026';
+
+  // thrown by every call that changes something
+  Object? failure;
+  Completer<void>? answer;
+
+  Future<void> _call(String name) async {
+    calls.add(name);
+    await answer?.future;
+    if (failure case final failure?) throw failure;
+  }
+
+  @override
+  Stream<List<GroupMembership>?> watchKnownMemberships(String userId) =>
+      memberships.watch();
+
+  @override
+  Stream<Group?> watchGroup(String groupId) => theGroup.watch();
+
+  @override
+  Stream<GroupMembership?> watchMembershipForUser(
+    String userId,
+    String groupId,
+  ) => own.watch();
+
+  @override
+  Stream<List<GroupMember>> watchGroupMembers(String groupId) => people.watch();
+
+  @override
+  Stream<List<Group>> watchPublicGroups() => publicGroups.watch();
+
+  @override
+  Stream<List<Group>> searchGroups(String query) => Stream.value(found);
+
+  @override
+  Stream<DateTime?> watchNudgeCooldown({
+    required String groupId,
+    required String targetUserId,
+  }) => cooldown.watch();
+
+  @override
+  Stream<GroupStatistics> watchGroupStatistics(
+    String groupId,
+    StatisticsPeriod period,
+  ) {
+    watched.add(period);
+    return ranking[period]!.watch().map(
+      (members) => GroupStatistics(
+        groupId: groupId,
+        members: members,
+        periodStart: DateTime(2026),
+        periodEnd: DateTime(2026),
+      ),
+    );
+  }
+
+  @override
+  Future<({MemberSubjectStats stats, DateTime timestamp})?>
+  getCachedMemberSubjectStats({
+    required String groupId,
+    required String userId,
+    required StatisticsPeriod period,
+  }) async => null;
+
+  @override
+  bool isMemberStatsStale({
+    required String groupId,
+    required String userId,
+    required StatisticsPeriod period,
+  }) => false;
+
+  @override
+  Stream<MemberSubjectStats> watchMemberStats({
+    required String groupId,
+    required String targetUserId,
+    required StatisticsPeriod period,
+    bool forceRefresh = false,
+    VoidCallback? onDeltaApplied,
+  }) async* {
+    yield const MemberSubjectStats(totalSeconds: 0, subjectStats: {});
+    if (memberStats case final stats?) {
+      yield stats;
+      onDeltaApplied?.call();
+    }
+  }
+
+  @override
+  Future<String?> getGroupJoinCode(String groupId) async =>
+      code ?? (throw StateError('offline'));
+
+  @override
+  Future<void> sendNudge({
+    required String groupId,
+    required String targetUserId,
+  }) => _call('nudge $targetUserId');
+
+  @override
+  Future<void> joinGroup(String groupId) => _call('join $groupId');
+
+  @override
+  Future<void> joinPrivateGroup(String groupId, String joinCode) =>
+      _call('join $groupId $joinCode');
+
+  @override
+  Future<void> createGroup({
+    required String name,
+    required String description,
+    required GroupVisibility visibility,
+    String? joinCode,
+  }) => _call('create $name|$description|${visibility.name}|$joinCode');
+
+  @override
+  Future<void> updateGroup({
+    required String groupId,
+    String? name,
+    String? description,
+    GroupVisibility? visibility,
+    String? joinCode,
+  }) => _call('update $name|$description|${visibility?.name}|$joinCode');
+
+  @override
+  Future<void> leaveGroup(String groupId) => _call('leave');
+
+  @override
+  Future<void> deleteGroup(String groupId) => _call('delete');
+
+  @override
+  Future<void> promoteToAdmin({
+    required String groupId,
+    required String memberId,
+  }) => _call('promote $memberId');
+
+  @override
+  Future<void> demoteToMember({
+    required String groupId,
+    required String memberId,
+  }) => _call('demote $memberId');
+
+  @override
+  Future<void> removeMember({
+    required String groupId,
+    required String memberId,
+  }) => _call('remove $memberId');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+const people = [
+  ('me', 'Anuar S', 'Computer Science', 590),
+  ('aru', 'Aruzhan', 'Mathematics', 680),
+  ('tim', 'Timur', 'Mechanical Engineering', 125),
+  ('dan', 'Dana', 'Physics', 90),
+  ('ali', 'Alikhan', 'Electrical Engineering', 45),
+  ('zar', 'Zarina', 'Biological Sciences', 0),
+];
+
+FakeProfiles profiles() => FakeProfiles({
+  for (final (id, name, major, _) in people)
+    id: PublicProfile(
+      uid: id,
+      profileName: name,
+      major: major,
+      profileGoal: '2 h a day',
+      profileContact: '@$id',
+    ),
+});
+
+// the six people of the board, for every period
+List<MemberStudyData> board({Set<String> studying = const {'aru', 'ali'}}) => [
+  for (final (id, name, _, minutes) in [
+    ...people,
+  ]..sort((a, b) => b.$4.compareTo(a.$4)))
+    student(
+      id,
+      minutes,
+      name: name,
+      isStudying: studying.contains(id),
+      color: 0xFF000000 | name.hashCode & 0x7F7F7F,
+    ),
+];
+
+void rankAll(FakeGroups groups, List<MemberStudyData> members) {
+  for (final period in groups.ranking.values) {
+    period.value = members;
+  }
+}
+
+Future<FakeAuth> pumpGroups(
+  WidgetTester tester,
+  FakeGroups groups, {
+  Widget home = const GroupsScreen(),
+  Size size = const Size(390, 844),
+  double textScale = 1,
+  String language = 'en',
+  Brightness brightness = Brightness.light,
+  bool reduceMotion = true,
+  String? font,
+  String uid = 'me',
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  tester.view.padding = const FakeViewPadding(top: 47, bottom: 34);
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  final auth = FakeAuth()..switchTo(uid);
+  final theme = NumerTheme.build(
+    seed: const Color(0xFF2F5BA7),
+    brightness: brightness,
+  );
+  await tester.pumpWidget(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider<AppState>(create: (_) => FakeState()),
+        ChangeNotifierProvider<AuthController>.value(value: auth),
+        Provider<GroupService>.value(value: groups),
+        Provider<PublicProfileSource>.value(value: profiles()),
+      ],
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: font == null
+            ? theme
+            : theme.copyWith(
+                textTheme: theme.textTheme.apply(fontFamily: font),
+              ),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: Locale(language),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(disableAnimations: reduceMotion),
+          child: child!,
+        ),
+        home: home,
+      ),
+    ),
+  );
+  await settle(tester);
+  return auth;
+}
+
+Timestamp timestampIn(Duration wait) =>
+    Timestamp.fromDate(DateTime.now().add(wait));
+
+// a light that breathes never settles
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 12; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}

@@ -1288,6 +1288,66 @@ abstract class AppLocalizations {
   /// **'Create a group'**
   String get createGroupTitle;
 
+  /// No description provided for @createGroupHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a community'**
+  String get createGroupHeading;
+
+  /// No description provided for @createGroupNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a space for your friends or classmates to study together'**
+  String get createGroupNote;
+
+  /// No description provided for @createGroupDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Group details'**
+  String get createGroupDetails;
+
+  /// No description provided for @createGroupAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'What is this group about?'**
+  String get createGroupAbout;
+
+  /// No description provided for @createGroupPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy settings'**
+  String get createGroupPrivacy;
+
+  /// No description provided for @createGroupCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Access code'**
+  String get createGroupCode;
+
+  /// No description provided for @createGroupCodeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Members will need this code to join'**
+  String get createGroupCodeNote;
+
+  /// No description provided for @createGroupAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create community'**
+  String get createGroupAction;
+
+  /// No description provided for @createGroupDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Group created'**
+  String get createGroupDone;
+
+  /// No description provided for @createGroupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the group. Try again.'**
+  String get createGroupFailed;
+
   /// No description provided for @joinGroup.
   ///
   /// In en, this message translates to:
@@ -1299,6 +1359,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Group name'**
   String get groupName;
+
+  /// No description provided for @groupNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name for your group'**
+  String get groupNameRequired;
 
   /// No description provided for @description.
   ///
@@ -1354,6 +1420,60 @@ abstract class AppLocalizations {
   /// **'Group settings'**
   String get groupSettings;
 
+  /// No description provided for @groupRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to {end}'**
+  String groupRange(String start, String end);
+
+  /// No description provided for @groupPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place {place}'**
+  String groupPlace(int place);
+
+  /// No description provided for @groupStudyingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'studying now'**
+  String get groupStudyingNow;
+
+  /// No description provided for @groupInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite friends with the code'**
+  String get groupInvite;
+
+  /// No description provided for @groupCopyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get groupCopyCode;
+
+  /// No description provided for @groupCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get groupCodeCopied;
+
+  /// No description provided for @groupAlone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody else is here yet'**
+  String get groupAlone;
+
+  /// No description provided for @groupAloneNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone can find this group'**
+  String get groupAloneNote;
+
+  /// No description provided for @groupNudgeTooSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'You already nudged this person. Try again later.'**
+  String get groupNudgeTooSoon;
+
   /// No description provided for @noGroupsYet.
   ///
   /// In en, this message translates to:
@@ -1363,19 +1483,19 @@ abstract class AppLocalizations {
   /// No description provided for @noSearchResults.
   ///
   /// In en, this message translates to:
-  /// **'No groups found.'**
+  /// **'No groups found'**
   String get noSearchResults;
 
   /// No description provided for @groupsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'You are not in a group yet.'**
+  /// **'You are not in a group yet'**
   String get groupsEmpty;
 
   /// No description provided for @publicGroupsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No public groups yet.'**
+  /// **'No public groups yet'**
   String get publicGroupsEmpty;
 
   /// No description provided for @groupsLoadError.
@@ -1396,16 +1516,10 @@ abstract class AppLocalizations {
   /// **'Sign in to explore groups.'**
   String get signInPrompt;
 
-  /// No description provided for @errorLoadingMemberships.
-  ///
-  /// In en, this message translates to:
-  /// **'Error loading memberships: {error}'**
-  String errorLoadingMemberships(String error);
-
   /// No description provided for @findPublicGroupHint.
   ///
   /// In en, this message translates to:
-  /// **'Find a group...'**
+  /// **'Find a group'**
   String get findPublicGroupHint;
 
   /// No description provided for @searchResults.
@@ -1417,14 +1531,8 @@ abstract class AppLocalizations {
   /// No description provided for @joinedSuccessfully.
   ///
   /// In en, this message translates to:
-  /// **'Joined group successfully'**
+  /// **'You joined the group'**
   String get joinedSuccessfully;
-
-  /// No description provided for @joinedPrivateSuccessfully.
-  ///
-  /// In en, this message translates to:
-  /// **'Joined private group successfully'**
-  String get joinedPrivateSuccessfully;
 
   /// No description provided for @joinGroupDialogTitle.
   ///
@@ -1441,8 +1549,14 @@ abstract class AppLocalizations {
   /// No description provided for @joinCodeHint.
   ///
   /// In en, this message translates to:
-  /// **'e.g. ABC123'**
+  /// **'e.g. ABC12345'**
   String get joinCodeHint;
+
+  /// No description provided for @joinCodeWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'This code does not work'**
+  String get joinCodeWrong;
 
   /// No description provided for @publicGroups.
   ///
@@ -1471,26 +1585,20 @@ abstract class AppLocalizations {
   /// No description provided for @joinError.
   ///
   /// In en, this message translates to:
-  /// **'Could not join group: {error}'**
-  String joinError(String error);
+  /// **'Could not join the group. Try again.'**
+  String get joinError;
 
   /// No description provided for @noDescription.
   ///
   /// In en, this message translates to:
-  /// **'No description provided.'**
+  /// **'No description provided'**
   String get noDescription;
 
   /// No description provided for @membersCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} members'**
+  /// **'{count, plural, one{{count} member} other{{count} members}}'**
   String membersCount(int count);
-
-  /// No description provided for @yourGroup.
-  ///
-  /// In en, this message translates to:
-  /// **'Your group'**
-  String get yourGroup;
 
   /// No description provided for @administrator.
   ///
@@ -1509,12 +1617,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unable to load group data'**
   String get unableToLoadGroup;
-
-  /// No description provided for @checkConnection.
-  ///
-  /// In en, this message translates to:
-  /// **'Please check your internet connection'**
-  String get checkConnection;
 
   /// No description provided for @retry.
   ///
@@ -1600,12 +1702,6 @@ abstract class AppLocalizations {
   /// **'Unable to load member list'**
   String get unableToLoadMembers;
 
-  /// No description provided for @checkConnectionTryAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'Please check your connection and try again'**
-  String get checkConnectionTryAgain;
-
   /// No description provided for @noMembersYetLabel.
   ///
   /// In en, this message translates to:
@@ -1642,6 +1738,12 @@ abstract class AppLocalizations {
   /// **'Remove this member from the group? They will lose access immediately.'**
   String get removeMemberMessage;
 
+  /// No description provided for @removeMemberAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeMemberAction;
+
   /// No description provided for @memberRemoved.
   ///
   /// In en, this message translates to:
@@ -1657,26 +1759,26 @@ abstract class AppLocalizations {
   /// No description provided for @failedToUpdateGroup.
   ///
   /// In en, this message translates to:
-  /// **'Failed to update group: {error}'**
-  String failedToUpdateGroup(String error);
+  /// **'Could not update the group. Try again.'**
+  String get failedToUpdateGroup;
 
   /// No description provided for @failedToDeleteGroup.
   ///
   /// In en, this message translates to:
-  /// **'Failed to delete group: {error}'**
-  String failedToDeleteGroup(String error);
+  /// **'Could not delete the group. Try again.'**
+  String get failedToDeleteGroup;
 
   /// No description provided for @failedToLeaveGroup.
   ///
   /// In en, this message translates to:
-  /// **'Failed to leave group: {error}'**
-  String failedToLeaveGroup(String error);
+  /// **'Could not leave the group. Try again.'**
+  String get failedToLeaveGroup;
 
   /// No description provided for @failedToRemoveMember.
   ///
   /// In en, this message translates to:
-  /// **'Failed to remove member: {error}'**
-  String failedToRemoveMember(String error);
+  /// **'Could not remove the member. Try again.'**
+  String get failedToRemoveMember;
 
   /// No description provided for @groupCodeLabel.
   ///
@@ -1690,29 +1792,11 @@ abstract class AppLocalizations {
   /// **'Daily'**
   String get dailyGoal;
 
-  /// No description provided for @hUnit.
-  ///
-  /// In en, this message translates to:
-  /// **'h'**
-  String get hUnit;
-
-  /// No description provided for @mUnit.
-  ///
-  /// In en, this message translates to:
-  /// **'m'**
-  String get mUnit;
-
-  /// No description provided for @sUnit.
-  ///
-  /// In en, this message translates to:
-  /// **'s'**
-  String get sUnit;
-
   /// No description provided for @errorLoadingLeaderboard.
   ///
   /// In en, this message translates to:
-  /// **'Error loading leaderboard: {error}'**
-  String errorLoadingLeaderboard(String error);
+  /// **'Could not load the leaderboard.'**
+  String get errorLoadingLeaderboard;
 
   /// No description provided for @courseHiddenFromLeaderboard.
   ///
@@ -1749,18 +1833,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Group leaderboard'**
   String get groupLeaderboard;
-
-  /// No description provided for @rankLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'#{rank}'**
-  String rankLabel(int rank);
-
-  /// No description provided for @failedToLoadUserData.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to load user data: {error}'**
-  String failedToLoadUserData(String error);
 
   /// No description provided for @sun.
   ///
@@ -2614,18 +2686,6 @@ abstract class AppLocalizations {
   /// **'This member cannot receive nudges yet.'**
   String get memberCannotReceiveNudges;
 
-  /// No description provided for @nudgeSent.
-  ///
-  /// In en, this message translates to:
-  /// **'Nudge sent.'**
-  String get nudgeSent;
-
-  /// No description provided for @failedToSendNudge.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to send nudge: {error}'**
-  String failedToSendNudge(String error);
-
   /// No description provided for @cannotNudgeSelf.
   ///
   /// In en, this message translates to:
@@ -2637,12 +2697,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This user has disabled nudges.'**
   String get userProhibitedNudge;
-
-  /// No description provided for @leaderboardHintMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'• You can tap any user in the leaderboard to view their study time.\n• Tap the hand icon next to a friend’s avatar to nudge him.'**
-  String get leaderboardHintMessage;
 
   /// No description provided for @habitsNavLabel.
   ///

@@ -4,7 +4,6 @@ import 'package:flutter/rendering.dart';
 
 // the drawing uses the 24 unit canvas of the design
 const double _canvas = 24;
-const double _drawn = 22;
 const double _stroke = 2;
 
 const _burstDistances = [14.0, 12.0, 16.0, 15.0, 16.0, 12.0, 14.0];
@@ -23,6 +22,7 @@ class NudgePainter extends CustomPainter {
     required this.quiet,
     required this.inkOpacity,
     required this.showRays,
+    this.drawn = 22,
   });
 
   // 0 at rest, 1 at the top of a poke
@@ -35,6 +35,7 @@ class NudgePainter extends CustomPainter {
   final Color quiet;
   final double inkOpacity;
   final bool showRays;
+  final double drawn;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -46,7 +47,7 @@ class NudgePainter extends CustomPainter {
   }
 
   void _paintFinger(Canvas canvas, Offset center) {
-    const scale = _drawn / _canvas;
+    final scale = drawn / _canvas;
     final ink = Paint()
       ..color = color.withValues(alpha: inkOpacity)
       ..style = PaintingStyle.stroke
@@ -55,7 +56,7 @@ class NudgePainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round;
     canvas
       ..save()
-      ..translate(center.dx - _drawn / 2, center.dy - _drawn / 2 - 1.5 * poke)
+      ..translate(center.dx - drawn / 2, center.dy - drawn / 2 - 1.5 * poke)
       ..scale(scale)
       ..drawPath(_hand, ink);
     if (showRays) {
@@ -115,7 +116,8 @@ class NudgePainter extends CustomPainter {
       old.accent != accent ||
       old.quiet != quiet ||
       old.inkOpacity != inkOpacity ||
-      old.showRays != showRays;
+      old.showRays != showRays ||
+      old.drawn != drawn;
 }
 
 final Path _hand = _buildHand();

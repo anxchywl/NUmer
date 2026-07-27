@@ -654,10 +654,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createGroupTitle => 'Create a group';
 
   @override
+  String get createGroupHeading => 'Start a community';
+
+  @override
+  String get createGroupNote =>
+      'Create a space for your friends or classmates to study together';
+
+  @override
+  String get createGroupDetails => 'Group details';
+
+  @override
+  String get createGroupAbout => 'What is this group about?';
+
+  @override
+  String get createGroupPrivacy => 'Privacy settings';
+
+  @override
+  String get createGroupCode => 'Access code';
+
+  @override
+  String get createGroupCodeNote => 'Members will need this code to join';
+
+  @override
+  String get createGroupAction => 'Create community';
+
+  @override
+  String get createGroupDone => 'Group created';
+
+  @override
+  String get createGroupFailed => 'Could not create the group. Try again.';
+
+  @override
   String get joinGroup => 'Join group';
 
   @override
   String get groupName => 'Group name';
+
+  @override
+  String get groupNameRequired => 'Enter a name for your group';
 
   @override
   String get description => 'Description';
@@ -687,16 +721,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupSettings => 'Group settings';
 
   @override
+  String groupRange(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String groupPlace(int place) {
+    return 'Place $place';
+  }
+
+  @override
+  String get groupStudyingNow => 'studying now';
+
+  @override
+  String get groupInvite => 'Invite friends with the code';
+
+  @override
+  String get groupCopyCode => 'Copy';
+
+  @override
+  String get groupCodeCopied => 'Copied';
+
+  @override
+  String get groupAlone => 'Nobody else is here yet';
+
+  @override
+  String get groupAloneNote => 'Anyone can find this group';
+
+  @override
+  String get groupNudgeTooSoon =>
+      'You already nudged this person. Try again later.';
+
+  @override
   String get noGroupsYet => 'You\'re not in any groups yet';
 
   @override
-  String get noSearchResults => 'No groups found.';
+  String get noSearchResults => 'No groups found';
 
   @override
-  String get groupsEmpty => 'You are not in a group yet.';
+  String get groupsEmpty => 'You are not in a group yet';
 
   @override
-  String get publicGroupsEmpty => 'No public groups yet.';
+  String get publicGroupsEmpty => 'No public groups yet';
 
   @override
   String get groupsLoadError => 'Could not load groups.';
@@ -709,21 +775,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signInPrompt => 'Sign in to explore groups.';
 
   @override
-  String errorLoadingMemberships(String error) {
-    return 'Error loading memberships: $error';
-  }
-
-  @override
-  String get findPublicGroupHint => 'Find a group...';
+  String get findPublicGroupHint => 'Find a group';
 
   @override
   String get searchResults => 'Search results';
 
   @override
-  String get joinedSuccessfully => 'Joined group successfully';
-
-  @override
-  String get joinedPrivateSuccessfully => 'Joined private group successfully';
+  String get joinedSuccessfully => 'You joined the group';
 
   @override
   String joinGroupDialogTitle(String groupName) {
@@ -735,7 +793,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter the join code to access this private group.';
 
   @override
-  String get joinCodeHint => 'e.g. ABC123';
+  String get joinCodeHint => 'e.g. ABC12345';
+
+  @override
+  String get joinCodeWrong => 'This code does not work';
 
   @override
   String get publicGroups => 'Public groups';
@@ -754,20 +815,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String joinError(String error) {
-    return 'Could not join group: $error';
-  }
+  String get joinError => 'Could not join the group. Try again.';
 
   @override
-  String get noDescription => 'No description provided.';
+  String get noDescription => 'No description provided';
 
   @override
   String membersCount(int count) {
-    return '$count members';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '$count member',
+    );
+    return '$_temp0';
   }
-
-  @override
-  String get yourGroup => 'Your group';
 
   @override
   String get administrator => 'Admin';
@@ -777,9 +839,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unableToLoadGroup => 'Unable to load group data';
-
-  @override
-  String get checkConnection => 'Please check your internet connection';
 
   @override
   String get retry => 'Retry';
@@ -824,10 +883,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unableToLoadMembers => 'Unable to load member list';
 
   @override
-  String get checkConnectionTryAgain =>
-      'Please check your connection and try again';
-
-  @override
   String get noMembersYetLabel => 'No members yet.';
 
   @override
@@ -847,30 +902,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'Remove this member from the group? They will lose access immediately.';
 
   @override
+  String get removeMemberAction => 'Remove';
+
+  @override
   String get memberRemoved => 'Member removed';
 
   @override
   String get groupUpdated => 'Group updated';
 
   @override
-  String failedToUpdateGroup(String error) {
-    return 'Failed to update group: $error';
-  }
+  String get failedToUpdateGroup => 'Could not update the group. Try again.';
 
   @override
-  String failedToDeleteGroup(String error) {
-    return 'Failed to delete group: $error';
-  }
+  String get failedToDeleteGroup => 'Could not delete the group. Try again.';
 
   @override
-  String failedToLeaveGroup(String error) {
-    return 'Failed to leave group: $error';
-  }
+  String get failedToLeaveGroup => 'Could not leave the group. Try again.';
 
   @override
-  String failedToRemoveMember(String error) {
-    return 'Failed to remove member: $error';
-  }
+  String get failedToRemoveMember => 'Could not remove the member. Try again.';
 
   @override
   String get groupCodeLabel => 'Group code';
@@ -879,18 +929,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyGoal => 'Daily';
 
   @override
-  String get hUnit => 'h';
-
-  @override
-  String get mUnit => 'm';
-
-  @override
-  String get sUnit => 's';
-
-  @override
-  String errorLoadingLeaderboard(String error) {
-    return 'Error loading leaderboard: $error';
-  }
+  String get errorLoadingLeaderboard => 'Could not load the leaderboard.';
 
   @override
   String get courseHiddenFromLeaderboard =>
@@ -911,16 +950,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupLeaderboard => 'Group leaderboard';
-
-  @override
-  String rankLabel(int rank) {
-    return '#$rank';
-  }
-
-  @override
-  String failedToLoadUserData(String error) {
-    return 'Failed to load user data: $error';
-  }
 
   @override
   String get sun => 'Sun';
@@ -1389,22 +1418,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This member cannot receive nudges yet.';
 
   @override
-  String get nudgeSent => 'Nudge sent.';
-
-  @override
-  String failedToSendNudge(String error) {
-    return 'Failed to send nudge: $error';
-  }
-
-  @override
   String get cannotNudgeSelf => 'You cannot nudge yourself.';
 
   @override
   String get userProhibitedNudge => 'This user has disabled nudges.';
-
-  @override
-  String get leaderboardHintMessage =>
-      '• You can tap any user in the leaderboard to view their study time.\n• Tap the hand icon next to a friend’s avatar to nudge him.';
 
   @override
   String get habitsNavLabel => 'Habits';
