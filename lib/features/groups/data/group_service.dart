@@ -72,9 +72,6 @@ class GroupService {
     userId,
   ).collection('groupMemberships').orderBy('joinedAt', descending: true);
 
-  Stream<List<GroupMembership>> watchUserMemberships(String userId) =>
-      _membershipsQuery(userId).snapshots().map(membershipsIn);
-
   Stream<List<GroupMembership>?> watchKnownMemberships(String userId) =>
       knownMemberships(_membershipsQuery(userId));
 
