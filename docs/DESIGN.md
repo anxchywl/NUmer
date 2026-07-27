@@ -70,13 +70,18 @@ never literals.
 | Error banner background | `errorContainer` with `onErrorContainer` |
 | Scrim over an image (text on a photo) | `scrim` at alpha 0.5 |
 
-Two semantic colours the scheme lacks come from the theme extension `NumerColors`
+The semantic colours the scheme lacks come from the theme extension `NumerColors`
 (`Theme.of(context).extension<NumerColors>()!`):
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
 | `success` | `0xFF0F6B2E` | `0xFF81C995` | a positive status label, a completed check |
 | `warning` | `0xFF8A4B00` | `0xFFFDD663` | a caution status label |
+| `gold` | `0xFFE2A72E` | `0xFFD6AC4C` | the first place of a leaderboard and its cup |
+| `silver` | `0xFFA9AEB8` | `0xFF9BA0AA` | the second place |
+| `bronze` | `0xFFC48350` | `0xFFB57C50` | the third place |
+| `onMedal` | `0xFF1A1B20` | `0xFF1A1B20` | the number on a medal |
+| `live` | `0xFF4CAF50` | `0xFF4CAF50` | the light of somebody who studies now, never text |
 
 Rules:
 - `info` does not exist; use `primary`.
@@ -160,7 +165,8 @@ half its height (32).
 - Elevation is 0 everywhere, including the floating action. Separation comes from a surface
   role or a 1 px `outlineVariant` divider.
 - No `BoxShadow` in new UI. Two shadows remain: the toast's default and `NumerShadow.lift`,
-  under a Home tile that is held and the bar that belongs to it.
+  under a Home tile that is held and the bar that belongs to it. `NumerShadow.halo` is not a
+  shadow but the green light around somebody who studies ([Groups](#46-groups)).
 - Blur exists in one component, `NumerTabBar`: `surface` at 70% (64% in dark) over a blur of
   22, with a 1 px `onSurface` line at 8%. `check_design` exempts that one file.
 - An element gets at most one of: a fill, a border. Never both, and never a fill plus a
@@ -289,7 +295,7 @@ descriptors as rows. Adding a module never changes the tab bar.
 | Statistics tab | screen pushed from the "This week" tile of Study |
 | History | screen pushed from "See all" on Study, and from a day in Statistics |
 | Habit report download | stays in Statistics |
-| Groups tab, leaderboard, member sheet, manage screen | Groups tab, unchanged |
+| Groups tab, leaderboard, member sheet, manage screen | Groups tab (section 4.6) |
 | Account tab ("Settings") | Settings screen, opened from the avatar |
 | Calendar export | Settings, unchanged |
 | Reflection sheet after a session | unchanged |
@@ -477,6 +483,36 @@ Section "About"
     Row  Version           value: "2.0.0 (33)"
 ```
 
+### 4.6 Groups
+
+```
+NumerShellHeader   title: "Groups"    actions: avatar
+
+Group tile         name, your role                 action: settings, opens Manage group
+Today, Week, Month with the dates under it
+Podium             second, first, third
+Row per member     place, avatar, name, time, finger
+Report line        opens the mail app
+```
+
+- The columns and gaps are those of the redesigned tabs: 18 on each side, 14 between tiles.
+- The first place has a gold cup above a circle of 100, the other two have circles of 80. A ring
+  and a number in the metal of the place go around each. Name and time stand under it.
+- **Studying now** is a green light outside the ring on the podium and a green dot on the avatar
+  in a row. The light breathes; with reduce motion it stays still. The row says "studying now"
+  to a screen reader, so the colour is never alone.
+- A new ranking walks members to their places. Your own row is tinted and your name reads "You".
+- The finger pokes while its tab is shown. It rests on members who studied, are studying or
+  cannot be nudged, and a tap then says why.
+- Without a group: one line of text, "Create group", the search field and the public groups. An
+  empty list is one line of plain text.
+- The member sheet has the avatar, name, major, goal and contact, then the total and a bar per
+  course.
+- Manage group and Create group are pushed pages with their labels in `primary`. "Save changes"
+  is grey until something changed. The owner's action in the bar deletes the group, everybody
+  else's leaves it.
+- A private group asks for its code in a centred box with one field.
+
 ---
 
 ## 5. Components
@@ -569,7 +605,9 @@ cap; pass `scrolls: true` when its content is a plain column. Never call
 `showModalBottomSheet` directly.
 
 `showNumerConfirm`: a sheet with a one-sentence title, at most one sentence of `body`, a
-primary or destructive button, and a text button "Cancel". Use it for every confirmation.
+primary or destructive button, and a text button "Cancel". Use it for every confirmation,
+except in Home and Groups, which ask in the small centred box of `showConfirmBox`
+(`lib/shared/widgets/centred_box.dart`).
 `AlertDialog` is reserved for operating-system permission rationales.
 
 **Focus mode (owner rule, every sheet or dialog with a text field).** While the keyboard is up,
@@ -656,7 +694,8 @@ From `NumerMotion`:
 - Page transitions are the platform defaults. Do not write custom route transitions.
 - Motion exists only to show a change of state. No entrance animation on load, no staggered
   lists, no looping animation, no parallax. The exceptions are the [launch](#73-launch), and
-  on [Home](#41-home) the sway of tiles while editing and the hop in the tour.
+  on [Home](#41-home) the sway of tiles while editing and the hop in the tour, and in
+  [Groups](#46-groups) the breathing light and the finger that pokes.
 - Reduce motion: get durations through `NumerMotion.of(context, token)`, which returns
   `Duration.zero` when `MediaQuery.disableAnimationsOf(context)` is true.
 - Lists use `ListView.builder` or slivers. An animating element sits in a `RepaintBoundary`.
