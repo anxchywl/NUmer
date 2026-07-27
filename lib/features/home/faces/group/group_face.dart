@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
@@ -52,9 +53,15 @@ class _GroupFaceState extends State<GroupFace>
     final uid = context.watch<AuthController>().currentUser?.uid ?? '';
     if (_watch?.uid == uid) return;
     _watch?.dispose();
-    _watch = GroupWatch(context.read<GroupService>(), uid, now: clock)
-      ..watchesNudges = widget.size == HomeWidgetSize.large
-      ..start();
+    _watch =
+        GroupWatch(
+            context.read<GroupService>(),
+            uid,
+            study: context.read<AppState>(),
+            now: clock,
+          )
+          ..watchesNudges = widget.size == HomeWidgetSize.large
+          ..start();
   }
 
   @override

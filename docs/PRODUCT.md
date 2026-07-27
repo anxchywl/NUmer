@@ -162,6 +162,8 @@ A study module, shown when switched on for you.
   courses are left out. The first three stand on a podium with a gold cup over the first place,
   the others follow in rows. A green light around a podium circle, or a green dot in a row,
   shows who is studying now. Members with equal time keep one order, with the user first.
+  Until the server has counted a new member, their own place there and in the Home widget shows
+  the time stored on the phone. The others see them after their next session.
 - **Member stats:** tapping a member shows their avatar, major, study goal, contact if they
   filled it in, and time per course for the chosen period, without hidden courses.
 - **Alone in a group:** a private group whose admin is its only member shows the join code to

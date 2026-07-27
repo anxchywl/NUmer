@@ -6,6 +6,8 @@ export 'models/public_profile.dart';
 export 'data/group_service.dart';
 export 'data/group_aggregation_service.dart';
 export 'data/public_profile_source.dart';
+export 'data/unlisted_member.dart'
+    show isListed, ownStudySeconds, rankedWithYou;
 export 'nudge/nudge_button.dart';
 export 'nudge/nudge_painter.dart';
 export 'nudge/nudge_result.dart';

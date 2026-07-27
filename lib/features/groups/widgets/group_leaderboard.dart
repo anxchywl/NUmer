@@ -14,6 +14,7 @@ import 'package:numer_app/shared/widgets/mode_switch.dart';
 import '../data/group_service.dart';
 import '../data/leaderboard_watch.dart';
 import '../data/member_ranking.dart';
+import '../data/unlisted_member.dart';
 import '../models/group_statistics.dart';
 import 'leaderboard/leaderboard_board.dart';
 import 'user_subjects_bottom_sheet.dart';
@@ -123,11 +124,10 @@ class _GroupLeaderboardState extends State<GroupLeaderboard> {
     final known = _watch.members;
     if (known == null) return const NumerSkeleton();
     final uid = widget.currentUserId;
-    final isListed = known.any((member) => member.userId == uid);
-    // the server lists a new member only after its first aggregate
-    final members = isListed || known.length >= leaderboardLimit
+    // under a full board your place is not known
+    final members = isListed(known, uid) || known.length >= leaderboardLimit
         ? known
-        : rankMembers([...known, _unlisted(uid)], uid);
+        : rankedWithYou(known, _unlisted(uid));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -142,6 +142,7 @@ class _GroupLeaderboardState extends State<GroupLeaderboard> {
     );
   }
 
+  // a session or a hidden course changes the state, so the time follows it
   MemberStudyData _unlisted(String uid) {
     final own = context.watch<AppState>();
     final picture = own.profileAvatarImage;
@@ -151,7 +152,7 @@ class _GroupLeaderboardState extends State<GroupLeaderboard> {
       avatarBase64: picture == null ? null : base64Encode(picture),
       avatarIndex: own.profileAvatarIndex,
       avatarColorValue: own.profileAvatarColorValue ?? 0xFF6366F1,
-      studyTimeSeconds: 0,
+      studyTimeSeconds: ownStudySeconds(uid, _watch.period, DateTime.now()),
       todayStudyTimeSeconds: 0,
       monthStudyTimeSeconds: 0,
       isLeader: false,

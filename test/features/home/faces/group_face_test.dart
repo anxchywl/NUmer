@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/home/faces/group/group_face.dart';
@@ -30,6 +31,7 @@ Future<void> _pump(
   GroupFace(size: size, onOpen: onOpen ?? () {}),
   reduceMotion: reduceMotion,
   providers: [
+    ChangeNotifierProvider<AppState>(create: (_) => FakeState()),
     Provider<GroupService>.value(value: groups),
     ChangeNotifierProvider<AuthController>(create: (_) => FakeAuth()),
   ],
@@ -223,6 +225,7 @@ void main() {
         ).add(tester.binding.clock.now().difference(start)),
       ),
       providers: [
+        ChangeNotifierProvider<AppState>(create: (_) => FakeState()),
         Provider<GroupService>.value(value: groups),
         ChangeNotifierProvider<AuthController>(create: (_) => FakeAuth()),
       ],

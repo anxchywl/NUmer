@@ -355,6 +355,7 @@ Future<FakeAuth> pumpGroups(
   Brightness brightness = Brightness.light,
   bool reduceMotion = true,
   String? font,
+  String uid = 'me',
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -362,7 +363,7 @@ Future<FakeAuth> pumpGroups(
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-  final auth = FakeAuth();
+  final auth = FakeAuth()..switchTo(uid);
   final theme = NumerTheme.build(
     seed: const Color(0xFF2F5BA7),
     brightness: brightness,
