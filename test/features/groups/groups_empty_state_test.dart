@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/groups/groups.dart';
+import 'package:numer_app/features/groups/widgets/group_button.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
@@ -51,7 +52,7 @@ class _FakeGroups implements GroupService {
   bool failPublic;
 
   @override
-  Stream<List<GroupMembership>> watchUserMemberships(String userId) =>
+  Stream<List<GroupMembership>?> watchKnownMemberships(String userId) =>
       Stream.value(const []);
 
   @override
@@ -94,10 +95,10 @@ void main() {
   ) async {
     await _pump(tester, _FakeGroups());
 
-    expect(find.text('You are not in a group yet.'), findsOneWidget);
-    expect(find.text('No public groups yet.'), findsOneWidget);
-    expect(find.byType(FilledButton), findsOneWidget);
-    final button = find.widgetWithText(FilledButton, 'Create group');
+    expect(find.text('You are not in a group yet'), findsOneWidget);
+    expect(find.text('No public groups yet'), findsOneWidget);
+    expect(find.byType(GroupButton), findsOneWidget);
+    final button = find.widgetWithText(GroupButton, 'Create group');
     expect(button, findsOneWidget);
     expect(
       find.descendant(of: button, matching: find.byType(Icon)),
@@ -113,8 +114,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
 
-    expect(find.text('No groups found.'), findsOneWidget);
-    expect(find.text('No public groups yet.'), findsNothing);
+    expect(find.text('No groups found'), findsOneWidget);
+    expect(find.text('No public groups yet'), findsNothing);
   });
 
   testWidgets('a failed list offers a retry', (tester) async {
@@ -126,6 +127,6 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Retry'));
     await tester.pumpAndSettle();
 
-    expect(find.text('No public groups yet.'), findsOneWidget);
+    expect(find.text('No public groups yet'), findsOneWidget);
   });
 }

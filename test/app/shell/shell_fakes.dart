@@ -152,7 +152,7 @@ class _FakeHabits implements HabitService {
 // the shrinking page view lands on groups for a frame before jumping home
 class _FakeGroups implements GroupService {
   @override
-  Stream<List<GroupMembership>> watchUserMemberships(String uid) =>
+  Stream<List<GroupMembership>?> watchKnownMemberships(String uid) =>
       const Stream.empty();
 
   @override

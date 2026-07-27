@@ -45,7 +45,7 @@ void main() {
       return true;
     });
 
-    await tester.tap(find.byType(TextButton));
+    await tester.tap(find.byType(NumerPressable));
     await tester.pump();
 
     expect(opened, [Uri.parse('mailto:numer.app.team@gmail.com')]);
@@ -54,7 +54,7 @@ void main() {
   testWidgets('says so when no mail app opens', (tester) async {
     await _pump(tester, (_) async => false);
 
-    await tester.tap(find.byType(TextButton));
+    await tester.tap(find.byType(NumerPressable));
     await tester.pump();
 
     expect(find.text('Could not open the link.'), findsOneWidget);
