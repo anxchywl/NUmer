@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
+import 'package:numer_app/features/habits/models/habit_progress.dart';
 import 'package:numer_app/features/habits/models/habit_rule.dart';
 
 enum HabitType {
@@ -119,7 +120,7 @@ class Habit {
           "${checkDate.year}-${checkDate.month.toString().padLeft(2, '0')}-${checkDate.day.toString().padLeft(2, '0')}";
       final yesterdayValue = last7[yesterdayKey] ?? 0.0;
 
-      if (yesterdayValue < targetValue) return 0;
+      if (!isMet(yesterdayValue)) return 0;
       return currentStreak;
     }
 
@@ -134,7 +135,7 @@ class Habit {
               "${checkDate.year}-${checkDate.month.toString().padLeft(2, '0')}-${checkDate.day.toString().padLeft(2, '0')}";
           final value = last7[dateKey] ?? 0.0;
 
-          if (value < targetValue) return 0;
+          if (!isMet(value)) return 0;
           return currentStreak;
         }
       }
@@ -156,7 +157,7 @@ class Habit {
               "${checkDate.year}-${checkDate.month.toString().padLeft(2, '0')}-${checkDate.day.toString().padLeft(2, '0')}";
           final value = last7[dateKey] ?? 0.0;
 
-          if (value < targetValue) return 0;
+          if (!isMet(value)) return 0;
           return currentStreak;
         }
       }
@@ -508,7 +509,7 @@ class Habit {
       final entryDate = DateTime(y, m, d);
       // Use inclusive check: periodStart <= entryDate <= periodEnd
       if (!entryDate.isBefore(periodStart) && !entryDate.isAfter(periodEnd)) {
-        if ((completionMap[dateKey] ?? 0.0) >= targetValue) count++;
+        if (isMet(completionMap[dateKey] ?? 0)) count++;
       }
     }
 
@@ -609,53 +610,6 @@ class Habit {
       endDate: DateTime(2100),
       targetValue: targetValue,
       comparator: comparator,
-    );
-  }
-}
-
-class HabitHistoryEntry {
-  final String id;
-  // final DateTime date; // REMOVED: Redundant with ID, but we keep logic to parse ID if needed
-  final DateTime completedAt;
-  final String? note;
-  final double? value;
-  final double? manualValue; // Manual component (non-session time)
-
-  // Helper to get timestamp from ID (for backwards compat)
-  DateTime get timestamp => DateTime.tryParse(id) ?? DateTime.now();
-
-  HabitHistoryEntry({
-    required this.id,
-    required this.completedAt,
-    this.note,
-    this.value,
-    this.manualValue,
-  });
-
-  // Helper to get date from ID
-  DateTime get date {
-    return DateTime.tryParse(id) ?? DateTime.now();
-  }
-
-  factory HabitHistoryEntry.fromFirestore(DocumentSnapshot doc) {
-    final data = doc.data() as Map<String, dynamic>? ?? {};
-
-    DateTime cAt = DateTime.now();
-    // Compact: 't' (Timestamp)
-    // Legacy: 'completedAt' (Timestamp)
-    if (data['t'] != null) {
-      cAt = (data['t'] as Timestamp).toDate();
-    } else if (data['completedAt'] is Timestamp) {
-      cAt = (data['completedAt'] as Timestamp).toDate();
-    }
-
-    return HabitHistoryEntry(
-      id: doc.id,
-      completedAt: cAt,
-      // Compact: 'n' (note), 'v' (value), 'm' (manual)
-      note: data['n'] ?? data['note'],
-      value: (data['v'] ?? data['value'] as num?)?.toDouble(),
-      manualValue: (data['m'] as num?)?.toDouble(),
     );
   }
 }
