@@ -13,8 +13,7 @@
 881 lib/features/groups/screens/manage_group_screen.dart
 1033 lib/features/groups/widgets/group_leaderboard.dart
 441 lib/features/groups/widgets/user_subjects_bottom_sheet.dart
-1232 lib/features/habits/data/habit_service.dart
-661 lib/features/habits/models/habit.dart
+615 lib/features/habits/models/habit.dart
 1121 lib/features/habits/screens/habit_details_screen.dart
 543 lib/features/habits/screens/habits_calendar_screen.dart
 602 lib/features/habits/widgets/habit_logging_sheet.dart

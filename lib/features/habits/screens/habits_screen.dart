@@ -277,7 +277,7 @@ class _HabitsScreenState extends State<HabitsScreen>
           setState(() => _optimisticHabitOrder = order);
 
           // Actual background sync
-          habitService.reorderHabits(uid, oldIndex, newIndex);
+          habitService.setHabitOrder(uid, order);
         },
         onToggle: _toggleHabit,
         onReturn: _recenterIfToday,
