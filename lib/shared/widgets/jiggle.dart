@@ -4,7 +4,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:numer_ui/numer_ui.dart';
 
-// every tile sways on its own beat, so the grid never moves as one
+// every tile sways on its own beat, so they never move as one
 class JiggleSway {
   JiggleSway.random(Size size, [Random? random])
     : this._(size, random ?? Random());
@@ -36,9 +36,9 @@ class JiggleSway {
   double bobAt(double seconds) => sin(seconds * 2 * pi / _bob + _bobPhase);
 }
 
-// one clock for the whole grid, it only ticks while something sways
-class HomeJiggle extends ChangeNotifier {
-  HomeJiggle(TickerProvider vsync)
+// one clock for all of them, it only ticks while something sways
+class Jiggle extends ChangeNotifier {
+  Jiggle(TickerProvider vsync)
     : _amount = AnimationController.unbounded(vsync: vsync, value: 0) {
     _ticker = vsync.createTicker(_tick);
   }

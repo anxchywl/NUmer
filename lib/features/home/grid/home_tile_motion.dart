@@ -1,7 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:numer_ui/numer_ui.dart';
 
-import 'home_jiggle.dart';
+import 'package:numer_app/shared/widgets/jiggle.dart';
+
 import 'home_widget.dart';
 
 const _fade = Duration(milliseconds: 200);

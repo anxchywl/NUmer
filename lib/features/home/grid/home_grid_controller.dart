@@ -4,10 +4,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:numer_ui/numer_ui.dart';
 
+import 'package:numer_app/shared/widgets/jiggle.dart';
+
 import 'home_grid_order.dart';
 import 'home_grid_packing.dart';
 import 'home_grid_viewport.dart';
-import 'home_jiggle.dart';
 import 'home_layout_store.dart';
 import 'home_tile_drag.dart';
 import 'home_tile_motion.dart';
@@ -38,7 +39,7 @@ class HomeGridController extends ChangeNotifier {
     required this.store,
     required this.viewport,
   }) : _vsync = vsync,
-       jiggle = HomeJiggle(vsync),
+       jiggle = Jiggle(vsync),
        menuShow = AnimationController.unbounded(vsync: vsync, value: 0) {
     drag = HomeTileDrag(this, vsync);
     store.addListener(_onStore);
@@ -47,7 +48,7 @@ class HomeGridController extends ChangeNotifier {
   final TickerProvider _vsync;
   final HomeLayoutStore store;
   final HomeGridViewport viewport;
-  final HomeJiggle jiggle;
+  final Jiggle jiggle;
   final AnimationController menuShow;
   late final HomeTileDrag drag;
 

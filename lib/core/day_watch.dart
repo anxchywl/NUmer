@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
 
-// tells a face about local midnight, also when it passed while the app slept
-mixin FaceDay<T extends StatefulWidget> on State<T> {
+// tells a screen about local midnight, also when it passed while the app slept
+mixin DayWatch<T extends StatefulWidget> on State<T> {
   DateTime Function() get clock => DateTime.now;
 
   void onNewDay();

@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/features/home/face_day.dart';
+import 'package:numer_app/core/day_watch.dart';
 
 DateTime _now = DateTime(2026, 12, 3, 23, 59);
 
@@ -13,7 +13,7 @@ class _Probe extends StatefulWidget {
   State<_Probe> createState() => _ProbeState();
 }
 
-class _ProbeState extends State<_Probe> with FaceDay {
+class _ProbeState extends State<_Probe> with DayWatch {
   @override
   DateTime Function() get clock =>
       () => _now;

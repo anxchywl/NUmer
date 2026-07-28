@@ -9,10 +9,18 @@ import '../screens/settings_screen.dart';
 import 'universal_avatar.dart';
 
 class ShellHeader extends StatelessWidget {
-  const ShellHeader({super.key, required this.title, this.actions = const []});
+  const ShellHeader({
+    super.key,
+    required this.title,
+    this.actions = const [],
+    this.editing,
+  });
 
   final Widget title;
   final List<Widget> actions;
+
+  // stands in for the actions and the avatar while the page is edited
+  final Widget? editing;
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +30,7 @@ class ShellHeader extends StatelessWidget {
       avatar: const _OwnAvatar(),
       avatarTooltip: AppLocalizations.of(context)!.settingsTooltip,
       onAvatarPressed: () => openSettings(context),
+      editing: editing,
     );
   }
 }

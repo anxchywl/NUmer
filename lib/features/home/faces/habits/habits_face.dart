@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/day_watch.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/features/auth/auth.dart';
@@ -13,7 +14,6 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import '../../grid/home_widget.dart';
 import '../home_face.dart';
 import '../home_face_frame.dart';
-import '../../face_day.dart';
 import 'habits_face_data.dart';
 import 'habits_face_view.dart';
 
@@ -27,7 +27,7 @@ class HabitsFace extends StatefulWidget {
   State<HabitsFace> createState() => _HabitsFaceState();
 }
 
-class _HabitsFaceState extends State<HabitsFace> with FaceDay {
+class _HabitsFaceState extends State<HabitsFace> with DayWatch {
   late final SyncService _sync;
   StreamSubscription<List<Habit>>? _watch;
   String? _uid;
