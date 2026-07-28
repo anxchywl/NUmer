@@ -32,8 +32,9 @@ class _FakeHabits implements HabitService {
   Stream<List<HabitCategory>> getCategories(String uid) => Stream.value([]);
 
   @override
-  Future<void> createHabit(String userId, Habit habit) async {
+  Future<Habit?> createHabit(String userId, Habit habit) async {
     created.add((userId, habit));
+    return habit;
   }
 
   @override
