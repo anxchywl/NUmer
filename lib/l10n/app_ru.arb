@@ -702,7 +702,7 @@
   "habitComparatorAny": "Любое значение",
   "habitValueLabel": "Значение",
   "habitUnitLabel": "Единица",
-  "habitUnitHint": "например, страницы",
+  "habitUnitHint": "Единица, например страницы",
   "habitPerDay": "в день",
   "habitTimeLabel": "часы : минуты : секунды",
   "habitTimePlaceholder": "00:00:00",
@@ -717,7 +717,7 @@
   "habitFrequencyTimesPerPeriodDescription": "Укажите, сколько дней в неделю, месяц или год.",
   "habitTimesPerLabel": "раз(а) в",
   "habitFrequencyWorkRestTitle": "Работа / Отдых",
-  "habitFrequencyWorkRestDescription": "Задайте циклы привычки. Work — дни выполнения, Rest — выходные.",
+  "habitFrequencyWorkRestDescription": "Задайте повторяющийся цикл. Работа: дни, когда вы выполняете привычку. Отдых: дни без неё.",
   "habitWorkLabel": "Работа",
   "habitRestLabel": "Отдых",
   "habitChooseTimeRangeTitle": "Выберите период начала",
@@ -746,7 +746,7 @@
   "habitResetProgressTitle": "Сбросить прогресс",
   "habitResetProgressSubtitle": "Удаляет всю историю",
   "habitResetProgressConfirmTitle": "Сбросить прогресс привычки?",
-  "habitResetProgressConfirmMessage": "Это удалит всю историю выполнения этой привычки. Действие необратимо.",
+  "habitResetProgressConfirmMessage": "Вся история выполнения этой привычки удалится.",
   "habitUnarchiveAction": "Разархивировать",
   "archivedHabitsTitle": "Архивированные",
   "archivedHabitsEmpty": "Нет архивированных привычек",
@@ -819,6 +819,321 @@
   "habitWeekLast": "Прошлая неделя",
   "habitWeeksAgo": "недель назад",
   "habitWeekCurrent": "Эта неделя",
+  "habitCategoryTaken": "Такая категория уже есть",
+  "habitUndo": "Отменить",
+  "habitNothingDue": "На этот день ничего нет",
+  "habitReorder": "Изменить порядок привычек",
+  "habitArchive": "В архив",
+  "habitRestore": "Вернуть",
+  "habitRestoreNamed": "Вернуть «{name}»",
+  "@habitRestoreNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDeleteNamed": "Удалить «{name}»",
+  "@habitDeleteNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDeleteNamedTitle": "Удалить «{name}»?",
+  "@habitDeleteNamedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDeleteBody": "История тоже удалится. В архиве она сохранится.",
+  "habitDeleteArchivedBody": "История тоже удалится.",
+  "habitWasArchived": "«{name}» в архиве",
+  "@habitWasArchived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitWasRestored": "Привычка «{name}» возвращена",
+  "@habitWasRestored": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitWasDeleted": "Привычка «{name}» удалена",
+  "@habitWasDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitWasReset": "Прогресс «{name}» сброшен",
+  "@habitWasReset": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitAdded": "Привычка «{name}» добавлена",
+  "@habitAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitAddedFirstOn": "Добавлено, первый раз {date}",
+  "@habitAddedFirstOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "habitLimit": "Можно вести до {count} привычек",
+  "@habitLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitAmountOf": "{done} из {target}",
+  "@habitAmountOf": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "habitOfTarget": "из {target}",
+  "@habitOfTarget": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "habitStateDone": "Готово",
+  "habitStateNotDone": "Не сделано",
+  "habitStateTodo": "Ждёт",
+  "habitStateRest": "Отдых",
+  "habitStateToday": "сегодня",
+  "habitStreak": "Серия",
+  "habitBest": "Рекорд",
+  "habitKept": "Выполнено",
+  "habitKeptNew": "Новая",
+  "habitDateRange": "С {start} по {end}",
+  "@habitDateRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "habitTodayNamed": "Сегодня, {day}",
+  "@habitTodayNamed": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitMarkNamed": "Отметить «{name}»",
+  "@habitMarkNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitUnmarkNamed": "Снять отметку с «{name}»",
+  "@habitUnmarkNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitLogNamed": "Записать «{name}»",
+  "@habitLogNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitLessNamed": "Убавить: {amount}",
+  "@habitLessNamed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "habitMoreNamed": "Прибавить: {amount}",
+  "@habitMoreNamed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "habitCycle": "{work, plural, one{{work} день через {rest}} few{{work} дня через {rest}} many{{work} дней через {rest}} other{{work} дня через {rest}}}",
+  "@habitCycle": {
+    "placeholders": {
+      "work": {
+        "type": "int"
+      },
+      "rest": {
+        "type": "int"
+      }
+    }
+  },
+  "habitMonthDays": "{count, plural, one{{days} числа каждого месяца} other{{days} числа каждого месяца}}",
+  "@habitMonthDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "habitMonthDayCount": "{count, plural, one{{count} день в месяц} few{{count} дня в месяц} many{{count} дней в месяц} other{{count} дня в месяц}}",
+  "@habitMonthDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitYearDayCount": "{count, plural, one{{count} дата в году} few{{count} даты в году} many{{count} дат в году} other{{count} даты в году}}",
+  "@habitYearDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitTimesAWeek": "{count, plural, one{{count} раз в неделю} few{{count} раза в неделю} many{{count} раз в неделю} other{{count} раза в неделю}}",
+  "@habitTimesAWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitTimesAMonth": "{count, plural, one{{count} раз в месяц} few{{count} раза в месяц} many{{count} раз в месяц} other{{count} раза в месяц}}",
+  "@habitTimesAMonth": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitTimesAYear": "{count, plural, one{{count} раз в год} few{{count} раза в год} many{{count} раз в год} other{{count} раза в год}}",
+  "@habitTimesAYear": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitTimesPerWeek": "раз в неделю",
+  "habitTimesPerMonth": "раз в месяц",
+  "habitTimesPerYear": "раз в год",
+  "habitTimesPerPeriod": "Сколько раз за период",
+  "habitNoDays": "Дни не выбраны",
+  "habitSeconds": "{count} с",
+  "@habitSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitMoreUnit": "Больше: {unit}",
+  "@habitMoreUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "habitFewerUnit": "Меньше: {unit}",
+  "@habitFewerUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDayOfMonth": "{day} число",
+  "@habitDayOfMonth": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "habitRemoveDate": "Убрать {date}",
+  "@habitRemoveDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "habitRemoveEndDate": "Убрать дату окончания",
+  "habitPreviousMonth": "Предыдущий месяц",
+  "habitNextMonth": "Следующий месяц",
+  "habitColorNumber": "Цвет {index}",
+  "@habitColorNumber": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "habitIconNumber": "Значок {index}",
+  "@habitIconNumber": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "habitDayShare": "{day}, сделано {done} из {total}",
+  "@habitDayShare": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "copiedToClipboard": "Скопировано в буфер обмена",
   "habitReportFileName": "привычки_{month}_{year}",
   "@habitReportFileName": {

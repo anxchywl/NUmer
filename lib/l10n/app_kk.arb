@@ -821,7 +821,7 @@
   "habitComparatorAny": "Кез келген мән",
   "habitValueLabel": "Мән",
   "habitUnitLabel": "Бірлік",
-  "habitUnitHint": "мысалы, бет",
+  "habitUnitHint": "Бірлік, мысалы бет",
   "habitPerDay": "күніне",
   "habitTimeLabel": "сағат : минут : секунд",
   "habitTimePlaceholder": "00:00:00",
@@ -836,7 +836,7 @@
   "habitFrequencyTimesPerPeriodDescription": "Апта, ай немесе жыл ішінде қанша күн орындау керегін қойыңыз.",
   "habitTimesPerLabel": "рет",
   "habitFrequencyWorkRestTitle": "Жұмыс / Демалыс",
-  "habitFrequencyWorkRestDescription": "Әдет циклі: Жұмыс — орындау күндері, Демалыс — үзілістер.",
+  "habitFrequencyWorkRestDescription": "Қайталанатын цикл қойыңыз. Жұмыс: әдет орындалатын күндер. Демалыс: бос күндер.",
   "habitWorkLabel": "Жұмыс",
   "habitRestLabel": "Демалыс",
   "habitChooseTimeRangeTitle": "Бастау мерзімін таңдаңыз",
@@ -865,7 +865,7 @@
   "habitResetProgressTitle": "Қалпына келтіру",
   "habitResetProgressSubtitle": "Барлық тарих өшіріледі",
   "habitResetProgressConfirmTitle": "Әдет прогресін өшіру керек пе?",
-  "habitResetProgressConfirmMessage": "Бұл әдеттің бүкіл тарихын жояды. Қайтаруға болмайды.",
+  "habitResetProgressConfirmMessage": "Бұл әдеттің бүкіл орындалу тарихы жойылады.",
   "habitUnarchiveAction": "Архивтен шығару",
   "archivedHabitsTitle": "Архивтегі әдеттер",
   "archivedHabitsEmpty": "Архивте әдет жоқ",
@@ -938,6 +938,321 @@
   "habitWeekLast": "Өткен апта",
   "habitWeeksAgo": "апта бұрын",
   "habitWeekCurrent": "Осы апта",
+  "habitCategoryTaken": "Мұндай санат бар",
+  "habitUndo": "Қайтару",
+  "habitNothingDue": "Бұл күнге ештеңе жоқ",
+  "habitReorder": "Әдеттердің ретін өзгерту",
+  "habitArchive": "Мұрағаттау",
+  "habitRestore": "Қайтару",
+  "habitRestoreNamed": "«{name}» әдетін қайтару",
+  "@habitRestoreNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDeleteNamed": "«{name}» әдетін жою",
+  "@habitDeleteNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDeleteNamedTitle": "«{name}» жойылсын ба?",
+  "@habitDeleteNamedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDeleteBody": "Тарихы да жойылады. Мұрағатта ол сақталады.",
+  "habitDeleteArchivedBody": "Тарихы да жойылады.",
+  "habitWasArchived": "«{name}» мұрағатта",
+  "@habitWasArchived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitWasRestored": "«{name}» қайтарылды",
+  "@habitWasRestored": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitWasDeleted": "«{name}» жойылды",
+  "@habitWasDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitWasReset": "«{name}» тарихы тазартылды",
+  "@habitWasReset": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitAdded": "«{name}» қосылды",
+  "@habitAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitAddedFirstOn": "Қосылды, алғашқы күні {date}",
+  "@habitAddedFirstOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "habitLimit": "Ең көбі {count} әдет жүргізуге болады",
+  "@habitLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitAmountOf": "{target} ішінен {done}",
+  "@habitAmountOf": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "habitOfTarget": "мақсат: {target}",
+  "@habitOfTarget": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "habitStateDone": "Орындалды",
+  "habitStateNotDone": "Орындалмады",
+  "habitStateTodo": "Күтуде",
+  "habitStateRest": "Демалыс",
+  "habitStateToday": "бүгін",
+  "habitStreak": "Серия",
+  "habitBest": "Рекорд",
+  "habitKept": "Орындалуы",
+  "habitKeptNew": "Жаңа",
+  "habitDateRange": "{start} мен {end} аралығы",
+  "@habitDateRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "habitTodayNamed": "Бүгін, {day}",
+  "@habitTodayNamed": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitMarkNamed": "«{name}» орындалды деп белгілеу",
+  "@habitMarkNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitUnmarkNamed": "«{name}» белгісін алу",
+  "@habitUnmarkNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitLogNamed": "«{name}» бойынша жазу",
+  "@habitLogNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitLessNamed": "Азайту: {amount}",
+  "@habitLessNamed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "habitMoreNamed": "Қосу: {amount}",
+  "@habitMoreNamed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "habitCycle": "{work} күн жұмыс, {rest} күн демалыс",
+  "@habitCycle": {
+    "placeholders": {
+      "work": {
+        "type": "int"
+      },
+      "rest": {
+        "type": "int"
+      }
+    }
+  },
+  "habitMonthDays": "Ай сайын {days} күні",
+  "@habitMonthDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "habitMonthDayCount": "Айына {count} күн",
+  "@habitMonthDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitYearDayCount": "Жылына {count} күн",
+  "@habitYearDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitTimesAWeek": "Аптасына {count} рет",
+  "@habitTimesAWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitTimesAMonth": "Айына {count} рет",
+  "@habitTimesAMonth": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitTimesAYear": "Жылына {count} рет",
+  "@habitTimesAYear": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitTimesPerWeek": "рет аптасына",
+  "habitTimesPerMonth": "рет айына",
+  "habitTimesPerYear": "рет жылына",
+  "habitTimesPerPeriod": "Кезең ішінде неше рет",
+  "habitNoDays": "Күндер таңдалмаған",
+  "habitSeconds": "{count} с",
+  "@habitSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitMoreUnit": "Көбейту: {unit}",
+  "@habitMoreUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "habitFewerUnit": "Азайту: {unit}",
+  "@habitFewerUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDayOfMonth": "{day} күні",
+  "@habitDayOfMonth": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "habitRemoveDate": "{date} күнін алып тастау",
+  "@habitRemoveDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "habitRemoveEndDate": "Аяқталу күнін алып тастау",
+  "habitPreviousMonth": "Алдыңғы ай",
+  "habitNextMonth": "Келесі ай",
+  "habitColorNumber": "{index}-түс",
+  "@habitColorNumber": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "habitIconNumber": "{index}-белгіше",
+  "@habitIconNumber": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "habitDayShare": "{day}, {total} ішінен {done} орындалды",
+  "@habitDayShare": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "copiedToClipboard": "Алмасу буферіне көшірілді",
   "habitReportFileName": "әдеттер_{month}_{year}",
   "@habitReportFileName": {
