@@ -3013,7 +3013,7 @@ abstract class AppLocalizations {
   /// No description provided for @habitUnitHint.
   ///
   /// In en, this message translates to:
-  /// **'e.g. pages'**
+  /// **'Unit, such as pages'**
   String get habitUnitHint;
 
   /// No description provided for @habitPerDay.
@@ -3103,7 +3103,7 @@ abstract class AppLocalizations {
   /// No description provided for @habitFrequencyWorkRestDescription.
   ///
   /// In en, this message translates to:
-  /// **'Set a repeating cycle for the habit. Work — days when you do the habit. Rest — days off.'**
+  /// **'Set a repeating cycle. Work is days when you do the habit, rest is days off.'**
   String get habitFrequencyWorkRestDescription;
 
   /// No description provided for @habitWorkLabel.
@@ -3277,7 +3277,7 @@ abstract class AppLocalizations {
   /// No description provided for @habitResetProgressConfirmMessage.
   ///
   /// In en, this message translates to:
-  /// **'This will delete all completion history for this habit. It cannot be undone.'**
+  /// **'This will delete all completion history for this habit.'**
   String get habitResetProgressConfirmMessage;
 
   /// No description provided for @habitUnarchived.
@@ -3765,6 +3765,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This week'**
   String get habitWeekCurrent;
+
+  /// No description provided for @habitCategoryTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have this category'**
+  String get habitCategoryTaken;
+
+  /// No description provided for @habitUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get habitUndo;
+
+  /// No description provided for @habitNothingDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due this day'**
+  String get habitNothingDue;
+
+  /// No description provided for @habitReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder habits'**
+  String get habitReorder;
+
+  /// No description provided for @habitArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get habitArchive;
+
+  /// No description provided for @habitRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get habitRestore;
+
+  /// No description provided for @habitRestoreNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore {name}'**
+  String habitRestoreNamed(String name);
+
+  /// No description provided for @habitDeleteNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}'**
+  String habitDeleteNamed(String name);
+
+  /// No description provided for @habitDeleteNamedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String habitDeleteNamedTitle(String name);
+
+  /// No description provided for @habitDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its history goes too. Archive keeps it.'**
+  String get habitDeleteBody;
+
+  /// No description provided for @habitDeleteArchivedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its history goes too.'**
+  String get habitDeleteArchivedBody;
+
+  /// No description provided for @habitWasArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} archived'**
+  String habitWasArchived(String name);
+
+  /// No description provided for @habitWasRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} restored'**
+  String habitWasRestored(String name);
+
+  /// No description provided for @habitWasDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} deleted'**
+  String habitWasDeleted(String name);
+
+  /// No description provided for @habitWasReset.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} reset'**
+  String habitWasReset(String name);
+
+  /// No description provided for @habitAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added'**
+  String habitAdded(String name);
+
+  /// No description provided for @habitAddedFirstOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Added, first on {date}'**
+  String habitAddedFirstOn(String date);
+
+  /// No description provided for @habitLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can have up to {count} habits'**
+  String habitLimit(int count);
+
+  /// No description provided for @habitAmountOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {target}'**
+  String habitAmountOf(String done, String target);
+
+  /// No description provided for @habitOfTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'of {target}'**
+  String habitOfTarget(String target);
+
+  /// No description provided for @habitStateDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get habitStateDone;
+
+  /// No description provided for @habitStateNotDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not done'**
+  String get habitStateNotDone;
+
+  /// No description provided for @habitStateTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get habitStateTodo;
+
+  /// No description provided for @habitStateRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest'**
+  String get habitStateRest;
+
+  /// No description provided for @habitStateToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get habitStateToday;
+
+  /// No description provided for @habitStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak'**
+  String get habitStreak;
+
+  /// No description provided for @habitBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best'**
+  String get habitBest;
+
+  /// No description provided for @habitKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept'**
+  String get habitKept;
+
+  /// No description provided for @habitKeptNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get habitKeptNew;
+
+  /// No description provided for @habitDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to {end}'**
+  String habitDateRange(String start, String end);
+
+  /// No description provided for @habitTodayNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {day}'**
+  String habitTodayNamed(String day);
+
+  /// No description provided for @habitMarkNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {name} done'**
+  String habitMarkNamed(String name);
+
+  /// No description provided for @habitUnmarkNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo {name}'**
+  String habitUnmarkNamed(String name);
+
+  /// No description provided for @habitLogNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Log {name}'**
+  String habitLogNamed(String name);
+
+  /// No description provided for @habitLessNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Take away {amount}'**
+  String habitLessNamed(String amount);
+
+  /// No description provided for @habitMoreNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {amount}'**
+  String habitMoreNamed(String amount);
+
+  /// No description provided for @habitCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'{work, plural, one{{work} day on} other{{work} days on}}, {rest} off'**
+  String habitCycle(int work, int rest);
+
+  /// No description provided for @habitMonthDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Day {days} each month} other{Days {days} each month}}'**
+  String habitMonthDays(int count, String days);
+
+  /// No description provided for @habitMonthDayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days each month'**
+  String habitMonthDayCount(int count);
+
+  /// No description provided for @habitYearDayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} dates a year'**
+  String habitYearDayCount(int count);
+
+  /// No description provided for @habitTimesAWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Once a week} other{{count} times a week}}'**
+  String habitTimesAWeek(int count);
+
+  /// No description provided for @habitTimesAMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Once a month} other{{count} times a month}}'**
+  String habitTimesAMonth(int count);
+
+  /// No description provided for @habitTimesAYear.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Once a year} other{{count} times a year}}'**
+  String habitTimesAYear(int count);
+
+  /// No description provided for @habitTimesPerWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'times per week'**
+  String get habitTimesPerWeek;
+
+  /// No description provided for @habitTimesPerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'times per month'**
+  String get habitTimesPerMonth;
+
+  /// No description provided for @habitTimesPerYear.
+  ///
+  /// In en, this message translates to:
+  /// **'times per year'**
+  String get habitTimesPerYear;
+
+  /// No description provided for @habitTimesPerPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Times per period'**
+  String get habitTimesPerPeriod;
+
+  /// No description provided for @habitNoDays.
+  ///
+  /// In en, this message translates to:
+  /// **'No days chosen'**
+  String get habitNoDays;
+
+  /// No description provided for @habitSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} s'**
+  String habitSeconds(int count);
+
+  /// No description provided for @habitMoreUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'More {unit}'**
+  String habitMoreUnit(String unit);
+
+  /// No description provided for @habitFewerUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer {unit}'**
+  String habitFewerUnit(String unit);
+
+  /// No description provided for @habitDayOfMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String habitDayOfMonth(int day);
+
+  /// No description provided for @habitRemoveDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {date}'**
+  String habitRemoveDate(String date);
+
+  /// No description provided for @habitRemoveEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the end date'**
+  String get habitRemoveEndDate;
+
+  /// No description provided for @habitPreviousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get habitPreviousMonth;
+
+  /// No description provided for @habitNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get habitNextMonth;
+
+  /// No description provided for @habitColorNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Color {index}'**
+  String habitColorNumber(int index);
+
+  /// No description provided for @habitIconNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon {index}'**
+  String habitIconNumber(int index);
+
+  /// No description provided for @habitDayShare.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, {done} of {total} done'**
+  String habitDayShare(String day, int done, int total);
 
   /// No description provided for @copiedToClipboard.
   ///
