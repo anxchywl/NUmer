@@ -1639,7 +1639,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitUnitLabel => 'Единица';
 
   @override
-  String get habitUnitHint => 'например, страницы';
+  String get habitUnitHint => 'Единица, например страницы';
 
   @override
   String get habitPerDay => 'в день';
@@ -1688,7 +1688,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get habitFrequencyWorkRestDescription =>
-      'Задайте циклы привычки. Work — дни выполнения, Rest — выходные.';
+      'Задайте повторяющийся цикл. Работа: дни, когда вы выполняете привычку. Отдых: дни без неё.';
 
   @override
   String get habitWorkLabel => 'Работа';
@@ -1778,7 +1778,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get habitResetProgressConfirmMessage =>
-      'Это удалит всю историю выполнения этой привычки. Действие необратимо.';
+      'Вся история выполнения этой привычки удалится.';
 
   @override
   String get habitUnarchived => 'Привычка разархивирована';
@@ -2038,6 +2038,306 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get habitWeekCurrent => 'Эта неделя';
+
+  @override
+  String get habitCategoryTaken => 'Такая категория уже есть';
+
+  @override
+  String get habitUndo => 'Отменить';
+
+  @override
+  String get habitNothingDue => 'На этот день ничего нет';
+
+  @override
+  String get habitReorder => 'Изменить порядок привычек';
+
+  @override
+  String get habitArchive => 'В архив';
+
+  @override
+  String get habitRestore => 'Вернуть';
+
+  @override
+  String habitRestoreNamed(String name) {
+    return 'Вернуть «$name»';
+  }
+
+  @override
+  String habitDeleteNamed(String name) {
+    return 'Удалить «$name»';
+  }
+
+  @override
+  String habitDeleteNamedTitle(String name) {
+    return 'Удалить «$name»?';
+  }
+
+  @override
+  String get habitDeleteBody =>
+      'История тоже удалится. В архиве она сохранится.';
+
+  @override
+  String get habitDeleteArchivedBody => 'История тоже удалится.';
+
+  @override
+  String habitWasArchived(String name) {
+    return '«$name» в архиве';
+  }
+
+  @override
+  String habitWasRestored(String name) {
+    return 'Привычка «$name» возвращена';
+  }
+
+  @override
+  String habitWasDeleted(String name) {
+    return 'Привычка «$name» удалена';
+  }
+
+  @override
+  String habitWasReset(String name) {
+    return 'Прогресс «$name» сброшен';
+  }
+
+  @override
+  String habitAdded(String name) {
+    return 'Привычка «$name» добавлена';
+  }
+
+  @override
+  String habitAddedFirstOn(String date) {
+    return 'Добавлено, первый раз $date';
+  }
+
+  @override
+  String habitLimit(int count) {
+    return 'Можно вести до $count привычек';
+  }
+
+  @override
+  String habitAmountOf(String done, String target) {
+    return '$done из $target';
+  }
+
+  @override
+  String habitOfTarget(String target) {
+    return 'из $target';
+  }
+
+  @override
+  String get habitStateDone => 'Готово';
+
+  @override
+  String get habitStateNotDone => 'Не сделано';
+
+  @override
+  String get habitStateTodo => 'Ждёт';
+
+  @override
+  String get habitStateRest => 'Отдых';
+
+  @override
+  String get habitStateToday => 'сегодня';
+
+  @override
+  String get habitStreak => 'Серия';
+
+  @override
+  String get habitBest => 'Рекорд';
+
+  @override
+  String get habitKept => 'Выполнено';
+
+  @override
+  String get habitKeptNew => 'Новая';
+
+  @override
+  String habitDateRange(String start, String end) {
+    return 'С $start по $end';
+  }
+
+  @override
+  String habitTodayNamed(String day) {
+    return 'Сегодня, $day';
+  }
+
+  @override
+  String habitMarkNamed(String name) {
+    return 'Отметить «$name»';
+  }
+
+  @override
+  String habitUnmarkNamed(String name) {
+    return 'Снять отметку с «$name»';
+  }
+
+  @override
+  String habitLogNamed(String name) {
+    return 'Записать «$name»';
+  }
+
+  @override
+  String habitLessNamed(String amount) {
+    return 'Убавить: $amount';
+  }
+
+  @override
+  String habitMoreNamed(String amount) {
+    return 'Прибавить: $amount';
+  }
+
+  @override
+  String habitCycle(int work, int rest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      work,
+      locale: localeName,
+      other: '$work дня через $rest',
+      many: '$work дней через $rest',
+      few: '$work дня через $rest',
+      one: '$work день через $rest',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String habitMonthDays(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$days числа каждого месяца',
+      one: '$days числа каждого месяца',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String habitMonthDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дня в месяц',
+      many: '$count дней в месяц',
+      few: '$count дня в месяц',
+      one: '$count день в месяц',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String habitYearDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count даты в году',
+      many: '$count дат в году',
+      few: '$count даты в году',
+      one: '$count дата в году',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String habitTimesAWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count раза в неделю',
+      many: '$count раз в неделю',
+      few: '$count раза в неделю',
+      one: '$count раз в неделю',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String habitTimesAMonth(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count раза в месяц',
+      many: '$count раз в месяц',
+      few: '$count раза в месяц',
+      one: '$count раз в месяц',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String habitTimesAYear(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count раза в год',
+      many: '$count раз в год',
+      few: '$count раза в год',
+      one: '$count раз в год',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get habitTimesPerWeek => 'раз в неделю';
+
+  @override
+  String get habitTimesPerMonth => 'раз в месяц';
+
+  @override
+  String get habitTimesPerYear => 'раз в год';
+
+  @override
+  String get habitTimesPerPeriod => 'Сколько раз за период';
+
+  @override
+  String get habitNoDays => 'Дни не выбраны';
+
+  @override
+  String habitSeconds(int count) {
+    return '$count с';
+  }
+
+  @override
+  String habitMoreUnit(String unit) {
+    return 'Больше: $unit';
+  }
+
+  @override
+  String habitFewerUnit(String unit) {
+    return 'Меньше: $unit';
+  }
+
+  @override
+  String habitDayOfMonth(int day) {
+    return '$day число';
+  }
+
+  @override
+  String habitRemoveDate(String date) {
+    return 'Убрать $date';
+  }
+
+  @override
+  String get habitRemoveEndDate => 'Убрать дату окончания';
+
+  @override
+  String get habitPreviousMonth => 'Предыдущий месяц';
+
+  @override
+  String get habitNextMonth => 'Следующий месяц';
+
+  @override
+  String habitColorNumber(int index) {
+    return 'Цвет $index';
+  }
+
+  @override
+  String habitIconNumber(int index) {
+    return 'Значок $index';
+  }
+
+  @override
+  String habitDayShare(String day, int done, int total) {
+    return '$day, сделано $done из $total';
+  }
 
   @override
   String get copiedToClipboard => 'Скопировано в буфер обмена';
