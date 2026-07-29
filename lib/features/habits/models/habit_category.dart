@@ -1,6 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+// stored icons keep only their code, an old one may miss its font
+IconData storedIcon(int codePoint, {String? family, String? package}) =>
+    IconData(
+      codePoint,
+      fontFamily: family ?? 'MaterialIcons',
+      fontPackage: package,
+    );
+
 class HabitCategory {
   final String id;
   final String name;
@@ -16,7 +24,7 @@ class HabitCategory {
     this.isCustom = true,
   });
 
-  IconData get icon => IconData(iconCodePoint, fontFamily: 'MaterialIcons');
+  IconData get icon => storedIcon(iconCodePoint);
 
   Map<String, dynamic> toJson() {
     return {
