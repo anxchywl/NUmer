@@ -44,14 +44,7 @@
   "notificationsCampus": "Напоминания кампуса",
   "notificationsCampusHint": "Брони и события из ваших подписок",
   "quickNotes": "Быстрые заметки",
-  "eisenhowerMatrix": "Матрица Эйзенхауэра",
   "quickNotesDescription": "Предлагать заметку после каждой сессии",
-  "eisenhowerMatrixDescription": "Привычки по срочности и важности",
-  "eisenhowerQuadrant1": "Срочно и важно",
-  "eisenhowerQuadrant2": "Не срочно, но важно",
-  "eisenhowerQuadrant3": "Срочно, но не важно",
-  "eisenhowerQuadrant4": "Не срочно и не важно",
-  "eisenhowerHint": "Перетащите привычки в матрицу для организации",
   "yes": "Да",
   "no": "Нет",
   "data": "Данные",
@@ -551,89 +544,12 @@
   "leaderboardHintMessage": "• Вы можете нажать на любого пользователя в таблице лидеров, чтобы просмотреть его время обучения.\n• Нажмите на иконку руки рядом с аватаркой участника, чтобы подтолкнуть его.",
   "habitsNavLabel": "Привычки",
   "habitStatistics": "Статистика привычек",
-  "habitsTabProgress": "Прогресс",
-  "habitsTabList": "Мои привычки",
-  "habitsPleaseSignIn": "Пожалуйста, войдите",
-  "habitsEmptyToday": "На сегодня ничего не запланировано.",
-  "habitsEmptyDay": "На этот день ничего не запланировано.",
-  "habitsListError": "Ошибка: {error}",
-  "@habitsListError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "habitsEmptyListTitle": "Пока нет привычек.",
   "habitsAddHabit": "Добавить привычку",
-  "habitsEmptyListCta": "Создать первую",
   "habitRequirementMarkDone": "Отметить выполненным",
-  "habitRequirementToday": "{current} / {target} {unit} сегодня",
-  "@habitRequirementToday": {
-    "placeholders": {
-      "current": {
-        "type": "String"
-      },
-      "target": {
-        "type": "String"
-      },
-      "unit": {
-        "type": "String"
-      }
-    }
-  },
-  "habitRequirementTodayNoUnit": "{current} / {target} сегодня",
-  "@habitRequirementTodayNoUnit": {
-    "placeholders": {
-      "current": {
-        "type": "String"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "habitFrequencyEveryDay": "Каждый день",
-  "habitFrequencySpecificMonth": "Определенные дни месяца",
-  "habitFrequencySpecificDates": "Конкретные даты",
-  "habitFrequencyDaysLabel": "Дни: {days}",
-  "@habitFrequencyDaysLabel": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "habitFrequencyInterval": "Каждые {days} {days, plural, one{день} few{дня} many{дней} other{дней}}",
-  "@habitFrequencyInterval": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "habitFrequencyTimesPerPeriod": "{count, plural, one{{count} раз в {period}} few{{count} раза в {period}} many{{count} раз в {period}} other{{count} раз в {period}}}",
-  "@habitFrequencyTimesPerPeriod": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "period": {
-        "type": "String"
-      }
-    }
-  },
-  "habitPeriodWeek": "Неделя",
-  "habitPeriodMonth": "Месяц",
-  "habitPeriodYear": "Год",
-  "habitDailyOverview": "Ежедневный обзор",
-  "habitNoHabitsThisDay": "В этот день привычек не выполнено.",
-  "habitMinutesShort": "мин",
   "habitLogSetTotal": "Задать итог",
   "habitLogAddMore": "Добавить",
   "habitUpdateProgress": "Обновить прогресс",
-  "habitLogSetValueTitle": "Установить значение",
-  "habitClearTime": "Сбросить время",
   "habitProgressLabel": "Прогресс, {date}",
   "@habitProgressLabel": {
     "placeholders": {
@@ -661,23 +577,13 @@
       }
     }
   },
-  "habitGoalLabel": "Цель: {goal}",
-  "@habitGoalLabel": {
-    "placeholders": {
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
   "habitCreateTitle": "Создать новую привычку",
   "habitTrackingTitle": "Тип отслеживания",
   "habitExplainHabit": "Опишите привычку",
   "habitNameLabel": "Название привычки",
-  "habitNameHint": "",
   "habitCategoryLabel": "Категория",
   "habitCategoryNew": "Новая категория",
   "habitCategoryNameLabel": "Название категории",
-  "habitCategoryNameHint": "например, чтение",
   "habitCategoryDeleteTitle": "Удалить категорию",
   "habitCategoryDeleteMessage": "Удалить «{name}»? Это действие нельзя отменить.",
   "@habitCategoryDeleteMessage": {
@@ -699,14 +605,10 @@
   "habitComparatorAtLeast": "Не менее",
   "habitComparatorLessThan": "Меньше чем",
   "habitComparatorExactly": "Ровно",
-  "habitComparatorAny": "Любое значение",
   "habitValueLabel": "Значение",
   "habitUnitLabel": "Единица",
   "habitUnitHint": "Единица, например страницы",
   "habitPerDay": "в день",
-  "habitTimeLabel": "часы : минуты : секунды",
-  "habitTimePlaceholder": "00:00:00",
-  "habitFrequencyPrompt": "Выберите, как часто повторять привычку",
   "habitFrequencySpecificTitle": "Определенные дни",
   "habitFrequencyDailyDescription": "Выполняйте привычку каждый день без пропусков.",
   "habitFrequencySpecificDescription": "Выберите конкретные дни недели или даты.",
@@ -715,7 +617,6 @@
   "habitFrequencyPeriodYearLabel": "Год",
   "habitFrequencyTimesPerPeriodTitle": "Дней за период",
   "habitFrequencyTimesPerPeriodDescription": "Укажите, сколько дней в неделю, месяц или год.",
-  "habitTimesPerLabel": "раз(а) в",
   "habitFrequencyWorkRestTitle": "Работа / Отдых",
   "habitFrequencyWorkRestDescription": "Задайте повторяющийся цикл. Работа: дни, когда вы выполняете привычку. Отдых: дни без неё.",
   "habitWorkLabel": "Работа",
@@ -726,53 +627,25 @@
   "habitEndDateLabel": "Дата окончания",
   "habitNoEndDate": "Без даты окончания",
   "habitCreateAction": "Создать привычку",
-  "habitForever": "Бессрочно",
   "habitAddDateAction": "Добавить дату",
   "habitScheduleTitle": "Расписание",
   "habitFrequencySectionTitle": "Частота",
   "habitSelectDatePlaceholder": "Выбрать",
-  "habitDeleteTitle": "Удалить привычку?",
-  "habitDeleteMessage": "Это действие нельзя отменить.",
   "habitEditTitle": "Изменить",
-  "habitGeneralSection": "Основное",
-  "habitAdvancedSection": "Дополнительно",
   "habitConnectCourse": "Связать курс",
   "habitCourseSyncHint": "Прогресс синхронизируется, когда вы занимаетесь по этим курсам.",
-  "habitCourseNumericWarning": "Переключитесь на Да/Нет или Время, чтобы подключить курсы.",
-  "habitReminderDisabledTitle": "Напоминания",
-  "habitReminderDisabledSubtitle": "Скоро",
-  "habitArchiveTitle": "Архивировать привычку",
   "habitArchivedLabel": "В архиве",
   "habitResetProgressTitle": "Сбросить прогресс",
-  "habitResetProgressSubtitle": "Удаляет всю историю",
   "habitResetProgressConfirmTitle": "Сбросить прогресс привычки?",
   "habitResetProgressConfirmMessage": "Вся история выполнения этой привычки удалится.",
-  "habitUnarchiveAction": "Разархивировать",
-  "archivedHabitsTitle": "Архивированные",
-  "archivedHabitsEmpty": "Нет архивированных привычек",
   "habitsCalendarTitle": "Календарь",
-  "habitTimeHourShort": "Ч",
-  "habitTimeMinuteShort": "М",
-  "habitTimeSecondShort": "С",
   "habitCategoryStudy": "Учёба",
   "habitCategorySports": "Спорт",
   "habitCategoryQuitBadHabit": "Бросить плохую привычку",
   "habitCategoryHome": "Дом",
   "habitCategoryHealth": "Здоровье",
   "habitCategoryWork": "Работа",
-  "habitResetProgressMessage": "Вся история этой привычки будет удалена. Это действие нельзя отменить.",
   "habitResetProgressAction": "Сбросить",
-  "habitFrequencyRepeatsTitle": "Повторы",
-  "habitFrequencyEveryXDays": "Каждые {count} дн.",
-  "habitDragToCategorize": "Перетащите для распределения",
-  "@habitFrequencyEveryXDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "habitStatsEmptyState": "Привычек не найдено. Добавьте привычку, чтобы начать отслеживать прогресс. Это круто, поверьте!",
   "habitStatsCompletionRate": "Процент выполнения",
   "habitStatsCompleted": "Выполнено",
   "habitStatsMissed": "Пропущено",
@@ -817,8 +690,6 @@
   "close": "Закрыть",
   "habitWeekNext": "Следующая неделя",
   "habitWeekLast": "Прошлая неделя",
-  "habitWeeksAgo": "недель назад",
-  "habitWeekCurrent": "Эта неделя",
   "habitCategoryTaken": "Такая категория уже есть",
   "habitUndo": "Отменить",
   "habitNothingDue": "На этот день ничего нет",
@@ -1146,7 +1017,6 @@
       }
     }
   },
-  "habitUnarchived": "Привычка разархивирована",
   "connectionsTabLabel": "Люди",
   "addPersonTitle": "Добавить человека",
   "editPersonTitle": "Редактировать",

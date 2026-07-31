@@ -44,14 +44,7 @@
   "notificationsCampus": "Кампус еске салулары",
   "notificationsCampusHint": "Брондаулар мен таңдаған іс-шаралар",
   "quickNotes": "Жылдам жазбалар",
-  "eisenhowerMatrix": "Эйзенхауэр матрицасы",
   "quickNotesDescription": "Әр сессиядан кейін жазба ұсыну",
-  "eisenhowerMatrixDescription": "Шұғылдық пен маңыздылыққа қарай бөлу",
-  "eisenhowerQuadrant1": "Шұғыл және маңызды",
-  "eisenhowerQuadrant2": "Шұғыл емес, бірақ маңызды",
-  "eisenhowerQuadrant3": "Шұғыл, бірақ маңызды емес",
-  "eisenhowerQuadrant4": "Шұғыл емес және маңызды емес",
-  "eisenhowerHint": "Әдеттерді ұйымдастыру үшін матрицаға сүйреңіз",
   "yes": "Иә",
   "no": "Жоқ",
   "data": "Деректер",
@@ -670,89 +663,12 @@
   "leaderboardHintMessage": "• Оқу уақытын көру үшін көшбасшылар тақтасындағы кез келген пайдаланушыны басуға болады.\n• Мүшені түрту үшін оның аватарының жанындағы қол белгішесін басыңыз.",
   "habitsNavLabel": "Әдеттер",
   "habitStatistics": "Әдеттер статистикасы",
-  "habitsTabProgress": "Прогресс",
-  "habitsTabList": "Менің әдеттерім",
-  "habitsPleaseSignIn": "Кіру қажет",
-  "habitsEmptyToday": "Бүгінге жоспарланған әдет жоқ.",
-  "habitsEmptyDay": "Бұл күнге жоспарланған әдет жоқ.",
-  "habitsListError": "Қате: {error}",
-  "@habitsListError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "habitsEmptyListTitle": "Әзірге әдеттер жоқ.",
   "habitsAddHabit": "Әдет қосу",
-  "habitsEmptyListCta": "Алғашқысын құру",
   "habitRequirementMarkDone": "Орындалды деп белгілеу",
-  "habitRequirementToday": "{current} / {target} {unit} бүгін",
-  "@habitRequirementToday": {
-    "placeholders": {
-      "current": {
-        "type": "String"
-      },
-      "target": {
-        "type": "String"
-      },
-      "unit": {
-        "type": "String"
-      }
-    }
-  },
-  "habitRequirementTodayNoUnit": "{current} / {target} бүгін",
-  "@habitRequirementTodayNoUnit": {
-    "placeholders": {
-      "current": {
-        "type": "String"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "habitFrequencyEveryDay": "Күн сайын",
-  "habitFrequencySpecificMonth": "Айдың нақты күндері",
-  "habitFrequencySpecificDates": "Белгілі күндер",
-  "habitFrequencyDaysLabel": "Күндер: {days}",
-  "@habitFrequencyDaysLabel": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "habitFrequencyInterval": "Әр {days} {days, plural, one{күн} other{күн}}",
-  "@habitFrequencyInterval": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "habitFrequencyTimesPerPeriod": "{count, plural, one{{count} рет {period} ішінде} other{{count} рет {period} ішінде}}",
-  "@habitFrequencyTimesPerPeriod": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "period": {
-        "type": "String"
-      }
-    }
-  },
-  "habitPeriodWeek": "Апта",
-  "habitPeriodMonth": "Ай",
-  "habitPeriodYear": "Жыл",
-  "habitDailyOverview": "Күндік шолу",
-  "habitNoHabitsThisDay": "Бұл күні әдеттер орындалмады.",
-  "habitMinutesShort": "мин",
   "habitLogSetTotal": "Барлығын орнату",
   "habitLogAddMore": "Қосу",
   "habitUpdateProgress": "Прогресті жаңарту",
-  "habitLogSetValueTitle": "Мәнін орнату",
-  "habitClearTime": "Уақытты тазарту",
   "habitProgressLabel": "Прогресс, {date}",
   "@habitProgressLabel": {
     "placeholders": {
@@ -780,23 +696,13 @@
       }
     }
   },
-  "habitGoalLabel": "Мақсат: {goal}",
-  "@habitGoalLabel": {
-    "placeholders": {
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
   "habitCreateTitle": "Жаңа әдет құру",
   "habitTrackingTitle": "Бақылау түрі",
   "habitExplainHabit": "Әдетті сипаттаңыз",
   "habitNameLabel": "Әдет атауы",
-  "habitNameHint": "",
   "habitCategoryLabel": "Санат",
   "habitCategoryNew": "Жаңа санат",
   "habitCategoryNameLabel": "Санат атауы",
-  "habitCategoryNameHint": "мысалы, оқу",
   "habitCategoryDeleteTitle": "Санатты жою",
   "habitCategoryDeleteMessage": "\"{name}\" жойылсын ба? Бұны қайтару мүмкін емес.",
   "@habitCategoryDeleteMessage": {
@@ -818,14 +724,10 @@
   "habitComparatorAtLeast": "Кемінде",
   "habitComparatorLessThan": "Аз",
   "habitComparatorExactly": "Дәл",
-  "habitComparatorAny": "Кез келген мән",
   "habitValueLabel": "Мән",
   "habitUnitLabel": "Бірлік",
   "habitUnitHint": "Бірлік, мысалы бет",
   "habitPerDay": "күніне",
-  "habitTimeLabel": "сағат : минут : секунд",
-  "habitTimePlaceholder": "00:00:00",
-  "habitFrequencyPrompt": "Әдет қаншалықты жиі қайталанатынын таңдаңыз",
   "habitFrequencySpecificTitle": "Нақты күндер",
   "habitFrequencyDailyDescription": "Әдетті күн сайын үзіліссіз орындаңыз.",
   "habitFrequencySpecificDescription": "Апта күндерін немесе нақты күндерді таңдаңыз.",
@@ -834,7 +736,6 @@
   "habitFrequencyPeriodYearLabel": "Жыл",
   "habitFrequencyTimesPerPeriodTitle": "Периодтағы күндер",
   "habitFrequencyTimesPerPeriodDescription": "Апта, ай немесе жыл ішінде қанша күн орындау керегін қойыңыз.",
-  "habitTimesPerLabel": "рет",
   "habitFrequencyWorkRestTitle": "Жұмыс / Демалыс",
   "habitFrequencyWorkRestDescription": "Қайталанатын цикл қойыңыз. Жұмыс: әдет орындалатын күндер. Демалыс: бос күндер.",
   "habitWorkLabel": "Жұмыс",
@@ -845,53 +746,25 @@
   "habitEndDateLabel": "Аяқталу күні",
   "habitNoEndDate": "Аяқтау күні жоқ",
   "habitCreateAction": "Әдетті құру",
-  "habitForever": "Шектеусіз",
   "habitAddDateAction": "Күн қосу",
   "habitScheduleTitle": "Кесте",
   "habitFrequencySectionTitle": "Жиілік",
   "habitSelectDatePlaceholder": "Таңдау",
-  "habitDeleteTitle": "Әдетті жою керек пе?",
-  "habitDeleteMessage": "Бұл әрекетті қайтару мүмкін емес.",
   "habitEditTitle": "Әдетті өңдеу",
-  "habitGeneralSection": "Негізгі",
-  "habitAdvancedSection": "Қосымша",
   "habitConnectCourse": "Курсты байланыстыру",
   "habitCourseSyncHint": "Осы курстарға оқығанда прогресс синхрондалады.",
-  "habitCourseNumericWarning": "Курстарды қосу үшін Иә/Жоқ немесе Уақыт түрін таңдаңыз.",
-  "habitReminderDisabledTitle": "Еске салу",
-  "habitReminderDisabledSubtitle": "Жақында",
-  "habitArchiveTitle": "Әдетті архивтеу",
   "habitArchivedLabel": "Архивте",
   "habitResetProgressTitle": "Қалпына келтіру",
-  "habitResetProgressSubtitle": "Барлық тарих өшіріледі",
   "habitResetProgressConfirmTitle": "Әдет прогресін өшіру керек пе?",
   "habitResetProgressConfirmMessage": "Бұл әдеттің бүкіл орындалу тарихы жойылады.",
-  "habitUnarchiveAction": "Архивтен шығару",
-  "archivedHabitsTitle": "Архивтегі әдеттер",
-  "archivedHabitsEmpty": "Архивте әдет жоқ",
   "habitsCalendarTitle": "Календарь",
-  "habitTimeHourShort": "Сағ",
-  "habitTimeMinuteShort": "Мин",
-  "habitTimeSecondShort": "Сек",
   "habitCategoryStudy": "Оқу",
   "habitCategorySports": "Спорт",
   "habitCategoryQuitBadHabit": "Жаман әдеттен бас тарту",
   "habitCategoryHome": "Үй",
   "habitCategoryHealth": "Денсаулық",
   "habitCategoryWork": "Жұмыс",
-  "habitResetProgressMessage": "Бұл әдеттің барлық тарихы өшіріледі. Қайтару мүмкін емес.",
   "habitResetProgressAction": "Тазарту",
-  "habitFrequencyRepeatsTitle": "Қайталау",
-  "habitFrequencyEveryXDays": "Әр {count} күн",
-  "habitDragToCategorize": "Санатқа бөлу үшін сүйреңіз",
-  "@habitFrequencyEveryXDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "habitStatsEmptyState": "Әдеттер табылмады. Прогрессті қадағалау үшін әдет қосыңыз. Бұл өте керемет, сеніңіз!",
   "habitStatsCompletionRate": "Орындалу пайызы",
   "habitStatsCompleted": "Орындалды",
   "habitStatsMissed": "Жіберіп алдыңыз",
@@ -936,13 +809,11 @@
   "close": "Жабу",
   "habitWeekNext": "Келесі апта",
   "habitWeekLast": "Өткен апта",
-  "habitWeeksAgo": "апта бұрын",
-  "habitWeekCurrent": "Осы апта",
   "habitCategoryTaken": "Мұндай санат бар",
   "habitUndo": "Қайтару",
   "habitNothingDue": "Бұл күнге ештеңе жоқ",
   "habitReorder": "Әдеттердің ретін өзгерту",
-  "habitArchive": "Мұрағаттау",
+  "habitArchive": "Архивтеу",
   "habitRestore": "Қайтару",
   "habitRestoreNamed": "«{name}» әдетін қайтару",
   "@habitRestoreNamed": {
@@ -968,9 +839,9 @@
       }
     }
   },
-  "habitDeleteBody": "Тарихы да жойылады. Мұрағатта ол сақталады.",
+  "habitDeleteBody": "Тарихы да жойылады. Архивте ол сақталады.",
   "habitDeleteArchivedBody": "Тарихы да жойылады.",
-  "habitWasArchived": "«{name}» мұрағатта",
+  "habitWasArchived": "«{name}» архивте",
   "@habitWasArchived": {
     "placeholders": {
       "name": {
@@ -1265,7 +1136,6 @@
       }
     }
   },
-  "habitUnarchived": "Әдет архивтен шығарылды",
   "connectionsTabLabel": "Адамдар",
   "addPersonTitle": "Адам қосу",
   "editPersonTitle": "Өңдеу",

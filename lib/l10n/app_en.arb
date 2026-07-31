@@ -44,14 +44,7 @@
   "notificationsCampus": "Campus reminders",
   "notificationsCampusHint": "Bookings and events you follow",
   "quickNotes": "Quick notes",
-  "eisenhowerMatrix": "Eisenhower matrix",
   "quickNotesDescription": "Ask for a note after each session",
-  "eisenhowerMatrixDescription": "Sort habits by urgency and importance",
-  "eisenhowerQuadrant1": "Urgent & Important",
-  "eisenhowerQuadrant2": "Not urgent & Important",
-  "eisenhowerQuadrant3": "Urgent & Not important",
-  "eisenhowerQuadrant4": "Not urgent & Not important",
-  "eisenhowerHint": "Drag habits into the matrix to organize them",
   "yes": "Yes",
   "no": "No",
   "data": "Data",
@@ -685,89 +678,12 @@
   "leaderboardHintMessage": "• You can tap any user in the leaderboard to view their study time.\n• Tap the hand icon next to a friend’s avatar to nudge him.",
   "habitsNavLabel": "Habits",
   "habitStatistics": "Habit statistics",
-  "habitsTabProgress": "Progress",
-  "habitsTabList": "My habits",
-  "habitsPleaseSignIn": "Please sign in",
-  "habitsEmptyToday": "Nothing due today.",
-  "habitsEmptyDay": "Nothing due on this day.",
-  "habitsListError": "Error: {error}",
-  "@habitsListError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "habitsEmptyListTitle": "No habits yet.",
   "habitsAddHabit": "Add habit",
-  "habitsEmptyListCta": "Create your first",
   "habitRequirementMarkDone": "Mark as done",
-  "habitRequirementToday": "{current} / {target} {unit} today",
-  "@habitRequirementToday": {
-    "placeholders": {
-      "current": {
-        "type": "String"
-      },
-      "target": {
-        "type": "String"
-      },
-      "unit": {
-        "type": "String"
-      }
-    }
-  },
-  "habitRequirementTodayNoUnit": "{current} / {target} today",
-  "@habitRequirementTodayNoUnit": {
-    "placeholders": {
-      "current": {
-        "type": "String"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "habitFrequencyEveryDay": "Every day",
-  "habitFrequencySpecificMonth": "Specific days of month",
-  "habitFrequencySpecificDates": "Specific dates",
-  "habitFrequencyDaysLabel": "Days: {days}",
-  "@habitFrequencyDaysLabel": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "habitFrequencyInterval": "Every {days} {days, plural, one{day} other{days}}",
-  "@habitFrequencyInterval": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "habitFrequencyTimesPerPeriod": "{count, plural, one{{count} time per {period}} other{{count} times per {period}}}",
-  "@habitFrequencyTimesPerPeriod": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "period": {
-        "type": "String"
-      }
-    }
-  },
-  "habitPeriodWeek": "Week",
-  "habitPeriodMonth": "Month",
-  "habitPeriodYear": "Year",
-  "habitDailyOverview": "Daily overview",
-  "habitNoHabitsThisDay": "No habits completed on this day.",
-  "habitMinutesShort": "min",
   "habitLogSetTotal": "Set total",
   "habitLogAddMore": "Add more",
   "habitUpdateProgress": "Update progress",
-  "habitLogSetValueTitle": "Set value",
-  "habitClearTime": "Clear time",
   "habitProgressLabel": "Progress, {date}",
   "@habitProgressLabel": {
     "placeholders": {
@@ -795,23 +711,13 @@
       }
     }
   },
-  "habitGoalLabel": "Goal: {goal}",
-  "@habitGoalLabel": {
-    "placeholders": {
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
   "habitCreateTitle": "Create new habit",
   "habitTrackingTitle": "Tracking type",
   "habitExplainHabit": "Explain your habit",
   "habitNameLabel": "Habit name",
-  "habitNameHint": "",
   "habitCategoryLabel": "Category",
   "habitCategoryNew": "New category",
   "habitCategoryNameLabel": "Category name",
-  "habitCategoryNameHint": "e.g. reading",
   "habitCategoryDeleteTitle": "Delete category",
   "habitCategoryDeleteMessage": "Delete \"{name}\"? This cannot be undone.",
   "@habitCategoryDeleteMessage": {
@@ -833,14 +739,10 @@
   "habitComparatorAtLeast": "At least",
   "habitComparatorLessThan": "Less than",
   "habitComparatorExactly": "Exactly",
-  "habitComparatorAny": "Any value",
   "habitValueLabel": "Value",
   "habitUnitLabel": "Unit",
   "habitUnitHint": "Unit, such as pages",
   "habitPerDay": "per day",
-  "habitTimeLabel": "hours : minutes : seconds",
-  "habitTimePlaceholder": "00:00:00",
-  "habitFrequencyPrompt": "Choose how often the habit should repeat",
   "habitFrequencySpecificTitle": "Specific days",
   "habitFrequencyDailyDescription": "Do the habit daily without skipping.",
   "habitFrequencySpecificDescription": "Choose exact weekdays or dates.",
@@ -849,7 +751,6 @@
   "habitFrequencyPeriodYearLabel": "Year",
   "habitFrequencyTimesPerPeriodTitle": "Days per period",
   "habitFrequencyTimesPerPeriodDescription": "Set how many days within a week, month, or year.",
-  "habitTimesPerLabel": "times per",
   "habitFrequencyWorkRestTitle": "Work / Rest",
   "habitFrequencyWorkRestDescription": "Set a repeating cycle. Work is days when you do the habit, rest is days off.",
   "habitWorkLabel": "Work",
@@ -860,28 +761,17 @@
   "habitEndDateLabel": "End date (optional)",
   "habitNoEndDate": "No end date",
   "habitCreateAction": "Create habit",
-  "habitForever": "Forever",
   "habitAddDateAction": "Add date",
   "habitScheduleTitle": "Schedule",
   "habitFrequencySectionTitle": "Frequency",
   "habitSelectDatePlaceholder": "Select",
-  "habitDeleteTitle": "Delete habit?",
-  "habitDeleteMessage": "This action cannot be undone.",
   "habitEditTitle": "Edit habit",
-  "habitGeneralSection": "General",
-  "habitAdvancedSection": "Advanced",
   "habitConnectCourse": "Connect course",
   "habitCourseSyncHint": "Syncs progress when you study for these courses.",
-  "habitCourseNumericWarning": "Switch to Yes/No or Time to connect courses.",
-  "habitReminderDisabledTitle": "Remind me",
-  "habitReminderDisabledSubtitle": "Coming soon",
-  "habitArchiveTitle": "Archive habit",
   "habitArchivedLabel": "Archived",
   "habitResetProgressTitle": "Reset habit progress",
-  "habitResetProgressSubtitle": "Clears all history",
   "habitResetProgressConfirmTitle": "Reset habit progress?",
   "habitResetProgressConfirmMessage": "This will delete all completion history for this habit.",
-  "habitUnarchived": "Habit unarchived",
   "connectionsTabLabel": "People",
   "addPersonTitle": "Add Person",
   "editPersonTitle": "Edit Person",
@@ -927,32 +817,14 @@
   "groupNameLabel": "Group name",
   "noInteractionsYet": "No interactions recorded yet",
   "addInteractionHint": "What did you discuss?",
-  "habitUnarchiveAction": "Unarchive",
-  "archivedHabitsTitle": "Archived habits",
-  "archivedHabitsEmpty": "No archived habits",
   "habitsCalendarTitle": "Calendar",
-  "habitTimeHourShort": "H",
-  "habitTimeMinuteShort": "M",
-  "habitTimeSecondShort": "S",
   "habitCategoryStudy": "Study",
   "habitCategorySports": "Sports",
   "habitCategoryQuitBadHabit": "Quit a bad habit",
   "habitCategoryHome": "Home",
   "habitCategoryHealth": "Health",
   "habitCategoryWork": "Work",
-  "habitResetProgressMessage": "All progress history for this habit will be deleted. This cannot be undone.",
   "habitResetProgressAction": "Reset",
-  "habitFrequencyRepeatsTitle": "Repeats",
-  "habitFrequencyEveryXDays": "Every {count} days",
-  "habitDragToCategorize": "Drag to categorize",
-  "@habitFrequencyEveryXDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "habitStatsEmptyState": "No habits found. Add a habit to start tracking your progress. It is cool trust me!",
   "habitStatsCompletionRate": "Completion rate",
   "habitStatsCompleted": "Completed",
   "habitStatsMissed": "Missed",
@@ -1012,8 +884,6 @@
   "add": "Add",
   "habitWeekNext": "Next week",
   "habitWeekLast": "Last week",
-  "habitWeeksAgo": "weeks ago",
-  "habitWeekCurrent": "This week",
   "habitCategoryTaken": "You already have this category",
   "habitUndo": "Undo",
   "habitNothingDue": "Nothing due this day",
