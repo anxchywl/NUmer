@@ -145,29 +145,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickNotes => 'Quick notes';
 
   @override
-  String get eisenhowerMatrix => 'Eisenhower matrix';
-
-  @override
   String get quickNotesDescription => 'Ask for a note after each session';
-
-  @override
-  String get eisenhowerMatrixDescription =>
-      'Sort habits by urgency and importance';
-
-  @override
-  String get eisenhowerQuadrant1 => 'Urgent & Important';
-
-  @override
-  String get eisenhowerQuadrant2 => 'Not urgent & Important';
-
-  @override
-  String get eisenhowerQuadrant3 => 'Urgent & Not important';
-
-  @override
-  String get eisenhowerQuadrant4 => 'Not urgent & Not important';
-
-  @override
-  String get eisenhowerHint => 'Drag habits into the matrix to organize them';
 
   @override
   String get yes => 'Yes';
@@ -1413,100 +1391,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get habitStatistics => 'Habit statistics';
 
   @override
-  String get habitsTabProgress => 'Progress';
-
-  @override
-  String get habitsTabList => 'My habits';
-
-  @override
-  String get habitsPleaseSignIn => 'Please sign in';
-
-  @override
-  String get habitsEmptyToday => 'Nothing due today.';
-
-  @override
-  String get habitsEmptyDay => 'Nothing due on this day.';
-
-  @override
-  String habitsListError(String error) {
-    return 'Error: $error';
-  }
-
-  @override
-  String get habitsEmptyListTitle => 'No habits yet.';
-
-  @override
   String get habitsAddHabit => 'Add habit';
-
-  @override
-  String get habitsEmptyListCta => 'Create your first';
 
   @override
   String get habitRequirementMarkDone => 'Mark as done';
 
   @override
-  String habitRequirementToday(String current, String target, String unit) {
-    return '$current / $target $unit today';
-  }
-
-  @override
-  String habitRequirementTodayNoUnit(String current, String target) {
-    return '$current / $target today';
-  }
-
-  @override
   String get habitFrequencyEveryDay => 'Every day';
-
-  @override
-  String get habitFrequencySpecificMonth => 'Specific days of month';
-
-  @override
-  String get habitFrequencySpecificDates => 'Specific dates';
-
-  @override
-  String habitFrequencyDaysLabel(String days) {
-    return 'Days: $days';
-  }
-
-  @override
-  String habitFrequencyInterval(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'days',
-      one: 'day',
-    );
-    return 'Every $days $_temp0';
-  }
-
-  @override
-  String habitFrequencyTimesPerPeriod(int count, String period) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count times per $period',
-      one: '$count time per $period',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get habitPeriodWeek => 'Week';
-
-  @override
-  String get habitPeriodMonth => 'Month';
-
-  @override
-  String get habitPeriodYear => 'Year';
-
-  @override
-  String get habitDailyOverview => 'Daily overview';
-
-  @override
-  String get habitNoHabitsThisDay => 'No habits completed on this day.';
-
-  @override
-  String get habitMinutesShort => 'min';
 
   @override
   String get habitLogSetTotal => 'Set total';
@@ -1516,12 +1407,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get habitUpdateProgress => 'Update progress';
-
-  @override
-  String get habitLogSetValueTitle => 'Set value';
-
-  @override
-  String get habitClearTime => 'Clear time';
 
   @override
   String habitProgressLabel(String date) {
@@ -1539,11 +1424,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String habitGoalLabel(String goal) {
-    return 'Goal: $goal';
-  }
-
-  @override
   String get habitCreateTitle => 'Create new habit';
 
   @override
@@ -1556,9 +1436,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get habitNameLabel => 'Habit name';
 
   @override
-  String get habitNameHint => '';
-
-  @override
   String get habitCategoryLabel => 'Category';
 
   @override
@@ -1566,9 +1443,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get habitCategoryNameLabel => 'Category name';
-
-  @override
-  String get habitCategoryNameHint => 'e.g. reading';
 
   @override
   String get habitCategoryDeleteTitle => 'Delete category';
@@ -1618,9 +1492,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get habitComparatorExactly => 'Exactly';
 
   @override
-  String get habitComparatorAny => 'Any value';
-
-  @override
   String get habitValueLabel => 'Value';
 
   @override
@@ -1631,15 +1502,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get habitPerDay => 'per day';
-
-  @override
-  String get habitTimeLabel => 'hours : minutes : seconds';
-
-  @override
-  String get habitTimePlaceholder => '00:00:00';
-
-  @override
-  String get habitFrequencyPrompt => 'Choose how often the habit should repeat';
 
   @override
   String get habitFrequencySpecificTitle => 'Specific days';
@@ -1667,9 +1529,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get habitFrequencyTimesPerPeriodDescription =>
       'Set how many days within a week, month, or year.';
-
-  @override
-  String get habitTimesPerLabel => 'times per';
 
   @override
   String get habitFrequencyWorkRestTitle => 'Work / Rest';
@@ -1704,9 +1563,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get habitCreateAction => 'Create habit';
 
   @override
-  String get habitForever => 'Forever';
-
-  @override
   String get habitAddDateAction => 'Add date';
 
   @override
@@ -1719,19 +1575,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get habitSelectDatePlaceholder => 'Select';
 
   @override
-  String get habitDeleteTitle => 'Delete habit?';
-
-  @override
-  String get habitDeleteMessage => 'This action cannot be undone.';
-
-  @override
   String get habitEditTitle => 'Edit habit';
-
-  @override
-  String get habitGeneralSection => 'General';
-
-  @override
-  String get habitAdvancedSection => 'Advanced';
 
   @override
   String get habitConnectCourse => 'Connect course';
@@ -1741,26 +1585,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Syncs progress when you study for these courses.';
 
   @override
-  String get habitCourseNumericWarning =>
-      'Switch to Yes/No or Time to connect courses.';
-
-  @override
-  String get habitReminderDisabledTitle => 'Remind me';
-
-  @override
-  String get habitReminderDisabledSubtitle => 'Coming soon';
-
-  @override
-  String get habitArchiveTitle => 'Archive habit';
-
-  @override
   String get habitArchivedLabel => 'Archived';
 
   @override
   String get habitResetProgressTitle => 'Reset habit progress';
-
-  @override
-  String get habitResetProgressSubtitle => 'Clears all history';
 
   @override
   String get habitResetProgressConfirmTitle => 'Reset habit progress?';
@@ -1768,9 +1596,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get habitResetProgressConfirmMessage =>
       'This will delete all completion history for this habit.';
-
-  @override
-  String get habitUnarchived => 'Habit unarchived';
 
   @override
   String get connectionsTabLabel => 'People';
@@ -1870,25 +1695,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addInteractionHint => 'What did you discuss?';
 
   @override
-  String get habitUnarchiveAction => 'Unarchive';
-
-  @override
-  String get archivedHabitsTitle => 'Archived habits';
-
-  @override
-  String get archivedHabitsEmpty => 'No archived habits';
-
-  @override
   String get habitsCalendarTitle => 'Calendar';
-
-  @override
-  String get habitTimeHourShort => 'H';
-
-  @override
-  String get habitTimeMinuteShort => 'M';
-
-  @override
-  String get habitTimeSecondShort => 'S';
 
   @override
   String get habitCategoryStudy => 'Study';
@@ -1909,26 +1716,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get habitCategoryWork => 'Work';
 
   @override
-  String get habitResetProgressMessage =>
-      'All progress history for this habit will be deleted. This cannot be undone.';
-
-  @override
   String get habitResetProgressAction => 'Reset';
-
-  @override
-  String get habitFrequencyRepeatsTitle => 'Repeats';
-
-  @override
-  String habitFrequencyEveryXDays(int count) {
-    return 'Every $count days';
-  }
-
-  @override
-  String get habitDragToCategorize => 'Drag to categorize';
-
-  @override
-  String get habitStatsEmptyState =>
-      'No habits found. Add a habit to start tracking your progress. It is cool trust me!';
 
   @override
   String get habitStatsCompletionRate => 'Completion rate';
@@ -2021,12 +1809,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get habitWeekLast => 'Last week';
-
-  @override
-  String get habitWeeksAgo => 'weeks ago';
-
-  @override
-  String get habitWeekCurrent => 'This week';
 
   @override
   String get habitCategoryTaken => 'You already have this category';
