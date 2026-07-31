@@ -146,28 +146,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get quickNotes => 'Быстрые заметки';
 
   @override
-  String get eisenhowerMatrix => 'Матрица Эйзенхауэра';
-
-  @override
   String get quickNotesDescription => 'Предлагать заметку после каждой сессии';
-
-  @override
-  String get eisenhowerMatrixDescription => 'Привычки по срочности и важности';
-
-  @override
-  String get eisenhowerQuadrant1 => 'Срочно и важно';
-
-  @override
-  String get eisenhowerQuadrant2 => 'Не срочно, но важно';
-
-  @override
-  String get eisenhowerQuadrant3 => 'Срочно, но не важно';
-
-  @override
-  String get eisenhowerQuadrant4 => 'Не срочно и не важно';
-
-  @override
-  String get eisenhowerHint => 'Перетащите привычки в матрицу для организации';
 
   @override
   String get yes => 'Да';
@@ -1421,104 +1400,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitStatistics => 'Статистика привычек';
 
   @override
-  String get habitsTabProgress => 'Прогресс';
-
-  @override
-  String get habitsTabList => 'Мои привычки';
-
-  @override
-  String get habitsPleaseSignIn => 'Пожалуйста, войдите';
-
-  @override
-  String get habitsEmptyToday => 'На сегодня ничего не запланировано.';
-
-  @override
-  String get habitsEmptyDay => 'На этот день ничего не запланировано.';
-
-  @override
-  String habitsListError(String error) {
-    return 'Ошибка: $error';
-  }
-
-  @override
-  String get habitsEmptyListTitle => 'Пока нет привычек.';
-
-  @override
   String get habitsAddHabit => 'Добавить привычку';
-
-  @override
-  String get habitsEmptyListCta => 'Создать первую';
 
   @override
   String get habitRequirementMarkDone => 'Отметить выполненным';
 
   @override
-  String habitRequirementToday(String current, String target, String unit) {
-    return '$current / $target $unit сегодня';
-  }
-
-  @override
-  String habitRequirementTodayNoUnit(String current, String target) {
-    return '$current / $target сегодня';
-  }
-
-  @override
   String get habitFrequencyEveryDay => 'Каждый день';
-
-  @override
-  String get habitFrequencySpecificMonth => 'Определенные дни месяца';
-
-  @override
-  String get habitFrequencySpecificDates => 'Конкретные даты';
-
-  @override
-  String habitFrequencyDaysLabel(String days) {
-    return 'Дни: $days';
-  }
-
-  @override
-  String habitFrequencyInterval(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'дней',
-      many: 'дней',
-      few: 'дня',
-      one: 'день',
-    );
-    return 'Каждые $days $_temp0';
-  }
-
-  @override
-  String habitFrequencyTimesPerPeriod(int count, String period) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count раз в $period',
-      many: '$count раз в $period',
-      few: '$count раза в $period',
-      one: '$count раз в $period',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get habitPeriodWeek => 'Неделя';
-
-  @override
-  String get habitPeriodMonth => 'Месяц';
-
-  @override
-  String get habitPeriodYear => 'Год';
-
-  @override
-  String get habitDailyOverview => 'Ежедневный обзор';
-
-  @override
-  String get habitNoHabitsThisDay => 'В этот день привычек не выполнено.';
-
-  @override
-  String get habitMinutesShort => 'мин';
 
   @override
   String get habitLogSetTotal => 'Задать итог';
@@ -1528,12 +1416,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get habitUpdateProgress => 'Обновить прогресс';
-
-  @override
-  String get habitLogSetValueTitle => 'Установить значение';
-
-  @override
-  String get habitClearTime => 'Сбросить время';
 
   @override
   String habitProgressLabel(String date) {
@@ -1551,11 +1433,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String habitGoalLabel(String goal) {
-    return 'Цель: $goal';
-  }
-
-  @override
   String get habitCreateTitle => 'Создать новую привычку';
 
   @override
@@ -1568,9 +1445,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitNameLabel => 'Название привычки';
 
   @override
-  String get habitNameHint => '';
-
-  @override
   String get habitCategoryLabel => 'Категория';
 
   @override
@@ -1578,9 +1452,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get habitCategoryNameLabel => 'Название категории';
-
-  @override
-  String get habitCategoryNameHint => 'например, чтение';
 
   @override
   String get habitCategoryDeleteTitle => 'Удалить категорию';
@@ -1630,9 +1501,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitComparatorExactly => 'Ровно';
 
   @override
-  String get habitComparatorAny => 'Любое значение';
-
-  @override
   String get habitValueLabel => 'Значение';
 
   @override
@@ -1643,15 +1511,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get habitPerDay => 'в день';
-
-  @override
-  String get habitTimeLabel => 'часы : минуты : секунды';
-
-  @override
-  String get habitTimePlaceholder => '00:00:00';
-
-  @override
-  String get habitFrequencyPrompt => 'Выберите, как часто повторять привычку';
 
   @override
   String get habitFrequencySpecificTitle => 'Определенные дни';
@@ -1679,9 +1538,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get habitFrequencyTimesPerPeriodDescription =>
       'Укажите, сколько дней в неделю, месяц или год.';
-
-  @override
-  String get habitTimesPerLabel => 'раз(а) в';
 
   @override
   String get habitFrequencyWorkRestTitle => 'Работа / Отдых';
@@ -1715,9 +1571,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitCreateAction => 'Создать привычку';
 
   @override
-  String get habitForever => 'Бессрочно';
-
-  @override
   String get habitAddDateAction => 'Добавить дату';
 
   @override
@@ -1730,19 +1583,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitSelectDatePlaceholder => 'Выбрать';
 
   @override
-  String get habitDeleteTitle => 'Удалить привычку?';
-
-  @override
-  String get habitDeleteMessage => 'Это действие нельзя отменить.';
-
-  @override
   String get habitEditTitle => 'Изменить';
-
-  @override
-  String get habitGeneralSection => 'Основное';
-
-  @override
-  String get habitAdvancedSection => 'Дополнительно';
 
   @override
   String get habitConnectCourse => 'Связать курс';
@@ -1752,26 +1593,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Прогресс синхронизируется, когда вы занимаетесь по этим курсам.';
 
   @override
-  String get habitCourseNumericWarning =>
-      'Переключитесь на Да/Нет или Время, чтобы подключить курсы.';
-
-  @override
-  String get habitReminderDisabledTitle => 'Напоминания';
-
-  @override
-  String get habitReminderDisabledSubtitle => 'Скоро';
-
-  @override
-  String get habitArchiveTitle => 'Архивировать привычку';
-
-  @override
   String get habitArchivedLabel => 'В архиве';
 
   @override
   String get habitResetProgressTitle => 'Сбросить прогресс';
-
-  @override
-  String get habitResetProgressSubtitle => 'Удаляет всю историю';
 
   @override
   String get habitResetProgressConfirmTitle => 'Сбросить прогресс привычки?';
@@ -1779,9 +1604,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get habitResetProgressConfirmMessage =>
       'Вся история выполнения этой привычки удалится.';
-
-  @override
-  String get habitUnarchived => 'Привычка разархивирована';
 
   @override
   String get connectionsTabLabel => 'Люди';
@@ -1881,25 +1703,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get addInteractionHint => 'О чем вы говорили?';
 
   @override
-  String get habitUnarchiveAction => 'Разархивировать';
-
-  @override
-  String get archivedHabitsTitle => 'Архивированные';
-
-  @override
-  String get archivedHabitsEmpty => 'Нет архивированных привычек';
-
-  @override
   String get habitsCalendarTitle => 'Календарь';
-
-  @override
-  String get habitTimeHourShort => 'Ч';
-
-  @override
-  String get habitTimeMinuteShort => 'М';
-
-  @override
-  String get habitTimeSecondShort => 'С';
 
   @override
   String get habitCategoryStudy => 'Учёба';
@@ -1920,26 +1724,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitCategoryWork => 'Работа';
 
   @override
-  String get habitResetProgressMessage =>
-      'Вся история этой привычки будет удалена. Это действие нельзя отменить.';
-
-  @override
   String get habitResetProgressAction => 'Сбросить';
-
-  @override
-  String get habitFrequencyRepeatsTitle => 'Повторы';
-
-  @override
-  String habitFrequencyEveryXDays(int count) {
-    return 'Каждые $count дн.';
-  }
-
-  @override
-  String get habitDragToCategorize => 'Перетащите для распределения';
-
-  @override
-  String get habitStatsEmptyState =>
-      'Привычек не найдено. Добавьте привычку, чтобы начать отслеживать прогресс. Это круто, поверьте!';
 
   @override
   String get habitStatsCompletionRate => 'Процент выполнения';
@@ -2032,12 +1817,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get habitWeekLast => 'Прошлая неделя';
-
-  @override
-  String get habitWeeksAgo => 'недель назад';
-
-  @override
-  String get habitWeekCurrent => 'Эта неделя';
 
   @override
   String get habitCategoryTaken => 'Такая категория уже есть';
