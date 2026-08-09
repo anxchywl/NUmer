@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/features/habits/details/habit_week_card.dart';
 import 'package:numer_app/features/habits/habit_dates.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/habits/widgets/habit_logging_sheet.dart';
-import 'package:numer_app/features/habits/widgets/habit_week_strip.dart';
 import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/features/stats/stats.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
@@ -22,7 +23,12 @@ class _Habits extends FakeHabits {
   Stream<void> get historyUpdates => const Stream.empty();
 
   @override
-  Stream<List<Habit>> habitsStream(String userId) => Stream.value(const []);
+  Stream<List<Habit>> habitsStream(String userId) =>
+      Stream.value([_timeHabit()]);
+
+  @override
+  Stream<List<Habit>> archivedHabitsStream(String userId) =>
+      Stream.value(const []);
 }
 
 class _SignedIn implements FirebaseAuth {
@@ -41,6 +47,7 @@ Future<void> _pump(WidgetTester tester, Widget home) async {
           create: (_) => FakeState(courses: [course('math', 'Math')]),
         ),
         ChangeNotifierProvider<AuthController>(create: (_) => FakeAuth()),
+        ChangeNotifierProvider<SyncService>(create: (_) => FakeSync()),
         Provider<HabitService>(create: (_) => _Habits()),
         Provider<FirebaseAuth?>(create: (_) => _SignedIn()),
       ],
@@ -124,8 +131,8 @@ void main() {
     });
 
     for (final (week, arrow, label) in [
-      (DateTime(2026, 3, 30), Icons.chevron_left, '23.03.26 – 29.03.26'),
-      (DateTime(2026, 10, 19), Icons.chevron_right, '26.10.26 – 01.11.26'),
+      (DateTime(2026, 3, 30), Icons.chevron_left_rounded, '23 Mar to 29 Mar'),
+      (DateTime(2026, 10, 19), Icons.chevron_right_rounded, '26 Oct to 1 Nov'),
     ]) {
       testWidgets('the week strip moves a whole week to $label', (
         tester,
@@ -133,13 +140,12 @@ void main() {
         await _pump(
           tester,
           Scaffold(
-            body: HabitWeekStrip(
+            body: HabitWeekCard(
               habit: _timeHabit(),
-              weekDates: [
-                for (var i = 0; i < 7; i++)
-                  DateTime(week.year, week.month, week.day + i),
-              ],
-              onToggle: (_) {},
+              today: week,
+              shown: week,
+              weekStart: WeekStart.monday,
+              onDay: (_) {},
             ),
           ),
         );
@@ -158,13 +164,14 @@ void main() {
         tester.view.physicalSize = const Size(800, 1600);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        await _pump(tester, const HabitsCalendarScreen());
-
-        final pages = tester.widget<PageView>(find.byType(PageView));
-        pages.controller!.jumpToPage(
-          (month.year - 2025) * 12 + month.month - 1,
+        await _pump(
+          tester,
+          Scaffold(
+            body: HabitCalendarSheet(
+              now: () => DateTime(month.year, month.month + 1, 0, 12),
+            ),
+          ),
         );
-        await tester.pumpAndSettle();
 
         final days = DateTime(month.year, month.month + 1, 0).day;
         for (var day = 1; day <= days; day++) {

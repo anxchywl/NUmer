@@ -1,156 +1,405 @@
-import 'dart:typed_data';
+import 'dart:async';
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/app/app_state.dart';
-import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/features/habits/board/habit_board_row.dart';
 import 'package:numer_app/features/habits/habits.dart';
-import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
-import 'package:provider/provider.dart';
 
-class _FakeUser implements User {
-  @override
-  String get uid => 'user-1';
+import '../home/home_fakes.dart';
+import 'habits_harness.dart';
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+String key([int ago = 0]) {
+  final now = DateTime.now();
+  return dateKey(DateTime(now.year, now.month, now.day - ago));
 }
 
-class _FakeAuth extends ChangeNotifier implements AuthController {
-  @override
-  User? get currentUser => _FakeUser();
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+// the rows sway for ever while the list is edited
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 60; i++) {
+    await tester.pump(const Duration(milliseconds: 16));
+  }
 }
 
-class _FakeHabits implements HabitService {
-  _FakeHabits(this.habits);
-
-  final List<Habit> habits;
-
-  @override
-  Stream<List<Habit>> habitsStream(String userId) => Stream.value(habits);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+Future<void> hold(WidgetTester tester, String name) async {
+  final press = await tester.startGesture(tester.getCenter(find.text(name)));
+  await tester.pump(const Duration(milliseconds: 600));
+  await press.up();
+  await settle(tester);
 }
 
-class _FakeState extends ChangeNotifier implements AppState {
-  @override
-  WeekStart get weekStart => WeekStart.monday;
-
-  @override
-  bool get eisenhowerMatrixEnabled => false;
-
-  @override
-  HomeSummaryRange get homeSummaryRange => HomeSummaryRange.off;
-
-  @override
-  String? get profileName => null;
-
-  @override
-  int? get profileAvatarIndex => null;
-
-  @override
-  int? get profileAvatarColorValue => null;
-
-  @override
-  Uint8List? get profileAvatarImage => null;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+// holds a row and carries it down or up
+Future<void> carry(WidgetTester tester, String name, double by) async {
+  final press = await tester.startGesture(tester.getCenter(find.text(name)));
+  await tester.pump(const Duration(milliseconds: 600));
+  await press.moveBy(Offset(0, 12 * by.sign));
+  await tester.pump(const Duration(milliseconds: 16));
+  for (var i = 0; i < 10; i++) {
+    await press.moveBy(Offset(0, by / 10));
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+  await press.up();
+  await settle(tester);
 }
 
-// starts far ahead, so it exists but is never due
-Habit _restingHabit() => Habit(
-  id: 'h1',
-  name: 'Read',
-  color: Colors.indigo,
-  iconCodePoint: Icons.book_outlined.codePoint,
-  category: 'Study',
-  type: HabitType.yesNo,
-  targetValue: 1,
-  comparator: HabitComparator.atLeast,
-  frequencyType: HabitFrequencyType.daily,
-  startDate: DateTime(2100),
-  createdAt: DateTime(2026),
-);
-
-Future<void> _pump(
-  WidgetTester tester,
-  TargetPlatform platform, {
-  List<Habit> habits = const [],
-}) async {
-  await tester.pumpWidget(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider<AuthController>(create: (_) => _FakeAuth()),
-        ChangeNotifierProvider<AppState>(create: (_) => _FakeState()),
-        Provider<HabitService>.value(value: _FakeHabits(habits)),
-      ],
-      child: MaterialApp(
-        theme: NumerTheme.build(
-          seed: Colors.indigo,
-          brightness: Brightness.light,
-        ).copyWith(platform: platform),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: const Locale('en'),
-        home: const HabitsScreen(),
-      ),
-    ),
-  );
+Future<void> swipe(WidgetTester tester, String name, double by) async {
+  await tester.drag(find.text(name), Offset(by, 0));
   await tester.pumpAndSettle();
 }
 
+List<String> shown(WidgetTester tester) {
+  final rows = tester.widgetList<HabitBoardRow>(find.byType(HabitBoardRow));
+  final ids = [for (final row in rows) row.id];
+  double top(String id) => tester.getTopLeft(find.text(id)).dy;
+  return ids..sort((a, b) => top(a).compareTo(top(b)));
+}
+
 void main() {
-  for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
-    testWidgets('the habit list has one add action on ${platform.name}', (
+  group('a day', () {
+    testWidgets('a tap on the ring marks and unmarks a habit', (tester) async {
+      final habits = MemoryHabits([make('Read')]);
+      await pumpHabits(tester, habits);
+
+      await tester.tap(find.bySemanticsLabel('Mark Read done'));
+      await tester.pumpAndSettle();
+      expect(habits.named('Read').last7, {key(): 1});
+
+      await tester.tap(find.bySemanticsLabel('Undo Read'));
+      await tester.pumpAndSettle();
+      expect(habits.named('Read').last7, isEmpty);
+    });
+
+    testWidgets('a swipe finishes and one back takes one away', (tester) async {
+      final habits = MemoryHabits([
+        make('Water', type: HabitType.numeric, target: 8, unit: 'glasses'),
+      ]);
+      await pumpHabits(tester, habits);
+
+      await swipe(tester, 'Water', 160);
+      expect(habits.named('Water').last7[key()], 8);
+
+      await swipe(tester, 'Water', -160);
+      expect(habits.named('Water').last7[key()], 7);
+    });
+
+    testWidgets('a time habit returns to what it had', (tester) async {
+      final habits = MemoryHabits([
+        make('Swim', type: HabitType.time, target: 3600, days: {key(): 2100}),
+      ]);
+      await pumpHabits(tester, habits);
+
+      await swipe(tester, 'Swim', 160);
+      expect(habits.named('Swim').last7[key()], 3600);
+      await swipe(tester, 'Swim', -160);
+
+      expect(habits.named('Swim').last7[key()], 2100);
+    });
+
+    testWidgets('a short swipe changes nothing', (tester) async {
+      final habits = MemoryHabits([make('Read')]);
+      await pumpHabits(tester, habits);
+
+      await swipe(tester, 'Read', 60);
+
+      expect(habits.logs, isEmpty);
+    });
+
+    testWidgets('a day to come takes no marks', (tester) async {
+      final habits = MemoryHabits([make('Read')]);
+      await pumpHabits(tester, habits);
+      final now = DateTime.now();
+      final next = DateTime(now.year, now.month, now.day + 1);
+
+      await tester.tap(find.text('${next.day}').hitTestable());
+      await tester.pumpAndSettle();
+      await swipe(tester, 'Read', 160);
+
+      expect(habits.logs, isEmpty);
+    });
+
+    testWidgets('a habit that is not due waits for its day', (tester) async {
+      final tomorrow = DateTime.now().add(const Duration(days: 1)).weekday;
+      await pumpHabits(
+        tester,
+        MemoryHabits([
+          make(
+            'Gym',
+            frequency: HabitFrequencyType.specificDays,
+            weekDays: {tomorrow},
+          ),
+        ]),
+      );
+
+      expect(find.text('Nothing due this day'), findsOneWidget);
+      expect(find.text('No habits yet'), findsNothing);
+    });
+
+    testWidgets('midnight moves the page to the new day', (tester) async {
+      final now = DateTime.now();
+      var clock = DateTime(now.year, now.month, now.day, 23, 59, 50);
+      await pumpHabits(
+        tester,
+        MemoryHabits([make('Read')]),
+        home: HabitsScreen(now: () => clock),
+      );
+      final next = DateTime(now.year, now.month, now.day + 1);
+
+      clock = next.add(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 11));
+      await tester.pumpAndSettle();
+
+      final pill = find.ancestor(
+        of: find.text('${next.day}'),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Semantics && (widget.properties.selected ?? false),
+        ),
+      );
+      expect(pill, findsOneWidget);
+    });
+  });
+
+  group('no habits', () {
+    testWidgets('says so in plain text', (tester) async {
+      await pumpHabits(tester, MemoryHabits());
+
+      expect(find.text('No habits yet'), findsOneWidget);
+      expect(find.byType(FloatingActionButton), findsNothing);
+    });
+
+    testWidgets('fifty habits scroll to the last one', (tester) async {
+      await pumpHabits(
+        tester,
+        MemoryHabits([for (var i = 0; i < 50; i++) make('Habit $i')]),
+      );
+
+      await tester.fling(
+        find.byType(CustomScrollView),
+        const Offset(0, -6000),
+        9000,
+      );
+      await tester.pumpAndSettle();
+      await tester.fling(
+        find.byType(CustomScrollView),
+        const Offset(0, -6000),
+        9000,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Habit 49').hitTestable(), findsOneWidget);
+    });
+  });
+
+  group('a held habit', () {
+    testWidgets('offers edit, archive and delete', (tester) async {
+      final habits = MemoryHabits([make('Read'), make('Gym')]);
+      await pumpHabits(tester, habits);
+
+      await hold(tester, 'Read');
+      await tester.tap(find.text('Archive'));
+      await tester.pumpAndSettle();
+
+      expect(habits.named('Read').archived, isTrue);
+      expect(find.text('Read archived'), findsOneWidget);
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(habits.named('Read').archived, isFalse);
+    });
+
+    testWidgets('a deleted one comes back whole', (tester) async {
+      final habits = MemoryHabits([
+        make('Read', days: {key(1): 1}),
+        make('Gym'),
+      ]);
+      await pumpHabits(tester, habits);
+
+      await hold(tester, 'Read');
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete Read?'), findsOneWidget);
+      await tester.tap(find.text('Delete').last);
+      await tester.pumpAndSettle();
+      expect([for (final habit in habits.all) habit.id], ['Gym']);
+
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect([for (final habit in habits.all) habit.id], ['Read', 'Gym']);
+      expect(habits.named('Read').last7, {key(1): 1});
+    });
+
+    testWidgets('the message leaves by itself', (tester) async {
+      final habits = MemoryHabits([make('Read')]);
+      await pumpHabits(tester, habits);
+      await hold(tester, 'Read');
+      await tester.tap(find.text('Archive'));
+      await tester.pumpAndSettle();
+      expect(find.text('Undo'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Undo'), findsNothing);
+    });
+  });
+
+  group('editing the list', () {
+    testWidgets('a carried habit keeps its new place', (tester) async {
+      final habits = MemoryHabits([make('A'), make('B'), make('C')]);
+      await pumpHabits(tester, habits);
+
+      await carry(tester, 'A', 184);
+
+      expect(habits.orders.last, ['B', 'C', 'A']);
+      expect(shown(tester), ['B', 'C', 'A']);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(shown(tester), ['B', 'C', 'A']);
+    });
+
+    testWidgets('a sync in the middle of a save does not move it back', (
       tester,
     ) async {
-      await _pump(tester, platform, habits: [_restingHabit()]);
-      expect(find.byType(FloatingActionButton), findsNothing);
+      final habits = MemoryHabits([make('A'), make('B'), make('C')]);
+      await pumpHabits(tester, habits);
+      habits.gate = Completer();
 
-      await tester.tap(find.text('My habits'));
+      await carry(tester, 'A', 184);
+      habits.tell();
+      await settle(tester);
+      expect(shown(tester), ['B', 'C', 'A']);
+
+      habits.gate!.complete();
+      await settle(tester);
+      expect(shown(tester), ['B', 'C', 'A']);
+      await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
-
-      final fab = find.byType(FloatingActionButton);
-      expect(fab, findsOneWidget);
-      expect(
-        find.descendant(of: fab, matching: find.text('Add habit')),
-        findsOneWidget,
-      );
-      expect(
-        tester.getCenter(fab).dx,
-        greaterThan(tester.getSize(find.byType(HabitsScreen)).width / 2),
-      );
     });
-  }
 
-  testWidgets('no habits offers a filled add button on both tabs', (
-    tester,
-  ) async {
-    await _pump(tester, TargetPlatform.android);
+    testWidgets('archived habits are listed and return', (tester) async {
+      final habits = MemoryHabits([make('A'), make('Old', archived: true)]);
+      await pumpHabits(tester, habits);
+      expect(find.text('Old').hitTestable(), findsNothing);
 
-    for (final tab in ['Progress', 'My habits']) {
-      await tester.tap(find.text(tab));
+      await carry(tester, 'A', 20);
+      expect(find.text('Archived'), findsOneWidget);
+      await tester.tap(find.text('Restore'));
+      await settle(tester);
+
+      expect(habits.named('Old').archived, isFalse);
+      await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
+    });
 
-      expect(find.text('No habits yet.'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Add habit'), findsOneWidget);
-      expect(find.byType(FloatingActionButton), findsNothing);
+    testWidgets('archived habits show without any live one', (tester) async {
+      await pumpHabits(tester, MemoryHabits([make('Old', archived: true)]));
+
+      expect(find.text('Restore').hitTestable(), findsOneWidget);
+      expect(find.text('No habits yet'), findsNothing);
+    });
+
+    testWidgets('escape and an empty tap leave it', (tester) async {
+      await pumpHabits(tester, MemoryHabits([make('A'), make('B')]));
+
+      await carry(tester, 'A', 20);
+      expect(find.text('Done'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Calendar').hitTestable(), findsOneWidget);
+
+      await carry(tester, 'A', 20);
+      await tester.tapAt(const Offset(195, 700));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Calendar').hitTestable(), findsOneWidget);
+    });
+  });
+
+  testWidgets('another account sees none of the habits before', (tester) async {
+    final auth = FakeAuth();
+    final habits = MemoryHabits([make('Read')]);
+    await pumpHabits(tester, habits, auth: auth);
+    await carry(tester, 'Read', 20);
+    habits.all = [];
+
+    auth.switchTo('u2');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Read'), findsNothing);
+    expect(find.text('No habits yet'), findsOneWidget);
+    expect(find.text('Done'), findsNothing);
+  });
+
+  testWidgets('every control is large enough and has a name', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpHabits(
+      tester,
+      MemoryHabits([make('Read'), make('Old', archived: true)]),
+    );
+
+    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    semantics.dispose();
+  });
+
+  group('fits', () {
+    final long = List.filled(4, 'Habit').join(' ');
+    List<Habit> many() => [
+      make('$long 1', type: HabitType.time, target: 5400, days: {key(): 3661}),
+      make(
+        '$long 2',
+        type: HabitType.numeric,
+        target: 10000,
+        unit: 'very long units',
+      ),
+      make(
+        '$long 3',
+        frequency: HabitFrequencyType.repeatsInPeriod,
+        goal: 200,
+        period: HabitPeriod.year,
+      ),
+      make('$long 4', archived: true),
+    ];
+    for (final locale in ['en', 'ru', 'kk']) {
+      for (final brightness in Brightness.values) {
+        testWidgets('$locale ${brightness.name} at 320 and 1.3', (
+          tester,
+        ) async {
+          await pumpHabits(
+            tester,
+            MemoryHabits(many()),
+            size: const Size(320, 640),
+            textScale: 1.3,
+            isReduced: true,
+            brightness: brightness,
+            locale: Locale(locale),
+          );
+          await carry(tester, '$long 1', 20);
+          expect(tester.takeException(), isNull);
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('$long 1'));
+          await tester.pumpAndSettle();
+          expect(find.byType(HabitDetailsSheet), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          expect(
+            tester.getSize(find.byType(HabitDetailsSheet)).height,
+            lessThanOrEqualTo(640 * 0.8 + 0.1),
+          );
+        });
+      }
     }
   });
 
-  testWidgets('nothing due today differs from no habits', (tester) async {
-    await _pump(tester, TargetPlatform.android, habits: [_restingHabit()]);
+  testWidgets('reduced motion shows an outline instead of a sway', (
+    tester,
+  ) async {
+    await pumpHabits(tester, MemoryHabits([make('A')]), isReduced: true);
 
-    expect(find.text('Nothing due today.'), findsOneWidget);
-    expect(find.text('No habits yet.'), findsNothing);
-    expect(find.widgetWithText(TextButton, 'Add habit'), findsOneWidget);
-    expect(find.byType(FilledButton), findsNothing);
+    await carry(tester, 'A', 20);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Done'), findsOneWidget);
+    expect(find.byType(NumerPressable), findsWidgets);
   });
 }
