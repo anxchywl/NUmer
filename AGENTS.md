@@ -331,10 +331,11 @@ imperative, no period, subject line only, no trailers.
 
 ## Known debt
 
-- **Layer violations**: the 18 lines of `test/boundaries/allowlist.txt`.
-- **Files over the size limit**: the 22 entries of `scripts/file_size_baseline.txt`. The
+- **Layer violations**: the 14 lines of `test/boundaries/allowlist.txt`.
+- **Files over the size limit**: the 17 entries of `scripts/file_size_baseline.txt`. The
   largest are `lib/app/app_state.dart`, `lib/core/data/storage.dart`,
-  `lib/features/groups/data/group_service.dart` and `lib/features/habits/data/habit_service.dart`.
+  `lib/features/groups/data/group_service.dart` and
+  `lib/features/groups/widgets/group_leaderboard.dart`.
 - **Peer data**: the member sheet downloads peers' sessions and courses, so the rules still
   let co-members read them, although `courseBreakdown` already holds the per-course totals.
 - **Course minutes**: `totalMinutes` on a course is the last writer's across devices. Two

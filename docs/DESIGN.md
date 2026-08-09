@@ -248,8 +248,7 @@ Every tab root uses `NumerShellHeader`, a pinned sliver on `surface` with 18 sid
   bar the row starts up to 11 higher, so a 47 inset gives 104 and 92 in all.
 - Actions, right to left: the avatar button (the user's avatar at 32 pt inside a 48 pt
   target, tooltip "Settings", opens Settings), then at most two `NumerIconAction` for that tab.
-- The Habits "Progress / List" switch leaves the title slot and becomes a `SegmentedButton`
-  directly under the header.
+- While a tab edits its list, `editing` replaces the actions and the avatar.
 
 ### 3.3 Pushed screens and modules
 
@@ -285,7 +284,7 @@ descriptors as rows. Adding a module never changes the tab bar.
 | Home: add course (pill or FAB) | Study header action (`add`) |
 | Home: AI analysis (pill or FAB) | no entry point while it is paused |
 | Home: goals popup from the credits badge | sheet from the credits of a course row and from "This week" on the course page |
-| Habits tab and its sub-screens | Habits tab, unchanged apart from the header switch |
+| Habits tab and its sub-screens | Habits tab, one screen with sheets (section 4.6) |
 | Statistics tab | screen pushed from the "This week" tile of Study |
 | History | screen pushed from "See all" on Study, and from a day in Statistics |
 | Habit report download | stays in Statistics |
@@ -476,6 +475,22 @@ Section "About"
     Row  Contact support   -> opens the mail app to the support address
     Row  Version           value: "2.0.0 (33)"
 ```
+
+### 4.6 Habits
+
+One scrolling page under the tab header, with add and the calendar as actions.
+
+- Day strip: 30 days back and ahead, items 52 wide, the chosen day a `primary` pill 46 x 68.
+- Rows: `surfaceContainerLow`, `tile` radius, 80 high and 12 apart, taller with larger text. An
+  icon disc in a tint of the habit colour, the name, the amount, and a 36 ring in a 56 target.
+- Hold opens the menu under the lifted row. Holding on or moving it edits the list: the rows
+  sway (section 2.8), carry a remove badge and open their edit sheet. The header shows add and
+  Done; an empty tap, back and Escape leave too. With reduced motion a line replaces the sway.
+- Archived habits follow the live ones under a `labelStrong` "Archived", only while editing or
+  when there is no live habit.
+- No habits, and nothing due on a day, are plain text on the background.
+- Details, calendar, logging, edit and the create steps are sheets of at most 80% of the screen
+  with a small handle. Steps slide sideways inside one sheet. Back returns to the step before.
 
 ---
 

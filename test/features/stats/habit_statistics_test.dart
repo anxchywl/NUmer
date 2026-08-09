@@ -130,4 +130,17 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('the card shows the rate and both counts', (tester) async {
+    await pumpStatistics(
+      tester,
+      scale: 1,
+      stats: const {'h1': HabitStatsResult(10, 7, 3, 70)},
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('70.0%'), findsOneWidget);
+    expect(find.text('7'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+  });
 }

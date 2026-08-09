@@ -73,9 +73,23 @@ appear.
 
 ### Habit tracker — `habits`
 
-Habits with daily, weekly or chosen-day rules, swipe to complete, categories, archiving, an
-optional Eisenhower matrix view, and streak calendars. The tab switches between Progress and
-My habits; its header opens the archive and the calendar.
+The tab is one screen: a strip of days, and under it the habits due on the chosen day. A habit is
+yes or no, a count or a time, with a goal of at least, less than or exactly an amount. It repeats
+every day, on chosen days of a week, month or year, a number of times per period, or in a cycle
+of work and rest days, between a start date and an optional end date. A yes or no or time habit
+can follow courses, so studying them counts for it.
+
+- The ring marks a habit or opens its amounts. A swipe to the right finishes it, one to the left
+  takes it back. Days to come take no marks.
+- A tap opens the habit: the day, its week, the streak, the best streak and how much of the last
+  30 days was kept.
+- A held habit offers edit, archive and delete. Holding on, or dragging it, edits the list: every
+  habit shows, moves by dragging and can be removed, and archived habits are listed below with
+  Restore. Archived habits also show when there is no other.
+- Archiving, deleting, resetting and adding a habit can be undone from their message.
+- A habit is created in steps: name and category, tracking, frequency, dates. Its type, category
+  and schedule stay as they were made.
+- The calendar in the header shows how much of each day was done.
 
 A habit deleted on one device disappears on the others. A habit that 1.0.3 deleted is gone from
 the server only, so a device that still shows it brings it back when it is edited there.
@@ -227,7 +241,7 @@ Shown when switched on for you.
 - Appearance (light, system, dark) and accent colour; language and week start.
 - Study time period per course and goal progress bar options.
 - Notifications: study sessions, group nudges and campus reminders.
-- Switches: quick notes and the Eisenhower matrix.
+- Switch: quick notes.
 - Calendar export.
 - About: privacy policy, contact support, app version.
 - Delete account.
