@@ -68,4 +68,30 @@ void main() {
     expect(habit.isMet(3), isTrue);
     expect(habit.isMet(4), isFalse);
   });
+
+  group('a weekly goal that ended', () {
+    HabitStreaks ended(DateTime end, List<int> days) => of(
+      draft(
+        'Swim',
+        frequency: HabitFrequencyType.repeatsInPeriod,
+        period: HabitPeriod.week,
+        goal: 1,
+        start: DateTime(2026, 11, 2),
+        end: end,
+      ),
+      [for (final day in days) DateTime(2026, 11, day)],
+    );
+
+    test('keeps its run', () {
+      expect(ended(DateTime(2026, 11, 15), [3, 10]).current, 2);
+    });
+
+    test('does not judge a week it left halfway', () {
+      expect(ended(DateTime(2026, 11, 17), [3, 10]).current, 2);
+    });
+
+    test('loses it in a missed last week', () {
+      expect(ended(DateTime(2026, 11, 15), [3]).current, 0);
+    });
+  });
 }

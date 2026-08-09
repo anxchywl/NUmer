@@ -48,12 +48,14 @@ double? habitKept(Habit habit, DateTime today, {required bool mondayFirst}) {
   final goal = habit.frequencyGoal ?? 1;
   final keys = habitDoneKeys(habit);
   final began = habit.startDate.startOfDay;
+  final ended = habit.endDate?.startOfDay.addDays(1);
+  final until = ended != null && ended.isBefore(today) ? ended : today;
   var due = 0;
   var done = 0;
   var start = periodStart(period, from, mondayFirst: mondayFirst);
-  while (!start.isAfter(today)) {
+  while (start.isBefore(until)) {
     final next = nextPeriod(period, start);
-    if (!start.isBefore(began) && !next.isAfter(today)) {
+    if (!start.isBefore(began) && !next.isAfter(until)) {
       var count = 0;
       for (var day = start; day.isBefore(next); day = day.addDays(1)) {
         if (keys.contains(dateKey(day))) count++;

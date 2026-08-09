@@ -4,7 +4,10 @@ import 'package:numer_app/features/habits/habits.dart';
 
 import '../models/stats_models.dart';
 
-Future<HabitStatsResult> computeHabitStats(Habit habit) async {
+Future<HabitStatsResult> computeHabitStats(
+  Habit habit, {
+  bool mondayFirst = true,
+}) async {
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
   // Start from habit start date
@@ -37,7 +40,7 @@ Future<HabitStatsResult> computeHabitStats(Habit habit) async {
     required,
     completed,
   ) = habit.frequencyType == HabitFrequencyType.repeatsInPeriod
-      ? _countByPeriod(habit, historyMap, start, end)
+      ? _countByPeriod(habit, historyMap, start, end, mondayFirst)
       : _countByDay(habit, historyMap, start, end);
 
   final notCompleted = required - completed;
@@ -62,14 +65,19 @@ Map<String, double> _cachedHistory(String habitId) {
   Map<String, double> historyMap,
   DateTime start,
   DateTime end,
+  bool mondayFirst,
 ) {
   int required = 0;
   int completed = 0;
 
-  DateTime pStart = _periodStart(habit.frequencyPeriod!, start);
+  DateTime pStart = periodStart(
+    habit.frequencyPeriod,
+    start,
+    mondayFirst: mondayFirst,
+  );
 
   while (!pStart.isAfter(end)) {
-    final pNext = _nextPeriodStart(habit.frequencyPeriod!, pStart);
+    final pNext = nextPeriod(habit.frequencyPeriod, pStart);
     final pEnd = pNext.addDays(-1);
 
     final iStart = pStart.isBefore(start) ? start : pStart;
@@ -87,29 +95,6 @@ Map<String, double> _cachedHistory(String habitId) {
     pStart = pNext;
   }
   return (required, completed);
-}
-
-DateTime _periodStart(HabitPeriod period, DateTime d) {
-  switch (period) {
-    case HabitPeriod.week:
-      // Align with Monday
-      return d.addDays(1 - d.weekday);
-    case HabitPeriod.month:
-      return DateTime(d.year, d.month, 1);
-    case HabitPeriod.year:
-      return DateTime(d.year, 1, 1);
-  }
-}
-
-DateTime _nextPeriodStart(HabitPeriod period, DateTime pStart) {
-  switch (period) {
-    case HabitPeriod.week:
-      return pStart.addDays(7);
-    case HabitPeriod.month:
-      return DateTime(pStart.year, pStart.month + 1, 1);
-    case HabitPeriod.year:
-      return DateTime(pStart.year + 1, 1, 1);
-  }
 }
 
 int _completedDays(

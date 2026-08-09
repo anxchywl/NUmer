@@ -57,7 +57,6 @@ Future<void> logHabit(
     date: date,
     completed: amount > 0,
     value: amount,
-    mondayFirst: context.read<AppState>().weekStart == WeekStart.monday,
   );
 }
 

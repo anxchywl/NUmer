@@ -245,4 +245,47 @@ void main() {
     expect(seen.last, 0);
     unawaited(watch.cancel());
   });
+
+  test('studied time stays when less is set', () async {
+    final habit = await add(
+      draft('Study', type: HabitType.time, target: 7200, courses: ['c']),
+    );
+    final now = DateTime.now();
+    final noon = DateTime(now.year, now.month, now.day, 12);
+    await Storage.addSession(
+      courseId: 'c',
+      startLocal: noon,
+      endLocal: noon.add(const Duration(hours: 1)),
+    );
+
+    await log(habit, 0, 1800);
+    expect((await current(habit.id)).amountOn(day(0)), 3600);
+    await log(habit, 0, 5400);
+    await service.syncTimeHabitsForCourse(uid(), 'c', day(0));
+    expect((await current(habit.id)).amountOn(day(0)), 5400);
+    await log(habit, 0, 0);
+    expect((await current(habit.id)).amountOn(day(0)), 3600);
+  });
+
+  test('a rename keeps a streak of weeks that start on sunday', () async {
+    service.startsOnMonday = () => false;
+    final now = DateTime.now();
+    final sunday = now.weekday % 7 + 7;
+    final habit = await add(
+      draft(
+        'Swim',
+        frequency: HabitFrequencyType.repeatsInPeriod,
+        period: HabitPeriod.week,
+        goal: 2,
+        start: day(sunday),
+      ),
+    );
+    await log(habit, sunday, 1);
+    await log(habit, sunday - 1, 1);
+    expect((await current(habit.id)).currentStreak, 1);
+
+    await add((await current(habit.id)).copyWith(name: 'Dive'));
+
+    expect((await current(habit.id)).currentStreak, 1);
+  });
 }

@@ -26,6 +26,7 @@ Habit make(
   HabitPeriod period = HabitPeriod.week,
   bool archived = false,
   DateTime? start,
+  DateTime? end,
   Color color = Colors.indigo,
   IconData icon = Icons.menu_book,
   String category = 'Health',
@@ -47,6 +48,7 @@ Habit make(
   frequencyGoal: goal,
   frequencyPeriod: period,
   startDate: start ?? DateTime(2025, 1, 6),
+  endDate: end,
   createdAt: DateTime(2025, 1, 6),
   last7: days,
   archived: archived,
@@ -118,7 +120,6 @@ class MemoryHabits implements HabitService {
     required DateTime date,
     required bool completed,
     double? value,
-    bool mondayFirst = true,
   }) async {
     final amount = completed ? value ?? 1 : 0.0;
     logs.add((habit.id, dateKey(date), amount));

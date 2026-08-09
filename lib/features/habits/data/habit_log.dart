@@ -22,20 +22,23 @@ mixin HabitLog on HabitStore {
     required DateTime date,
     required bool completed,
     double? value,
-    bool mondayFirst = true,
   }) => inTurn(() async {
     final day = date.startOfDay;
     if (day.isBefore(habit.startDate.startOfDay)) return;
     if (stored(userId, habit.id) == null) return;
     final given = value ?? 0;
     // some progress is kept even when the target is not reached
-    final amount = completed || given > 0 ? value ?? 1.0 : 0.0;
-    final manual = completed && habit.type == HabitType.time
-        ? max(0.0, amount - await studiedSeconds(habit, day))
-        : null;
+    var amount = completed || given > 0 ? value ?? 1.0 : 0.0;
+    double? manual;
+    if (habit.type == HabitType.time) {
+      // the next session would bring back studied time that was taken away
+      final studied = await studiedSeconds(habit, day);
+      amount = max(amount, studied.toDouble());
+      manual = amount > 0 ? amount - studied : null;
+    }
     if (!isOpenFor(userId)) return;
     await writeDay(userId, habit, day, amount, manual: manual);
-    await recalculateStreak(userId, habit, mondayFirst: mondayFirst);
+    await recalculateStreak(userId, habit);
   });
 
   // zero takes the day back

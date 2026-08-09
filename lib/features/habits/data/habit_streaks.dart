@@ -65,7 +65,15 @@ HabitStreaks _periodStreaks(
     final first = periodStart(period, day, mondayFirst: mondayFirst);
     counts[first] = (counts[first] ?? 0) + 1;
   }
-  final now = periodStart(period, today, mondayFirst: mondayFirst);
+  final ended = habit.endDate?.startOfDay;
+  final isOver = ended != null && ended.isBefore(today);
+  final now = periodStart(
+    period,
+    isOver ? ended : today,
+    mondayFirst: mondayFirst,
+  );
+  // the last period is judged only when it was a whole one
+  final isOpen = !isOver || nextPeriod(period, now).isAfter(ended.addDays(1));
   var run = 0;
   var longest = 0;
   var at = periodStart(period, start, mondayFirst: mondayFirst);
@@ -73,7 +81,7 @@ HabitStreaks _periodStreaks(
     if ((counts[at] ?? 0) >= goal) {
       run++;
       if (run > longest) longest = run;
-    } else if (at != now) {
+    } else if (at != now || !isOpen) {
       run = 0;
     }
     at = nextPeriod(period, at);

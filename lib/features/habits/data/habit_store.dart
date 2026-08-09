@@ -84,14 +84,13 @@ abstract class HabitStore {
     return controller.stream;
   }
 
+  // the week start setting, read at each use
+  bool Function() startsOnMonday = () => true;
+
   Future<List<Habit>> getHabits(String userId) async =>
       sortedHabits(Storage.getHabitsFromCache().where((h) => !h.archived));
 
-  Future<void> recalculateStreak(
-    String userId,
-    Habit habit, {
-    bool mondayFirst = true,
-  }) async {
+  Future<void> recalculateStreak(String userId, Habit habit) async {
     if (!isOpenFor(userId)) return;
     final done = <String>{};
     for (final entry in Storage.getHabitHistoryFromCache(habit.id)) {
@@ -106,7 +105,7 @@ abstract class HabitStore {
       habit,
       done,
       DateTime.now().startOfDay,
-      mondayFirst: mondayFirst,
+      mondayFirst: startsOnMonday(),
     );
     final local = stored(userId, habit.id);
     if (local != null) {

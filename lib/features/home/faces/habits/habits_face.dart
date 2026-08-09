@@ -117,7 +117,7 @@ HabitsFaceData habitsFaceDataOf(
     hasHabits: habits.isNotEmpty,
     shown: pickHabits([
       for (final habit in habitsDueOn(habits, today, weekStart))
-        _itemOf(habit, habit.last7[key] ?? 0),
+        _itemOf(habit, habit.last7[key] ?? 0, today, weekStart),
     ], shownBefore),
     week: [
       for (var ago = 6; ago >= 0; ago--)
@@ -130,13 +130,23 @@ HabitsFaceData habitsFaceDataOf(
   );
 }
 
-HabitFaceItem _itemOf(Habit habit, double amount) => HabitFaceItem(
+HabitFaceItem _itemOf(
+  Habit habit,
+  double amount,
+  DateTime today,
+  WeekStart weekStart,
+) => HabitFaceItem(
   id: habit.id,
   name: habit.name,
   amount: amount,
   target: habit.targetValue,
   type: habit.type,
-  streak: habit.liveCurrentStreak,
+  streak: habitStreaks(
+    habit,
+    habitDoneKeys(habit),
+    today,
+    mondayFirst: weekStart == WeekStart.monday,
+  ).current,
   streakPeriod: habit.frequencyType == HabitFrequencyType.repeatsInPeriod
       ? habit.frequencyPeriod
       : null,

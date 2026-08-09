@@ -34,4 +34,32 @@ void main() {
     expect(stats.completed, 1);
     expect(stats.notCompleted, 1);
   });
+
+  test('weeks follow the week start setting', () async {
+    final service = LocalHabits();
+    final sunday = DateTime.now().weekday % 7 + 7;
+    final swim = await service.createHabit(
+      uid(),
+      draft(
+        'Swim',
+        frequency: HabitFrequencyType.repeatsInPeriod,
+        period: HabitPeriod.week,
+        goal: 2,
+        start: day(sunday),
+        end: day(sunday - 6),
+      ),
+    );
+    for (final ago in [sunday, sunday - 1]) {
+      await service.toggleCompletion(
+        userId: uid(),
+        habit: swim!,
+        date: day(ago),
+        completed: true,
+      );
+    }
+
+    final stats = await computeHabitStats(swim!, mondayFirst: false);
+
+    expect((stats.required, stats.completed), (2, 2));
+  });
 }

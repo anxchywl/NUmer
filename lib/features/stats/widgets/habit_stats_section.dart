@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/habits/habits.dart';
 
 import '../data/habit_stats_loader.dart';
@@ -42,9 +43,11 @@ class _HabitStatsSectionState extends State<HabitStatsSection> {
   Future<void> _load(List<Habit> habits) async {
     if (_isLoading) return;
     setState(() => _isLoading = true);
+    final mondayFirst = context.read<AppState>().weekStart == WeekStart.monday;
     final stats = {
       for (final habit in habits)
-        if (!habit.archived) habit.id: await computeHabitStats(habit),
+        if (!habit.archived)
+          habit.id: await computeHabitStats(habit, mondayFirst: mondayFirst),
     };
     if (!mounted) return;
     setState(() {

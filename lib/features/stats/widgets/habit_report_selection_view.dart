@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
+import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/mode_switch.dart';
 
@@ -36,10 +37,10 @@ class HabitReportSelectionView extends StatelessWidget {
       children: [
         Row(
           children: [
-            NumerIconAction(
-              tooltip: l10n.habitPreviousMonth,
-              icon: const Icon(Icons.chevron_left_rounded),
-              onPressed: canGoBack
+            HabitArrow(
+              label: l10n.habitPreviousMonth,
+              icon: Icons.chevron_left_rounded,
+              onTap: canGoBack
                   ? () => onMonthChanged(DateTime(month.year, month.month - 1))
                   : null,
             ),
@@ -50,10 +51,10 @@ class HabitReportSelectionView extends StatelessWidget {
                 style: context.text.heading,
               ),
             ),
-            NumerIconAction(
-              tooltip: l10n.habitNextMonth,
-              icon: const Icon(Icons.chevron_right_rounded),
-              onPressed: canGoOn
+            HabitArrow(
+              label: l10n.habitNextMonth,
+              icon: Icons.chevron_right_rounded,
+              onTap: canGoOn
                   ? () => onMonthChanged(DateTime(month.year, month.month + 1))
                   : null,
             ),
