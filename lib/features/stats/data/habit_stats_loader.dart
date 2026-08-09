@@ -123,7 +123,7 @@ int _completedDays(
   while (!d.isAfter(iEnd)) {
     final k =
         "${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}";
-    if ((historyMap[k] ?? 0) >= habit.targetValue) {
+    if (habit.isMet(historyMap[k] ?? 0)) {
       periodCompletions++;
     }
     d = d.addDays(1);
@@ -148,7 +148,7 @@ int _completedDays(
       required++;
       final k =
           "${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}";
-      if ((historyMap[k] ?? 0) >= habit.targetValue) {
+      if (habit.isMet(historyMap[k] ?? 0)) {
         completed++;
       }
     }

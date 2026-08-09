@@ -136,7 +136,7 @@ List<dynamic> _dayRow(
     final map = habitHistoryMap[h.id];
     final val = map?[dateKey];
 
-    if (val != null && val >= h.targetValue) {
+    if (val != null && h.isMet(val)) {
       row.add('X');
       // If scheduled, it counts to completion rate
       if (isScheduled) {

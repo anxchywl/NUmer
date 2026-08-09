@@ -40,8 +40,6 @@ void main() {
       _app(
         Builder(
           builder: (context) => HabitReportSelectionView(
-            l10n: AppLocalizations.of(context)!,
-            theme: Theme.of(context),
             selectedMonth: DateTime(2026, 5),
             selectedFormat: 'excel',
             onMonthChanged: (_) {},
@@ -50,7 +48,6 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(SegmentedButton<String>), findsOneWidget);
     expect(find.byType(ChoiceChip), findsNothing);
 
     await tester.tap(find.text('CSV'));

@@ -1,152 +1,76 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:numer_ui/numer_ui.dart';
+
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/mode_switch.dart';
 
 import '../stats_labels.dart';
 
-class HabitReportSelectionView extends StatelessWidget {
-  final AppLocalizations l10n;
-  final ThemeData theme;
-  final DateTime selectedMonth;
-  final String selectedFormat;
-  final ValueChanged<DateTime> onMonthChanged;
-  final ValueChanged<String> onFormatChanged;
+const _formats = ['csv', 'excel'];
 
+class HabitReportSelectionView extends StatelessWidget {
   const HabitReportSelectionView({
     super.key,
-    required this.l10n,
-    required this.theme,
     required this.selectedMonth,
     required this.selectedFormat,
     required this.onMonthChanged,
     required this.onFormatChanged,
   });
 
+  final DateTime selectedMonth;
+  final String selectedFormat;
+  final ValueChanged<DateTime> onMonthChanged;
+  final ValueChanged<String> onFormatChanged;
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final now = DateTime.now();
+    final month = selectedMonth;
+    final canGoBack = month.isAfter(DateTime(2025));
+    final canGoOn = month.isBefore(DateTime(now.year, now.month));
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Month Selector
         Row(
           children: [
-            _previousMonthButton(),
-            Expanded(child: _monthLabel(context)),
-            _nextMonthButton(),
+            NumerIconAction(
+              tooltip: l10n.habitPreviousMonth,
+              icon: const Icon(Icons.chevron_left_rounded),
+              onPressed: canGoBack
+                  ? () => onMonthChanged(DateTime(month.year, month.month - 1))
+                  : null,
+            ),
+            Expanded(
+              child: Text(
+                '${monthName(l10n, month.month)} ${month.year}',
+                textAlign: TextAlign.center,
+                style: context.text.heading,
+              ),
+            ),
+            NumerIconAction(
+              tooltip: l10n.habitNextMonth,
+              icon: const Icon(Icons.chevron_right_rounded),
+              onPressed: canGoOn
+                  ? () => onMonthChanged(DateTime(month.year, month.month + 1))
+                  : null,
+            ),
           ],
         ),
-
-        const SizedBox(height: 24),
-
-        Text(
-          l10n.exportFormat,
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+        const SizedBox(height: NumerSpace.xl),
+        Text(l10n.exportFormat, style: context.text.labelStrong),
+        const SizedBox(height: NumerSpace.sm),
+        ModeSwitch(
+          labels: [l10n.exportFormatCSV, l10n.exportFormatExcel],
+          selected: _formats.indexOf(selectedFormat),
+          onSelect: (index) {
+            HapticFeedback.selectionClick();
+            onFormatChanged(_formats[index]);
+          },
         ),
-        const SizedBox(height: 12),
-        _formatControl(),
       ],
-    );
-  }
-
-  Widget _previousMonthButton() {
-    return IconButton(
-      onPressed: () {
-        final minDate = DateTime(2025, 1, 1);
-        final prevMonth = DateTime(selectedMonth.year, selectedMonth.month - 1);
-
-        if (prevMonth.isBefore(minDate)) {
-          return;
-        }
-
-        onMonthChanged(prevMonth);
-      },
-      icon: Icon(
-        Icons.chevron_left,
-        color: () {
-          final minDate = DateTime(2025, 1, 1);
-          final prevMonth = DateTime(
-            selectedMonth.year,
-            selectedMonth.month - 1,
-          );
-
-          if (prevMonth.isBefore(minDate)) {
-            return theme.disabledColor;
-          }
-          return null;
-        }(),
-      ),
-    );
-  }
-
-  Widget _monthLabel(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-      decoration: BoxDecoration(
-        border: Border.all(color: theme.dividerColor),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Center(
-        child: Text(
-          "${monthName(l10n, selectedMonth.month)} ${selectedMonth.year}",
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            color: theme.colorScheme.onSurface,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _nextMonthButton() {
-    return IconButton(
-      onPressed: () {
-        final now = DateTime.now();
-        final currentMonth = DateTime(now.year, now.month);
-        final nextMonth = DateTime(selectedMonth.year, selectedMonth.month + 1);
-
-        if (nextMonth.isAfter(currentMonth)) {
-          return;
-        }
-
-        onMonthChanged(nextMonth);
-      },
-      icon: Icon(
-        Icons.chevron_right,
-        color: () {
-          final now = DateTime.now();
-          final currentMonth = DateTime(now.year, now.month);
-          final nextMonth = DateTime(
-            selectedMonth.year,
-            selectedMonth.month + 1,
-          );
-
-          if (nextMonth.isAfter(currentMonth)) {
-            return theme.disabledColor;
-          }
-          return null;
-        }(),
-      ),
-    );
-  }
-
-  Widget _formatControl() {
-    return SizedBox(
-      width: double.infinity,
-      child: SegmentedButton<String>(
-        segments: [
-          ButtonSegment(value: 'csv', label: Text(l10n.exportFormatCSV)),
-          ButtonSegment(value: 'excel', label: Text(l10n.exportFormatExcel)),
-        ],
-        selected: {selectedFormat},
-        showSelectedIcon: false,
-        onSelectionChanged: (selection) {
-          HapticFeedback.selectionClick();
-          onFormatChanged(selection.first);
-        },
-      ),
     );
   }
 }
