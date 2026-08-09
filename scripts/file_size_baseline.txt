@@ -14,8 +14,4 @@
 1033 lib/features/groups/widgets/group_leaderboard.dart
 441 lib/features/groups/widgets/user_subjects_bottom_sheet.dart
 615 lib/features/habits/models/habit.dart
-1121 lib/features/habits/screens/habit_details_screen.dart
-543 lib/features/habits/screens/habits_calendar_screen.dart
-602 lib/features/habits/widgets/habit_logging_sheet.dart
-823 lib/features/habits/widgets/habit_schedule_editor.dart
 569 lib/features/history/widgets/export_session_dialog.dart
