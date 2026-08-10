@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../tokens/numer_text.dart';
 import '../tokens/numer_tile_text.dart';
+import '../tokens/numer_motion.dart';
 import 'numer_icon_action.dart';
 
 const double _avatarSize = 32;
@@ -28,6 +29,7 @@ class NumerShellHeader extends StatelessWidget {
     required this.avatar,
     required this.avatarTooltip,
     required this.onAvatarPressed,
+    this.editing,
   });
 
   final Widget title;
@@ -35,6 +37,9 @@ class NumerShellHeader extends StatelessWidget {
   final Widget avatar;
   final String avatarTooltip;
   final VoidCallback onAvatarPressed;
+
+  // stands in for the actions and the avatar while the page is edited
+  final Widget? editing;
 
   @override
   Widget build(BuildContext context) {
@@ -45,17 +50,28 @@ class NumerShellHeader extends StatelessWidget {
       delegate: _HeaderDelegate(
         top: _rowTop(MediaQuery.paddingOf(context).top),
         title: title,
-        actions: [
-          ...actions,
-          NumerIconAction(
-            tooltip: avatarTooltip,
-            onPressed: onAvatarPressed,
-            icon: SizedBox.square(dimension: _avatarSize, child: avatar),
+        trailing: AnimatedSwitcher(
+          duration: NumerMotion.of(context, NumerMotion.fast),
+          child: KeyedSubtree(
+            key: ValueKey(editing != null),
+            child: editing ?? _actions(),
           ),
-        ],
+        ),
       ),
     );
   }
+
+  Widget _actions() => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      ...actions,
+      NumerIconAction(
+        tooltip: avatarTooltip,
+        onPressed: onAvatarPressed,
+        icon: SizedBox.square(dimension: _avatarSize, child: avatar),
+      ),
+    ],
+  );
 
   // a tall status bar is empty at its foot, so the row may reach up to 11 into it
   static double _rowTop(double safeTop) =>
@@ -66,12 +82,12 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
   const _HeaderDelegate({
     required this.top,
     required this.title,
-    required this.actions,
+    required this.trailing,
   });
 
   final double top;
   final Widget title;
-  final List<Widget> actions;
+  final Widget trailing;
 
   @override
   double get minExtent => top + _collapsedHeight;
@@ -106,7 +122,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
                     Expanded(
                       child: _Title(progress: progress, child: title),
                     ),
-                    ...actions,
+                    trailing,
                   ],
                 ),
               ),

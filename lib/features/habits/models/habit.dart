@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
+import 'package:numer_app/features/habits/models/habit_progress.dart';
 import 'package:numer_app/features/habits/models/habit_rule.dart';
 
 enum HabitType {
@@ -98,135 +99,6 @@ class Habit {
   });
 
   bool get isDaily => frequencyType == HabitFrequencyType.daily;
-
-  /// Computes the live current streak, accounting for missed days.
-  /// For daily habits: if yesterday was scheduled but not completed, streak is 0.
-  /// For other habits: checks if the last scheduled day before today was completed.
-  int get liveCurrentStreak {
-    // If stored streak is already 0, nothing to compute
-    if (currentStreak == 0) return 0;
-
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final habitStart = DateTime(startDate.year, startDate.month, startDate.day);
-
-    // For daily habits, just check yesterday
-    if (frequencyType == HabitFrequencyType.daily) {
-      DateTime checkDate = today.addDays(-1);
-      if (checkDate.isBefore(habitStart)) return currentStreak;
-
-      final yesterdayKey =
-          "${checkDate.year}-${checkDate.month.toString().padLeft(2, '0')}-${checkDate.day.toString().padLeft(2, '0')}";
-      final yesterdayValue = last7[yesterdayKey] ?? 0.0;
-
-      if (yesterdayValue < targetValue) return 0;
-      return currentStreak;
-    }
-
-    // For specific days habits, find the last scheduled day
-    if (frequencyType == HabitFrequencyType.specificDays) {
-      for (int i = 1; i <= 7; i++) {
-        final checkDate = today.addDays(-i);
-        if (checkDate.isBefore(habitStart)) break;
-
-        if (isScheduledFor(checkDate)) {
-          final dateKey =
-              "${checkDate.year}-${checkDate.month.toString().padLeft(2, '0')}-${checkDate.day.toString().padLeft(2, '0')}";
-          final value = last7[dateKey] ?? 0.0;
-
-          if (value < targetValue) return 0;
-          return currentStreak;
-        }
-      }
-    }
-
-    // For interval habits (e.g., 2 days on, 1 day off)
-    if (frequencyType == HabitFrequencyType.interval) {
-      // Find the last scheduled "work" day before today
-      // Walk back up to the cycle length
-      final cycle = intervalDays + (frequencyGoal ?? 0);
-      if (cycle <= 0) return currentStreak;
-
-      for (int i = 1; i <= cycle; i++) {
-        final checkDate = today.addDays(-i);
-        if (checkDate.isBefore(habitStart)) break;
-
-        if (isScheduledFor(checkDate)) {
-          final dateKey =
-              "${checkDate.year}-${checkDate.month.toString().padLeft(2, '0')}-${checkDate.day.toString().padLeft(2, '0')}";
-          final value = last7[dateKey] ?? 0.0;
-
-          if (value < targetValue) return 0;
-          return currentStreak;
-        }
-      }
-    }
-
-    // For periodic habits (e.g., 3 times per week)
-    if (frequencyType == HabitFrequencyType.repeatsInPeriod &&
-        frequencyGoal != null) {
-      // Identify the previous period
-      DateTime periodStart;
-      switch (frequencyPeriod) {
-        case HabitPeriod.week:
-          final offset =
-              (today.weekday - 1); // Assuming Monday first for live calculation
-          periodStart = today.addDays(-offset);
-          break;
-        case HabitPeriod.month:
-          periodStart = DateTime(today.year, today.month, 1);
-          break;
-        case HabitPeriod.year:
-          periodStart = DateTime(today.year, 1, 1);
-          break;
-        default:
-          return currentStreak;
-      }
-
-      // The most recently COMPLETED period is the one before periodStart
-      DateTime prevPeriodStart;
-      switch (frequencyPeriod) {
-        case HabitPeriod.week:
-          prevPeriodStart = periodStart.addDays(-7);
-          break;
-        case HabitPeriod.month:
-          prevPeriodStart = DateTime(
-            periodStart.year,
-            periodStart.month - 1,
-            1,
-          );
-          break;
-        case HabitPeriod.year:
-          prevPeriodStart = DateTime(periodStart.year - 1, 1, 1);
-          break;
-        default:
-          return currentStreak;
-      }
-
-      if (prevPeriodStart.isBefore(habitStart)) {
-        // If the previous period started before the habit did, the streak is either valid (from current)
-        // or we haven't reached a "missed" state yet.
-        return currentStreak;
-      }
-
-      // Check if current period is met (if so, streak is definitely safe)
-      if (isGoalMetForPeriod(last7, today)) {
-        return currentStreak;
-      }
-
-      // If current period is NOT met, we need to check if the PREVIOUS period was met.
-      // NOTE: last7 might not have enough data for month/year.
-      // This is a model limitation, but for "Week" habits (most common), it works.
-      // If we don't have enough data, we default to currentStreak to avoid false resets.
-      if (frequencyPeriod == HabitPeriod.week) {
-        if (!isGoalMetForPeriod(last7, prevPeriodStart)) {
-          return 0;
-        }
-      }
-    }
-
-    return currentStreak;
-  }
 
   factory Habit.fromFirestore(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>? ?? {};
@@ -508,7 +380,7 @@ class Habit {
       final entryDate = DateTime(y, m, d);
       // Use inclusive check: periodStart <= entryDate <= periodEnd
       if (!entryDate.isBefore(periodStart) && !entryDate.isAfter(periodEnd)) {
-        if ((completionMap[dateKey] ?? 0.0) >= targetValue) count++;
+        if (isMet(completionMap[dateKey] ?? 0)) count++;
       }
     }
 
@@ -609,53 +481,6 @@ class Habit {
       endDate: DateTime(2100),
       targetValue: targetValue,
       comparator: comparator,
-    );
-  }
-}
-
-class HabitHistoryEntry {
-  final String id;
-  // final DateTime date; // REMOVED: Redundant with ID, but we keep logic to parse ID if needed
-  final DateTime completedAt;
-  final String? note;
-  final double? value;
-  final double? manualValue; // Manual component (non-session time)
-
-  // Helper to get timestamp from ID (for backwards compat)
-  DateTime get timestamp => DateTime.tryParse(id) ?? DateTime.now();
-
-  HabitHistoryEntry({
-    required this.id,
-    required this.completedAt,
-    this.note,
-    this.value,
-    this.manualValue,
-  });
-
-  // Helper to get date from ID
-  DateTime get date {
-    return DateTime.tryParse(id) ?? DateTime.now();
-  }
-
-  factory HabitHistoryEntry.fromFirestore(DocumentSnapshot doc) {
-    final data = doc.data() as Map<String, dynamic>? ?? {};
-
-    DateTime cAt = DateTime.now();
-    // Compact: 't' (Timestamp)
-    // Legacy: 'completedAt' (Timestamp)
-    if (data['t'] != null) {
-      cAt = (data['t'] as Timestamp).toDate();
-    } else if (data['completedAt'] is Timestamp) {
-      cAt = (data['completedAt'] as Timestamp).toDate();
-    }
-
-    return HabitHistoryEntry(
-      id: doc.id,
-      completedAt: cAt,
-      // Compact: 'n' (note), 'v' (value), 'm' (manual)
-      note: data['n'] ?? data['note'],
-      value: (data['v'] ?? data['value'] as num?)?.toDouble(),
-      manualValue: (data['m'] as num?)?.toDouble(),
     );
   }
 }

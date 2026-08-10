@@ -44,14 +44,7 @@
   "notificationsCampus": "Campus reminders",
   "notificationsCampusHint": "Bookings and events you follow",
   "quickNotes": "Quick notes",
-  "eisenhowerMatrix": "Eisenhower matrix",
   "quickNotesDescription": "Ask for a note after each session",
-  "eisenhowerMatrixDescription": "Sort habits by urgency and importance",
-  "eisenhowerQuadrant1": "Urgent & Important",
-  "eisenhowerQuadrant2": "Not urgent & Important",
-  "eisenhowerQuadrant3": "Urgent & Not important",
-  "eisenhowerQuadrant4": "Not urgent & Not important",
-  "eisenhowerHint": "Drag habits into the matrix to organize them",
   "yes": "Yes",
   "no": "No",
   "data": "Data",
@@ -641,89 +634,12 @@
   "userProhibitedNudge": "This user has disabled nudges.",
   "habitsNavLabel": "Habits",
   "habitStatistics": "Habit statistics",
-  "habitsTabProgress": "Progress",
-  "habitsTabList": "My habits",
-  "habitsPleaseSignIn": "Please sign in",
-  "habitsEmptyToday": "Nothing due today.",
-  "habitsEmptyDay": "Nothing due on this day.",
-  "habitsListError": "Error: {error}",
-  "@habitsListError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "habitsEmptyListTitle": "No habits yet.",
   "habitsAddHabit": "Add habit",
-  "habitsEmptyListCta": "Create your first",
   "habitRequirementMarkDone": "Mark as done",
-  "habitRequirementToday": "{current} / {target} {unit} today",
-  "@habitRequirementToday": {
-    "placeholders": {
-      "current": {
-        "type": "String"
-      },
-      "target": {
-        "type": "String"
-      },
-      "unit": {
-        "type": "String"
-      }
-    }
-  },
-  "habitRequirementTodayNoUnit": "{current} / {target} today",
-  "@habitRequirementTodayNoUnit": {
-    "placeholders": {
-      "current": {
-        "type": "String"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "habitFrequencyEveryDay": "Every day",
-  "habitFrequencySpecificMonth": "Specific days of month",
-  "habitFrequencySpecificDates": "Specific dates",
-  "habitFrequencyDaysLabel": "Days: {days}",
-  "@habitFrequencyDaysLabel": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "habitFrequencyInterval": "Every {days} {days, plural, one{day} other{days}}",
-  "@habitFrequencyInterval": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "habitFrequencyTimesPerPeriod": "{count, plural, one{{count} time per {period}} other{{count} times per {period}}}",
-  "@habitFrequencyTimesPerPeriod": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "period": {
-        "type": "String"
-      }
-    }
-  },
-  "habitPeriodWeek": "Week",
-  "habitPeriodMonth": "Month",
-  "habitPeriodYear": "Year",
-  "habitDailyOverview": "Daily overview",
-  "habitNoHabitsThisDay": "No habits completed on this day.",
-  "habitMinutesShort": "min",
   "habitLogSetTotal": "Set total",
   "habitLogAddMore": "Add more",
   "habitUpdateProgress": "Update progress",
-  "habitLogSetValueTitle": "Set value",
-  "habitClearTime": "Clear time",
   "habitProgressLabel": "Progress, {date}",
   "@habitProgressLabel": {
     "placeholders": {
@@ -751,23 +667,13 @@
       }
     }
   },
-  "habitGoalLabel": "Goal: {goal}",
-  "@habitGoalLabel": {
-    "placeholders": {
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
   "habitCreateTitle": "Create new habit",
   "habitTrackingTitle": "Tracking type",
   "habitExplainHabit": "Explain your habit",
   "habitNameLabel": "Habit name",
-  "habitNameHint": "",
   "habitCategoryLabel": "Category",
   "habitCategoryNew": "New category",
   "habitCategoryNameLabel": "Category name",
-  "habitCategoryNameHint": "e.g. reading",
   "habitCategoryDeleteTitle": "Delete category",
   "habitCategoryDeleteMessage": "Delete \"{name}\"? This cannot be undone.",
   "@habitCategoryDeleteMessage": {
@@ -789,14 +695,10 @@
   "habitComparatorAtLeast": "At least",
   "habitComparatorLessThan": "Less than",
   "habitComparatorExactly": "Exactly",
-  "habitComparatorAny": "Any value",
   "habitValueLabel": "Value",
   "habitUnitLabel": "Unit",
-  "habitUnitHint": "e.g. pages",
+  "habitUnitHint": "Unit, such as pages",
   "habitPerDay": "per day",
-  "habitTimeLabel": "hours : minutes : seconds",
-  "habitTimePlaceholder": "00:00:00",
-  "habitFrequencyPrompt": "Choose how often the habit should repeat",
   "habitFrequencySpecificTitle": "Specific days",
   "habitFrequencyDailyDescription": "Do the habit daily without skipping.",
   "habitFrequencySpecificDescription": "Choose exact weekdays or dates.",
@@ -805,9 +707,8 @@
   "habitFrequencyPeriodYearLabel": "Year",
   "habitFrequencyTimesPerPeriodTitle": "Days per period",
   "habitFrequencyTimesPerPeriodDescription": "Set how many days within a week, month, or year.",
-  "habitTimesPerLabel": "times per",
   "habitFrequencyWorkRestTitle": "Work / Rest",
-  "habitFrequencyWorkRestDescription": "Set a repeating cycle for the habit. Work — days when you do the habit. Rest — days off.",
+  "habitFrequencyWorkRestDescription": "Set a repeating cycle. Work is days when you do the habit, rest is days off.",
   "habitWorkLabel": "Work",
   "habitRestLabel": "Rest",
   "habitChooseTimeRangeTitle": "Choose the time range when you want to start",
@@ -816,28 +717,17 @@
   "habitEndDateLabel": "End date (optional)",
   "habitNoEndDate": "No end date",
   "habitCreateAction": "Create habit",
-  "habitForever": "Forever",
   "habitAddDateAction": "Add date",
   "habitScheduleTitle": "Schedule",
   "habitFrequencySectionTitle": "Frequency",
   "habitSelectDatePlaceholder": "Select",
-  "habitDeleteTitle": "Delete habit?",
-  "habitDeleteMessage": "This action cannot be undone.",
   "habitEditTitle": "Edit habit",
-  "habitGeneralSection": "General",
-  "habitAdvancedSection": "Advanced",
   "habitConnectCourse": "Connect course",
   "habitCourseSyncHint": "Syncs progress when you study for these courses.",
-  "habitCourseNumericWarning": "Switch to Yes/No or Time to connect courses.",
-  "habitReminderDisabledTitle": "Remind me",
-  "habitReminderDisabledSubtitle": "Coming soon",
-  "habitArchiveTitle": "Archive habit",
   "habitArchivedLabel": "Archived",
   "habitResetProgressTitle": "Reset habit progress",
-  "habitResetProgressSubtitle": "Clears all history",
   "habitResetProgressConfirmTitle": "Reset habit progress?",
-  "habitResetProgressConfirmMessage": "This will delete all completion history for this habit. It cannot be undone.",
-  "habitUnarchived": "Habit unarchived",
+  "habitResetProgressConfirmMessage": "This will delete all completion history for this habit.",
   "connectionsTabLabel": "People",
   "addPersonTitle": "Add Person",
   "editPersonTitle": "Edit Person",
@@ -883,32 +773,14 @@
   "groupNameLabel": "Group name",
   "noInteractionsYet": "No interactions recorded yet",
   "addInteractionHint": "What did you discuss?",
-  "habitUnarchiveAction": "Unarchive",
-  "archivedHabitsTitle": "Archived habits",
-  "archivedHabitsEmpty": "No archived habits",
   "habitsCalendarTitle": "Calendar",
-  "habitTimeHourShort": "H",
-  "habitTimeMinuteShort": "M",
-  "habitTimeSecondShort": "S",
   "habitCategoryStudy": "Study",
   "habitCategorySports": "Sports",
   "habitCategoryQuitBadHabit": "Quit a bad habit",
   "habitCategoryHome": "Home",
   "habitCategoryHealth": "Health",
   "habitCategoryWork": "Work",
-  "habitResetProgressMessage": "All progress history for this habit will be deleted. This cannot be undone.",
   "habitResetProgressAction": "Reset",
-  "habitFrequencyRepeatsTitle": "Repeats",
-  "habitFrequencyEveryXDays": "Every {count} days",
-  "habitDragToCategorize": "Drag to categorize",
-  "@habitFrequencyEveryXDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "habitStatsEmptyState": "No habits found. Add a habit to start tracking your progress. It is cool trust me!",
   "habitStatsCompletionRate": "Completion rate",
   "habitStatsCompleted": "Completed",
   "habitStatsMissed": "Missed",
@@ -968,8 +840,322 @@
   "add": "Add",
   "habitWeekNext": "Next week",
   "habitWeekLast": "Last week",
-  "habitWeeksAgo": "weeks ago",
-  "habitWeekCurrent": "This week",
+  "habitCategoryTaken": "You already have this category",
+  "habitUndo": "Undo",
+  "habitNothingDue": "Nothing due this day",
+  "habitReorder": "Reorder habits",
+  "habitArchive": "Archive",
+  "habitRestore": "Restore",
+  "habitRestoreNamed": "Restore {name}",
+  "@habitRestoreNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDeleteNamed": "Delete {name}",
+  "@habitDeleteNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDeleteNamedTitle": "Delete {name}?",
+  "@habitDeleteNamedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDeleteBody": "Its history goes too. Archive keeps it.",
+  "habitDeleteArchivedBody": "Its history goes too.",
+  "habitWasArchived": "{name} archived",
+  "@habitWasArchived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitWasRestored": "{name} restored",
+  "@habitWasRestored": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitWasDeleted": "{name} deleted",
+  "@habitWasDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitWasReset": "{name} reset",
+  "@habitWasReset": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitAdded": "{name} added",
+  "@habitAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitAddedFirstOn": "Added, first on {date}",
+  "@habitAddedFirstOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "habitAddedNoDays": "Added, but no day is ahead of it",
+  "habitLimit": "You can have up to {count} habits",
+  "@habitLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitAmountOf": "{done} of {target}",
+  "@habitAmountOf": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "habitOfTarget": "of {target}",
+  "@habitOfTarget": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "habitStateDone": "Done",
+  "habitStateNotDone": "Not done",
+  "habitStateTodo": "To do",
+  "habitStateRest": "Rest",
+  "habitStateToday": "today",
+  "habitStreak": "Streak",
+  "habitBest": "Best",
+  "habitKept": "Kept",
+  "habitKeptNew": "New",
+  "habitDateRange": "{start} to {end}",
+  "@habitDateRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "habitTodayNamed": "Today, {day}",
+  "@habitTodayNamed": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitMarkNamed": "Mark {name} done",
+  "@habitMarkNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitUnmarkNamed": "Undo {name}",
+  "@habitUnmarkNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitLogNamed": "Log {name}",
+  "@habitLogNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitLessNamed": "Take away {amount}",
+  "@habitLessNamed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "habitMoreNamed": "Add {amount}",
+  "@habitMoreNamed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "habitCycle": "{work, plural, one{{work} day on} other{{work} days on}}, {rest} off",
+  "@habitCycle": {
+    "placeholders": {
+      "work": {
+        "type": "int"
+      },
+      "rest": {
+        "type": "int"
+      }
+    }
+  },
+  "habitMonthDays": "{count, plural, one{Day {days} each month} other{Days {days} each month}}",
+  "@habitMonthDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "habitMonthDayCount": "{count} days each month",
+  "@habitMonthDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitYearDayCount": "{count} dates a year",
+  "@habitYearDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitTimesAWeek": "{count, plural, =1{Once a week} other{{count} times a week}}",
+  "@habitTimesAWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitTimesAMonth": "{count, plural, =1{Once a month} other{{count} times a month}}",
+  "@habitTimesAMonth": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitTimesAYear": "{count, plural, =1{Once a year} other{{count} times a year}}",
+  "@habitTimesAYear": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitTimesPerWeek": "times per week",
+  "habitTimesPerMonth": "times per month",
+  "habitTimesPerYear": "times per year",
+  "habitTimesPerPeriod": "Times per period",
+  "habitNoDays": "No days chosen",
+  "habitSeconds": "{count} s",
+  "@habitSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitMoreUnit": "More {unit}",
+  "@habitMoreUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "habitFewerUnit": "Fewer {unit}",
+  "@habitFewerUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDayOfMonth": "Day {day}",
+  "@habitDayOfMonth": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "habitRemoveDate": "Remove {date}",
+  "@habitRemoveDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "habitRemoveEndDate": "Remove the end date",
+  "habitPreviousMonth": "Previous month",
+  "habitNextMonth": "Next month",
+  "habitColorNumber": "Color {index}",
+  "@habitColorNumber": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "habitIconNumber": "Icon {index}",
+  "@habitIconNumber": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "habitDayShare": "{day}, {done} of {total} done",
+  "@habitDayShare": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "copiedToClipboard": "Copied to clipboard",
   "sessionNotificationTitle": "Session reminder",
   "sessionNotificationBody": "It is time for your {name} session.",

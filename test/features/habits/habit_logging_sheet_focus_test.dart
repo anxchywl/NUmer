@@ -14,7 +14,7 @@ class _Habits extends FakeHabits {
 }
 
 void main() {
-  testWidgets('logging keeps the value and its submit', (tester) async {
+  testWidgets('logging keeps the value and done', (tester) async {
     await openSheet(
       tester,
       (context) => showModalBottomSheet<void>(
@@ -37,13 +37,15 @@ void main() {
     expect(find.text('Water'), findsNothing);
     expect(find.text('Set total'), findsNothing);
     expect(find.byIcon(Icons.remove), findsNothing);
-    expectAboveKeyboard(
-      tester,
-      find.widgetWithText(FilledButton, 'Update progress'),
-    );
+    expect(find.text('Update progress'), findsNothing);
+    expectAboveKeyboard(tester, find.widgetWithText(FilledButton, 'Done'));
 
-    await hideKeyboard(tester);
+    tester.testTextInput.enterText('6');
+    await tapDone(tester);
 
+    expect(find.text('6'), findsOneWidget);
+
+    expect(find.text('Update progress'), findsOneWidget);
     expect(find.text('Water'), findsOneWidget);
     expect(find.text('Set total'), findsOneWidget);
     expect(find.byIcon(Icons.remove), findsOneWidget);

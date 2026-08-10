@@ -366,6 +366,8 @@ class NumerBootstrapApp extends StatelessWidget {
             final state = appState ?? AppState();
             state.bindSyncService(syncService);
             state.bindHabitService(habitService);
+            habitService.startsOnMonday = () =>
+                state.weekStart == WeekStart.monday;
             return state;
           },
         ),

@@ -145,29 +145,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get quickNotes => 'Жылдам жазбалар';
 
   @override
-  String get eisenhowerMatrix => 'Эйзенхауэр матрицасы';
-
-  @override
   String get quickNotesDescription => 'Әр сессиядан кейін жазба ұсыну';
-
-  @override
-  String get eisenhowerMatrixDescription =>
-      'Шұғылдық пен маңыздылыққа қарай бөлу';
-
-  @override
-  String get eisenhowerQuadrant1 => 'Шұғыл және маңызды';
-
-  @override
-  String get eisenhowerQuadrant2 => 'Шұғыл емес, бірақ маңызды';
-
-  @override
-  String get eisenhowerQuadrant3 => 'Шұғыл, бірақ маңызды емес';
-
-  @override
-  String get eisenhowerQuadrant4 => 'Шұғыл емес және маңызды емес';
-
-  @override
-  String get eisenhowerHint => 'Әдеттерді ұйымдастыру үшін матрицаға сүйреңіз';
 
   @override
   String get yes => 'Иә';
@@ -1422,100 +1400,13 @@ class AppLocalizationsKk extends AppLocalizations {
   String get habitStatistics => 'Әдеттер статистикасы';
 
   @override
-  String get habitsTabProgress => 'Прогресс';
-
-  @override
-  String get habitsTabList => 'Менің әдеттерім';
-
-  @override
-  String get habitsPleaseSignIn => 'Кіру қажет';
-
-  @override
-  String get habitsEmptyToday => 'Бүгінге жоспарланған әдет жоқ.';
-
-  @override
-  String get habitsEmptyDay => 'Бұл күнге жоспарланған әдет жоқ.';
-
-  @override
-  String habitsListError(String error) {
-    return 'Қате: $error';
-  }
-
-  @override
-  String get habitsEmptyListTitle => 'Әзірге әдеттер жоқ.';
-
-  @override
   String get habitsAddHabit => 'Әдет қосу';
-
-  @override
-  String get habitsEmptyListCta => 'Алғашқысын құру';
 
   @override
   String get habitRequirementMarkDone => 'Орындалды деп белгілеу';
 
   @override
-  String habitRequirementToday(String current, String target, String unit) {
-    return '$current / $target $unit бүгін';
-  }
-
-  @override
-  String habitRequirementTodayNoUnit(String current, String target) {
-    return '$current / $target бүгін';
-  }
-
-  @override
   String get habitFrequencyEveryDay => 'Күн сайын';
-
-  @override
-  String get habitFrequencySpecificMonth => 'Айдың нақты күндері';
-
-  @override
-  String get habitFrequencySpecificDates => 'Белгілі күндер';
-
-  @override
-  String habitFrequencyDaysLabel(String days) {
-    return 'Күндер: $days';
-  }
-
-  @override
-  String habitFrequencyInterval(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'күн',
-      one: 'күн',
-    );
-    return 'Әр $days $_temp0';
-  }
-
-  @override
-  String habitFrequencyTimesPerPeriod(int count, String period) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count рет $period ішінде',
-      one: '$count рет $period ішінде',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get habitPeriodWeek => 'Апта';
-
-  @override
-  String get habitPeriodMonth => 'Ай';
-
-  @override
-  String get habitPeriodYear => 'Жыл';
-
-  @override
-  String get habitDailyOverview => 'Күндік шолу';
-
-  @override
-  String get habitNoHabitsThisDay => 'Бұл күні әдеттер орындалмады.';
-
-  @override
-  String get habitMinutesShort => 'мин';
 
   @override
   String get habitLogSetTotal => 'Барлығын орнату';
@@ -1525,12 +1416,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get habitUpdateProgress => 'Прогресті жаңарту';
-
-  @override
-  String get habitLogSetValueTitle => 'Мәнін орнату';
-
-  @override
-  String get habitClearTime => 'Уақытты тазарту';
 
   @override
   String habitProgressLabel(String date) {
@@ -1548,11 +1433,6 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String habitGoalLabel(String goal) {
-    return 'Мақсат: $goal';
-  }
-
-  @override
   String get habitCreateTitle => 'Жаңа әдет құру';
 
   @override
@@ -1565,9 +1445,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get habitNameLabel => 'Әдет атауы';
 
   @override
-  String get habitNameHint => '';
-
-  @override
   String get habitCategoryLabel => 'Санат';
 
   @override
@@ -1575,9 +1452,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get habitCategoryNameLabel => 'Санат атауы';
-
-  @override
-  String get habitCategoryNameHint => 'мысалы, оқу';
 
   @override
   String get habitCategoryDeleteTitle => 'Санатты жою';
@@ -1627,29 +1501,16 @@ class AppLocalizationsKk extends AppLocalizations {
   String get habitComparatorExactly => 'Дәл';
 
   @override
-  String get habitComparatorAny => 'Кез келген мән';
-
-  @override
   String get habitValueLabel => 'Мән';
 
   @override
   String get habitUnitLabel => 'Бірлік';
 
   @override
-  String get habitUnitHint => 'мысалы, бет';
+  String get habitUnitHint => 'Бірлік, мысалы бет';
 
   @override
   String get habitPerDay => 'күніне';
-
-  @override
-  String get habitTimeLabel => 'сағат : минут : секунд';
-
-  @override
-  String get habitTimePlaceholder => '00:00:00';
-
-  @override
-  String get habitFrequencyPrompt =>
-      'Әдет қаншалықты жиі қайталанатынын таңдаңыз';
 
   @override
   String get habitFrequencySpecificTitle => 'Нақты күндер';
@@ -1679,14 +1540,11 @@ class AppLocalizationsKk extends AppLocalizations {
       'Апта, ай немесе жыл ішінде қанша күн орындау керегін қойыңыз.';
 
   @override
-  String get habitTimesPerLabel => 'рет';
-
-  @override
   String get habitFrequencyWorkRestTitle => 'Жұмыс / Демалыс';
 
   @override
   String get habitFrequencyWorkRestDescription =>
-      'Әдет циклі: Жұмыс — орындау күндері, Демалыс — үзілістер.';
+      'Қайталанатын цикл қойыңыз. Жұмыс: әдет орындалатын күндер. Демалыс: бос күндер.';
 
   @override
   String get habitWorkLabel => 'Жұмыс';
@@ -1713,9 +1571,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get habitCreateAction => 'Әдетті құру';
 
   @override
-  String get habitForever => 'Шектеусіз';
-
-  @override
   String get habitAddDateAction => 'Күн қосу';
 
   @override
@@ -1728,19 +1583,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get habitSelectDatePlaceholder => 'Таңдау';
 
   @override
-  String get habitDeleteTitle => 'Әдетті жою керек пе?';
-
-  @override
-  String get habitDeleteMessage => 'Бұл әрекетті қайтару мүмкін емес.';
-
-  @override
   String get habitEditTitle => 'Әдетті өңдеу';
-
-  @override
-  String get habitGeneralSection => 'Негізгі';
-
-  @override
-  String get habitAdvancedSection => 'Қосымша';
 
   @override
   String get habitConnectCourse => 'Курсты байланыстыру';
@@ -1750,36 +1593,17 @@ class AppLocalizationsKk extends AppLocalizations {
       'Осы курстарға оқығанда прогресс синхрондалады.';
 
   @override
-  String get habitCourseNumericWarning =>
-      'Курстарды қосу үшін Иә/Жоқ немесе Уақыт түрін таңдаңыз.';
-
-  @override
-  String get habitReminderDisabledTitle => 'Еске салу';
-
-  @override
-  String get habitReminderDisabledSubtitle => 'Жақында';
-
-  @override
-  String get habitArchiveTitle => 'Әдетті архивтеу';
-
-  @override
   String get habitArchivedLabel => 'Архивте';
 
   @override
   String get habitResetProgressTitle => 'Қалпына келтіру';
 
   @override
-  String get habitResetProgressSubtitle => 'Барлық тарих өшіріледі';
-
-  @override
   String get habitResetProgressConfirmTitle => 'Әдет прогресін өшіру керек пе?';
 
   @override
   String get habitResetProgressConfirmMessage =>
-      'Бұл әдеттің бүкіл тарихын жояды. Қайтаруға болмайды.';
-
-  @override
-  String get habitUnarchived => 'Әдет архивтен шығарылды';
+      'Бұл әдеттің бүкіл орындалу тарихы жойылады.';
 
   @override
   String get connectionsTabLabel => 'Адамдар';
@@ -1879,25 +1703,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get addInteractionHint => 'Не туралы сөйлестіңіздер?';
 
   @override
-  String get habitUnarchiveAction => 'Архивтен шығару';
-
-  @override
-  String get archivedHabitsTitle => 'Архивтегі әдеттер';
-
-  @override
-  String get archivedHabitsEmpty => 'Архивте әдет жоқ';
-
-  @override
   String get habitsCalendarTitle => 'Календарь';
-
-  @override
-  String get habitTimeHourShort => 'Сағ';
-
-  @override
-  String get habitTimeMinuteShort => 'Мин';
-
-  @override
-  String get habitTimeSecondShort => 'Сек';
 
   @override
   String get habitCategoryStudy => 'Оқу';
@@ -1918,26 +1724,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get habitCategoryWork => 'Жұмыс';
 
   @override
-  String get habitResetProgressMessage =>
-      'Бұл әдеттің барлық тарихы өшіріледі. Қайтару мүмкін емес.';
-
-  @override
   String get habitResetProgressAction => 'Тазарту';
-
-  @override
-  String get habitFrequencyRepeatsTitle => 'Қайталау';
-
-  @override
-  String habitFrequencyEveryXDays(int count) {
-    return 'Әр $count күн';
-  }
-
-  @override
-  String get habitDragToCategorize => 'Санатқа бөлу үшін сүйреңіз';
-
-  @override
-  String get habitStatsEmptyState =>
-      'Әдеттер табылмады. Прогрессті қадағалау үшін әдет қосыңыз. Бұл өте керемет, сеніңіз!';
 
   @override
   String get habitStatsCompletionRate => 'Орындалу пайызы';
@@ -2032,10 +1819,252 @@ class AppLocalizationsKk extends AppLocalizations {
   String get habitWeekLast => 'Өткен апта';
 
   @override
-  String get habitWeeksAgo => 'апта бұрын';
+  String get habitCategoryTaken => 'Мұндай санат бар';
 
   @override
-  String get habitWeekCurrent => 'Осы апта';
+  String get habitUndo => 'Қайтару';
+
+  @override
+  String get habitNothingDue => 'Бұл күнге ештеңе жоқ';
+
+  @override
+  String get habitReorder => 'Әдеттердің ретін өзгерту';
+
+  @override
+  String get habitArchive => 'Архивтеу';
+
+  @override
+  String get habitRestore => 'Қайтару';
+
+  @override
+  String habitRestoreNamed(String name) {
+    return '«$name» әдетін қайтару';
+  }
+
+  @override
+  String habitDeleteNamed(String name) {
+    return '«$name» әдетін жою';
+  }
+
+  @override
+  String habitDeleteNamedTitle(String name) {
+    return '«$name» жойылсын ба?';
+  }
+
+  @override
+  String get habitDeleteBody => 'Тарихы да жойылады. Архивте ол сақталады.';
+
+  @override
+  String get habitDeleteArchivedBody => 'Тарихы да жойылады.';
+
+  @override
+  String habitWasArchived(String name) {
+    return '«$name» архивте';
+  }
+
+  @override
+  String habitWasRestored(String name) {
+    return '«$name» қайтарылды';
+  }
+
+  @override
+  String habitWasDeleted(String name) {
+    return '«$name» жойылды';
+  }
+
+  @override
+  String habitWasReset(String name) {
+    return '«$name» тарихы тазартылды';
+  }
+
+  @override
+  String habitAdded(String name) {
+    return '«$name» қосылды';
+  }
+
+  @override
+  String habitAddedFirstOn(String date) {
+    return 'Қосылды, алғашқы күні $date';
+  }
+
+  @override
+  String get habitAddedNoDays => 'Қосылды, бірақ алда күні жоқ';
+
+  @override
+  String habitLimit(int count) {
+    return 'Ең көбі $count әдет жүргізуге болады';
+  }
+
+  @override
+  String habitAmountOf(String done, String target) {
+    return '$target ішінен $done';
+  }
+
+  @override
+  String habitOfTarget(String target) {
+    return 'мақсат: $target';
+  }
+
+  @override
+  String get habitStateDone => 'Орындалды';
+
+  @override
+  String get habitStateNotDone => 'Орындалмады';
+
+  @override
+  String get habitStateTodo => 'Күтуде';
+
+  @override
+  String get habitStateRest => 'Демалыс';
+
+  @override
+  String get habitStateToday => 'бүгін';
+
+  @override
+  String get habitStreak => 'Серия';
+
+  @override
+  String get habitBest => 'Рекорд';
+
+  @override
+  String get habitKept => 'Орындалуы';
+
+  @override
+  String get habitKeptNew => 'Жаңа';
+
+  @override
+  String habitDateRange(String start, String end) {
+    return '$start мен $end аралығы';
+  }
+
+  @override
+  String habitTodayNamed(String day) {
+    return 'Бүгін, $day';
+  }
+
+  @override
+  String habitMarkNamed(String name) {
+    return '«$name» орындалды деп белгілеу';
+  }
+
+  @override
+  String habitUnmarkNamed(String name) {
+    return '«$name» белгісін алу';
+  }
+
+  @override
+  String habitLogNamed(String name) {
+    return '«$name» бойынша жазу';
+  }
+
+  @override
+  String habitLessNamed(String amount) {
+    return 'Азайту: $amount';
+  }
+
+  @override
+  String habitMoreNamed(String amount) {
+    return 'Қосу: $amount';
+  }
+
+  @override
+  String habitCycle(int work, int rest) {
+    return '$work күн жұмыс, $rest күн демалыс';
+  }
+
+  @override
+  String habitMonthDays(int count, String days) {
+    return 'Ай сайын $days күні';
+  }
+
+  @override
+  String habitMonthDayCount(int count) {
+    return 'Айына $count күн';
+  }
+
+  @override
+  String habitYearDayCount(int count) {
+    return 'Жылына $count күн';
+  }
+
+  @override
+  String habitTimesAWeek(int count) {
+    return 'Аптасына $count рет';
+  }
+
+  @override
+  String habitTimesAMonth(int count) {
+    return 'Айына $count рет';
+  }
+
+  @override
+  String habitTimesAYear(int count) {
+    return 'Жылына $count рет';
+  }
+
+  @override
+  String get habitTimesPerWeek => 'рет аптасына';
+
+  @override
+  String get habitTimesPerMonth => 'рет айына';
+
+  @override
+  String get habitTimesPerYear => 'рет жылына';
+
+  @override
+  String get habitTimesPerPeriod => 'Кезең ішінде неше рет';
+
+  @override
+  String get habitNoDays => 'Күндер таңдалмаған';
+
+  @override
+  String habitSeconds(int count) {
+    return '$count с';
+  }
+
+  @override
+  String habitMoreUnit(String unit) {
+    return 'Көбейту: $unit';
+  }
+
+  @override
+  String habitFewerUnit(String unit) {
+    return 'Азайту: $unit';
+  }
+
+  @override
+  String habitDayOfMonth(int day) {
+    return '$day күні';
+  }
+
+  @override
+  String habitRemoveDate(String date) {
+    return '$date күнін алып тастау';
+  }
+
+  @override
+  String get habitRemoveEndDate => 'Аяқталу күнін алып тастау';
+
+  @override
+  String get habitPreviousMonth => 'Алдыңғы ай';
+
+  @override
+  String get habitNextMonth => 'Келесі ай';
+
+  @override
+  String habitColorNumber(int index) {
+    return '$index-түс';
+  }
+
+  @override
+  String habitIconNumber(int index) {
+    return '$index-белгіше';
+  }
+
+  @override
+  String habitDayShare(String day, int done, int total) {
+    return '$day, $total ішінен $done орындалды';
+  }
 
   @override
   String get copiedToClipboard => 'Алмасу буферіне көшірілді';

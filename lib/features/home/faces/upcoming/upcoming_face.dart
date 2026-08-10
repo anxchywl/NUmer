@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:numer_app/core/day_watch.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
@@ -11,7 +12,6 @@ import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../../grid/home_widget.dart';
 import '../home_face.dart';
-import '../../face_day.dart';
 import 'upcoming_face_data.dart';
 import 'upcoming_face_view.dart';
 
@@ -33,7 +33,7 @@ class UpcomingFace extends StatefulWidget {
   State<UpcomingFace> createState() => _UpcomingFaceState();
 }
 
-class _UpcomingFaceState extends State<UpcomingFace> with FaceDay {
+class _UpcomingFaceState extends State<UpcomingFace> with DayWatch {
   late UpcomingStore _store;
   late String _uid;
   late UpcomingFaceData _data;

@@ -1,172 +1,90 @@
 import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
+
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_ui/numer_ui.dart';
 
 import '../models/stats_models.dart';
 
 class HabitStatsCard extends StatelessWidget {
+  const HabitStatsCard({super.key, required this.habit, required this.stats});
+
   final Habit habit;
   final HabitStatsResult? stats;
 
-  const HabitStatsCard({super.key, required this.habit, required this.stats});
-
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     final stats = this.stats;
-    // Refined Card Style
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
       decoration: BoxDecoration(
-        color: Theme.of(
-          context,
-        ).colorScheme.surfaceContainerLow, // Softer background
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: Theme.of(
-            context,
-          ).colorScheme.outlineVariant.withValues(alpha: 0.5),
-        ),
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(NumerRadius.tile),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _header(context),
-            const Spacer(),
-            if (stats == null)
-              const NumerSkeleton(rows: 1)
-            else ...[
-              _StatRow(
-                label: l10n.habitStatsCompletionRate,
-                value: "${stats.completionRate.toStringAsFixed(1)}%",
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: _StatCard(
-                      label: l10n.habitStatsCompleted,
-                      value: "${stats.completed}",
-                      color: Colors.green,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _StatCard(
-                      label: l10n.habitStatsMissed,
-                      value: "${stats.notCompleted}",
-                      color: Colors.redAccent,
-                    ),
-                  ),
-                ],
+      padding: const EdgeInsets.all(NumerSpace.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              HabitIconDisc(habit: habit),
+              const SizedBox(width: NumerSpace.md),
+              Expanded(
+                child: Text(
+                  habit.name,
+                  style: context.text.heading,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
               ),
             ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _header(BuildContext context) {
-    return Row(
-      children: [
-        Icon(
-          IconData(
-            habit.iconCodePoint,
-            fontFamily: habit.iconFamily,
-            fontPackage: habit.iconPackage,
           ),
-          color: habit.color,
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            habit.name,
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-            overflow: TextOverflow.ellipsis,
-            maxLines: 1,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _StatRow extends StatelessWidget {
-  final String label;
-  final String value;
-  const _StatRow({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).hintColor,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          value,
-          style: Theme.of(
-            context,
-          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-        ),
-      ],
-    );
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color color;
-  const _StatCard({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    // Cleaner stat card: no border, subtle background
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: color,
-            ),
-          ),
-          Text(
-            label,
-            style: TextStyle(fontSize: 11, color: color.withValues(alpha: 0.8)),
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
+          const Spacer(),
+          if (stats == null)
+            const NumerSkeleton(rows: 1)
+          else
+            _facts(context, stats),
         ],
       ),
     );
   }
+
+  Widget _facts(BuildContext context, HabitStatsResult stats) {
+    final l10n = AppLocalizations.of(context)!;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        _fact(
+          context,
+          l10n.habitStatsCompletionRate,
+          '${stats.completionRate.toStringAsFixed(1)}%',
+        ),
+        _fact(context, l10n.habitStatsCompleted, '${stats.completed}'),
+        _fact(context, l10n.habitStatsMissed, '${stats.notCompleted}'),
+      ],
+    );
+  }
+
+  Widget _fact(BuildContext context, String label, String value) => Expanded(
+    child: MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.only(right: NumerSpace.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: context.text.label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(value, style: context.text.figureSmall),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

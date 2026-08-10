@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/day_watch.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/storage.dart';
@@ -13,7 +14,6 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import '../../grid/home_widget.dart';
 import '../home_face.dart';
 import '../home_face_frame.dart';
-import '../../face_day.dart';
 import 'week_face_data.dart';
 import 'week_face_loader.dart';
 import 'week_face_view.dart';
@@ -30,7 +30,7 @@ class WeekFace extends StatefulWidget {
   State<WeekFace> createState() => _WeekFaceState();
 }
 
-class _WeekFaceState extends State<WeekFace> with FaceDay {
+class _WeekFaceState extends State<WeekFace> with DayWatch {
   late final SyncService _sync;
   late final StreamSubscription<void> _sessions;
   WeekFaceData? _data;

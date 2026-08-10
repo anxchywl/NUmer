@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/day_watch.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
@@ -9,7 +10,6 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import '../../grid/home_widget.dart';
 import '../../home_goal.dart';
 import '../home_face.dart';
-import '../../face_day.dart';
 import 'today_face_data.dart';
 import 'today_face_view.dart';
 
@@ -29,7 +29,7 @@ class TodayFace extends StatefulWidget {
   State<TodayFace> createState() => _TodayFaceState();
 }
 
-class _TodayFaceState extends State<TodayFace> with FaceDay {
+class _TodayFaceState extends State<TodayFace> with DayWatch {
   TodayFaceData? _last;
 
   @override

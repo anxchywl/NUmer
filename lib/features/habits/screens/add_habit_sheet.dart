@@ -1,228 +1,317 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
+
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
-import 'package:numer_app/shared/widgets/sheet_focus.dart';
-import 'package:numer_ui/numer_ui.dart';
 
+import '../create/habit_category_choices.dart';
+import '../create/habit_category_step.dart';
+import '../create/habit_date_pane.dart';
+import '../create/habit_form.dart';
+import '../create/habit_frequency_step.dart';
+import '../create/habit_name_step.dart';
+import '../create/habit_schedule_step.dart';
+import '../create/habit_sheet_frame.dart';
+import '../create/habit_tracking_step.dart';
 import '../data/habit_service.dart';
-import '../models/habit.dart';
 import '../models/habit_category.dart';
-import '../models/habit_rule.dart';
-import '../widgets/add_habit/add_habit_extras_step.dart';
-import '../widgets/add_habit/add_habit_goal_step.dart';
-import '../widgets/add_habit/add_habit_header.dart';
-import '../widgets/add_habit/add_habit_name_step.dart';
-import '../widgets/add_habit/add_habit_schedule_step.dart';
-import '../widgets/add_habit/category_creation_form.dart';
-import '../widgets/add_habit/category_selector.dart';
-import '../widgets/add_habit/course_selector.dart';
-import '../widgets/add_habit/numeric_target_fields.dart';
-import '../widgets/add_habit/per_period_content.dart';
-import '../widgets/add_habit/specific_days_content.dart';
-import '../widgets/add_habit/tracking_type_picker.dart';
-import '../widgets/add_habit/work_rest_content.dart';
+import '../widgets/habit_confirm.dart';
 
-part 'add_habit_actions.dart';
-part 'add_habit_input_actions.dart';
-part 'add_habit_step_builders.dart';
+enum _Step {
+  name,
+  category,
+  tracking,
+  frequency,
+  yearDate,
+  schedule,
+  start,
+  end,
+}
+
+// creates a habit step by step and closes with it
+// a yearly date has no year of its own, this one also holds 29 february
+const _leapYear = 2028;
 
 class AddHabitSheet extends StatefulWidget {
-  final HabitCategory? initialCategory;
-  final Habit? habit;
+  const AddHabitSheet({super.key, this.initialCategory});
 
-  const AddHabitSheet({super.key, this.initialCategory, this.habit});
+  final HabitCategory? initialCategory;
 
   @override
   State<AddHabitSheet> createState() => _AddHabitSheetState();
 }
 
-abstract class _AddHabitSheetBase extends State<AddHabitSheet>
-    with SingleTickerProviderStateMixin {
-  int _screen =
-      0; // 0 = Create new habit, 1 = Tracking type, 2 = Frequency, 3 = When?
-
-  // -- Data --
-  final List<Map<String, dynamic>> _defaultCategories = const [
-    {'name': 'Study', 'icon': Icons.school, 'color': Colors.blue},
-    {'name': 'Sports', 'icon': Icons.directions_run, 'color': Colors.orange},
-    {'name': 'Quit a bad habit', 'icon': Icons.block, 'color': Colors.red},
-    {'name': 'Home', 'icon': Icons.home, 'color': Colors.blueGrey},
-    {'name': 'Health', 'icon': Icons.favorite, 'color': Colors.redAccent},
-    {'name': 'Work', 'icon': Icons.work, 'color': Colors.brown},
-  ];
-
-  List<HabitCategory> _customCategories = [];
-
-  late String _categoryName;
-  bool _isCreatingCategory = false; // Mode switch
-
-  // Custom Category Creation Form
-  String _habitName = ""; // Added
-  String _newCatName = "";
-  Color _newCatColor = Colors.blue;
-  IconData _newCatIcon = Icons.star;
-
-  HabitType _type = HabitType.yesNo;
-  HabitFrequencyType _freq = HabitFrequencyType.daily;
-  final Set<int> _weekDays = {};
-  int _interval = 2; // Every 2 days
-
-  // Numeric/Time targets
-  double _target = 1.0; // Default to 1.0 for Yes/No
-  String _unit = "";
-  HabitComparator _comparator = HabitComparator.atLeast;
-
-  // Sync Period
-  HabitPeriod _period = HabitPeriod.week;
-  int _frequencyGoal = 3;
-
-  // Schedule
-  DateTime _startDate = DateTime.now();
-  DateTime? _endDate;
-
-  // Connected Courses
-  List<String> _connectedCourseIds = [];
-
-  bool _isSaving = false;
-
-  // Time Input Helpers
-  late TextEditingController _targetCtrl;
-  late TextEditingController _unitCtrl;
-  // Persistent controllers for numeric inputs to avoid recreating each build
-  late TextEditingController _frequencyGoalCtrl;
-  late TextEditingController _workDaysCtrl;
-  late TextEditingController _restDaysCtrl;
-
+class _AddHabitSheetState extends State<AddHabitSheet> {
   final _focus = NumerSheetFocusMode();
+  final _categoryName = TextEditingController();
+  late final _form = HabitForm(category: widget.initialCategory);
+  late final StreamSubscription<List<HabitCategory>>? _categories;
+  List<HabitCategory> _custom = const [];
+  Color _color = habitCategoryChoices.first.color;
+  IconData _icon = habitCategoryIcons.first;
+  _Step _step = _Step.name;
+  bool _isForward = true;
+  bool _isSaving = false;
+  late DateTime _picked = _form.startDate;
 
-  bool get _isEditingHabit => widget.habit != null;
+  String? get _uid => context.read<AuthController>().currentUser?.uid;
 
-  // keys carry these elements and their running animations from step to step
-  final GlobalKey _leadKey = GlobalKey();
-  final GlobalKey _navKey = GlobalKey();
-}
-
-class _AddHabitSheetState extends _AddHabitSheetBase
-    with _AddHabitActions, _AddHabitInputActions, _AddHabitSteps {
   @override
   void initState() {
     super.initState();
-
-    // Initial State for Editing
-    if (widget.initialCategory != null) {
-      _categoryName = widget.initialCategory!.name;
-    } else if (widget.habit != null) {
-      _categoryName = widget.habit!.category;
-    } else {
-      _categoryName = _defaultCategories[0]['name'];
-    }
-
-    if (widget.habit != null) {
-      final h = widget.habit!;
-      _habitName = h.name;
-      _type = h.type;
-      _freq = h.frequencyType;
-      _weekDays.addAll(h.weekDays);
-      _interval = h.intervalDays;
-      _target = h.targetValue;
-      _unit = h.unit ?? "";
-      _comparator = h.comparator;
-      _period = h.frequencyPeriod ?? HabitPeriod.week;
-      _frequencyGoal = h.frequencyGoal ?? 3;
-      _startDate = h.startDate;
-      _endDate = h.endDate;
-      _connectedCourseIds = List.from(h.connectedCourseIds);
-    }
-
-    // Initialize numeric controllers. If editing an existing habit, show values,
-    // otherwise keep inputs empty as requested.
-    final isEditing = widget.habit != null;
-    _frequencyGoalCtrl = TextEditingController(
-      text: isEditing && _frequencyGoal > 0 ? "$_frequencyGoal" : "",
-    );
-    _workDaysCtrl = TextEditingController(
-      text: isEditing && _interval > 0 ? "$_interval" : "",
-    );
-    _restDaysCtrl = TextEditingController(
-      text: isEditing && _frequencyGoal > 0 ? "$_frequencyGoal" : "",
-    );
-    _targetCtrl = TextEditingController(
-      text: isEditing && _target > 0 ? "$_target" : "",
-    );
-    _unitCtrl = TextEditingController(text: _unit);
+    _form.addListener(_rebuild);
+    _categoryName.addListener(_rebuild);
+    final uid = _uid;
+    _categories = uid == null
+        ? null
+        : context.read<HabitService>().getCategories(uid).listen((custom) {
+            if (mounted) setState(() => _custom = custom);
+          });
   }
 
   @override
   void dispose() {
-    _frequencyGoalCtrl.dispose();
-    _workDaysCtrl.dispose();
-    _restDaysCtrl.dispose();
-    _targetCtrl.dispose();
-    _unitCtrl.dispose();
-
+    _categories?.cancel();
+    _categoryName.dispose();
+    _form.dispose();
     _focus.dispose();
     super.dispose();
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _loadCustomCategories();
+  void _rebuild() => setState(() {});
+
+  void _go(_Step step) {
+    _focus.release();
+    setState(() {
+      _isForward = step.index > _step.index;
+      _step = step;
+    });
+  }
+
+  void _pick(_Step step, DateTime from) {
+    _picked = from;
+    _go(step);
+  }
+
+  bool get _isTaken {
+    final name = _categoryName.text.trim().toLowerCase();
+    final l10n = AppLocalizations.of(context)!;
+    return [..._custom, ...habitCategoryChoices].any(
+      (category) =>
+          category.name.toLowerCase() == name ||
+          habitCategoryName(l10n, category.name).toLowerCase() == name,
+    );
+  }
+
+  Future<void> _saveCategory() async {
+    final uid = _uid;
+    if (uid == null || _isSaving) return;
+    final category = HabitCategory(
+      id: '${DateTime.now().millisecondsSinceEpoch}',
+      name: _categoryName.text.trim(),
+      color: _color,
+      iconCodePoint: _icon.codePoint,
+    );
+    setState(() => _isSaving = true);
+    try {
+      await context.read<HabitService>().createCategory(uid, category);
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+    if (!mounted) return;
+    _form.change(() => _form.category = category);
+    _categoryName.clear();
+    _go(_Step.name);
+  }
+
+  Future<void> _deleteCategory(HabitCategory category) async {
+    final l10n = AppLocalizations.of(context)!;
+    final service = context.read<HabitService>();
+    final answer = await showHabitConfirm<bool>(
+      context,
+      title: l10n.habitCategoryDeleteTitle,
+      body: l10n.habitCategoryDeleteMessage(category.name),
+      answers: [
+        (label: l10n.delete, value: true, tone: HabitAnswerTone.danger),
+      ],
+    );
+    final uid = mounted ? _uid : null;
+    if (answer != true || uid == null) return;
+    await service.deleteCategory(uid, category.id);
+    if (!mounted) return;
+    _form.change(() => _form.category = habitCategoryChoices.first);
+  }
+
+  Future<void> _create() async {
+    final uid = _uid;
+    if (uid == null || _isSaving) return;
+    final navigator = Navigator.of(context);
+    setState(() => _isSaving = true);
+    try {
+      final habit = await context.read<HabitService>().createHabit(
+        uid,
+        _form.create(),
+      );
+      if (mounted) closeHabitSheet(context, habit);
+    } on HabitLimitReached {
+      if (!mounted) return;
+      // the sheet would cover the message
+      closeHabitSheet(context);
+      showAppMessage(
+        navigator.context,
+        AppLocalizations.of(navigator.context)!.habitLimit(maxHabits),
+        isError: true,
+      );
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
   }
 
   @override
-  Widget build(BuildContext context) =>
-      SheetFocusBuilder(focus: _focus, builder: _sheet);
-
-  Widget _sheet(BuildContext context) {
-    final chrome = _focus.hidesChrome;
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return PopScope(
-      canPop: true,
-      onPopInvokedWithResult: (didPop, result) {
-        if (didPop) {
-          _focus.release();
-        }
+      // back goes one step back, only the first step closes the sheet
+      canPop: _step == _Step.name && !_isSaving,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_isSaving) _go(_before);
       },
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        // the folds inside leave the height animation to this one
-        child: AnimatedSize(
-          duration: NumerFocusFold.durationOf(context),
-          curve: Curves.easeOutCubic,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                NumerFocusFold(
-                  hidden: chrome,
-                  animateSize: false,
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 24),
-                    child: AddHabitHeader(screen: _screen),
-                  ),
-                ),
-                _step(),
-              ],
-            ),
-          ),
-        ),
+      child: HabitSheetFrame(
+        focus: _focus,
+        step: _step.index,
+        isForward: _isForward,
+        title: _title(l10n),
+        body: _body,
+        footer: _footer(l10n),
       ),
     );
   }
 
-  Widget _step() {
-    return switch (_screen) {
-      0 => _nameStep(),
-      1 => _goalStep(),
-      2 => _scheduleStep(),
-      _ => _extrasStep(),
+  _Step get _before => switch (_step) {
+    _Step.name || _Step.category || _Step.tracking => _Step.name,
+    _Step.frequency => _Step.tracking,
+    _Step.yearDate || _Step.schedule => _Step.frequency,
+    _Step.start || _Step.end => _Step.schedule,
+  };
+
+  String _title(AppLocalizations l10n) => switch (_step) {
+    _Step.name => l10n.habitCreateTitle,
+    _Step.category => l10n.habitCategoryNew,
+    _Step.tracking => l10n.habitTrackingTitle,
+    _Step.frequency => l10n.habitFrequencySectionTitle,
+    _Step.yearDate => l10n.habitAddDateAction,
+    _Step.schedule => l10n.habitSchedulingTitle,
+    _Step.start => l10n.habitStartDateLabel,
+    _Step.end => l10n.habitEndDateLabel,
+  };
+
+  Widget _body(BuildContext context) => switch (_step) {
+    _Step.name => HabitNameStep(
+      form: _form,
+      focus: _focus,
+      custom: _custom,
+      onCreate: () => _go(_Step.category),
+      onDelete: _deleteCategory,
+    ),
+    _Step.category => HabitCategoryStep(
+      focus: _focus,
+      name: _categoryName,
+      color: _color,
+      icon: _icon,
+      isTaken: _isTaken,
+      onColor: (color) => setState(() => _color = color),
+      onIcon: (icon) => setState(() => _icon = icon),
+    ),
+    _Step.tracking => HabitTrackingStep(
+      form: _form,
+      focus: _focus,
+      courses: context.watch<AppState>().courses,
+    ),
+    _Step.frequency => HabitFrequencyStep(
+      form: _form,
+      focus: _focus,
+      weekStart: context.read<AppState>().weekStart,
+      onAddDate: () {
+        final now = DateTime.now();
+        _pick(_Step.yearDate, DateTime(_leapYear, now.month, now.day));
+      },
+    ),
+    _Step.schedule => HabitScheduleStep(
+      form: _form,
+      onStart: () => _pick(_Step.start, _form.startDate),
+      onEnd: () =>
+          _pick(_Step.end, _form.endDate ?? _form.startDate.addDays(30)),
+    ),
+    _Step.yearDate || _Step.start || _Step.end => _pane(context),
+  };
+
+  Widget _pane(BuildContext context) {
+    final year = DateTime.now().year;
+    final isYearly = _step == _Step.yearDate;
+    final (first, last) = switch (_step) {
+      _Step.yearDate => (DateTime(_leapYear), DateTime(_leapYear, 12, 31)),
+      _Step.end => (_form.startDate, DateTime(year + 6, 12, 31)),
+      _ => (DateTime(2025), DateTime(year + 5, 12, 31)),
     };
+    return HabitDatePane(
+      picked: _picked,
+      isYearly: isYearly,
+      first: first,
+      last: last,
+      weekStart: context.read<AppState>().weekStart,
+      onPick: (day) => setState(() => _picked = day),
+    );
+  }
+
+  void _select() {
+    final day = _picked;
+    final to = _before;
+    switch (_step) {
+      case _Step.yearDate:
+        _form.change(() => _form.days.add(day.month * 100 + day.day));
+      case _Step.end:
+        _form.change(() => _form.endDate = day);
+      default:
+        _form.setStart(day);
+    }
+    _go(to);
+  }
+
+  Widget _footer(AppLocalizations l10n) {
+    final (next, onNext) = switch (_step) {
+      _Step.name => (
+        l10n.habitNext,
+        _form.hasName ? () => _go(_Step.tracking) : null,
+      ),
+      _Step.category => (
+        l10n.save,
+        _categoryName.text.trim().isEmpty || _isTaken ? null : _saveCategory,
+      ),
+      _Step.tracking => (
+        l10n.habitNext,
+        _form.hasGoal ? () => _go(_Step.frequency) : null,
+      ),
+      _Step.frequency => (
+        l10n.habitNext,
+        _form.hasSchedule ? () => _go(_Step.schedule) : null,
+      ),
+      _Step.schedule => (l10n.habitCreateAction, _create),
+      _ => (l10n.habitSelectDatePlaceholder, _select),
+    };
+    final isFirst = _step == _Step.name;
+    return HabitSheetFooter(
+      back: isFirst ? l10n.cancel : l10n.habitBack,
+      onBack: isFirst ? () => Navigator.of(context).pop() : () => _go(_before),
+      next: next,
+      onNext: onNext,
+      isWide: _step == _Step.schedule,
+      isLoading: _isSaving,
+    );
   }
 }

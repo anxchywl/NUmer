@@ -48,6 +48,8 @@ void showNumerMessage(
       ),
       elevation: 4,
       duration: _duration,
+      // one with an action would stay until it is tapped
+      persist: false,
     ),
   );
 }

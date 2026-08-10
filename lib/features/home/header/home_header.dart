@@ -6,10 +6,10 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/day_watch.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/shared/launch/entrance_reveal.dart';
 
-import '../face_day.dart';
 import '../grid/home_grid_controller.dart';
 import '../home_anchors.dart';
 import '../home_dim.dart';
@@ -43,7 +43,7 @@ class HomeHeader extends StatefulWidget {
   State<HomeHeader> createState() => _HomeHeaderState();
 }
 
-class _HomeHeaderState extends State<HomeHeader> with FaceDay {
+class _HomeHeaderState extends State<HomeHeader> with DayWatch {
   @override
   DateTime Function() get clock => widget.clock;
 

@@ -25,12 +25,6 @@ class SettingsSwitchesSection extends StatelessWidget {
             value: state.quickNotesEnabled,
             onChanged: state.setQuickNotesEnabled,
           ),
-          SettingsSwitchRow(
-            title: l10n.eisenhowerMatrix,
-            subtitle: l10n.eisenhowerMatrixDescription,
-            value: state.eisenhowerMatrixEnabled,
-            onChanged: state.setEisenhowerMatrixEnabled,
-          ),
           NumerRow(
             title: l10n.exportToCalendar,
             subtitle: l10n.exportToCalendarSubtitle,

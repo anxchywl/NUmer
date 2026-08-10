@@ -1,316 +1,293 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:numer_app/app/app_state.dart';
-import 'package:numer_app/features/account/account.dart';
-import 'package:numer_app/features/auth/auth.dart';
-import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/data/calendar_days.dart';
+import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/core/day_watch.dart';
+import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
+
+import '../board/habit_board_actions.dart';
+import '../board/habit_board_controller.dart';
+import '../board/habit_board_view.dart';
+import '../board/habit_day_strip.dart';
+import '../board/habit_feed.dart';
+import '../board/habit_header.dart';
+import '../board/habit_hold_menu.dart';
+import '../board/habit_row_drag.dart';
+import '../board/habit_row_view.dart';
 import '../data/habit_service.dart';
 import '../habit_actions.dart';
 import '../habit_dates.dart';
+import '../habit_editing.dart';
 import '../models/habit.dart';
-import '../widgets/habits_clearances.dart';
-import '../widgets/habits_date_picker.dart';
-import '../widgets/habits_list_tab.dart';
-import '../widgets/habits_progress_tab.dart';
-import 'archived_habits_screen.dart';
-import 'habits_calendar_screen.dart';
+import '../models/habit_progress.dart';
+
+const _collapsedHeader = 56.0;
 
 class HabitsScreen extends StatefulWidget {
-  const HabitsScreen({super.key});
+  const HabitsScreen({super.key, this.now = DateTime.now});
+
+  // stands still in tests
+  final DateTime Function() now;
 
   @override
   State<HabitsScreen> createState() => _HabitsScreenState();
 }
 
 class _HabitsScreenState extends State<HabitsScreen>
-    with SingleTickerProviderStateMixin {
-  // We'll calculate the last 7 days (today + past 6 days) to show circles
-  late List<DateTime> _weekDates;
-  WeekStart? _lastWeekStart;
+    with TickerProviderStateMixin, DayWatch {
+  final _scroll = ScrollController();
+  final _keys = FocusNode(debugLabel: 'habits');
+  late final HabitBoardController _board;
+  late final HabitRowDrag _drag;
+  late final HabitFeed _feed;
+  late final HabitBoardActions _actions;
+  late DateTime _today = clock().startOfDay;
+  late DateTime _selected = _today;
+  String _uid = '';
+  ScrollPosition? _tabs;
 
-  int _selectedTabIndex = 0; // 0 for Today, 1 for Habits
-  late DateTime _selectedDate;
-  late ScrollController _dateScrollController;
-  bool _hasScrolledToToday = false;
-  final GlobalKey _calendarKey = GlobalKey();
+  // what a day held before it was finished, a step back returns there
+  final _before = <String, double>{};
 
-  // Optimistic Reordering State
-  List<String>? _optimisticHabitOrder;
-  bool _fabVisible = true;
+  @override
+  DateTime Function() get clock => widget.now;
 
   @override
   void initState() {
     super.initState();
-    _updateWeekDates(WeekStart.monday);
-    _selectedDate = DateTime.now();
-    _selectedDate = DateTime(
-      _selectedDate.year,
-      _selectedDate.month,
-      _selectedDate.day,
+    _board = HabitBoardController(this, onReorder: _saveOrder);
+    _drag = HabitRowDrag(_board, _scroll, this);
+    _feed = HabitFeed(
+      context.read<HabitService>(),
+      context.read<SyncService>(),
+      _board.setHabits,
     );
-    _dateScrollController = ScrollController();
-
-    // Scroll to today (middle of the list)
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _scrollToToday(animate: false);
-    });
+    _actions = HabitBoardActions(
+      open: _open,
+      edit: _edit,
+      toggle: _toggle,
+      finish: _finish,
+      takeBack: _takeBack,
+      takenBack: _takenBack,
+      archive: (habit) => HabitEditing.of(context)?.archive(habit),
+      restore: (habit) => HabitEditing.of(context)?.restore(habit),
+      remove: (habit) => HabitEditing.of(context)?.askToRemove(habit),
+    );
+    _board.addListener(_focusEditing);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final weekStart = context.read<AppState>().weekStart;
-    if (_lastWeekStart != weekStart) {
-      setState(() => _updateWeekDates(weekStart));
-    }
+    _follow(context.watch<AuthController>().currentUser?.uid ?? '');
+    final tabs = Scrollable.maybeOf(context, axis: Axis.horizontal)?.position;
+    if (tabs == _tabs) return;
+    _tabs?.removeListener(_onTabsMoved);
+    _tabs = tabs?..addListener(_onTabsMoved);
   }
 
-  void _scrollToToday({bool animate = false}) {
-    if (!mounted) return;
-    if (_dateScrollController.hasClients) {
-      final screenWidth = MediaQuery.of(context).size.width;
-      if (screenWidth == 0) {
-        WidgetsBinding.instance.addPostFrameCallback(
-          (_) => _scrollToToday(animate: animate),
-        );
-        return;
-      }
-      final itemWidth = (screenWidth - 24) / 7;
-      final offset = 12 + 30 * itemWidth + itemWidth / 2 - screenWidth / 2;
-      if (animate) {
-        _dateScrollController.animateTo(
-          offset,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeInOut,
-        );
-      } else {
-        _dateScrollController.jumpTo(offset);
-      }
-    }
-  }
-
-  void _updateWeekDates(WeekStart weekStart) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    _lastWeekStart = weekStart;
-    _weekDates = weekDatesFor(today, weekStart);
+  void _follow(String uid) {
+    if (uid == _uid) return;
+    _uid = uid;
+    _before.clear();
+    _drag.cancel();
+    // the rows of the account before may still be listening in this build
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _board.clear();
+    });
+    _feed.follow(uid);
   }
 
   @override
   void dispose() {
-    _dateScrollController.dispose();
+    _tabs?.removeListener(_onTabsMoved);
+    _feed.dispose();
+    _drag.dispose();
+    _board.dispose();
+    _scroll.dispose();
+    _keys.dispose();
     super.dispose();
   }
 
-  void _showAddHabitSheet() => showAddHabitSheet(context);
+  // an edited list does not wait behind another tab
+  void _onTabsMoved() {
+    final tabs = _tabs;
+    if (tabs == null || !tabs.hasPixels || !tabs.hasViewportDimension) return;
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) return;
+    final left = box.localToGlobal(Offset.zero).dx;
+    if (left.abs() < tabs.viewportDimension / 2) return;
+    _board
+      ..closeMenu()
+      ..leaveEdit();
+  }
 
-  void _recenterIfToday() {
-    if (mounted && _selectedDate.day == DateTime.now().day) {
-      _scrollToToday(animate: true);
+  void _focusEditing() {
+    if (_board.isEditing && !_keys.hasFocus) _keys.requestFocus();
+  }
+
+  // whoever looked at today keeps looking at today
+  @override
+  void onNewDay() => setState(() {
+    final wasToday = _selected == _today;
+    _today = clock().startOfDay;
+    if (wasToday || !datePickerDates(_today).contains(_selected)) {
+      _selected = _today;
     }
+  });
+
+  Future<void> _saveOrder(List<String> order) async {
+    if (_uid.isEmpty) return;
+    await context.read<HabitService>().setHabitOrder(_uid, order);
   }
 
-  Future<void> _openScreen(Widget screen) async {
-    await Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
-    _recenterIfToday();
+  void _open(Habit habit) => showHabitDetails(context, habit, _selected);
+
+  void _edit(Habit habit) => showEditHabitSheet(context, habit);
+
+  void _toggle(Habit habit) => toggleHabit(context, habit, _selected);
+
+  String _slot(Habit habit) => '${habit.id} ${dateKey(_selected)}';
+
+  void _finish(Habit habit) {
+    final amount = habit.amountOn(_selected);
+    // what passed a limit is not finished by taking it back
+    if (habit.isMet(amount) || amount > habit.targetValue) return;
+    HapticFeedback.lightImpact();
+    _before[_slot(habit)] = amount;
+    logHabit(context, habit, _selected, habit.targetValue);
   }
 
-  bool _onUserScroll(UserScrollNotification notification) {
-    if (notification.direction == ScrollDirection.reverse && _fabVisible) {
-      setState(() => _fabVisible = false);
-    } else if (notification.direction == ScrollDirection.forward &&
-        !_fabVisible) {
-      setState(() => _fabVisible = true);
-    }
-    return false;
+  void _takeBack(Habit habit) {
+    if (habit.amountOn(_selected) <= 0) return;
+    HapticFeedback.lightImpact();
+    logHabit(context, habit, _selected, _takenBack(habit));
   }
 
-  void _onHabitPlaced(bool wasLast) {
-    setState(() {});
-    // After placing, check if all sorted - scroll to today
-    if (wasLast) {
-      Future.delayed(
-        const Duration(milliseconds: 100),
-        () => _scrollToToday(animate: true),
-      );
-    }
+  double _takenBack(Habit habit) {
+    final amount = habit.amountOn(_selected);
+    if (habit.type == HabitType.numeric) return amount > 1 ? amount - 1 : 0;
+    final before = _before[_slot(habit)] ?? 0;
+    return habit.isMet(amount) && !habit.isMet(before) ? before : 0;
   }
 
-  void _clearOptimisticOrder() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _optimisticHabitOrder != null) {
-        setState(() => _optimisticHabitOrder = null);
-      }
-    });
-  }
+  void _stepBack() =>
+      _board.isMenuOpen ? _board.closeMenu() : _board.leaveEdit();
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.watch<AuthController>();
-    final uid = auth.currentUser?.uid;
-
-    if (uid == null) {
-      final l10n = AppLocalizations.of(context)!;
-      return Center(child: Text(l10n.habitsPleaseSignIn));
-    }
-
-    final habitService = context.watch<HabitService>();
-
-    return Scaffold(
-      body: NotificationListener<UserScrollNotification>(
-        onNotification: _onUserScroll,
-        child: CustomScrollView(
-          slivers: [
-            _buildAppBar(context),
-            _buildTabSwitch(context),
-            if (_selectedTabIndex == 0)
-              ...habitsProgressSlivers(
-                context: context,
-                habitsStream: () => habitService.habitsStream(uid),
-                selectedDate: _selectedDate,
-                calendarKey: _calendarKey,
-                datePicker: _buildDatePicker,
-                onPlaced: _onHabitPlaced,
-                onToggle: (habit) => _toggleHabit(habit, _selectedDate),
-                onCreate: _showAddHabitSheet,
-              )
-            else
-              _buildListTab(habitService, uid),
-          ],
-        ),
-      ),
-      floatingActionButton: _selectedTabIndex == 1
-          ? _listFab(habitService, uid)
-          : null,
-    );
-  }
-
-  // the empty list carries its own add button
-  Widget _listFab(HabitService habitService, String uid) {
-    return StreamBuilder<List<Habit>>(
-      stream: habitService.habitsStream(uid),
-      builder: (context, snapshot) => (snapshot.data?.isEmpty ?? true)
-          ? const SizedBox.shrink()
-          : _buildFab(context),
-    );
-  }
-
-  Widget _buildFab(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: fabBottomLift(context)),
-      child: NumerFab(
-        icon: Icons.add,
-        label: AppLocalizations.of(context)!.habitsAddHabit,
-        onPressed: _showAddHabitSheet,
-        visible: _fabVisible,
-      ),
-    );
-  }
-
-  Widget _buildAppBar(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return ShellHeader(
-      title: Text(l10n.habitsNavLabel),
-      actions: [
-        NumerIconAction(
-          tooltip: l10n.archivedHabitsTitle,
-          icon: const Icon(Icons.archive_outlined),
-          onPressed: () => _openScreen(const ArchivedHabitsScreen()),
-        ),
-        NumerIconAction(
-          tooltip: l10n.habitsCalendarTitle,
-          icon: const Icon(Icons.calendar_month),
-          onPressed: () => _openScreen(const HabitsCalendarScreen()),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTabSwitch(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return SliverToBoxAdapter(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: NumerSpace.lg,
-          vertical: NumerSpace.sm,
-        ),
-        child: SegmentedButton<int>(
-          segments: [
-            ButtonSegment(value: 0, label: Text(l10n.habitsTabProgress)),
-            ButtonSegment(value: 1, label: Text(l10n.habitsTabList)),
-          ],
-          selected: {_selectedTabIndex},
-          showSelectedIcon: false,
-          onSelectionChanged: (selection) => _selectTab(selection.first),
-        ),
-      ),
-    );
-  }
-
-  void _selectTab(int index) {
-    HapticFeedback.selectionClick();
-    if (_selectedTabIndex == index) return;
-    setState(() => _selectedTabIndex = index);
-    if (index == 0) {
-      Future.delayed(
-        const Duration(milliseconds: 50),
-        () => _scrollToToday(animate: true),
+    _board
+      ..setMetrics(
+        rowHeight: habitRowHeight(context),
+        isReduced: MediaQuery.disableAnimationsOf(context),
+      )
+      ..setDay(
+        _selected,
+        context.select<AppState, WeekStart>((state) => state.weekStart),
       );
-    }
-  }
-
-  Widget _buildListTab(HabitService habitService, String uid) {
-    // Stream Builder for Habits (Overiew)
-    return StreamBuilder<List<Habit>>(
-      stream: habitService.habitsStream(uid),
-      builder: (context, snapshot) => HabitsListSliver(
-        snapshot: snapshot,
-        weekDates: _weekDates,
-        optimisticOrder: _optimisticHabitOrder,
-        onOrderSynced: _clearOptimisticOrder,
-        onReorder: (order, oldIndex, newIndex) {
-          // Optimistic update
-          setState(() => _optimisticHabitOrder = order);
-
-          // Actual background sync
-          habitService.reorderHabits(uid, oldIndex, newIndex);
-        },
-        onToggle: _toggleHabit,
-        onReturn: _recenterIfToday,
-        onCreate: _showAddHabitSheet,
+    return Scaffold(
+      body: ListenableBuilder(
+        listenable: _board,
+        builder: (context, child) => PopScope(
+          canPop: !_board.isEditing && !_board.isMenuOpen,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _stepBack();
+          },
+          child: child!,
+        ),
+        child: CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.escape): _stepBack,
+          },
+          child: Focus(
+            focusNode: _keys,
+            skipTraversal: true,
+            child: HabitHoldMenu(
+              board: _board,
+              actions: _actions,
+              child: LayoutBuilder(builder: _page),
+            ),
+          ),
+        ),
       ),
     );
   }
 
-  Future<void> _toggleHabit(Habit habit, DateTime date) =>
-      toggleHabit(context, habit, date);
-
-  Widget _buildDatePicker() {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-
-    // Trigger centering when calendar is first rendered (especially in matrix mode)
-    if (!_hasScrolledToToday &&
-        _selectedDate.day == today.day &&
-        _selectedDate.month == today.month &&
-        _selectedDate.year == today.year) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && !_hasScrolledToToday) {
-          _scrollToToday(animate: false);
-          setState(() => _hasScrolledToToday = true);
-        }
-      });
-    }
-
-    return HabitsDatePicker(
-      dates: datePickerDates(today),
-      selectedDate: _selectedDate,
-      scrollController: _dateScrollController,
-      onSelect: (date) => setState(() => _selectedDate = date),
+  Widget _page(BuildContext context, BoxConstraints box) {
+    final clearance = tabBarClearance(context);
+    _drag
+      ..topEdge = MediaQuery.paddingOf(context).top + _collapsedHeader
+      ..bottomEdge = box.maxHeight - clearance;
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      excludeFromSemantics: true,
+      onTap: _board.leaveEdit,
+      child: CustomScrollView(
+        controller: _scroll,
+        slivers: [
+          ListenableBuilder(
+            listenable: _board,
+            builder: (context, _) => HabitHeader(
+              isEditing: _board.isEditing,
+              onAdd: () => showAddHabitSheet(context),
+              onCalendar: () => showHabitCalendar(context),
+              onDone: _board.leaveEdit,
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: HabitDayStrip(
+              today: _today,
+              selected: _selected,
+              onSelect: (day) => setState(() => _selected = day),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 20),
+              child: HabitBoardView(
+                board: _board,
+                drag: _drag,
+                actions: _actions,
+              ),
+            ),
+          ),
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              excludeFromSemantics: true,
+              onLongPress: _board.enterEdit,
+              child: Padding(
+                padding: EdgeInsets.only(bottom: clearance),
+                child: _empty(),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
+
+  Widget _empty() => ListenableBuilder(
+    listenable: _board,
+    builder: (context, _) {
+      final isEmpty =
+          _board.isLoaded && _board.live.isEmpty && _board.archived.isEmpty;
+      if (!isEmpty) return const SizedBox.shrink();
+      return Center(
+        child: Text(
+          AppLocalizations.of(context)!.homeHabitsNone,
+          style: context.text.heading.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      );
+    },
+  );
 }

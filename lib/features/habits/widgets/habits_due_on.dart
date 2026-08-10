@@ -1,31 +1,24 @@
 import 'package:numer_app/app/app_state.dart';
 
-import '../habit_dates.dart';
 import '../models/habit.dart';
+import '../models/habit_progress.dart';
 
+// a habit that met its period goes away, except on the days that count for it
 List<Habit> habitsDueOn(
   List<Habit> habits,
   DateTime date,
   WeekStart weekStart,
-) {
-  // Filter: Hide habits if period goal is met AND not done today
-  return habits.where((h) {
-    if (!h.isScheduledFor(date)) return false;
+) => [
+  for (final habit in habits)
+    if (isHabitDueOn(habit, date, weekStart)) habit,
+];
 
-    // Check completion status for the selected date
-    final key = dateKey(date);
-    final currentValue = h.last7[key] ?? 0.0;
-    final isCompletedOnDate = currentValue >= h.targetValue;
-
-    // Show if completed on this date OR period goal NOT met.
-    // RULE: Show if completed on this date OR period goal NOT met.
-    // This allows users to see/edit their progress today even if the goal was just met,
-    // and ensures the habit reappears if progress drops below the threshold.
-    if (isCompletedOnDate) return true;
-    return !h.isGoalMetForPeriod(
-      h.last7,
-      date,
-      mondayFirst: weekStart == WeekStart.monday,
-    );
-  }).toList();
+bool isHabitDueOn(Habit habit, DateTime date, WeekStart weekStart) {
+  if (!habit.isScheduledFor(date)) return false;
+  if (habit.isDoneOn(date)) return true;
+  return !habit.isGoalMetForPeriod(
+    habit.last7,
+    date,
+    mondayFirst: weekStart == WeekStart.monday,
+  );
 }

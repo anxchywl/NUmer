@@ -146,6 +146,10 @@ class _FakeHabits implements HabitService {
       Stream.value([habit('read')]);
 
   @override
+  Stream<List<Habit>> archivedHabitsStream(String userId) =>
+      Stream.value(const []);
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 

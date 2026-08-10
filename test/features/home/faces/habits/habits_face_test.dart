@@ -18,7 +18,6 @@ import '../face_harness.dart';
 
 class _Habits extends FakeHabits {
   final toggled = <(String, bool)>[];
-  bool? mondayFirst;
 
   @override
   Stream<String> get historyUpdates => const Stream.empty();
@@ -34,10 +33,8 @@ class _Habits extends FakeHabits {
     required DateTime date,
     required bool completed,
     double? value,
-    bool mondayFirst = true,
   }) async {
     toggled.add((habit.id, completed));
-    this.mondayFirst = mondayFirst;
   }
 }
 
@@ -160,18 +157,33 @@ void main() {
     });
   }
 
-  for (final start in WeekStart.values) {
-    testWidgets('a check counts the week from ${start.name}', (tester) async {
-      await pump(
-        tester,
-        [_habit('gym')],
-        HomeWidgetSize.large,
-        FakeState()..weekStart = start,
-      );
-      await tester.tap(find.text('gym'));
-      expect(habits.mondayFirst, start == WeekStart.monday);
-    });
-  }
+  test('a weekly streak follows the week start', () {
+    // a sunday and the monday after it
+    final habit = Habit(
+      id: 'swim',
+      name: 'swim',
+      color: Colors.blue,
+      iconCodePoint: 0,
+      type: HabitType.yesNo,
+      targetValue: 1,
+      comparator: HabitComparator.atLeast,
+      category: '',
+      frequencyType: HabitFrequencyType.repeatsInPeriod,
+      frequencyPeriod: HabitPeriod.week,
+      frequencyGoal: 2,
+      startDate: DateTime(2026, 11, 22),
+      createdAt: DateTime(2026, 11, 22),
+      last7: const {'2026-11-22': 1, '2026-11-23': 1},
+    );
+    int streak(WeekStart start) => habitsFaceDataOf(
+      [habit],
+      DateTime(2026, 12, 1),
+      start,
+      const {},
+    ).shown.single.streak;
+    expect(streak(WeekStart.sunday), 1);
+    expect(streak(WeekStart.monday), 0);
+  });
 
   testWidgets('a numeric habit opens the logging sheet of the tab', (
     tester,
@@ -224,7 +236,7 @@ void main() {
     final handle = tester.ensureSemantics();
     await pump(tester, [_habit('gym', today: 1)]);
     expect(
-      tester.getSemantics(find.bySemanticsLabel('gym, 0 days')),
+      tester.getSemantics(find.bySemanticsLabel('gym, 1 day')),
       containsSemantics(isButton: true, isSelected: true, hasTapAction: true),
     );
     handle.dispose();

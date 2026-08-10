@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:numer_app/core/day_watch.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/news/news.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../../grid/home_widget.dart';
-import '../../face_day.dart';
 import 'news_face_data.dart';
 import 'news_face_view.dart';
 import 'news_read_store.dart';
@@ -28,7 +28,7 @@ class NewsFace extends StatefulWidget {
   State<NewsFace> createState() => _NewsFaceState();
 }
 
-class _NewsFaceState extends State<NewsFace> with FaceDay {
+class _NewsFaceState extends State<NewsFace> with DayWatch {
   @override
   DateTime Function() get clock => widget.clock;
 

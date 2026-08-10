@@ -91,21 +91,25 @@ void main() {
     await typeIn(tester, value);
 
     expect(unit, findsNothing);
-    expect(find.byType(SegmentedButton<HabitType>), findsNothing);
+    expect(find.text('Yes / No'), findsNothing);
     expect(find.text('Back'), findsNothing);
     expectAboveKeyboard(tester, value);
     expectAboveKeyboard(tester, _done);
+    // the field that folds the rest away still listens to the keyboard
+    tester.testTextInput.enterText('12');
+    await tester.pumpAndSettle();
+    expect(find.text('12'), findsOneWidget);
 
     await tester.testTextInput.receiveAction(TextInputAction.next);
     await tester.pumpAndSettle();
 
-    expect(value, findsNothing);
+    expect(find.text('12'), findsNothing);
     expect(unit, findsOneWidget);
 
     await tapDone(tester);
 
-    expect(value, findsOneWidget);
-    expect(find.byType(SegmentedButton<HabitType>), findsOneWidget);
+    expect(find.text('12'), findsOneWidget);
+    expect(find.text('Yes / No'), findsOneWidget);
     expect(find.text('Back'), findsOneWidget);
   });
 
@@ -157,5 +161,31 @@ void main() {
 
     expect(find.text('Every day'), findsOneWidget);
     expect(find.text('Work / Rest'), findsOneWidget);
+  });
+
+  testWidgets('an edited goal keeps listening to the keyboard', (tester) async {
+    await openSheet(
+      tester,
+      (context) => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (_) => EditHabitSheet(habit: habit('Water', target: 8)),
+      ),
+      providers: [
+        ChangeNotifierProvider<AuthController>(create: (_) => FakeAuth()),
+        ChangeNotifierProvider<AppState>(create: (_) => FakeState()),
+        Provider<HabitService>(create: (_) => _Habits()),
+      ],
+    );
+
+    await typeIn(tester, find.byKey(const ValueKey('habit_value_input')));
+    tester.testTextInput.enterText('12');
+    await tester.pumpAndSettle();
+    expect(find.text('Water'), findsNothing);
+    await tapDone(tester);
+
+    expect(find.text('12'), findsOneWidget);
+    expect(find.text('Water'), findsOneWidget);
   });
 }

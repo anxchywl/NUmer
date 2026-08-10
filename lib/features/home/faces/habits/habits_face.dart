@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/day_watch.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/features/auth/auth.dart';
@@ -13,7 +14,6 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import '../../grid/home_widget.dart';
 import '../home_face.dart';
 import '../home_face_frame.dart';
-import '../../face_day.dart';
 import 'habits_face_data.dart';
 import 'habits_face_view.dart';
 
@@ -27,7 +27,7 @@ class HabitsFace extends StatefulWidget {
   State<HabitsFace> createState() => _HabitsFaceState();
 }
 
-class _HabitsFaceState extends State<HabitsFace> with FaceDay {
+class _HabitsFaceState extends State<HabitsFace> with DayWatch {
   late final SyncService _sync;
   StreamSubscription<List<Habit>>? _watch;
   String? _uid;
@@ -117,7 +117,7 @@ HabitsFaceData habitsFaceDataOf(
     hasHabits: habits.isNotEmpty,
     shown: pickHabits([
       for (final habit in habitsDueOn(habits, today, weekStart))
-        _itemOf(habit, habit.last7[key] ?? 0),
+        _itemOf(habit, habit.last7[key] ?? 0, today, weekStart),
     ], shownBefore),
     week: [
       for (var ago = 6; ago >= 0; ago--)
@@ -130,13 +130,23 @@ HabitsFaceData habitsFaceDataOf(
   );
 }
 
-HabitFaceItem _itemOf(Habit habit, double amount) => HabitFaceItem(
+HabitFaceItem _itemOf(
+  Habit habit,
+  double amount,
+  DateTime today,
+  WeekStart weekStart,
+) => HabitFaceItem(
   id: habit.id,
   name: habit.name,
   amount: amount,
   target: habit.targetValue,
   type: habit.type,
-  streak: habit.liveCurrentStreak,
+  streak: habitStreaks(
+    habit,
+    habitDoneKeys(habit),
+    today,
+    mondayFirst: weekStart == WeekStart.monday,
+  ).current,
   streakPeriod: habit.frequencyType == HabitFrequencyType.repeatsInPeriod
       ? habit.frequencyPeriod
       : null,

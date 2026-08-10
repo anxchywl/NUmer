@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:flutter/material.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/stats_models.dart';
@@ -41,8 +42,8 @@ class HabitStatistics extends StatelessWidget {
             padding: const EdgeInsets.all(32),
             child: Center(
               child: Text(
-                AppLocalizations.of(context)!.habitStatsEmptyState,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                AppLocalizations.of(context)!.homeHabitsNone,
+                style: context.text.item.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.center,
@@ -83,16 +84,8 @@ class HabitStatistics extends StatelessWidget {
           final habit = habits[index];
           final stats = statsByHabit?[habit.id];
 
-          return AnimatedBuilder(
-            animation: pageController,
-            builder: (context, child) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 4,
-                ), // Tighter padding
-                child: child,
-              );
-            },
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: NumerSpace.sm),
             child: HabitStatsCard(habit: habit, stats: stats),
           );
         },
@@ -105,24 +98,14 @@ class HabitStatistics extends StatelessWidget {
     AppLocalizations l10n,
     List<Habit> habits,
   ) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Center(
-        child: OutlinedButton.icon(
-          onPressed: () => showHabitReportSheet(
-            context,
-            habits: habits,
-            initialMonth: reportMonth,
-          ),
-          icon: const Icon(Icons.download, size: 18),
-          label: Text(l10n.habitReportDownload),
-          style: OutlinedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
+    return Center(
+      child: FilledButton.tonal(
+        onPressed: () => showHabitReportSheet(
+          context,
+          habits: habits,
+          initialMonth: reportMonth,
         ),
+        child: Text(l10n.habitReportDownload),
       ),
     );
   }

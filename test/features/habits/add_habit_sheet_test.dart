@@ -5,6 +5,7 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/habits/habits.dart';
+import 'package:numer_app/features/habits/create/habit_form_parts.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
@@ -32,8 +33,9 @@ class _FakeHabits implements HabitService {
   Stream<List<HabitCategory>> getCategories(String uid) => Stream.value([]);
 
   @override
-  Future<void> createHabit(String userId, Habit habit) async {
+  Future<Habit?> createHabit(String userId, Habit habit) async {
     created.add((userId, habit));
+    return habit;
   }
 
   @override
@@ -65,7 +67,10 @@ class _FakeAppState extends ChangeNotifier implements AppState {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Future<_FakeHabits> _openSheet(WidgetTester tester, {Habit? habit}) async {
+Future<_FakeHabits> _openSheet(
+  WidgetTester tester, {
+  Widget sheet = const AddHabitSheet(),
+}) async {
   final habits = _FakeHabits();
   await tester.pumpWidget(
     MultiProvider(
@@ -84,7 +89,7 @@ Future<_FakeHabits> _openSheet(WidgetTester tester, {Habit? habit}) async {
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
                 isScrollControlled: true,
-                builder: (_) => AddHabitSheet(habit: habit),
+                builder: (_) => sheet,
               ),
               child: const Text('open'),
             ),
@@ -118,8 +123,9 @@ Future<void> _nameAndContinue(WidgetTester tester, String name) async {
   await _tap(tester, find.text('Next'));
 }
 
-SegmentedButton<HabitType> _typeButton(WidgetTester tester) =>
-    tester.widget(find.byType(SegmentedButton<HabitType>));
+bool _isChosen(WidgetTester tester, String label) => tester
+    .widget<HabitChoice>(find.widgetWithText(HabitChoice, label))
+    .isSelected;
 
 void main() {
   testWidgets('creates a daily yes or no habit', (tester) async {
@@ -142,17 +148,15 @@ void main() {
     expect(find.byType(AddHabitSheet), findsNothing);
   });
 
-  testWidgets('picks the habit type with one segmented control', (
-    tester,
-  ) async {
+  testWidgets('a chosen type brings its own fields', (tester) async {
     await _openSheet(tester);
     await _nameAndContinue(tester, 'Water');
-    expect(find.byType(SegmentedButton<HabitType>), findsOneWidget);
-    expect(find.byType(ChoiceChip), findsNothing);
+    expect(_isChosen(tester, 'Yes / No'), isTrue);
 
     await _tap(tester, find.text('Numeric'));
 
-    expect(_typeButton(tester).selected, {HabitType.numeric});
+    expect(_isChosen(tester, 'Numeric'), isTrue);
+    expect(_isChosen(tester, 'Yes / No'), isFalse);
     expect(find.widgetWithText(TextFormField, 'Unit'), findsOneWidget);
   });
 
@@ -195,7 +199,7 @@ void main() {
     final habit = habits.created.single.$2;
     expect(habit.name, 'Gym');
     expect(habit.type, HabitType.time);
-    expect(habit.targetValue, 0);
+    expect(habit.targetValue, 60);
     expect(habit.frequencyType, HabitFrequencyType.interval);
     expect(habit.intervalDays, 365);
     expect(habit.frequencyGoal, 2);
@@ -208,8 +212,10 @@ void main() {
     await _tap(tester, find.text('Next'));
     await _tap(tester, find.text('Days per period'));
     final goal = find.byKey(const ValueKey('frequency_goal_input'));
+    await _tap(tester, find.text('Month'));
     await _enter(tester, goal, '40');
-    await _tap(tester, find.text('WEEK'));
+    await _tap(tester, find.text('Week'));
+    await _tap(tester, find.text('Month'));
     await _tap(tester, find.text('Next'));
     await _tap(tester, find.text('Create habit'));
 
@@ -230,9 +236,86 @@ void main() {
     expect(find.text('Create custom'), findsOneWidget);
   });
 
-  testWidgets('keeps the old rule when an edit changes the target', (
-    tester,
-  ) async {
+  testWidgets('an existing category name is refused', (tester) async {
+    await _openSheet(tester);
+
+    await _tap(tester, find.text('Create custom'));
+    await _enter(tester, find.byType(TextField).last, 'study');
+
+    expect(find.text('You already have this category'), findsOneWidget);
+    final save = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Save'),
+    );
+    expect(save.onPressed, isNull);
+  });
+
+  testWidgets('a year holds chosen dates', (tester) async {
+    final habits = await _openSheet(tester);
+    await _nameAndContinue(tester, 'Tax');
+    await _tap(tester, find.text('Next'));
+    await _tap(tester, find.text('Specific days'));
+    await _tap(tester, find.text('Year'));
+    await _tap(tester, find.text('Add date'));
+    await _tap(tester, find.text('15'));
+    await _tap(tester, find.text('Select'));
+    await _tap(tester, find.text('Next'));
+    await _tap(tester, find.text('Create habit'));
+
+    final habit = habits.created.single.$2;
+    expect(habit.frequencyPeriod, HabitPeriod.year);
+    expect(habit.weekDays, {DateTime.now().month * 100 + 15});
+  });
+
+  testWidgets('a year may hold 29 february', (tester) async {
+    final habits = await _openSheet(tester);
+    await _nameAndContinue(tester, 'Leap');
+    await _tap(tester, find.text('Next'));
+    await _tap(tester, find.text('Specific days'));
+    await _tap(tester, find.text('Year'));
+    await _tap(tester, find.text('Add date'));
+    final back = DateTime.now().month > 2;
+    while (find.text('February').evaluate().isEmpty) {
+      await _tap(
+        tester,
+        find.byIcon(
+          back ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+        ),
+      );
+    }
+    await _tap(tester, find.text('29'));
+    await _tap(tester, find.text('Select'));
+    await _tap(tester, find.text('Next'));
+    await _tap(tester, find.text('Create habit'));
+
+    expect(habits.created.single.$2.weekDays, {229});
+  });
+
+  testWidgets('two quick taps create one habit', (tester) async {
+    final habits = await _openSheet(tester);
+    await _nameAndContinue(tester, 'Read');
+    await _tap(tester, find.text('Next'));
+    await _tap(tester, find.text('Next'));
+    final create = tester.getCenter(find.text('Create habit'));
+
+    await tester.tapAt(create);
+    await tester.tapAt(create);
+    await tester.pumpAndSettle();
+
+    expect(habits.created, hasLength(1));
+  });
+
+  testWidgets('the system back goes one step back', (tester) async {
+    await _openSheet(tester);
+    await _nameAndContinue(tester, 'Read');
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Create new habit'), findsOneWidget);
+    expect(find.text('Read'), findsOneWidget);
+  });
+
+  testWidgets('an edit changes the goal and keeps the rest', (tester) async {
     final old = Habit(
       id: 'habit-1',
       name: 'Pages',
@@ -243,25 +326,26 @@ void main() {
       targetValue: 5,
       unit: 'pages',
       comparator: HabitComparator.atLeast,
-      frequencyType: HabitFrequencyType.daily,
+      frequencyType: HabitFrequencyType.specificDays,
+      weekDays: const {1, 3},
       startDate: DateTime(2026, 1, 5),
       createdAt: DateTime(2026, 1, 5),
     );
-    final habits = await _openSheet(tester, habit: old);
+    final habits = await _openSheet(tester, sheet: EditHabitSheet(habit: old));
+    FilledButton save() =>
+        tester.widget(find.widgetWithText(FilledButton, 'Save'));
 
-    await _tap(tester, find.text('Next'));
-    expect(
-      _typeButton(tester).segments.where((s) => s.enabled).map((s) => s.value),
-      [HabitType.numeric],
-    );
-    await _enter(tester, find.widgetWithText(TextFormField, 'Value'), '8');
-    await _tap(tester, find.text('Next'));
-    await _tap(tester, find.text('Next'));
-    await _tap(tester, find.text('Create habit'));
+    expect(save().onPressed, isNull);
+    await _enter(tester, find.byKey(const ValueKey('habit_value_input')), '8');
+    expect(save().onPressed, isNotNull);
+    await _tap(tester, find.text('Save'));
 
     final habit = habits.created.single.$2;
     expect(habit.id, 'habit-1');
     expect(habit.targetValue, 8);
-    expect(habit.previousRules.single.targetValue, 5);
+    expect(habit.unit, 'pages');
+    expect(habit.weekDays, {1, 3});
+    expect(habit.startDate, old.startDate);
+    expect(find.byType(EditHabitSheet), findsNothing);
   });
 }

@@ -1,0 +1,116 @@
+import 'package:intl/intl.dart';
+
+import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/duration_format.dart';
+
+import '../models/habit.dart';
+
+String habitNumber(AppLocalizations l10n, double value) =>
+    NumberFormat.decimalPattern(l10n.localeName).format(value);
+
+// a goal may hold seconds, which the shared format leaves out
+String habitDuration(AppLocalizations l10n, double amount) {
+  final total = amount.round();
+  final seconds = total % 60;
+  if (seconds == 0) return formatDuration(l10n, total);
+  final rest = l10n.habitSeconds(seconds);
+  return total < 60 ? rest : '${formatDuration(l10n, total - seconds)} $rest';
+}
+
+String habitTarget(AppLocalizations l10n, Habit habit) {
+  if (habit.type == HabitType.time) {
+    return habitDuration(l10n, habit.targetValue);
+  }
+  final unit = habit.unit?.trim() ?? '';
+  return '${habitNumber(l10n, habit.targetValue)} $unit'.trim();
+}
+
+String habitAmount(AppLocalizations l10n, Habit habit, double amount) {
+  final target = habitTarget(l10n, habit);
+  return switch (habit.type) {
+    HabitType.yesNo =>
+      amount > 0 ? l10n.habitStateDone : l10n.habitRequirementMarkDone,
+    HabitType.numeric => l10n.habitAmountOf(habitNumber(l10n, amount), target),
+    HabitType.time =>
+      amount > 0 && amount != habit.targetValue
+          ? l10n.habitAmountOf(habitDuration(l10n, amount), target)
+          : target,
+  };
+}
+
+// at least is what a target means anyway, the other two are said
+String? habitLimit(AppLocalizations l10n, Habit habit) {
+  if (habit.type == HabitType.yesNo) return null;
+  final word = switch (habit.comparator) {
+    HabitComparator.lessThan => l10n.habitComparatorLessThan,
+    HabitComparator.exactly => l10n.habitComparatorExactly,
+    _ => null,
+  };
+  return word == null
+      ? null
+      : '${lowerFirst(word)} ${habitTarget(l10n, habit)}';
+}
+
+String lowerFirst(String text) =>
+    text.isEmpty ? text : text[0].toLowerCase() + text.substring(1);
+
+String upperFirst(String text) =>
+    text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+
+String habitRule(AppLocalizations l10n, Habit habit) {
+  final goal = habit.frequencyGoal ?? 1;
+  return switch (habit.frequencyType) {
+    HabitFrequencyType.daily => l10n.habitFrequencyEveryDay,
+    HabitFrequencyType.interval => l10n.habitCycle(
+      habit.intervalDays,
+      habit.frequencyGoal ?? 0,
+    ),
+    HabitFrequencyType.repeatsInPeriod => switch (habit.frequencyPeriod) {
+      HabitPeriod.month => l10n.habitTimesAMonth(goal),
+      HabitPeriod.year => l10n.habitTimesAYear(goal),
+      _ => l10n.habitTimesAWeek(goal),
+    },
+    HabitFrequencyType.specificDays => _days(l10n, habit),
+  };
+}
+
+const _listed = 3;
+
+String _days(AppLocalizations l10n, Habit habit) {
+  final days = habit.weekDays.toList()..sort();
+  if (days.isEmpty) return l10n.habitNoDays;
+  switch (habit.frequencyPeriod) {
+    case HabitPeriod.month:
+      return days.length > _listed
+          ? l10n.habitMonthDayCount(days.length)
+          : l10n.habitMonthDays(days.length, days.join(', '));
+    case HabitPeriod.year:
+      return days.length > _listed
+          ? l10n.habitYearDayCount(days.length)
+          : days.map((code) => habitYearDate(l10n, code)).join(', ');
+    default:
+      if (days.length == DateTime.daysPerWeek) {
+        return l10n.habitFrequencyEveryDay;
+      }
+      final format = DateFormat.E(l10n.localeName);
+      // the fifth of january 2026 is a monday
+      return days
+          .map((day) => format.format(DateTime(2026, 1, 4 + day)))
+          .join(', ');
+  }
+}
+
+// a date of any year is kept as the month times a hundred plus the day
+String habitYearDate(AppLocalizations l10n, int code) =>
+    DateFormat('d MMM', l10n.localeName)
+    // a leap year, so the twenty ninth of february stays itself
+    .format(DateTime(2024, code ~/ 100, code % 100));
+
+String habitDate(AppLocalizations l10n, DateTime day) =>
+    DateFormat('d MMM y', l10n.localeName).format(day);
+
+String habitDayName(AppLocalizations l10n, DateTime day) =>
+    DateFormat('EEEE d MMMM', l10n.localeName).format(day);
+
+String habitShortDay(AppLocalizations l10n, DateTime day) =>
+    DateFormat('EEE d MMM', l10n.localeName).format(day);

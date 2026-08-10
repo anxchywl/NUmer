@@ -9,8 +9,4 @@ lib/features/connections/screens/add_person_sheet.dart -> lib/features/auth/data
 lib/features/connections/screens/connections_screen.dart -> lib/features/auth/data/auth_service.dart
 lib/features/connections/screens/groups_management_sheet.dart -> lib/features/auth/data/auth_service.dart
 lib/features/connections/screens/person_details_screen.dart -> lib/features/auth/data/auth_service.dart
-lib/features/habits/screens/archived_habits_screen.dart -> lib/features/auth/data/auth_service.dart
-lib/features/habits/screens/habit_details_screen.dart -> lib/features/auth/data/auth_service.dart
-lib/features/habits/screens/habits_calendar_screen.dart -> lib/features/auth/data/auth_service.dart
-lib/features/habits/widgets/habit_logging_sheet.dart -> lib/features/courses/course.dart
 lib/features/history/widgets/export_session_dialog.dart -> lib/features/courses/course.dart

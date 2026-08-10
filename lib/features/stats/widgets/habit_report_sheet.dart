@@ -20,8 +20,11 @@ Future<void> showHabitReportSheet(
   await showNumerCappedSheet(
     context: context,
     scrolls: true,
+    backgroundColor: Theme.of(context).colorScheme.surface,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(NumerRadius.tile),
+      ),
     ),
     builder: (ctx) => StatefulBuilder(
       builder: (context, setSheetState) =>
@@ -36,16 +39,6 @@ Widget _sheetBody(
   StateSetter setSheetState,
 ) {
   final l10n = AppLocalizations.of(context)!;
-  final theme = Theme.of(context);
-
-  // Update the periodic timer to call triggerExport
-  if (session.timer != null &&
-      !session.timer!.isActive &&
-      session.countdown == 1) {
-    // This is a bit tricky inside build.
-    // Better to handle it in the timer callback itself.
-  }
-
   return Padding(
     padding: EdgeInsets.only(
       bottom: MediaQuery.of(context).viewInsets.bottom + 24,
@@ -59,20 +52,17 @@ Widget _sheetBody(
       children: [
         Text(
           l10n.habitReportTitle,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: context.text.figureSmall,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 24),
 
-        // Animated content switcher
-        _switcher(l10n, theme, session, setSheetState),
+        _switcher(context, session, setSheetState),
 
         const SizedBox(height: 32),
         _actionButton(context, l10n, session, setSheetState),
         if (session.isExporting && session.countdown > 0)
-          _countdownNote(l10n, theme, session.countdown),
+          _countdownNote(context, l10n, session.countdown),
         const SizedBox(height: 16),
       ],
     ),
@@ -80,13 +70,12 @@ Widget _sheetBody(
 }
 
 Widget _switcher(
-  AppLocalizations l10n,
-  ThemeData theme,
+  BuildContext context,
   HabitReportSession session,
   StateSetter setSheetState,
 ) {
   return AnimatedSwitcher(
-    duration: const Duration(milliseconds: 500),
+    duration: NumerMotion.of(context, NumerMotion.slow),
     layoutBuilder: (currentChild, previousChildren) {
       return Stack(
         alignment: Alignment.topCenter,
@@ -98,14 +87,10 @@ Widget _switcher(
     child: session.isSuccess
         ? HabitReportSuccessView(
             key: const ValueKey(true),
-            l10n: l10n,
-            theme: theme,
             filePath: session.filePath,
           )
         : HabitReportSelectionView(
             key: const ValueKey(false),
-            l10n: l10n,
-            theme: theme,
             selectedMonth: session.selectedMonth,
             selectedFormat: session.selectedFormat,
             onMonthChanged: (newMonth) =>
@@ -151,31 +136,27 @@ Widget _actionButton(
                     ? () => session.cancelCountdown(setSheetState)
                     : null)
               : () => session.startCountdown(context, l10n, setSheetState)),
-    style: FilledButton.styleFrom(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    ),
     child: NumerButtonChild(
       label: session.isExporting
           ? (session.countdown > 0 ? l10n.cancel : l10n.exporting)
           : (session.isSuccess ? l10n.done : l10n.habitReportDownloadAction),
-      icon: session.isExporting && session.countdown > 0
-          ? const Icon(Icons.close)
-          : (session.isSuccess ? null : const Icon(Icons.download)),
       loading: session.isExporting && session.countdown == 0,
       loadingHint: l10n.loadingHint,
     ),
   );
 }
 
-Widget _countdownNote(AppLocalizations l10n, ThemeData theme, int countdown) {
-  final scheme = theme.colorScheme;
+Widget _countdownNote(
+  BuildContext context,
+  AppLocalizations l10n,
+  int countdown,
+) {
   return Padding(
     padding: const EdgeInsets.only(top: 12),
     child: Text(
       l10n.habitReportDownloadCountdown(countdown),
       textAlign: TextAlign.center,
-      style: theme.textTheme.bodySmall?.copyWith(color: scheme.primary),
+      style: context.text.label,
     ),
   );
 }

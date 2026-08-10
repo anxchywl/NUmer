@@ -10,10 +10,5 @@
 511 lib/features/connections/screens/connections_screen.dart
 661 lib/features/connections/screens/person_details_screen.dart
 1270 lib/features/groups/data/group_service.dart
-1232 lib/features/habits/data/habit_service.dart
-661 lib/features/habits/models/habit.dart
-1121 lib/features/habits/screens/habit_details_screen.dart
-543 lib/features/habits/screens/habits_calendar_screen.dart
-602 lib/features/habits/widgets/habit_logging_sheet.dart
-823 lib/features/habits/widgets/habit_schedule_editor.dart
+486 lib/features/habits/models/habit.dart
 569 lib/features/history/widgets/export_session_dialog.dart
