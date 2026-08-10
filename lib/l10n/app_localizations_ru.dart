@@ -409,10 +409,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Вы уже занимались в этот период времени.';
 
   @override
-  String get friendJoinPrompt =>
-      'Ваш друг может присоединиться, введя название вашей группы в строку поиска.';
-
-  @override
   String get enterTimeFirst => 'Сначала введите время';
 
   @override
@@ -650,12 +646,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createGroupPrivacy => 'Приватность';
 
   @override
-  String get createGroupCode => 'Код доступа';
-
-  @override
-  String get createGroupCodeNote => 'Этот код понадобится участникам для входа';
-
-  @override
   String get createGroupAction => 'Создать сообщество';
 
   @override
@@ -687,9 +677,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get private => 'Приватная';
 
   @override
-  String get accessCode => 'Код доступа';
-
-  @override
   String get members => 'Участники';
 
   @override
@@ -715,9 +702,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get groupStudyingNow => 'сейчас занимается';
 
   @override
-  String get groupInvite => 'Пригласите друзей по коду';
-
-  @override
   String get groupCopyCode => 'Копировать';
 
   @override
@@ -725,9 +709,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get groupAlone => 'Здесь пока никого нет';
-
-  @override
-  String get groupAloneNote => 'Эту группу может найти любой';
 
   @override
   String get groupNudgeTooSoon =>
@@ -765,35 +746,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get joinedSuccessfully => 'Вы вступили в группу';
 
   @override
-  String joinGroupDialogTitle(String groupName) {
-    return 'Вступить в $groupName';
-  }
-
-  @override
-  String get joinGroupDialogMessage =>
-      'Введите код доступа для входа в эту закрытую группу.';
-
-  @override
-  String get joinCodeHint => 'например, ABC12345';
-
-  @override
-  String get joinCodeWrong => 'Этот код не подходит';
-
-  @override
   String get publicGroups => 'Публичные группы';
 
   @override
   String get joinLimitReached =>
       'В день можно вступить не более чем в 10 групп. Попробуйте завтра.';
-
-  @override
-  String get joinTooManyAttempts =>
-      'Слишком много попыток вступить в эту группу. Попробуйте позже.';
-
-  @override
-  String groupComplaint(String email) {
-    return 'Пожаловаться на группу: $email';
-  }
 
   @override
   String get joinError => 'Не удалось вступить в группу. Попробуйте ещё раз.';
@@ -836,12 +793,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get descriptionHint => 'Опишите вашу группу в нескольких словах';
-
-  @override
-  String get codeRequired => 'Код обязателен';
-
-  @override
-  String get codeJoinPrompt => 'Этот код нужен новым участникам для входа.';
 
   @override
   String get onlyAdminVisibility =>
@@ -902,9 +853,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get failedToRemoveMember =>
       'Не удалось удалить участника. Попробуйте ещё раз.';
-
-  @override
-  String get groupCodeLabel => 'Код группы';
 
   @override
   String get dailyGoal => 'В день';
@@ -1053,9 +1001,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get leaveGroupTitle => 'Покинуть группу?';
-
-  @override
-  String get leaveGroupMessage => 'Вы уверены, что хотите покинуть эту группу?';
 
   @override
   String get leave => 'Покинуть';
@@ -2149,9 +2094,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get memberFallbackName => 'Участник';
-
-  @override
-  String get joinCodeTooShort => 'Используйте не меньше 8 символов.';
 
   @override
   String get sessionNotificationAction => 'Начать сессию';
@@ -3426,4 +3368,127 @@ class AppLocalizationsRu extends AppLocalizations {
   String sessionSpan(String start, String end) {
     return 'с $start до $end';
   }
+
+  @override
+  String get inviteFriends => 'Пригласить друзей';
+
+  @override
+  String get inviteAction => 'Пригласить';
+
+  @override
+  String get inviteShare => 'Поделиться ссылкой';
+
+  @override
+  String get invitePrivateNote => 'Вступить можно только по этой ссылке.';
+
+  @override
+  String get invitePublicNote => 'По этой ссылке может вступить любой.';
+
+  @override
+  String get inviteWorksFor => 'Ссылка действует';
+
+  @override
+  String inviteDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дня',
+      many: '$count дней',
+      few: '$count дня',
+      one: '$count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inviteAlways => 'Всегда';
+
+  @override
+  String inviteUntil(String time) {
+    return 'До $time';
+  }
+
+  @override
+  String get inviteNoEnd => 'Пока вы её не замените';
+
+  @override
+  String get inviteReplace => 'Заменить ссылку';
+
+  @override
+  String get inviteReplaceTitle => 'Заменить ссылку?';
+
+  @override
+  String get inviteReplaceBody =>
+      'Старая ссылка и код перестанут работать. Участники останутся.';
+
+  @override
+  String get inviteReplaceVerb => 'Заменить';
+
+  @override
+  String get inviteLoadFailed => 'Не удалось загрузить ссылку.';
+
+  @override
+  String get inviteChangeFailed =>
+      'Не удалось изменить ссылку. Попробуйте ещё раз.';
+
+  @override
+  String get inviteGone => 'Эта ссылка больше не работает';
+
+  @override
+  String get inviteGoneNote => 'Попросите у друга новую.';
+
+  @override
+  String get inviteTooMany => 'Слишком много попыток за день';
+
+  @override
+  String get inviteTooManyNote => 'Откройте ссылку завтра.';
+
+  @override
+  String get inviteOpenFailed => 'Не удалось открыть приглашение';
+
+  @override
+  String get inviteOpenFailedNote => 'Проверьте сеть и попробуйте ещё раз.';
+
+  @override
+  String get inviteOpenGroup => 'Открыть группу';
+
+  @override
+  String get inviteAlreadyIn => 'Вы уже в этой группе';
+
+  @override
+  String get inviteShows =>
+      'Участники увидят ваш профиль, курсы и время учёбы.';
+
+  @override
+  String get inviteSignIn => 'Войдите, чтобы открыть приглашение';
+
+  @override
+  String get publicGroup => 'Публичная группа';
+
+  @override
+  String get privateGroup => 'Приватная группа';
+
+  @override
+  String get visibilityPublicNote => 'Найти и вступить может любой.';
+
+  @override
+  String get visibilityPrivateNote => 'Вступить можно только по вашей ссылке.';
+
+  @override
+  String get removeMemberInvite => 'Ссылка-приглашение будет заменена.';
+
+  @override
+  String get leavePublicGroupMessage => 'Вернуться можно в любой момент.';
+
+  @override
+  String get leavePrivateGroupMessage =>
+      'Чтобы вернуться, понадобится приглашение.';
+
+  @override
+  String groupLeft(String name) {
+    return 'Вы вышли из группы «$name»';
+  }
+
+  @override
+  String get groupDeleted => 'Группа удалена';
 }
