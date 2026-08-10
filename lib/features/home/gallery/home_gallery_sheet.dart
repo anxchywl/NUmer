@@ -40,20 +40,23 @@ Future<void> showHomeGallery(
       maxHeight: MediaQuery.sizeOf(context).height * _maxHeight,
       maxWidth: _maxWidth,
     ),
-    // tiles are drawn on the page colour, as on home
-    backgroundColor: Theme.of(context).colorScheme.surface,
+    backgroundColor: Colors.transparent,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(NumerRadius.xl)),
     ),
     clipBehavior: Clip.antiAlias,
-    builder: (_) => HomeTileScale(
-      scale: controller.viewport.scale,
-      child: _GallerySheet(
-        controller: controller,
-        floater: floater,
-        hidden: hidden,
-        previewBuilder: previewBuilder,
-        slide: slide,
+    // tiles are drawn on the page colour, as on home
+    builder: (context) => Material(
+      color: Theme.of(context).colorScheme.surface,
+      child: HomeTileScale(
+        scale: controller.viewport.scale,
+        child: _GallerySheet(
+          controller: controller,
+          floater: floater,
+          hidden: hidden,
+          previewBuilder: previewBuilder,
+          slide: slide,
+        ),
       ),
     ),
   );

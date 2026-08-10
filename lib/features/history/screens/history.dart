@@ -44,7 +44,7 @@ class _HistoryScreenState extends State<HistoryScreen>
   Future<void> _addTime() => showNumerCappedSheet<bool>(
     context: context,
     useSafeArea: true,
-    backgroundColor: Theme.of(context).colorScheme.surface,
+    isPageColoured: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(NumerRadius.xl)),
     ),

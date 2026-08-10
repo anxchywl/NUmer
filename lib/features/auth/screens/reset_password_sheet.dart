@@ -28,7 +28,6 @@ Future<void> showResetPasswordSheet(
     useRootNavigator: true,
     useSafeArea: true,
     showDragHandle: true,
-    backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(NumerRadius.xl)),
     ),

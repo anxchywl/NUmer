@@ -20,7 +20,7 @@ Future<void> showHabitReportSheet(
   await showNumerCappedSheet(
     context: context,
     scrolls: true,
-    backgroundColor: Theme.of(context).colorScheme.surface,
+    isPageColoured: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(
         top: Radius.circular(NumerRadius.tile),

@@ -12,7 +12,7 @@ Future<T?> showHabitSheet<T>(BuildContext context, Widget sheet) =>
       context: context,
       useRootNavigator: true,
       useSafeArea: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      isPageColoured: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(NumerRadius.tile),

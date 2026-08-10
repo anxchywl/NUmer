@@ -16,7 +16,6 @@ Future<bool> showDeleteAccountSheet(
     useRootNavigator: true,
     scrolls: true,
     showDragHandle: true,
-    backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),

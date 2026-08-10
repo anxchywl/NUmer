@@ -38,7 +38,6 @@ Future<T?> showNumerFormSheet<T>(
     useRootNavigator: true,
     useSafeArea: true,
     showDragHandle: true,
-    backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(NumerRadius.xl)),
     ),
@@ -54,22 +53,34 @@ Future<T?> showNumerCappedSheet<T>({
   bool useSafeArea = false,
   bool showDragHandle = false,
   bool scrolls = false,
+  // the page colour, for tiles that lie on the sheet as on a page
+  bool isPageColoured = false,
   Color? backgroundColor,
   ShapeBorder? shape,
 }) {
+  assert(!isPageColoured || (backgroundColor == null && !showDragHandle));
   return showModalBottomSheet<T>(
     context: context,
     useRootNavigator: useRootNavigator,
     isScrollControlled: true,
     useSafeArea: useSafeArea,
     showDragHandle: showDragHandle,
-    backgroundColor: backgroundColor,
+    backgroundColor: isPageColoured ? Colors.transparent : backgroundColor,
     shape: shape,
-    builder: (context) => _SheetCap(
-      handleHeight: showDragHandle ? kMinInteractiveDimension : 0,
-      scrolls: scrolls,
-      child: Builder(builder: builder),
-    ),
+    clipBehavior: isPageColoured ? Clip.antiAlias : null,
+    builder: (context) {
+      final sheet = _SheetCap(
+        handleHeight: showDragHandle ? kMinInteractiveDimension : 0,
+        scrolls: scrolls,
+        child: Builder(builder: builder),
+      );
+      if (!isPageColoured) return sheet;
+      // read here, a colour given to the route stays when the theme changes
+      return Material(
+        color: Theme.of(context).colorScheme.surface,
+        child: sheet,
+      );
+    },
   );
 }
 
