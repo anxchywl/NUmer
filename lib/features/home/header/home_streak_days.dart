@@ -4,6 +4,7 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/core/data/calendar_days.dart';
 
+import '../grid/home_grid_controller.dart';
 import 'home_header_layout.dart';
 import 'home_streak_entrance.dart';
 
@@ -20,6 +21,7 @@ class HomeStreakDays extends StatelessWidget {
     required this.today,
     required this.studied,
     required this.shown,
+    this.controller,
   });
 
   final HomeHeaderLayout layout;
@@ -31,6 +33,9 @@ class HomeStreakDays extends StatelessWidget {
   final List<bool> studied;
   final HomeStreakShown shown;
 
+  // plus and done take the place of the days while home is edited
+  final HomeGridController? controller;
+
   @override
   Widget build(BuildContext context) {
     final opacity = homeHeaderFade(progress, 2.2);
@@ -40,13 +45,30 @@ class HomeStreakDays extends StatelessWidget {
       top: layout.y(36) - 16 * progress,
       child: FadeTransition(
         opacity: AlwaysStoppedAnimation(opacity),
-        child: Row(
-          children: [
-            for (var back = studied.length - 1; back >= 0; back--)
-              _day(context, back),
-          ],
+        child: _whileNotEditing(
+          Row(
+            children: [
+              for (var back = studied.length - 1; back >= 0; back--)
+                _day(context, back),
+            ],
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _whileNotEditing(Widget days) {
+    final controller = this.controller;
+    if (controller == null) return days;
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, child) => AnimatedOpacity(
+        opacity: controller.isEditing ? 0 : 1,
+        duration: NumerMotion.fast,
+        curve: Curves.easeOut,
+        child: child,
+      ),
+      child: days,
     );
   }
 

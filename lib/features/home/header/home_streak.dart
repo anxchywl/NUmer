@@ -3,6 +3,7 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
 
+import '../grid/home_grid_controller.dart';
 import 'home_header_layout.dart';
 import 'home_streak_days.dart';
 import 'home_streak_entrance.dart';
@@ -37,6 +38,7 @@ class HomeStreak extends StatelessWidget {
     required this.width,
     this.shown = HomeStreakShown.all,
     this.anchor,
+    this.controller,
   });
 
   final HomeStreakData data;
@@ -47,6 +49,7 @@ class HomeStreak extends StatelessWidget {
 
   // sits on a box around the count and its words
   final Key? anchor;
+  final HomeGridController? controller;
 
   bool get _has => data.count > 0;
 
@@ -112,6 +115,7 @@ class HomeStreak extends StatelessWidget {
               today: data.today,
               studied: studied,
               shown: shown,
+              controller: controller,
             ),
         ],
       ),

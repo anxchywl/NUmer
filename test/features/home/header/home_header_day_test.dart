@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/account/account.dart';
+import 'package:numer_app/features/home/header/home_streak_days.dart';
 
 import '../home_fakes.dart';
 import '../home_harness.dart';
@@ -53,6 +54,27 @@ void main() {
     home.grid(tester).enterEdit();
     await waitHome(tester);
     expect(home.screen(tester).anchors.plusRect!.top, greaterThanOrEqualTo(0));
+  });
+
+  testWidgets('the days fade away under plus and done', (tester) async {
+    phoneSize(tester, const Size(800, 900));
+    final home = HomeHarness(state: FakeState()..streakCount = 12);
+    await home.pump(tester);
+    double opacity() => tester
+        .widget<AnimatedOpacity>(
+          find.descendant(
+            of: find.byType(HomeStreakDays),
+            matching: find.byType(AnimatedOpacity),
+          ),
+        )
+        .opacity;
+    expect(opacity(), 1);
+    home.grid(tester).enterEdit();
+    await waitHome(tester);
+    expect(opacity(), 0);
+    home.grid(tester).leaveEdit();
+    await waitHome(tester);
+    expect(opacity(), 1);
   });
 
   testWidgets('screen readers lose the edit button while home is edited', (

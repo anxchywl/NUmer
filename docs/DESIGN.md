@@ -329,7 +329,7 @@ Streak header (`lib/features/home/header/`), pinned:
 - Without a streak the number gives way to one line of text.
 - On scroll the date, the second line and the dots fade, the number shrinks into one row and a
   1 px line appears.
-- While editing, a plus button and "Done" take the place of the avatar.
+- While editing, a plus button and "Done" take the place of the avatar and the dots fade away.
 
 Grid (`lib/features/home/grid/`):
 

@@ -140,6 +140,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
                 child: HomeStreakEntrance(
                   builder: (context, shown) => HomeStreak(
                     anchor: anchors.streak,
+                    controller: controller,
                     data: data,
                     layout: layout,
                     progress: progress,
