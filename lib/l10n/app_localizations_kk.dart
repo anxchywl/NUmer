@@ -405,10 +405,6 @@ class AppLocalizationsKk extends AppLocalizations {
       'Сіз бұл уақыт аралығында бұрыннан оқығансыз.';
 
   @override
-  String get friendJoinPrompt =>
-      'Досыңыз іздеу жолағына тобыңыздың атын теру арқылы қосыла алады.';
-
-  @override
   String get enterTimeFirst => 'Алдымен уақытты енгізіңіз';
 
   @override
@@ -646,12 +642,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get createGroupPrivacy => 'Құпиялылық';
 
   @override
-  String get createGroupCode => 'Кіру коды';
-
-  @override
-  String get createGroupCodeNote => 'Қатысушыларға қосылу үшін осы код керек';
-
-  @override
   String get createGroupAction => 'Қауымдастық құру';
 
   @override
@@ -683,9 +673,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get private => 'Жабық';
 
   @override
-  String get accessCode => 'Қолжеткізу коды';
-
-  @override
   String get members => 'Қатысушылар';
 
   @override
@@ -711,9 +698,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get groupStudyingNow => 'қазір оқып жатыр';
 
   @override
-  String get groupInvite => 'Достарыңызды код арқылы шақырыңыз';
-
-  @override
   String get groupCopyCode => 'Көшіру';
 
   @override
@@ -721,9 +705,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get groupAlone => 'Мұнда әзірге ешкім жоқ';
-
-  @override
-  String get groupAloneNote => 'Бұл топты кез келген адам таба алады';
 
   @override
   String get groupNudgeTooSoon =>
@@ -761,35 +742,11 @@ class AppLocalizationsKk extends AppLocalizations {
   String get joinedSuccessfully => 'Сіз топқа қосылдыңыз';
 
   @override
-  String joinGroupDialogTitle(String groupName) {
-    return '$groupName тобына қосылу';
-  }
-
-  @override
-  String get joinGroupDialogMessage =>
-      'Осы жабық топқа кіру үшін қосылу кодын енгізіңіз.';
-
-  @override
-  String get joinCodeHint => 'мысалы, ABC12345';
-
-  @override
-  String get joinCodeWrong => 'Бұл код жарамайды';
-
-  @override
   String get publicGroups => 'Ашық топтар';
 
   @override
   String get joinLimitReached =>
       'Күніне 10 топқа дейін қосылуға болады. Ертең қайталап көріңіз.';
-
-  @override
-  String get joinTooManyAttempts =>
-      'Бұл топқа қосылу әрекеттері тым көп. Кейінірек қайталаңыз.';
-
-  @override
-  String groupComplaint(String email) {
-    return 'Топқа шағымдану: $email';
-  }
 
   @override
   String get joinError => 'Топқа қосылу мүмкін болмады. Қайталап көріңіз.';
@@ -831,12 +788,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get descriptionHint => 'Тобыңызды бірнеше сөзбен сипаттаңыз';
-
-  @override
-  String get codeRequired => 'Код міндетті';
-
-  @override
-  String get codeJoinPrompt => 'Бұл код жаңа мүшелердің қосылуы үшін қажет.';
 
   @override
   String get onlyAdminVisibility =>
@@ -897,9 +848,6 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get failedToRemoveMember =>
       'Қатысушыны жою мүмкін болмады. Қайталап көріңіз.';
-
-  @override
-  String get groupCodeLabel => 'Топ коды';
 
   @override
   String get dailyGoal => 'Күндік';
@@ -1051,9 +999,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get leaveGroupTitle => 'Топтан шығасыз ба?';
-
-  @override
-  String get leaveGroupMessage => 'Бұл топтан шығуды қалайсыз ба?';
 
   @override
   String get leave => 'Шығу';
@@ -2079,9 +2024,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get memberFallbackName => 'Мүше';
-
-  @override
-  String get joinCodeTooShort => 'Кемінде 8 таңба қолданыңыз.';
 
   @override
   String get sessionNotificationAction => 'Сессияны бастау';
@@ -3310,4 +3252,126 @@ class AppLocalizationsKk extends AppLocalizations {
   String sessionSpan(String start, String end) {
     return '$start - $end';
   }
+
+  @override
+  String get inviteFriends => 'Достарды шақыру';
+
+  @override
+  String get inviteAction => 'Шақыру';
+
+  @override
+  String get inviteShare => 'Сілтемемен бөлісу';
+
+  @override
+  String get invitePrivateNote => 'Тек осы сілтеме арқылы қосылуға болады.';
+
+  @override
+  String get invitePublicNote => 'Осы сілтемемен кез келген адам қосыла алады.';
+
+  @override
+  String get inviteWorksFor => 'Сілтеме мерзімі';
+
+  @override
+  String inviteDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count күн',
+      one: '$count күн',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inviteAlways => 'Әрдайым';
+
+  @override
+  String inviteUntil(String time) {
+    return '$time дейін';
+  }
+
+  @override
+  String get inviteNoEnd => 'Ауыстырғанша жұмыс істейді';
+
+  @override
+  String get inviteReplace => 'Сілтемені ауыстыру';
+
+  @override
+  String get inviteReplaceTitle => 'Сілтемені ауыстыру керек пе?';
+
+  @override
+  String get inviteReplaceBody =>
+      'Ескі сілтеме мен код жұмысын тоқтатады. Мүшелер қалады.';
+
+  @override
+  String get inviteReplaceVerb => 'Ауыстыру';
+
+  @override
+  String get inviteLoadFailed => 'Сілтемені жүктеу мүмкін болмады.';
+
+  @override
+  String get inviteChangeFailed =>
+      'Сілтемені өзгерту мүмкін болмады. Қайталап көріңіз.';
+
+  @override
+  String get inviteGone => 'Бұл сілтеме енді жұмыс істемейді';
+
+  @override
+  String get inviteGoneNote => 'Досыңыздан жаңасын сұраңыз.';
+
+  @override
+  String get inviteTooMany => 'Бүгін әрекет тым көп болды';
+
+  @override
+  String get inviteTooManyNote => 'Сілтемені ертең қайта ашыңыз.';
+
+  @override
+  String get inviteOpenFailed => 'Шақыруды ашу мүмкін болмады';
+
+  @override
+  String get inviteOpenFailedNote => 'Желіні тексеріп, қайталап көріңіз.';
+
+  @override
+  String get inviteOpenGroup => 'Топты ашу';
+
+  @override
+  String get inviteAlreadyIn => 'Сіз бұл топтасыз';
+
+  @override
+  String get inviteShows =>
+      'Мүшелер профиліңізді, курстарыңызды және оқу уақытыңызды көреді.';
+
+  @override
+  String get inviteSignIn => 'Шақыруды ашу үшін кіріңіз';
+
+  @override
+  String get publicGroup => 'Ашық топ';
+
+  @override
+  String get privateGroup => 'Жабық топ';
+
+  @override
+  String get visibilityPublicNote => 'Кез келген адам тауып, қосыла алады.';
+
+  @override
+  String get visibilityPrivateNote =>
+      'Тек сіздің сілтемеңізбен қосылуға болады.';
+
+  @override
+  String get removeMemberInvite => 'Шақыру сілтемесі ауыстырылады.';
+
+  @override
+  String get leavePublicGroupMessage =>
+      'Кез келген уақытта қайта қосыла аласыз.';
+
+  @override
+  String get leavePrivateGroupMessage => 'Қайту үшін шақыру керек болады.';
+
+  @override
+  String groupLeft(String name) {
+    return 'Сіз «$name» тобынан шықтыңыз';
+  }
+
+  @override
+  String get groupDeleted => 'Топ жойылды';
 }

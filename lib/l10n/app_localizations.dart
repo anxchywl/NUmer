@@ -826,12 +826,6 @@ abstract class AppLocalizations {
   /// **'You already studied during this time period.'**
   String get alreadyStudiedThisPeriod;
 
-  /// No description provided for @friendJoinPrompt.
-  ///
-  /// In en, this message translates to:
-  /// **'Your friend can join by typing your group’s name into the search bar.'**
-  String get friendJoinPrompt;
-
   /// No description provided for @enterTimeFirst.
   ///
   /// In en, this message translates to:
@@ -1276,18 +1270,6 @@ abstract class AppLocalizations {
   /// **'Privacy settings'**
   String get createGroupPrivacy;
 
-  /// No description provided for @createGroupCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Access code'**
-  String get createGroupCode;
-
-  /// No description provided for @createGroupCodeNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Members will need this code to join'**
-  String get createGroupCodeNote;
-
   /// No description provided for @createGroupAction.
   ///
   /// In en, this message translates to:
@@ -1348,12 +1330,6 @@ abstract class AppLocalizations {
   /// **'Private'**
   String get private;
 
-  /// No description provided for @accessCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Access code'**
-  String get accessCode;
-
   /// No description provided for @members.
   ///
   /// In en, this message translates to:
@@ -1396,12 +1372,6 @@ abstract class AppLocalizations {
   /// **'studying now'**
   String get groupStudyingNow;
 
-  /// No description provided for @groupInvite.
-  ///
-  /// In en, this message translates to:
-  /// **'Invite friends with the code'**
-  String get groupInvite;
-
   /// No description provided for @groupCopyCode.
   ///
   /// In en, this message translates to:
@@ -1419,12 +1389,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nobody else is here yet'**
   String get groupAlone;
-
-  /// No description provided for @groupAloneNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Anyone can find this group'**
-  String get groupAloneNote;
 
   /// No description provided for @groupNudgeTooSoon.
   ///
@@ -1492,30 +1456,6 @@ abstract class AppLocalizations {
   /// **'You joined the group'**
   String get joinedSuccessfully;
 
-  /// No description provided for @joinGroupDialogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Join {groupName}'**
-  String joinGroupDialogTitle(String groupName);
-
-  /// No description provided for @joinGroupDialogMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the join code to access this private group.'**
-  String get joinGroupDialogMessage;
-
-  /// No description provided for @joinCodeHint.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. ABC12345'**
-  String get joinCodeHint;
-
-  /// No description provided for @joinCodeWrong.
-  ///
-  /// In en, this message translates to:
-  /// **'This code does not work'**
-  String get joinCodeWrong;
-
   /// No description provided for @publicGroups.
   ///
   /// In en, this message translates to:
@@ -1527,18 +1467,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can join up to 10 groups a day. Try again tomorrow.'**
   String get joinLimitReached;
-
-  /// No description provided for @joinTooManyAttempts.
-  ///
-  /// In en, this message translates to:
-  /// **'Too many join attempts for this group. Try again later.'**
-  String get joinTooManyAttempts;
-
-  /// No description provided for @groupComplaint.
-  ///
-  /// In en, this message translates to:
-  /// **'Report a group to {email}'**
-  String groupComplaint(String email);
 
   /// No description provided for @joinError.
   ///
@@ -1617,18 +1545,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Describe your group in a few words'**
   String get descriptionHint;
-
-  /// No description provided for @codeRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Code is required'**
-  String get codeRequired;
-
-  /// No description provided for @codeJoinPrompt.
-  ///
-  /// In en, this message translates to:
-  /// **'This code is required for new members to join.'**
-  String get codeJoinPrompt;
 
   /// No description provided for @onlyAdminVisibility.
   ///
@@ -1737,12 +1653,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not remove the member. Try again.'**
   String get failedToRemoveMember;
-
-  /// No description provided for @groupCodeLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Group code'**
-  String get groupCodeLabel;
 
   /// No description provided for @dailyGoal.
   ///
@@ -2037,12 +1947,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leave group?'**
   String get leaveGroupTitle;
-
-  /// No description provided for @leaveGroupMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure you want to leave this group?'**
-  String get leaveGroupMessage;
 
   /// No description provided for @leave.
   ///
@@ -3831,12 +3735,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Member'**
   String get memberFallbackName;
-
-  /// No description provided for @joinCodeTooShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Use at least 8 characters.'**
-  String get joinCodeTooShort;
 
   /// No description provided for @sessionNotificationAction.
   ///
@@ -5727,6 +5625,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{start} to {end}'**
   String sessionSpan(String start, String end);
+
+  /// No description provided for @inviteFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite friends'**
+  String get inviteFriends;
+
+  /// No description provided for @inviteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get inviteAction;
+
+  /// No description provided for @inviteShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share link'**
+  String get inviteShare;
+
+  /// No description provided for @invitePrivateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only people with this link can join.'**
+  String get invitePrivateNote;
+
+  /// No description provided for @invitePublicNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone can join with this link.'**
+  String get invitePublicNote;
+
+  /// No description provided for @inviteWorksFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Link works for'**
+  String get inviteWorksFor;
+
+  /// No description provided for @inviteDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} day} other{{count} days}}'**
+  String inviteDays(int count);
+
+  /// No description provided for @inviteAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get inviteAlways;
+
+  /// No description provided for @inviteUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {time}'**
+  String inviteUntil(String time);
+
+  /// No description provided for @inviteNoEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Until you replace it'**
+  String get inviteNoEnd;
+
+  /// No description provided for @inviteReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace link'**
+  String get inviteReplace;
+
+  /// No description provided for @inviteReplaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace link?'**
+  String get inviteReplaceTitle;
+
+  /// No description provided for @inviteReplaceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The old link and code stop working. Members stay.'**
+  String get inviteReplaceBody;
+
+  /// No description provided for @inviteReplaceVerb.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get inviteReplaceVerb;
+
+  /// No description provided for @inviteLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the link.'**
+  String get inviteLoadFailed;
+
+  /// No description provided for @inviteChangeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the link. Try again.'**
+  String get inviteChangeFailed;
+
+  /// No description provided for @inviteGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This link no longer works'**
+  String get inviteGone;
+
+  /// No description provided for @inviteGoneNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your friend for a new one.'**
+  String get inviteGoneNote;
+
+  /// No description provided for @inviteTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts today'**
+  String get inviteTooMany;
+
+  /// No description provided for @inviteTooManyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the link again tomorrow.'**
+  String get inviteTooManyNote;
+
+  /// No description provided for @inviteOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the invite'**
+  String get inviteOpenFailed;
+
+  /// No description provided for @inviteOpenFailedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get inviteOpenFailedNote;
+
+  /// No description provided for @inviteOpenGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Open group'**
+  String get inviteOpenGroup;
+
+  /// No description provided for @inviteAlreadyIn.
+  ///
+  /// In en, this message translates to:
+  /// **'You are already in this group'**
+  String get inviteAlreadyIn;
+
+  /// No description provided for @inviteShows.
+  ///
+  /// In en, this message translates to:
+  /// **'Members will see your profile, courses and study time.'**
+  String get inviteShows;
+
+  /// No description provided for @inviteSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to open your invite'**
+  String get inviteSignIn;
+
+  /// No description provided for @publicGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Public group'**
+  String get publicGroup;
+
+  /// No description provided for @privateGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Private group'**
+  String get privateGroup;
+
+  /// No description provided for @visibilityPublicNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone can find and join it.'**
+  String get visibilityPublicNote;
+
+  /// No description provided for @visibilityPrivateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only people with your invite link can join.'**
+  String get visibilityPrivateNote;
+
+  /// No description provided for @removeMemberInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'The invite link will be replaced.'**
+  String get removeMemberInvite;
+
+  /// No description provided for @leavePublicGroupMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You can join again at any time.'**
+  String get leavePublicGroupMessage;
+
+  /// No description provided for @leavePrivateGroupMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You will need an invite to come back.'**
+  String get leavePrivateGroupMessage;
+
+  /// No description provided for @groupLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'You left {name}'**
+  String groupLeft(String name);
+
+  /// No description provided for @groupDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Group deleted'**
+  String get groupDeleted;
 }
 
 class _AppLocalizationsDelegate

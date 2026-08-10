@@ -407,10 +407,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'You already studied during this time period.';
 
   @override
-  String get friendJoinPrompt =>
-      'Your friend can join by typing your group’s name into the search bar.';
-
-  @override
   String get enterTimeFirst => 'Enter time first';
 
   @override
@@ -648,12 +644,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createGroupPrivacy => 'Privacy settings';
 
   @override
-  String get createGroupCode => 'Access code';
-
-  @override
-  String get createGroupCodeNote => 'Members will need this code to join';
-
-  @override
   String get createGroupAction => 'Create community';
 
   @override
@@ -684,9 +674,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get private => 'Private';
 
   @override
-  String get accessCode => 'Access code';
-
-  @override
   String get members => 'Members';
 
   @override
@@ -712,9 +699,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupStudyingNow => 'studying now';
 
   @override
-  String get groupInvite => 'Invite friends with the code';
-
-  @override
   String get groupCopyCode => 'Copy';
 
   @override
@@ -722,9 +706,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupAlone => 'Nobody else is here yet';
-
-  @override
-  String get groupAloneNote => 'Anyone can find this group';
 
   @override
   String get groupNudgeTooSoon =>
@@ -762,35 +743,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get joinedSuccessfully => 'You joined the group';
 
   @override
-  String joinGroupDialogTitle(String groupName) {
-    return 'Join $groupName';
-  }
-
-  @override
-  String get joinGroupDialogMessage =>
-      'Enter the join code to access this private group.';
-
-  @override
-  String get joinCodeHint => 'e.g. ABC12345';
-
-  @override
-  String get joinCodeWrong => 'This code does not work';
-
-  @override
   String get publicGroups => 'Public groups';
 
   @override
   String get joinLimitReached =>
       'You can join up to 10 groups a day. Try again tomorrow.';
-
-  @override
-  String get joinTooManyAttempts =>
-      'Too many join attempts for this group. Try again later.';
-
-  @override
-  String groupComplaint(String email) {
-    return 'Report a group to $email';
-  }
 
   @override
   String get joinError => 'Could not join the group. Try again.';
@@ -838,12 +795,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get descriptionHint => 'Describe your group in a few words';
-
-  @override
-  String get codeRequired => 'Code is required';
-
-  @override
-  String get codeJoinPrompt => 'This code is required for new members to join.';
 
   @override
   String get onlyAdminVisibility => 'Only administrators can change settings.';
@@ -899,9 +850,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get failedToRemoveMember => 'Could not remove the member. Try again.';
-
-  @override
-  String get groupCodeLabel => 'Group code';
 
   @override
   String get dailyGoal => 'Daily';
@@ -1052,9 +1000,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leaveGroupTitle => 'Leave group?';
-
-  @override
-  String get leaveGroupMessage => 'Are you sure you want to leave this group?';
 
   @override
   String get leave => 'Leave';
@@ -2118,9 +2063,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memberFallbackName => 'Member';
-
-  @override
-  String get joinCodeTooShort => 'Use at least 8 characters.';
 
   @override
   String get sessionNotificationAction => 'Start session';
@@ -3354,4 +3296,125 @@ class AppLocalizationsEn extends AppLocalizations {
   String sessionSpan(String start, String end) {
     return '$start to $end';
   }
+
+  @override
+  String get inviteFriends => 'Invite friends';
+
+  @override
+  String get inviteAction => 'Invite';
+
+  @override
+  String get inviteShare => 'Share link';
+
+  @override
+  String get invitePrivateNote => 'Only people with this link can join.';
+
+  @override
+  String get invitePublicNote => 'Anyone can join with this link.';
+
+  @override
+  String get inviteWorksFor => 'Link works for';
+
+  @override
+  String inviteDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '$count day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inviteAlways => 'Always';
+
+  @override
+  String inviteUntil(String time) {
+    return 'Until $time';
+  }
+
+  @override
+  String get inviteNoEnd => 'Until you replace it';
+
+  @override
+  String get inviteReplace => 'Replace link';
+
+  @override
+  String get inviteReplaceTitle => 'Replace link?';
+
+  @override
+  String get inviteReplaceBody =>
+      'The old link and code stop working. Members stay.';
+
+  @override
+  String get inviteReplaceVerb => 'Replace';
+
+  @override
+  String get inviteLoadFailed => 'Could not load the link.';
+
+  @override
+  String get inviteChangeFailed => 'Could not change the link. Try again.';
+
+  @override
+  String get inviteGone => 'This link no longer works';
+
+  @override
+  String get inviteGoneNote => 'Ask your friend for a new one.';
+
+  @override
+  String get inviteTooMany => 'Too many attempts today';
+
+  @override
+  String get inviteTooManyNote => 'Open the link again tomorrow.';
+
+  @override
+  String get inviteOpenFailed => 'Could not open the invite';
+
+  @override
+  String get inviteOpenFailedNote => 'Check your connection and try again.';
+
+  @override
+  String get inviteOpenGroup => 'Open group';
+
+  @override
+  String get inviteAlreadyIn => 'You are already in this group';
+
+  @override
+  String get inviteShows =>
+      'Members will see your profile, courses and study time.';
+
+  @override
+  String get inviteSignIn => 'Sign in to open your invite';
+
+  @override
+  String get publicGroup => 'Public group';
+
+  @override
+  String get privateGroup => 'Private group';
+
+  @override
+  String get visibilityPublicNote => 'Anyone can find and join it.';
+
+  @override
+  String get visibilityPrivateNote =>
+      'Only people with your invite link can join.';
+
+  @override
+  String get removeMemberInvite => 'The invite link will be replaced.';
+
+  @override
+  String get leavePublicGroupMessage => 'You can join again at any time.';
+
+  @override
+  String get leavePrivateGroupMessage =>
+      'You will need an invite to come back.';
+
+  @override
+  String groupLeft(String name) {
+    return 'You left $name';
+  }
+
+  @override
+  String get groupDeleted => 'Group deleted';
 }
