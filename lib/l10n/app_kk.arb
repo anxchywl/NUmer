@@ -154,7 +154,6 @@
   },
   "anotherSessionRunningOn": "Қазір {sessionType} жүріп тұр: {courseName}",
   "alreadyStudiedThisPeriod": "Сіз бұл уақыт аралығында бұрыннан оқығансыз.",
-  "friendJoinPrompt": "Досыңыз іздеу жолағына тобыңыздың атын теру арқылы қосыла алады.",
   "@anotherSessionRunningOn": {
     "placeholders": {
       "sessionType": {
@@ -297,8 +296,6 @@
   "createGroupDetails": "Топ туралы",
   "createGroupAbout": "Бұл топ не туралы?",
   "createGroupPrivacy": "Құпиялылық",
-  "createGroupCode": "Кіру коды",
-  "createGroupCodeNote": "Қатысушыларға қосылу үшін осы код керек",
   "createGroupAction": "Қауымдастық құру",
   "createGroupDone": "Топ құрылды",
   "createGroupFailed": "Топты құру мүмкін болмады. Қайталап көріңіз.",
@@ -309,7 +306,6 @@
   "privacy": "Құпиялылық",
   "public": "Ашық",
   "private": "Жабық",
-  "accessCode": "Қолжеткізу коды",
   "members": "Қатысушылар",
   "leaveGroup": "Топтан шығу",
   "deleteGroup": "Топты жою",
@@ -334,11 +330,9 @@
     }
   },
   "groupStudyingNow": "қазір оқып жатыр",
-  "groupInvite": "Достарыңызды код арқылы шақырыңыз",
   "groupCopyCode": "Көшіру",
   "groupCodeCopied": "Көшірілді",
   "groupAlone": "Мұнда әзірге ешкім жоқ",
-  "groupAloneNote": "Бұл топты кез келген адам таба алады",
   "groupNudgeTooSoon": "Бұл қатысушыны түртіп қойдыңыз. Кейінірек қайталап көріңіз.",
   "noGroupsYet": "Сіз әлі бірде-бір топқа кірмедіңіз",
   "noSearchResults": "Топтар табылмады",
@@ -350,28 +344,8 @@
   "findPublicGroupHint": "Топты табу",
   "searchResults": "Іздеу нәтижелері",
   "joinedSuccessfully": "Сіз топқа қосылдыңыз",
-  "joinGroupDialogTitle": "{groupName} тобына қосылу",
-  "@joinGroupDialogTitle": {
-    "placeholders": {
-      "groupName": {
-        "type": "String"
-      }
-    }
-  },
-  "joinGroupDialogMessage": "Осы жабық топқа кіру үшін қосылу кодын енгізіңіз.",
-  "joinCodeHint": "мысалы, ABC12345",
-  "joinCodeWrong": "Бұл код жарамайды",
   "publicGroups": "Ашық топтар",
   "joinLimitReached": "Күніне 10 топқа дейін қосылуға болады. Ертең қайталап көріңіз.",
-  "joinTooManyAttempts": "Бұл топқа қосылу әрекеттері тым көп. Кейінірек қайталаңыз.",
-  "groupComplaint": "Топқа шағымдану: {email}",
-  "@groupComplaint": {
-    "placeholders": {
-      "email": {
-        "type": "String"
-      }
-    }
-  },
   "joinError": "Топқа қосылу мүмкін болмады. Қайталап көріңіз.",
   "noDescription": "Сипаттама жоқ",
   "membersCount": "{count} қатысушы",
@@ -392,8 +366,6 @@
   "groupNameHint": "Топ атауын енгізіңіз",
   "visibility": "Көрінуі",
   "descriptionHint": "Тобыңызды бірнеше сөзбен сипаттаңыз",
-  "codeRequired": "Код міндетті",
-  "codeJoinPrompt": "Бұл код жаңа мүшелердің қосылуы үшін қажет.",
   "onlyAdminVisibility": "Тек әкімшілер параметрлерін өзгерте алады.",
   "saving": "Сақталуда...",
   "saveChanges": "Өзгерістерді сақтау",
@@ -412,7 +384,6 @@
   "failedToDeleteGroup": "Топты жою мүмкін болмады. Қайталап көріңіз.",
   "failedToLeaveGroup": "Топтан шығу мүмкін болмады. Қайталап көріңіз.",
   "failedToRemoveMember": "Қатысушыны жою мүмкін болмады. Қайталап көріңіз.",
-  "groupCodeLabel": "Топ коды",
   "dailyGoal": "Күндік",
   "errorLoadingLeaderboard": "Көшбасшылар тақтасын жүктеу мүмкін болмады.",
   "courseHiddenFromLeaderboard": "Курс көшбасшылар тақтасынан жасырылды",
@@ -462,7 +433,6 @@
   "deleteSessionMessage": "Бұл сеансты тарих пен статистикадан алып тастайды.",
   "sessionDeleted": "Сеанс жойылды",
   "leaveGroupTitle": "Топтан шығасыз ба?",
-  "leaveGroupMessage": "Бұл топтан шығуды қалайсыз ба?",
   "leave": "Шығу",
   "deleteGroupTitle": "Топты жою керек пе?",
   "deleteGroupMessage": "Бұл топты барлық мүшелер үшін біржола жояды.",
@@ -1160,7 +1130,6 @@
     }
   },
   "memberFallbackName": "Мүше",
-  "joinCodeTooShort": "Кемінде 8 таңба қолданыңыз.",
   "sessionNotificationAction": "Сессияны бастау",
   "updateRequiredTitle": "NUmer қолданбасын жаңартыңыз",
   "updateRequiredBody": "Бұл нұсқаға енді қолдау көрсетілмейді. Жалғастыру үшін соңғы нұсқаны орнатыңыз.",
@@ -2114,5 +2083,61 @@
         "type": "String"
       }
     }
-  }
+  },
+  "inviteFriends": "Достарды шақыру",
+  "inviteAction": "Шақыру",
+  "inviteShare": "Сілтемемен бөлісу",
+  "invitePrivateNote": "Тек осы сілтеме арқылы қосылуға болады.",
+  "invitePublicNote": "Осы сілтемемен кез келген адам қосыла алады.",
+  "inviteWorksFor": "Сілтеме мерзімі",
+  "inviteDays": "{count, plural, one{{count} күн} other{{count} күн}}",
+  "@inviteDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteAlways": "Әрдайым",
+  "inviteUntil": "{time} дейін",
+  "@inviteUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteNoEnd": "Ауыстырғанша жұмыс істейді",
+  "inviteReplace": "Сілтемені ауыстыру",
+  "inviteReplaceTitle": "Сілтемені ауыстыру керек пе?",
+  "inviteReplaceBody": "Ескі сілтеме мен код жұмысын тоқтатады. Мүшелер қалады.",
+  "inviteReplaceVerb": "Ауыстыру",
+  "inviteLoadFailed": "Сілтемені жүктеу мүмкін болмады.",
+  "inviteChangeFailed": "Сілтемені өзгерту мүмкін болмады. Қайталап көріңіз.",
+  "inviteGone": "Бұл сілтеме енді жұмыс істемейді",
+  "inviteGoneNote": "Досыңыздан жаңасын сұраңыз.",
+  "inviteTooMany": "Бүгін әрекет тым көп болды",
+  "inviteTooManyNote": "Сілтемені ертең қайта ашыңыз.",
+  "inviteOpenFailed": "Шақыруды ашу мүмкін болмады",
+  "inviteOpenFailedNote": "Желіні тексеріп, қайталап көріңіз.",
+  "inviteOpenGroup": "Топты ашу",
+  "inviteAlreadyIn": "Сіз бұл топтасыз",
+  "inviteShows": "Мүшелер профиліңізді, курстарыңызды және оқу уақытыңызды көреді.",
+  "inviteSignIn": "Шақыруды ашу үшін кіріңіз",
+  "publicGroup": "Ашық топ",
+  "privateGroup": "Жабық топ",
+  "visibilityPublicNote": "Кез келген адам тауып, қосыла алады.",
+  "visibilityPrivateNote": "Тек сіздің сілтемеңізбен қосылуға болады.",
+  "removeMemberInvite": "Шақыру сілтемесі ауыстырылады.",
+  "leavePublicGroupMessage": "Кез келген уақытта қайта қосыла аласыз.",
+  "leavePrivateGroupMessage": "Қайту үшін шақыру керек болады.",
+  "groupLeft": "Сіз «{name}» тобынан шықтыңыз",
+  "@groupLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupDeleted": "Топ жойылды"
 }
