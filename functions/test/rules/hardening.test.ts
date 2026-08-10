@@ -45,6 +45,7 @@ describe('firestore rules hardening', () => {
         ['groups/PRIV/members/creator', { role: 'admin' }],
         ['groups/PRIV/members/mem', { role: 'member' }],
         ['groups/PRIV/secrets/settings', { joinCode: 'OLD123' }],
+        ['groupInvites/k7Qm2XpA', { groupId: 'PRIV' }],
         ['groups/PRIV/invites/someone', { invitedBy: 'creator' }],
         ['groups/OTHER', { name: 'Other', visibility: 'public', createdBy: 'outsider', memberCount: 1 }],
         ['users/mem/groupMemberships/PUB', { role: 'member' }],
@@ -89,6 +90,21 @@ describe('firestore rules hardening', () => {
       await assertFails(as('creator').doc('groups/PRIV/invites/someone').update({ invitedBy: 'x' }));
       await assertFails(as('creator').doc('groups/PRIV/invites/someone').get());
       await assertFails(as('someone').doc('groups/PRIV/invites/someone').get());
+    });
+
+    it('answers a search by name among public groups', async () => {
+      const found = await assertSucceeds(
+        as('stranger').collection('groups').where('visibility', '==', 'public').orderBy('name').startAt('P').get(),
+      );
+      expect(found.docs.map((doc) => doc.id)).toEqual(['PUB']);
+    });
+
+    it('denies every client access to invite links, admins included', async () => {
+      const link = as('creator').doc('groupInvites/k7Qm2XpA');
+      await assertFails(link.get());
+      await assertFails(as('creator').collection('groupInvites').where('groupId', '==', 'PRIV').get());
+      await assertFails(link.update({ groupId: 'PUB' }));
+      await assertFails(link.delete());
     });
 
     it('denies a co-member habits, connections and connection groups', async () => {

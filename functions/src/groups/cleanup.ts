@@ -23,6 +23,7 @@ export async function deleteGroupCascade(groupRef: FirebaseFirestore.DocumentRef
   const memberIds = membersSnap.docs.map((doc) => doc.id);
 
   await db.recursiveDelete(groupRef);
+  await deleteQueryBatch(db.collection('groupInvites').where('groupId', '==', groupId));
 
   const chunkSize = 200;
   for (let i = 0; i < memberIds.length; i += chunkSize) {
