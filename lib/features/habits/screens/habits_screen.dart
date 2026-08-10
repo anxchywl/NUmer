@@ -157,7 +157,8 @@ class _HabitsScreenState extends State<HabitsScreen>
 
   void _finish(Habit habit) {
     final amount = habit.amountOn(_selected);
-    if (habit.isMet(amount)) return;
+    // what passed a limit is not finished by taking it back
+    if (habit.isMet(amount) || amount > habit.targetValue) return;
     HapticFeedback.lightImpact();
     _before[_slot(habit)] = amount;
     logHabit(context, habit, _selected, habit.targetValue);
@@ -258,9 +259,14 @@ class _HabitsScreenState extends State<HabitsScreen>
           ),
           SliverFillRemaining(
             hasScrollBody: false,
-            child: Padding(
-              padding: EdgeInsets.only(bottom: clearance),
-              child: _empty(),
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              excludeFromSemantics: true,
+              onLongPress: _board.enterEdit,
+              child: Padding(
+                padding: EdgeInsets.only(bottom: clearance),
+                child: _empty(),
+              ),
             ),
           ),
         ],

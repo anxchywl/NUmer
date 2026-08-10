@@ -20,6 +20,7 @@ class HabitMonthGrid extends StatelessWidget {
     required this.weekStart,
     required this.onMonth,
     required this.day,
+    this.isYearly = false,
   });
 
   final DateTime month;
@@ -29,15 +30,18 @@ class HabitMonthGrid extends StatelessWidget {
   final ValueChanged<DateTime> onMonth;
   final Widget Function(BuildContext context, DateTime day) day;
 
+  // any year, so neither the year nor its weekdays are named
+  final bool isYearly;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isThisYear = month.year == DateTime.now().year;
+    final hasYear = !isYearly && month.year != DateTime.now().year;
     final name = DateFormat(
-      isThisYear ? 'LLLL' : 'LLLL y',
+      hasYear ? 'LLLL y' : 'LLLL',
       l10n.localeName,
     ).format(month);
-    final lead = weekStartOffset(month, weekStart);
+    final lead = isYearly ? 0 : weekStartOffset(month, weekStart);
     final length = DateTime(month.year, month.month + 1, 0).day;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -69,7 +73,7 @@ class HabitMonthGrid extends StatelessWidget {
             ),
           ],
         ),
-        _names(context, l10n),
+        if (!isYearly) _names(context, l10n),
         for (var from = 1 - lead; from <= length; from += 7)
           Row(
             children: [

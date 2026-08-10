@@ -85,7 +85,9 @@ can follow courses, so studying them counts for it.
   30 days was kept.
 - A held habit offers edit, archive and delete. Holding on, or dragging it, edits the list: every
   habit shows, moves by dragging and can be removed, and archived habits are listed below with
-  Restore. Archived habits also show when there is no other.
+  Restore. Archived habits also show when there is no other. On a day with nothing due, holding
+  the empty page edits the list.
+- Time studied in a connected course stays counted, whatever total is set.
 - Archiving, deleting, resetting and adding a habit can be undone from their message.
 - A habit is created in steps: name and category, tracking, frequency, dates. Its type, category
   and schedule stay as they were made.

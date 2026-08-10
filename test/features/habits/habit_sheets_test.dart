@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/habits/create/habit_form_parts.dart';
 import 'package:numer_app/features/habits/data/habit_facts.dart';
 import 'package:numer_app/features/habits/habits.dart';
+import 'package:numer_app/features/habits/widgets/habit_logging_sheet.dart';
 
 import 'habits_harness.dart';
 
@@ -24,6 +25,12 @@ Finder inDetails(String text) => find.descendant(
   of: find.byType(HabitDetailsSheet),
   matching: find.text(text),
 );
+
+Future<void> showSheetOf(WidgetTester tester, Habit habit) async {
+  final page = tester.element(find.byType(Scaffold).first);
+  unawaited(toggleHabit(page, habit, DateTime.now()));
+  await tester.pumpAndSettle();
+}
 
 Habit water([double amount = 0]) => make(
   'Water',
@@ -70,6 +77,63 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(habits.logs, isEmpty);
+    });
+
+    group('a passed limit', () {
+      Future<MemoryHabits> open(WidgetTester tester) async {
+        final habits = MemoryHabits([
+          make(
+            'Games',
+            type: HabitType.time,
+            target: 7200,
+            comparator: HabitComparator.lessThan,
+            days: {key(): 10800},
+          ),
+        ]);
+        await pumpHabits(tester, habits);
+        return habits;
+      }
+
+      testWidgets('goes down one step at a time', (tester) async {
+        final habits = await open(tester);
+        await tap(tester, find.text('Games'));
+        await tester.tap(find.byIcon(Icons.remove_rounded).last);
+        await tester.pumpAndSettle();
+        expect(habits.named('Games').last7[key()], 10500);
+      });
+
+      testWidgets('is not finished by a swipe', (tester) async {
+        final habits = await open(tester);
+        await tester.drag(find.text('Games'), const Offset(200, 0));
+        await tester.pumpAndSettle();
+        expect(habits.logs, isEmpty);
+      });
+
+      testWidgets('is kept by an update without a change', (tester) async {
+        final habits = await open(tester);
+        await showSheetOf(tester, habits.named('Games'));
+        await tap(tester, find.text('Update progress'));
+        expect(habits.named('Games').last7[key()], 10800);
+      });
+    });
+
+    testWidgets('a sheet closed during its save leaves the page', (
+      tester,
+    ) async {
+      final habits = MemoryHabits([water(3)]);
+      await pumpHabits(tester, habits);
+      await tap(tester, find.text('Water'));
+      await showSheetOf(tester, habits.named('Water'));
+      habits.gate = Completer();
+      await tester.tap(find.text('Update progress'));
+      await tester.pump();
+      await tester.tapAt(const Offset(195, 60));
+      await tester.pump(const Duration(milliseconds: 50));
+      habits.gate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HabitLoggingSheet), findsNothing);
+      expect(find.byType(HabitDetailsSheet), findsOneWidget);
     });
 
     testWidgets('closes when the habit is deleted elsewhere', (tester) async {
@@ -270,6 +334,18 @@ void main() {
         days: days([15, 14, 13, 8]),
       );
       expect(habitKept(habit, today, mondayFirst: true), 0.75);
+    });
+
+    test('leaves out the weeks after the end', () {
+      final habit = make(
+        'Run',
+        start: DateTime(2026, 6, 8),
+        end: DateTime(2026, 6, 14),
+        frequency: HabitFrequencyType.repeatsInPeriod,
+        goal: 1,
+        days: days([20]),
+      );
+      expect(habitKept(habit, today, mondayFirst: true), 1);
     });
   });
 }

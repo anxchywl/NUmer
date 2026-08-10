@@ -964,6 +964,7 @@
       }
     }
   },
+  "habitAddedNoDays": "Added, but no day is ahead of it",
   "habitLimit": "You can have up to {count} habits",
   "@habitLimit": {
     "placeholders": {

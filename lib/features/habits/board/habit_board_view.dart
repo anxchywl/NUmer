@@ -58,18 +58,26 @@ class HabitBoardView extends StatelessWidget {
     final isShown =
         board.isLoaded && board.live.isNotEmpty && board.visible.isEmpty;
     return Positioned(
-      top: 30,
+      top: 0,
       left: habitBoardSide,
       right: habitBoardSide,
       child: AnimatedOpacity(
         duration: NumerMotion.of(context, NumerMotion.base),
         opacity: isShown ? 1 : 0,
         child: isShown
-            ? Text(
-                AppLocalizations.of(context)!.habitNothingDue,
-                textAlign: TextAlign.center,
-                style: context.text.item.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+            // without a row to hold, the list is still edited from here
+            ? GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onLongPress: board.enterEdit,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 30),
+                  child: Text(
+                    AppLocalizations.of(context)!.habitNothingDue,
+                    textAlign: TextAlign.center,
+                    style: context.text.item.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                 ),
               )
             : const SizedBox.shrink(),

@@ -266,6 +266,30 @@ void main() {
     expect(habit.weekDays, {DateTime.now().month * 100 + 15});
   });
 
+  testWidgets('a year may hold 29 february', (tester) async {
+    final habits = await _openSheet(tester);
+    await _nameAndContinue(tester, 'Leap');
+    await _tap(tester, find.text('Next'));
+    await _tap(tester, find.text('Specific days'));
+    await _tap(tester, find.text('Year'));
+    await _tap(tester, find.text('Add date'));
+    final back = DateTime.now().month > 2;
+    while (find.text('February').evaluate().isEmpty) {
+      await _tap(
+        tester,
+        find.byIcon(
+          back ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+        ),
+      );
+    }
+    await _tap(tester, find.text('29'));
+    await _tap(tester, find.text('Select'));
+    await _tap(tester, find.text('Next'));
+    await _tap(tester, find.text('Create habit'));
+
+    expect(habits.created.single.$2.weekDays, {229});
+  });
+
   testWidgets('two quick taps create one habit', (tester) async {
     final habits = await _openSheet(tester);
     await _nameAndContinue(tester, 'Read');

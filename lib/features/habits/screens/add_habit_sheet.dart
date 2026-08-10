@@ -35,6 +35,9 @@ enum _Step {
 }
 
 // creates a habit step by step and closes with it
+// a yearly date has no year of its own, this one also holds 29 february
+const _leapYear = 2028;
+
 class AddHabitSheet extends StatefulWidget {
   const AddHabitSheet({super.key, this.initialCategory});
 
@@ -155,11 +158,11 @@ class _AddHabitSheetState extends State<AddHabitSheet> {
         uid,
         _form.create(),
       );
-      if (mounted) navigator.pop(habit);
+      if (mounted) closeHabitSheet(context, habit);
     } on HabitLimitReached {
       if (!mounted) return;
       // the sheet would cover the message
-      navigator.pop();
+      closeHabitSheet(context);
       showAppMessage(
         navigator.context,
         AppLocalizations.of(navigator.context)!.habitLimit(maxHabits),
@@ -234,7 +237,10 @@ class _AddHabitSheetState extends State<AddHabitSheet> {
       form: _form,
       focus: _focus,
       weekStart: context.read<AppState>().weekStart,
-      onAddDate: () => _pick(_Step.yearDate, DateTime.now().startOfDay),
+      onAddDate: () {
+        final now = DateTime.now();
+        _pick(_Step.yearDate, DateTime(_leapYear, now.month, now.day));
+      },
     ),
     _Step.schedule => HabitScheduleStep(
       form: _form,
@@ -247,13 +253,15 @@ class _AddHabitSheetState extends State<AddHabitSheet> {
 
   Widget _pane(BuildContext context) {
     final year = DateTime.now().year;
+    final isYearly = _step == _Step.yearDate;
     final (first, last) = switch (_step) {
-      _Step.yearDate => (DateTime(year), DateTime(year, 12, 31)),
+      _Step.yearDate => (DateTime(_leapYear), DateTime(_leapYear, 12, 31)),
       _Step.end => (_form.startDate, DateTime(year + 6, 12, 31)),
       _ => (DateTime(2025), DateTime(year + 5, 12, 31)),
     };
     return HabitDatePane(
       picked: _picked,
+      isYearly: isYearly,
       first: first,
       last: last,
       weekStart: context.read<AppState>().weekStart,

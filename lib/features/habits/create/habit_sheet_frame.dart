@@ -21,6 +21,12 @@ Future<T?> showHabitSheet<T>(BuildContext context, Widget sheet) =>
       builder: (_) => sheet,
     );
 
+// after a save, unless the sheet was already closed and a pop would take its page
+void closeHabitSheet<T>(BuildContext context, [T? result]) {
+  if (ModalRoute.of(context)?.isCurrent != true) return;
+  Navigator.of(context).pop(result);
+}
+
 class HabitGrabber extends StatelessWidget {
   const HabitGrabber({super.key});
 

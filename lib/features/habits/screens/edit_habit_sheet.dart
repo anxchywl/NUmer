@@ -49,11 +49,10 @@ class _EditHabitSheetState extends State<EditHabitSheet> {
   Future<void> _save() async {
     final uid = context.read<AuthController>().currentUser?.uid;
     if (uid == null || _isSaving) return;
-    final navigator = Navigator.of(context);
     setState(() => _isSaving = true);
     try {
       await context.read<HabitService>().createHabit(uid, _form.edited());
-      if (mounted) navigator.pop();
+      if (mounted) closeHabitSheet(context);
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -61,9 +60,8 @@ class _EditHabitSheetState extends State<EditHabitSheet> {
 
   // the message with undo belongs to the page below
   Future<void> _reset() async {
-    final navigator = Navigator.of(context);
     final wasReset = await HabitEditing.of(context)?.askToReset(widget.habit);
-    if (wasReset == true && mounted) navigator.pop();
+    if (wasReset == true && mounted) closeHabitSheet(context);
   }
 
   @override

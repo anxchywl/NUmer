@@ -291,6 +291,75 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('an ended habit is still reached by holding the page', (
+      tester,
+    ) async {
+      final habits = MemoryHabits([
+        make('Ended', end: DateTime(2025, 2)),
+        make('Old', archived: true),
+      ]);
+      await pumpHabits(tester, habits);
+      expect(find.text('Ended').hitTestable(), findsNothing);
+
+      await tester.longPress(find.text('Nothing due this day'));
+      await settle(tester);
+
+      expect(find.text('Ended').hitTestable(), findsOneWidget);
+      expect(find.text('Restore').hitTestable(), findsOneWidget);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a habit put back in its place lets a synced order in', (
+      tester,
+    ) async {
+      final habits = MemoryHabits([make('A'), make('B'), make('C')]);
+      await pumpHabits(tester, habits);
+      final press = await tester.startGesture(tester.getCenter(find.text('A')));
+      await tester.pump(const Duration(milliseconds: 600));
+      for (final by in [92.0, -92.0]) {
+        for (var i = 0; i < 10; i++) {
+          await press.moveBy(Offset(0, by / 10));
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await settle(tester);
+      }
+      await press.up();
+      await settle(tester);
+      expect(habits.orders, isEmpty);
+
+      habits.all = [make('C'), make('A'), make('B')];
+      habits.tell();
+      await settle(tester);
+
+      expect(shown(tester), ['C', 'A', 'B']);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a held habit that is deleted elsewhere leaves the order', (
+      tester,
+    ) async {
+      final habits = MemoryHabits([make('A'), make('B'), make('C')]);
+      await pumpHabits(tester, habits);
+      final press = await tester.startGesture(tester.getCenter(find.text('A')));
+      await tester.pump(const Duration(milliseconds: 600));
+      for (var i = 0; i < 10; i++) {
+        await press.moveBy(const Offset(0, 9.2));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await settle(tester);
+      habits.all = [make('C'), make('B')];
+      habits.tell();
+      await settle(tester);
+      await press.up();
+      await settle(tester);
+
+      expect(shown(tester), ['C', 'B']);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('archived habits show without any live one', (tester) async {
       await pumpHabits(tester, MemoryHabits([make('Old', archived: true)]));
 

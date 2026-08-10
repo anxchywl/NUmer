@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
@@ -36,9 +38,10 @@ class HabitDayCard extends StatelessWidget {
 
   double get _step => habit.type == HabitType.time ? habitTimeStep : 1;
 
-  // a limit or an exact goal ends where it is met
+  // a limit or an exact goal ends where it is met, unless studying passed it
   double get _most => switch (habit.comparator) {
-    HabitComparator.lessThan || HabitComparator.exactly => habit.targetValue,
+    HabitComparator.lessThan ||
+    HabitComparator.exactly => max(habit.targetValue, amount),
     _ => habit.type == HabitType.time ? 86399 : 10000,
   };
 

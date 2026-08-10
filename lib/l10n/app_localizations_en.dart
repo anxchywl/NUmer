@@ -1880,6 +1880,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get habitAddedNoDays => 'Added, but no day is ahead of it';
+
+  @override
   String habitLimit(int count) {
     return 'You can have up to $count habits';
   }

@@ -41,6 +41,7 @@ class HabitBoardController extends ChangeNotifier {
 
   // held until the storage tells the same, so a sync in between cannot undo a move
   List<String>? _movedOrder;
+  List<String>? _savingOrder;
 
   // where the held row is on the screen, its menu is drawn over the page
   Rect menuRect = Rect.zero;
@@ -122,7 +123,10 @@ class HabitBoardController extends ChangeNotifier {
       _movedOrder ?? (_heldId == null ? stored : _order),
       stored,
     );
-    if (_heldId != null && !_order.contains(_heldId)) _heldId = null;
+    if (_heldId != null && !_order.contains(_heldId)) {
+      _heldId = null;
+      _forgetMove();
+    }
     if (_menuId != null && !_order.contains(_menuId)) _menuId = null;
     if (_isEditing && live.isEmpty) _setEditing(false);
     _changed(isFirst: isFirst);
@@ -135,15 +139,27 @@ class HabitBoardController extends ChangeNotifier {
   ];
 
   Future<void> _saveOrder(List<String> order) async {
-    await onReorder(order);
-    if (identical(_movedOrder, order)) _movedOrder = null;
+    _savingOrder = order;
+    try {
+      await onReorder(order);
+    } finally {
+      if (identical(_movedOrder, order)) _movedOrder = null;
+      if (identical(_savingOrder, order)) _savingOrder = null;
+    }
+  }
+
+  // back to the stored order, or to the one that is on its way there
+  void _forgetMove() {
+    _movedOrder = _savingOrder;
+    final stored = [for (final habit in live) habit.id];
+    _order = _merged(_movedOrder ?? stored, stored);
   }
 
   void clear() {
     _live = null;
     _archived = const [];
     _order = const [];
-    _movedOrder = null;
+    _movedOrder = _savingOrder = null;
     _heldId = _droppedId = _menuId = null;
     _setEditing(false);
     for (final motion in _motions.values) {
@@ -220,6 +236,12 @@ class HabitBoardController extends ChangeNotifier {
     if (id == null) return;
     _heldId = null;
     _droppedId = id;
+    if (hasMoved) {
+      unawaited(_saveOrder(_movedOrder = _order));
+    } else {
+      _forgetMove();
+      _place();
+    }
     motion(id)
         .settle(_order.indexOf(id) * pitch, velocity, isReduced: isReduced)
         .whenCompleteOrCancel(() {
@@ -227,7 +249,6 @@ class HabitBoardController extends ChangeNotifier {
           _droppedId = null;
           _notifyLater();
         });
-    if (hasMoved) unawaited(_saveOrder(_movedOrder = _order));
     notifyListeners();
   }
 

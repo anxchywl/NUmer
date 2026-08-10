@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -49,7 +50,7 @@ class _HabitLoggingSheetState extends State<HabitLoggingSheet> {
   Map<String, int> _studied = const {};
 
   // what the day holds and what this sheet would write or add
-  late double _logged = _clamp(widget.initialValue ?? 0);
+  late double _logged = widget.initialValue ?? 0;
   late double _value = _isLocked ? widget.habit.targetValue : _logged;
   bool _isTouched = false;
   bool _isSaving = false;
@@ -62,7 +63,8 @@ class _HabitLoggingSheetState extends State<HabitLoggingSheet> {
 
   double get _most {
     if (_habit.comparator == HabitComparator.lessThan) {
-      return _habit.targetValue;
+      // a day that passed its limit keeps what it holds
+      return max(_habit.targetValue, _logged);
     }
     return _isNumeric ? maxHabitTarget : maxHabitSeconds;
   }
@@ -70,8 +72,11 @@ class _HabitLoggingSheetState extends State<HabitLoggingSheet> {
   double _clamp(double value) =>
       value.isFinite ? value.clamp(0.0, _most).toDouble() : 0;
 
-  double get _total =>
-      _clamp(_mode == LoggingMode.set ? _value : _logged + _value);
+  // sessions stay counted whatever is set
+  double get _total => max(
+    _clamp(_mode == LoggingMode.set ? _value : _logged + _value),
+    _studied.values.fold(0, (sum, seconds) => sum + seconds),
+  );
 
   @override
   void initState() {
@@ -140,7 +145,7 @@ class _HabitLoggingSheetState extends State<HabitLoggingSheet> {
     if (!mounted) return;
     setState(() {
       _studied = studied;
-      _logged = _clamp(total.toDouble());
+      _logged = total.toDouble();
       if (_isTouched || _isLocked || _mode == LoggingMode.add) return;
       _value = _logged;
     });
@@ -167,11 +172,10 @@ class _HabitLoggingSheetState extends State<HabitLoggingSheet> {
 
   Future<void> _save() async {
     if (_isSaving) return;
-    final navigator = Navigator.of(context);
     setState(() => _isSaving = true);
     try {
       await logHabit(context, _habit, widget.date, _total);
-      if (mounted) navigator.pop();
+      if (mounted) closeHabitSheet(context);
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }

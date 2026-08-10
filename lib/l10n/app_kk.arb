@@ -889,6 +889,7 @@
       }
     }
   },
+  "habitAddedNoDays": "Қосылды, бірақ алда күні жоқ",
   "habitLimit": "Ең көбі {count} әдет жүргізуге болады",
   "@habitLimit": {
     "placeholders": {

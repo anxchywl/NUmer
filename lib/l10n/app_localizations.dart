@@ -3496,6 +3496,12 @@ abstract class AppLocalizations {
   /// **'Added, first on {date}'**
   String habitAddedFirstOn(String date);
 
+  /// No description provided for @habitAddedNoDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Added, but no day is ahead of it'**
+  String get habitAddedNoDays;
+
   /// No description provided for @habitLimit.
   ///
   /// In en, this message translates to:

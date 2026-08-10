@@ -770,6 +770,7 @@
       }
     }
   },
+  "habitAddedNoDays": "Добавлено, но дней впереди нет",
   "habitLimit": "Можно вести до {count} привычек",
   "@habitLimit": {
     "placeholders": {

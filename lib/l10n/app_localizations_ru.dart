@@ -1889,6 +1889,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get habitAddedNoDays => 'Добавлено, но дней впереди нет';
+
+  @override
   String habitLimit(int count) {
     return 'Можно вести до $count привычек';
   }

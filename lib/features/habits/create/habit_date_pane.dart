@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/app/app_state.dart';
@@ -17,6 +18,7 @@ class HabitDatePane extends StatefulWidget {
     required this.last,
     required this.weekStart,
     required this.onPick,
+    this.isYearly = false,
   });
 
   final DateTime picked;
@@ -24,6 +26,7 @@ class HabitDatePane extends StatefulWidget {
   final DateTime last;
   final WeekStart weekStart;
   final ValueChanged<DateTime> onPick;
+  final bool isYearly;
 
   @override
   State<HabitDatePane> createState() => _HabitDatePaneState();
@@ -40,6 +43,7 @@ class _HabitDatePaneState extends State<HabitDatePane> {
     weekStart: widget.weekStart,
     onMonth: (month) => setState(() => _month = month),
     day: _day,
+    isYearly: widget.isYearly,
   );
 
   Widget _day(BuildContext context, DateTime day) {
@@ -47,7 +51,11 @@ class _HabitDatePaneState extends State<HabitDatePane> {
     final isPicked = day == widget.picked;
     final isOpen = !day.isBefore(widget.first) && !day.isAfter(widget.last);
     return NumerPressable(
-      semanticLabel: habitDayName(AppLocalizations.of(context)!, day),
+      semanticLabel: widget.isYearly
+          ? DateFormat.MMMMd(
+              AppLocalizations.of(context)!.localeName,
+            ).format(day)
+          : habitDayName(AppLocalizations.of(context)!, day),
       selected: isPicked,
       onTap: isOpen
           ? () {

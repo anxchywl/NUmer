@@ -16,8 +16,8 @@ import 'widgets/habit_confirm.dart';
 import 'widgets/habit_text.dart';
 import 'widgets/habits_due_on.dart';
 
-// days to look ahead for the first one
-const _searched = 800;
+// days to look ahead for the first one, 29 february may be four years away
+const _searched = 1500;
 
 enum _Removal { archive, delete }
 
@@ -57,12 +57,11 @@ class HabitEditing {
       _searched,
       today.addDays,
     ).where((day) => isHabitDueOn(habit, day, weekStart)).firstOrNull;
-    _tell(
-      first == null || first == today
-          ? _l10n.habitAdded(habit.name)
-          : _l10n.habitAddedFirstOn(habitShortDay(_l10n, first)),
-      () => _service.deleteHabit(_uid, habit.id),
-    );
+    _tell(switch (first) {
+      null => _l10n.habitAddedNoDays,
+      _ when first == today => _l10n.habitAdded(habit.name),
+      _ => _l10n.habitAddedFirstOn(habitShortDay(_l10n, first)),
+    }, () => _service.deleteHabit(_uid, habit.id));
   }
 
   Future<void> archive(Habit habit) async {

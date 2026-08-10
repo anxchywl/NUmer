@@ -1870,6 +1870,9 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
+  String get habitAddedNoDays => 'Қосылды, бірақ алда күні жоқ';
+
+  @override
   String habitLimit(int count) {
     return 'Ең көбі $count әдет жүргізуге болады';
   }
