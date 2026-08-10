@@ -157,6 +157,20 @@ void main() {
     });
   }
 
+  test('a habit with an upper limit is done below it, as on its tab', () {
+    HabitFaceItem coffee(double cups) => HabitFaceItem(
+      id: 'coffee',
+      name: 'coffee',
+      amount: cups,
+      target: 3,
+      type: HabitType.numeric,
+      comparator: HabitComparator.lessThan,
+    );
+    expect(coffee(0).isDone, isFalse);
+    expect(coffee(2).isDone, isTrue);
+    expect(coffee(4).isDone, isFalse);
+  });
+
   test('a weekly streak follows the week start', () {
     // a sunday and the monday after it
     final habit = Habit(

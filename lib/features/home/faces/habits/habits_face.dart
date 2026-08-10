@@ -141,6 +141,7 @@ HabitFaceItem _itemOf(
   amount: amount,
   target: habit.targetValue,
   type: habit.type,
+  comparator: habit.comparator,
   streak: habitStreaks(
     habit,
     habitDoneKeys(habit),
