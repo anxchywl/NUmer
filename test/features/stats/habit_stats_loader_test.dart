@@ -35,6 +35,28 @@ void main() {
     expect(stats.notCompleted, 1);
   });
 
+  test('a day and a period that still run are not missed', () async {
+    final service = LocalHabits();
+    final daily = await service.createHabit(
+      uid(),
+      draft('Read', start: day(1)),
+    );
+    final yearly = await service.createHabit(
+      uid(),
+      draft(
+        'Swim',
+        frequency: HabitFrequencyType.repeatsInPeriod,
+        period: HabitPeriod.year,
+        goal: 3,
+        start: day(0),
+      ),
+    );
+
+    // only yesterday is over
+    expect((await computeHabitStats(daily!)).notCompleted, 1);
+    expect((await computeHabitStats(yearly!)).notCompleted, 0);
+  });
+
   test('weeks follow the week start setting', () async {
     final service = LocalHabits();
     final sunday = DateTime.now().weekday % 7 + 7;

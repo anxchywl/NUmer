@@ -40,8 +40,8 @@ Future<HabitStatsResult> computeHabitStats(
     required,
     completed,
   ) = habit.frequencyType == HabitFrequencyType.repeatsInPeriod
-      ? _countByPeriod(habit, historyMap, start, end, mondayFirst)
-      : _countByDay(habit, historyMap, start, end);
+      ? _countByPeriod(habit, historyMap, start, end, today, mondayFirst)
+      : _countByDay(habit, historyMap, start, end, today);
 
   final notCompleted = required - completed;
   final rate = required > 0 ? (completed / required * 100) : 0.0;
@@ -65,6 +65,7 @@ Map<String, double> _cachedHistory(String habitId) {
   Map<String, double> historyMap,
   DateTime start,
   DateTime end,
+  DateTime today,
   bool mondayFirst,
 ) {
   int required = 0;
@@ -84,13 +85,14 @@ Map<String, double> _cachedHistory(String habitId) {
     final iEnd = pEnd.isAfter(end) ? end : pEnd;
 
     if (!iStart.isAfter(iEnd)) {
-      required += (habit.frequencyGoal ?? 1);
-
       final periodCompletions = _completedDays(habit, historyMap, iStart, iEnd);
 
       final goal = habit.frequencyGoal ?? 1;
       final capped = periodCompletions > goal ? goal : periodCompletions;
       completed += capped;
+      // the running period can still be met
+      final isOpen = end == today && pNext.isAfter(today);
+      required += isOpen ? capped : goal;
     }
     pStart = pNext;
   }
@@ -122,6 +124,7 @@ int _completedDays(
   Map<String, double> historyMap,
   DateTime start,
   DateTime end,
+  DateTime today,
 ) {
   int required = 0;
   int completed = 0;
@@ -130,11 +133,13 @@ int _completedDays(
   for (var i = 0; i < totalDays; i++) {
     final d = start.addDays(i);
     if (habit.isScheduledFor(d)) {
-      required++;
       final k =
           "${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}";
       if (habit.isMet(historyMap[k] ?? 0)) {
         completed++;
+        required++;
+      } else if (d != today) {
+        required++;
       }
     }
   }
