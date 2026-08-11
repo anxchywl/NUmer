@@ -335,6 +335,7 @@ class NumerBootstrapApp extends StatelessWidget {
           create: (context) =>
               GroupService(profileSource: context.read<PublicProfileSource>()),
         ),
+        Provider<GroupInvites>.value(value: const GroupInvites()),
         Provider<HabitService>(create: (_) => HabitService()),
         ChangeNotifierProvider<HomeLayoutStore>(
           create: (_) => HomeLayoutStore(prefs),

@@ -8,6 +8,9 @@ import 'package:numer_app/app/shell/shell_tabs.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/core/notifications/notification_payload.dart';
 import 'package:numer_app/features/events/events.dart';
+import 'package:numer_app/features/groups/groups.dart';
+import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/app_toast.dart';
 
 const _tabRoutes = {
   routeTabHome: ShellDestination.home,
@@ -59,6 +62,19 @@ bool routeNotification(
   navigator.popUntil((route) => route.isFirst);
   _open(context, module, token);
   return true;
+}
+
+// the groups tab with the group an invite led to
+void showInvitedGroup(
+  BuildContext context,
+  InviteOutcome outcome,
+  void Function(ShellDestination) select,
+) {
+  Navigator.of(context, rootNavigator: true).popUntil((route) => route.isFirst);
+  select(ShellDestination.groups);
+  if (outcome == InviteOutcome.joined) {
+    showAppMessage(context, AppLocalizations.of(context)!.joinedSuccessfully);
+  }
 }
 
 ShellDestination _sectionTab(String id, List<ModuleDescriptor> registry) {

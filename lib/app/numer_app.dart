@@ -14,11 +14,14 @@ import 'package:numer_app/app/routes.dart';
 import 'package:numer_app/app/shell/app_shell.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/core/links/invite_inbox.dart';
+import 'package:numer_app/core/links/invite_link.dart';
 import 'package:numer_app/core/notifications/notification_taps.dart';
 import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'package:numer_app/core/startup_metrics.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/shared/widgets/app_toast.dart';
 
 // top-level app widget, feeds theme, locale and accent colour into materialapp and routes
 class AppRoot extends StatefulWidget {
@@ -32,11 +35,14 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
   late final AuthController _auth;
   String? _uid;
   bool _sawSignedOut = false;
+  bool _hasHinted = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // android starts the app on the link itself
+    _receive(WidgetsBinding.instance.platformDispatcher.defaultRouteName);
     _auth = context.read<AuthController>()..addListener(_handleAuthChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       StartupMetrics.markFirstFrame();
@@ -62,17 +68,44 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
     }
   }
 
+  // links name nothing but invites, the navigator would look for a page of that name
+  @override
+  Future<bool> didPushRouteInformation(RouteInformation information) async {
+    _receive('${information.uri}');
+    _hintAtInvite();
+    return true;
+  }
+
+  void _receive(String link) {
+    final token = inviteTokenIn(link);
+    if (token == null) return;
+    _hasHinted = false;
+    InviteInbox.instance.add(token);
+  }
+
+  // the invite waits for an account
+  void _hintAtInvite() {
+    if (_hasHinted || !InviteInbox.instance.hasPending) return;
+    if (!_auth.isInitialized || _auth.currentUser != null) return;
+    final context = rootNavigatorKey.currentContext;
+    if (context == null) return;
+    _hasHinted = true;
+    showAppMessage(context, AppLocalizations.of(context)!.inviteSignIn);
+  }
+
   void _handleAuthChanged() {
     if (!mounted) return;
     final uid = _auth.currentUser?.uid;
     final previous = _uid;
     if (uid == null && _auth.isInitialized) _sawSignedOut = true;
+    if (uid == null) _hintAtInvite();
     if (uid == previous) return;
     // restoring the session at launch is no change, its launch tap must stay
     if (previous != null || _sawSignedOut) NotificationTaps.instance.clear();
     if (previous == null) {
       _refreshConfig();
     } else {
+      InviteInbox.instance.clear();
       // a screen opened for one account must not outlive it
       rootNavigatorKey.currentState?.popUntil((route) => route.isFirst);
       // a forced logout skips the sign out flow, its reminders must go too
@@ -135,8 +168,17 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
             GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AuthGate(),
-          routes: {routeShell: (_) => const AppShell()},
+          // a link that started the app is no page either
+          onGenerateInitialRoutes: (_) => [
+            MaterialPageRoute<void>(
+              settings: const RouteSettings(name: Navigator.defaultRouteName),
+              builder: (_) => const AuthGate(),
+            ),
+          ],
+          routes: {
+            Navigator.defaultRouteName: (_) => const AuthGate(),
+            routeShell: (_) => const AppShell(),
+          },
         );
       },
     );

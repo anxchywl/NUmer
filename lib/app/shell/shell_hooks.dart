@@ -34,6 +34,9 @@ mixin ShellHooks on State<AppShell> {
 
   void onPromptClosed();
 
+  // the prompts of the start have been asked
+  bool isSettled = false;
+
   @override
   void initState() {
     super.initState();
@@ -56,7 +59,10 @@ mixin ShellHooks on State<AppShell> {
       if (mounted) {
         await _maybeReopenActivePomodoro();
       }
+      if (!mounted) return;
       if (_missedChange) _handleAppStateChanged();
+      isSettled = true;
+      onPromptClosed();
     });
   }
 

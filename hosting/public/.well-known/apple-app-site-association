@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["4Y2RNJH629.com.maxim.numer"],
+        "components": [{ "/": "/g/*" }]
+      }
+    ]
+  }
+}
