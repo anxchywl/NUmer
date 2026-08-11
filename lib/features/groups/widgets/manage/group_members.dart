@@ -6,6 +6,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 import 'package:numer_app/shared/widgets/centred_box.dart';
 
+import '../../data/group_invites.dart';
 import '../../data/group_service.dart';
 import '../../models/group.dart';
 import '../user_profile_tile.dart';
@@ -84,16 +85,23 @@ class _GroupMembersState extends State<GroupMembers> {
     final confirmed = await showConfirmBox(
       context,
       title: l10n.removeMemberTitle,
-      body: l10n.removeMemberMessage,
+      body: widget.group.isPublic
+          ? l10n.removeMemberMessage
+          : '${l10n.removeMemberMessage} ${l10n.removeMemberInvite}',
       verb: l10n.removeMemberAction,
     );
     if (!confirmed || !mounted) return;
+    final invites = context.read<GroupInvites>();
     await _change(
       member.userId,
-      (service) => service.removeMember(
-        groupId: widget.group.id,
-        memberId: member.userId,
-      ),
+      (service) async {
+        // first, so nobody is removed while the link they know still lets them in
+        if (!widget.group.isPublic) await invites.replace(widget.group.id);
+        await service.removeMember(
+          groupId: widget.group.id,
+          memberId: member.userId,
+        );
+      },
       done: l10n.memberRemoved,
       failed: l10n.failedToRemoveMember,
     );

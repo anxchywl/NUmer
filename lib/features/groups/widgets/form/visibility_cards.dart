@@ -15,6 +15,29 @@ const _chosenFill = 0.3;
   GroupVisibility.private => (l10n.private, Icons.lock),
 };
 
+// what the choice means for who gets in
+class VisibilityNote extends StatelessWidget {
+  const VisibilityNote(this.visibility, {super.key});
+
+  final GroupVisibility visibility;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AnimatedSwitcher(
+      duration: NumerMotion.of(context, NumerMotion.base),
+      layoutBuilder: (current, previous) => Stack(
+        alignment: Alignment.topLeft,
+        children: [...previous, ?current],
+      ),
+      child: Text(key: ValueKey(visibility), switch (visibility) {
+        GroupVisibility.public => l10n.visibilityPublicNote,
+        GroupVisibility.private => l10n.visibilityPrivateNote,
+      }, style: context.text.label),
+    );
+  }
+}
+
 class VisibilityCards extends StatelessWidget {
   const VisibilityCards({
     super.key,
