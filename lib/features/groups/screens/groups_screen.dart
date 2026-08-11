@@ -5,11 +5,11 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 
 import '../data/group_service.dart';
 import '../models/group.dart';
 import '../widgets/find_group.dart';
-import '../widgets/group_complaint_footer.dart';
 import '../widgets/group_section.dart';
 import '../widgets/groups_status_view.dart';
 
@@ -94,7 +94,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
           padding: const EdgeInsets.symmetric(horizontal: _sidePadding),
           sliver: sliver,
         ),
-      const SliverToBoxAdapter(child: GroupComplaintFooter()),
+      SliverToBoxAdapter(child: SizedBox(height: tabBarClearance(context))),
     ],
   );
 }

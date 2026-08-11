@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:numer_app/core/links/invite_inbox.dart';
+import 'package:numer_app/core/links/invite_link.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 
@@ -13,7 +15,6 @@ import '../screens/create_group_screen.dart';
 import 'form/group_field.dart';
 import 'group_button.dart';
 import 'join_error_text.dart';
-import 'join_private_group_dialog.dart';
 import 'public_group_card.dart';
 
 const _searchDelay = Duration(milliseconds: 300);
@@ -29,6 +30,7 @@ class FindGroup extends StatefulWidget {
 
 class _FindGroupState extends State<FindGroup> {
   late Stream<List<Group>> _groups = _watch();
+  final _field = TextEditingController();
   Timer? _delay;
   String _query = '';
 
@@ -38,6 +40,7 @@ class _FindGroupState extends State<FindGroup> {
   @override
   void dispose() {
     _delay?.cancel();
+    _field.dispose();
     super.dispose();
   }
 
@@ -50,6 +53,13 @@ class _FindGroupState extends State<FindGroup> {
 
   void _search(String text) {
     _delay?.cancel();
+    final token = inviteTokenIn(text);
+    if (token != null) {
+      _field.clear();
+      FocusScope.of(context).unfocus();
+      InviteInbox.instance.add(token);
+      text = '';
+    }
     _delay = Timer(_searchDelay, () {
       final query = text.trim();
       if (query == _query) return;
@@ -71,16 +81,11 @@ class _FindGroupState extends State<FindGroup> {
     final l10n = AppLocalizations.of(context)!;
     final service = context.read<GroupService>();
     FocusScope.of(context).unfocus();
-    final code = group.isPublic ? null : await askJoinCode(context, group.name);
-    if (!mounted || (!group.isPublic && code == null)) return;
-    if (_joiningId != null) return;
     // the tab can show the group before the answer comes and drop this widget
     final page = Navigator.of(context, rootNavigator: true).context;
     setState(() => _joiningId = group.id);
     try {
-      code == null
-          ? await service.joinGroup(group.id)
-          : await service.joinPrivateGroup(group.id, code);
+      await service.joinGroup(group.id);
       if (page.mounted) showAppMessage(page, l10n.joinedSuccessfully);
     } on Exception catch (error) {
       if (!mounted) return;
@@ -109,6 +114,7 @@ class _FindGroupState extends State<FindGroup> {
               GroupButton(label: l10n.createGroup, onTap: _create),
               const SizedBox(height: NumerSpace.xl),
               TextField(
+                controller: _field,
                 style: context.text.heading.copyWith(
                   fontWeight: FontWeight.w400,
                 ),

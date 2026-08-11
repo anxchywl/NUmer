@@ -10,11 +10,15 @@ class GroupTile extends StatelessWidget {
     required this.name,
     required this.role,
     required this.onManage,
+    this.onInvite,
   });
 
   final String name;
   final String role;
   final VoidCallback onManage;
+
+  // null where you may not invite
+  final VoidCallback? onInvite;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +46,15 @@ class GroupTile extends StatelessWidget {
               ],
             ),
           ),
+          if (onInvite case final onInvite?)
+            NumerIconAction(
+              tooltip: AppLocalizations.of(context)!.inviteFriends,
+              onPressed: onInvite,
+              icon: Icon(
+                Icons.person_add_alt_outlined,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
           NumerIconAction(
             tooltip: AppLocalizations.of(context)!.groupSettings,
             onPressed: onManage,

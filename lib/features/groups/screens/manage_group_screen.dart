@@ -10,7 +10,9 @@ import 'package:numer_app/shared/widgets/app_toast.dart';
 import 'package:numer_app/shared/widgets/centred_box.dart';
 
 import '../data/group_service.dart';
+import '../invites/invite_sheet.dart';
 import '../models/group.dart';
+import '../widgets/group_button.dart';
 import '../widgets/groups_page.dart';
 import '../widgets/manage/end_group_action.dart';
 import '../widgets/manage/group_members.dart';
@@ -99,16 +101,28 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
     final confirmed = await showConfirmBox(
       context,
       title: isOwner ? l10n.deleteGroupTitle : l10n.leaveGroupTitle,
-      body: isOwner ? l10n.deleteGroupMessage : l10n.leaveGroupMessage,
+      body: isOwner
+          ? l10n.deleteGroupMessage
+          : _group?.isPublic ?? true
+          ? l10n.leavePublicGroupMessage
+          : l10n.leavePrivateGroupMessage,
       verb: isOwner ? l10n.delete : l10n.leave,
     );
     if (!confirmed || !mounted || _isEnding) return;
+    final name = _group?.name ?? '';
+    final under = Navigator.of(context).context;
     setState(() => _isEnding = true);
     try {
       isOwner
           ? await service.deleteGroup(widget.groupId)
           : await service.leaveGroup(widget.groupId);
       if (mounted) closeGroupsPage(context);
+      if (under.mounted) {
+        showAppMessage(
+          under,
+          isOwner ? l10n.groupDeleted : l10n.groupLeft(name),
+        );
+      }
     } on Object {
       if (!mounted) return;
       showAppMessage(
@@ -160,10 +174,29 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
             isAdmin: membership.isAdmin,
           ),
         ),
+        if (membership.isAdmin || group.isPublic)
+          SliverToBoxAdapter(child: _invite(l10n, group)),
         GroupMembers(group: group, uid: uid, isAdmin: membership.isAdmin),
       ],
     );
   }
+
+  Widget _invite(AppLocalizations l10n, Group group) => Padding(
+    padding: const EdgeInsets.only(top: NumerSpace.sm),
+    child: GroupButton(
+      label: l10n.inviteFriends,
+      isTonal: true,
+      onTap: _isEnding
+          ? null
+          : () => unawaited(
+              showInviteSheet(
+                context,
+                groupId: group.id,
+                isPublic: group.isPublic,
+              ),
+            ),
+    ),
+  );
 
   Widget _page(AppLocalizations l10n, List<Widget> slivers) =>
       GroupsPage(title: l10n.manageGroup, slivers: slivers);

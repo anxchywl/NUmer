@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
@@ -5,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../data/group_service.dart';
+import '../invites/invite_sheet.dart';
 import '../models/group.dart';
 import '../screens/manage_group_screen.dart';
 import 'group_leaderboard.dart';
@@ -40,6 +43,13 @@ class _GroupSectionState extends State<GroupSection> {
     );
   }
 
+  void _invite(Group group) {
+    if (ModalRoute.of(context)?.isCurrent == false) return;
+    unawaited(
+      showInviteSheet(context, groupId: group.id, isPublic: group.isPublic),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => StreamBuilder<Group?>(
     stream: _group,
@@ -64,6 +74,9 @@ class _GroupSectionState extends State<GroupSection> {
   Widget _content(AppLocalizations l10n, Group group) {
     final isOwner = group.createdBy == widget.uid;
     final isAdmin = widget.membership.isAdmin;
+    // a member may only pass on what anybody can find
+    final onInvite = isAdmin || group.isPublic ? () => _invite(group) : null;
+    final isAlone = group.memberCount <= 1;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -75,15 +88,14 @@ class _GroupSectionState extends State<GroupSection> {
               ? l10n.administrator
               : l10n.memberLabel,
           onManage: _manage,
+          onInvite: isAlone ? null : onInvite,
         ),
         const SizedBox(height: _switchGap),
         GroupLeaderboard(
           groupId: group.id,
           currentUserId: widget.uid,
           // the ranking leaves out members who have not studied since they joined
-          whenAlone: group.memberCount > 1
-              ? null
-              : InviteTile(group: group, isAdmin: isAdmin, onManage: _manage),
+          whenAlone: isAlone ? InviteTile(onInvite: onInvite) : null,
         ),
       ],
     );
