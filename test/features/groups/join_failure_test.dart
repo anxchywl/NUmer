@@ -17,20 +17,13 @@ void main() {
     expect(failure, isA<JoinLimitReached>());
   });
 
-  test(
-    'too many wrong codes for a private group become JoinAttemptsExceeded',
-    () {
-      final failure = joinFailure(
-        FirebaseFunctionsException(
-          code: 'resource-exhausted',
-          message: 'Too many attempts. Try again later.',
-        ),
-        privateGroup: true,
-      );
-
-      expect(failure, isA<JoinAttemptsExceeded>());
-    },
-  );
+  test('a dead link is told apart from a missing server', () {
+    Exception of(String message) => inviteFailure(
+      FirebaseFunctionsException(code: 'not-found', message: message),
+    );
+    expect(of('This invite no longer works.'), isA<InviteGone>());
+    expect(of('NOT_FOUND'), isNot(isA<InviteGone>()));
+  });
 
   test('another failure reads as its message without a prefix', () {
     final failure = joinFailure(
@@ -48,16 +41,9 @@ void main() {
         joinErrorText(l10n, const JoinLimitReached()),
         l10n.joinLimitReached,
       );
-      expect(
-        joinErrorText(l10n, const JoinAttemptsExceeded()),
-        l10n.joinTooManyAttempts,
-      );
+      expect(joinErrorText(l10n, const InviteGone()), l10n.inviteGone);
     }
     final en = lookupAppLocalizations(const Locale('en'));
-    expect(
-      joinErrorText(en, const JoinFailed('Incorrect join code.')),
-      en.joinCodeWrong,
-    );
     expect(joinErrorText(en, const JoinFailed('internal')), en.joinError);
     expect(joinErrorText(en, Exception('x')), en.joinError);
   });

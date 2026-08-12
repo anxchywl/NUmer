@@ -173,6 +173,7 @@ Future<void> pumpShell(
   List<FeedItem> news = const [],
   AppState? state,
   NotificationPermission? permission,
+  GroupInvites invites = const GroupInvites(),
   void Function(BuildContext context, Course course)? openCourse,
 }) async {
   final prefs = await SharedPreferences.getInstance();
@@ -186,6 +187,7 @@ Future<void> pumpShell(
         ),
         ChangeNotifierProvider<SyncService>(create: (_) => _FakeSync()),
         Provider<GroupService>(create: (_) => _FakeGroups()),
+        Provider<GroupInvites>.value(value: invites),
         Provider<HabitService>(create: (_) => _FakeHabits()),
         Provider<ModuleSession>(
           create: (_) => ModuleSession(

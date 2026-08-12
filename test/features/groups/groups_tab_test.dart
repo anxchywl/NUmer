@@ -1,10 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart' hide group;
+import 'package:numer_app/core/links/invite_inbox.dart';
 import 'package:numer_app/features/groups/groups.dart';
-import 'package:numer_app/features/groups/data/join_failure.dart';
 
 import 'groups_harness.dart';
 
@@ -36,43 +35,46 @@ void main() {
     });
   }
 
-  testWidgets('alone in a private group the code can be copied', (
-    tester,
-  ) async {
-    String? copied;
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      SystemChannels.platform,
-      (call) async {
-        if (call.method == 'Clipboard.setData') {
-          copied = (call.arguments as Map)['text'] as String;
-        }
-        return null;
-      },
-    );
+  testWidgets('alone in a group the tile opens the invite', (tester) async {
     final groups = FakeGroups()..theGroup.value = aGroup(memberCount: 1);
     rankAll(groups, [student('me', 0)]);
     await pumpGroups(tester, groups);
-
-    await tester.tap(find.text('CALC2026'));
-    await tester.pump();
-    expect(copied, 'CALC2026');
-    expect(find.text('Copied'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 3));
-    expect(find.text('Copy'), findsOneWidget);
-  });
-
-  testWidgets('alone without a readable code the tile opens the settings', (
-    tester,
-  ) async {
-    final groups = FakeGroups()
-      ..theGroup.value = aGroup(memberCount: 1)
-      ..code = null;
-    rankAll(groups, [student('me', 0)]);
-    await pumpGroups(tester, groups);
+    expect(find.byIcon(Icons.person_add_alt_outlined), findsNothing);
 
     await tester.tap(find.text('Nobody else is here yet'));
     await settle(tester);
-    expect(find.byType(ManageGroupScreen), findsOneWidget);
+    expect(find.text('numer.web.app/g/k7Qm2XpA'), findsOneWidget);
+  });
+
+  for (final (role, visibility, mayInvite) in [
+    (GroupRole.admin, GroupVisibility.private, true),
+    (GroupRole.member, GroupVisibility.private, false),
+    (GroupRole.member, GroupVisibility.public, true),
+  ]) {
+    testWidgets('a ${role.name} invites to a ${visibility.name} group: '
+        '$mayInvite', (tester) async {
+      final groups = FakeGroups()
+        ..memberships.value = [membership(role: role)]
+        ..theGroup.value = aGroup(createdBy: 'aru', visibility: visibility);
+      rankAll(groups, board());
+      await pumpGroups(tester, groups);
+      final invite = find.byIcon(Icons.person_add_alt_outlined);
+      expect(invite, mayInvite ? findsOneWidget : findsNothing);
+    });
+  }
+
+  testWidgets('an invite pasted into the search opens instead', (tester) async {
+    final groups = _outside();
+    await pumpGroups(tester, groups);
+    addTearDown(InviteInbox.instance.clear);
+    await tester.enterText(
+      find.byType(TextField),
+      'Join us https://numer.web.app/g/k7Qm2XpA',
+    );
+    await settle(tester);
+    expect(InviteInbox.instance.take(), 'k7Qm2XpA');
+    expect(find.textContaining('numer.web.app'), findsNothing);
+    expect(find.text('SEDS'), findsOneWidget);
   });
 
   testWidgets('members who have not studied yet are not nobody', (
@@ -82,7 +84,6 @@ void main() {
     rankAll(groups, [student('me', 0)]);
     await pumpGroups(tester, groups);
 
-    expect(find.text('CALC2026'), findsNothing);
     expect(find.text('Nobody else is here yet'), findsNothing);
   });
 
@@ -136,30 +137,6 @@ void main() {
     await settle(tester);
     expect(find.text('Calc study squad'), findsOneWidget);
     expect(find.text('You joined the group'), findsOneWidget);
-    await _wait(tester);
-  });
-
-  testWidgets('a wrong code says so and lets you try again', (tester) async {
-    final groups = _outside()
-      ..publicGroups.value = [aGroup(id: 'p', name: 'Algebra')]
-      ..failure = const JoinFailed('Incorrect join code.');
-    await pumpGroups(tester, groups);
-
-    await tester.tap(find.text('Join group'));
-    await settle(tester);
-    // nothing to send yet
-    await tester.tap(find.text('Join group').last);
-    await tester.pump();
-    expect(groups.calls, isEmpty);
-
-    await tester.enterText(find.byType(TextField).last, 'WRONG 123!');
-    await tester.pump();
-    await tester.tap(find.text('Join group').last);
-    await settle(tester);
-
-    expect(groups.calls, ['join p WRONG123']);
-    expect(find.text('This code does not work'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
     await _wait(tester);
   });
 
