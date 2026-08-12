@@ -169,11 +169,15 @@ A study module, shown when switched on for you.
 ### Study groups and leaderboards — `groups`
 
 - Students create, search and join **public** groups, at most 10 a day, or join **private** ones
-  with a join code. A new or changed join code has 8 to 64 letters and digits. Since 2.0.0,
-  creating a private group, or switching one to private, with a code of 4 to 7 characters fails,
-  while a group's older shorter code still works and can be saved unchanged.
+  by an invite link.
   A group has an owner, admins and members; admins manage it, and leaving or deleting a group
   asks first.
+- **Invite links:** admins share the link of a private group, any member that of a public one.
+  Opening it shows the group's name, description and member count before joining, and what
+  members will see. A private link works for 1, 7 or 30 days or until it is replaced, and
+  removing a member replaces it. An invite opened while signed out waits for the sign-in. A link
+  can also be pasted into the group search.
+- Versions before 2.0.0 join a private group by its older code only, until its link is replaced.
 - **Leaderboards** compare study time for today, this week (from Monday) and this month. Hidden
   courses are left out. The first three stand on a podium with a gold cup over the first place,
   the others follow in rows. A green light around a podium circle, or a green dot in a row,
@@ -182,15 +186,14 @@ A study module, shown when switched on for you.
   the time stored on the phone. The others see them after their next session.
 - **Member stats:** tapping a member shows their avatar, major, study goal, contact if they
   filled it in, and time per course for the chosen period, without hidden courses.
-- **Alone in a group:** a private group whose admin is its only member shows the join code to
-  copy and send.
+- **Alone in a group:** a line under the podium offers to invite friends.
 - **Nudges:** a member can send another a push message in the recipient's language, at most one
   per person per hour and 30 a day. A finger that cannot be
   used says why when it is tapped. Recipients can turn nudges off in Settings. Signing out removes
   the phone's push token, and a token stays only with the account that registered it last.
 - A group name or description with a word on the operator's list is replaced by the server
   shortly after it is saved: it returns to its earlier text, or the name becomes "Group" and
-  the description is emptied. The Groups tab shows the support address for complaints.
+  the description is emptied. Complaints go to the support address in Settings, About.
 
 ## Campus
 
@@ -355,7 +358,7 @@ then production runs older, wider rules.
 | Group statistics and leaderboard: name, avatar, time zone, study totals per period and day, without hidden courses or course names | read | read | no | no | public group: **any signed-in user**; private group: no |
 | Group member list | read as member | read | no | no | public group: **any signed-in user**; private group: no |
 | Group name and description | read as member | read | no | no | public group: any signed-in user; private group: no |
-| Private group join code | group admins | admins only; other members: no | no | no | no |
+| Private group invite link and older join code | group admins | admins only; other members: no | no | no | whoever has the link sees the group's name, description and member count |
 | Grades and semesters (the course itself is in the courses row) | read and edit | no | no | no | no |
 | Habits and habit history | read and edit | no | no | no | no |
 | Push tokens, group memberships list, nudge cooldowns | yes | no | no | no | no |

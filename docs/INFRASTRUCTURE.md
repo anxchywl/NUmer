@@ -382,7 +382,7 @@ The table is the order for a fresh project. For the current production rollout, 
 | 3 | Firestore rules, then watch denied requests for 24 hours (B-4) | they must find the collections full | Rollback: save the current rules from the console before deploying, then paste them back there and publish |
 | 4 | indexes | `sweepDeletedUsers` and `retryAccountEvents` query them | |
 | 5 | the remaining functions, with aggregates in shadow mode first (B-6) | see [Aggregates](#aggregates) | Rollback: set `AGG_INCREMENTAL=off` and redeploy |
-| 6 | `config/app` with every module off, then the app release | modules stay hidden | |
+| 6 | hosting (the invite page), `config/app` with every module off, then the app release | iOS and Android check the link files when the app is installed; modules stay hidden | `scripts/check_hosting.sh` stops the deploy until the Play signing fingerprint is set |
 | 7 | per module: back up, set its secrets, redeploy the backend | it must accept events before they are routed | |
 | 8 | add the module to `ACCOUNT_EVENT_TARGETS`, deploy functions | see [Account events](#account-events) | |
 | 9 | set its `baseUrl`, then open its flag in steps | see [Flags and base URLs](#flags-and-base-urls) | |
@@ -420,7 +420,7 @@ GCLOUD_PROJECT=numer-60744 FORCE_BACKFILL=1 node scripts/backfill_public_profile
 ```
 
 TTL policies are set in the Firestore console, not by a deploy: `nudgeLimits.expiresAt`,
-`joinAttempts.expiresAt`, `authCodes.ttlAt` (not `expiresAt`: a code's reset ticket outlives its
+`joinAttempts.expiresAt`, `groupInvites.expiresAt`, `authCodes.ttlAt` (not `expiresAt`: a code's reset ticket outlives its
 code), `authRateLimits.expiresAt`, `mailQueue.expiresAt`, `authAudit.expiresAt`,
 `deletedUsers.expiresAt`, `accountEvents.expiresAt` and `roleAudit.expiresAt`
 ([audit retention](#audit-retention)).
@@ -450,7 +450,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `groups/{groupId}` | signed in reads a public group, otherwise members and admins; the creator creates and deletes; admins edit; the count moves by one; `name` 1 to 60 characters, `description` at most 500, `visibility` `public` or `private`; the server replaces blocked words ([group text filter](#group-text-filter)) | group metadata |
 | `groups/{groupId}/members` | members and admins read, any signed-in user for a public group; users add themselves (installed versions only, see below); the creator changes roles; nobody but the creator removes the creator | membership and role |
 | `groups/{groupId}/invites` | no client reads or writes; admins may still delete through the group-wide delete | invites, unused |
-| `groups/{groupId}/secrets` | admins; a new `joinCode` is 8 to 64 letters and digits, an older shorter one may be saved unchanged | join code |
+| `groups/{groupId}/secrets` | admins; a new `joinCode` is 8 to 64 letters and digits, an older shorter one may be saved unchanged | join code of versions before 2.0.0 |
 | `groups/{groupId}/aggregates` | members read, any signed-in user for a public group; server writes; admins and the member delete | member statistics |
 | `users/{userId}` | any signed-in user gets, nobody lists, owner writes | account and profile |
 | `users/{userId}/aggregates` | owner and co-members read; server writes; owner deletes | `statistics` and `courseBreakdown` |
@@ -485,7 +485,8 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `feed` | signed in gets; server writes | `feed/current` |
 | `mailQueue` | server only | queued mail |
 | `nudgeLimits` | server only | nudge rate limits |
-| `joinAttempts` | server only | join code attempts and public joins per day |
+| `joinAttempts` | server only | join code attempts, links that did not open and joins per day |
+| `groupInvites` | server only | [invite links](#group-invite-links): the document id is the token of the link, with `groupId`, `lifetimeDays`, `wasPublic` and `expiresAt` |
 | `authCodes` | server only | email codes, as HMACs |
 | `authRateLimits` | server only | email code counters |
 | `authAudit` | server only | email code audit, hashes only |
@@ -495,12 +496,15 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `feedState` | server only | first-seen times of feed events |
 | `roleAudit` | server only | role changes; `expiresAt` one year after the entry |
 
-Two rules stay looser for installed versions, which cannot be changed:
+Three rules stay looser for installed versions, which cannot be changed:
 
 - A user may still create their own member document in a public group directly, without the
   daily limit, because 1.0.3 joins that way. 2.0.0 joins through `joinPublicGroup`, so the
   limit of 10 joins a day binds only 2.0.0 and later clients, and anyone who writes to
   Firestore directly is not limited, until the stage 2 rules close the direct branch.
+- Any signed-in user may list groups by name, private ones included, because the search of 1.0.3
+  does not filter by visibility. The search of 2.0.0 asks for public groups only, so stage 2 can
+  limit the list to them.
 - A tombstone may keep every session field, `notes` included, because installed versions push
   the whole session with `deleted: true`. 2.0.0 writes only `uid`, `deleted` and `updatedAt`
   and removes the rest (H-04), and `functions/scripts/strip_deleted_sessions.js` strips the
@@ -508,6 +512,26 @@ Two rules stay looser for installed versions, which cannot be changed:
   Once the older versions are gone, `validSessionTombstone` checks that the resulting document
   has no session field but those three; the changed keys include the removed ones, so the
   check is on the written document, not on `affectedKeys`.
+
+### Group invite links
+
+A link is `https://numer.web.app/g/<token>`, with a random token of 8 letters and digits. A group
+has one working link at a time, kept in `groupInvites`, which only the server reads.
+
+| | Private group | Public group |
+|---|---|---|
+| Who gets the link | admins | any member |
+| Works for | 1, 7 or 30 days, or until replaced; 7 at first | always |
+| Ends | when its time is over, when an admin replaces it, when a member is removed in the app (2.0.0 replaces it first) | when the group is deleted or becomes private |
+
+- Replacing a link also deletes the old join code of the group.
+- An unknown, ended and replaced link give one answer, so a guess learns nothing. An account may
+  try 30 wrong links and join 10 groups in a UTC day.
+- `previewGroupInvite` returns the name, description, member count and visibility, never who is
+  in the group.
+- The phone opens the app on the link through `apple-app-site-association` and `assetlinks.json`
+  in `hosting/public/.well-known/`. Where it does not, the page offers `numer://g/<token>` and the
+  store. The page names no group and loads nothing from other hosts.
 
 ### Cloud Functions (`functions/src/`)
 
@@ -524,7 +548,9 @@ user, except the three password reset ones.
 | `onGroupMemberWrite` | create or delete of a member, retried | `groups` | maintain `groupIndex` | none |
 | `onGroupWrite` | write of a group, retried | `groups` | replace a name or description that has a blocked word ([group text filter](#group-text-filter)) | `GROUP_BLOCKED_WORDS` |
 | `deleteGroupCallable` | callable | `groups` | delete a group with its members and aggregates | App Check list |
-| `joinPrivateGroup` | callable | `groups` | check the join code in a transaction and add the member | App Check list |
+| `joinPrivateGroup` | callable | `groups` | join by code, for versions before 2.0.0 | App Check list |
+| `getGroupInvite`, `updateGroupInvite` | callable | `groups` | the [invite link](#group-invite-links) of a group, its lifetime and its replacement | App Check list |
+| `previewGroupInvite`, `joinByInvite` | callable | `groups` | what a link leads to, and joining by it | App Check list |
 | `joinPublicGroup` | callable | `groups` | add the member to a public group, at most 10 joins per account per UTC day | App Check list |
 | `onUserProfileWrite` | write of a user, retried | `profiles` | mirror public fields into `publicProfiles` | none |
 | `sendNudge` | callable | `nudges` | store the nudge and send a localized push to every device token, 500 per request | App Check list |

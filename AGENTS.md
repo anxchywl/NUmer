@@ -44,6 +44,7 @@ packages/numer_ui/       # design tokens and components, shared with modules
 backend/numer_identity/  # python verifier for module backends
 functions/               # Cloud Functions (TypeScript)
 firestore/               # security rules and indexes
+hosting/                 # the page behind group invite links
 infra/                   # scripts the owner runs on the module host
 scripts/                 # checks, measurements and environment scripts
 ```
@@ -53,7 +54,8 @@ scripts/                 # checks, measurements and environment scripts
   `modules/` (registry, `openModule`), `launch/` (the picture above both loaders,
   [design](docs/DESIGN.md#73-launch)) and `app_state.dart`.
 - `lib/core/`: `config/` (remote flags, minimum build, About links), `data/` (Hive and sync),
-  `identity/` (ID tokens, `ModuleSession`), `modules/` (`ModuleDescriptor`),
+  `identity/` (ID tokens, `ModuleSession`), `links/` (invite links and the one waiting to open),
+  `modules/` (`ModuleDescriptor`),
   `notifications/`, `observability/` (crash reporting), `upcoming/` (items modules put on
   Home), `firebase_options.dart`, `startup_metrics.dart`.
 - `lib/shared/`: domain-agnostic widgets. Anything that names a domain model or does I/O does
@@ -221,7 +223,7 @@ it before writing or reading a collection.
 
 | Access | Collections |
 |--------|-------------|
-| Server only, denied to every client | `mailQueue`, `nudgeLimits`, `joinAttempts`, `authCodes`, `authRateLimits`, `authAudit`, `deletedUsers`, `accountEvents`, `announcements`, `feedState`, `roleAudit`, `users/{uid}/aggState` |
+| Server only, denied to every client | `mailQueue`, `nudgeLimits`, `joinAttempts`, `groupInvites`, `authCodes`, `authRateLimits`, `authAudit`, `deletedUsers`, `accountEvents`, `announcements`, `feedState`, `roleAudit`, `users/{uid}/aggState` |
 | Written by the server, readable by some clients | `groupIndex`, `publicProfiles`, `config`, `feed` |
 | Readable by co-members today | `users/{uid}/sessions`, `users/{uid}/courses` and `users/{uid}/aggregates`; the group member sheet still reads sessions and courses |
 
@@ -353,6 +355,9 @@ imperative, no period, subject line only, no trailers.
 - `APP_ENV` and the native Firebase config files must be switched together
   ([environments](docs/INFRASTRUCTURE.md#environments)).
 - `lib/core/firebase_options.dart` is edited by hand; regenerating it drops the staging options.
+- The invite address `numer.web.app` is written in `lib/core/links/invite_link.dart`, the iOS
+  entitlements, the Android manifest, `firebase.json` and the page;
+  `test/core/links/invite_link_test.dart` fails when they differ.
 - Only `Notifs.init` initialises the local notifications plugin; a second `initialize` call
   replaces the tap callback.
 - Session notification ids come from a fixed hash

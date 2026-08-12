@@ -28,7 +28,7 @@ Marketplace is NUmer's campus marketplace for students to sell, swap or give awa
 
 Events coordinators approve event requests before publication.
 
-Study group names and descriptions are filtered on the server against a word list. To report a group, use the support address at the bottom of the Groups tab.
+Study group names and descriptions are filtered on the server against a word list. To report a group, use the support address in Settings, About.
 
 Paste this with the notes above, and edit it if a module's state differs:
 

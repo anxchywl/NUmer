@@ -487,11 +487,10 @@ Section "About"
 ```
 NumerShellHeader   title: "Groups"    actions: avatar
 
-Group tile         name, your role                 action: settings, opens Manage group
+Group tile         name, your role                 actions: invite, settings
 Today, Week, Month with the dates under it
 Podium             second, first, third
 Row per member     place, avatar, name, time, finger
-Report line        opens the mail app
 ```
 
 - The columns and gaps are those of the redesigned tabs: 18 on each side, 14 between tiles.
@@ -510,7 +509,11 @@ Report line        opens the mail app
 - Manage group and Create group are pushed pages with their labels in `primary`. "Save changes"
   is grey until something changed. The owner's action in the bar deletes the group, everybody
   else's leaves it.
-- A private group asks for its code in a centred box with one field.
+- **Invite sheet:** who can join, the link in a tile that a tap copies, for a private group the
+  time switch with its end under it, "Share link", and "Replace link" as plain text. The switch
+  moves at once and goes back when the change fails.
+- **Join sheet:** centred, the group's name in `figure`, kind and members, description, "Join
+  group", and under it what members will see. A link that ended says so and how to get a new one.
 
 ### 4.7 Habits
 
