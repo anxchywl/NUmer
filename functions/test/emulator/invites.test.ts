@@ -11,6 +11,7 @@ import {
   updateGroupInvite,
 } from '../../src/groups/invites';
 import { joinsPerDay } from '../../src/groups/join_limit';
+import { joinPublicGroup } from '../../src/groups/join_public';
 
 const test = functionsTest();
 const noon = Date.UTC(2026, 10, 28, 12);
@@ -61,6 +62,22 @@ describe('group invites', () => {
     expect(invite.token).toMatch(/^[2-9A-HJ-NP-Za-km-z]{8}$/);
     expect(invite).toMatchObject({ lifetimeDays: 7, expiresAtMs: noon + 7 * day });
     expect(await get('own', 'one')).toEqual(invite);
+  });
+
+  it('refuses an account that is being deleted', async () => {
+    await seed('del');
+    await seed('del-pub', 'public');
+    await db.doc('groups/del/secrets/settings').set({ joinCode: 'CALC2026' });
+    await db.doc('deletedUsers/going').set({ status: 'pending' });
+    const { token } = await get('own', 'del');
+    const refused = { code: 'failed-precondition' };
+    await expect(join('going', token)).rejects.toMatchObject(refused);
+    await expect(test.wrap(joinPublicGroup)({ groupId: 'del-pub' }, as('going'))).rejects.toMatchObject(refused);
+    await expect(
+      test.wrap(joinPrivateGroup)({ groupId: 'del', joinCode: 'CALC2026' }, as('going')),
+    ).rejects.toMatchObject(refused);
+    expect(await isIn('going', 'del')).toBe(false);
+    expect(await count('del')).toBe(2);
   });
 
   it('lets only admins share a private group and members a public one', async () => {

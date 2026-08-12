@@ -522,8 +522,10 @@ has one working link at a time, kept in `groupInvites`, which only the server re
 |---|---|---|
 | Who gets the link | admins | any member |
 | Works for | 1, 7 or 30 days, or until replaced; 7 at first | always |
-| Ends | when its time is over, when an admin replaces it, when a member is removed in the app (2.0.0 replaces it first) | when the group is deleted or becomes private |
+| Ends | when its time is over, when an admin replaces it, when a member is removed (2.0.0 replaces it first, older versions do not) | when the group is deleted or becomes private |
 
+- When a private group becomes public, `onGroupWrite` turns its link into a public one and deletes
+  its old join code, so neither opens the group once it is private again.
 - Replacing a link also deletes the old join code of the group.
 - An unknown, ended and replaced link give one answer, so a guess learns nothing. An account may
   try 30 wrong links and join 10 groups in a UTC day.
@@ -546,7 +548,7 @@ user, except the three password reset ones.
 | `onCourseWrite` | write of a course | `aggregates` | recompute when visibility, name, colour or deletion changes | `AGG_INCREMENTAL`, `AGG_SHADOW_PERCENT` |
 | `onGroupMemberDelete` | delete of a member | `groups` | clean up membership associations | none |
 | `onGroupMemberWrite` | create or delete of a member, retried | `groups` | maintain `groupIndex` | none |
-| `onGroupWrite` | write of a group, retried | `groups` | replace a name or description that has a blocked word ([group text filter](#group-text-filter)) | `GROUP_BLOCKED_WORDS` |
+| `onGroupWrite` | write of a group, retried | `groups` | replace a name or description that has a blocked word ([group text filter](#group-text-filter)); close the private links of a group that becomes public | `GROUP_BLOCKED_WORDS` |
 | `deleteGroupCallable` | callable | `groups` | delete a group with its members and aggregates | App Check list |
 | `joinPrivateGroup` | callable | `groups` | join by code, for versions before 2.0.0 | App Check list |
 | `getGroupInvite`, `updateGroupInvite` | callable | `groups` | the [invite link](#group-invite-links) of a group, its lifetime and its replacement | App Check list |

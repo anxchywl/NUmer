@@ -38,6 +38,44 @@ describe('onGroupWrite', () => {
     testEnv.cleanup();
   });
 
+  describe('a private group that becomes public', () => {
+    const hidden = { ...clean, visibility: 'private' };
+    const invite = (token: string) => db.collection('groupInvites').doc(token);
+    const code = groupRef.collection('secrets').doc('settings');
+    const later = () => new Date(Date.now() + 60_000).toISOString();
+    const link = (expiresAt: Date | null) => ({ groupId: groupRef.id, lifetimeDays: 7, wasPublic: false, expiresAt });
+
+    it('makes its link a public one and drops the ended link and the code', async () => {
+      await invite('openLnk2').set(link(new Date(Date.now() + 3600_000)));
+      await invite('pastLnk2').set(link(new Date(Date.now() - 3600_000)));
+      await code.set({ joinCode: 'CALC2026' });
+
+      await write(clean, hidden, later());
+
+      expect((await invite('openLnk2').get()).data()).toMatchObject({
+        wasPublic: true,
+        lifetimeDays: 0,
+        expiresAt: null,
+      });
+      expect((await invite('pastLnk2').get()).exists).toBe(false);
+      expect((await code.get()).data()?.joinCode).toBeUndefined();
+    });
+
+    it('leaves a link and a code made after a late event alone', async () => {
+      await invite('newLnk22').set(link(null));
+      await code.set({ joinCode: 'NEW12026' });
+
+      await write(hidden, hidden);
+      await wrapped(testEnv.makeChange(snapshot(hidden), snapshot(clean)), {
+        params: { groupId: groupRef.id },
+        timestamp: new Date(Date.now() - 60_000).toISOString(),
+      });
+
+      expect((await invite('newLnk22').get()).data()?.wasPublic).toBe(false);
+      expect((await code.get()).data()?.joinCode).toBe('NEW12026');
+    });
+  });
+
   it('leaves a clean group unchanged', async () => {
     await expect(write(clean)).resolves.toEqual(clean);
   });

@@ -2,8 +2,9 @@ import * as functions from 'firebase-functions/v1';
 import { db } from '../shared/admin';
 import { requireAppCheck } from '../shared/app_check';
 import { clock } from '../shared/clock';
+import { deletionMarkerRef } from '../shared/user_writes';
 import { assertId } from '../shared/validation';
-import { addMember, membershipRef } from './add_member';
+import { addMember, membershipRef, refuseDeleted } from './add_member';
 import { countJoin, joinCounterRef } from './join_limit';
 
 export const joinPublicGroup = functions.https.onCall(async (data, context) => {
@@ -17,10 +18,11 @@ export const joinPublicGroup = functions.https.onCall(async (data, context) => {
   const now = clock.now();
 
   await db.runTransaction(async (txn) => {
-    const [group, membership, counter] = await txn.getAll(
+    const [group, membership, counter, marker] = await txn.getAll(
       db.collection('groups').doc(groupId),
       membershipRef(uid, groupId),
       joinCounterRef(uid, now),
+      deletionMarkerRef(uid),
     );
     if (!group.exists) {
       throw new functions.https.HttpsError('not-found', 'Group not found');
@@ -29,6 +31,7 @@ export const joinPublicGroup = functions.https.onCall(async (data, context) => {
       throw new functions.https.HttpsError('failed-precondition', 'This group is private.');
     }
     if (membership.exists) return;
+    refuseDeleted(marker);
     countJoin(txn, counter, now);
     addMember(txn, group, uid);
   });

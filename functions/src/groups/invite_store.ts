@@ -77,10 +77,25 @@ export function writeInvite(
   return { token, lifetimeDays, expiresAtMs };
 }
 
+const secretsRef = (groupId: string) =>
+  db.collection('groups').doc(groupId).collection('secrets').doc('settings');
+
 // versions before links let people in with a code, which nobody can see or change any more
 export const dropJoinCode = (txn: Txn, groupId: string) =>
-  txn.set(
-    db.collection('groups').doc(groupId).collection('secrets').doc('settings'),
-    { joinCode: admin.firestore.FieldValue.delete() },
-    { merge: true },
-  );
+  txn.set(secretsRef(groupId), { joinCode: admin.firestore.FieldValue.delete() }, { merge: true });
+
+// removing somebody from a public group replaces no link, so what they know from its private
+// time must not open it once it is private again
+export async function openToPublic(groupId: string, becamePublicMs: number) {
+  const isOlder = (doc: Snapshot) => doc.exists && doc.updateTime!.toMillis() < becamePublicMs;
+  await db.runTransaction(async (txn) => {
+    const invites = (await readInvites(txn, groupId)).filter(isOlder);
+    const secrets = await txn.get(secretsRef(groupId));
+    for (const invite of invites) {
+      const ends = invite.data()?.expiresAt as admin.firestore.Timestamp | null | undefined;
+      if (ends && ends.toMillis() <= clock.now()) txn.delete(invite.ref);
+      else txn.update(invite.ref, { wasPublic: true, lifetimeDays: 0, expiresAt: null });
+    }
+    if (isOlder(secrets)) dropJoinCode(txn, groupId);
+  });
+}

@@ -3,8 +3,9 @@ import * as admin from 'firebase-admin';
 import { db } from '../shared/admin';
 import { requireAppCheck } from '../shared/app_check';
 import { clock, utcDayKey } from '../shared/clock';
+import { deletionMarkerRef } from '../shared/user_writes';
 import { assertId } from '../shared/validation';
-import { addMember, membershipRef } from './add_member';
+import { addMember, membershipRef, refuseDeleted } from './add_member';
 import {
   defaultLifetime,
   dropJoinCode,
@@ -139,13 +140,15 @@ export const joinByInvite = functions.https.onCall(async (data, context) => {
     const invite = await txn.get(inviteRef(token));
     if (!invite.exists) return undefined;
     const id = invite.data()?.groupId as string;
-    const [group, membership, counter] = await txn.getAll(
+    const [group, membership, counter, marker] = await txn.getAll(
       db.collection('groups').doc(id),
       membershipRef(uid, id),
       joinCounterRef(uid, now),
+      deletionMarkerRef(uid),
     );
     if (group.exists && membership.exists) return id;
     if (!isInviteOpen(invite, group)) return undefined;
+    refuseDeleted(marker);
     countJoin(txn, counter, now);
     addMember(txn, group, uid);
     return id;

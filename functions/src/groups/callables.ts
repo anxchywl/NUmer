@@ -4,8 +4,9 @@ import { timingSafeEqual } from 'crypto';
 import { db } from '../shared/admin';
 import { requireAppCheck } from '../shared/app_check';
 import { clock, utcDayKey } from '../shared/clock';
+import { deletionMarkerRef } from '../shared/user_writes';
 import { assertId, assertString } from '../shared/validation';
-import { addMember, membershipRef } from './add_member';
+import { addMember, membershipRef, refuseDeleted } from './add_member';
 import { deleteGroupCascade } from './cleanup';
 
 const maxUserAttempts = 5;
@@ -134,7 +135,7 @@ export const joinPrivateGroup = functions.https.onCall(async (data, context) => 
         throw new functions.https.HttpsError('failed-precondition', 'This group is not private. You can join it directly.');
       }
 
-      const membershipSnap = await txn.get(membershipRef(uid, groupId));
+      const [membershipSnap, marker] = await txn.getAll(membershipRef(uid, groupId), deletionMarkerRef(uid));
       if (membershipSnap.exists) {
         return true; // already a member, nothing else to do
       }
@@ -144,6 +145,7 @@ export const joinPrivateGroup = functions.https.onCall(async (data, context) => 
       if (!codesMatch(secret.data()?.joinCode, joinCode)) {
         return false;
       }
+      refuseDeleted(marker);
       addMember(txn, groupSnap, uid);
       return true;
     });
