@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/color_picker_button.dart';
+import 'package:numer_app/shared/widgets/custom_color_picker.dart';
 import 'package:numer_app/shared/widgets/step_button.dart';
 import 'package:numer_app/shared/widgets/underlined_field.dart';
 

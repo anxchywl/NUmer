@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:numer_app/features/account/models/profile_avatar.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/color_picker_button.dart';
+import 'package:numer_app/shared/widgets/custom_color_picker.dart';
 
 class ProfileAvatarChip extends StatelessWidget {
   const ProfileAvatarChip({
