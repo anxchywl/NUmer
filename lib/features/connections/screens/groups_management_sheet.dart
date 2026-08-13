@@ -85,22 +85,15 @@ class _GroupsManagementSheetState extends State<GroupsManagementSheet> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(24, 16, 8, 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  AppLocalizations.of(context)!.manageGroupsTitle,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.close),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ],
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              AppLocalizations.of(context)!.manageGroupsTitle,
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            ),
           ),
         ),
         const Divider(height: 1),

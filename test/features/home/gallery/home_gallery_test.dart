@@ -122,6 +122,41 @@ void main() {
     expect(find.byType(HomeGalleryWall), findsOneWidget);
   });
 
+  testWidgets('a tap outside closes it from the sizes too', (tester) async {
+    _size(tester, const Size(390, 844));
+    final home = HomeHarness();
+    await home.pump(tester);
+    await _open(tester, home);
+    await tester.tap(find.text('Habits').last);
+    await _wait(tester);
+
+    await tester.tapAt(const Offset(195, 60));
+    await _wait(tester);
+
+    expect(find.byType(HomeGallerySizes), findsNothing);
+    expect(find.byType(HomeGalleryWall), findsNothing);
+  });
+
+  testWidgets('a swipe down or a tap outside closes it, without a cross', (
+    tester,
+  ) async {
+    _size(tester, const Size(390, 844));
+    final home = HomeHarness();
+    await home.pump(tester);
+
+    await _open(tester, home);
+    expect(find.byIcon(Icons.close), findsNothing);
+    await tester.fling(find.text('Add widget'), const Offset(0, 400), 1500);
+    await _wait(tester);
+    expect(find.byType(HomeGalleryWall), findsNothing);
+
+    await _open(tester, home);
+    expect(find.byType(HomeGalleryWall), findsOneWidget);
+    await tester.tapAt(const Offset(195, 60));
+    await _wait(tester);
+    expect(find.byType(HomeGalleryWall), findsNothing);
+  });
+
   testWidgets('with reduced motion adding shows the tile at once', (
     tester,
   ) async {

@@ -630,6 +630,10 @@ except in Home and Groups, which ask in the small centred box of `showConfirmBox
 
 **Focus mode (owner rule, every sheet or dialog with a text field).** While the keyboard is up,
 the sheet keeps only the active field: its label and the field. Everything else (title,
+A sheet or bubble has no close cross. A swipe down or a tap outside closes it, from any
+step (`SheetStepsScope`), while back goes one step back. A cross stays only
+where it clears or removes something, such as search text or a photo.
+
 helper text, other fields, gaps, secondary actions) folds away, and the sheet's actions are
 replaced by one primary button, "Done" (or the form's own submit when only one field
 exists). Done dismisses the keyboard and the whole form returns. Folding and the button swap
