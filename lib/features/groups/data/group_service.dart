@@ -52,7 +52,9 @@ class GroupService {
       return Stream.value([]);
     }
 
+    // private groups are found by their invite alone
     return _groupsRef
+        .where('visibility', isEqualTo: GroupVisibility.public.label)
         .orderBy('name')
         .startAt([query])
         .endAt(['$query\uf8ff'])
@@ -894,11 +896,11 @@ class GroupService {
         });
   }
 
-  Future<void> createGroup({
+  // returns the id of the new group
+  Future<String> createGroup({
     required String name,
     required String description,
     required GroupVisibility visibility,
-    String? joinCode,
   }) async {
     final uid = _requireUserId();
 
@@ -922,15 +924,6 @@ class GroupService {
       'memberCount': 1,
     });
 
-    if (visibility == GroupVisibility.private) {
-      if (joinCode == null || !RegExp(r'^[a-zA-Z0-9]+$').hasMatch(joinCode)) {
-        throw StateError('Invalid join code. Must be alphanumeric.');
-      }
-      batch.set(groupRef.collection('secrets').doc('settings'), {
-        'joinCode': joinCode,
-      });
-    }
-
     batch.set(groupRef.collection('members').doc(uid), {
       'role': GroupRole.admin.label,
       'joinedAt': joinedAt,
@@ -943,24 +936,7 @@ class GroupService {
       'groupIds': FieldValue.arrayUnion([groupRef.id]),
     }, SetOptions(merge: true));
     await batch.commit();
-  }
-
-  Future<void> joinPrivateGroup(String groupId, String joinCode) async {
-    try {
-      final callable = FirebaseFunctions.instance.httpsCallable(
-        'joinPrivateGroup',
-      );
-      await callable.call({'groupId': groupId, 'joinCode': joinCode});
-    } on FirebaseFunctionsException catch (e) {
-      if (e.code == 'failed-precondition' ||
-          (e.message?.contains('not private') ?? false)) {
-        await joinGroup(groupId);
-        return;
-      }
-      throw joinFailure(e, privateGroup: true);
-    } catch (e) {
-      rethrow;
-    }
+    return groupRef.id;
   }
 
   // the server limits public joins per account per day
@@ -986,7 +962,6 @@ class GroupService {
     String? name,
     String? description,
     GroupVisibility? visibility,
-    String? joinCode,
   }) async {
     final uid = _requireUserId();
 
@@ -1023,18 +998,6 @@ class GroupService {
 
     final batch = _firestore.batch();
     batch.update(_groupsRef.doc(groupId), updates);
-
-    if (joinCode != null) {
-      if (!RegExp(r'^[a-zA-Z0-9]+$').hasMatch(joinCode)) {
-        throw StateError('Invalid join code. Must be alphanumeric.');
-      }
-
-      batch.set(
-        _groupsRef.doc(groupId).collection('secrets').doc('settings'),
-        {'joinCode': joinCode},
-        SetOptions(merge: true),
-      );
-    } else if (visibility == GroupVisibility.public) {}
 
     await batch.commit();
   }
@@ -1253,18 +1216,5 @@ class GroupService {
       throw StateError('You must be signed in to manage groups');
     }
     return uid;
-  }
-
-  Future<String?> getGroupJoinCode(String groupId) async {
-    final uid = _requireUserId();
-
-    await _ensureIsAdmin(uid: uid, groupId: groupId);
-
-    final snap = await _groupsRef
-        .doc(groupId)
-        .collection('secrets')
-        .doc('settings')
-        .get();
-    return snap.data()?['joinCode'] as String?;
   }
 }

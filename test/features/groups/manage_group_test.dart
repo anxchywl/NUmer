@@ -12,19 +12,26 @@ Finder _tooltip(String text) => find.byWidgetPredicate(
 );
 
 // opens over the tab, so closing it leaves something behind
-Future<FakeAuth> _open(WidgetTester tester, FakeGroups groups) async {
+Future<FakeAuth> _open(
+  WidgetTester tester,
+  FakeGroups groups, {
+  FakeInvites? invites,
+}) async {
   final auth = await pumpGroups(
     tester,
     groups,
     size: const Size(390, 1600),
+    invites: invites,
     home: Builder(
-      builder: (context) => TextButton(
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => const ManageGroupScreen(groupId: 'g1'),
+      builder: (context) => Scaffold(
+        body: TextButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const ManageGroupScreen(groupId: 'g1'),
+            ),
           ),
+          child: const Text('under'),
         ),
-        child: const Text('under'),
       ),
     ),
   );
@@ -63,73 +70,24 @@ void main() {
     await tester.tap(_save);
     await settle(tester);
 
-    expect(groups.calls, ['update New name|Calculus II together|private|null']);
+    expect(groups.calls, ['update New name|Calculus II together|private']);
     await tester.pump(const Duration(seconds: 6));
   });
 
-  testWidgets('an empty name and a short code are refused in place', (
-    tester,
-  ) async {
+  testWidgets('an empty name is refused in place', (tester) async {
     final groups = _group();
     await _open(tester, groups);
     await tester.enterText(_name, '  ');
-    await tester.enterText(find.byType(TextField).last, 'ABC');
     await tester.pump();
     await tester.tap(_save);
     await settle(tester);
 
     expect(groups.calls, isEmpty);
     expect(find.text('Enter a name for your group'), findsOneWidget);
-    expect(find.textContaining('8'), findsWidgets);
 
     await tester.enterText(_name, 'Name');
     await tester.pump();
     expect(find.text('Enter a name for your group'), findsNothing);
-  });
-
-  testWidgets('an old short code stays while it is not edited', (tester) async {
-    final groups = _group()..code = 'ABC1';
-    await _open(tester, groups);
-    await tester.enterText(_name, 'Renamed');
-    await tester.pump();
-    await tester.tap(_save);
-    await settle(tester);
-
-    expect(groups.calls, ['update Renamed|Calculus II together|private|null']);
-    await tester.pump(const Duration(seconds: 6));
-  });
-
-  testWidgets('a code that could not be read does not block a rename', (
-    tester,
-  ) async {
-    final groups = _group()..code = null;
-    await _open(tester, groups);
-    await tester.enterText(_name, 'Renamed');
-    await tester.pump();
-    await tester.tap(_save);
-    await settle(tester);
-
-    expect(groups.calls, ['update Renamed|Calculus II together|private|null']);
-    await tester.pump(const Duration(seconds: 6));
-  });
-
-  testWidgets('going private needs a code', (tester) async {
-    final groups = _group(visibility: GroupVisibility.public);
-    await _open(tester, groups);
-    await tester.tap(find.text('Private'));
-    await settle(tester);
-    await tester.tap(_save);
-    await settle(tester);
-    expect(groups.calls, isEmpty);
-
-    await tester.enterText(find.byType(TextField).last, 'NEWCODE1');
-    await tester.pump();
-    await tester.tap(_save);
-    await settle(tester);
-    expect(groups.calls, [
-      'update Calc study squad|Calculus II together|private|NEWCODE1',
-    ]);
-    await tester.pump(const Duration(seconds: 6));
   });
 
   testWidgets('a rename from elsewhere shows, an edit here stays', (
@@ -182,14 +140,57 @@ void main() {
     expect(groups.calls, ['leave']);
     expect(find.byType(ManageGroupScreen), findsNothing);
     expect(find.text('under'), findsOneWidget);
+    expect(find.text('You left Calc study squad'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
   });
 
-  testWidgets('a member reads the settings but never the code', (tester) async {
+  testWidgets('leaving says how to come back', (tester) async {
+    for (final (visibility, note) in [
+      (GroupVisibility.private, 'You will need an invite to come back.'),
+      (GroupVisibility.public, 'You can join again at any time.'),
+    ]) {
+      await _open(tester, _group(owner: 'aru', visibility: visibility));
+      await tester.tap(_tooltip('Leave group'));
+      await settle(tester);
+      expect(find.text(note), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('removing somebody closes the link they know first', (
+    tester,
+  ) async {
+    final groups = _group();
+    final invites = FakeInvites()..answer = Completer();
+    await _open(tester, groups, invites: invites);
+    Future<void> remove() async {
+      await tester.tap(find.byIcon(Icons.remove_circle_outline).last);
+      await settle(tester);
+      expect(find.textContaining('link will be replaced'), findsOneWidget);
+      await tester.tap(find.text('Remove'));
+      await settle(tester);
+    }
+
+    await remove();
+    expect(invites.calls, ['replace']);
+    expect(groups.calls, isEmpty);
+    invites.answer!.complete();
+    await settle(tester);
+    expect(groups.calls, ['remove tim']);
+    await tester.pump(const Duration(seconds: 6));
+
+    invites.failure = Exception('offline');
+    await remove();
+    expect(groups.calls, ['remove tim']);
+    await tester.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('a member reads the settings and cannot invite', (tester) async {
     final groups = _group(role: GroupRole.member, owner: 'aru');
     await _open(tester, groups);
 
     expect(tester.widget<TextField>(_name).enabled, isFalse);
-    expect(find.text('Group code'), findsNothing);
+    expect(find.text('Invite friends'), findsNothing);
     expect(find.byIcon(Icons.remove_circle_outline), findsNothing);
     expect(_isSavable(tester), isFalse);
   });
@@ -214,6 +215,7 @@ void main() {
     await settle(tester);
     expect(find.text('under'), findsOneWidget);
     expect(find.byType(ManageGroupScreen), findsNothing);
+    await tester.pump(const Duration(seconds: 6));
   });
 
   testWidgets('a failed delete says so and gives the button back', (

@@ -2,6 +2,7 @@ import * as functions from 'firebase-functions/v1';
 import * as admin from 'firebase-admin';
 import { db } from '../shared/admin';
 import { isStaleEvent } from '../shared/event_age';
+import { openToPublic } from './invite_store';
 import { hasBlockedWord, loadBlockedWords } from './blocked_words';
 
 // read at load time so that an invalid list fails the deploy
@@ -47,9 +48,14 @@ export const onGroupWrite = functions
   .firestore.document('groups/{groupId}')
   .onWrite(async (change, context) => {
     const after = change.after.data();
-    if (!after || blockedFields(after).length === 0) return;
+    if (!after) return;
+    const becamePublic = change.before.data()?.visibility === 'private' && after.visibility === 'public';
+    const isBlocked = blockedFields(after).length > 0;
+    if (!becamePublic && !isBlocked) return;
     if (isStaleEvent(context, 'onGroupWrite')) return;
     const { groupId } = context.params;
+    if (becamePublic) await openToPublic(groupId, Date.parse(context.timestamp));
+    if (!isBlocked) return;
     const replaced = await replaceBlockedText(db.collection('groups').doc(groupId), change.before.data());
     if (replaced.length === 0) return;
     // the text itself is user content and stays out of the logs

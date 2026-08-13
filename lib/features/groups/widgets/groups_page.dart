@@ -79,10 +79,10 @@ class _GroupsPageState extends State<GroupsPage> {
 }
 
 // closes the page of this context with whatever it opened, and never the page under it
-void closeGroupsPage(BuildContext context) {
+void closeGroupsPage<T>(BuildContext context, [T? result]) {
   final route = ModalRoute.of(context);
   if (route == null || !route.isActive) return;
   Navigator.of(context)
     ..popUntil((other) => identical(other, route))
-    ..pop();
+    ..pop(result);
 }

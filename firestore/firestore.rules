@@ -172,6 +172,8 @@ service cloud.firestore {
 
     // Groups collection
     match /groups/{groupId} {
+      // 1.0.3 searches by name without a filter, which also lists private groups; stage 2 ends
+      // that with a list rule for public groups alone, 2.0.0 already asks for nothing else
       allow read: if isSignedIn() && (
         resource == null ||
         !('visibility' in resource.data) ||
@@ -415,6 +417,10 @@ service cloud.firestore {
 
     // server only
     match /nudgeLimits/{docId} {
+      allow read, write: if false;
+    }
+
+    match /groupInvites/{docId} {
       allow read, write: if false;
     }
 

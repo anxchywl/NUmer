@@ -26,6 +26,7 @@ import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/firebase_options.dart';
 import 'package:numer_app/core/identity/id_token_provider.dart';
 import 'package:numer_app/core/identity/module_session.dart';
+import 'package:numer_app/core/links/link_receiver.dart';
 import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/core/notifications/notification_permission.dart';
 import 'package:numer_app/core/notifications/notifications.dart';
@@ -118,7 +119,7 @@ Future<void> startCrashReporting(
 
 // app entrypoint, preloads the stored theme then mounts the bootstrap widget
 Future<void> startApp() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  LinkReceiver.start(WidgetsFlutterBinding.ensureInitialized());
   StartupMetrics.markAppStart();
 
   // Preload stored theme to avoid initial flicker to system theme.
@@ -302,13 +303,12 @@ class NumerBootstrapApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: Builder(
-        builder: (context) => LoadingScreen(
-          message:
-              AppLocalizations.of(context)?.loadingProfile ??
-              'Loading your profile',
-          quiet: LaunchScope.stageOf(context).hidesPage,
-        ),
+      // no navigator, it would look for a page named like the link that started the app
+      builder: (context, _) => LoadingScreen(
+        message:
+            AppLocalizations.of(context)?.loadingProfile ??
+            'Loading your profile',
+        quiet: LaunchScope.stageOf(context).hidesPage,
       ),
     );
   }
@@ -335,6 +335,7 @@ class NumerBootstrapApp extends StatelessWidget {
           create: (context) =>
               GroupService(profileSource: context.read<PublicProfileSource>()),
         ),
+        Provider<GroupInvites>.value(value: const GroupInvites()),
         Provider<HabitService>(create: (_) => HabitService()),
         ChangeNotifierProvider<HomeLayoutStore>(
           create: (_) => HomeLayoutStore(prefs),

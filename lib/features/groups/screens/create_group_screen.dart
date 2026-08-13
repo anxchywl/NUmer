@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
@@ -6,8 +8,8 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 
 import '../data/group_service.dart';
+import '../invites/invite_sheet.dart';
 import '../models/group.dart';
-import '../models/join_code.dart';
 import '../widgets/form/group_field.dart';
 import '../widgets/form/visibility_cards.dart';
 import '../widgets/group_button.dart';
@@ -23,50 +25,47 @@ class CreateGroupScreen extends StatefulWidget {
 class _CreateGroupScreenState extends State<CreateGroupScreen> {
   final _name = TextEditingController();
   final _description = TextEditingController();
-  final _code = TextEditingController();
   GroupVisibility _visibility = GroupVisibility.public;
   String? _nameError;
-  String? _codeError;
   bool _isSaving = false;
-
-  bool get _isPrivate => _visibility == GroupVisibility.private;
 
   @override
   void dispose() {
     _name.dispose();
     _description.dispose();
-    _code.dispose();
     super.dispose();
   }
 
   bool _check(AppLocalizations l10n) {
-    final code = _code.text;
     setState(() {
       _nameError = _name.text.trim().isEmpty ? l10n.groupNameRequired : null;
-      _codeError = !_isPrivate || isJoinCodeLongEnough(code)
-          ? null
-          : code.isEmpty
-          ? l10n.codeRequired
-          : l10n.joinCodeTooShort;
     });
-    return _nameError == null && _codeError == null;
+    return _nameError == null;
   }
 
   Future<void> _create() async {
     final l10n = AppLocalizations.of(context)!;
     if (_isSaving || !_check(l10n)) return;
     FocusScope.of(context).unfocus();
+    final under = Navigator.of(context).context;
     setState(() => _isSaving = true);
     try {
-      await context.read<GroupService>().createGroup(
+      final id = await context.read<GroupService>().createGroup(
         name: _name.text.trim(),
         description: _description.text.trim(),
         visibility: _visibility,
-        joinCode: _isPrivate ? _code.text : null,
       );
       if (!mounted) return;
-      showAppMessage(context, l10n.createGroupDone);
       closeGroupsPage(context);
+      if (!under.mounted) return;
+      // a group starts with the people you bring
+      unawaited(
+        showInviteSheet(
+          under,
+          groupId: id,
+          isPublic: _visibility == GroupVisibility.public,
+        ),
+      );
     } on Object {
       if (!mounted) return;
       showAppMessage(context, l10n.createGroupFailed, isError: true);
@@ -104,7 +103,8 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                 onSelect: (visibility) =>
                     setState(() => _visibility = visibility),
               ),
-              NumerFocusFold(hidden: !_isPrivate, child: _codeField(l10n)),
+              const SizedBox(height: NumerSpace.md),
+              VisibilityNote(_visibility),
               const SizedBox(height: 40),
               GroupButton(
                 label: l10n.createGroupAction,
@@ -154,26 +154,4 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
       ),
     ];
   }
-
-  Widget _codeField(AppLocalizations l10n) => Padding(
-    padding: const EdgeInsets.only(top: 14),
-    child: TextField(
-      controller: _code,
-      autocorrect: false,
-      enableSuggestions: false,
-      inputFormatters: joinCodeInputFormatters,
-      style: context.text.heading.copyWith(fontWeight: FontWeight.w400),
-      decoration: groupFieldDecoration(
-        context,
-        label: l10n.createGroupCode,
-        hint: l10n.joinCodeHint,
-        helper: l10n.createGroupCodeNote,
-        error: _codeError,
-        icon: Icons.key,
-      ),
-      onChanged: (_) {
-        if (_codeError != null) setState(() => _codeError = null);
-      },
-    ),
-  );
 }

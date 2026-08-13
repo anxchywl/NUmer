@@ -7,6 +7,8 @@ import 'package:numer_app/app/numer_app.dart';
 import 'package:numer_app/app/routes.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/identity/module_session.dart';
+import 'package:numer_app/core/links/invite_inbox.dart';
+import 'package:numer_app/core/links/link_receiver.dart';
 import 'package:numer_app/core/notifications/notification_payload.dart';
 import 'package:numer_app/core/notifications/notification_taps.dart';
 import 'package:numer_app/core/observability/crash_reporter.dart';
@@ -151,6 +153,8 @@ Future<void> _settle(WidgetTester tester) async {
 void main() {
   useGradusStorage();
   tearDown(NotificationTaps.instance.clear);
+  tearDown(InviteInbox.instance.clear);
+  tearDown(() => LinkReceiver.stop(TestWidgetsFlutterBinding.instance));
 
   testWidgets('coming back to the app checks for a new day', (tester) async {
     await _pumpApp(tester, _Auth());
@@ -274,5 +278,96 @@ void main() {
     expect(cancelled, [UpcomingStore.notificationIdOf('clavis:u1')]);
     expect(upcoming.upcoming('u1'), isEmpty);
     expect(upcoming.upcoming('u2'), hasLength(1));
+  });
+
+  Future<void> openLink(WidgetTester tester, String link) async {
+    await tester.binding.handlePushRoute(link);
+    await _settle(tester);
+  }
+
+  testWidgets('a link waits for the shell and is no page', (tester) async {
+    LinkReceiver.start(tester.binding);
+    await _pumpApp(tester, _Auth());
+    await openLink(tester, 'https://numer.web.app/g/k7Qm2XpA');
+    await openLink(tester, 'https://numer.web.app/other');
+
+    expect(tester.takeException(), isNull);
+    expect(rootNavigatorKey.currentState!.canPop(), isFalse);
+    expect(InviteInbox.instance.take(), 'k7Qm2XpA');
+  });
+
+  testWidgets('a link can start the app', (tester) async {
+    tester.platformDispatcher.defaultRouteNameTestValue =
+        'https://numer.web.app/g/k7Qm2XpA';
+    addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+    LinkReceiver.start(tester.binding);
+    await _pumpApp(tester, _Auth());
+
+    expect(tester.takeException(), isNull);
+    expect(rootNavigatorKey.currentState!.canPop(), isFalse);
+    expect(InviteInbox.instance.take(), 'k7Qm2XpA');
+  });
+
+  testWidgets('an invite survives signing in but not a change of account', (
+    tester,
+  ) async {
+    final auth = _Auth(uid: null);
+    await _pumpApp(tester, auth);
+    InviteInbox.instance.add('k7Qm2XpA');
+    auth.become(null);
+    await _settle(tester);
+    expect(find.text('Sign in to open your invite'), findsOneWidget);
+
+    auth.become('u1');
+    await _settle(tester);
+    expect(InviteInbox.instance.hasPending, isTrue);
+
+    auth.become('u2');
+    await _settle(tester);
+    expect(InviteInbox.instance.hasPending, isFalse);
+    await tester.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('a link reaches the inbox before the app is ready', (
+    tester,
+  ) async {
+    LinkReceiver.start(tester.binding);
+    await tester.pumpWidget(
+      MaterialApp(builder: (_, _) => const SizedBox.shrink()),
+    );
+    await openLink(tester, 'numer://g/k7Qm2XpA');
+
+    expect(tester.takeException(), isNull);
+    expect(InviteInbox.instance.take(), 'k7Qm2XpA');
+  });
+
+  for (final (next, isKept) in [('u1', true), ('u2', false)]) {
+    testWidgets('an invite waiting at a sign out is there for $next: '
+        '$isKept', (tester) async {
+      final auth = _Auth();
+      await _pumpApp(tester, auth);
+      InviteInbox.instance.add('k7Qm2XpA');
+      auth.become(null);
+      await _settle(tester);
+      expect(find.text('Sign in to open your invite'), findsOneWidget);
+
+      auth.become(next);
+      await _settle(tester);
+      expect(InviteInbox.instance.hasPending, isKept);
+      await tester.pump(const Duration(seconds: 6));
+    });
+  }
+
+  testWidgets('an invite opened after a sign out is for whoever signs in', (
+    tester,
+  ) async {
+    final auth = _Auth();
+    await _pumpApp(tester, auth);
+    auth.become(null);
+    await _settle(tester);
+    InviteInbox.instance.add('k7Qm2XpA');
+    auth.become('u2');
+    await _settle(tester);
+    expect(InviteInbox.instance.hasPending, isTrue);
   });
 }

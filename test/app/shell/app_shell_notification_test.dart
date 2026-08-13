@@ -10,7 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'shell_fakes.dart';
 
-class _ReflectionState extends FakeShellState {
+class ReflectionState extends FakeShellState {
   final _pending = <({String sessionId, int duration})>[];
 
   void finishSession() {
@@ -127,7 +127,7 @@ void main() {
   });
 
   testWidgets('a tap waits until the reflection sheet closes', (tester) async {
-    final state = _ReflectionState();
+    final state = ReflectionState();
     await pumpShell(tester, await _config(), registry: [_module], state: state);
     await tester.pump();
     state.finishSession();

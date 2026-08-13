@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
@@ -7,11 +9,13 @@ import 'package:numer_app/app/shell/notification_routing.dart';
 import 'package:numer_app/app/shell/shell_hooks.dart';
 import 'package:numer_app/app/shell/shell_tabs.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
+import 'package:numer_app/core/links/invite_inbox.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/core/notifications/notification_payload.dart';
 import 'package:numer_app/core/notifications/notification_taps.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
+import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/features/study/study.dart';
 import 'package:numer_app/shared/launch/entrance_reveal.dart';
@@ -98,6 +102,7 @@ class _ShellState extends State<AppShell> with ShellHooks {
     super.initState();
     _pageController = PageController(initialPage: _index);
     NotificationTaps.instance.addListener(_openTappedNotification);
+    InviteInbox.instance.addListener(_openInvite);
     // a tap that launched the app is waiting before the tabs exist
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _openTappedNotification(),
@@ -107,6 +112,7 @@ class _ShellState extends State<AppShell> with ShellHooks {
   @override
   void dispose() {
     NotificationTaps.instance.removeListener(_openTappedNotification);
+    InviteInbox.instance.removeListener(_openInvite);
     _pageController.dispose();
     _swipeLock.dispose();
     _homeMenu.dispose();
@@ -143,7 +149,29 @@ class _ShellState extends State<AppShell> with ShellHooks {
   }
 
   @override
-  void onPromptClosed() => _openTappedNotification();
+  void onPromptClosed() {
+    _openTappedNotification();
+    unawaited(_openInvite());
+  }
+
+  // waits for the tour and the prompts, an open invite takes the next one itself
+  Future<void> _openInvite() async {
+    if (!mounted || !isSettled || isPromptOpen || isInviteOpen) return;
+    final token = InviteInbox.instance.take();
+    if (token == null) return;
+    isInviteOpen = true;
+    final outcome = await showJoinInviteSheet(
+      context,
+      token,
+      onLateJoin: () {
+        if (mounted) showJoined(context);
+      },
+    );
+    if (!mounted) return;
+    if (outcome != null) showInvitedGroup(context, outcome, _selectDestination);
+    onInviteClosed();
+    unawaited(_openInvite());
+  }
 
   void _openTappedNotification() {
     // a prompt keeps the tap queued, routing would close it unanswered

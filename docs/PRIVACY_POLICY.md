@@ -47,9 +47,9 @@ Study, habit and grade data
 
 
 Group data
-- Group name, description and visibility. The name and description can be checked against a word list, which replaces matching text. Complaints about a group go to our support address, shown on the Groups screen.
+- Group name, description and visibility. The name and description can be checked against a word list, which replaces matching text. Complaints about a group go to our support address, shown in Settings under About.
 - Membership, roles, join times and group study statistics.
-- Join codes for private groups.
+- Invite links of groups, with the group and the time they end, and join codes of older private groups.
 - Nudges: who sent one, who received it, the group, the message (it contains the sender's name) and its time.
 
 
@@ -151,7 +151,7 @@ This describes what the server access rules allow, which in places is more than 
 - Study sessions and courses: co-members can read them, including your session notes, courses you hid from leaderboards and their sessions, and courses and sessions you deleted that are still stored (see section 7). The App's member view shows only time per course without hidden courses, but the underlying records are readable, and to build that view the App on a co-member's device downloads your sessions, including notes, and your courses, and keeps a copy there.
 - Daily study totals per course for the last 35 days, without hidden courses: co-members can read them.
 - Group leaderboards, statistics and member lists (name, avatar, time zone and study totals, without hidden courses or course names): members of the group can read them. For a public group, any signed-in user can read them. The name and description of a public group are visible to any signed-in user.
-- Private group join codes: group administrators only.
+- Private group invite links and join codes: group administrators only. Anyone signed in who has a working link can see the group's name, description, visibility and number of members.
 - Grades, semesters, habits, habit history, push tokens, your list of groups and nudges you received: only you can read them through the App.
 - News announcements and approved events: any signed-in user.
 - NUmer administrators and editors get no extra access to your personal data through the App. Whoever administers the Firebase project can technically reach what is stored there.

@@ -29,26 +29,30 @@ void main() {
     await tester.tap(_create);
     await settle(tester);
 
-    expect(groups.calls, ['create Chess 7||public|null']);
+    expect(groups.calls, ['create Chess 7||public']);
     expect(find.byType(CreateGroupScreen), findsNothing);
     await tester.pump(const Duration(seconds: 6));
   });
 
-  testWidgets('a private group needs a code of eight', (tester) async {
+  testWidgets('a private group needs no code and goes on to its link', (
+    tester,
+  ) async {
     final groups = await _open(tester);
+    expect(find.text('Anyone can find and join it.'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, 'Chess');
     await tester.tap(find.text('Private'));
     await settle(tester);
-    await tester.enterText(find.byType(TextField).last, 'ABC1');
+    expect(
+      find.text('Only people with your invite link can join.'),
+      findsOneWidget,
+    );
     await tester.tap(_create);
     await settle(tester);
-    expect(groups.calls, isEmpty);
 
-    await tester.enterText(find.byType(TextField).last, 'ABC12345');
-    await tester.tap(_create);
-    await settle(tester);
-    expect(groups.calls, ['create Chess||private|ABC12345']);
-    await tester.pump(const Duration(seconds: 6));
+    expect(groups.calls, ['create Chess||private']);
+    expect(find.byType(CreateGroupScreen), findsNothing);
+    expect(find.text('numer.web.app/g/k7Qm2XpA'), findsOneWidget);
+    expect(find.text('Replace link'), findsOneWidget);
   });
 
   testWidgets('a failure keeps the form', (tester) async {

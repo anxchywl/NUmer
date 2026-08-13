@@ -157,7 +157,6 @@ class FakeGroups implements GroupService {
   final watched = <StatisticsPeriod>[];
   List<Group> found = [];
   MemberSubjectStats? memberStats;
-  String? code = 'CALC2026';
 
   // thrown by every call that changes something
   Object? failure;
@@ -244,10 +243,6 @@ class FakeGroups implements GroupService {
   }
 
   @override
-  Future<String?> getGroupJoinCode(String groupId) async =>
-      code ?? (throw StateError('offline'));
-
-  @override
   Future<void> sendNudge({
     required String groupId,
     required String targetUserId,
@@ -257,16 +252,14 @@ class FakeGroups implements GroupService {
   Future<void> joinGroup(String groupId) => _call('join $groupId');
 
   @override
-  Future<void> joinPrivateGroup(String groupId, String joinCode) =>
-      _call('join $groupId $joinCode');
-
-  @override
-  Future<void> createGroup({
+  Future<String> createGroup({
     required String name,
     required String description,
     required GroupVisibility visibility,
-    String? joinCode,
-  }) => _call('create $name|$description|${visibility.name}|$joinCode');
+  }) async {
+    await _call('create $name|$description|${visibility.name}');
+    return 'g1';
+  }
 
   @override
   Future<void> updateGroup({
@@ -274,8 +267,7 @@ class FakeGroups implements GroupService {
     String? name,
     String? description,
     GroupVisibility? visibility,
-    String? joinCode,
-  }) => _call('update $name|$description|${visibility?.name}|$joinCode');
+  }) => _call('update $name|$description|${visibility?.name}');
 
   @override
   Future<void> leaveGroup(String groupId) => _call('leave');
@@ -303,6 +295,70 @@ class FakeGroups implements GroupService {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class FakeInvites implements GroupInvites {
+  GroupInvite invite = GroupInvite(
+    token: 'k7Qm2XpA',
+    lifetimeDays: 7,
+    expiresAt: DateTime(2026, 12, 30, 12),
+  );
+  InvitedGroup group = const InvitedGroup(
+    name: 'Calc study squad',
+    description: 'Calculus II together',
+    memberCount: 6,
+    isPublic: false,
+    isMember: false,
+  );
+  final calls = <String>[];
+
+  // thrown by every call, or by those with this name only
+  Object? failure;
+  String? failsAt;
+
+  // the change is made and only its answer lost
+  bool losesAnswer = false;
+  Completer<void>? answer;
+
+  Future<T> _call<T>(String name, T Function() result) async {
+    calls.add(name);
+    await answer?.future;
+    if (failsAt != null && failsAt != name) return result();
+    if (losesAnswer) result();
+    if (failure case final failure?) throw failure;
+    return result();
+  }
+
+  @override
+  Future<GroupInvite> of(String groupId) => _call('of', () => invite);
+
+  @override
+  Future<GroupInvite> setLifetime(String groupId, int days) =>
+      _call('lifetime $days', () {
+        final end = DateTime(2027, 1, days == 0 ? 1 : days, 9);
+        return invite = GroupInvite(
+          token: invite.token,
+          lifetimeDays: days,
+          expiresAt: days == 0 ? null : end,
+        );
+      });
+
+  @override
+  Future<GroupInvite> replace(String groupId) => _call(
+    'replace',
+    () => invite = GroupInvite(
+      token: 'NEW2link',
+      lifetimeDays: invite.lifetimeDays,
+      expiresAt: invite.expiresAt,
+    ),
+  );
+
+  @override
+  Future<InvitedGroup> preview(String token) =>
+      _call('preview $token', () => group);
+
+  @override
+  Future<void> join(String token) => _call('join $token', () {});
 }
 
 const people = [
@@ -356,6 +412,7 @@ Future<FakeAuth> pumpGroups(
   bool reduceMotion = true,
   String? font,
   String uid = 'me',
+  FakeInvites? invites,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -374,6 +431,7 @@ Future<FakeAuth> pumpGroups(
         ChangeNotifierProvider<AppState>(create: (_) => FakeState()),
         ChangeNotifierProvider<AuthController>.value(value: auth),
         Provider<GroupService>.value(value: groups),
+        Provider<GroupInvites>.value(value: invites ?? FakeInvites()),
         Provider<PublicProfileSource>.value(value: profiles()),
       ],
       child: MaterialApp(

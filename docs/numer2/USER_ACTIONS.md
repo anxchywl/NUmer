@@ -102,7 +102,19 @@ The scripts need a service account key on your machine
 1. `firebase deploy --only functions --project numer-60744`
 2. When the CLI asks about deleting `getMemberSubjectStats` and `deleteGroup`, answer yes.
 3. Firestore console, TTL: add policies on `nudgeLimits.expiresAt`,
-   `joinAttempts.expiresAt`, so the counters clean themselves up.
+   `joinAttempts.expiresAt` and `groupInvites.expiresAt`, so they clean themselves up.
+
+### B-5b Group invite links
+**Why:** 2.0.0 invites by link. **Waits on:** B-4 and B-5; do it before the app release.
+1. Firebase console, `numer-60744`, Hosting: add a site named `numer`, which gives
+   `numer.web.app`. If the name is taken, tell the developer before the release: the address is
+   built into the app.
+2. Play Console, App integrity, App signing: copy the SHA-256 of the app signing key into
+   `hosting/public/.well-known/assetlinks.json` in place of `PLAY_APP_SIGNING_SHA256`.
+3. Apple Developer, Identifiers, `com.maxim.numer`: turn on Associated Domains, or the store build
+   does not sign.
+4. `firebase deploy --only hosting --project numer-60744`
+5. Send yourself a link and tap it on an iPhone and on an Android phone with the store build.
 
 ### B-5a Group word list (H-23)
 **Why:** group names and descriptions are user content without a report button.
@@ -284,7 +296,8 @@ and change nothing without `--apply`.
    already reminded is skipped on a second run, and one counted as `failed` is tried again.
    The reminder ignores `allowNudges`, because it is a service message and not a nudge; the
    notification permission of the operating system is the opt-out. Wait a week.
-3. At 90% or more, save the live rules from the console, then
+3. Stage 2 must also limit the list of `groups` to public ones, which 1.0.3 cannot search by.
+   At 90% or more, save the live rules from the console, then
    `firebase deploy --only firestore:rules --project numer-60744`.
 4. Only after step 3 has closed `email_index`, or older versions write it again:
    `(cd functions && GCLOUD_PROJECT=numer-60744 node scripts/delete_email_index.js --dry-run)`,

@@ -4,7 +4,9 @@ import { timingSafeEqual } from 'crypto';
 import { db } from '../shared/admin';
 import { requireAppCheck } from '../shared/app_check';
 import { clock, utcDayKey } from '../shared/clock';
+import { deletionMarkerRef } from '../shared/user_writes';
 import { assertId, assertString } from '../shared/validation';
+import { addMember, membershipRef, refuseDeleted } from './add_member';
 import { deleteGroupCascade } from './cleanup';
 
 const maxUserAttempts = 5;
@@ -97,6 +99,7 @@ export const deleteGroupCallable = functions.https.onCall(async (data, context) 
   return { success: true };
 });
 
+// for versions before invite links
 export const joinPrivateGroup = functions.https.onCall(async (data, context) => {
   requireAppCheck(context, 'joinPrivateGroup');
   if (!context.auth) {
@@ -132,54 +135,18 @@ export const joinPrivateGroup = functions.https.onCall(async (data, context) => 
         throw new functions.https.HttpsError('failed-precondition', 'This group is not private. You can join it directly.');
       }
 
-      // Check if user is already a member
-      const membershipRef = db.collection('users').doc(uid).collection('groupMemberships').doc(groupId);
-      const membershipSnap = await txn.get(membershipRef);
+      const [membershipSnap, marker] = await txn.getAll(membershipRef(uid, groupId), deletionMarkerRef(uid));
       if (membershipSnap.exists) {
         return true; // already a member, nothing else to do
       }
 
-      // Verify Join Code
-      // We store secrets in a subcollection to prevent public read access via client SDKs
-      // Assuming admin creates this doc when setting group to private
-      const secretRef = groupRef.collection('secrets').doc('settings');
-      const userRef = db.collection('users').doc(uid);
-      const [secretSnap, userSnap] = await txn.getAll(secretRef, userRef);
-
-      if (!secretSnap.exists) {
-        // Fallback or error if secret config is missing.
-        // If no code is set, maybe deny?
-        throw new functions.https.HttpsError('internal', 'Group configuration error. No join code set.');
-      }
-
-      if (!codesMatch(secretSnap.data()?.joinCode, joinCode)) {
+      const secret = await txn.get(groupRef.collection('secrets').doc('settings'));
+      // groups made since invite links have no code, which reads as a wrong one
+      if (!codesMatch(secret.data()?.joinCode, joinCode)) {
         return false;
       }
-
-      // Code is correct, add member
-      const memberRef = groupRef.collection('members').doc(uid);
-      const now = admin.firestore.FieldValue.serverTimestamp();
-
-      txn.set(memberRef, {
-        role: 'member',
-        joinedAt: now,
-      });
-
-      txn.set(membershipRef, {
-        groupId,
-        role: 'member',
-        joinedAt: now,
-      });
-
-      if (userSnap.exists) {
-        txn.update(userRef, { groupIds: admin.firestore.FieldValue.arrayUnion(groupId) });
-      }
-
-      const currentCount = (groupData?.memberCount || 0) as number;
-      txn.update(groupRef, {
-        memberCount: currentCount + 1,
-        updatedAt: now,
-      });
+      refuseDeleted(marker);
+      addMember(txn, groupSnap, uid);
       return true;
     });
   } finally {

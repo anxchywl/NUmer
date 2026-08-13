@@ -14,11 +14,13 @@ import 'package:numer_app/app/routes.dart';
 import 'package:numer_app/app/shell/app_shell.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/core/links/invite_inbox.dart';
 import 'package:numer_app/core/notifications/notification_taps.dart';
 import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'package:numer_app/core/startup_metrics.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/shared/widgets/app_toast.dart';
 
 // top-level app widget, feeds theme, locale and accent colour into materialapp and routes
 class AppRoot extends StatefulWidget {
@@ -32,11 +34,16 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
   late final AuthController _auth;
   String? _uid;
   bool _sawSignedOut = false;
+  bool _hasHinted = false;
+
+  // who was signed out while an invite waited, nobody else should find it
+  String? _inviteOwner;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    InviteInbox.instance.addListener(_handleInvite);
     _auth = context.read<AuthController>()..addListener(_handleAuthChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       StartupMetrics.markFirstFrame();
@@ -50,6 +57,7 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _auth.removeListener(_handleAuthChanged);
+    InviteInbox.instance.removeListener(_handleInvite);
     super.dispose();
   }
 
@@ -62,21 +70,44 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
     }
   }
 
+  void _handleInvite() {
+    _hasHinted = false;
+    _inviteOwner = null;
+    _hintAtInvite();
+  }
+
+  // the invite waits for an account
+  void _hintAtInvite() {
+    if (_hasHinted || !InviteInbox.instance.hasPending) return;
+    if (!_auth.isInitialized || _auth.currentUser != null) return;
+    final context = rootNavigatorKey.currentContext;
+    if (context == null) return;
+    _hasHinted = true;
+    showAppMessage(context, AppLocalizations.of(context)!.inviteSignIn);
+  }
+
   void _handleAuthChanged() {
     if (!mounted) return;
     final uid = _auth.currentUser?.uid;
     final previous = _uid;
     if (uid == null && _auth.isInitialized) _sawSignedOut = true;
+    if (uid == null) _hintAtInvite();
     if (uid == previous) return;
     // restoring the session at launch is no change, its launch tap must stay
     if (previous != null || _sawSignedOut) NotificationTaps.instance.clear();
     if (previous == null) {
       _refreshConfig();
     } else {
+      if (uid == null) _inviteOwner = previous;
       // a screen opened for one account must not outlive it
       rootNavigatorKey.currentState?.popUntil((route) => route.isFirst);
       // a forced logout skips the sign out flow, its reminders must go too
       unawaited(_clearUpcoming(previous));
+    }
+    if (uid != null) {
+      final owner = previous ?? _inviteOwner;
+      if (owner != null && owner != uid) InviteInbox.instance.clear();
+      _inviteOwner = null;
     }
     _uid = uid;
     context.read<CrashReporter>().setUser(uid);
@@ -135,8 +166,17 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
             GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AuthGate(),
-          routes: {routeShell: (_) => const AppShell()},
+          // a link that started the app is no page either
+          onGenerateInitialRoutes: (_) => [
+            MaterialPageRoute<void>(
+              settings: const RouteSettings(name: Navigator.defaultRouteName),
+              builder: (_) => const AuthGate(),
+            ),
+          ],
+          routes: {
+            Navigator.defaultRouteName: (_) => const AuthGate(),
+            routeShell: (_) => const AppShell(),
+          },
         );
       },
     );

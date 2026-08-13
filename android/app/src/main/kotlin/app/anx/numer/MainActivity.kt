@@ -1,6 +1,7 @@
 package app.anx.numer
 
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
@@ -12,8 +13,15 @@ import io.flutter.embedding.android.FlutterActivity
 
 class MainActivity : FlutterActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
+    forgetOldLink(savedInstanceState)
     super.onCreate(savedInstanceState)
     applyPersistedTheme()
+  }
+
+  // a restart from recents brings back the link that once started the app
+  private fun forgetOldLink(savedInstanceState: Bundle?) {
+    val isFromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+    if (savedInstanceState != null || isFromHistory) intent.data = null
   }
 
   private fun applyPersistedTheme() {

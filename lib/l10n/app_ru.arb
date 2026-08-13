@@ -147,7 +147,6 @@
   "anotherSessionRunning": "Уже идёт {sessionType}",
   "anotherSessionRunningOn": "Уже идёт {sessionType}: {courseName}",
   "alreadyStudiedThisPeriod": "Вы уже занимались в этот период времени.",
-  "friendJoinPrompt": "Ваш друг может присоединиться, введя название вашей группы в строку поиска.",
   "enterTimeFirst": "Сначала введите время",
   "nothingToSave": "Нечего сохранять",
   "maxTimeCapped": "Самая длинная сессия: 3 ч",
@@ -259,8 +258,6 @@
   "createGroupDetails": "О группе",
   "createGroupAbout": "О чём эта группа?",
   "createGroupPrivacy": "Приватность",
-  "createGroupCode": "Код доступа",
-  "createGroupCodeNote": "Этот код понадобится участникам для входа",
   "createGroupAction": "Создать сообщество",
   "createGroupDone": "Группа создана",
   "createGroupFailed": "Не удалось создать группу. Попробуйте ещё раз.",
@@ -271,7 +268,6 @@
   "privacy": "Конфиденциальность",
   "public": "Публичная",
   "private": "Приватная",
-  "accessCode": "Код доступа",
   "members": "Участники",
   "leaveGroup": "Покинуть группу",
   "deleteGroup": "Удалить группу",
@@ -279,11 +275,9 @@
   "groupRange": "с {start} по {end}",
   "groupPlace": "Место {place}",
   "groupStudyingNow": "сейчас занимается",
-  "groupInvite": "Пригласите друзей по коду",
   "groupCopyCode": "Копировать",
   "groupCodeCopied": "Скопировано",
   "groupAlone": "Здесь пока никого нет",
-  "groupAloneNote": "Эту группу может найти любой",
   "groupNudgeTooSoon": "Вы уже подтолкнули этого участника. Попробуйте позже.",
   "noGroupsYet": "Вы еще не состоите ни в одной группе",
   "noSearchResults": "Группы не найдены",
@@ -295,21 +289,8 @@
   "findPublicGroupHint": "Найти группу",
   "searchResults": "Результаты поиска",
   "joinedSuccessfully": "Вы вступили в группу",
-  "joinGroupDialogTitle": "Вступить в {groupName}",
-  "@joinGroupDialogTitle": {
-    "placeholders": {
-      "groupName": {
-        "type": "String"
-      }
-    }
-  },
-  "joinGroupDialogMessage": "Введите код доступа для входа в эту закрытую группу.",
-  "joinCodeHint": "например, ABC12345",
-  "joinCodeWrong": "Этот код не подходит",
   "publicGroups": "Публичные группы",
   "joinLimitReached": "В день можно вступить не более чем в 10 групп. Попробуйте завтра.",
-  "joinTooManyAttempts": "Слишком много попыток вступить в эту группу. Попробуйте позже.",
-  "groupComplaint": "Пожаловаться на группу: {email}",
   "joinError": "Не удалось вступить в группу. Попробуйте ещё раз.",
   "noDescription": "Описание отсутствует",
   "membersCount": "Участников: {count}",
@@ -323,8 +304,6 @@
   "groupNameHint": "Введите название группы",
   "visibility": "Видимость",
   "descriptionHint": "Опишите вашу группу в нескольких словах",
-  "codeRequired": "Код обязателен",
-  "codeJoinPrompt": "Этот код нужен новым участникам для входа.",
   "onlyAdminVisibility": "Только администраторы могут менять настройки.",
   "saving": "Сохранение...",
   "saveChanges": "Сохранить изменения",
@@ -343,7 +322,6 @@
   "failedToDeleteGroup": "Не удалось удалить группу. Попробуйте ещё раз.",
   "failedToLeaveGroup": "Не удалось покинуть группу. Попробуйте ещё раз.",
   "failedToRemoveMember": "Не удалось удалить участника. Попробуйте ещё раз.",
-  "groupCodeLabel": "Код группы",
   "dailyGoal": "В день",
   "errorLoadingLeaderboard": "Не удалось загрузить таблицу лидеров.",
   "noDataAvailable": "Нет данных за этот период",
@@ -389,7 +367,6 @@
   "deleteSessionMessage": "Это удалит сеанс из вашей истории и статистики.",
   "sessionDeleted": "Сеанс удален",
   "leaveGroupTitle": "Покинуть группу?",
-  "leaveGroupMessage": "Вы уверены, что хотите покинуть эту группу?",
   "leave": "Покинуть",
   "deleteGroupTitle": "Удалить группу?",
   "deleteGroupMessage": "Это навсегда удалит группу для всех участников.",
@@ -1091,7 +1068,6 @@
     }
   },
   "memberFallbackName": "Участник",
-  "joinCodeTooShort": "Используйте не меньше 8 символов.",
   "sessionNotificationAction": "Начать сессию",
   "updateRequiredTitle": "Обновите NUmer",
   "updateRequiredBody": "Эта версия больше не поддерживается. Установите последнюю версию, чтобы продолжить.",
@@ -2045,5 +2021,61 @@
         "type": "String"
       }
     }
-  }
+  },
+  "inviteFriends": "Пригласить друзей",
+  "inviteAction": "Пригласить",
+  "inviteShare": "Поделиться ссылкой",
+  "invitePrivateNote": "Вступить можно только по этой ссылке.",
+  "invitePublicNote": "По этой ссылке может вступить любой.",
+  "inviteWorksFor": "Ссылка действует",
+  "inviteDays": "{count, plural, one{{count} день} few{{count} дня} many{{count} дней} other{{count} дня}}",
+  "@inviteDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteAlways": "Всегда",
+  "inviteUntil": "До {time}",
+  "@inviteUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteNoEnd": "Пока вы её не замените",
+  "inviteReplace": "Заменить ссылку",
+  "inviteReplaceTitle": "Заменить ссылку?",
+  "inviteReplaceBody": "Старая ссылка и код перестанут работать. Участники останутся.",
+  "inviteReplaceVerb": "Заменить",
+  "inviteLoadFailed": "Не удалось загрузить ссылку.",
+  "inviteChangeFailed": "Не удалось изменить ссылку. Попробуйте ещё раз.",
+  "inviteGone": "Эта ссылка больше не работает",
+  "inviteGoneNote": "Попросите у друга новую.",
+  "inviteTooMany": "Слишком много попыток за день",
+  "inviteTooManyNote": "Откройте ссылку завтра.",
+  "inviteOpenFailed": "Не удалось открыть приглашение",
+  "inviteOpenFailedNote": "Проверьте сеть и попробуйте ещё раз.",
+  "inviteOpenGroup": "Открыть группу",
+  "inviteAlreadyIn": "Вы уже в этой группе",
+  "inviteShows": "Участники увидят ваш профиль, курсы и время учёбы.",
+  "inviteSignIn": "Войдите, чтобы открыть приглашение",
+  "publicGroup": "Публичная группа",
+  "privateGroup": "Приватная группа",
+  "visibilityPublicNote": "Найти и вступить может любой.",
+  "visibilityPrivateNote": "Вступить можно только по вашей ссылке.",
+  "removeMemberInvite": "Ссылка-приглашение будет заменена.",
+  "leavePublicGroupMessage": "Вернуться можно в любой момент.",
+  "leavePrivateGroupMessage": "Чтобы вернуться, понадобится приглашение.",
+  "groupLeft": "Вы вышли из группы «{name}»",
+  "@groupLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupDeleted": "Группа удалена"
 }

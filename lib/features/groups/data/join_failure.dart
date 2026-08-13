@@ -1,13 +1,13 @@
 import 'package:cloud_functions/cloud_functions.dart';
 
-// the server refuses public joins past the daily limit
+// the server refuses joins past the daily limit
 class JoinLimitReached implements Exception {
   const JoinLimitReached();
 }
 
-// the server refuses join codes after too many wrong ones
-class JoinAttemptsExceeded implements Exception {
-  const JoinAttemptsExceeded();
+// ended, replaced or never there, the server does not say which
+class InviteGone implements Exception {
+  const InviteGone();
 }
 
 class JoinFailed implements Exception {
@@ -19,14 +19,12 @@ class JoinFailed implements Exception {
   String toString() => message;
 }
 
-Exception joinFailure(
-  FirebaseFunctionsException error, {
-  bool privateGroup = false,
-}) {
-  if (error.code == 'resource-exhausted') {
-    return privateGroup
-        ? const JoinAttemptsExceeded()
-        : const JoinLimitReached();
-  }
-  return JoinFailed(error.message ?? 'Failed to join group');
-}
+Exception joinFailure(FirebaseFunctionsException error) =>
+    error.code == 'resource-exhausted'
+    ? const JoinLimitReached()
+    : JoinFailed(error.message ?? 'Failed to join group');
+
+Exception inviteFailure(FirebaseFunctionsException error) =>
+    error.code == 'not-found' && error.message == 'This invite no longer works.'
+    ? const InviteGone()
+    : joinFailure(error);

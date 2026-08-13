@@ -2,7 +2,8 @@ import * as admin from 'firebase-admin';
 import functionsTest from 'firebase-functions-test';
 import { db } from '../../src/shared/admin';
 import { clock } from '../../src/shared/clock';
-import { joinPublicGroup, publicJoinsPerDay } from '../../src/groups/join_public';
+import { joinPublicGroup } from '../../src/groups/join_public';
+import { joinsPerDay } from '../../src/groups/join_limit';
 
 const test = functionsTest();
 const join = test.wrap(joinPublicGroup);
@@ -58,18 +59,18 @@ describe('joinPublicGroup', () => {
   });
 
   it('refuses joins past the daily limit and allows them the next day', async () => {
-    await seedGroups('cap-g', publicJoinsPerDay + 1);
-    for (let i = 0; i < publicJoinsPerDay; i++) {
+    await seedGroups('cap-g', joinsPerDay + 1);
+    for (let i = 0; i < joinsPerDay; i++) {
       await expect(attempt('cap-u', `cap-g${i}`)).resolves.toEqual({ success: true });
     }
 
-    await expect(attempt('cap-u', `cap-g${publicJoinsPerDay}`)).rejects.toMatchObject({
+    await expect(attempt('cap-u', `cap-g${joinsPerDay}`)).rejects.toMatchObject({
       code: 'resource-exhausted',
     });
-    expect((await db.doc(`groups/cap-g${publicJoinsPerDay}/members/cap-u`).get()).exists).toBe(false);
+    expect((await db.doc(`groups/cap-g${joinsPerDay}/members/cap-u`).get()).exists).toBe(false);
 
     now = noon + 24 * 3600 * 1000;
-    await expect(attempt('cap-u', `cap-g${publicJoinsPerDay}`)).resolves.toEqual({ success: true });
+    await expect(attempt('cap-u', `cap-g${joinsPerDay}`)).resolves.toEqual({ success: true });
   });
 
   it('refuses a private group and a missing one', async () => {

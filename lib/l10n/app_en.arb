@@ -179,7 +179,6 @@
     }
   },
   "alreadyStudiedThisPeriod": "You already studied during this time period.",
-  "friendJoinPrompt": "Your friend can join by typing your group’s name into the search bar.",
   "enterTimeFirst": "Enter time first",
   "nothingToSave": "Nothing to save",
   "maxTimeCapped": "3 h is the longest session",
@@ -312,8 +311,6 @@
   "createGroupDetails": "Group details",
   "createGroupAbout": "What is this group about?",
   "createGroupPrivacy": "Privacy settings",
-  "createGroupCode": "Access code",
-  "createGroupCodeNote": "Members will need this code to join",
   "createGroupAction": "Create community",
   "createGroupDone": "Group created",
   "createGroupFailed": "Could not create the group. Try again.",
@@ -324,7 +321,6 @@
   "privacy": "Privacy",
   "public": "Public",
   "private": "Private",
-  "accessCode": "Access code",
   "members": "Members",
   "leaveGroup": "Leave group",
   "deleteGroup": "Delete group",
@@ -349,11 +345,9 @@
     }
   },
   "groupStudyingNow": "studying now",
-  "groupInvite": "Invite friends with the code",
   "groupCopyCode": "Copy",
   "groupCodeCopied": "Copied",
   "groupAlone": "Nobody else is here yet",
-  "groupAloneNote": "Anyone can find this group",
   "groupNudgeTooSoon": "You already nudged this person. Try again later.",
   "noGroupsYet": "You're not in any groups yet",
   "noSearchResults": "No groups found",
@@ -365,28 +359,8 @@
   "findPublicGroupHint": "Find a group",
   "searchResults": "Search results",
   "joinedSuccessfully": "You joined the group",
-  "joinGroupDialogTitle": "Join {groupName}",
-  "@joinGroupDialogTitle": {
-    "placeholders": {
-      "groupName": {
-        "type": "String"
-      }
-    }
-  },
-  "joinGroupDialogMessage": "Enter the join code to access this private group.",
-  "joinCodeHint": "e.g. ABC12345",
-  "joinCodeWrong": "This code does not work",
   "publicGroups": "Public groups",
   "joinLimitReached": "You can join up to 10 groups a day. Try again tomorrow.",
-  "joinTooManyAttempts": "Too many join attempts for this group. Try again later.",
-  "groupComplaint": "Report a group to {email}",
-  "@groupComplaint": {
-    "placeholders": {
-      "email": {
-        "type": "String"
-      }
-    }
-  },
   "joinError": "Could not join the group. Try again.",
   "noDescription": "No description provided",
   "membersCount": "{count, plural, one{{count} member} other{{count} members}}",
@@ -407,8 +381,6 @@
   "groupNameHint": "Enter group name",
   "visibility": "Visibility",
   "descriptionHint": "Describe your group in a few words",
-  "codeRequired": "Code is required",
-  "codeJoinPrompt": "This code is required for new members to join.",
   "onlyAdminVisibility": "Only administrators can change settings.",
   "saving": "Saving...",
   "saveChanges": "Save changes",
@@ -427,7 +399,6 @@
   "failedToDeleteGroup": "Could not delete the group. Try again.",
   "failedToLeaveGroup": "Could not leave the group. Try again.",
   "failedToRemoveMember": "Could not remove the member. Try again.",
-  "groupCodeLabel": "Group code",
   "dailyGoal": "Daily",
   "errorLoadingLeaderboard": "Could not load the leaderboard.",
   "courseHiddenFromLeaderboard": "Course is hidden from the leaderboard.",
@@ -477,7 +448,6 @@
   "deleteSessionMessage": "This will remove the session from your history and statistics.",
   "sessionDeleted": "Session deleted",
   "leaveGroupTitle": "Leave group?",
-  "leaveGroupMessage": "Are you sure you want to leave this group?",
   "leave": "Leave",
   "deleteGroupTitle": "Delete group?",
   "deleteGroupMessage": "This will permanently delete the group for all members.",
@@ -1167,7 +1137,6 @@
     }
   },
   "memberFallbackName": "Member",
-  "joinCodeTooShort": "Use at least 8 characters.",
   "sessionNotificationAction": "Start session",
   "updateRequiredTitle": "Update NUmer",
   "updateRequiredBody": "This version is no longer supported. Install the latest version to continue.",
@@ -2128,5 +2097,61 @@
         "type": "String"
       }
     }
-  }
+  },
+  "inviteFriends": "Invite friends",
+  "inviteAction": "Invite",
+  "inviteShare": "Share link",
+  "invitePrivateNote": "Only people with this link can join.",
+  "invitePublicNote": "Anyone can join with this link.",
+  "inviteWorksFor": "Link works for",
+  "inviteDays": "{count, plural, one{{count} day} other{{count} days}}",
+  "@inviteDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteAlways": "Always",
+  "inviteUntil": "Until {time}",
+  "@inviteUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteNoEnd": "Until you replace it",
+  "inviteReplace": "Replace link",
+  "inviteReplaceTitle": "Replace link?",
+  "inviteReplaceBody": "The old link and code stop working. Members stay.",
+  "inviteReplaceVerb": "Replace",
+  "inviteLoadFailed": "Could not load the link.",
+  "inviteChangeFailed": "Could not change the link. Try again.",
+  "inviteGone": "This link no longer works",
+  "inviteGoneNote": "Ask your friend for a new one.",
+  "inviteTooMany": "Too many attempts today",
+  "inviteTooManyNote": "Open the link again tomorrow.",
+  "inviteOpenFailed": "Could not open the invite",
+  "inviteOpenFailedNote": "Check your connection and try again.",
+  "inviteOpenGroup": "Open group",
+  "inviteAlreadyIn": "You are already in this group",
+  "inviteShows": "Members will see your profile, courses and study time.",
+  "inviteSignIn": "Sign in to open your invite",
+  "publicGroup": "Public group",
+  "privateGroup": "Private group",
+  "visibilityPublicNote": "Anyone can find and join it.",
+  "visibilityPrivateNote": "Only people with your invite link can join.",
+  "removeMemberInvite": "The invite link will be replaced.",
+  "leavePublicGroupMessage": "You can join again at any time.",
+  "leavePrivateGroupMessage": "You will need an invite to come back.",
+  "groupLeft": "You left {name}",
+  "@groupLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupDeleted": "Group deleted"
 }
