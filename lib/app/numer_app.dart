@@ -15,7 +15,6 @@ import 'package:numer_app/app/shell/app_shell.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/links/invite_inbox.dart';
-import 'package:numer_app/core/links/invite_link.dart';
 import 'package:numer_app/core/notifications/notification_taps.dart';
 import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'package:numer_app/core/startup_metrics.dart';
@@ -37,12 +36,14 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
   bool _sawSignedOut = false;
   bool _hasHinted = false;
 
+  // who was signed out while an invite waited, nobody else should find it
+  String? _inviteOwner;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    // android starts the app on the link itself
-    _receive(WidgetsBinding.instance.platformDispatcher.defaultRouteName);
+    InviteInbox.instance.addListener(_handleInvite);
     _auth = context.read<AuthController>()..addListener(_handleAuthChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       StartupMetrics.markFirstFrame();
@@ -56,6 +57,7 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _auth.removeListener(_handleAuthChanged);
+    InviteInbox.instance.removeListener(_handleInvite);
     super.dispose();
   }
 
@@ -68,19 +70,10 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
     }
   }
 
-  // links name nothing but invites, the navigator would look for a page of that name
-  @override
-  Future<bool> didPushRouteInformation(RouteInformation information) async {
-    _receive('${information.uri}');
-    _hintAtInvite();
-    return true;
-  }
-
-  void _receive(String link) {
-    final token = inviteTokenIn(link);
-    if (token == null) return;
+  void _handleInvite() {
     _hasHinted = false;
-    InviteInbox.instance.add(token);
+    _inviteOwner = null;
+    _hintAtInvite();
   }
 
   // the invite waits for an account
@@ -105,11 +98,16 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
     if (previous == null) {
       _refreshConfig();
     } else {
-      InviteInbox.instance.clear();
+      if (uid == null) _inviteOwner = previous;
       // a screen opened for one account must not outlive it
       rootNavigatorKey.currentState?.popUntil((route) => route.isFirst);
       // a forced logout skips the sign out flow, its reminders must go too
       unawaited(_clearUpcoming(previous));
+    }
+    if (uid != null) {
+      final owner = previous ?? _inviteOwner;
+      if (owner != null && owner != uid) InviteInbox.instance.clear();
+      _inviteOwner = null;
     }
     _uid = uid;
     context.read<CrashReporter>().setUser(uid);

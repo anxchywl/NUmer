@@ -23,6 +23,7 @@ Future<List<InviteOutcome?>> _open(
   Size size = const Size(390, 844),
   double textScale = 1,
   String language = 'en',
+  VoidCallback? onLateJoin,
 }) async {
   final outcomes = <InviteOutcome?>[];
   await pumpGroups(
@@ -34,8 +35,13 @@ Future<List<InviteOutcome?>> _open(
     language: language,
     home: Builder(
       builder: (context) => TextButton(
-        onPressed: () async =>
-            outcomes.add(await showJoinInviteSheet(context, 'k7Qm2XpA')),
+        onPressed: () async => outcomes.add(
+          await showJoinInviteSheet(
+            context,
+            'k7Qm2XpA',
+            onLateJoin: onLateJoin,
+          ),
+        ),
         child: const Text('under'),
       ),
     ),
@@ -65,6 +71,22 @@ void main() {
     await settle(tester);
     expect(outcomes, [InviteOutcome.joined]);
     expect(find.byType(JoinInviteSheet), findsNothing);
+  });
+
+  testWidgets('a join that ends after closing is still told', (tester) async {
+    final invites = FakeInvites();
+    var late = 0;
+    final outcomes = await _open(tester, invites, onLateJoin: () => late++);
+    invites.answer = Completer();
+    await tester.tap(find.text('Join group'));
+    await tester.pump();
+    await tester.tapAt(const Offset(200, 40));
+    await settle(tester);
+    expect(find.byType(JoinInviteSheet), findsNothing);
+    invites.answer!.complete();
+    await settle(tester);
+    expect(late, 1);
+    expect(outcomes, [null]);
   });
 
   testWidgets('a member opens the group without joining', (tester) async {

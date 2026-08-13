@@ -69,27 +69,48 @@ class _InviteSheetState extends State<InviteSheet> {
     }
   }
 
-  Future<void> _change(Future<GroupInvite> Function() change) async {
-    final l10n = AppLocalizations.of(context)!;
-    String? error;
+  Future<void> _change(
+    Future<GroupInvite> Function() change, {
+    required bool Function(GroupInvite) isDone,
+  }) async {
+    final invites = _invites;
+    GroupInvite? invite;
     try {
-      _invite = await change();
+      invite = await change();
     } on Exception {
-      error = l10n.inviteChangeFailed;
+      invite = await _reread(invites);
     }
     if (!mounted) return;
     setState(() {
-      _error = error;
+      _invite = invite;
+      _failed = invite == null;
+      _error = invite == null || isDone(invite)
+          ? null
+          : AppLocalizations.of(context)!.inviteChangeFailed;
       _wantedLifetime = null;
       _isReplacing = false;
     });
+  }
+
+  // the server may have made the change although the answer got lost
+  Future<GroupInvite?> _reread(GroupInvites invites) async {
+    try {
+      return await invites.of(widget.groupId);
+    } on Exception {
+      return null;
+    }
   }
 
   void _setLifetime(int days) {
     if (_isBusy || days == _invite!.lifetimeDays) return;
     HapticFeedback.selectionClick();
     setState(() => _wantedLifetime = days);
-    unawaited(_change(() => _invites.setLifetime(widget.groupId, days)));
+    unawaited(
+      _change(
+        () => _invites.setLifetime(widget.groupId, days),
+        isDone: (invite) => invite.lifetimeDays == days,
+      ),
+    );
   }
 
   Future<void> _replace() async {
@@ -103,7 +124,11 @@ class _InviteSheetState extends State<InviteSheet> {
     );
     if (!confirmed || !mounted || _isBusy) return;
     setState(() => _isReplacing = true);
-    await _change(() => _invites.replace(widget.groupId));
+    final old = _invite?.token;
+    await _change(
+      () => _invites.replace(widget.groupId),
+      isDone: (invite) => invite.token != old,
+    );
   }
 
   void _share(BuildContext button) {
@@ -188,10 +213,13 @@ class _InviteSheetState extends State<InviteSheet> {
   Widget _until(AppLocalizations l10n) {
     final error = _error;
     if (error != null) {
-      return Text(
-        error,
-        style: context.text.label.copyWith(
-          color: Theme.of(context).colorScheme.error,
+      return Semantics(
+        liveRegion: true,
+        child: Text(
+          error,
+          style: context.text.label.copyWith(
+            color: Theme.of(context).colorScheme.error,
+          ),
         ),
       );
     }

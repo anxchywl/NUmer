@@ -96,7 +96,6 @@ class _ShellState extends State<AppShell> with ShellHooks {
   final _swipeLock = TabSwipeLock();
   final _homeMenu = HomeMenuLink();
   List<ShellTab> _tabs = const [];
-  bool _isInviteOpen = false;
 
   @override
   void initState() {
@@ -157,14 +156,20 @@ class _ShellState extends State<AppShell> with ShellHooks {
 
   // waits for the tour and the prompts, an open invite takes the next one itself
   Future<void> _openInvite() async {
-    if (!mounted || !isSettled || isPromptOpen || _isInviteOpen) return;
+    if (!mounted || !isSettled || isPromptOpen || isInviteOpen) return;
     final token = InviteInbox.instance.take();
     if (token == null) return;
-    _isInviteOpen = true;
-    final outcome = await showJoinInviteSheet(context, token);
-    _isInviteOpen = false;
+    isInviteOpen = true;
+    final outcome = await showJoinInviteSheet(
+      context,
+      token,
+      onLateJoin: () {
+        if (mounted) showJoined(context);
+      },
+    );
     if (!mounted) return;
     if (outcome != null) showInvitedGroup(context, outcome, _selectDestination);
+    onInviteClosed();
     unawaited(_openInvite());
   }
 

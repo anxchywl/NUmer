@@ -72,10 +72,11 @@ void showInvitedGroup(
 ) {
   Navigator.of(context, rootNavigator: true).popUntil((route) => route.isFirst);
   select(ShellDestination.groups);
-  if (outcome == InviteOutcome.joined) {
-    showAppMessage(context, AppLocalizations.of(context)!.joinedSuccessfully);
-  }
+  if (outcome == InviteOutcome.joined) showJoined(context);
 }
+
+void showJoined(BuildContext context) =>
+    showAppMessage(context, AppLocalizations.of(context)!.joinedSuccessfully);
 
 ShellDestination _sectionTab(String id, List<ModuleDescriptor> registry) {
   final module = registry.where((module) => module.id == id).firstOrNull;

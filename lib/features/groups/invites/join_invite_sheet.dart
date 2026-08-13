@@ -13,6 +13,7 @@ import '../data/group_invites.dart';
 import '../data/join_failure.dart';
 import '../models/group_invite.dart';
 import '../widgets/group_button.dart';
+import '../widgets/groups_page.dart';
 import '../widgets/join_error_text.dart';
 
 enum InviteOutcome { joined, alreadyIn }
@@ -20,17 +21,21 @@ enum InviteOutcome { joined, alreadyIn }
 // null when it was closed without joining
 Future<InviteOutcome?> showJoinInviteSheet(
   BuildContext context,
-  String token,
-) => showNumerFormSheet<InviteOutcome>(
+  String token, {
+  VoidCallback? onLateJoin,
+}) => showNumerFormSheet<InviteOutcome>(
   context,
-  builder: (_) => JoinInviteSheet(token: token),
+  builder: (_) => JoinInviteSheet(token: token, onLateJoin: onLateJoin),
 );
 
 // the group behind a link, before you are in it
 class JoinInviteSheet extends StatefulWidget {
-  const JoinInviteSheet({super.key, required this.token});
+  const JoinInviteSheet({super.key, required this.token, this.onLateJoin});
 
   final String token;
+
+  // the join went through after the sheet was closed
+  final VoidCallback? onLateJoin;
 
   @override
   State<JoinInviteSheet> createState() => _JoinInviteSheetState();
@@ -83,13 +88,17 @@ class _JoinInviteSheetState extends State<JoinInviteSheet> {
 
   Future<void> _join() async {
     final l10n = AppLocalizations.of(context)!;
+    final onLateJoin = widget.onLateJoin;
     setState(() {
       _isJoining = true;
       _joinError = null;
     });
     try {
       await context.read<GroupInvites>().join(_token);
-      if (!mounted) return;
+      if (!mounted || !(ModalRoute.of(context)?.isActive ?? false)) {
+        onLateJoin?.call();
+        return;
+      }
       unawaited(HapticFeedback.mediumImpact());
       _close(InviteOutcome.joined);
     } on Exception catch (error) {
@@ -108,11 +117,7 @@ class _JoinInviteSheetState extends State<JoinInviteSheet> {
     }
   }
 
-  void _close([InviteOutcome? outcome]) {
-    if (ModalRoute.of(context)?.isActive ?? false) {
-      Navigator.of(context).pop(outcome);
-    }
-  }
+  void _close([InviteOutcome? outcome]) => closeGroupsPage(context, outcome);
 
   @override
   Widget build(BuildContext context) => SafeArea(
@@ -199,11 +204,14 @@ class _JoinInviteSheetState extends State<JoinInviteSheet> {
           onTap: group.isMember ? () => _close(InviteOutcome.alreadyIn) : _join,
         ),
         const SizedBox(height: NumerSpace.md),
-        Text(
-          error ?? (group.isMember ? l10n.inviteAlreadyIn : l10n.inviteShows),
-          textAlign: TextAlign.center,
-          style: context.text.label.copyWith(
-            color: error == null ? null : Theme.of(context).colorScheme.error,
+        Semantics(
+          liveRegion: error != null,
+          child: Text(
+            error ?? (group.isMember ? l10n.inviteAlreadyIn : l10n.inviteShows),
+            textAlign: TextAlign.center,
+            style: context.text.label.copyWith(
+              color: error == null ? null : Theme.of(context).colorScheme.error,
+            ),
           ),
         ),
       ],

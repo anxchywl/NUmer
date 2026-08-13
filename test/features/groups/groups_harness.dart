@@ -312,13 +312,19 @@ class FakeInvites implements GroupInvites {
   );
   final calls = <String>[];
 
-  // thrown by every call
+  // thrown by every call, or by those with this name only
   Object? failure;
+  String? failsAt;
+
+  // the change is made and only its answer lost
+  bool losesAnswer = false;
   Completer<void>? answer;
 
   Future<T> _call<T>(String name, T Function() result) async {
     calls.add(name);
     await answer?.future;
+    if (failsAt != null && failsAt != name) return result();
+    if (losesAnswer) result();
     if (failure case final failure?) throw failure;
     return result();
   }

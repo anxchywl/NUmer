@@ -26,6 +26,9 @@ mixin ShellHooks on State<AppShell> {
   NotificationSwitchWatch? _switchWatch;
   bool _missedChange = false;
 
+  // holds back the prompts, one over the invite would take its answer
+  bool isInviteOpen = false;
+
   // home opens it when its tour is over or there is none
   final tourGate = HomeTourGate();
 
@@ -74,6 +77,11 @@ mixin ShellHooks on State<AppShell> {
     super.dispose();
   }
 
+  void onInviteClosed() {
+    isInviteOpen = false;
+    _handleAppStateChanged();
+  }
+
   void _handleAppStateChanged() {
     if (!mounted) return;
     final state = _appState ?? context.read<AppState>();
@@ -93,7 +101,7 @@ mixin ShellHooks on State<AppShell> {
   }
 
   Future<void> _maybeShowProfileDialog(AppState appState) async {
-    if (_profileDialogActive || !mounted) return;
+    if (_profileDialogActive || isInviteOpen || !mounted) return;
     final auth = context.read<AuthController>();
     if (!auth.isProfileReady) return;
     final profileData = auth.profile;
@@ -246,7 +254,7 @@ mixin ShellHooks on State<AppShell> {
   }
 
   Future<void> _maybeShowReflectionSheet(AppState state) async {
-    if (_reflectionSheetActive || !mounted) return;
+    if (_reflectionSheetActive || isInviteOpen || !mounted) return;
     if (state.pendingReflections.isEmpty) return;
 
     // Gate by Quick Notes setting: if disabled, we clear and skip

@@ -80,11 +80,19 @@ void main() {
     await settle(tester);
     expect(find.text('Until you replace it'), findsOneWidget);
 
-    invites.failure = Exception('offline');
+    invites
+      ..failure = Exception('offline')
+      ..failsAt = 'lifetime 30';
     await tester.tap(find.text('30 days'));
     await settle(tester);
     expect(find.text('Could not change the link. Try again.'), findsOneWidget);
-    expect(invites.calls, ['of', 'lifetime 1', 'lifetime 0', 'lifetime 30']);
+    expect(invites.calls, [
+      'of',
+      'lifetime 1',
+      'lifetime 0',
+      'lifetime 30',
+      'of',
+    ]);
     expect(find.text(_link), findsOneWidget);
   });
 
@@ -109,6 +117,32 @@ void main() {
     invites.answer!.complete();
     await settle(tester);
     expect(find.text('numer.web.app/g/NEW2link'), findsOneWidget);
+  });
+
+  testWidgets('a lost answer never leaves the replaced link on show', (
+    tester,
+  ) async {
+    final invites = FakeInvites();
+    await _open(tester, invites);
+    Future<void> replace() async {
+      await tester.tap(find.text('Replace link'));
+      await settle(tester);
+      await tester.tap(find.text('Replace'));
+      await settle(tester);
+    }
+
+    invites
+      ..failure = Exception('timeout')
+      ..failsAt = 'replace'
+      ..losesAnswer = true;
+    await replace();
+    expect(find.text('numer.web.app/g/NEW2link'), findsOneWidget);
+    expect(find.textContaining('Could not change'), findsNothing);
+
+    invites.failsAt = null;
+    await replace();
+    expect(find.text('Could not load the link.'), findsOneWidget);
+    expect(find.textContaining('numer.web.app'), findsNothing);
   });
 
   testWidgets('a link that did not load can be asked again', (tester) async {
