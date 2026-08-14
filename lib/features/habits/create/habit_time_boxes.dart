@@ -8,18 +8,20 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'habit_form.dart';
 import 'habit_form_parts.dart';
 
-// hours, minutes and seconds, each with an arrow above and below
+// hours, minutes and mostly seconds, each with an arrow above and below
 class HabitTimeBoxes extends StatelessWidget {
   const HabitTimeBoxes({
     super.key,
     required this.seconds,
     required this.onChanged,
     this.most = maxHabitSeconds,
+    this.hasSeconds = true,
   });
 
   final double seconds;
   final ValueChanged<double>? onChanged;
   final double most;
+  final bool hasSeconds;
 
   @override
   Widget build(BuildContext context) {
@@ -32,8 +34,10 @@ class HabitTimeBoxes extends StatelessWidget {
         _box(context, total ~/ 3600, l10n.sessionHours, 3600),
         const SizedBox(width: NumerSpace.lg),
         _box(context, total % 3600 ~/ 60, l10n.sessionMinutes, 60),
-        const SizedBox(width: NumerSpace.lg),
-        _box(context, total % 60, l10n.sessionSeconds, 1),
+        if (hasSeconds) ...[
+          const SizedBox(width: NumerSpace.lg),
+          _box(context, total % 60, l10n.sessionSeconds, 1),
+        ],
       ],
     );
   }

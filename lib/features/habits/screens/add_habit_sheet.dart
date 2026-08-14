@@ -9,6 +9,8 @@ import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
+import 'package:numer_app/shared/widgets/custom_color_picker.dart';
+import 'package:numer_app/shared/widgets/sheet_steps_scope.dart';
 
 import '../create/habit_category_choices.dart';
 import '../create/habit_category_step.dart';
@@ -26,6 +28,7 @@ import '../widgets/habit_confirm.dart';
 enum _Step {
   name,
   category,
+  color,
   tracking,
   frequency,
   yearDate,
@@ -57,6 +60,8 @@ class _AddHabitSheetState extends State<AddHabitSheet> {
   IconData _icon = habitCategoryIcons.first;
   _Step _step = _Step.name;
   bool _isForward = true;
+  bool _isUnfolding = false;
+  late Color _mixed = _color;
   bool _isSaving = false;
   late DateTime _picked = _form.startDate;
 
@@ -90,6 +95,7 @@ class _AddHabitSheetState extends State<AddHabitSheet> {
     _focus.release();
     setState(() {
       _isForward = step.index > _step.index;
+      _isUnfolding = step == _Step.color || _step == _Step.color;
       _step = step;
     });
   }
@@ -176,16 +182,15 @@ class _AddHabitSheetState extends State<AddHabitSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return PopScope(
-      // back goes one step back, only the first step closes the sheet
-      canPop: _step == _Step.name && !_isSaving,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !_isSaving) _go(_before);
-      },
+    return SheetStepsScope(
+      onBack: _step == _Step.name ? null : () => _go(_before),
+      isBusy: _isSaving,
       child: HabitSheetFrame(
         focus: _focus,
         step: _step.index,
         isForward: _isForward,
+        isUnfolding: _isUnfolding,
+        isEdgeToEdge: _step == _Step.name || _step == _Step.category,
         title: _title(l10n),
         body: _body,
         footer: _footer(l10n),
@@ -195,6 +200,7 @@ class _AddHabitSheetState extends State<AddHabitSheet> {
 
   _Step get _before => switch (_step) {
     _Step.name || _Step.category || _Step.tracking => _Step.name,
+    _Step.color => _Step.category,
     _Step.frequency => _Step.tracking,
     _Step.yearDate || _Step.schedule => _Step.frequency,
     _Step.start || _Step.end => _Step.schedule,
@@ -203,6 +209,7 @@ class _AddHabitSheetState extends State<AddHabitSheet> {
   String _title(AppLocalizations l10n) => switch (_step) {
     _Step.name => l10n.habitCreateTitle,
     _Step.category => l10n.habitCategoryNew,
+    _Step.color => l10n.customColor,
     _Step.tracking => l10n.habitTrackingTitle,
     _Step.frequency => l10n.habitFrequencySectionTitle,
     _Step.yearDate => l10n.habitAddDateAction,
@@ -226,7 +233,15 @@ class _AddHabitSheetState extends State<AddHabitSheet> {
       icon: _icon,
       isTaken: _isTaken,
       onColor: (color) => setState(() => _color = color),
+      onOwnColor: () {
+        _mixed = _color;
+        _go(_Step.color);
+      },
       onIcon: (icon) => setState(() => _icon = icon),
+    ),
+    _Step.color => CustomColorPicker(
+      initial: _mixed,
+      onChanged: (color) => _mixed = color,
     ),
     _Step.tracking => HabitTrackingStep(
       form: _form,
@@ -293,6 +308,13 @@ class _AddHabitSheetState extends State<AddHabitSheet> {
         l10n.save,
         _categoryName.text.trim().isEmpty || _isTaken ? null : _saveCategory,
       ),
+      _Step.color => (
+        l10n.done,
+        () {
+          _color = _mixed;
+          _go(_Step.category);
+        },
+      ),
       _Step.tracking => (
         l10n.habitNext,
         _form.hasGoal ? () => _go(_Step.frequency) : null,
@@ -310,6 +332,12 @@ class _AddHabitSheetState extends State<AddHabitSheet> {
       onBack: isFirst ? () => Navigator.of(context).pop() : () => _go(_before),
       next: next,
       onNext: onNext,
+      isBackArrow: !isFirst,
+      isNextArrow: const {
+        _Step.name,
+        _Step.tracking,
+        _Step.frequency,
+      }.contains(_step),
       isWide: _step == _Step.schedule,
       isLoading: _isSaving,
     );

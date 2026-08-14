@@ -8,6 +8,8 @@ import '../widgets/habit_colors.dart';
 import 'habit_category_choices.dart';
 import 'habit_form.dart';
 import 'habit_form_parts.dart';
+import 'habit_sheet_frame.dart';
+import 'habit_swipe_row.dart';
 
 class HabitNameStep extends StatelessWidget {
   const HabitNameStep({
@@ -32,13 +34,16 @@ class HabitNameStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!isTyping) HabitLabel(l10n.habitExplainHabit),
-        HabitField(
-          key: const ValueKey('habit_name_input'),
-          controller: form.name,
-          focusNode: focus.nodeFor('name'),
-          hint: l10n.habitNameLabel,
-          formatters: habitNameFormatters,
+        if (!isTyping) HabitSides(child: HabitLabel(l10n.habitExplainHabit)),
+        HabitSides(
+          key: const ValueKey('name'),
+          child: HabitField(
+            key: const ValueKey('habit_name_input'),
+            controller: form.name,
+            focusNode: focus.nodeFor('name'),
+            hint: l10n.habitNameLabel,
+            formatters: habitNameFormatters,
+          ),
         ),
         if (!isTyping) ..._categories(context, l10n),
       ],
@@ -47,12 +52,15 @@ class HabitNameStep extends StatelessWidget {
 
   List<Widget> _categories(BuildContext context, AppLocalizations l10n) {
     final chosen = form.category;
+    final categories = [...custom, ...habitCategoryChoices];
     return [
       const SizedBox(height: NumerSpace.xl),
-      HabitLabel(l10n.habitCategoryLabel),
-      HabitChoices(
+      HabitSides(child: HabitLabel(l10n.habitCategoryLabel)),
+      HabitSwipeRow(
+        selected: categories.indexWhere((each) => each.id == chosen?.id),
+        spacing: NumerSpace.sm,
         children: [
-          for (final category in [...custom, ...habitCategoryChoices])
+          for (final category in categories)
             HabitChoice(
               label: habitCategoryName(l10n, category.name),
               isSelected: category.id == chosen?.id,

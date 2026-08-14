@@ -19,8 +19,6 @@ import 'widgets/habits_due_on.dart';
 // days to look ahead for the first one, 29 february may be four years away
 const _searched = 1500;
 
-enum _Removal { archive, delete }
-
 // changes to a whole habit, each can be taken back from its message
 class HabitEditing {
   HabitEditing._(this._context, this._service, this._uid);
@@ -64,15 +62,7 @@ class HabitEditing {
     }, () => _service.deleteHabit(_uid, habit.id));
   }
 
-  Future<void> archive(Habit habit) async {
-    HapticFeedback.lightImpact();
-    await _service.archiveHabit(_uid, habit.id);
-    _tell(
-      _l10n.habitWasArchived(habit.name),
-      () => _service.unarchiveHabit(_uid, habit.id),
-    );
-  }
-
+  // only habits archived by an older version can come back
   Future<void> restore(Habit habit) async {
     HapticFeedback.lightImpact();
     await _service.unarchiveHabit(_uid, habit.id);
@@ -82,34 +72,18 @@ class HabitEditing {
     );
   }
 
-  // true once the habit left the list, archived or deleted
+  // true once the habit is deleted
   Future<bool> askToRemove(Habit habit) async {
     final l10n = _l10n;
-    final answer = await showHabitConfirm<_Removal>(
+    final answer = await showHabitConfirm<bool>(
       _context,
       title: l10n.habitDeleteNamedTitle(habit.name),
-      body: habit.archived
-          ? l10n.habitDeleteArchivedBody
-          : l10n.habitDeleteBody,
+      body: l10n.habitDeleteBody,
       answers: [
-        if (!habit.archived)
-          (
-            label: l10n.habitArchive,
-            value: _Removal.archive,
-            tone: HabitAnswerTone.main,
-          ),
-        (
-          label: l10n.delete,
-          value: _Removal.delete,
-          tone: HabitAnswerTone.danger,
-        ),
+        (label: l10n.delete, value: true, tone: HabitAnswerTone.danger),
       ],
     );
-    if (answer == null || !_context.mounted) return false;
-    if (answer == _Removal.archive) {
-      await archive(habit);
-      return true;
-    }
+    if (answer != true || !_context.mounted) return false;
     final message = l10n.habitWasDeleted(habit.name);
     final backup = await _service.deleteHabit(_uid, habit.id);
     if (backup == null) return false;
