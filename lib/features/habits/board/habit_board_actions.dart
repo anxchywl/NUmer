@@ -11,7 +11,6 @@ class HabitBoardActions {
     required this.finish,
     required this.takeBack,
     required this.takenBack,
-    required this.archive,
     required this.restore,
     required this.remove,
   });
@@ -24,7 +23,6 @@ class HabitBoardActions {
 
   // the amount a swipe back would leave
   final double Function(Habit habit) takenBack;
-  final ValueChanged<Habit> archive;
   final ValueChanged<Habit> restore;
   final ValueChanged<Habit> remove;
 }

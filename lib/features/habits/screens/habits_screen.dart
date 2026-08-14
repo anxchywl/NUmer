@@ -75,7 +75,6 @@ class _HabitsScreenState extends State<HabitsScreen>
       finish: _finish,
       takeBack: _takeBack,
       takenBack: _takenBack,
-      archive: (habit) => HabitEditing.of(context)?.archive(habit),
       restore: (habit) => HabitEditing.of(context)?.restore(habit),
       remove: (habit) => HabitEditing.of(context)?.askToRemove(habit),
     );
