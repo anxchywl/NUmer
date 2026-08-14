@@ -100,12 +100,6 @@ abstract class AppLocalizations {
     Locale('ru'),
   ];
 
-  /// No description provided for @habitTypeLockedHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Habit type cannot be changed after creation'**
-  String get habitTypeLockedHint;
-
   /// No description provided for @settingsTitle.
   ///
   /// In en, this message translates to:
@@ -2635,7 +2629,7 @@ abstract class AppLocalizations {
   /// No description provided for @habitTrackingTitle.
   ///
   /// In en, this message translates to:
-  /// **'Tracking type'**
+  /// **'How to track it'**
   String get habitTrackingTitle;
 
   /// No description provided for @habitExplainHabit.
@@ -2701,13 +2695,13 @@ abstract class AppLocalizations {
   /// No description provided for @habitYesNo.
   ///
   /// In en, this message translates to:
-  /// **'Yes / No'**
+  /// **'Done or not'**
   String get habitYesNo;
 
   /// No description provided for @habitNumeric.
   ///
   /// In en, this message translates to:
-  /// **'Numeric'**
+  /// **'Amount'**
   String get habitNumeric;
 
   /// No description provided for @habitTime.
@@ -2719,19 +2713,19 @@ abstract class AppLocalizations {
   /// No description provided for @habitTrackingYesNoDescription.
   ///
   /// In en, this message translates to:
-  /// **'Mark whether you completed the habit or not.'**
+  /// **'Just tick it off'**
   String get habitTrackingYesNoDescription;
 
   /// No description provided for @habitTrackingNumericDescription.
   ///
   /// In en, this message translates to:
-  /// **'Set a specific number to reach each day.'**
+  /// **'Like 8 glasses or 20 pages'**
   String get habitTrackingNumericDescription;
 
   /// No description provided for @habitTrackingTimeDescription.
   ///
   /// In en, this message translates to:
-  /// **'Set a time duration as your daily goal.'**
+  /// **'Like 30 minutes'**
   String get habitTrackingTimeDescription;
 
   /// No description provided for @habitComparatorAtLeast.
@@ -2743,7 +2737,7 @@ abstract class AppLocalizations {
   /// No description provided for @habitComparatorLessThan.
   ///
   /// In en, this message translates to:
-  /// **'Less than'**
+  /// **'At most'**
   String get habitComparatorLessThan;
 
   /// No description provided for @habitComparatorExactly.
@@ -2755,7 +2749,7 @@ abstract class AppLocalizations {
   /// No description provided for @habitValueLabel.
   ///
   /// In en, this message translates to:
-  /// **'Value'**
+  /// **'How many'**
   String get habitValueLabel;
 
   /// No description provided for @habitUnitLabel.
@@ -2775,6 +2769,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'per day'**
   String get habitPerDay;
+
+  /// No description provided for @habitMoreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get habitMoreOptions;
 
   /// No description provided for @habitFrequencySpecificTitle.
   ///
@@ -2889,12 +2889,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add date'**
   String get habitAddDateAction;
-
-  /// No description provided for @habitScheduleTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Schedule'**
-  String get habitScheduleTitle;
 
   /// No description provided for @habitFrequencySectionTitle.
   ///
@@ -3376,12 +3370,6 @@ abstract class AppLocalizations {
   /// **'Reorder habits'**
   String get habitReorder;
 
-  /// No description provided for @habitArchive.
-  ///
-  /// In en, this message translates to:
-  /// **'Archive'**
-  String get habitArchive;
-
   /// No description provided for @habitRestore.
   ///
   /// In en, this message translates to:
@@ -3409,20 +3397,8 @@ abstract class AppLocalizations {
   /// No description provided for @habitDeleteBody.
   ///
   /// In en, this message translates to:
-  /// **'Its history goes too. Archive keeps it.'**
-  String get habitDeleteBody;
-
-  /// No description provided for @habitDeleteArchivedBody.
-  ///
-  /// In en, this message translates to:
   /// **'Its history goes too.'**
-  String get habitDeleteArchivedBody;
-
-  /// No description provided for @habitWasArchived.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} archived'**
-  String habitWasArchived(String name);
+  String get habitDeleteBody;
 
   /// No description provided for @habitWasRestored.
   ///
@@ -3507,30 +3483,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'today'**
   String get habitStateToday;
-
-  /// No description provided for @habitStreak.
-  ///
-  /// In en, this message translates to:
-  /// **'Streak'**
-  String get habitStreak;
-
-  /// No description provided for @habitBest.
-  ///
-  /// In en, this message translates to:
-  /// **'Best'**
-  String get habitBest;
-
-  /// No description provided for @habitKept.
-  ///
-  /// In en, this message translates to:
-  /// **'Kept'**
-  String get habitKept;
-
-  /// No description provided for @habitKeptNew.
-  ///
-  /// In en, this message translates to:
-  /// **'New'**
-  String get habitKeptNew;
 
   /// No description provided for @habitDateRange.
   ///
