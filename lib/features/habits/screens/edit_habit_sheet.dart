@@ -18,9 +18,12 @@ import '../widgets/habit_text.dart';
 
 // changes what may change, the type and the schedule stay as they were made
 class EditHabitSheet extends StatefulWidget {
-  const EditHabitSheet({super.key, required this.habit});
+  const EditHabitSheet({super.key, required this.habit, this.onBack});
 
   final Habit habit;
+
+  // back to what the sheet showed before, without it the sheet closes
+  final VoidCallback? onBack;
 
   @override
   State<EditHabitSheet> createState() => _EditHabitSheetState();
@@ -52,7 +55,7 @@ class _EditHabitSheetState extends State<EditHabitSheet> {
     setState(() => _isSaving = true);
     try {
       await context.read<HabitService>().createHabit(uid, _form.edited());
-      if (mounted) closeHabitSheet(context);
+      if (mounted) (widget.onBack ?? () => closeHabitSheet(context))();
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -64,6 +67,13 @@ class _EditHabitSheetState extends State<EditHabitSheet> {
     if (wasReset == true && mounted) closeHabitSheet(context);
   }
 
+  // asked and undone on the page below, the sheet leaves with the habit
+  Future<void> _delete() async {
+    final page = Navigator.of(context).context;
+    final wasDeleted = await HabitEditing.of(page)?.askToRemove(widget.habit);
+    if (wasDeleted == true && mounted) closeHabitSheet(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -73,8 +83,9 @@ class _EditHabitSheetState extends State<EditHabitSheet> {
       title: l10n.habitEditTitle,
       body: _body,
       footer: HabitSheetFooter(
-        back: l10n.cancel,
-        onBack: () => Navigator.of(context).pop(),
+        back: widget.onBack == null ? l10n.cancel : l10n.habitBack,
+        isBackArrow: widget.onBack != null,
+        onBack: widget.onBack ?? () => Navigator.of(context).pop(),
         next: l10n.save,
         onNext: canSave ? _save : null,
         isWide: true,
@@ -85,9 +96,7 @@ class _EditHabitSheetState extends State<EditHabitSheet> {
 
   Widget _body(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final habit = widget.habit;
     final isTyping = _focus.hidesChrome;
-    const gap = SizedBox(height: NumerSpace.xl);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -101,63 +110,48 @@ class _EditHabitSheetState extends State<EditHabitSheet> {
             formatters: habitNameFormatters,
           ),
         ],
-        if (!isTyping) ...[
-          gap,
-          HabitLabel(l10n.habitCategoryLabel),
-          HabitChoices(
-            children: [
-              HabitChoice(
-                label: habitCategoryName(l10n, habit.category),
-                isSelected: true,
-                onTap: null,
-              ),
-            ],
-          ),
-          gap,
-          HabitLabel(l10n.habitTrackingTitle),
-          HabitChoices(
-            children: [
-              for (final type in HabitType.values)
-                HabitChoice(
-                  label: habitTypeName(l10n, type),
-                  isSelected: type == habit.type,
-                  onTap: null,
-                ),
-            ],
-          ),
-          HabitHint(l10n.habitTypeLockedHint),
-        ],
         if (!_focus.hides('target') || !_focus.hides('unit'))
-          HabitGoalFields(
+          Padding(
             key: const ValueKey('goal'),
-            form: _form,
-            focus: _focus,
+            padding: EdgeInsets.only(top: isTyping ? 0 : NumerSpace.md),
+            child: HabitGoalFields(form: _form, focus: _focus),
           ),
         if (!isTyping) ...[
           HabitCourseChoices(
             form: _form,
             courses: context.watch<AppState>().courses,
           ),
-          gap,
-          ..._schedule(context, l10n),
-          TextButton(
-            onPressed: _reset,
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
-            ),
-            child: Text(l10n.habitResetProgressTitle),
+          const SizedBox(height: NumerSpace.md),
+          ..._fixed(context, l10n),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            children: [
+              TextButton(
+                onPressed: _reset,
+                child: Text(l10n.habitResetProgressTitle),
+              ),
+              TextButton(
+                onPressed: _delete,
+                style: TextButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.error,
+                ),
+                child: Text(l10n.delete),
+              ),
+            ],
           ),
         ],
       ],
     );
   }
 
-  List<Widget> _schedule(BuildContext context, AppLocalizations l10n) {
+  // chosen once, when the habit was made
+  List<Widget> _fixed(BuildContext context, AppLocalizations l10n) {
     final habit = widget.habit;
     final end = habit.endDate;
     return [
-      HabitLabel(l10n.habitScheduleTitle),
       for (final (label, value) in [
+        (l10n.habitCategoryLabel, habitCategoryName(l10n, habit.category)),
+        (l10n.habitTrackingTitle, habitTypeName(l10n, habit.type)),
         (l10n.habitFrequencySectionTitle, habitRule(l10n, habit)),
         (l10n.habitStartDateLabel, habitDate(l10n, habit.startDate)),
         (

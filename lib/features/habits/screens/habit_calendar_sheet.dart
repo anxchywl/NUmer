@@ -87,7 +87,7 @@ class _HabitCalendarSheetState extends State<HabitCalendarSheet> with DayWatch {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const HabitGrabber(),
-          const HabitSheetDone(),
+          const SizedBox(height: NumerSpace.sm),
           Padding(
             padding: const EdgeInsets.fromLTRB(
               habitSheetSide,
