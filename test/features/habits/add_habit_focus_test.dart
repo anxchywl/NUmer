@@ -39,7 +39,7 @@ Future<void> _toSchedule(WidgetTester tester) async {
   await tester.enterText(find.byType(TextFormField), 'Run');
   await tester.testTextInput.receiveAction(TextInputAction.done);
   await tester.pumpAndSettle();
-  await _tap(tester, find.text('Next'));
+  await _tap(tester, find.byTooltip('Next'));
 }
 
 Finder get _done => find.widgetWithText(FilledButton, 'Done');
@@ -51,14 +51,14 @@ void main() {
     await typeIn(tester, find.byType(TextFormField));
 
     expect(find.text('Create custom'), findsNothing);
-    expect(find.text('Next'), findsNothing);
+    expect(find.byTooltip('Next'), findsNothing);
     expectAboveKeyboard(tester, find.byType(TextFormField));
     expectAboveKeyboard(tester, _done);
 
     await tapDone(tester);
 
     expect(find.text('Create custom'), findsOneWidget);
-    expect(find.text('Next'), findsOneWidget);
+    expect(find.byTooltip('Next'), findsOneWidget);
   });
 
   testWidgets('a new category keeps its name and done', (tester) async {
@@ -69,14 +69,14 @@ void main() {
 
     expect(find.byType(TextField), findsOneWidget);
     expect(find.text('Save'), findsNothing);
-    expect(find.text('Back'), findsNothing);
+    expect(find.byTooltip('Back'), findsNothing);
     expectAboveKeyboard(tester, _done);
 
     await tapDone(tester);
 
     expect(focusedFields(tester), 0);
     expect(find.text('Save'), findsOneWidget);
-    expect(find.text('Back'), findsOneWidget);
+    expect(find.byTooltip('Back'), findsOneWidget);
   });
 
   testWidgets('the target step folds around the value and unit', (
@@ -84,15 +84,15 @@ void main() {
   ) async {
     await _open(tester);
     await _toSchedule(tester);
-    await _tap(tester, find.text('Numeric'));
-    final value = find.widgetWithText(TextFormField, 'Value');
+    await _tap(tester, find.text('Amount'));
+    final value = find.widgetWithText(TextFormField, 'How many');
     final unit = find.widgetWithText(TextFormField, 'Unit');
 
     await typeIn(tester, value);
 
     expect(unit, findsNothing);
-    expect(find.text('Yes / No'), findsNothing);
-    expect(find.text('Back'), findsNothing);
+    expect(find.text('Done or not'), findsNothing);
+    expect(find.byTooltip('Back'), findsNothing);
     expectAboveKeyboard(tester, value);
     expectAboveKeyboard(tester, _done);
     // the field that folds the rest away still listens to the keyboard
@@ -109,8 +109,8 @@ void main() {
     await tapDone(tester);
 
     expect(find.text('12'), findsOneWidget);
-    expect(find.text('Yes / No'), findsOneWidget);
-    expect(find.text('Back'), findsOneWidget);
+    expect(find.text('Done or not'), findsOneWidget);
+    expect(find.byTooltip('Back'), findsOneWidget);
   });
 
   testWidgets('the work and rest cycle folds around one number', (
@@ -118,7 +118,7 @@ void main() {
   ) async {
     await _open(tester);
     await _toSchedule(tester);
-    await _tap(tester, find.text('Next'));
+    await _tap(tester, find.byTooltip('Next'));
     await _tap(tester, find.text('Work / Rest'));
     final work = find.byKey(const ValueKey('work_days_input'));
     final rest = find.byKey(const ValueKey('rest_days_input'));
@@ -146,7 +146,7 @@ void main() {
   testWidgets('the period goal folds the other frequencies', (tester) async {
     await _open(tester);
     await _toSchedule(tester);
-    await _tap(tester, find.text('Next'));
+    await _tap(tester, find.byTooltip('Next'));
     await _tap(tester, find.text('Days per period'));
     final goal = find.byKey(const ValueKey('frequency_goal_input'));
 

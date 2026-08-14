@@ -192,19 +192,14 @@ void main() {
   });
 
   group('a held habit', () {
-    testWidgets('offers edit, archive and delete', (tester) async {
-      final habits = MemoryHabits([make('Read'), make('Gym')]);
-      await pumpHabits(tester, habits);
+    testWidgets('offers edit and delete', (tester) async {
+      await pumpHabits(tester, MemoryHabits([make('Read'), make('Gym')]));
 
       await hold(tester, 'Read');
-      await tester.tap(find.text('Archive'));
-      await tester.pumpAndSettle();
 
-      expect(habits.named('Read').archived, isTrue);
-      expect(find.text('Read archived'), findsOneWidget);
-      await tester.tap(find.text('Undo'));
-      await tester.pumpAndSettle();
-      expect(habits.named('Read').archived, isFalse);
+      expect(find.text('Edit'), findsOneWidget);
+      expect(find.text('Delete'), findsOneWidget);
+      expect(find.text('Archive'), findsNothing);
     });
 
     testWidgets('a deleted one comes back whole', (tester) async {
@@ -232,7 +227,9 @@ void main() {
       final habits = MemoryHabits([make('Read')]);
       await pumpHabits(tester, habits);
       await hold(tester, 'Read');
-      await tester.tap(find.text('Archive'));
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete').last);
       await tester.pumpAndSettle();
       expect(find.text('Undo'), findsOneWidget);
 

@@ -5,8 +5,9 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/habits/habits.dart';
-import 'package:numer_app/features/habits/create/habit_form_parts.dart';
+import 'package:numer_app/features/habits/create/habit_type_row.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/custom_color_picker.dart';
 import 'package:provider/provider.dart';
 
 class _FakeUser implements User {
@@ -120,11 +121,11 @@ Future<void> _enter(WidgetTester tester, Finder finder, String text) async {
 
 Future<void> _nameAndContinue(WidgetTester tester, String name) async {
   await _enter(tester, find.byType(TextFormField), name);
-  await _tap(tester, find.text('Next'));
+  await _tap(tester, find.byTooltip('Next'));
 }
 
 bool _isChosen(WidgetTester tester, String label) => tester
-    .widget<HabitChoice>(find.widgetWithText(HabitChoice, label))
+    .widget<HabitTypeRow>(find.widgetWithText(HabitTypeRow, label))
     .isSelected;
 
 void main() {
@@ -132,9 +133,11 @@ void main() {
     final habits = await _openSheet(tester);
 
     await _nameAndContinue(tester, 'Read');
+    expect(find.text('Calculus'), findsNothing);
+    await _tap(tester, find.text('More options'));
     await _tap(tester, find.text('Calculus'));
-    await _tap(tester, find.text('Next'));
-    await _tap(tester, find.text('Next'));
+    await _tap(tester, find.byTooltip('Next'));
+    await _tap(tester, find.byTooltip('Next'));
     await _tap(tester, find.text('Create habit'));
 
     final (uid, habit) = habits.created.single;
@@ -151,12 +154,12 @@ void main() {
   testWidgets('a chosen type brings its own fields', (tester) async {
     await _openSheet(tester);
     await _nameAndContinue(tester, 'Water');
-    expect(_isChosen(tester, 'Yes / No'), isTrue);
+    expect(_isChosen(tester, 'Done or not'), isTrue);
 
-    await _tap(tester, find.text('Numeric'));
+    await _tap(tester, find.text('Amount'));
 
-    expect(_isChosen(tester, 'Numeric'), isTrue);
-    expect(_isChosen(tester, 'Yes / No'), isFalse);
+    expect(_isChosen(tester, 'Amount'), isTrue);
+    expect(_isChosen(tester, 'Done or not'), isFalse);
     expect(find.widgetWithText(TextFormField, 'Unit'), findsOneWidget);
   });
 
@@ -164,14 +167,18 @@ void main() {
     final habits = await _openSheet(tester);
 
     await _nameAndContinue(tester, 'Water');
-    await _tap(tester, find.text('Numeric'));
-    await _enter(tester, find.widgetWithText(TextFormField, 'Value'), '20000');
+    await _tap(tester, find.text('Amount'));
+    await _enter(
+      tester,
+      find.widgetWithText(TextFormField, 'How many'),
+      '20000',
+    );
     await _enter(tester, find.widgetWithText(TextFormField, 'Unit'), 'ml');
-    await _tap(tester, find.text('Next'));
+    await _tap(tester, find.byTooltip('Next'));
     await _tap(tester, find.text('Specific days'));
     await _tap(tester, find.text('M'));
     await _tap(tester, find.text('F'));
-    await _tap(tester, find.text('Next'));
+    await _tap(tester, find.byTooltip('Next'));
     await _tap(tester, find.text('Create habit'));
 
     final habit = habits.created.single.$2;
@@ -189,17 +196,17 @@ void main() {
 
     await _nameAndContinue(tester, 'Gym');
     await _tap(tester, find.text('Time'));
-    await _tap(tester, find.text('Next'));
+    await _tap(tester, find.byTooltip('Next'));
     await _tap(tester, find.text('Work / Rest'));
     await _enter(tester, find.byKey(const ValueKey('work_days_input')), '999');
     await _enter(tester, find.byKey(const ValueKey('rest_days_input')), '2');
-    await _tap(tester, find.text('Next'));
+    await _tap(tester, find.byTooltip('Next'));
     await _tap(tester, find.text('Create habit'));
 
     final habit = habits.created.single.$2;
     expect(habit.name, 'Gym');
     expect(habit.type, HabitType.time);
-    expect(habit.targetValue, 60);
+    expect(habit.targetValue, 1800);
     expect(habit.frequencyType, HabitFrequencyType.interval);
     expect(habit.intervalDays, 365);
     expect(habit.frequencyGoal, 2);
@@ -209,14 +216,14 @@ void main() {
     final habits = await _openSheet(tester);
 
     await _nameAndContinue(tester, 'Run');
-    await _tap(tester, find.text('Next'));
+    await _tap(tester, find.byTooltip('Next'));
     await _tap(tester, find.text('Days per period'));
     final goal = find.byKey(const ValueKey('frequency_goal_input'));
     await _tap(tester, find.text('Month'));
     await _enter(tester, goal, '40');
     await _tap(tester, find.text('Week'));
     await _tap(tester, find.text('Month'));
-    await _tap(tester, find.text('Next'));
+    await _tap(tester, find.byTooltip('Next'));
     await _tap(tester, find.text('Create habit'));
 
     final habit = habits.created.single.$2;
@@ -236,6 +243,61 @@ void main() {
     expect(find.text('Create custom'), findsOneWidget);
   });
 
+  testWidgets('any colour can be mixed for a category', (tester) async {
+    final habits = await _openSheet(tester);
+    await _tap(tester, find.text('Create custom'));
+    await _enter(tester, find.byType(TextField).last, 'Garden');
+
+    await _tap(tester, find.bySemanticsLabel('Custom color'));
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('Save'), findsNothing);
+    final pad = tester.getRect(find.byType(CustomColorPicker));
+    // down the pad, where a sheet would follow the finger
+    await tester.dragFrom(
+      pad.topRight + const Offset(-1, 1),
+      const Offset(0, 99),
+    );
+    await _tap(tester, find.text('Done'));
+
+    expect(find.byType(CustomColorPicker), findsNothing);
+    expect(find.text('Garden'), findsOneWidget);
+    await _tap(tester, find.text('Save'));
+    final mixed = HSVColor.fromColor(habits.createdCategories.single.color);
+    expect(mixed.saturation, closeTo(1, 0.02));
+    expect(mixed.value, closeTo(0.5, 0.02));
+  });
+
+  testWidgets('back from the palette keeps the colour', (tester) async {
+    final habits = await _openSheet(tester);
+    await _tap(tester, find.text('Create custom'));
+    await _enter(tester, find.byType(TextField).last, 'Garden');
+
+    await _tap(tester, find.bySemanticsLabel('Custom color'));
+    await tester.tap(find.byType(CustomColorPicker));
+    await _tap(tester, find.byTooltip('Back'));
+    await _tap(tester, find.text('Save'));
+
+    expect(
+      habits.createdCategories.single.color,
+      const Color.fromARGB(255, 59, 130, 246),
+    );
+  });
+
+  testWidgets('a habit may ask for at most a number', (tester) async {
+    final habits = await _openSheet(tester);
+    await _nameAndContinue(tester, 'Coffee');
+    await _tap(tester, find.text('Amount'));
+    await _enter(tester, find.widgetWithText(TextFormField, 'How many'), '2');
+    expect(find.text('At most'), findsNothing);
+    await _tap(tester, find.text('More options'));
+    await _tap(tester, find.text('At most'));
+    await _tap(tester, find.byTooltip('Next'));
+    await _tap(tester, find.byTooltip('Next'));
+    await _tap(tester, find.text('Create habit'));
+
+    expect(habits.created.single.$2.comparator, HabitComparator.lessThan);
+  });
+
   testWidgets('an existing category name is refused', (tester) async {
     await _openSheet(tester);
 
@@ -252,13 +314,13 @@ void main() {
   testWidgets('a year holds chosen dates', (tester) async {
     final habits = await _openSheet(tester);
     await _nameAndContinue(tester, 'Tax');
-    await _tap(tester, find.text('Next'));
+    await _tap(tester, find.byTooltip('Next'));
     await _tap(tester, find.text('Specific days'));
     await _tap(tester, find.text('Year'));
     await _tap(tester, find.text('Add date'));
     await _tap(tester, find.text('15'));
     await _tap(tester, find.text('Select'));
-    await _tap(tester, find.text('Next'));
+    await _tap(tester, find.byTooltip('Next'));
     await _tap(tester, find.text('Create habit'));
 
     final habit = habits.created.single.$2;
@@ -269,7 +331,7 @@ void main() {
   testWidgets('a year may hold 29 february', (tester) async {
     final habits = await _openSheet(tester);
     await _nameAndContinue(tester, 'Leap');
-    await _tap(tester, find.text('Next'));
+    await _tap(tester, find.byTooltip('Next'));
     await _tap(tester, find.text('Specific days'));
     await _tap(tester, find.text('Year'));
     await _tap(tester, find.text('Add date'));
@@ -284,7 +346,7 @@ void main() {
     }
     await _tap(tester, find.text('29'));
     await _tap(tester, find.text('Select'));
-    await _tap(tester, find.text('Next'));
+    await _tap(tester, find.byTooltip('Next'));
     await _tap(tester, find.text('Create habit'));
 
     expect(habits.created.single.$2.weekDays, {229});
@@ -293,8 +355,8 @@ void main() {
   testWidgets('two quick taps create one habit', (tester) async {
     final habits = await _openSheet(tester);
     await _nameAndContinue(tester, 'Read');
-    await _tap(tester, find.text('Next'));
-    await _tap(tester, find.text('Next'));
+    await _tap(tester, find.byTooltip('Next'));
+    await _tap(tester, find.byTooltip('Next'));
     final create = tester.getCenter(find.text('Create habit'));
 
     await tester.tapAt(create);
