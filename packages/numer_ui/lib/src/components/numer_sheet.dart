@@ -8,6 +8,7 @@ import '../tokens/numer_text.dart';
 import 'numer_focus_actions.dart';
 import 'numer_focus_fold.dart';
 import 'numer_sheet_focus_mode.dart';
+import 'numer_sheet_scroll.dart';
 
 const double _maxHeightFraction = 0.8;
 const double _minHeightOverKeyboard = 280;
@@ -108,9 +109,7 @@ class _SheetCap extends StatelessWidget {
     );
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: height - handleHeight),
-      child: scrolls
-          ? SingleChildScrollView(primary: false, child: child)
-          : child,
+      child: scrolls ? NumerSheetScroll(child: child) : child,
     );
   }
 }
@@ -143,14 +142,16 @@ class NumerSheetBody extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.only(bottom: keyboard),
-      child: SafeArea(
-        top: false,
-        child: focus == null
-            ? _content(context)
-            : ListenableBuilder(
-                listenable: focus,
-                builder: (context, _) => _content(context),
-              ),
+      child: NumerSheetScroll(
+        child: SafeArea(
+          top: false,
+          child: focus == null
+              ? _content(context)
+              : ListenableBuilder(
+                  listenable: focus,
+                  builder: (context, _) => _content(context),
+                ),
+        ),
       ),
     );
   }
@@ -161,11 +162,9 @@ class NumerSheetBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _title(context),
-        Flexible(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: NumerSpace.lg),
-            child: builder(context),
-          ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: NumerSpace.lg),
+          child: builder(context),
         ),
         ?_footer(),
       ],

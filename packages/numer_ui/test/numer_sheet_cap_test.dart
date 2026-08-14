@@ -97,8 +97,12 @@ void main() {
     await tester.drag(find.text('content'), const Offset(0, -100));
     await tester.pump();
     expect(tester.getTopLeft(find.text('content')).dy, lessThan(before));
+    expect(find.text('Save').hitTestable(), findsNothing);
+
+    await tester.ensureVisible(find.text('Save'));
+    await tester.pumpAndSettle();
     expect(find.text('Save').hitTestable(), findsOneWidget);
-    expect(find.text('Long').hitTestable(), findsOneWidget);
+    expect(find.text('Long').hitTestable(), findsNothing);
   });
 
   testWidgets('a short sheet keeps its own height', (tester) async {
@@ -132,6 +136,8 @@ void main() {
     tester.view.viewInsets = const FakeViewPadding(bottom: 336);
     await tester.pumpAndSettle();
     expect(_height(tester), closeTo(844 * 0.8, 0.01));
+    await tester.ensureVisible(find.byType(FilledButton));
+    await tester.pumpAndSettle();
     expect(
       tester.getRect(find.byType(FilledButton)).bottom,
       lessThanOrEqualTo(844 - 336),

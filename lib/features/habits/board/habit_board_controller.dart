@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
@@ -96,7 +95,7 @@ class HabitBoardController extends ChangeNotifier {
     if (showsArchived) {
       return archiveTop + 24 + _archived.length * pitch;
     }
-    return max(1, visible.length) * pitch;
+    return visible.length * pitch;
   }
 
   void setMetrics({required double rowHeight, required bool isReduced}) {

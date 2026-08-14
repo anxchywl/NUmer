@@ -679,9 +679,6 @@
   "habitConnectCourse": "Курсты байланыстыру",
   "habitCourseSyncHint": "Осы курстарға оқығанда прогресс синхрондалады.",
   "habitArchivedLabel": "Архивте",
-  "habitResetProgressTitle": "Қалпына келтіру",
-  "habitResetProgressConfirmTitle": "Әдет прогресін өшіру керек пе?",
-  "habitResetProgressConfirmMessage": "Бұл әдеттің бүкіл орындалу тарихы жойылады.",
   "habitsCalendarTitle": "Календарь",
   "habitCategoryStudy": "Оқу",
   "habitCategorySports": "Спорт",
@@ -689,7 +686,6 @@
   "habitCategoryHome": "Үй",
   "habitCategoryHealth": "Денсаулық",
   "habitCategoryWork": "Жұмыс",
-  "habitResetProgressAction": "Тазарту",
   "habitStatsCompletionRate": "Орындалу пайызы",
   "habitStatsCompleted": "Орындалды",
   "habitStatsMissed": "Жіберіп алдыңыз",
@@ -736,7 +732,7 @@
   "habitWeekLast": "Өткен апта",
   "habitCategoryTaken": "Мұндай санат бар",
   "habitUndo": "Қайтару",
-  "habitNothingDue": "Бұл күнге ештеңе жоқ",
+  "habitNothingDue": "Ештеңе жоқ",
   "habitReorder": "Әдеттердің ретін өзгерту",
   "habitRestore": "Қайтару",
   "habitRestoreNamed": "«{name}» әдетін қайтару",
@@ -774,14 +770,6 @@
   },
   "habitWasDeleted": "«{name}» жойылды",
   "@habitWasDeleted": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "habitWasReset": "«{name}» тарихы тазартылды",
-  "@habitWasReset": {
     "placeholders": {
       "name": {
         "type": "String"

@@ -613,9 +613,6 @@
   "habitConnectCourse": "Связать курс",
   "habitCourseSyncHint": "Прогресс синхронизируется, когда вы занимаетесь по этим курсам.",
   "habitArchivedLabel": "В архиве",
-  "habitResetProgressTitle": "Сбросить прогресс",
-  "habitResetProgressConfirmTitle": "Сбросить прогресс привычки?",
-  "habitResetProgressConfirmMessage": "Вся история выполнения этой привычки удалится.",
   "habitsCalendarTitle": "Календарь",
   "habitCategoryStudy": "Учёба",
   "habitCategorySports": "Спорт",
@@ -623,7 +620,6 @@
   "habitCategoryHome": "Дом",
   "habitCategoryHealth": "Здоровье",
   "habitCategoryWork": "Работа",
-  "habitResetProgressAction": "Сбросить",
   "habitStatsCompletionRate": "Процент выполнения",
   "habitStatsCompleted": "Выполнено",
   "habitStatsMissed": "Пропущено",
@@ -670,7 +666,7 @@
   "habitWeekLast": "Прошлая неделя",
   "habitCategoryTaken": "Такая категория уже есть",
   "habitUndo": "Отменить",
-  "habitNothingDue": "На этот день ничего нет",
+  "habitNothingDue": "Ничего",
   "habitReorder": "Изменить порядок привычек",
   "habitRestore": "Вернуть",
   "habitRestoreNamed": "Вернуть «{name}»",
@@ -708,14 +704,6 @@
   },
   "habitWasDeleted": "Привычка «{name}» удалена",
   "@habitWasDeleted": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "habitWasReset": "Прогресс «{name}» сброшен",
-  "@habitWasReset": {
     "placeholders": {
       "name": {
         "type": "String"

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/habits/board/habit_board_row.dart';
+import 'package:numer_app/features/habits/board/habit_day_strip.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_ui/numer_ui.dart';
 
@@ -131,7 +132,13 @@ void main() {
         ]),
       );
 
-      expect(find.text('Nothing due this day'), findsOneWidget);
+      expect(find.text('Nothing'), findsOneWidget);
+      final strip = tester.getBottomLeft(find.byType(HabitDayStrip)).dy;
+      final page = tester.getSize(find.byType(HabitsScreen)).height;
+      expect(
+        tester.getCenter(find.text('Nothing')).dy,
+        closeTo((strip + page) / 2, 60),
+      );
       expect(find.text('No habits yet'), findsNothing);
     });
 
@@ -298,7 +305,7 @@ void main() {
       await pumpHabits(tester, habits);
       expect(find.text('Ended').hitTestable(), findsNothing);
 
-      await tester.longPress(find.text('Nothing due this day'));
+      await tester.longPress(find.text('Nothing'));
       await settle(tester);
 
       expect(find.text('Ended').hitTestable(), findsOneWidget);

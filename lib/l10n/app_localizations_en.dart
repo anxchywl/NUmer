@@ -1512,7 +1512,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get habitStartDateLabel => 'Start date';
 
   @override
-  String get habitEndDateLabel => 'End date (optional)';
+  String get habitEndDateLabel => 'End date';
 
   @override
   String get habitNoEndDate => 'No end date';
@@ -1541,16 +1541,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get habitArchivedLabel => 'Archived';
-
-  @override
-  String get habitResetProgressTitle => 'Reset habit progress';
-
-  @override
-  String get habitResetProgressConfirmTitle => 'Reset habit progress?';
-
-  @override
-  String get habitResetProgressConfirmMessage =>
-      'This will delete all completion history for this habit.';
 
   @override
   String get connectionsTabLabel => 'People';
@@ -1671,9 +1661,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get habitCategoryWork => 'Work';
 
   @override
-  String get habitResetProgressAction => 'Reset';
-
-  @override
   String get habitStatsCompletionRate => 'Completion rate';
 
   @override
@@ -1772,7 +1759,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get habitUndo => 'Undo';
 
   @override
-  String get habitNothingDue => 'Nothing due this day';
+  String get habitNothingDue => 'Nothing';
 
   @override
   String get habitReorder => 'Reorder habits';
@@ -1806,11 +1793,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String habitWasDeleted(String name) {
     return '$name deleted';
-  }
-
-  @override
-  String habitWasReset(String name) {
-    return '$name reset';
   }
 
   @override

@@ -684,7 +684,7 @@
   "habitChooseTimeRangeTitle": "Choose the time range when you want to start",
   "habitSchedulingTitle": "Scheduling",
   "habitStartDateLabel": "Start date",
-  "habitEndDateLabel": "End date (optional)",
+  "habitEndDateLabel": "End date",
   "habitNoEndDate": "No end date",
   "habitCreateAction": "Create habit",
   "habitAddDateAction": "Add date",
@@ -694,9 +694,6 @@
   "habitConnectCourse": "Connect course",
   "habitCourseSyncHint": "Syncs progress when you study for these courses.",
   "habitArchivedLabel": "Archived",
-  "habitResetProgressTitle": "Reset habit progress",
-  "habitResetProgressConfirmTitle": "Reset habit progress?",
-  "habitResetProgressConfirmMessage": "This will delete all completion history for this habit.",
   "connectionsTabLabel": "People",
   "addPersonTitle": "Add Person",
   "editPersonTitle": "Edit Person",
@@ -749,7 +746,6 @@
   "habitCategoryHome": "Home",
   "habitCategoryHealth": "Health",
   "habitCategoryWork": "Work",
-  "habitResetProgressAction": "Reset",
   "habitStatsCompletionRate": "Completion rate",
   "habitStatsCompleted": "Completed",
   "habitStatsMissed": "Missed",
@@ -811,7 +807,7 @@
   "habitWeekLast": "Last week",
   "habitCategoryTaken": "You already have this category",
   "habitUndo": "Undo",
-  "habitNothingDue": "Nothing due this day",
+  "habitNothingDue": "Nothing",
   "habitReorder": "Reorder habits",
   "habitRestore": "Restore",
   "habitRestoreNamed": "Restore {name}",
@@ -849,14 +845,6 @@
   },
   "habitWasDeleted": "{name} deleted",
   "@habitWasDeleted": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "habitWasReset": "{name} reset",
-  "@habitWasReset": {
     "placeholders": {
       "name": {
         "type": "String"

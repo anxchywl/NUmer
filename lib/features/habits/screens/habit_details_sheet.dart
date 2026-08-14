@@ -145,7 +145,7 @@ class _HabitDetailsSheetState extends State<HabitDetailsSheet> with DayWatch {
           const HabitGrabber(),
           const SizedBox(height: NumerSpace.sm),
           Flexible(
-            child: HabitSheetScroll(
+            child: NumerSheetScroll(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
                   habitSheetSide,

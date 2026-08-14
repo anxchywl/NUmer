@@ -50,20 +50,20 @@ void main() {
 
     await typeIn(tester, find.byType(TextFormField));
 
-    expect(find.text('Create custom'), findsNothing);
+    expect(find.byTooltip('Create custom'), findsNothing);
     expect(find.byTooltip('Next'), findsNothing);
     expectAboveKeyboard(tester, find.byType(TextFormField));
     expectAboveKeyboard(tester, _done);
 
     await tapDone(tester);
 
-    expect(find.text('Create custom'), findsOneWidget);
+    expect(find.byTooltip('Create custom'), findsOneWidget);
     expect(find.byTooltip('Next'), findsOneWidget);
   });
 
   testWidgets('a new category keeps its name and done', (tester) async {
     await _open(tester);
-    await _tap(tester, find.text('Create custom'));
+    await _tap(tester, find.byTooltip('Create custom'));
 
     await typeIn(tester, find.byType(TextField).last);
 

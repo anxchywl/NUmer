@@ -118,22 +118,6 @@ void main() {
     expect(db.dirtyHabitHistory(), hasLength(2));
   });
 
-  test('undoing a reset keeps what was logged after it', () async {
-    final habit = await add(draft('Water', type: HabitType.numeric, target: 8));
-    await log(habit, 1, 8);
-    await log(habit, 0, 5);
-    final backup = (await service.resetHabitProgress(uid(), habit.id))!;
-    expect((await current(habit.id)).last7, isEmpty);
-    await pushed();
-    await log(habit, 0, 2);
-
-    await service.restoreHabit(uid(), habit.id, backup);
-
-    final restored = await current(habit.id);
-    expect(restored.last7[dateKey(day(0))], 2);
-    expect(restored.last7[dateKey(day(1))], 8);
-  });
-
   test('the order holds habits a sync brought during the drag', () async {
     for (final name in ['a', 'b', 'c']) {
       await add(draft(name));

@@ -71,29 +71,28 @@ class HabitNameStep extends StatelessWidget {
               ),
               onTap: () => form.change(() => form.category = category),
             ),
+          NumerIconAction(
+            tooltip: l10n.habitCategoryCreateAction,
+            onPressed: onCreate,
+            icon: Icon(
+              Icons.add_rounded,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ),
         ],
       ),
-      const SizedBox(height: NumerSpace.sm),
-      Wrap(
-        alignment: WrapAlignment.center,
-        children: [
-          TextButton.icon(
-            onPressed: onCreate,
-            icon: const Icon(Icons.add_rounded, size: 18),
-            label: Text(l10n.habitCategoryCreateAction),
-          ),
-          if (chosen != null && chosen.isCustom)
-            TextButton(
-              onPressed: () => onDelete(chosen),
-              child: Text(
-                l10n.habitCategoryDeleteTitle,
-                style: context.text.itemStrong.copyWith(
-                  color: Theme.of(context).colorScheme.error,
-                ),
+      if (chosen != null && chosen.isCustom)
+        Center(
+          child: TextButton(
+            onPressed: () => onDelete(chosen),
+            child: Text(
+              l10n.habitCategoryDeleteTitle,
+              style: context.text.itemStrong.copyWith(
+                color: Theme.of(context).colorScheme.error,
               ),
             ),
-        ],
-      ),
+          ),
+        ),
     ];
   }
 }

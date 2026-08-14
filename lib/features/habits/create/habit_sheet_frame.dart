@@ -50,58 +50,8 @@ class HabitGrabber extends StatelessWidget {
   );
 }
 
-// a scrolling body between lines that show only when it goes on behind them
-class HabitSheetScroll extends StatefulWidget {
-  const HabitSheetScroll({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  State<HabitSheetScroll> createState() => _HabitSheetScrollState();
-}
-
-class _HabitSheetScrollState extends State<HabitSheetScroll> {
-  bool _hasAbove = false;
-  bool _hasBelow = false;
-
-  bool _follow(ScrollMetrics metrics) {
-    if (metrics.axis != Axis.vertical) return false;
-    final above = metrics.extentBefore > 0.5;
-    final below = metrics.extentAfter > 0.5;
-    if (above == _hasAbove && below == _hasBelow) return false;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      setState(() {
-        _hasAbove = above;
-        _hasBelow = below;
-      });
-    });
-    return false;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final line = Theme.of(context).colorScheme.outlineVariant;
-    BorderSide side(bool isShown) =>
-        isShown ? BorderSide(color: line) : BorderSide.none;
-    return NotificationListener<ScrollMetricsNotification>(
-      onNotification: (event) => _follow(event.metrics),
-      child: NotificationListener<ScrollUpdateNotification>(
-        onNotification: (event) => _follow(event.metrics),
-        child: DecoratedBox(
-          position: DecorationPosition.foreground,
-          decoration: BoxDecoration(
-            border: Border(top: side(_hasAbove), bottom: side(_hasBelow)),
-          ),
-          child: SingleChildScrollView(primary: false, child: widget.child),
-        ),
-      ),
-    );
-  }
-}
-
 // one step of a form: a title in the middle, a body and what to do next
-class HabitSheetFrame extends StatelessWidget {
+class HabitSheetFrame extends StatefulWidget {
   const HabitSheetFrame({
     super.key,
     required this.focus,
@@ -130,40 +80,68 @@ class HabitSheetFrame extends StatelessWidget {
   final bool isEdgeToEdge;
 
   @override
+  State<HabitSheetFrame> createState() => _HabitSheetFrameState();
+}
+
+class _HabitSheetFrameState extends State<HabitSheetFrame> {
+  final _scroll = ScrollController();
+
+  @override
+  void didUpdateWidget(HabitSheetFrame old) {
+    super.didUpdateWidget(old);
+    // another step starts at its top
+    if (old.step != widget.step && _scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => SheetFocusBuilder(
-    focus: focus,
+    focus: widget.focus,
     builder: (context) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const HabitGrabber(),
-            Flexible(
-              child: MediaQuery.disableAnimationsOf(context)
-                  ? _steps(context)
-                  : AnimatedSize(
-                      duration: NumerFocusFold.durationOf(context),
-                      curve: NumerMotion.enter,
-                      alignment: Alignment.topCenter,
-                      child: _steps(context),
-                    ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const HabitGrabber(),
+          Flexible(
+            child: NumerSheetScroll(
+              controller: _scroll,
+              child: SafeArea(top: false, child: _content(context)),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                habitSheetSide,
-                NumerSpace.sm,
-                habitSheetSide,
-                NumerSpace.lg,
-              ),
-              child: SheetDoneActions(focus: focus, actions: footer),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     ),
+  );
+
+  Widget _content(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (MediaQuery.disableAnimationsOf(context))
+        _steps(context)
+      else
+        AnimatedSize(
+          duration: NumerFocusFold.durationOf(context),
+          curve: NumerMotion.enter,
+          alignment: Alignment.topCenter,
+          child: _steps(context),
+        ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(
+          habitSheetSide,
+          NumerSpace.sm,
+          habitSheetSide,
+          NumerSpace.lg,
+        ),
+        child: SheetDoneActions(focus: widget.focus, actions: widget.footer),
+      ),
+    ],
   );
 
   Widget _steps(BuildContext context) => AnimatedSwitcher(
@@ -175,70 +153,66 @@ class HabitSheetFrame extends StatelessWidget {
         alignment: Alignment.topCenter,
         children: [
           for (final child in previous)
-            Positioned(top: 0, left: 0, right: 0, bottom: 0, child: child),
+            Positioned(top: 0, left: 0, right: 0, child: child),
           ?current,
         ],
       ),
     ),
-    transitionBuilder: (child, animation) {
-      final isEntering = child.key == ValueKey(step);
-      final isInner = isEntering == isForward;
-      if (isUnfolding) {
-        return FadeTransition(
-          opacity: animation,
-          child: ScaleTransition(
-            scale: Tween(
-              begin: isInner ? 0.6 : 1.0,
-              end: 1.0,
-            ).animate(animation),
-            alignment: _unfoldFrom,
-            child: child,
-          ),
-        );
-      }
-      final from = isInner ? 1.0 : -1.0;
-      return SlideTransition(
-        position: Tween(
-          begin: Offset(from, 0),
-          end: Offset.zero,
-        ).animate(animation),
-        child: FadeTransition(opacity: animation, child: child),
-      );
-    },
+    transitionBuilder: _transition,
     child: Column(
-      key: ValueKey(step),
-      mainAxisSize: MainAxisSize.min,
+      key: ValueKey(widget.step),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!focus.hidesChrome)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              habitSheetSide,
-              NumerSpace.sm,
-              habitSheetSide,
-              NumerSpace.md,
-            ),
-            child: Semantics(
-              header: true,
-              child: Text(
-                title,
-                textAlign: TextAlign.center,
-                style: context.text.figureSmall,
-              ),
-            ),
+        if (!widget.focus.hidesChrome) _title(context),
+        Padding(
+          // keeps the fields when the title folds away
+          key: const ValueKey('body'),
+          padding: EdgeInsets.symmetric(
+            horizontal: widget.isEdgeToEdge ? 0 : habitSheetSide,
+            vertical: NumerSpace.sm,
           ),
-        Flexible(
-          child: HabitSheetScroll(
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: isEdgeToEdge ? 0 : habitSheetSide,
-                vertical: NumerSpace.sm,
-              ),
-              child: body(context),
-            ),
-          ),
+          child: widget.body(context),
         ),
       ],
+    ),
+  );
+
+  Widget _transition(Widget child, Animation<double> animation) {
+    final isEntering = child.key == ValueKey(widget.step);
+    final isInner = isEntering == widget.isForward;
+    if (widget.isUnfolding) {
+      return FadeTransition(
+        opacity: animation,
+        child: ScaleTransition(
+          scale: Tween(begin: isInner ? 0.6 : 1.0, end: 1.0).animate(animation),
+          alignment: _unfoldFrom,
+          child: child,
+        ),
+      );
+    }
+    return SlideTransition(
+      position: Tween(
+        begin: Offset(isInner ? 1 : -1, 0),
+        end: Offset.zero,
+      ).animate(animation),
+      child: FadeTransition(opacity: animation, child: child),
+    );
+  }
+
+  Widget _title(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      habitSheetSide,
+      NumerSpace.sm,
+      habitSheetSide,
+      NumerSpace.md,
+    ),
+    child: Semantics(
+      header: true,
+      child: Text(
+        widget.title,
+        textAlign: TextAlign.center,
+        style: context.text.figureSmall,
+      ),
     ),
   );
 }

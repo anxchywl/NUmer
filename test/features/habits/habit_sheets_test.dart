@@ -204,22 +204,6 @@ void main() {
       expect(find.byType(EditHabitSheet), findsNothing);
       expect(inDetails('Tea'), findsOneWidget);
     });
-
-    testWidgets('the history can be reset and brought back', (tester) async {
-      final habits = MemoryHabits([water(3)]);
-      await pumpHabits(tester, habits);
-      await tap(tester, find.text('Water'));
-      await tap(tester, find.byTooltip('Edit'));
-      await tap(tester, find.text('Reset habit progress'));
-      expect(habits.named('Water').last7, {key(): 3});
-      await tap(tester, find.text('Reset').last);
-      expect(habits.named('Water').last7, isEmpty);
-      expect(find.byType(EditHabitSheet), findsNothing);
-
-      await tap(tester, find.text('Undo'));
-
-      expect(habits.named('Water').last7, {key(): 3});
-    });
   });
 
   group('a tap outside closes', () {
@@ -228,12 +212,12 @@ void main() {
     ) async {
       await pumpHabits(tester, MemoryHabits([]));
       await tap(tester, find.byTooltip('Add habit'));
-      await tap(tester, find.text('Create custom'));
+      await tap(tester, find.byTooltip('Create custom'));
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('Create new habit'), findsOneWidget);
 
-      await tap(tester, find.text('Create custom'));
+      await tap(tester, find.byTooltip('Create custom'));
       await tester.tapAt(const Offset(195, 60));
       await tester.pumpAndSettle();
       expect(find.byType(BottomSheet), findsNothing);
@@ -259,7 +243,7 @@ void main() {
   ) async {
     await pumpHabits(tester, MemoryHabits([]));
     await tap(tester, find.byTooltip('Add habit'));
-    await tap(tester, find.text('Create custom'));
+    await tap(tester, find.byTooltip('Create custom'));
     final width = tester.getSize(find.byType(BottomSheet)).width;
     final last = tester.getRect(find.byType(HueCircle));
     expect(last.left, lessThan(width));

@@ -1550,16 +1550,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitArchivedLabel => 'В архиве';
 
   @override
-  String get habitResetProgressTitle => 'Сбросить прогресс';
-
-  @override
-  String get habitResetProgressConfirmTitle => 'Сбросить прогресс привычки?';
-
-  @override
-  String get habitResetProgressConfirmMessage =>
-      'Вся история выполнения этой привычки удалится.';
-
-  @override
   String get connectionsTabLabel => 'Люди';
 
   @override
@@ -1678,9 +1668,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitCategoryWork => 'Работа';
 
   @override
-  String get habitResetProgressAction => 'Сбросить';
-
-  @override
   String get habitStatsCompletionRate => 'Процент выполнения';
 
   @override
@@ -1779,7 +1766,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitUndo => 'Отменить';
 
   @override
-  String get habitNothingDue => 'На этот день ничего нет';
+  String get habitNothingDue => 'Ничего';
 
   @override
   String get habitReorder => 'Изменить порядок привычек';
@@ -1813,11 +1800,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String habitWasDeleted(String name) {
     return 'Привычка «$name» удалена';
-  }
-
-  @override
-  String habitWasReset(String name) {
-    return 'Прогресс «$name» сброшен';
   }
 
   @override

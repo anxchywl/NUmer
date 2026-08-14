@@ -90,29 +90,4 @@ class HabitEditing {
     _tell(message, () => _service.restoreHabit(_uid, habit.id, backup));
     return true;
   }
-
-  // true once the history is gone
-  Future<bool> askToReset(Habit habit) async {
-    final l10n = _l10n;
-    final answer = await showHabitConfirm<bool>(
-      _context,
-      title: l10n.habitResetProgressConfirmTitle,
-      body: l10n.habitResetProgressConfirmMessage,
-      answers: [
-        (
-          label: l10n.habitResetProgressAction,
-          value: true,
-          tone: HabitAnswerTone.danger,
-        ),
-      ],
-    );
-    if (answer != true || !_context.mounted) return false;
-    final backup = await _service.resetHabitProgress(_uid, habit.id);
-    if (backup == null) return false;
-    _tell(
-      l10n.habitWasReset(habit.name),
-      () => _service.restoreHabit(_uid, habit.id, backup),
-    );
-    return true;
-  }
 }

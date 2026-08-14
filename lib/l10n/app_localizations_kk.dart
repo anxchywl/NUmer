@@ -1534,16 +1534,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get habitArchivedLabel => 'Архивте';
 
   @override
-  String get habitResetProgressTitle => 'Қалпына келтіру';
-
-  @override
-  String get habitResetProgressConfirmTitle => 'Әдет прогресін өшіру керек пе?';
-
-  @override
-  String get habitResetProgressConfirmMessage =>
-      'Бұл әдеттің бүкіл орындалу тарихы жойылады.';
-
-  @override
   String get connectionsTabLabel => 'Адамдар';
 
   @override
@@ -1662,9 +1652,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get habitCategoryWork => 'Жұмыс';
 
   @override
-  String get habitResetProgressAction => 'Тазарту';
-
-  @override
   String get habitStatsCompletionRate => 'Орындалу пайызы';
 
   @override
@@ -1763,7 +1750,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get habitUndo => 'Қайтару';
 
   @override
-  String get habitNothingDue => 'Бұл күнге ештеңе жоқ';
+  String get habitNothingDue => 'Ештеңе жоқ';
 
   @override
   String get habitReorder => 'Әдеттердің ретін өзгерту';
@@ -1797,11 +1784,6 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String habitWasDeleted(String name) {
     return '«$name» жойылды';
-  }
-
-  @override
-  String habitWasReset(String name) {
-    return '«$name» тарихы тазартылды';
   }
 
   @override

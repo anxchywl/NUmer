@@ -61,12 +61,6 @@ class _EditHabitSheetState extends State<EditHabitSheet> {
     }
   }
 
-  // the message with undo belongs to the page below
-  Future<void> _reset() async {
-    final wasReset = await HabitEditing.of(context)?.askToReset(widget.habit);
-    if (wasReset == true && mounted) closeHabitSheet(context);
-  }
-
   // asked and undone on the page below, the sheet leaves with the habit
   Future<void> _delete() async {
     final page = Navigator.of(context).context;
@@ -123,21 +117,12 @@ class _EditHabitSheetState extends State<EditHabitSheet> {
           ),
           const SizedBox(height: NumerSpace.md),
           ..._fixed(context, l10n),
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            children: [
-              TextButton(
-                onPressed: _reset,
-                child: Text(l10n.habitResetProgressTitle),
-              ),
-              TextButton(
-                onPressed: _delete,
-                style: TextButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.error,
-                ),
-                child: Text(l10n.delete),
-              ),
-            ],
+          TextButton(
+            onPressed: _delete,
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+            ),
+            child: Text(l10n.delete),
           ),
         ],
       ],

@@ -235,17 +235,17 @@ void main() {
   testWidgets('creates a category and selects it', (tester) async {
     final habits = await _openSheet(tester);
 
-    await _tap(tester, find.text('Create custom'));
+    await _tap(tester, find.byTooltip('Create custom'));
     await _enter(tester, find.byType(TextField).last, 'Garden');
     await _tap(tester, find.text('Save'));
 
     expect(habits.createdCategories.single.name, 'Garden');
-    expect(find.text('Create custom'), findsOneWidget);
+    expect(find.byTooltip('Create custom'), findsOneWidget);
   });
 
   testWidgets('any colour can be mixed for a category', (tester) async {
     final habits = await _openSheet(tester);
-    await _tap(tester, find.text('Create custom'));
+    await _tap(tester, find.byTooltip('Create custom'));
     await _enter(tester, find.byType(TextField).last, 'Garden');
 
     await _tap(tester, find.bySemanticsLabel('Custom color'));
@@ -269,7 +269,7 @@ void main() {
 
   testWidgets('back from the palette keeps the colour', (tester) async {
     final habits = await _openSheet(tester);
-    await _tap(tester, find.text('Create custom'));
+    await _tap(tester, find.byTooltip('Create custom'));
     await _enter(tester, find.byType(TextField).last, 'Garden');
 
     await _tap(tester, find.bySemanticsLabel('Custom color'));
@@ -301,7 +301,7 @@ void main() {
   testWidgets('an existing category name is refused', (tester) async {
     await _openSheet(tester);
 
-    await _tap(tester, find.text('Create custom'));
+    await _tap(tester, find.byTooltip('Create custom'));
     await _enter(tester, find.byType(TextField).last, 'study');
 
     expect(find.text('You already have this category'), findsOneWidget);

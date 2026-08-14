@@ -2869,7 +2869,7 @@ abstract class AppLocalizations {
   /// No description provided for @habitEndDateLabel.
   ///
   /// In en, this message translates to:
-  /// **'End date (optional)'**
+  /// **'End date'**
   String get habitEndDateLabel;
 
   /// No description provided for @habitNoEndDate.
@@ -2925,24 +2925,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Archived'**
   String get habitArchivedLabel;
-
-  /// No description provided for @habitResetProgressTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset habit progress'**
-  String get habitResetProgressTitle;
-
-  /// No description provided for @habitResetProgressConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset habit progress?'**
-  String get habitResetProgressConfirmTitle;
-
-  /// No description provided for @habitResetProgressConfirmMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'This will delete all completion history for this habit.'**
-  String get habitResetProgressConfirmMessage;
 
   /// No description provided for @connectionsTabLabel.
   ///
@@ -3172,12 +3154,6 @@ abstract class AppLocalizations {
   /// **'Work'**
   String get habitCategoryWork;
 
-  /// No description provided for @habitResetProgressAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset'**
-  String get habitResetProgressAction;
-
   /// No description provided for @habitStatsCompletionRate.
   ///
   /// In en, this message translates to:
@@ -3361,7 +3337,7 @@ abstract class AppLocalizations {
   /// No description provided for @habitNothingDue.
   ///
   /// In en, this message translates to:
-  /// **'Nothing due this day'**
+  /// **'Nothing'**
   String get habitNothingDue;
 
   /// No description provided for @habitReorder.
@@ -3411,12 +3387,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} deleted'**
   String habitWasDeleted(String name);
-
-  /// No description provided for @habitWasReset.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} reset'**
-  String habitWasReset(String name);
 
   /// No description provided for @habitAdded.
   ///
