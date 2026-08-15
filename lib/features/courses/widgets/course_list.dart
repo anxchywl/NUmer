@@ -23,6 +23,8 @@ class CourseListSliver extends StatefulWidget {
     required this.onOpenCourse,
     this.letterOf,
     this.hidden = const {},
+    this.totals,
+    this.slide = const AlwaysStoppedAnimation(Offset.zero),
   });
 
   final ValueChanged<Course> onOpenCourse;
@@ -32,6 +34,12 @@ class CourseListSliver extends StatefulWidget {
 
   // courses that are left out, and keep their place in the order
   final Set<String> hidden;
+
+  // seconds of a whole semester, shown instead of today and the goal
+  final Map<String, int>? totals;
+
+  // carries the rows in when the list is swapped for another
+  final Animation<Offset> slide;
 
   @override
   State<CourseListSliver> createState() => _CourseListSliverState();
@@ -76,18 +84,23 @@ class _CourseListSliverState extends State<CourseListSliver>
     int index,
   ) {
     final course = shown[index];
+    final totals = widget.totals;
     return ReorderableDelayedDragStartListener(
       key: ValueKey(course.id),
       index: index,
-      child: SwipeableCourseItem(
-        confirmDelete: () => confirmDeleteCourse(context, course),
-        onDelete: () => state.removeCourse(course.id),
-        child: CourseRow(
-          course: course,
-          state: state,
-          figures: study,
-          letter: widget.letterOf?.call(course.id),
-          onOpen: () => widget.onOpenCourse(course),
+      child: SlideTransition(
+        position: widget.slide,
+        child: SwipeableCourseItem(
+          confirmDelete: () => confirmDeleteCourse(context, course),
+          onDelete: () => state.removeCourse(course.id),
+          child: CourseRow(
+            course: course,
+            state: state,
+            figures: study,
+            total: totals == null ? null : totals[course.id] ?? 0,
+            letter: widget.letterOf?.call(course.id),
+            onOpen: () => widget.onOpenCourse(course),
+          ),
         ),
       ),
     );

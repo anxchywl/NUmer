@@ -23,6 +23,7 @@ class CourseRow extends StatelessWidget {
     required this.figures,
     required this.letter,
     required this.onOpen,
+    this.total,
   });
 
   final Course course;
@@ -33,11 +34,20 @@ class CourseRow extends StatelessWidget {
   final String? letter;
   final VoidCallback onOpen;
 
+  // the seconds of a semester that is over, it has no goal any more
+  final int? total;
+
   double? get _credits {
     final credits = course.credits ?? 0;
-    final isShown = credits > 0 && state.progressView != ProgressView.off;
+    final isShown =
+        total == null && credits > 0 && state.progressView != ProgressView.off;
     return isShown ? credits : null;
   }
+
+  int? get _goal => total == null ? goalSecondsShown(state, course) : null;
+
+  bool get _hasSummary =>
+      total != null || state.homeSummaryRange != HomeSummaryRange.off;
 
   @override
   Widget build(BuildContext context) {
@@ -89,11 +99,10 @@ class CourseRow extends StatelessWidget {
   }
 
   Widget _lines(BuildContext context) {
-    final goal = goalSecondsShown(state, course);
-    final hasSummary = state.homeSummaryRange != HomeSummaryRange.off;
+    final goal = _goal;
     final lines = <Widget>[
       _name(context),
-      if (hasSummary) _summary(context),
+      if (_hasSummary) _summary(context),
       if (goal != null) _progress(context, goal),
     ];
     final letter = this.letter;
@@ -167,12 +176,11 @@ class CourseRow extends StatelessWidget {
   }
 
   String _spoken(AppLocalizations l10n, BuildContext context) {
-    final goal = goalSecondsShown(state, course);
-    final hasSummary = state.homeSummaryRange != HomeSummaryRange.off;
+    final goal = _goal;
     final seconds = figures?.progress[course.id] ?? 0;
     return [
       course.name,
-      if (hasSummary) _summaryText(l10n, context),
+      if (_hasSummary) _summaryText(l10n, context),
       if (goal != null) _progressText(l10n, goal),
       if (goal != null && figures != null && seconds >= goal)
         l10n.homeGoalReached,
@@ -181,6 +189,7 @@ class CourseRow extends StatelessWidget {
   }
 
   String _summaryText(AppLocalizations l10n, BuildContext context) {
+    if (total case final total?) return unbrokenDuration(l10n, total);
     final figures = this.figures;
     if (figures == null) return '';
     final seconds = figures.summary[course.id] ?? 0;

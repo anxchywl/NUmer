@@ -33,8 +33,8 @@ class PeriodTotal extends StatelessWidget {
       children: [
         FigureText(
           parts: durationParts(l10n, period.total),
-          numberStyle: context.text.figureLarge,
-          unitStyle: context.text.figureSmall,
+          numberStyle: context.text.figure,
+          unitStyle: context.text.heading,
         ),
         if (change != null)
           Padding(
@@ -112,11 +112,6 @@ class PeriodCourses extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          header: true,
-          child: Text(l10n.studyCoursesTitle, style: context.text.heading),
-        ),
-        const SizedBox(height: NumerSpace.sm),
         for (final course in studied)
           NumerPressable(
             onTap: () => onOpen(course),
@@ -172,11 +167,6 @@ class PeriodDays extends StatelessWidget {
           l10n.statsAverageDay,
           formatDuration(l10n, period.averageDay),
         ),
-        Divider(
-          height: 1,
-          thickness: 1,
-          color: Theme.of(context).colorScheme.outlineVariant,
-        ),
         _line(context, l10n.bestDay, bestDayName(l10n, period)),
       ],
     );
@@ -186,7 +176,7 @@ class PeriodDays extends StatelessWidget {
     label: '$title, $value',
     excludeSemantics: true,
     child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 52),
+      constraints: const BoxConstraints(minHeight: 44),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: NumerSpace.sm),
         child: Row(
