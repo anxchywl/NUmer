@@ -81,17 +81,3 @@ class StatsPeriod {
     bestDay,
   );
 }
-
-class HabitStatsResult {
-  final int required;
-  final int completed;
-  final int notCompleted;
-  final double completionRate;
-
-  const HabitStatsResult(
-    this.required,
-    this.completed,
-    this.notCompleted,
-    this.completionRate,
-  );
-}

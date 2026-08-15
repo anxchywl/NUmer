@@ -80,9 +80,6 @@ String bestDayName(AppLocalizations l10n, StatsPeriod period) {
   return '$name, ${unbrokenDuration(l10n, best.seconds)}';
 }
 
-String monthName(AppLocalizations l10n, int month) =>
-    _capital(DateFormat('LLLL', l10n.localeName).format(DateTime(2025, month)));
-
 String _capital(String text) => toBeginningOfSentenceCase(text);
 
 String previousLabel(AppLocalizations l10n, Range range) => switch (range) {
