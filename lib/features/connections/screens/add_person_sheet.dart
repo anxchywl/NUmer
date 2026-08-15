@@ -117,22 +117,15 @@ class _AddPersonSheetState extends State<AddPersonSheet> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(24, 16, 8, 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  _isEditing ? l10n.editPersonTitle : l10n.addPersonTitle,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.close),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ],
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              _isEditing ? l10n.editPersonTitle : l10n.addPersonTitle,
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            ),
           ),
         ),
         const Divider(height: 1),

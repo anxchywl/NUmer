@@ -9,10 +9,6 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get habitTypeLockedHint =>
-      'Тип привычки нельзя изменить после создания';
-
-  @override
   String get settingsTitle => 'Аккаунт и настройки';
 
   @override
@@ -1396,7 +1392,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitCreateTitle => 'Создать новую привычку';
 
   @override
-  String get habitTrackingTitle => 'Тип отслеживания';
+  String get habitTrackingTitle => 'Как отмечать';
 
   @override
   String get habitExplainHabit => 'Опишите привычку';
@@ -1431,37 +1427,35 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitNext => 'Далее';
 
   @override
-  String get habitYesNo => 'Да / Нет';
+  String get habitYesNo => 'Сделано или нет';
 
   @override
-  String get habitNumeric => 'Числовой';
+  String get habitNumeric => 'Количество';
 
   @override
   String get habitTime => 'Время';
 
   @override
-  String get habitTrackingYesNoDescription =>
-      'Отмечайте, выполнена привычка или нет.';
+  String get habitTrackingYesNoDescription => 'Просто отметьте галочкой';
 
   @override
   String get habitTrackingNumericDescription =>
-      'Задайте конкретное число на каждый день.';
+      'Например, 8 стаканов или 20 страниц';
 
   @override
-  String get habitTrackingTimeDescription =>
-      'Задайте длительность как ежедневную цель.';
+  String get habitTrackingTimeDescription => 'Например, 30 минут';
 
   @override
   String get habitComparatorAtLeast => 'Не менее';
 
   @override
-  String get habitComparatorLessThan => 'Меньше чем';
+  String get habitComparatorLessThan => 'Не больше';
 
   @override
   String get habitComparatorExactly => 'Ровно';
 
   @override
-  String get habitValueLabel => 'Значение';
+  String get habitValueLabel => 'Сколько';
 
   @override
   String get habitUnitLabel => 'Единица';
@@ -1471,6 +1465,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get habitPerDay => 'в день';
+
+  @override
+  String get habitMoreOptions => 'Ещё настройки';
 
   @override
   String get habitFrequencySpecificTitle => 'Определенные дни';
@@ -1534,9 +1531,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitAddDateAction => 'Добавить дату';
 
   @override
-  String get habitScheduleTitle => 'Расписание';
-
-  @override
   String get habitFrequencySectionTitle => 'Частота';
 
   @override
@@ -1554,16 +1548,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get habitArchivedLabel => 'В архиве';
-
-  @override
-  String get habitResetProgressTitle => 'Сбросить прогресс';
-
-  @override
-  String get habitResetProgressConfirmTitle => 'Сбросить прогресс привычки?';
-
-  @override
-  String get habitResetProgressConfirmMessage =>
-      'Вся история выполнения этой привычки удалится.';
 
   @override
   String get connectionsTabLabel => 'Люди';
@@ -1684,9 +1668,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitCategoryWork => 'Работа';
 
   @override
-  String get habitResetProgressAction => 'Сбросить';
-
-  @override
   String get habitStatsCompletionRate => 'Процент выполнения';
 
   @override
@@ -1785,13 +1766,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitUndo => 'Отменить';
 
   @override
-  String get habitNothingDue => 'На этот день ничего нет';
+  String get habitNothingDue => 'Ничего';
 
   @override
   String get habitReorder => 'Изменить порядок привычек';
-
-  @override
-  String get habitArchive => 'В архив';
 
   @override
   String get habitRestore => 'Вернуть';
@@ -1812,16 +1790,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get habitDeleteBody =>
-      'История тоже удалится. В архиве она сохранится.';
-
-  @override
-  String get habitDeleteArchivedBody => 'История тоже удалится.';
-
-  @override
-  String habitWasArchived(String name) {
-    return '«$name» в архиве';
-  }
+  String get habitDeleteBody => 'История тоже удалится.';
 
   @override
   String habitWasRestored(String name) {
@@ -1831,11 +1800,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String habitWasDeleted(String name) {
     return 'Привычка «$name» удалена';
-  }
-
-  @override
-  String habitWasReset(String name) {
-    return 'Прогресс «$name» сброшен';
   }
 
   @override
@@ -1880,18 +1844,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get habitStateToday => 'сегодня';
-
-  @override
-  String get habitStreak => 'Серия';
-
-  @override
-  String get habitBest => 'Рекорд';
-
-  @override
-  String get habitKept => 'Выполнено';
-
-  @override
-  String get habitKeptNew => 'Новая';
 
   @override
   String habitDateRange(String start, String end) {

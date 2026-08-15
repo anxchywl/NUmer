@@ -10,7 +10,7 @@ import 'habit_category_choices.dart';
 const maxHabitTarget = 10000.0;
 const maxHabitSeconds = 86399.0;
 const _maxCycle = 365;
-const _firstTime = 60.0;
+const _firstTime = 1800.0;
 
 // the answers given so far, while a habit is created or edited
 class HabitForm extends ChangeNotifier {
@@ -34,7 +34,10 @@ class HabitForm extends ChangeNotifier {
     name.text = habit.name;
     unit.text = habit.unit ?? '';
     if (type == HabitType.numeric) target.text = _written(habit.targetValue);
-    if (type == HabitType.time) seconds = habit.targetValue;
+    if (type == HabitType.time) {
+      seconds = habit.targetValue;
+      hasSeconds = seconds % 60 != 0;
+    }
     _listen();
   }
 
@@ -52,6 +55,10 @@ class HabitForm extends ChangeNotifier {
   HabitComparator comparator = HabitComparator.atLeast;
   double seconds = _firstTime;
   Set<String> courses = {};
+  bool showsMore = false;
+
+  // a goal once made with seconds keeps them
+  bool hasSeconds = false;
   HabitFrequencyType frequency = HabitFrequencyType.daily;
   HabitPeriod period = HabitPeriod.week;
   Set<int> days = {};

@@ -9,10 +9,6 @@ class AppLocalizationsKk extends AppLocalizations {
   AppLocalizationsKk([String locale = 'kk']) : super(locale);
 
   @override
-  String get habitTypeLockedHint =>
-      'Әдет түрін жасалғаннан кейін өзгерту мүмкін емес';
-
-  @override
   String get settingsTitle => 'Есептік жазба және баптаулар';
 
   @override
@@ -1381,7 +1377,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get habitCreateTitle => 'Жаңа әдет құру';
 
   @override
-  String get habitTrackingTitle => 'Бақылау түрі';
+  String get habitTrackingTitle => 'Қалай белгілеу';
 
   @override
   String get habitExplainHabit => 'Әдетті сипаттаңыз';
@@ -1416,37 +1412,34 @@ class AppLocalizationsKk extends AppLocalizations {
   String get habitNext => 'Әрі қарай';
 
   @override
-  String get habitYesNo => 'Иә / Жоқ';
+  String get habitYesNo => 'Орындалды не жоқ';
 
   @override
-  String get habitNumeric => 'Сандық';
+  String get habitNumeric => 'Саны';
 
   @override
   String get habitTime => 'Уақыт';
 
   @override
-  String get habitTrackingYesNoDescription =>
-      'Әдеттің орындалғанын белгілеңіз.';
+  String get habitTrackingYesNoDescription => 'Жай ғана белгілеп қойыңыз';
 
   @override
-  String get habitTrackingNumericDescription =>
-      'Күн сайынғы нақты санды қойыңыз.';
+  String get habitTrackingNumericDescription => 'Мысалы, 8 стақан не 20 бет';
 
   @override
-  String get habitTrackingTimeDescription =>
-      'Күндік мақсат ретінде уақыт мөлшерін қойыңыз.';
+  String get habitTrackingTimeDescription => 'Мысалы, 30 минут';
 
   @override
   String get habitComparatorAtLeast => 'Кемінде';
 
   @override
-  String get habitComparatorLessThan => 'Аз';
+  String get habitComparatorLessThan => 'Ең көбі';
 
   @override
   String get habitComparatorExactly => 'Дәл';
 
   @override
-  String get habitValueLabel => 'Мән';
+  String get habitValueLabel => 'Қанша';
 
   @override
   String get habitUnitLabel => 'Бірлік';
@@ -1456,6 +1449,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get habitPerDay => 'күніне';
+
+  @override
+  String get habitMoreOptions => 'Қосымша баптаулар';
 
   @override
   String get habitFrequencySpecificTitle => 'Нақты күндер';
@@ -1519,9 +1515,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get habitAddDateAction => 'Күн қосу';
 
   @override
-  String get habitScheduleTitle => 'Кесте';
-
-  @override
   String get habitFrequencySectionTitle => 'Жиілік';
 
   @override
@@ -1539,16 +1532,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get habitArchivedLabel => 'Архивте';
-
-  @override
-  String get habitResetProgressTitle => 'Қалпына келтіру';
-
-  @override
-  String get habitResetProgressConfirmTitle => 'Әдет прогресін өшіру керек пе?';
-
-  @override
-  String get habitResetProgressConfirmMessage =>
-      'Бұл әдеттің бүкіл орындалу тарихы жойылады.';
 
   @override
   String get connectionsTabLabel => 'Адамдар';
@@ -1669,9 +1652,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get habitCategoryWork => 'Жұмыс';
 
   @override
-  String get habitResetProgressAction => 'Тазарту';
-
-  @override
   String get habitStatsCompletionRate => 'Орындалу пайызы';
 
   @override
@@ -1770,13 +1750,10 @@ class AppLocalizationsKk extends AppLocalizations {
   String get habitUndo => 'Қайтару';
 
   @override
-  String get habitNothingDue => 'Бұл күнге ештеңе жоқ';
+  String get habitNothingDue => 'Ештеңе жоқ';
 
   @override
   String get habitReorder => 'Әдеттердің ретін өзгерту';
-
-  @override
-  String get habitArchive => 'Архивтеу';
 
   @override
   String get habitRestore => 'Қайтару';
@@ -1797,15 +1774,7 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String get habitDeleteBody => 'Тарихы да жойылады. Архивте ол сақталады.';
-
-  @override
-  String get habitDeleteArchivedBody => 'Тарихы да жойылады.';
-
-  @override
-  String habitWasArchived(String name) {
-    return '«$name» архивте';
-  }
+  String get habitDeleteBody => 'Тарихы да жойылады.';
 
   @override
   String habitWasRestored(String name) {
@@ -1815,11 +1784,6 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String habitWasDeleted(String name) {
     return '«$name» жойылды';
-  }
-
-  @override
-  String habitWasReset(String name) {
-    return '«$name» тарихы тазартылды';
   }
 
   @override
@@ -1864,18 +1828,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get habitStateToday => 'бүгін';
-
-  @override
-  String get habitStreak => 'Серия';
-
-  @override
-  String get habitBest => 'Рекорд';
-
-  @override
-  String get habitKept => 'Орындалуы';
-
-  @override
-  String get habitKeptNew => 'Жаңа';
 
   @override
   String habitDateRange(String start, String end) {

@@ -9,6 +9,7 @@ import '../models/habit.dart';
 import 'habit_form.dart';
 import 'habit_form_parts.dart';
 import 'habit_time_boxes.dart';
+import 'habit_type_row.dart';
 
 String habitTypeName(AppLocalizations l10n, HabitType type) => switch (type) {
   HabitType.yesNo => l10n.habitYesNo,
@@ -30,42 +31,87 @@ class HabitTrackingStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final isTyping = focus.hidesChrome;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!focus.hidesChrome) ...[
-          HabitChoices(
-            children: [
-              for (final type in HabitType.values)
-                HabitChoice(
-                  label: habitTypeName(l10n, type),
-                  isSelected: type == form.type,
-                  onTap: () => form.change(() => form.type = type),
-                ),
-            ],
-          ),
-          HabitHint(switch (form.type) {
-            HabitType.yesNo => l10n.habitTrackingYesNoDescription,
-            HabitType.numeric => l10n.habitTrackingNumericDescription,
-            HabitType.time => l10n.habitTrackingTimeDescription,
-          }),
+        for (final type in HabitType.values) ...[
+          if (!isTyping) ...[
+            if (type != HabitType.values.first)
+              const SizedBox(height: NumerSpace.sm),
+            _type(context, type),
+          ],
+          // keyed, what folds away around a field may not rebuild it
+          if (type == form.type && type != HabitType.yesNo)
+            Padding(
+              key: const ValueKey('goal'),
+              padding: EdgeInsets.only(top: isTyping ? 0 : NumerSpace.sm),
+              child: HabitGoalFields(form: form, focus: focus, isSimple: true),
+            ),
         ],
-        // keyed, what folds away around a field may not rebuild it
-        HabitGoalFields(key: const ValueKey('goal'), form: form, focus: focus),
-        if (!focus.hidesChrome)
-          HabitCourseChoices(form: form, courses: courses),
+        if (!isTyping) ..._more(context),
       ],
     );
+  }
+
+  Widget _type(BuildContext context, HabitType type) {
+    final l10n = AppLocalizations.of(context)!;
+    return HabitTypeRow(
+      icon: switch (type) {
+        HabitType.yesNo => Icons.check_rounded,
+        HabitType.numeric => Icons.tag_rounded,
+        HabitType.time => Icons.schedule_rounded,
+      },
+      title: habitTypeName(l10n, type),
+      hint: switch (type) {
+        HabitType.yesNo => l10n.habitTrackingYesNoDescription,
+        HabitType.numeric => l10n.habitTrackingNumericDescription,
+        HabitType.time => l10n.habitTrackingTimeDescription,
+      },
+      isSelected: type == form.type,
+      onTap: () => form.change(() => form.type = type),
+    );
+  }
+
+  // most habits need none of it, so it waits behind one word
+  List<Widget> _more(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final hasGoal = form.type != HabitType.yesNo;
+    final hasCourses = courses.isNotEmpty && form.type != HabitType.numeric;
+    if (!hasGoal && !hasCourses) return const [];
+    if (!form.showsMore) {
+      return [
+        const SizedBox(height: NumerSpace.sm),
+        Center(
+          child: TextButton(
+            onPressed: () => form.change(() => form.showsMore = true),
+            child: Text(l10n.habitMoreOptions),
+          ),
+        ),
+      ];
+    }
+    return [
+      const SizedBox(height: NumerSpace.lg),
+      if (hasGoal) HabitComparators(form: form),
+      HabitCourseChoices(form: form, courses: courses),
+    ];
   }
 }
 
 // how much a day asks for, a habit that is only done or not has none
 class HabitGoalFields extends StatelessWidget {
-  const HabitGoalFields({super.key, required this.form, required this.focus});
+  const HabitGoalFields({
+    super.key,
+    required this.form,
+    required this.focus,
+    this.isSimple = false,
+  });
 
   final HabitForm form;
   final NumerSheetFocusMode focus;
+
+  // only the goal itself
+  final bool isSimple;
 
   @override
   Widget build(BuildContext context) {
@@ -74,8 +120,8 @@ class HabitGoalFields extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!focus.hidesChrome) ...[
-          _comparators(l10n),
+        if (!focus.hidesChrome && !isSimple) ...[
+          HabitComparators(form: form),
           const SizedBox(height: NumerSpace.sm),
         ],
         if (form.type == HabitType.numeric)
@@ -83,6 +129,7 @@ class HabitGoalFields extends StatelessWidget {
         else if (!focus.hidesChrome)
           HabitTimeBoxes(
             seconds: form.seconds,
+            hasSeconds: form.hasSeconds,
             onChanged: (value) => form.change(() => form.seconds = value),
           ),
         if (!focus.hidesChrome)
@@ -97,21 +144,6 @@ class HabitGoalFields extends StatelessWidget {
       ],
     );
   }
-
-  Widget _comparators(AppLocalizations l10n) => HabitChoices(
-    children: [
-      for (final (comparator, label) in [
-        (HabitComparator.atLeast, l10n.habitComparatorAtLeast),
-        (HabitComparator.lessThan, l10n.habitComparatorLessThan),
-        (HabitComparator.exactly, l10n.habitComparatorExactly),
-      ])
-        HabitChoice(
-          label: label,
-          isSelected: comparator == form.comparator,
-          onTap: () => form.change(() => form.comparator = comparator),
-        ),
-    ],
-  );
 
   Widget _numbers(AppLocalizations l10n) => Row(
     key: const ValueKey('numbers'),
@@ -147,6 +179,31 @@ class HabitGoalFields extends StatelessWidget {
         ),
     ],
   );
+}
+
+class HabitComparators extends StatelessWidget {
+  const HabitComparators({super.key, required this.form});
+
+  final HabitForm form;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return HabitChoices(
+      children: [
+        for (final (comparator, label) in [
+          (HabitComparator.atLeast, l10n.habitComparatorAtLeast),
+          (HabitComparator.lessThan, l10n.habitComparatorLessThan),
+          (HabitComparator.exactly, l10n.habitComparatorExactly),
+        ])
+          HabitChoice(
+            label: label,
+            isSelected: comparator == form.comparator,
+            onTap: () => form.change(() => form.comparator = comparator),
+          ),
+      ],
+    );
+  }
 }
 
 // studying a chosen course counts for the habit, a plain number cannot follow it

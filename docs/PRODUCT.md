@@ -83,14 +83,17 @@ can follow courses, so studying them counts for it.
   takes it back. Days to come take no marks.
 - A tap opens the habit: the day, its week, the streak, the best streak and how much of the last
   30 days was kept.
-- A held habit offers edit, archive and delete. Holding on, or dragging it, edits the list: every
-  habit shows, moves by dragging and can be removed, and archived habits are listed below with
-  Restore. Archived habits also show when there is no other. On a day with nothing due, holding
+- A habit opens with its day and week. The pen turns that sheet into the edit form, which also
+  deletes.
+- A held habit offers edit and delete. Holding on, or dragging it, edits the list: every
+  habit shows, moves by dragging and can be removed, and habits that an older
+  version archived are listed below with Restore. Those also show when there is no other. On a day with nothing due, holding
   the empty page edits the list.
 - Time studied in a connected course stays counted, whatever total is set.
-- Archiving, deleting, resetting and adding a habit can be undone from their message.
+- Restoring, deleting and adding a habit can be undone from their message.
 - A habit is created in steps: name and category, tracking, frequency, dates. Its type, category
-  and schedule stay as they were made.
+  and schedule stay as they were made. A category of one's own takes any colour. The kind of goal
+  and connected courses wait under "More options".
 - The calendar in the header shows how much of each day was done.
 
 A habit deleted on one device disappears on the others. A habit that 1.0.3 deleted is gone from

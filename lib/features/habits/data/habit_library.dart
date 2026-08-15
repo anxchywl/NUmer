@@ -5,7 +5,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:numer_app/core/data/entities.dart';
-import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/storage.dart';
 
 import '../models/habit.dart';
@@ -140,25 +139,6 @@ mixin HabitLibrary on HabitStore {
         return backup;
       });
 
-  Future<HabitBackup?> resetHabitProgress(String userId, String habitId) =>
-      inTurn(() async {
-        final local = stored(userId, habitId);
-        if (local == null) return null;
-        final backup = _backUp(local);
-        final box = LocalDatabase.instance.habitHistoryBox;
-        await box.deleteAll([for (final entry in backup._entries) entry.id]);
-        local
-          ..totalCompletions = 0
-          ..currentStreak = 0
-          ..longestStreak = 0
-          ..last7Json = '{}'
-          ..resetAtMs = now()
-          ..resetPending = true;
-        await save(userId, local);
-        changed();
-        return backup;
-      });
-
   HabitBackup _backUp(LocalHabit habit) => HabitBackup._(
     (
       total: habit.totalCompletions,
@@ -193,7 +173,7 @@ mixin HabitLibrary on HabitStore {
       ..totalCompletions = total
       ..currentStreak = current
       ..longestStreak = longest
-      // a day logged after the reset stays as it is
+      // a day logged since stays as it is
       ..last7Json = jsonEncode({...decodeHabitDays(days), ...logged});
     if (!await save(userId, local)) return;
     for (final entry in backup._entries) {

@@ -364,7 +364,6 @@ class _HabitBoardRowState extends State<HabitBoardRow>
     }
     return {
       named(l10n.edit): () => widget.actions.edit(_habit),
-      named(l10n.habitArchive): () => widget.actions.archive(_habit),
       named(l10n.delete): () => widget.actions.remove(_habit),
       named(l10n.habitReorder): _board.enterEdit,
     };

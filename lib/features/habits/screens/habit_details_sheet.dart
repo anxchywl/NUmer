@@ -9,20 +9,19 @@ import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/day_watch.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/sheet_steps_scope.dart';
 
 import '../board/habit_feed.dart';
-import '../create/habit_category_choices.dart';
-import '../create/habit_form_parts.dart';
 import '../create/habit_sheet_frame.dart';
+import '../create/habit_sheet_morph.dart';
 import '../data/habit_service.dart';
 import '../details/habit_day_card.dart';
-import '../details/habit_fact_row.dart';
 import '../details/habit_week_card.dart';
 import '../habit_actions.dart';
-import '../habit_editing.dart';
 import '../models/habit.dart';
 import '../models/habit_progress.dart';
 import '../widgets/habit_text.dart';
+import 'edit_habit_sheet.dart';
 
 class HabitDetailsSheet extends StatefulWidget {
   const HabitDetailsSheet({
@@ -48,6 +47,7 @@ class _HabitDetailsSheetState extends State<HabitDetailsSheet> with DayWatch {
   // shown at once while quick taps are still being written
   double? _amount;
   int _writes = 0;
+  bool _isEditing = false;
 
   @override
   DateTime Function() get clock => widget.now;
@@ -109,17 +109,28 @@ class _HabitDetailsSheetState extends State<HabitDetailsSheet> with DayWatch {
     _log(_shown > 0 ? 0 : 1);
   }
 
+  void _edit(bool isEditing) => setState(() => _isEditing = isEditing);
+
   double get _shown => _amount ?? _habit.amountOn(widget.day);
 
-  // the message with undo belongs to the page below, so the sheet leaves first
-  void _leaveFor(void Function(BuildContext page) action) {
-    final page = Navigator.of(context).context;
-    Navigator.of(context).pop();
-    action(page);
-  }
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SheetStepsScope(
+    onBack: _isEditing ? () => _edit(false) : null,
+    child: HabitSheetMorph(
+      child: _isEditing
+          ? EditHabitSheet(
+              key: const ValueKey('edit'),
+              habit: _habit,
+              onBack: () => _edit(false),
+            )
+          : KeyedSubtree(
+              key: const ValueKey('details'),
+              child: _details(context),
+            ),
+    ),
+  );
+
+  Widget _details(BuildContext context) {
     final weekStart = context.select<AppState, WeekStart>(
       (state) => state.weekStart,
     );
@@ -132,9 +143,9 @@ class _HabitDetailsSheetState extends State<HabitDetailsSheet> with DayWatch {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const HabitGrabber(),
-          const HabitSheetDone(),
+          const SizedBox(height: NumerSpace.sm),
           Flexible(
-            child: HabitSheetScroll(
+            child: NumerSheetScroll(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
                   habitSheetSide,
@@ -156,14 +167,7 @@ class _HabitDetailsSheetState extends State<HabitDetailsSheet> with DayWatch {
                       weekStart: weekStart,
                       onDay: _onWeekDay,
                     ),
-                    const SizedBox(height: NumerSpace.xl),
-                    HabitFactRow(
-                      habit: _habit,
-                      today: _today,
-                      mondayFirst: weekStart == WeekStart.monday,
-                    ),
                     const SizedBox(height: NumerSpace.md),
-                    _actions(context),
                   ],
                 ),
               ),
@@ -194,84 +198,26 @@ class _HabitDetailsSheetState extends State<HabitDetailsSheet> with DayWatch {
     );
   }
 
-  Widget _title(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final about = [
-      habitCategoryName(l10n, _habit.category),
-      ?habitLimit(l10n, _habit),
-      lowerFirst(habitRule(l10n, _habit)),
-    ].where((part) => part.isNotEmpty).join(', ');
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
+  Widget _title(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Semantics(
           header: true,
           child: Text(_habit.name, style: context.text.figure),
         ),
-        const SizedBox(height: 2),
-        Row(
-          children: [
-            HabitDot(_habit.color),
-            const SizedBox(width: NumerSpace.sm),
-            Expanded(
-              child: Text(
-                about,
-                style: context.text.item.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _actions(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final scheme = Theme.of(context).colorScheme;
-    return Row(
-      children: [
-        _action(
-          l10n.edit,
-          scheme.primary,
-          () => _leaveFor((page) => showEditHabitSheet(page, _habit)),
-        ),
-        _action(
-          _habit.archived ? l10n.habitRestore : l10n.habitArchive,
-          scheme.primary,
-          () => _leaveFor((page) {
-            final editing = HabitEditing.of(page);
-            _habit.archived
-                ? editing?.restore(_habit)
-                : editing?.archive(_habit);
-          }),
-        ),
-        _action(
-          l10n.delete,
-          scheme.error,
-          () => _leaveFor((page) => HabitEditing.of(page)?.askToRemove(_habit)),
-        ),
-      ],
-    );
-  }
-
-  Widget _action(String label, Color color, VoidCallback onTap) => Expanded(
-    child: NumerPressable(
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: Center(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              label,
-              style: context.text.itemStrong.copyWith(color: color),
-            ),
+      ),
+      HabitEdgeIcon(
+        isEnd: true,
+        inset: NumerSpace.md,
+        child: NumerIconAction(
+          tooltip: AppLocalizations.of(context)!.edit,
+          onPressed: () => _edit(true),
+          icon: Icon(
+            Icons.edit_outlined,
+            color: Theme.of(context).colorScheme.primary,
           ),
         ),
       ),
-    ),
+    ],
   );
 }

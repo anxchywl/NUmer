@@ -8,6 +8,8 @@ import '../widgets/habit_colors.dart';
 import 'habit_category_choices.dart';
 import 'habit_form.dart';
 import 'habit_form_parts.dart';
+import 'habit_sheet_frame.dart';
+import 'habit_swipe_row.dart';
 
 class HabitNameStep extends StatelessWidget {
   const HabitNameStep({
@@ -32,13 +34,16 @@ class HabitNameStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!isTyping) HabitLabel(l10n.habitExplainHabit),
-        HabitField(
-          key: const ValueKey('habit_name_input'),
-          controller: form.name,
-          focusNode: focus.nodeFor('name'),
-          hint: l10n.habitNameLabel,
-          formatters: habitNameFormatters,
+        if (!isTyping) HabitSides(child: HabitLabel(l10n.habitExplainHabit)),
+        HabitSides(
+          key: const ValueKey('name'),
+          child: HabitField(
+            key: const ValueKey('habit_name_input'),
+            controller: form.name,
+            focusNode: focus.nodeFor('name'),
+            hint: l10n.habitNameLabel,
+            formatters: habitNameFormatters,
+          ),
         ),
         if (!isTyping) ..._categories(context, l10n),
       ],
@@ -47,12 +52,15 @@ class HabitNameStep extends StatelessWidget {
 
   List<Widget> _categories(BuildContext context, AppLocalizations l10n) {
     final chosen = form.category;
+    final categories = [...custom, ...habitCategoryChoices];
     return [
       const SizedBox(height: NumerSpace.xl),
-      HabitLabel(l10n.habitCategoryLabel),
-      HabitChoices(
+      HabitSides(child: HabitLabel(l10n.habitCategoryLabel)),
+      HabitSwipeRow(
+        selected: categories.indexWhere((each) => each.id == chosen?.id),
+        spacing: NumerSpace.sm,
         children: [
-          for (final category in [...custom, ...habitCategoryChoices])
+          for (final category in categories)
             HabitChoice(
               label: habitCategoryName(l10n, category.name),
               isSelected: category.id == chosen?.id,
@@ -63,29 +71,28 @@ class HabitNameStep extends StatelessWidget {
               ),
               onTap: () => form.change(() => form.category = category),
             ),
+          NumerIconAction(
+            tooltip: l10n.habitCategoryCreateAction,
+            onPressed: onCreate,
+            icon: Icon(
+              Icons.add_rounded,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ),
         ],
       ),
-      const SizedBox(height: NumerSpace.sm),
-      Wrap(
-        alignment: WrapAlignment.center,
-        children: [
-          TextButton.icon(
-            onPressed: onCreate,
-            icon: const Icon(Icons.add_rounded, size: 18),
-            label: Text(l10n.habitCategoryCreateAction),
-          ),
-          if (chosen != null && chosen.isCustom)
-            TextButton(
-              onPressed: () => onDelete(chosen),
-              child: Text(
-                l10n.habitCategoryDeleteTitle,
-                style: context.text.itemStrong.copyWith(
-                  color: Theme.of(context).colorScheme.error,
-                ),
+      if (chosen != null && chosen.isCustom)
+        Center(
+          child: TextButton(
+            onPressed: () => onDelete(chosen),
+            child: Text(
+              l10n.habitCategoryDeleteTitle,
+              style: context.text.itemStrong.copyWith(
+                color: Theme.of(context).colorScheme.error,
               ),
             ),
-        ],
-      ),
+          ),
+        ),
     ];
   }
 }

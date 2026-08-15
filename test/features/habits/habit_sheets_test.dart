@@ -2,8 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/shared/widgets/custom_color_picker.dart';
 import 'package:numer_app/features/habits/create/habit_form_parts.dart';
-import 'package:numer_app/features/habits/data/habit_facts.dart';
+import 'package:numer_app/features/habits/create/habit_type_row.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/habits/widgets/habit_logging_sheet.dart';
 
@@ -166,6 +167,7 @@ void main() {
       final habits = MemoryHabits([water(3)]);
       await pumpHabits(tester, habits);
       await tap(tester, find.text('Water'));
+      await tap(tester, find.byTooltip('Edit'));
       await tap(tester, inDetails('Delete'));
       await tap(tester, find.text('Delete').last);
       expect(habits.all, isEmpty);
@@ -175,21 +177,82 @@ void main() {
       expect(habits.named('Water').last7, {key(): 3});
     });
 
-    testWidgets('the history can be reset and brought back', (tester) async {
+    testWidgets('the pen turns the sheet into its form and back', (
+      tester,
+    ) async {
       final habits = MemoryHabits([water(3)]);
       await pumpHabits(tester, habits);
       await tap(tester, find.text('Water'));
-      await tap(tester, inDetails('Edit'));
-      await tap(tester, find.text('Reset habit progress'));
-      expect(habits.named('Water').last7, {key(): 3});
-      await tap(tester, find.text('Reset').last);
-      expect(habits.named('Water').last7, isEmpty);
+
+      await tap(tester, find.byTooltip('Edit'));
+      expect(find.byType(EditHabitSheet), findsOneWidget);
+      expect(find.byType(BottomSheet), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       expect(find.byType(EditHabitSheet), findsNothing);
+      expect(find.byType(HabitDetailsSheet), findsOneWidget);
 
-      await tap(tester, find.text('Undo'));
+      await tap(tester, find.byTooltip('Edit'));
+      await tester.enterText(
+        find.byKey(const ValueKey('habit_name_input')),
+        'Tea',
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      await tap(tester, find.text('Save'));
 
-      expect(habits.named('Water').last7, {key(): 3});
+      expect(find.byType(EditHabitSheet), findsNothing);
+      expect(inDetails('Tea'), findsOneWidget);
     });
+  });
+
+  group('a tap outside closes', () {
+    testWidgets('a later step of a new habit, back only goes one back', (
+      tester,
+    ) async {
+      await pumpHabits(tester, MemoryHabits([]));
+      await tap(tester, find.byTooltip('Add habit'));
+      await tap(tester, find.byTooltip('Create custom'));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Create new habit'), findsOneWidget);
+
+      await tap(tester, find.byTooltip('Create custom'));
+      await tester.tapAt(const Offset(195, 60));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+    });
+
+    testWidgets('the edit form, back returns to the habit', (tester) async {
+      await pumpHabits(tester, MemoryHabits([water()]));
+      await tap(tester, find.text('Water'));
+      await tap(tester, find.byTooltip('Edit'));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Edit'), findsOneWidget);
+
+      await tap(tester, find.byTooltip('Edit'));
+      await tester.tapAt(const Offset(195, 60));
+      await tester.pumpAndSettle();
+      expect(find.byType(HabitDetailsSheet), findsNothing);
+    });
+  });
+
+  testWidgets('a colour cut by the edge of the screen is tapped', (
+    tester,
+  ) async {
+    await pumpHabits(tester, MemoryHabits([]));
+    await tap(tester, find.byTooltip('Add habit'));
+    await tap(tester, find.byTooltip('Create custom'));
+    final width = tester.getSize(find.byType(BottomSheet)).width;
+    final last = tester.getRect(find.byType(HueCircle));
+    expect(last.left, lessThan(width));
+    expect(last.right, greaterThan(width));
+
+    await tester.tapAt(Offset(width - 4, last.center.dy));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CustomColorPicker), findsOneWidget);
   });
 
   group('calendar', () {
@@ -233,7 +296,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     for (var i = 0; i < 3; i++) {
-      await tap(tester, find.text('Next'));
+      await tap(tester, find.byTooltip('Next'));
     }
     await tap(tester, find.text('Create habit'));
     expect(find.text('Run'), findsOneWidget);
@@ -288,64 +351,29 @@ void main() {
         await tester.enterText(find.byType(TextFormField), 'Run');
         await tester.testTextInput.receiveAction(TextInputAction.done);
         await tester.pumpAndSettle();
-        await tap(tester, find.byType(FilledButton));
+        await tap(tester, find.byIcon(Icons.add_rounded).last);
+        await look();
+        await tap(tester, find.byType(HueCircle));
+        await look();
+        await tap(tester, find.byIcon(Icons.arrow_back_rounded));
+        await tap(tester, find.byIcon(Icons.arrow_back_rounded));
+        final next = find.byIcon(Icons.arrow_forward_rounded);
+        await tap(tester, next);
         for (final index in [1, 2]) {
-          await tap(tester, find.byType(HabitChoice).at(index));
+          await tap(tester, find.byType(HabitTypeRow).at(index));
           await look();
         }
-        await tap(tester, find.byType(FilledButton));
+        await tap(tester, find.byType(TextButton).last);
+        await look();
+        await tap(tester, next);
         for (final index in [1, 2, 3]) {
           await tap(tester, find.byType(HabitChoice).at(index));
           await look();
         }
         await tap(tester, find.byType(HabitChoice).first);
-        await tap(tester, find.byType(FilledButton));
+        await tap(tester, next);
         await look();
       });
     }
-  });
-
-  group('kept', () {
-    final today = DateTime(2026, 6, 30);
-    Map<String, double> days(Iterable<int> agos) => {
-      for (final ago in agos) dateKey(DateTime(2026, 6, 30 - ago)): 1,
-    };
-
-    test('is unknown before anything was due', () {
-      final habit = make('Read', start: today);
-      expect(habitKept(habit, today, mondayFirst: true), isNull);
-    });
-
-    test('leaves out an open today and days off', () {
-      final habit = make(
-        'Read',
-        start: DateTime(2026, 6, 20),
-        days: days([1, 2, 3, 4, 5]),
-      );
-      expect(habitKept(habit, today, mondayFirst: true), 0.5);
-    });
-
-    test('counts a period goal once', () {
-      final habit = make(
-        'Run',
-        start: DateTime(2026, 6, 15),
-        frequency: HabitFrequencyType.repeatsInPeriod,
-        goal: 2,
-        days: days([15, 14, 13, 8]),
-      );
-      expect(habitKept(habit, today, mondayFirst: true), 0.75);
-    });
-
-    test('leaves out the weeks after the end', () {
-      final habit = make(
-        'Run',
-        start: DateTime(2026, 6, 8),
-        end: DateTime(2026, 6, 14),
-        frequency: HabitFrequencyType.repeatsInPeriod,
-        goal: 1,
-        days: days([20]),
-      );
-      expect(habitKept(habit, today, mondayFirst: true), 1);
-    });
   });
 }

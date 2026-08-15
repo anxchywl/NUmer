@@ -564,13 +564,12 @@ class _PersonDetailsScreenState extends State<PersonDetailsScreen> {
     );
   }
 
-  void _editPerson(BuildContext context, Person person) {
-    showNumerCappedSheet(
-      context: context,
-      useSafeArea: true,
-      builder: (_) => AddPersonSheet(person: person),
-    );
-  }
+  void _editPerson(BuildContext context, Person person) => showNumerCappedSheet(
+    context: context,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (_) => AddPersonSheet(person: person),
+  );
 
   Future<void> _markContactedToday(
     BuildContext context,

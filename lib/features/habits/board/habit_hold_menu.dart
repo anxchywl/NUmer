@@ -216,11 +216,6 @@ class _HabitHoldMenuState extends State<HabitHoldMenu>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _item(l10n.edit, scheme.onSurface, () => actions.edit(habit)),
-                  _item(
-                    l10n.habitArchive,
-                    scheme.onSurface,
-                    () => actions.archive(habit),
-                  ),
                   _item(l10n.delete, scheme.error, () => actions.remove(habit)),
                 ],
               ),

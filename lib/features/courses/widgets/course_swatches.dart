@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/color_picker_button.dart';
+import 'package:numer_app/shared/widgets/custom_color_picker.dart';
 
 import '../course_format.dart';
 
@@ -57,9 +57,7 @@ class CourseSwatches extends StatelessWidget {
           label: l10n.customColor,
           isSelected: !isChoice,
           onTap: onCustom,
-          child: IgnorePointer(
-            child: ColorPickerButton(color: color, onColorPicked: onPick),
-          ),
+          child: HueCircle(size: _size, picked: isChoice ? null : color),
         ),
       ],
     );

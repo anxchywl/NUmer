@@ -6,14 +6,16 @@ import '../models/habit_category.dart';
 
 // stored with each habit, so they stay the same in every theme
 const habitColors = [
-  Color.fromARGB(255, 100, 116, 139),
-  Color.fromARGB(255, 59, 130, 246),
-  Color.fromARGB(255, 6, 182, 212),
-  Color.fromARGB(255, 16, 185, 129),
-  Color.fromARGB(255, 245, 158, 11),
-  Color.fromARGB(255, 236, 72, 153),
   Color.fromARGB(255, 239, 68, 68),
+  Color.fromARGB(255, 249, 115, 22),
+  Color.fromARGB(255, 245, 158, 11),
+  Color.fromARGB(255, 250, 204, 21),
+  Color.fromARGB(255, 16, 185, 129),
+  Color.fromARGB(255, 6, 182, 212),
+  Color.fromARGB(255, 59, 130, 246),
   Color.fromARGB(255, 168, 85, 247),
+  Color.fromARGB(255, 236, 72, 153),
+  Color.fromARGB(255, 100, 116, 139),
 ];
 
 HabitCategory _own(String name, IconData icon, int color) => HabitCategory(
@@ -26,12 +28,12 @@ HabitCategory _own(String name, IconData icon, int color) => HabitCategory(
 
 // stored by their english names, shown in the language of the app
 final habitCategoryChoices = [
-  _own('Study', Icons.school_outlined, 1),
-  _own('Sports', Icons.fitness_center_outlined, 4),
-  _own('Quit a bad habit', Icons.block_outlined, 6),
-  _own('Home', Icons.home_outlined, 0),
-  _own('Health', Icons.favorite_border, 3),
-  _own('Work', Icons.work_outline, 2),
+  _own('Study', Icons.school_outlined, 6),
+  _own('Sports', Icons.fitness_center_outlined, 2),
+  _own('Quit a bad habit', Icons.block_outlined, 0),
+  _own('Home', Icons.home_outlined, 9),
+  _own('Health', Icons.favorite_border, 4),
+  _own('Work', Icons.work_outline, 5),
 ];
 
 String habitCategoryName(AppLocalizations l10n, String name) => switch (name) {

@@ -56,7 +56,7 @@ void main() {
     await typeIn(tester, fields.first);
 
     expect(fields, findsOneWidget);
-    expect(find.byIcon(Icons.close), findsNothing);
+    expect(find.text('Add Person'), findsNothing);
     expect(find.text('Mentors'), findsNothing);
     expectAboveKeyboard(tester, fields);
     expectAboveKeyboard(tester, find.widgetWithText(FilledButton, 'Done'));
@@ -70,7 +70,7 @@ void main() {
 
     await tapDone(tester);
 
-    expect(find.byIcon(Icons.close), findsOneWidget);
+    expect(find.text('Add Person'), findsNWidgets(2));
     expect(find.text('Mentors'), findsOneWidget);
     expect(find.byIcon(Icons.person_outline), findsOneWidget);
   });
@@ -82,7 +82,7 @@ void main() {
 
     await typeIn(tester, find.byType(TextField));
 
-    expect(find.byIcon(Icons.close), findsNothing);
+    expect(find.text('Manage Groups'), findsNothing);
     expect(find.text('Mentors'), findsNothing);
     expect(find.text('Cancel'), findsNothing);
     expectAboveKeyboard(tester, find.byType(TextField));

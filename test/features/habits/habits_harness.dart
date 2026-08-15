@@ -148,13 +148,6 @@ class MemoryHabits implements HabitService {
   }
 
   @override
-  Future<HabitBackup?> resetHabitProgress(String userId, String habitId) async {
-    final backup = _Backup(named(habitId), all.indexOf(named(habitId)));
-    put(habitId, (habit) => habit.copyWith(last7: {}));
-    return backup;
-  }
-
-  @override
   Future<void> restoreHabit(
     String userId,
     String habitId,

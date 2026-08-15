@@ -87,21 +87,9 @@ class _HabitCalendarSheetState extends State<HabitCalendarSheet> with DayWatch {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const HabitGrabber(),
-          const HabitSheetDone(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              habitSheetSide,
-              0,
-              habitSheetSide,
-              NumerSpace.md,
-            ),
-            child: Semantics(
-              header: true,
-              child: Text(l10n.habitsCalendarTitle, style: context.text.figure),
-            ),
-          ),
+          const SizedBox(height: NumerSpace.sm),
           Flexible(
-            child: HabitSheetScroll(
+            child: NumerSheetScroll(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
                   habitSheetSide,
@@ -112,6 +100,14 @@ class _HabitCalendarSheetState extends State<HabitCalendarSheet> with DayWatch {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        l10n.habitsCalendarTitle,
+                        style: context.text.figure,
+                      ),
+                    ),
+                    const SizedBox(height: NumerSpace.md),
                     _monthCard(context, weekStart),
                     const SizedBox(height: NumerSpace.xl),
                     ..._chosen(context, l10n, weekStart),

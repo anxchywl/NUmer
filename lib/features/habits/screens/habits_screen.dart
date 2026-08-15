@@ -75,7 +75,6 @@ class _HabitsScreenState extends State<HabitsScreen>
       finish: _finish,
       takeBack: _takeBack,
       takenBack: _takenBack,
-      archive: (habit) => HabitEditing.of(context)?.archive(habit),
       restore: (habit) => HabitEditing.of(context)?.restore(habit),
       remove: (habit) => HabitEditing.of(context)?.askToRemove(habit),
     );
@@ -277,16 +276,27 @@ class _HabitsScreenState extends State<HabitsScreen>
   Widget _empty() => ListenableBuilder(
     listenable: _board,
     builder: (context, _) {
-      final isEmpty =
-          _board.isLoaded && _board.live.isEmpty && _board.archived.isEmpty;
-      if (!isEmpty) return const SizedBox.shrink();
-      return Center(
-        child: Text(
-          AppLocalizations.of(context)!.homeHabitsNone,
-          style: context.text.heading.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
+      final l10n = AppLocalizations.of(context)!;
+      final text = !_board.isLoaded || _board.visible.isNotEmpty
+          ? null
+          : _board.live.isNotEmpty
+          ? l10n.habitNothingDue
+          : _board.archived.isEmpty
+          ? l10n.homeHabitsNone
+          : null;
+      return AnimatedSwitcher(
+        duration: NumerMotion.of(context, NumerMotion.base),
+        child: text == null
+            ? const SizedBox.expand()
+            : Center(
+                key: ValueKey(text),
+                child: Text(
+                  text,
+                  style: context.text.heading.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
       );
     },
   );

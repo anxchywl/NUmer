@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
+import '../widgets/habit_colors.dart';
+
 const _chipHeight = 44.0;
 const _target = 48.0;
 const _firstRepeat = Duration(milliseconds: 250);
@@ -143,11 +145,20 @@ class HabitDot extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-  );
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: isHabitDotFaint(scheme, color)
+            ? Border.all(color: scheme.outlineVariant)
+            : null,
+      ),
+    );
+  }
 }
 
 class HabitField extends StatelessWidget {

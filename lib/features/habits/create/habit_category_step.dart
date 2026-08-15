@@ -3,10 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/custom_color_picker.dart';
 
 import '../widgets/habit_colors.dart';
 import 'habit_category_choices.dart';
 import 'habit_form_parts.dart';
+import 'habit_sheet_frame.dart';
+import 'habit_swipe_row.dart';
 
 const _cell = 48.0;
 
@@ -19,6 +22,7 @@ class HabitCategoryStep extends StatelessWidget {
     required this.icon,
     required this.isTaken,
     required this.onColor,
+    required this.onOwnColor,
     required this.onIcon,
   });
 
@@ -28,6 +32,7 @@ class HabitCategoryStep extends StatelessWidget {
   final IconData icon;
   final bool isTaken;
   final ValueChanged<Color> onColor;
+  final VoidCallback onOwnColor;
   final ValueChanged<IconData> onIcon;
 
   @override
@@ -37,14 +42,17 @@ class HabitCategoryStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        HabitField(
-          key: const ValueKey('category_name_input'),
-          controller: name,
-          focusNode: focus.nodeFor('category'),
-          hint: l10n.habitCategoryNameLabel,
-          formatters: habitNameFormatters,
+        HabitSides(
+          key: const ValueKey('name'),
+          child: HabitField(
+            key: const ValueKey('category_name_input'),
+            controller: name,
+            focusNode: focus.nodeFor('category'),
+            hint: l10n.habitCategoryNameLabel,
+            formatters: habitNameFormatters,
+          ),
         ),
-        if (isTaken) HabitHint(l10n.habitCategoryTaken),
+        if (isTaken) HabitSides(child: HabitHint(l10n.habitCategoryTaken)),
         if (!isTyping) ...[
           const SizedBox(height: NumerSpace.lg),
           _colors(context, l10n),
@@ -55,37 +63,58 @@ class HabitCategoryStep extends StatelessWidget {
     );
   }
 
-  Widget _colors(BuildContext context, AppLocalizations l10n) => Wrap(
-    alignment: WrapAlignment.center,
-    children: [
-      for (final (index, choice) in habitColors.indexed)
-        _pick(
-          label: l10n.habitColorNumber(index + 1),
-          isSelected: choice == color,
-          onTap: () => onColor(choice),
-          child: Container(
-            width: 36,
-            height: 36,
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: choice == color
-                  ? Border.all(
-                      width: 2,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    )
-                  : null,
+  Widget _colors(BuildContext context, AppLocalizations l10n) {
+    final chosen = habitColors.indexOf(color);
+    final isOwn = chosen < 0;
+    return HabitSwipeRow(
+      selected: isOwn ? habitColors.length : chosen,
+      children: [
+        for (final (index, choice) in habitColors.indexed)
+          _pick(
+            label: l10n.habitColorNumber(index + 1),
+            isSelected: index == chosen,
+            onTap: () => onColor(choice),
+            child: _circle(
+              context,
+              isSelected: index == chosen,
+              child: HabitDot(choice),
             ),
-            child: HabitDot(choice),
+          ),
+        _pick(
+          label: l10n.customColor,
+          isSelected: isOwn,
+          onTap: onOwnColor,
+          child: _circle(
+            context,
+            isSelected: isOwn,
+            child: HueCircle(size: 28, picked: isOwn ? color : null),
           ),
         ),
-    ],
+      ],
+    );
+  }
+
+  Widget _circle(
+    BuildContext context, {
+    required bool isSelected,
+    required Widget child,
+  }) => Container(
+    width: 36,
+    height: 36,
+    padding: const EdgeInsets.all(4),
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      border: isSelected
+          ? Border.all(width: 2, color: Theme.of(context).colorScheme.onSurface)
+          : null,
+    ),
+    child: child,
   );
 
   Widget _icons(BuildContext context, AppLocalizations l10n) {
     final scheme = Theme.of(context).colorScheme;
-    return Wrap(
-      alignment: WrapAlignment.center,
+    return HabitSwipeRow(
+      selected: habitCategoryIcons.indexOf(icon),
       children: [
         for (final (index, choice) in habitCategoryIcons.indexed)
           _pick(

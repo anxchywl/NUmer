@@ -437,13 +437,12 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
     );
   }
 
-  void _openAddPerson(BuildContext context) {
-    showNumerCappedSheet(
-      context: context,
-      useSafeArea: true,
-      builder: (_) => const AddPersonSheet(),
-    );
-  }
+  void _openAddPerson(BuildContext context) => showNumerCappedSheet(
+    context: context,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (_) => const AddPersonSheet(),
+  );
 
   void _openPersonDetails(BuildContext context, Person person) {
     Navigator.of(context).push(
@@ -453,13 +452,12 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
     );
   }
 
-  void _openGroupsManagement(BuildContext context) {
-    showNumerCappedSheet(
-      context: context,
-      useSafeArea: true,
-      builder: (_) => const GroupsManagementSheet(),
-    );
-  }
+  void _openGroupsManagement(BuildContext context) => showNumerCappedSheet(
+    context: context,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (_) => const GroupsManagementSheet(),
+  );
 
   void _cycleSortMode() {
     setState(() {

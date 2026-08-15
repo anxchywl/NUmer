@@ -1,6 +1,5 @@
 {
   "settingsTitle": "Есептік жазба және баптаулар",
-  "habitTypeLockedHint": "Әдет түрін жасалғаннан кейін өзгерту мүмкін емес",
   "account": "Аккаунт",
   "profile": "Профиль",
   "appearance": "Сыртқы түрі",
@@ -623,7 +622,7 @@
     }
   },
   "habitCreateTitle": "Жаңа әдет құру",
-  "habitTrackingTitle": "Бақылау түрі",
+  "habitTrackingTitle": "Қалай белгілеу",
   "habitExplainHabit": "Әдетті сипаттаңыз",
   "habitNameLabel": "Әдет атауы",
   "habitCategoryLabel": "Санат",
@@ -641,19 +640,20 @@
   "habitCategoryCreateAction": "Өзгеше жасау",
   "habitBack": "Артқа",
   "habitNext": "Әрі қарай",
-  "habitYesNo": "Иә / Жоқ",
-  "habitNumeric": "Сандық",
+  "habitYesNo": "Орындалды не жоқ",
+  "habitNumeric": "Саны",
   "habitTime": "Уақыт",
-  "habitTrackingYesNoDescription": "Әдеттің орындалғанын белгілеңіз.",
-  "habitTrackingNumericDescription": "Күн сайынғы нақты санды қойыңыз.",
-  "habitTrackingTimeDescription": "Күндік мақсат ретінде уақыт мөлшерін қойыңыз.",
+  "habitTrackingYesNoDescription": "Жай ғана белгілеп қойыңыз",
+  "habitTrackingNumericDescription": "Мысалы, 8 стақан не 20 бет",
+  "habitTrackingTimeDescription": "Мысалы, 30 минут",
   "habitComparatorAtLeast": "Кемінде",
-  "habitComparatorLessThan": "Аз",
+  "habitComparatorLessThan": "Ең көбі",
   "habitComparatorExactly": "Дәл",
-  "habitValueLabel": "Мән",
+  "habitValueLabel": "Қанша",
   "habitUnitLabel": "Бірлік",
   "habitUnitHint": "Бірлік, мысалы бет",
   "habitPerDay": "күніне",
+  "habitMoreOptions": "Қосымша баптаулар",
   "habitFrequencySpecificTitle": "Нақты күндер",
   "habitFrequencyDailyDescription": "Әдетті күн сайын үзіліссіз орындаңыз.",
   "habitFrequencySpecificDescription": "Апта күндерін немесе нақты күндерді таңдаңыз.",
@@ -673,16 +673,12 @@
   "habitNoEndDate": "Аяқтау күні жоқ",
   "habitCreateAction": "Әдетті құру",
   "habitAddDateAction": "Күн қосу",
-  "habitScheduleTitle": "Кесте",
   "habitFrequencySectionTitle": "Жиілік",
   "habitSelectDatePlaceholder": "Таңдау",
   "habitEditTitle": "Әдетті өңдеу",
   "habitConnectCourse": "Курсты байланыстыру",
   "habitCourseSyncHint": "Осы курстарға оқығанда прогресс синхрондалады.",
   "habitArchivedLabel": "Архивте",
-  "habitResetProgressTitle": "Қалпына келтіру",
-  "habitResetProgressConfirmTitle": "Әдет прогресін өшіру керек пе?",
-  "habitResetProgressConfirmMessage": "Бұл әдеттің бүкіл орындалу тарихы жойылады.",
   "habitsCalendarTitle": "Календарь",
   "habitCategoryStudy": "Оқу",
   "habitCategorySports": "Спорт",
@@ -690,7 +686,6 @@
   "habitCategoryHome": "Үй",
   "habitCategoryHealth": "Денсаулық",
   "habitCategoryWork": "Жұмыс",
-  "habitResetProgressAction": "Тазарту",
   "habitStatsCompletionRate": "Орындалу пайызы",
   "habitStatsCompleted": "Орындалды",
   "habitStatsMissed": "Жіберіп алдыңыз",
@@ -737,9 +732,8 @@
   "habitWeekLast": "Өткен апта",
   "habitCategoryTaken": "Мұндай санат бар",
   "habitUndo": "Қайтару",
-  "habitNothingDue": "Бұл күнге ештеңе жоқ",
+  "habitNothingDue": "Ештеңе жоқ",
   "habitReorder": "Әдеттердің ретін өзгерту",
-  "habitArchive": "Архивтеу",
   "habitRestore": "Қайтару",
   "habitRestoreNamed": "«{name}» әдетін қайтару",
   "@habitRestoreNamed": {
@@ -765,16 +759,7 @@
       }
     }
   },
-  "habitDeleteBody": "Тарихы да жойылады. Архивте ол сақталады.",
-  "habitDeleteArchivedBody": "Тарихы да жойылады.",
-  "habitWasArchived": "«{name}» архивте",
-  "@habitWasArchived": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "habitDeleteBody": "Тарихы да жойылады.",
   "habitWasRestored": "«{name}» қайтарылды",
   "@habitWasRestored": {
     "placeholders": {
@@ -785,14 +770,6 @@
   },
   "habitWasDeleted": "«{name}» жойылды",
   "@habitWasDeleted": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "habitWasReset": "«{name}» тарихы тазартылды",
-  "@habitWasReset": {
     "placeholders": {
       "name": {
         "type": "String"
@@ -848,10 +825,6 @@
   "habitStateTodo": "Күтуде",
   "habitStateRest": "Демалыс",
   "habitStateToday": "бүгін",
-  "habitStreak": "Серия",
-  "habitBest": "Рекорд",
-  "habitKept": "Орындалуы",
-  "habitKeptNew": "Жаңа",
   "habitDateRange": "{start} мен {end} аралығы",
   "@habitDateRange": {
     "placeholders": {

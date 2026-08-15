@@ -525,11 +525,19 @@ One scrolling page under the tab header, with add and the calendar as actions.
 - Hold opens the menu under the lifted row. Holding on or moving it edits the list: the rows
   sway (section 2.8), carry a remove badge and open their edit sheet. The header shows add and
   Done; an empty tap, back and Escape leave too. With reduced motion a line replaces the sway.
-- Archived habits follow the live ones under a `labelStrong` "Archived", only while editing or
+- Habits archived by an older version follow the live ones under a `labelStrong` "Archived", only while editing or
   when there is no live habit.
-- No habits, and nothing due on a day, are plain text on the background.
+- No habits, and nothing due on a day, are one short text in the middle of the free space.
 - Details, calendar, logging, edit and the create steps are sheets of at most 80% of the screen
   with a small handle. Steps slide sideways inside one sheet. Back returns to the step before.
+- The details have only the name, a pen, the day and the week. The pen turns the sheet into the edit
+  form in place: contents fade, the height follows. Back returns the same way.
+- Between the create steps next and back are plain `primary` arrows (28), as in the Home tour.
+  Words stay for what closes, saves or creates.
+- Categories, colours and icons are each one row, swiped sideways to the edges of the sheet, with
+  the chosen one brought into view. The categories end with a plain plus. The colours end with a circle of every hue. It unfolds the
+  sheet into the palette alone: a pad, a hue bar, back and Done.
+- Tracking is three full-width rows with an example each. The goal opens under the chosen one.
 
 ---
 
@@ -613,14 +621,19 @@ action pills.
 ### 5.7 Sheets
 
 `showNumerSheet`: background `surfaceContainerLow`, top radius `xl`, a drag handle, a title
-in `sectionTitle`, content padding 16, the primary button pinned at the bottom above the
-safe area. It opens on the root navigator.
+in `sectionTitle`, content padding 16, then the primary button. It opens on the root navigator.
+Only the drag handle stays in place: title, content and buttons are one scroll
+(`NumerSheetScroll`), and a pull down past its top closes the sheet.
 
 A sheet covers at most 80% of the screen height, handle and keyboard included, and its content
 scrolls inside. On a short screen it may rise while the keyboard is up, to keep 280 above the
 keyboard. A sheet with its own layout opens with `showNumerCappedSheet`, which applies the same
 cap; pass `scrolls: true` when its content is a plain column. Never call
 `showModalBottomSheet` directly.
+
+A sheet or bubble has no close cross. A swipe down or a tap outside closes it, from any
+step (`SheetStepsScope`), while back goes one step back. A cross stays only
+where it clears or removes something, such as search text or a photo.
 
 `showNumerConfirm`: a sheet with a one-sentence title, at most one sentence of `body`, a
 primary or destructive button, and a text button "Cancel". Use it for every confirmation,

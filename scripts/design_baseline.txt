@@ -48,10 +48,6 @@ spinner	lib/features/history/widgets/export_session_dialog.dart	1
 button	lib/features/history/widgets/export_session_dialog.dart	1
 color_literal	lib/features/stats/widgets/heatmap_calendar.dart	9
 weight	lib/features/stats/widgets/heatmap_calendar.dart	1
-gradient	lib/shared/widgets/color_picker_button.dart	3
-shadow	lib/shared/widgets/color_picker_button.dart	1
-color_literal	lib/shared/widgets/color_picker_button.dart	15
-alert	lib/shared/widgets/color_picker_button.dart	1
 spinner	lib/shared/widgets/loading_screen.dart	1
 shadow	lib/shared/widgets/tip_icon.dart	1
 color_literal	lib/shared/widgets/tip_icon.dart	1

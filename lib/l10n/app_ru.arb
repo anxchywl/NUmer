@@ -1,6 +1,5 @@
 {
   "settingsTitle": "Аккаунт и настройки",
-  "habitTypeLockedHint": "Тип привычки нельзя изменить после создания",
   "account": "Аккаунт",
   "profile": "Профиль",
   "appearance": "Внешний вид",
@@ -557,7 +556,7 @@
     }
   },
   "habitCreateTitle": "Создать новую привычку",
-  "habitTrackingTitle": "Тип отслеживания",
+  "habitTrackingTitle": "Как отмечать",
   "habitExplainHabit": "Опишите привычку",
   "habitNameLabel": "Название привычки",
   "habitCategoryLabel": "Категория",
@@ -575,19 +574,20 @@
   "habitCategoryCreateAction": "Создать свою",
   "habitBack": "Назад",
   "habitNext": "Далее",
-  "habitYesNo": "Да / Нет",
-  "habitNumeric": "Числовой",
+  "habitYesNo": "Сделано или нет",
+  "habitNumeric": "Количество",
   "habitTime": "Время",
-  "habitTrackingYesNoDescription": "Отмечайте, выполнена привычка или нет.",
-  "habitTrackingNumericDescription": "Задайте конкретное число на каждый день.",
-  "habitTrackingTimeDescription": "Задайте длительность как ежедневную цель.",
+  "habitTrackingYesNoDescription": "Просто отметьте галочкой",
+  "habitTrackingNumericDescription": "Например, 8 стаканов или 20 страниц",
+  "habitTrackingTimeDescription": "Например, 30 минут",
   "habitComparatorAtLeast": "Не менее",
-  "habitComparatorLessThan": "Меньше чем",
+  "habitComparatorLessThan": "Не больше",
   "habitComparatorExactly": "Ровно",
-  "habitValueLabel": "Значение",
+  "habitValueLabel": "Сколько",
   "habitUnitLabel": "Единица",
   "habitUnitHint": "Единица, например страницы",
   "habitPerDay": "в день",
+  "habitMoreOptions": "Ещё настройки",
   "habitFrequencySpecificTitle": "Определенные дни",
   "habitFrequencyDailyDescription": "Выполняйте привычку каждый день без пропусков.",
   "habitFrequencySpecificDescription": "Выберите конкретные дни недели или даты.",
@@ -607,16 +607,12 @@
   "habitNoEndDate": "Без даты окончания",
   "habitCreateAction": "Создать привычку",
   "habitAddDateAction": "Добавить дату",
-  "habitScheduleTitle": "Расписание",
   "habitFrequencySectionTitle": "Частота",
   "habitSelectDatePlaceholder": "Выбрать",
   "habitEditTitle": "Изменить",
   "habitConnectCourse": "Связать курс",
   "habitCourseSyncHint": "Прогресс синхронизируется, когда вы занимаетесь по этим курсам.",
   "habitArchivedLabel": "В архиве",
-  "habitResetProgressTitle": "Сбросить прогресс",
-  "habitResetProgressConfirmTitle": "Сбросить прогресс привычки?",
-  "habitResetProgressConfirmMessage": "Вся история выполнения этой привычки удалится.",
   "habitsCalendarTitle": "Календарь",
   "habitCategoryStudy": "Учёба",
   "habitCategorySports": "Спорт",
@@ -624,7 +620,6 @@
   "habitCategoryHome": "Дом",
   "habitCategoryHealth": "Здоровье",
   "habitCategoryWork": "Работа",
-  "habitResetProgressAction": "Сбросить",
   "habitStatsCompletionRate": "Процент выполнения",
   "habitStatsCompleted": "Выполнено",
   "habitStatsMissed": "Пропущено",
@@ -671,9 +666,8 @@
   "habitWeekLast": "Прошлая неделя",
   "habitCategoryTaken": "Такая категория уже есть",
   "habitUndo": "Отменить",
-  "habitNothingDue": "На этот день ничего нет",
+  "habitNothingDue": "Ничего",
   "habitReorder": "Изменить порядок привычек",
-  "habitArchive": "В архив",
   "habitRestore": "Вернуть",
   "habitRestoreNamed": "Вернуть «{name}»",
   "@habitRestoreNamed": {
@@ -699,16 +693,7 @@
       }
     }
   },
-  "habitDeleteBody": "История тоже удалится. В архиве она сохранится.",
-  "habitDeleteArchivedBody": "История тоже удалится.",
-  "habitWasArchived": "«{name}» в архиве",
-  "@habitWasArchived": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "habitDeleteBody": "История тоже удалится.",
   "habitWasRestored": "Привычка «{name}» возвращена",
   "@habitWasRestored": {
     "placeholders": {
@@ -719,14 +704,6 @@
   },
   "habitWasDeleted": "Привычка «{name}» удалена",
   "@habitWasDeleted": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "habitWasReset": "Прогресс «{name}» сброшен",
-  "@habitWasReset": {
     "placeholders": {
       "name": {
         "type": "String"
@@ -782,10 +759,6 @@
   "habitStateTodo": "Ждёт",
   "habitStateRest": "Отдых",
   "habitStateToday": "сегодня",
-  "habitStreak": "Серия",
-  "habitBest": "Рекорд",
-  "habitKept": "Выполнено",
-  "habitKeptNew": "Новая",
   "habitDateRange": "С {start} по {end}",
   "@habitDateRange": {
     "placeholders": {
