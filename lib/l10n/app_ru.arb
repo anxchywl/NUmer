@@ -521,7 +521,6 @@
   "cannotNudgeSelf": "Вы не можете подтолкнуть самого себя.",
   "userProhibitedNudge": "Этот пользователь отключил уведомления.",
   "habitsNavLabel": "Привычки",
-  "habitStatistics": "Статистика привычек",
   "habitsAddHabit": "Добавить привычку",
   "habitRequirementMarkDone": "Отметить выполненным",
   "habitFrequencyEveryDay": "Каждый день",
@@ -620,12 +619,6 @@
   "habitCategoryHome": "Дом",
   "habitCategoryHealth": "Здоровье",
   "habitCategoryWork": "Работа",
-  "habitStatsCompletionRate": "Процент выполнения",
-  "habitStatsCompleted": "Выполнено",
-  "habitStatsMissed": "Пропущено",
-  "habitReportDownload": "Скачать отчет",
-  "habitReportTitle": "Скачать отчет",
-  "habitReportDownloadAction": "Скачать",
   "shareFile": "Поделиться файлом",
   "habitReportSaved": "Сохранено: {path}",
   "@habitReportSaved": {
@@ -635,29 +628,6 @@
       }
     }
   },
-  "habitReportFailed": "Ошибка экспорта: {error}",
-  "habitReportDownloadCountdown": "Генерация отчета начнется через {seconds} сек.",
-  "@habitReportDownloadCountdown": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "@habitReportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "csvDay": "День",
-  "csvTotalCompleted": "Итого выполнено",
-  "csvTarget": "Цель",
-  "csvRate": "Процент",
-  "exportFormat": "Формат экспорта",
-  "exportFormatCSV": "CSV",
-  "exportFormatExcel": "Excel",
   "exportSuccess": "Экспорт успешен",
   "exportSuccessMessage": "Ваш файл успешно сохранён",
   "openFile": "Открыть файл",
@@ -1131,6 +1101,7 @@
   "nudgeNotificationTitle": "Напоминание",
   "navStudy": "Учёба",
   "studyCoursesTitle": "Курсы",
+  "studyWholeSemester": "Весь семестр",
   "studySeeAll": "Показать все",
   "studyNoSessions": "Сессий пока нет",
   "courseStudied": "{label}: {time}",
@@ -1259,7 +1230,6 @@
   },
   "statsAverageDay": "В среднем за день",
   "statsBestNone": "Пока нет",
-  "statsCalendar": "Дни учёбы",
   "navCampus": "Кампус",
   "settingsTooltip": "Настройки",
   "aboutTitle": "О приложении",

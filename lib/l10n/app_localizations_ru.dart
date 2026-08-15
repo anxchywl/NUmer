@@ -195,11 +195,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String habitReportDownloadCountdown(int seconds) {
-    return 'Генерация отчета начнется через $seconds сек.';
-  }
-
-  @override
   String get fileSavedSuccessfully => 'Файл успешно создан';
 
   @override
@@ -1353,9 +1348,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitsNavLabel => 'Привычки';
 
   @override
-  String get habitStatistics => 'Статистика привычек';
-
-  @override
   String get habitsAddHabit => 'Добавить привычку';
 
   @override
@@ -1668,24 +1660,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitCategoryWork => 'Работа';
 
   @override
-  String get habitStatsCompletionRate => 'Процент выполнения';
-
-  @override
-  String get habitStatsCompleted => 'Выполнено';
-
-  @override
-  String get habitStatsMissed => 'Пропущено';
-
-  @override
-  String get habitReportDownload => 'Скачать отчет';
-
-  @override
-  String get habitReportTitle => 'Скачать отчет';
-
-  @override
-  String get habitReportDownloadAction => 'Скачать';
-
-  @override
   String get shareFile => 'Поделиться файлом';
 
   @override
@@ -1697,32 +1671,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String habitReportFileName(String month, int year) {
     return 'привычки_${month}_$year';
   }
-
-  @override
-  String habitReportFailed(String error) {
-    return 'Ошибка экспорта: $error';
-  }
-
-  @override
-  String get csvDay => 'День';
-
-  @override
-  String get csvTotalCompleted => 'Итого выполнено';
-
-  @override
-  String get csvTarget => 'Цель';
-
-  @override
-  String get csvRate => 'Процент';
-
-  @override
-  String get exportFormat => 'Формат экспорта';
-
-  @override
-  String get exportFormatCSV => 'CSV';
-
-  @override
-  String get exportFormatExcel => 'Excel';
 
   @override
   String get exportSuccess => 'Экспорт успешен';
@@ -2240,6 +2188,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get studyCoursesTitle => 'Курсы';
 
   @override
+  String get studyWholeSemester => 'Весь семестр';
+
+  @override
   String get studySeeAll => 'Показать все';
 
   @override
@@ -2362,9 +2313,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get statsBestNone => 'Пока нет';
-
-  @override
-  String get statsCalendar => 'Дни учёбы';
 
   @override
   String get navCampus => 'Кампус';

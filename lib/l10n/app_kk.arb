@@ -587,7 +587,6 @@
   "cannotNudgeSelf": "Өзіңізді түртпелей алмайсыз.",
   "userProhibitedNudge": "Бұл пайдаланушы түртпелерді өшіріп тастаған.",
   "habitsNavLabel": "Әдеттер",
-  "habitStatistics": "Әдеттер статистикасы",
   "habitsAddHabit": "Әдет қосу",
   "habitRequirementMarkDone": "Орындалды деп белгілеу",
   "habitFrequencyEveryDay": "Күн сайын",
@@ -686,12 +685,6 @@
   "habitCategoryHome": "Үй",
   "habitCategoryHealth": "Денсаулық",
   "habitCategoryWork": "Жұмыс",
-  "habitStatsCompletionRate": "Орындалу пайызы",
-  "habitStatsCompleted": "Орындалды",
-  "habitStatsMissed": "Жіберіп алдыңыз",
-  "habitReportDownload": "Есепті жүктеп алу",
-  "habitReportTitle": "Есепті жүктеп алу",
-  "habitReportDownloadAction": "Жүктеп алу",
   "shareFile": "Файлды бөлісу",
   "habitReportSaved": "Сақталды: {path}",
   "@habitReportSaved": {
@@ -701,29 +694,6 @@
       }
     }
   },
-  "habitReportFailed": "Экспорттау қатесі: {error}",
-  "habitReportDownloadCountdown": "Есепті дайындау {seconds} секундтан кейін басталады",
-  "@habitReportDownloadCountdown": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "@habitReportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "csvDay": "Күн",
-  "csvTotalCompleted": "Барлығы орындалды",
-  "csvTarget": "Мақсат",
-  "csvRate": "Пайыз",
-  "exportFormat": "Экспорт форматы",
-  "exportFormatCSV": "CSV",
-  "exportFormatExcel": "Excel",
   "exportSuccess": "Экспорт сәтті",
   "exportSuccessMessage": "Файл сәтті сақталды",
   "openFile": "Файлды ашу",
@@ -1193,6 +1163,7 @@
   "nudgeNotificationTitle": "Ескерту",
   "navStudy": "Оқу",
   "studyCoursesTitle": "Курстар",
+  "studyWholeSemester": "Бүкіл семестр",
   "studySeeAll": "Барлығын көру",
   "studyNoSessions": "Әзірге сессия жоқ",
   "courseStudied": "{label}: {time}",
@@ -1321,7 +1292,6 @@
   },
   "statsAverageDay": "Күніне орташа",
   "statsBestNone": "Әзірге жоқ",
-  "statsCalendar": "Оқу күндері",
   "navCampus": "Кампус",
   "settingsTooltip": "Баптаулар",
   "aboutTitle": "Қолданба туралы",
