@@ -2162,9 +2162,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studyWholeSemester => 'Whole semester';
 
   @override
-  String get studySeeAll => 'See all';
-
-  @override
   String get studyNoSessions => 'No sessions yet';
 
   @override
@@ -2184,14 +2181,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String courseDayProgress(String done, String goal) {
     return '$done of $goal today';
   }
-
-  @override
-  String courseGoalOf(String goal) {
-    return 'of $goal';
-  }
-
-  @override
-  String get courseSetGoal => 'Set a weekly goal';
 
   @override
   String courseDeleteTitle(String name) {
@@ -2277,12 +2266,6 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return '$_temp0';
   }
-
-  @override
-  String get statsAverageDay => 'Average day';
-
-  @override
-  String get statsBestNone => 'None yet';
 
   @override
   String get navCampus => 'Campus';

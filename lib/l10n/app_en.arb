@@ -1171,7 +1171,6 @@
   "navStudy": "Study",
   "studyCoursesTitle": "Courses",
   "studyWholeSemester": "Whole semester",
-  "studySeeAll": "See all",
   "studyNoSessions": "No sessions yet",
   "courseStudied": "{label} {time}",
   "@courseStudied": {
@@ -1207,15 +1206,6 @@
       }
     }
   },
-  "courseGoalOf": "of {goal}",
-  "@courseGoalOf": {
-    "placeholders": {
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
-  "courseSetGoal": "Set a weekly goal",
   "courseDeleteTitle": "Delete {name}?",
   "@courseDeleteTitle": {
     "placeholders": {
@@ -1297,8 +1287,6 @@
       }
     }
   },
-  "statsAverageDay": "Average day",
-  "statsBestNone": "None yet",
   "navCampus": "Campus",
   "settingsTooltip": "Settings",
   "aboutTitle": "About",

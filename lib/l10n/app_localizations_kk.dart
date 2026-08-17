@@ -2123,9 +2123,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get studyWholeSemester => 'Бүкіл семестр';
 
   @override
-  String get studySeeAll => 'Барлығын көру';
-
-  @override
   String get studyNoSessions => 'Әзірге сессия жоқ';
 
   @override
@@ -2145,14 +2142,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String courseDayProgress(String done, String goal) {
     return 'Бүгін: $done / $goal';
   }
-
-  @override
-  String courseGoalOf(String goal) {
-    return '/ $goal';
-  }
-
-  @override
-  String get courseSetGoal => 'Апталық мақсат қою';
 
   @override
   String courseDeleteTitle(String name) {
@@ -2239,12 +2228,6 @@ class AppLocalizationsKk extends AppLocalizations {
     });
     return '$_temp0';
   }
-
-  @override
-  String get statsAverageDay => 'Күніне орташа';
-
-  @override
-  String get statsBestNone => 'Әзірге жоқ';
 
   @override
   String get navCampus => 'Кампус';

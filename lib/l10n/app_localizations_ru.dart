@@ -2191,9 +2191,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get studyWholeSemester => 'Весь семестр';
 
   @override
-  String get studySeeAll => 'Показать все';
-
-  @override
   String get studyNoSessions => 'Сессий пока нет';
 
   @override
@@ -2213,14 +2210,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String courseDayProgress(String done, String goal) {
     return '$done из $goal сегодня';
   }
-
-  @override
-  String courseGoalOf(String goal) {
-    return 'из $goal';
-  }
-
-  @override
-  String get courseSetGoal => 'Задать цель на неделю';
 
   @override
   String courseDeleteTitle(String name) {
@@ -2307,12 +2296,6 @@ class AppLocalizationsRu extends AppLocalizations {
     });
     return '$_temp0';
   }
-
-  @override
-  String get statsAverageDay => 'В среднем за день';
-
-  @override
-  String get statsBestNone => 'Пока нет';
 
   @override
   String get navCampus => 'Кампус';

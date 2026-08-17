@@ -1102,7 +1102,6 @@
   "navStudy": "Учёба",
   "studyCoursesTitle": "Курсы",
   "studyWholeSemester": "Весь семестр",
-  "studySeeAll": "Показать все",
   "studyNoSessions": "Сессий пока нет",
   "courseStudied": "{label}: {time}",
   "@courseStudied": {
@@ -1138,15 +1137,6 @@
       }
     }
   },
-  "courseGoalOf": "из {goal}",
-  "@courseGoalOf": {
-    "placeholders": {
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
-  "courseSetGoal": "Задать цель на неделю",
   "courseDeleteTitle": "Удалить {name}?",
   "@courseDeleteTitle": {
     "placeholders": {
@@ -1228,8 +1218,6 @@
       }
     }
   },
-  "statsAverageDay": "В среднем за день",
-  "statsBestNone": "Пока нет",
   "navCampus": "Кампус",
   "settingsTooltip": "Настройки",
   "aboutTitle": "О приложении",

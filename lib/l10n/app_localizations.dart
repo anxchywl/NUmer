@@ -3898,12 +3898,6 @@ abstract class AppLocalizations {
   /// **'Whole semester'**
   String get studyWholeSemester;
 
-  /// No description provided for @studySeeAll.
-  ///
-  /// In en, this message translates to:
-  /// **'See all'**
-  String get studySeeAll;
-
   /// No description provided for @studyNoSessions.
   ///
   /// In en, this message translates to:
@@ -3933,18 +3927,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{done} of {goal} today'**
   String courseDayProgress(String done, String goal);
-
-  /// No description provided for @courseGoalOf.
-  ///
-  /// In en, this message translates to:
-  /// **'of {goal}'**
-  String courseGoalOf(String goal);
-
-  /// No description provided for @courseSetGoal.
-  ///
-  /// In en, this message translates to:
-  /// **'Set a weekly goal'**
-  String get courseSetGoal;
 
   /// No description provided for @courseDeleteTitle.
   ///
@@ -4023,18 +4005,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{period, select, week{Your first week} month{Your first month} other{Your first year}}'**
   String statsFirst(String period);
-
-  /// No description provided for @statsAverageDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Average day'**
-  String get statsAverageDay;
-
-  /// No description provided for @statsBestNone.
-  ///
-  /// In en, this message translates to:
-  /// **'None yet'**
-  String get statsBestNone;
 
   /// No description provided for @navCampus.
   ///

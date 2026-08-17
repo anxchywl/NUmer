@@ -1164,7 +1164,6 @@
   "navStudy": "Оқу",
   "studyCoursesTitle": "Курстар",
   "studyWholeSemester": "Бүкіл семестр",
-  "studySeeAll": "Барлығын көру",
   "studyNoSessions": "Әзірге сессия жоқ",
   "courseStudied": "{label}: {time}",
   "@courseStudied": {
@@ -1200,15 +1199,6 @@
       }
     }
   },
-  "courseGoalOf": "/ {goal}",
-  "@courseGoalOf": {
-    "placeholders": {
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
-  "courseSetGoal": "Апталық мақсат қою",
   "courseDeleteTitle": "{name} жойылсын ба?",
   "@courseDeleteTitle": {
     "placeholders": {
@@ -1290,8 +1280,6 @@
       }
     }
   },
-  "statsAverageDay": "Күніне орташа",
-  "statsBestNone": "Әзірге жоқ",
   "navCampus": "Кампус",
   "settingsTooltip": "Баптаулар",
   "aboutTitle": "Қолданба туралы",
