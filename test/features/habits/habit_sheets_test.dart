@@ -168,7 +168,7 @@ void main() {
       await pumpHabits(tester, habits);
       await tap(tester, find.text('Water'));
       await tap(tester, find.byTooltip('Edit'));
-      await tap(tester, inDetails('Delete'));
+      await tap(tester, find.byTooltip('Delete'));
       await tap(tester, find.text('Delete').last);
       expect(habits.all, isEmpty);
 

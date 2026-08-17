@@ -83,10 +83,7 @@ class _PhraseSheetState extends State<_PhraseSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: scheme.error,
-            foregroundColor: scheme.onError,
-          ),
+          style: NumerTheme.destructive(scheme),
           onPressed: _matches(l10n) ? () => Navigator.pop(context, true) : null,
           child: Text(l10n.deleteAccountForever),
         ),

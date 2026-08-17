@@ -7,6 +7,9 @@ extension NumerTextContext on BuildContext {
 class NumerText {
   const NumerText._(this._theme);
 
+  // for the theme itself, which has no context yet
+  const NumerText.of(this._theme);
+
   final ThemeData _theme;
 
   TextStyle get display => _theme.textTheme.displayMedium!.copyWith(

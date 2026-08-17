@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/mode_switch.dart';
 import 'package:numer_app/features/auth/data/auth_service.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 
@@ -127,52 +128,16 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                                 if (auth.isBusy)
                                   const LinearProgressIndicator(minHeight: 2),
                                 if (auth.isBusy) const SizedBox(height: 16),
-                                SegmentedButton<bool>(
-                                  key: ValueKey(_showLogin),
-                                  style: SegmentedButton.styleFrom(
-                                    backgroundColor: colors
-                                        .surfaceContainerHighest
-                                        .withAlpha(
-                                          ((theme.brightness == Brightness.dark
-                                                      ? 0.25
-                                                      : 0.5) *
-                                                  255)
-                                              .round(),
-                                        ),
-                                  ),
-                                  segments: [
-                                    ButtonSegment(
-                                      value: true,
-                                      icon: const Icon(Icons.login_outlined),
-                                      label: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        child: Text(
-                                          AppLocalizations.of(context)!.signIn,
-                                        ),
-                                      ),
-                                    ),
-                                    ButtonSegment(
-                                      value: false,
-                                      icon: const Icon(
-                                        Icons.person_add_alt_1_outlined,
-                                      ),
-                                      label: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        child: Text(
-                                          AppLocalizations.of(
-                                            context,
-                                          )!.register,
-                                        ),
-                                      ),
-                                    ),
+                                ModeSwitch(
+                                  labels: [
+                                    AppLocalizations.of(context)!.signIn,
+                                    AppLocalizations.of(context)!.register,
                                   ],
-                                  selected: {_showLogin},
-                                  onSelectionChanged: (selection) {
+                                  selected: _showLogin ? 0 : 1,
+                                  onSelect: (index) {
                                     FocusManager.instance.primaryFocus
                                         ?.unfocus();
-                                    setState(
-                                      () => _showLogin = selection.first,
-                                    );
+                                    setState(() => _showLogin = index == 0);
                                   },
                                 ),
                                 const SizedBox(height: 28),

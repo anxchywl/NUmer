@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../components/numer_button_child.dart';
+import '../theme/numer_theme.dart';
 import 'app_icon.dart';
 import 'app_icons.dart';
 import 'app_spacing.dart';
 
-// every size is drawn 48 high, the names remain so module code compiles
+// every size is drawn the same, the names remain so module code compiles
 enum AppButtonSize { small, medium, large }
 
 enum AppIconButtonSize {
@@ -89,12 +90,7 @@ class AppPrimaryButton extends _AppButton {
   Widget _button(ColorScheme scheme, VoidCallback? onPressed, Widget child) {
     return FilledButton(
       onPressed: onPressed,
-      style: destructive
-          ? FilledButton.styleFrom(
-              backgroundColor: scheme.error,
-              foregroundColor: scheme.onError,
-            )
-          : null,
+      style: destructive ? NumerTheme.destructive(scheme) : null,
       child: child,
     );
   }
@@ -116,11 +112,9 @@ class AppSecondaryButton extends _AppButton {
 
   @override
   Widget _button(ColorScheme scheme, VoidCallback? onPressed, Widget child) {
-    return FilledButton.tonal(
+    return TextButton(
       onPressed: onPressed,
-      style: destructive
-          ? FilledButton.styleFrom(foregroundColor: scheme.error)
-          : null,
+      style: destructive ? NumerTheme.destructive(scheme) : null,
       child: child,
     );
   }
@@ -144,9 +138,7 @@ class AppTextButton extends _AppButton {
   Widget _button(ColorScheme scheme, VoidCallback? onPressed, Widget child) {
     return TextButton(
       onPressed: onPressed,
-      style: destructive
-          ? TextButton.styleFrom(foregroundColor: scheme.error)
-          : null,
+      style: destructive ? NumerTheme.destructive(scheme) : null,
       child: child,
     );
   }

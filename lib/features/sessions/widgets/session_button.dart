@@ -24,7 +24,7 @@ class SessionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final color = solid ? scheme.onPrimary : scheme.onSurface;
+    final color = solid ? scheme.onPrimaryContainer : scheme.onSurface;
     return NumerPressable(
       onTap: onTap,
       child: AnimatedOpacity(
@@ -36,7 +36,7 @@ class SessionButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: NumerSpace.md),
           decoration: BoxDecoration(
             color: solid
-                ? scheme.primary
+                ? scheme.primaryContainer
                 : scheme.onSurface.withValues(alpha: _softFill),
             borderRadius: BorderRadius.circular(NumerRadius.full),
           ),

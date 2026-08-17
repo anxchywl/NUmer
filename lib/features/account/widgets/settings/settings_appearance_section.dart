@@ -38,21 +38,9 @@ class SettingsAppearanceSection extends StatelessWidget {
     final mode = context.watch<AppState>().themeMode;
     return SettingsSegments<ThemeMode>(
       segments: [
-        settingsSegment(
-          ThemeMode.light,
-          l10n.light,
-          icon: Icons.light_mode_outlined,
-        ),
-        settingsSegment(
-          ThemeMode.system,
-          l10n.system,
-          icon: Icons.settings_suggest_outlined,
-        ),
-        settingsSegment(
-          ThemeMode.dark,
-          l10n.dark,
-          icon: Icons.dark_mode_outlined,
-        ),
+        (ThemeMode.light, l10n.light),
+        (ThemeMode.system, l10n.system),
+        (ThemeMode.dark, l10n.dark),
       ],
       selected: mode,
       onSelected: (mode) => context.read<AppState>().setThemeMode(mode),

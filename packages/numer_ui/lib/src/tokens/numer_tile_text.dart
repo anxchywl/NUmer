@@ -31,6 +31,9 @@ extension NumerTileText on NumerText {
 
   TextStyle get heading => _style(17, 22, FontWeight.w600);
 
+  // the words of the main button
+  TextStyle get action => _style(16, 22, FontWeight.w600);
+
   TextStyle get figureSmall => _style(22, 28, FontWeight.w700, tracking: -0.01);
 
   TextStyle get pageTitle => _style(

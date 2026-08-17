@@ -131,14 +131,15 @@ void main() {
     expect(results, [false]);
   });
 
-  testWidgets('a destructive confirm fills with error', (tester) async {
+  testWidgets('the word of a destructive confirm is in the error colour', (
+    tester,
+  ) async {
     await _openConfirm(tester, destructive: true);
     final button = tester.widget<FilledButton>(find.byType(FilledButton));
     final scheme = Theme.of(
       tester.element(find.byType(FilledButton)),
     ).colorScheme;
 
-    expect(button.style!.backgroundColor!.resolve({}), scheme.error);
-    expect(button.style!.foregroundColor!.resolve({}), scheme.onError);
+    expect(button.style!.foregroundColor!.resolve({}), scheme.error);
   });
 }

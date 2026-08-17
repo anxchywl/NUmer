@@ -232,10 +232,9 @@ class _AddTimeSheetState extends State<AddTimeSheet>
   Widget _saveButton(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      child: FilledButton.icon(
+      child: FilledButton(
         onPressed: _save,
-        icon: const Icon(Icons.save),
-        label: Text(AppLocalizations.of(context)!.save),
+        child: Text(AppLocalizations.of(context)!.save),
       ),
     );
   }

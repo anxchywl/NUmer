@@ -101,12 +101,7 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
     return SizedBox(
       height: 48,
       child: FilledButton(
-        style: FilledButton.styleFrom(
-          backgroundColor: scheme.error,
-          foregroundColor: scheme.onError,
-          disabledBackgroundColor: scheme.error,
-          disabledForegroundColor: scheme.onError,
-        ),
+        style: NumerTheme.destructive(scheme),
         onPressed: _loading ? null : _submit,
         child: NumerButtonChild(
           label: label,

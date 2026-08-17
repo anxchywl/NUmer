@@ -70,7 +70,7 @@ class GradesSoftButton extends StatelessWidget {
     onTap: onTap,
     child: DecoratedBox(
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHigh,
+        color: Theme.of(context).colorScheme.primaryContainer,
         borderRadius: BorderRadius.circular(NumerRadius.full),
       ),
       child: ConstrainedBox(
@@ -83,7 +83,12 @@ class GradesSoftButton extends StatelessWidget {
           child: Center(
             widthFactor: 1,
             heightFactor: 1,
-            child: Text(label, style: context.text.itemStrong),
+            child: Text(
+              label,
+              style: context.text.itemStrong.copyWith(
+                color: Theme.of(context).colorScheme.onPrimaryContainer,
+              ),
+            ),
           ),
         ),
       ),

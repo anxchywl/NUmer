@@ -179,9 +179,7 @@ class _SessionSheetState extends State<SessionSheet> {
           child: Padding(
             padding: const EdgeInsets.only(top: NumerSpace.sm),
             child: TextButton(
-              style: TextButton.styleFrom(
-                foregroundColor: Theme.of(context).colorScheme.error,
-              ),
+              style: NumerTheme.destructive(Theme.of(context).colorScheme),
               onPressed: () => _close(delete: true),
               child: Text(l10n.sessionDeleteAction),
             ),

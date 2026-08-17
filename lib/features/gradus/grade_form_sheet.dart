@@ -215,9 +215,7 @@ class _GradeFormState extends State<_GradeForm> {
           )
         else
           TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
-            ),
+            style: NumerTheme.destructive(Theme.of(context).colorScheme),
             onPressed: _isSaving ? null : () => _delete(work),
             child: Text(l10n.gradesDelete),
           ),

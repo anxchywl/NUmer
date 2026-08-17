@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/numer_theme.dart';
 import '../tokens/numer_space.dart';
 import '../tokens/numer_text.dart';
 import 'numer_sheet.dart';
@@ -42,12 +43,7 @@ class _NumerConfirmActions extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FilledButton(
-          style: destructive
-              ? FilledButton.styleFrom(
-                  backgroundColor: scheme.error,
-                  foregroundColor: scheme.onError,
-                )
-              : null,
+          style: destructive ? NumerTheme.destructive(scheme) : null,
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(confirmLabel),
         ),

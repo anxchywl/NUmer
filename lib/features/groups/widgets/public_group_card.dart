@@ -65,7 +65,6 @@ class PublicGroupCard extends StatelessWidget {
                   child: GroupButton.small(
                     label: l10n.joinGroup,
                     semanticLabel: '${l10n.joinGroup}, ${group.name}',
-                    isTonal: true,
                     isLoading: isJoining,
                     onTap: onJoin,
                   ),

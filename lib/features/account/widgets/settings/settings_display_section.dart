@@ -54,9 +54,9 @@ class SettingsDisplaySection extends StatelessWidget {
   Widget _progressSelector(AppLocalizations l10n, AppState state) {
     return SettingsSegments<ProgressView>(
       segments: [
-        settingsSegment(ProgressView.off, l10n.off),
-        settingsSegment(ProgressView.day, l10n.dayGoalLabel),
-        settingsSegment(ProgressView.week, l10n.weekGoalLabel),
+        (ProgressView.off, l10n.off),
+        (ProgressView.day, l10n.dayGoalLabel),
+        (ProgressView.week, l10n.weekGoalLabel),
       ],
       selected: state.progressView,
       onSelected: (view) {
