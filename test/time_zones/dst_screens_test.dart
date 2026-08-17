@@ -96,9 +96,11 @@ void main() {
       await tester.runAsync(() => study(DateTime(2026, 10, 25, 23, 15)));
       await _pump(
         tester,
-        StatsScreen(
-          onOpenCourse: (_, _) {},
-          clock: () => DateTime(2026, 10, 25, 23, 50),
+        Scaffold(
+          body: StudyStatistics(
+            onOpenCourse: (_, _) {},
+            clock: () => DateTime(2026, 10, 25, 23, 50),
+          ),
         ),
       );
 

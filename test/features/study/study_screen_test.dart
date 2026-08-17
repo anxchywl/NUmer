@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/core/data/entities.dart';
-import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
@@ -9,8 +7,10 @@ import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/features/stats/stats.dart';
 import 'package:numer_app/features/study/course_page.dart';
+import 'package:numer_app/features/study/semester_chooser.dart';
+import 'package:numer_app/features/study/semester_line.dart';
 import 'package:numer_app/features/study/study.dart';
-import 'package:numer_app/features/study/study_tiles.dart';
+import 'package:numer_app/features/study/study_sections.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import '../../time_zones/session_storage.dart';
@@ -62,31 +62,6 @@ Future<void> _pump(
   size: size,
 );
 
-LocalHabit _habit({bool archived = false}) => LocalHabit(
-  id: 'h1',
-  uid: 'u1',
-  updatedAtMs: 1,
-  name: 'read',
-  colorValue: 0,
-  iconCodePoint: 0,
-  category: 'study',
-  typeIndex: 0,
-  targetValue: 1,
-  comparatorIndex: 0,
-  frequencyTypeIndex: 0,
-  weekDays: const [],
-  intervalDays: 1,
-  startDateMs: 1,
-  createdAtMs: 1,
-  currentStreak: 0,
-  longestStreak: 0,
-  totalCompletions: 0,
-  last7Json: '[]',
-  connectedCourseIds: const [],
-  sortOrder: 0,
-  archived: archived,
-);
-
 void main() {
   useSessionStorage();
 
@@ -98,52 +73,18 @@ void main() {
     expect(find.byType(FilledButton), findsNothing);
     expect(find.byType(NumerRow), findsNothing);
     expect(find.text('History'), findsNothing);
-    expect(find.byType(GpaTile), findsNothing);
-    expect(find.byType(WeekTile), findsNothing);
+    expect(find.byType(GpaSection), findsNothing);
+    expect(find.byType(StudyStatistics), findsNothing);
   });
 
-  testWidgets('without courses old sessions keep statistics open', (
+  testWidgets('without courses old sessions bring no statistics', (
     tester,
   ) async {
     await addStudy(tester, 'gone', daysAgo(3));
     await _pump(tester, StudyState(courses: []));
 
     expect(find.text('No courses yet'), findsOneWidget);
-    expect(find.byType(NumerRow), findsNothing);
-    await tester.tap(find.text('Statistics'));
-    await tester.pumpAndSettle();
-    expect(find.byType(StatsScreen), findsOneWidget);
-  });
-
-  testWidgets('without courses a first habit brings statistics', (
-    tester,
-  ) async {
-    await _pump(tester, StudyState(courses: []));
-    expect(find.text('Statistics'), findsNothing);
-
-    await tester.runAsync(() => Storage.putHabit(_habit(archived: true)));
-    await tester.pumpAndSettle();
-    expect(find.text('Statistics'), findsNothing);
-
-    await tester.runAsync(() => Storage.putHabit(_habit()));
-    await tester.pumpAndSettle();
-    expect(find.text('Statistics'), findsOneWidget);
-  });
-
-  testWidgets('see all is touched at 48', (tester) async {
-    await _pump(tester, _state());
-
-    expect(
-      tester
-          .getSize(
-            find.ancestor(
-              of: find.text('See all'),
-              matching: find.byType(NumerPressable),
-            ),
-          )
-          .height,
-      48,
-    );
+    expect(find.byType(StudyStatistics), findsNothing);
   });
 
   testWidgets('nothing is said while the courses still load', (tester) async {
@@ -152,36 +93,41 @@ void main() {
     expect(find.text('No courses yet'), findsNothing);
   });
 
-  testWidgets('tiles, courses and the three newest sessions', (tester) async {
-    for (var day = 1; day <= 4; day++) {
-      await addStudy(tester, 'a', daysAgo(day));
-    }
+  testWidgets('gpa, then the courses, then statistics', (tester) async {
+    await addStudy(tester, 'a', daysAgo(1));
     await _pump(tester, _state(), grades: _grades());
 
     expect(find.text('4.00'), findsOneWidget);
-    expect(find.text('Target 3.50'), findsOneWidget);
-    expect(find.byType(WeekTile), findsOneWidget);
-    expect(find.byType(SessionRow), findsNWidgets(3));
+    expect(find.textContaining('Target'), findsNothing);
+    expect(find.byType(SessionRow), findsNothing);
+    final credits = find.descendant(
+      of: find.byType(GpaSection),
+      matching: find.text('6 credits'),
+    );
+    final order = [
+      for (final part in [
+        find.text('4.00'),
+        credits,
+        find.text('Courses'),
+        find.text('Algebra').first,
+        find.text('Statistics'),
+        find.text('This week'),
+      ])
+        tester.getTopLeft(part).dy,
+    ];
+    expect(order, [...order]..sort());
+    expect(tester.getCenter(credits).dx, 195);
     // the course of an earlier semester is left out
     expect(find.text('Calculus I'), findsNothing);
     expect(find.text('Biology'), findsOneWidget);
     expect(find.byType(NumerRow), findsNothing);
   });
 
-  testWidgets('one tile alone fills the width', (tester) async {
-    await _pump(tester, _state(), grades: _grades());
-
-    expect(find.byType(WeekTile), findsNothing);
-    expect(tester.getSize(find.byType(GpaTile)).width, 390 - 36);
-    expect(find.text('No sessions yet'), findsOneWidget);
-  });
-
   testWidgets('without the gpa module no grade is left', (tester) async {
     await addStudy(tester, 'a', daysAgo(0));
     await _pump(tester, _state(), modules: const [], grades: _grades());
 
-    expect(find.byType(GpaTile), findsNothing);
-    expect(tester.getSize(find.byType(WeekTile)).width, 390 - 36);
+    expect(find.byType(GpaSection), findsNothing);
     expect(find.text('Calculus I'), findsOneWidget);
     expect(find.text('A'), findsNothing);
   });
@@ -206,7 +152,7 @@ void main() {
   ) async {
     final opened = <ModuleDescriptor>[];
     await _pump(tester, _state(), opened: opened);
-    expect(find.byType(GpaTile), findsNothing);
+    expect(find.byType(GpaSection), findsNothing);
 
     await tester.tap(find.widgetWithText(NumerRow, 'GPA'));
     await tester.pumpAndSettle();
@@ -225,28 +171,29 @@ void main() {
       grades: _grades(),
     );
 
-    expect(find.byType(NumerRow), findsNWidgets(2));
+    expect(find.byType(NumerRow), findsOneWidget);
     await tester.tap(find.text('Other'));
 
     expect(opened, [_other]);
   });
 
-  testWidgets('statistics stay reachable before the first session', (
-    tester,
-  ) async {
+  testWidgets('statistics wait for the first session', (tester) async {
     await _pump(tester, _state());
+    expect(find.text('Statistics'), findsNothing);
 
-    expect(find.byType(WeekTile), findsNothing);
-    expect(find.widgetWithText(NumerRow, 'Statistics'), findsOneWidget);
+    await addStudy(tester, 'a', daysAgo(0));
+    await tester.pumpAndSettle();
+    expect(find.text('Statistics'), findsOneWidget);
+    expect(find.text('Week'), findsOneWidget);
   });
 
-  testWidgets('the gpa tile opens the gpa and its semesters the module', (
+  testWidgets('the gpa opens the gpa and its semesters the module', (
     tester,
   ) async {
     final opened = <ModuleDescriptor>[];
     await _pump(tester, _state(), opened: opened, grades: _grades());
 
-    await tester.tap(find.byType(GpaTile));
+    await tester.tap(find.byType(GpaSection));
     await tester.pumpAndSettle();
     final page = tester.widget<GpaScreen>(find.byType(GpaScreen));
     final context = tester.element(find.byType(GpaScreen));
@@ -258,17 +205,13 @@ void main() {
     expect(tester.widget<CoursePage>(find.byType(CoursePage)).course.id, 'old');
   });
 
-  testWidgets('a course row and its session open the course', (tester) async {
+  testWidgets('a course row opens the course', (tester) async {
     await addStudy(tester, 'b', daysAgo(1));
     await _pump(tester, _state(), grades: _grades());
 
-    for (final row in [find.text('Biology').first, find.byType(SessionRow)]) {
-      await tester.tap(row);
-      await tester.pumpAndSettle();
-      expect(tester.widget<CoursePage>(find.byType(CoursePage)).course.id, 'b');
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-    }
+    await tester.tap(find.text('Biology').first);
+    await tester.pumpAndSettle();
+    expect(tester.widget<CoursePage>(find.byType(CoursePage)).course.id, 'b');
   });
 
   testWidgets('the running session opens its course', (tester) async {
@@ -293,9 +236,9 @@ void main() {
   ) async {
     await _pump(tester, _state(), grades: noGrades());
 
-    final edge = tester.getTopLeft(find.text('History')).dx;
+    final edge = tester.getTopLeft(find.text('Courses')).dx;
     expect(edge, 18);
-    for (final title in ['Statistics', 'GPA']) {
+    for (final title in ['GPA']) {
       expect(tester.getTopLeft(find.text(title)).dx, edge, reason: title);
     }
   });
@@ -303,11 +246,10 @@ void main() {
   testWidgets('the pushed pages have their title by the arrow', (tester) async {
     await _pump(tester, _state(), grades: noGrades());
     for (final (row, title) in [
-      ('Statistics', 'Statistics'),
-      ('GPA', 'GPA'),
-      ('See all', 'History'),
+      (find.text('GPA'), 'GPA'),
+      (find.byTooltip('History'), 'History'),
     ]) {
-      await tester.tap(find.text(row));
+      await tester.tap(row);
       await tester.pumpAndSettle();
       final bar = find.byType(AppBar);
       Finder inBar(Finder finder) => find.descendant(of: bar, matching: finder);
@@ -322,10 +264,10 @@ void main() {
     }
   });
 
-  testWidgets('see all opens the history', (tester) async {
+  testWidgets('the header opens the history', (tester) async {
     await _pump(tester, _state());
 
-    await tester.tap(find.text('See all'));
+    await tester.tap(find.byTooltip('History'));
     await tester.pumpAndSettle();
 
     expect(find.byType(HistoryScreen), findsOneWidget);
@@ -338,6 +280,92 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AddCourseSheet), findsOneWidget);
+  });
+
+  group('semesters', () {
+    final title = find.descendant(
+      of: find.byType(SemesterTitle),
+      matching: find.text('Fall 2026'),
+    );
+    Finder stop(String name) => find.descendant(
+      of: find.byType(SemesterLine),
+      matching: find.text(name),
+    );
+
+    testWidgets('a pick shows its courses and folds the line', (tester) async {
+      await addStudy(tester, 'old', daysAgo(100), minutes: 90);
+      await addStudy(tester, 'old', daysAgo(90));
+      await addStudy(tester, 'a', daysAgo(0));
+      final grades = _grades();
+      await _pump(tester, _state(), grades: grades);
+
+      await tester.tap(title);
+      await tester.pumpAndSettle();
+      await tester.tap(stop('Spring 2026'));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(SemesterLine), findsOneWidget);
+      await tester.pumpAndSettle(const Duration(milliseconds: 100));
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+
+      expect(find.byType(SemesterLine), findsNothing);
+      expect(find.text('Spring 2026'), findsOneWidget);
+      expect(find.text('3.33'), findsOneWidget);
+      expect(find.text('Whole semester'), findsOneWidget);
+      expect(find.byType(StudyStatistics), findsNothing);
+      expect(find.text('Calculus I'), findsOneWidget);
+      expect(find.text('2\u00a0h'), findsOneWidget);
+      expect(find.text('Algebra'), findsNothing);
+      // looking back changes no setting
+      expect(grades.semesterChoices, isEmpty);
+    });
+
+    testWidgets('a tap outside folds the line and keeps the semester', (
+      tester,
+    ) async {
+      await _pump(tester, _state(), grades: _grades());
+      for (final spot in [const Offset(195, 700), tester.getCenter(title)]) {
+        await tester.tap(title);
+        await tester.pumpAndSettle();
+        expect(find.byType(SemesterLine), findsOneWidget);
+        await tester.tapAt(spot);
+        await tester.pumpAndSettle();
+        expect(find.byType(SemesterLine), findsNothing);
+      }
+      expect(title, findsOneWidget);
+      expect(find.text('Algebra'), findsOneWidget);
+    });
+
+    testWidgets('the finger slides from one semester to the next', (
+      tester,
+    ) async {
+      await _pump(tester, _state(), grades: _grades());
+      await tester.tap(title);
+      await tester.pumpAndSettle();
+
+      await tester.drag(stop('Fall 2026'), const Offset(-200, 0));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.text('Spring 2026'), findsNWidgets(2));
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      expect(find.byType(SemesterLine), findsNothing);
+    });
+
+    testWidgets('one semester is only a name', (tester) async {
+      await _pump(
+        tester,
+        _state(),
+        grades: grades(current: [gradedCourse('a', letter: 'A')]),
+      );
+
+      expect(title, findsOneWidget);
+      expect(find.byIcon(Icons.keyboard_arrow_down), findsNothing);
+    });
+
+    testWidgets('without grades the tab keeps its name', (tester) async {
+      await _pump(tester, _state());
+
+      expect(find.byType(SemesterTitle), findsNothing);
+      expect(find.text('Study'), findsOneWidget);
+    });
   });
 
   for (final language in ['en', 'ru', 'kk']) {
