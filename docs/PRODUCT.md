@@ -18,7 +18,7 @@ the server deploys that go with it ([status](numer2/STATUS.md),
 - Five tabs: **Home, Habits, Study, Groups, Campus**. Campus appears only while at least one
   campus module is visible to the user, so otherwise there are four.
 - **Settings** is not a tab. It opens from the user's avatar in the header of every tab.
-- A **module** is a row on Study or Campus that opens a screen above the tab bar; GPA is a tile. It is shown
+- A **module** is a row on Study or Campus that opens a screen above the tab bar; GPA has its own section. It is shown
   when switched on for you; a module that needs a server also stays hidden until its address
   is configured. Modules never add tabs, and none loads before it is opened.
 - Screens opened from a tab cover the tab bar. All of them close when the account changes.
@@ -101,10 +101,11 @@ the server only, so a device that still shows it brings it back when it is edite
 
 ## Study
 
-The Study tab — `study` — holds the running session, a GPA tile, a tile with this week's study,
-the course list and the three newest sessions, with an add-course action in the header. The tiles
-open the GPA page and Statistics, and appear once there is something to show. Other visible study
-modules are rows at the bottom.
+The Study tab — `study` — holds the running session, the GPA of the semester, the course list and
+statistics under it, with History and an add-course action in the header. GPA opens the GPA page.
+GPA and statistics appear once there is something to show. The title names the semester; tapping
+it opens a line of all semesters, and an earlier one shows its GPA, courses and study time. Other
+visible study modules are rows at the bottom.
 
 A course opens as a page: its timer, its grades while GPA is visible, this week against its goal,
 and its sessions. The page edits, deletes and hides the course, except while it is running. It
@@ -131,9 +132,9 @@ leaderboards; see [Who can see what](#who-can-see-what) for what hiding covers.
 ### Statistics — `stats`
 
 Study time by week, month or year: the total against the period before, bars, time per course, the
-average and the best day. Below are a calendar of study days and habit progress. A day opens its
+average and the best day. It is a section of the Study tab. A day opens its
 sessions, a month of the year opens as a month. The average counts every day that has come, also
-those without study. Habit reports export as `.csv` or `.xlsx`.
+those without study.
 
 Shared statistics count a session only from its own day, at most 24 hours a day and the newest
 2,000 sessions of the last 35 days. A session that spans midnight counts whole on the day it

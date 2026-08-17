@@ -70,7 +70,7 @@ Information that stays on your device
 - Marketplace listing drafts and recent searches.
 - Events data saved for offline viewing, and an unfinished event request draft. A draft older than 7 days is discarded the next time it is read.
 - Signing out removes your NUmer study data, Upcoming items and Marketplace drafts from the device. Data that has not synced yet stays for your next sign-in. Saved Events data and an event request draft can remain on the device after you sign out or delete your account.
-- Files you export (calendar and habit reports) go wherever you save or send them.
+- Files you export (calendar reports) go wherever you save or send them.
 - Other people's devices: when a group co-member opens your member statistics, the App on their device downloads your study sessions, including your notes, and your courses, and keeps a copy on that device.
 
 

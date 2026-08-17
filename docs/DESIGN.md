@@ -291,9 +291,9 @@ descriptors as rows. Adding a module never changes the tab bar.
 | Home: AI analysis (pill or FAB) | no entry point while it is paused |
 | Home: goals popup from the credits badge | sheet from the credits of a course row and from "This week" on the course page |
 | Habits tab and its sub-screens | Habits tab, one screen with sheets (section 4.7) |
-| Statistics tab | screen pushed from the "This week" tile of Study |
-| History | screen pushed from "See all" on Study, and from a day in Statistics |
-| Habit report download | stays in Statistics |
+| Statistics tab | section of Study under the courses |
+| History | screen pushed from the header of Study, and from a day in Statistics |
+| Habit report download | removed with the habit statistics |
 | Groups tab, leaderboard, member sheet, manage screen | Groups tab (section 4.6) |
 | Account tab ("Settings") | Settings screen, opened from the avatar |
 | Calendar export | Settings, unchanged |
@@ -301,7 +301,7 @@ descriptors as rows. Adding a module never changes the tab bar.
 | Profile setup dialog | unchanged |
 | `/timer` screen, `/alarms` screen | no entry point (none exists today); removed as dead code in the shell task |
 | Connections feature | stays hidden |
-| GPA (Gradus) | GPA page from the GPA tile of Study and Home; the module opens from its "Edit semesters" |
+| GPA (Gradus) | GPA page from the GPA of Study and Home; the module opens from its "Edit semesters" |
 | Events, Marketplace (Muto), Piano room (Clavis) | Campus root rows |
 | News | Home widget, and the "News" screen |
 
@@ -405,29 +405,32 @@ Plain rows on the background, no panels and no dividers between them. Side paddi
 Home.
 
 ```
-NumerShellHeader   title: "Study"    actions: add course (Icons.add, tooltip "Add course"), avatar
+NumerShellHeader   title: the semester with an arrow, "Study" without grades
+                   actions: History (Icons.history), add course (Icons.add), avatar
 [ActiveSessionBar]                   a tap opens the course page
 
-[GPA tile] [This week tile]          170 high, 14 apart, one alone fills the width
-
-Course rows                          no heading
-"History"                 "See all"  -> History screen
-  the three newest sessions          a tap opens the course page
-Row Statistics                       only before the first session
+GPA                                  centred: figure and letter, credits beneath
+Courses                              the course rows
+Statistics                           from the first session on, see below
 Row per other study module           bottom of the list, text at 18 like the rest
 ```
 
-- **Tiles** look and move like Home tiles (section 2.8). GPA opens the GPA page, This week opens
-  Statistics. A tile without data is not there: GPA needs a course with a grade record, This week
-  a session. While GPA has no tile it is a row at the bottom.
+- **Sections** stand on the background without panels and dividers. GPA opens the GPA
+  page. A section without data is not there: GPA needs a course with a grade record, Statistics a
+  session. While GPA has no section it is a row at the bottom.
+- **Semester chooser**: a tap on the title dims the page and unfolds a line with the GPA of every
+  semester, the oldest first. A tap picks one, or the finger pulls the dot along the line and it
+  lands on the nearest one. More than fit scroll sideways, and a dot held at the edge carries the
+  line on. The page changes at once and the line folds by
+  itself. An earlier semester shows its GPA, the study time of the whole semester and its courses
+  with their total time. It is only a look back, the current semester stays the same.
 - **Course row:** a dot of 44, the name on up to two lines, the credits as a pill that opens the
   weekly goal, the studied time, the goal bar, the letter at the end of the last line and three
   dots. A tap opens the course page, holding lifts the row to reorder it, a swipe to either side
   asks before it deletes. A name whose words do not fit beside the pill goes under it.
 - Courses with a grade record in another semester than the current one are left out, unless that
   would leave the list empty.
-- **No courses:** only "No courses yet", centred on the background. The header adds one. An account
-  that has habits or older sessions gets a quiet "Statistics" under it.
+- **No courses:** only "No courses yet", centred on the background. The header adds one.
 
 **Course page** (pushed): back, dot, name, then hide from leaderboards, edit and delete, which are
 disabled while the course is running. Below: the timer card, grades while GPA is visible, this
@@ -438,10 +441,11 @@ semester shows the semester, grades and sessions only, and its timer card while 
 course with a grade record keeps at least one credit. Add course is the same sheet, where the
 credits may stay at 0; with credits it also asks for the experience level.
 
-**Statistics** (pushed): week, month or year on the sliding switch of the timer card, with steps back and forward; the total, one line that
-compares it with the period before, bars, the courses as bars in their colour, the average and the
-best day; then the calendar of study days, which follows the week start setting, and the habit statistics. A running period is compared
-with the same moment of the one before.
+**Statistics** (a section of Study under the courses): week, month or year on the sliding switch
+of the timer card, with steps back and forward; the total, one line that compares it with the
+period before, bars, the courses as bars in their colour, the average and the best day. A running
+period is compared with the same moment of the one before. An earlier semester shows the time of
+the whole semester in its place.
 
 **History** (pushed): sessions under their day with its total, and an action that adds time. A row
 opens the note sheet, which also deletes the session.
