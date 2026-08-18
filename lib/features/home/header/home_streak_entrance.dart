@@ -3,15 +3,11 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/shared/launch/entrance.dart';
 
-import 'studied_days.dart';
-
 const _total = Duration(milliseconds: 1200);
 const _countDelay = 0.2;
 const _countTime = 0.9;
-const _dotDelay = 0.3;
-const _dotStep = 0.09;
 
-// how far the count and the day dots are, in seconds since home appeared
+// how far the count is, in seconds since home appeared
 class HomeStreakShown {
   const HomeStreakShown(this.seconds);
 
@@ -22,14 +18,6 @@ class HomeStreakShown {
   int count(int target) {
     final t = ((seconds - _countDelay) / _countTime).clamp(0.0, 1.0);
     return (target * NumerMotion.enter.transform(t)).round();
-  }
-
-  // the oldest day fills first
-  double dot(int back) {
-    final at = seconds - _dotDelay - _dotStep * (studiedDaysShown - 1 - back);
-    if (at <= 0) return 0;
-    if (seconds * 1000 >= _total.inMilliseconds) return 1;
-    return NumerSpring.release.simulate(0, 1).x(at);
   }
 }
 

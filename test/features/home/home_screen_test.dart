@@ -58,7 +58,7 @@ void main() {
 
   testWidgets('the header shows a running streak', (tester) async {
     final home = HomeHarness(state: FakeState()..streakCount = 12)
-      ..studiedDays = 1;
+      ..studiedToday = true;
     await home.pump(tester);
 
     expect(find.text('12'), findsWidgets);
@@ -154,7 +154,7 @@ void main() {
         tester.view.physicalSize = const Size(320, 568);
         addTearDown(tester.view.reset);
         final home = HomeHarness(state: FakeState()..streakCount = 123)
-          ..studiedDays = brightness == Brightness.dark ? 0x55 : 0x54;
+          ..studiedToday = brightness == Brightness.dark;
         await home.pump(
           tester,
           locale: Locale(locale),

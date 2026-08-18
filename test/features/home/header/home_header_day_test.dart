@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/account/account.dart';
-import 'package:numer_app/features/home/header/home_streak_days.dart';
 
 import '../home_fakes.dart';
 import '../home_harness.dart';
@@ -12,15 +11,14 @@ void main() {
     var now = DateTime(2026, 12, 3, 23, 59);
     final state = FakeState()..streakCount = 12;
     final home = HomeHarness(state: state)
-      ..studiedDays = 1
+      ..studiedToday = true
       ..clock = () => now;
     await home.pump(tester);
     expect(find.textContaining('3'), findsOneWidget);
     expect(find.text('Studied today'), findsOneWidget);
 
     now = DateTime(2026, 12, 4);
-    // yesterday is the last day of study now
-    home.studiedDays = 2;
+    home.studiedToday = false;
     await tester.pump(const Duration(minutes: 1));
     await tester.pump();
     expect(find.textContaining('4'), findsOneWidget);
@@ -29,7 +27,7 @@ void main() {
     expect(state.dayRefreshes, 1);
 
     now = DateTime(2026, 12, 6, 9);
-    home.studiedDays = 1;
+    home.studiedToday = true;
     for (final phase in [
       AppLifecycleState.inactive,
       AppLifecycleState.resumed,
@@ -56,25 +54,24 @@ void main() {
     expect(home.screen(tester).anchors.plusRect!.top, greaterThanOrEqualTo(0));
   });
 
-  testWidgets('the days fade away under plus and done', (tester) async {
-    phoneSize(tester, const Size(800, 900));
+  testWidgets('the header leaves with the page and is held while editing', (
+    tester,
+  ) async {
+    phoneSize(tester, const Size(390, 600));
     final home = HomeHarness(state: FakeState()..streakCount = 12);
     await home.pump(tester);
-    double opacity() => tester
-        .widget<AnimatedOpacity>(
-          find.descendant(
-            of: find.byType(HomeStreakDays),
-            matching: find.byType(AnimatedOpacity),
-          ),
-        )
-        .opacity;
-    expect(opacity(), 1);
+    final avatar = find.byType(ShellAvatarButton);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
+    await waitHome(tester);
+    expect(avatar.hitTestable(), findsNothing);
+
     home.grid(tester).enterEdit();
     await waitHome(tester);
-    expect(opacity(), 0);
+    expect(find.text('Done').hitTestable(), findsOneWidget);
+
     home.grid(tester).leaveEdit();
     await waitHome(tester);
-    expect(opacity(), 1);
+    expect(find.text('Done').hitTestable(), findsNothing);
   });
 
   testWidgets('screen readers lose the edit button while home is edited', (
