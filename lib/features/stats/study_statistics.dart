@@ -1,17 +1,18 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/features/courses/courses.dart';
-import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'data/stats_loader.dart';
 import 'models/stats_models.dart';
+import 'widgets/period_courses.dart';
 import 'widgets/period_range_selector.dart';
 import 'widgets/period_view.dart';
 
@@ -35,6 +36,11 @@ class _StudyStatisticsState extends State<StudyStatistics>
   Range _range = Range.week;
   int _shift = 0;
 
+  // of the chosen column, null shows the whole period
+  DateTime? _selected;
+  final _coursesKey = GlobalKey();
+  double _coursesHeight = 0;
+
   @override
   Future<StatsPeriod> loadStudy(AppState state) => loadStats(
     range: _range,
@@ -47,30 +53,31 @@ class _StudyStatisticsState extends State<StudyStatistics>
   void _show(Range range, int shift) {
     _range = range;
     _shift = shift;
+    _selected = null;
     refreshStudy();
   }
 
   bool _hasEarlier(StatsPeriod period) =>
       !period.start.addDays(-1).isBefore(statsMinDate);
 
-  void _openBar(StatsPeriod period, DateTime date) {
-    final now = widget.clock();
-    if (date.isAfter(now)) return;
-    if (period.range != Range.year) return _openDay(date);
-    _show(
-      Range.month,
-      (date.year - now.year) * DateTime.monthsPerYear + date.month - now.month,
-    );
+  void _tapBar(StatsBar bar) {
+    if (bar.date == _selected) return setState(() => _selected = null);
+    _select(bar);
   }
 
-  void _openDay(DateTime day) {
-    final start = day.startOfDay;
-    Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            HistoryScreen(startLocal: start, endLocal: start.addDays(1)),
-      ),
-    );
+  void _select(StatsBar bar) {
+    final isEmptyPeriod = study?.total == 0;
+    if (isEmptyPeriod ||
+        bar.date == _selected ||
+        bar.date.isAfter(widget.clock())) {
+      return;
+    }
+    HapticFeedback.selectionClick();
+    // a short day must not pull the page from under the finger
+    if (_selected == null) {
+      _coursesHeight = _coursesKey.currentContext?.size?.height ?? 0;
+    }
+    setState(() => _selected = bar.date);
   }
 
   @override
@@ -87,6 +94,7 @@ class _StudyStatisticsState extends State<StudyStatistics>
 
   Widget _period(BuildContext context, StatsPeriod period) {
     final courses = context.watch<AppState>().courses;
+    final bar = period.bars.where((bar) => bar.date == _selected).firstOrNull;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -112,20 +120,32 @@ class _StudyStatisticsState extends State<StudyStatistics>
               ? () => _show(_range, math.min(0, _shift + 1))
               : null,
         ),
-        PeriodTotal(period: period),
+        PeriodTotal(period: period, bar: bar),
         const SizedBox(height: NumerSpace.xl),
         PeriodBars(
           period: period,
           now: widget.clock(),
-          onTap: (date) => _openBar(period, date),
+          selected: bar,
+          onTap: _tapBar,
+          onSlide: _select,
         ),
         const SizedBox(height: NumerSpace.xl),
-        PeriodCourses(
-          period: period,
-          courses: courses,
-          onOpen: (course) => widget.onOpenCourse(context, course),
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: bar == null ? 0 : _coursesHeight,
+          ),
+          child: Align(
+            alignment: Alignment.topCenter,
+            heightFactor: 1,
+            child: PeriodCourses(
+              key: _coursesKey,
+              period: period,
+              bar: bar,
+              courses: courses,
+              onOpen: (course) => widget.onOpenCourse(context, course),
+            ),
+          ),
         ),
-        PeriodDays(period: period),
       ],
     );
   }

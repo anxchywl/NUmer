@@ -14,7 +14,7 @@ import 'package:numer_app/features/stats/stats.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 
-import 'course_page.dart';
+import 'course_sheet.dart';
 import 'gpa_page.dart';
 import 'semester_chooser.dart';
 import 'study_grades.dart';
@@ -169,7 +169,7 @@ class _StudyScreenState extends State<StudyScreen>
           ),
           const SliverToBoxAdapter(
             child: ActiveSessionBar(
-              onOpen: openCoursePage,
+              onOpen: openCourseSheet,
               sideInset: _sidePadding,
             ),
           ),
@@ -239,7 +239,7 @@ class _StudyScreenState extends State<StudyScreen>
       totals: semester == null ? null : _studyOf(semester).byCourse,
       slide: _slide,
       letterOf: grades.letterOf,
-      onOpenCourse: (course) => openCoursePage(context, course),
+      onOpenCourse: (course) => openCourseSheet(context, course),
     );
   }
 
@@ -253,7 +253,7 @@ class _StudyScreenState extends State<StudyScreen>
     return Padding(
       padding: const EdgeInsets.fromLTRB(_sidePadding, 28, _sidePadding, 20),
       child: past == null
-          ? const StudyStatistics(onOpenCourse: openCoursePage)
+          ? const StudyStatistics(onOpenCourse: openCourseSheet)
           : SemesterTimeSection(study: past),
     );
   }

@@ -28,7 +28,7 @@ class HomeBanners extends StatelessWidget {
       _SyncLine(sideInset: sideInset),
       if (allowsPrompts) const FirstRunCreditsGate(),
       const AutoFinishWatcher(),
-      ActiveSessionBar(onOpen: openCoursePage, sideInset: sideInset),
+      ActiveSessionBar(onOpen: openCourseSheet, sideInset: sideInset),
     ],
   );
 }

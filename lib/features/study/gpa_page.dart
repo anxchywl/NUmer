@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
 
-import 'course_page.dart';
+import 'course_sheet.dart';
 
 Future<void> openGpaPage(
   BuildContext context, {
@@ -30,5 +30,5 @@ void _openCourse(BuildContext context, String courseId) {
       .courses
       .where((course) => course.id == courseId)
       .firstOrNull;
-  if (course != null) openCoursePage(context, course);
+  if (course != null) openCourseGradesSheet(context, course);
 }
