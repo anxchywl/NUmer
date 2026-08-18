@@ -28,35 +28,25 @@ Future<StatsPeriod> loadStats({
     Storage.secondsByCourseBetween(DateTime(1970), start),
   ).wait;
 
-  int known(Map<String, int> seconds) => [
+  Map<String, int> known(Map<String, int> seconds) => {
     for (final MapEntry(key: id, :value) in seconds.entries)
-      if (courseIds.contains(id)) value,
-  ].fold(0, (total, value) => total + value);
+      if (value > 0 && courseIds.contains(id)) id: value,
+  };
+  int total(Map<String, int> seconds) =>
+      known(seconds).values.fold(0, (total, value) => total + value);
 
   final days = [
     for (final (index, seconds) in series.indexed)
       StatsBar(start.addDays(index), known(seconds)),
   ];
-  final byCourse = <String, int>{};
-  for (final day in series) {
-    for (final MapEntry(key: id, value: seconds) in day.entries) {
-      if (seconds <= 0 || !courseIds.contains(id)) continue;
-      byCourse[id] = (byCourse[id] ?? 0) + seconds;
-    }
-  }
-  final daysSoFar = shift == 0 ? now.calendarDaysSince(start) + 1 : dayCount;
-  final total = days.fold(0, (total, day) => total + day.seconds);
   return StatsPeriod(
     range: range,
     shift: shift,
     start: start,
     end: end,
     bars: range == Range.year ? _months(days) : days,
-    byCourse: byCourse,
-    previous: known(previous),
-    isFirst: known(earlier) == 0,
-    averageDay: total ~/ daysSoFar,
-    bestDay: _best(days),
+    previous: total(previous),
+    isFirst: total(earlier) == 0,
   );
 }
 
@@ -64,20 +54,12 @@ List<StatsBar> _months(List<StatsBar> days) => [
   for (var month = 1; month <= 12; month++)
     StatsBar(
       DateTime(days.first.date.year, month),
-      days
-          .where((day) => day.date.month == month)
-          .fold(0, (total, day) => total + day.seconds),
+      addByCourse([
+        for (final day in days)
+          if (day.date.month == month) day.byCourse,
+      ]),
     ),
 ];
-
-// the earlier of two equal days, null without study
-StatsBar? _best(List<StatsBar> days) {
-  StatsBar? best;
-  for (final day in days) {
-    if (day.seconds > (best?.seconds ?? 0)) best = day;
-  }
-  return best;
-}
 
 // where the period before stood at this moment, a shorter month ends with it
 DateTime _sameMoment(
