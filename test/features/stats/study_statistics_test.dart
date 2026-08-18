@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/storage.dart';
-import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/features/stats/stats.dart';
 import 'package:numer_app/shared/widgets/bar_row.dart';
 
@@ -106,7 +105,60 @@ void main() {
     expect(_bars(tester), 30);
   });
 
-  testWidgets('a month of the year opens as a month', (tester) async {
+  testWidgets('a tapped column shows its courses, again the period', (
+    tester,
+  ) async {
+    await addStudy(tester, 'a', DateTime(2026, 6, 15, 10), minutes: 30);
+    await addStudy(tester, 'b', DateTime(2026, 6, 16, 10), minutes: 90);
+    await _pump(tester);
+    final height = tester.getSize(find.byType(StudyStatistics)).height;
+
+    await tester.tap(find.bySemanticsLabel('Monday 15 Jun, 30 min'));
+    await tester.pumpAndSettle();
+    expect(find.text('Monday 15 Jun'), findsOneWidget);
+    expect(find.text('Algebra'), findsOneWidget);
+    expect(find.text('Biology'), findsNothing);
+    expect(tester.getSize(find.byType(StudyStatistics)).height, height);
+
+    await tester.tap(find.bySemanticsLabel('Monday 15 Jun, 30 min'));
+    await tester.pumpAndSettle();
+    expect(find.text('Monday 15 Jun'), findsNothing);
+    expect(find.text('Biology'), findsOneWidget);
+  });
+
+  testWidgets('sliding over the columns changes the day, up to today', (
+    tester,
+  ) async {
+    await addStudy(tester, 'a', DateTime(2026, 6, 15, 10), minutes: 30);
+    await addStudy(tester, 'b', DateTime(2026, 6, 16, 10), minutes: 90);
+    await _pump(tester);
+    Offset column(int index) {
+      final row = tester.getRect(find.byType(BarRow));
+      return Offset(row.left + row.width / 7 * (index + 0.5), row.center.dy);
+    }
+
+    final finger = await tester.startGesture(column(0));
+    await finger.moveTo(column(1));
+    await tester.pumpAndSettle();
+    expect(find.text('Tuesday 16 Jun'), findsOneWidget);
+    expect(find.text('Algebra'), findsNothing);
+
+    await finger.moveTo(column(0));
+    await tester.pumpAndSettle();
+    expect(find.text('Monday 15 Jun'), findsOneWidget);
+    expect(find.text('Algebra'), findsOneWidget);
+
+    await finger.moveTo(column(6));
+    await tester.pumpAndSettle();
+    expect(find.text('Monday 15 Jun'), findsOneWidget);
+    await finger.up();
+
+    await tester.tap(find.byTooltip('Previous week'));
+    await tester.pumpAndSettle();
+    expect(find.text('Monday 15 Jun'), findsNothing);
+  });
+
+  testWidgets('a column of the year is a month', (tester) async {
     await addStudy(tester, 'a', DateTime(2026, 2, 5, 10));
     await _pump(tester);
     await tester.tap(find.text('Year'));
@@ -116,26 +168,8 @@ void main() {
     await tester.tap(find.bySemanticsLabel('February, 30 min'));
     await tester.pumpAndSettle();
 
-    expect(find.text('February 2026'), findsOneWidget);
-    expect(_bars(tester), 28);
-  });
-
-  testWidgets('a day opens in the history, a coming one does not', (
-    tester,
-  ) async {
-    await addStudy(tester, 'a', DateTime(2026, 6, 15, 10));
-    await _pump(tester);
-
-    await tester.tap(find.bySemanticsLabel(RegExp('^Saturday 20 Jun')));
-    await tester.pumpAndSettle();
-    expect(find.byType(HistoryScreen), findsNothing);
-
-    await tester.tap(find.bySemanticsLabel(RegExp('^Monday 15 Jun')));
-    await tester.pumpAndSettle();
-    expect(
-      tester.widget<HistoryScreen>(find.byType(HistoryScreen)).startLocal,
-      DateTime(2026, 6, 15),
-    );
+    expect(find.text('February'), findsOneWidget);
+    expect(find.text('Algebra'), findsOneWidget);
   });
 
   testWidgets('a study day under a minute is not zero', (tester) async {
@@ -150,7 +184,6 @@ void main() {
     await _pump(tester);
 
     expect(find.text('< 1 min'), findsWidgets);
-    expect(find.text('Tuesday, <\u00a01\u00a0min'), findsOneWidget);
     expect(find.text('0 min'), findsNothing);
   });
 

@@ -8,7 +8,6 @@ import 'package:numer_app/features/habits/details/habit_week_card.dart';
 import 'package:numer_app/features/habits/habit_dates.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/habits/widgets/habit_logging_sheet.dart';
-import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/features/stats/stats.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -92,7 +91,7 @@ void main() {
   group('screens across a clock change', () {
     useSessionStorage();
 
-    testWidgets('a bar of the statistics opens its own day', (tester) async {
+    testWidgets('a bar of the statistics shows its own day', (tester) async {
       await tester.runAsync(() => study(DateTime(2026, 10, 25, 23, 15)));
       await _pump(
         tester,
@@ -107,10 +106,7 @@ void main() {
       await tester.tap(find.bySemanticsLabel(RegExp(r'25 Oct.*30 min')));
       await tester.pumpAndSettle();
 
-      final history = tester.widget<HistoryScreen>(find.byType(HistoryScreen));
-      expect(history.startLocal, DateTime(2026, 10, 25));
-      expect(history.endLocal, DateTime(2026, 10, 26));
-      expect(find.byType(SessionRow), findsOneWidget);
+      expect(find.text('Sunday 25 Oct'), findsOneWidget);
     });
 
     testWidgets('the logging sheet counts the last hour of the long day', (

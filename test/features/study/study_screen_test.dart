@@ -6,7 +6,7 @@ import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/features/stats/stats.dart';
-import 'package:numer_app/features/study/course_page.dart';
+import 'package:numer_app/features/study/course_sheet.dart';
 import 'package:numer_app/features/study/semester_chooser.dart';
 import 'package:numer_app/features/study/semester_line.dart';
 import 'package:numer_app/features/study/study.dart';
@@ -202,7 +202,8 @@ void main() {
 
     page.onOpenCourse(context, 'old');
     await tester.pumpAndSettle();
-    expect(tester.widget<CoursePage>(find.byType(CoursePage)).course.id, 'old');
+    final sheet = tester.widget<CourseSheet>(find.byType(CourseSheet));
+    expect((sheet.course.id, sheet.isGrades), ('old', true));
   });
 
   testWidgets('a course row opens the course', (tester) async {
@@ -211,7 +212,7 @@ void main() {
 
     await tester.tap(find.text('Biology').first);
     await tester.pumpAndSettle();
-    expect(tester.widget<CoursePage>(find.byType(CoursePage)).course.id, 'b');
+    expect(tester.widget<CourseSheet>(find.byType(CourseSheet)).course.id, 'b');
   });
 
   testWidgets('the running session opens its course', (tester) async {
@@ -228,7 +229,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    expect(tester.widget<CoursePage>(find.byType(CoursePage)).course.id, 'b');
+    expect(tester.widget<CourseSheet>(find.byType(CourseSheet)).course.id, 'b');
   });
 
   testWidgets('the rows at the bottom start where the rest does', (

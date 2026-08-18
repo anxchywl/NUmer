@@ -43,7 +43,7 @@ void main() {
     final bar = tester.widget<ActiveSessionBar>(
       find.byType(ActiveSessionBar, skipOffstage: false),
     );
-    expect(bar.onOpen, openCoursePage);
+    expect(bar.onOpen, openCourseSheet);
   });
 
   testWidgets('a tap on a tile reaches its face', (tester) async {

@@ -53,14 +53,10 @@ void main() {
     );
     expect(week.byCourse, {'a': 3600, 'b': 5400});
     expect(week.previous, 40 * 60);
-    // three days have come
-    expect(week.averageDay, 150 * 60 ~/ 3);
-    expect(week.bestDay, StatsBar(DateTime(2026, 6, 16), 5400));
     expect(
       comparison(l10n, week),
       'Up 1\u00a0h\u00a050\u00a0min on this time last week',
     );
-    expect(bestDayName(l10n, week), 'Tuesday, 1\u00a0h\u00a030\u00a0min');
   });
 
   test('a past week is compared whole', () async {
@@ -70,7 +66,6 @@ void main() {
     final week = await _load(Range.week, shift: -1);
 
     expect((week.total, week.previous), (4200, 1800));
-    expect(week.averageDay, 600);
     expect(periodTitle(l10n, week), '8 - 14 Jun');
   });
 
@@ -86,7 +81,7 @@ void main() {
     expect(year.bars, hasLength(12));
     expect(year.bars[1].seconds, 7200);
     expect(year.total, 10800);
-    expect(year.bestDay!.date, DateTime(2026, 2, 5));
+    expect(year.bars[5].byCourse, {'a': 3600});
   });
 
   test(
@@ -103,7 +98,6 @@ void main() {
   test('a first and an empty week', () async {
     final empty = await _load(Range.week);
     expect(comparison(l10n, empty), isNull);
-    expect(bestDayName(l10n, empty), 'None yet');
 
     await _study(DateTime(2026, 6, 15, 10), 60);
     final first = await _load(Range.week);
