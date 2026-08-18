@@ -26,7 +26,7 @@ class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
     this.registry = moduleRegistry,
-    this.openCourse = openCoursePage,
+    this.openCourse = openCourseSheet,
   });
 
   final List<ModuleDescriptor> registry;

@@ -31,13 +31,6 @@ class StudyGrades {
   final Set<String> earlier;
 
   String? letterOf(String courseId) => overview?.letterOf(courseId);
-
-  String semesterOf(String courseId) =>
-      overview?.semesters
-          .where((s) => s.courses.any((course) => course.id == courseId))
-          .firstOrNull
-          ?.name ??
-      '';
 }
 
 bool isGpaVisible(BuildContext context) => context

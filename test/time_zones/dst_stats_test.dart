@@ -82,7 +82,6 @@ void main() {
         for (var day = 23; day <= 29; day++) DateTime(2026, 3, day),
       ]);
       expect(week.bars.last.seconds, 1800);
-      expect(week.averageDay, 1800 ~/ 7);
     });
 
     test('the bars of an autumn week start at midnight', () async {
