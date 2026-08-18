@@ -107,12 +107,12 @@ GPA and statistics appear once there is something to show. The title names the s
 it opens a line of all semesters, and an earlier one shows its GPA, courses and study time. Other
 visible study modules are rows at the bottom.
 
-A course opens as a page: its timer, its grades while GPA is visible, this week against its goal,
-and its sessions. The page edits, deletes and hides the course, except while it is running. It
-closes by itself when the course is deleted on another device.
+A course opens as a pop-up with its timer. It also edits, deletes and hides the course, except
+while it is running, and closes by itself when the course is deleted on another device. The grades
+of a course open from the GPA page, its sessions are in History.
 
 While GPA is visible, the list leaves out courses graded in another semester than the current one.
-They stay on the GPA page, where they open without a timer or a goal.
+They stay on the GPA page, where they open with their grades.
 
 ### Courses and goals — `courses`
 
@@ -123,7 +123,7 @@ leaderboards; see [Who can see what](#who-can-see-what) for what hiding covers.
 ### Timers and sessions — `sessions`
 
 - Three modes: stopwatch, countdown timer, and Pomodoro with work and break pings, started
-  from the page of the course. A Pomodoro stops by itself after four rounds and the long break.
+  from the pop-up of the course. A Pomodoro stops by itself after four rounds and the long break.
 - Sessions save automatically; a stopwatch stops itself after three hours. With quick notes on,
   the user can add a note after a session.
 - A running session shows a bar on Home and Study, plus an iOS Live Activity or a recording
@@ -131,10 +131,9 @@ leaderboards; see [Who can see what](#who-can-see-what) for what hiding covers.
 
 ### Statistics — `stats`
 
-Study time by week, month or year: the total against the period before, bars, time per course, the
-average and the best day. It is a section of the Study tab. A day opens its
-sessions, a month of the year opens as a month. The average counts every day that has come, also
-those without study.
+Study time by week, month or year: the total against the period before, bars and time per
+course. It is a section of the Study tab. A touched column shows the time and the courses of that
+day, or of that month in a year.
 
 Shared statistics count a session only from its own day, at most 24 hours a day and the newest
 2,000 sessions of the last 35 days. A session that spans midnight counts whole on the day it
