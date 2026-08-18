@@ -34,4 +34,21 @@ void main() {
       expect(mark.top, greaterThan(text.bottom));
     }
   });
+
+  testWidgets('the gaps between the words are the same', (tester) async {
+    const labels = ['Done or not', 'Amount', 'Time'];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ModeSwitch(labels: labels, selected: 0, onSelect: (_) {}),
+        ),
+      ),
+    );
+
+    final [first, second, third] = [
+      for (final label in labels) tester.getRect(find.text(label)),
+    ];
+    expect(second.left - first.right, closeTo(third.left - second.right, 1));
+    expect(first.left, closeTo(800 - third.right, 1));
+  });
 }

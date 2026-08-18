@@ -86,14 +86,7 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
       autofillHints: const [AutofillHints.password],
       textInputAction: TextInputAction.done,
       onSubmitted: (_) => _submit(),
-      decoration: InputDecoration(
-        hintText: hint,
-        filled: true,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-      ),
+      decoration: InputDecoration(hintText: hint),
     );
   }
 

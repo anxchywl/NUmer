@@ -27,61 +27,84 @@ class ModeSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => MediaQuery(
-      data: MediaQuery.of(
-        context,
-      ).copyWith(textScaler: _fittingScale(context, constraints.maxWidth)),
-      child: Builder(builder: _bar),
-    ),
+    builder: (context, constraints) {
+      final words = _words(context);
+      final total = words.reduce((a, b) => a + b);
+      final room = constraints.maxWidth - labels.length * 2 * NumerSpace.sm;
+      final fit = min(1.0, room / total);
+      // the same gap between any two words, half of it at the ends
+      final gap = (constraints.maxWidth - total * fit) / labels.length;
+      return MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(_scale(context) * fit)),
+        child: Builder(
+          builder: (context) =>
+              _bar(context, [for (final word in words) word * fit + gap]),
+        ),
+      );
+    },
   );
 
-  // the longest label sets one size for all of them
-  TextScaler _fittingScale(BuildContext context, double width) {
-    final scaler = MediaQuery.textScalerOf(context);
-    final style = context.text.itemStrong;
-    final room = width / labels.length - 2 * NumerSpace.sm;
-    var scale = scaler.scale(style.fontSize!) / style.fontSize!;
-    for (final label in labels) {
-      final painter = TextPainter(
-        text: TextSpan(text: label, style: style),
-        textDirection: Directionality.of(context),
-        maxLines: 1,
-      )..layout();
-      scale = min(scale, room / painter.width);
-      painter.dispose();
-    }
-    return TextScaler.linear(scale);
+  double _scale(BuildContext context) {
+    final size = context.text.itemStrong.fontSize!;
+    return MediaQuery.textScalerOf(context).scale(size) / size;
   }
 
-  Widget _bar(BuildContext context) => SizedBox(
-    height: _height,
-    child: Stack(
-      children: [
-        Row(
-          children: [
-            for (final (index, label) in labels.indexed)
-              Expanded(child: _label(context, index, label)),
-          ],
-        ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: NumerSpace.xs,
-          child: IgnorePointer(child: _mark()),
-        ),
-      ],
-    ),
-  );
+  List<double> _words(BuildContext context) {
+    final style = DefaultTextStyle.of(
+      context,
+    ).style.merge(context.text.itemStrong);
+    return [for (final label in labels) _width(context, label, style)];
+  }
 
-  Widget _mark() => SpringValue(
-    value: selected / (labels.length - 1),
+  double _width(BuildContext context, String label, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: TextScaler.linear(_scale(context)),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
+  }
+
+  Widget _bar(BuildContext context, List<double> slots) {
+    final before = slots.take(selected).fold(0.0, (sum, slot) => sum + slot);
+    return SizedBox(
+      height: _height,
+      child: Stack(
+        children: [
+          Row(
+            children: [
+              for (final (index, label) in labels.indexed)
+                // the widths share the row, rounding cannot overflow it
+                Expanded(
+                  flex: max(1, (slots[index] * 100).round()),
+                  child: _label(context, index, label),
+                ),
+            ],
+          ),
+          Positioned.fill(
+            top: null,
+            bottom: NumerSpace.xs,
+            child: IgnorePointer(child: _mark(before + slots[selected] / 2)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _mark(double centre) => SpringValue(
+    value: centre,
     spring: NumerSpring.pop,
     builder: (context, place) => Align(
-      // the spring may pass the end, the line may not
-      alignment: Alignment(place.clamp(0, 1) * 2 - 1, 0),
-      child: FractionallySizedBox(
-        widthFactor: 1 / labels.length,
-        child: Center(heightFactor: 1, child: ChoiceMark(color: color)),
+      alignment: Alignment.centerLeft,
+      heightFactor: 1,
+      child: Transform.translate(
+        offset: Offset(place - ChoiceMark.width / 2, 0),
+        child: ChoiceMark(color: color),
       ),
     ),
   );
@@ -95,7 +118,6 @@ class ModeSwitch extends StatelessWidget {
       child: Container(
         height: _height,
         alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: NumerSpace.sm),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: AnimatedDefaultTextStyle(

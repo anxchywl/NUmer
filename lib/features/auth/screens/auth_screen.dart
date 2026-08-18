@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -597,7 +598,7 @@ InputDecoration _filledFieldDecoration(
   final theme = Theme.of(context);
   final colors = theme.colorScheme;
   final baseBorder = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(18),
+    borderRadius: BorderRadius.circular(NumerRadius.field),
     borderSide: BorderSide(color: colors.outlineVariant),
   );
 
@@ -606,8 +607,7 @@ InputDecoration _filledFieldDecoration(
     helperText: helperText,
     prefixIcon: icon != null ? Icon(icon) : null,
     suffixIcon: suffix,
-    floatingLabelBehavior: FloatingLabelBehavior.auto,
-    contentPadding: const EdgeInsets.fromLTRB(16, 22, 16, 16),
+    contentPadding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
     filled: true,
     fillColor: colors.surfaceContainerHighest.withAlpha(
       ((theme.brightness == Brightness.dark ? 0.35 : 0.55) * 255).round(),

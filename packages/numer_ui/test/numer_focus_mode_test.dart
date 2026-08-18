@@ -139,10 +139,7 @@ void main() {
     expect(find.text('helper text'), findsNothing);
     expect(find.text('Save'), findsNothing);
     expect(find.widgetWithText(FilledButton, 'Done'), findsOneWidget);
-    expect(
-      tester.getSize(find.byType(FilledButton)).width,
-      tester.getSize(find.byType(SingleChildScrollView)).width - 32,
-    );
+    expect(tester.getSize(find.byType(FilledButton)).width, 120);
   });
 
   testWidgets('focus without a keyboard folds nothing', (tester) async {

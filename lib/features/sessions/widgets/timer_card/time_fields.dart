@@ -111,7 +111,7 @@ class TimeFields extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final style = context.text.figureSmall;
     OutlineInputBorder border(BorderSide side) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(NumerRadius.lg),
+      borderRadius: BorderRadius.circular(NumerRadius.field),
       borderSide: side,
     );
     return SizedBox(

@@ -124,10 +124,9 @@ class _ReflectionBottomSheetState extends State<ReflectionBottomSheet> {
       autofocus: true,
       decoration: InputDecoration(
         hintText: AppLocalizations.of(context)!.whatDidYouWorkOn,
-        border: const OutlineInputBorder(),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 12,
+          horizontal: NumerSpace.lg,
+          vertical: NumerSpace.lg,
         ),
       ),
       minLines: 1,

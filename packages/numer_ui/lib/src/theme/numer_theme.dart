@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../tokens/numer_colors.dart';
 import '../tokens/numer_radius.dart';
+import '../tokens/numer_space.dart';
 import '../tokens/numer_text.dart';
 import '../tokens/numer_tile_text.dart';
 import 'button_press.dart';
@@ -132,7 +133,7 @@ abstract final class NumerTheme {
   static InputDecorationThemeData _inputTheme(ColorScheme scheme) {
     OutlineInputBorder border([Color? color]) {
       return _FilledInputBorder(
-        borderRadius: BorderRadius.circular(NumerRadius.md),
+        borderRadius: BorderRadius.circular(NumerRadius.field),
         borderSide: color == null
             ? BorderSide.none
             : BorderSide(color: color, width: _focusBorderWidth),
@@ -142,6 +143,10 @@ abstract final class NumerTheme {
     return InputDecorationThemeData(
       filled: true,
       fillColor: scheme.surfaceContainerHighest,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: NumerSpace.lg,
+        vertical: NumerSpace.sm,
+      ),
       border: border(),
       enabledBorder: border(),
       focusedBorder: border(scheme.primary),

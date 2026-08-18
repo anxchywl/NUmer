@@ -121,7 +121,7 @@ void main() {
         expect(decoration().filled, isTrue);
         expect(decoration().fillColor, scheme.surfaceContainerHighest);
         expect(idle.borderSide, BorderSide.none);
-        expect(idle.borderRadius, BorderRadius.circular(12));
+        expect(idle.borderRadius, BorderRadius.circular(28));
         expect(focused.borderSide.color, scheme.primary);
         expect(focused.borderSide.width, 2);
         expect(focused.isOutline, isFalse);
