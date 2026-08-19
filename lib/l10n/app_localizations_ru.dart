@@ -1494,6 +1494,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitAddDateAction => 'Добавить дату';
 
   @override
+  String get habitFromTomorrow =>
+      'Сегодня уже отмечено, поэтому изменения начнутся завтра';
+
+  @override
   String get habitFrequencySectionTitle => 'Частота';
 
   @override

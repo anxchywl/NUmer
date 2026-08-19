@@ -670,6 +670,7 @@
   "habitNoEndDate": "No end date",
   "habitCreateAction": "Create habit",
   "habitAddDateAction": "Add date",
+  "habitFromTomorrow": "Today is already logged, so this starts tomorrow",
   "habitFrequencySectionTitle": "Frequency",
   "habitSelectDatePlaceholder": "Select",
   "habitEditTitle": "Edit habit",

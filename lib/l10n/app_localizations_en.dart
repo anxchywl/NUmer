@@ -1487,6 +1487,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get habitAddDateAction => 'Add date';
 
   @override
+  String get habitFromTomorrow =>
+      'Today is already logged, so this starts tomorrow';
+
+  @override
   String get habitFrequencySectionTitle => 'Frequency';
 
   @override

@@ -663,6 +663,7 @@
   "habitNoEndDate": "Аяқтау күні жоқ",
   "habitCreateAction": "Әдетті құру",
   "habitAddDateAction": "Күн қосу",
+  "habitFromTomorrow": "Бүгін белгіленіп қойған, өзгеріс ертең басталады",
   "habitFrequencySectionTitle": "Жиілік",
   "habitSelectDatePlaceholder": "Таңдау",
   "habitEditTitle": "Әдетті өңдеу",

@@ -597,6 +597,7 @@
   "habitNoEndDate": "Без даты окончания",
   "habitCreateAction": "Создать привычку",
   "habitAddDateAction": "Добавить дату",
+  "habitFromTomorrow": "Сегодня уже отмечено, поэтому изменения начнутся завтра",
   "habitFrequencySectionTitle": "Частота",
   "habitSelectDatePlaceholder": "Выбрать",
   "habitEditTitle": "Изменить",

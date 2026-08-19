@@ -2824,6 +2824,12 @@ abstract class AppLocalizations {
   /// **'Add date'**
   String get habitAddDateAction;
 
+  /// No description provided for @habitFromTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Today is already logged, so this starts tomorrow'**
+  String get habitFromTomorrow;
+
   /// No description provided for @habitFrequencySectionTitle.
   ///
   /// In en, this message translates to:

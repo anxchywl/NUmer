@@ -1479,6 +1479,10 @@ class AppLocalizationsKk extends AppLocalizations {
   String get habitAddDateAction => 'Күн қосу';
 
   @override
+  String get habitFromTomorrow =>
+      'Бүгін белгіленіп қойған, өзгеріс ертең басталады';
+
+  @override
   String get habitFrequencySectionTitle => 'Жиілік';
 
   @override
