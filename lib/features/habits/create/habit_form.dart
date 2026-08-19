@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import 'package:numer_app/core/data/calendar_days.dart';
@@ -9,7 +11,6 @@ import 'habit_category_choices.dart';
 
 const maxHabitTarget = 10000.0;
 const maxHabitSeconds = 86399.0;
-const _maxCycle = 365;
 const _firstTime = 1800.0;
 
 // the answers given so far, while a habit is created or edited
@@ -45,9 +46,6 @@ class HabitForm extends ChangeNotifier {
   final name = TextEditingController();
   final target = TextEditingController();
   final unit = TextEditingController();
-  final goal = TextEditingController();
-  final work = TextEditingController();
-  final rest = TextEditingController();
 
   // null while editing, a habit keeps the look it was made with
   HabitCategory? category;
@@ -55,24 +53,19 @@ class HabitForm extends ChangeNotifier {
   HabitComparator comparator = HabitComparator.atLeast;
   double seconds = _firstTime;
   Set<String> courses = {};
-  bool showsMore = false;
 
   // a goal once made with seconds keeps them
   bool hasSeconds = false;
   HabitFrequencyType frequency = HabitFrequencyType.daily;
   HabitPeriod period = HabitPeriod.week;
   Set<int> days = {};
+
+  // days within the period
+  int goal = 3;
   DateTime startDate;
   DateTime? endDate;
 
-  List<TextEditingController> get _fields => [
-    name,
-    target,
-    unit,
-    goal,
-    work,
-    rest,
-  ];
+  List<TextEditingController> get _fields => [name, target, unit];
 
   void _listen() {
     for (final field in _fields) {
@@ -97,21 +90,17 @@ class HabitForm extends ChangeNotifier {
     change(() {
       period = next;
       days = {};
-      clampGoal();
+      goal = min(goal, maxGoal);
     });
   }
 
-  int get _maxGoal => switch (period) {
+  int get maxGoal => switch (period) {
     HabitPeriod.week => 7,
     HabitPeriod.month => 31,
     HabitPeriod.year => 365,
   };
 
-  void clampGoal() => _clamp(goal, _maxGoal);
-  void clampCycle() {
-    _clamp(work, _maxCycle);
-    _clamp(rest, _maxCycle);
-  }
+  void stepGoal(int by) => change(() => goal = (goal + by).clamp(1, maxGoal));
 
   void clampTarget() => _clamp(target, maxHabitTarget.round());
 
@@ -135,23 +124,15 @@ class HabitForm extends ChangeNotifier {
     HabitType.time => seconds,
   };
 
-  static int _number(TextEditingController field) =>
-      int.tryParse(field.text) ?? 0;
-
   bool get hasName => name.text.trim().isNotEmpty;
   bool get hasGoal => _target > 0;
-  bool get hasSchedule => switch (frequency) {
-    HabitFrequencyType.daily => true,
-    HabitFrequencyType.specificDays => days.isNotEmpty,
-    HabitFrequencyType.repeatsInPeriod => _number(goal) > 0,
-    HabitFrequencyType.interval => _number(work) > 0 && _number(rest) > 0,
-  };
+  bool get hasSchedule =>
+      frequency != HabitFrequencyType.specificDays || days.isNotEmpty;
 
   Set<String> get _courses => type == HabitType.numeric ? {} : courses;
 
   Habit create() {
     final look = category!;
-    final isCycle = frequency == HabitFrequencyType.interval;
     return Habit(
       id: '',
       name: name.text.trim(),
@@ -167,14 +148,11 @@ class HabitForm extends ChangeNotifier {
           : comparator,
       frequencyType: frequency,
       weekDays: frequency == HabitFrequencyType.specificDays ? {...days} : {},
-      intervalDays: isCycle ? _number(work) : 0,
+      intervalDays: 0,
       frequencyPeriod: period,
-      // a cycle keeps its days off here
-      frequencyGoal: switch (frequency) {
-        HabitFrequencyType.interval => _number(rest),
-        HabitFrequencyType.repeatsInPeriod => _number(goal),
-        _ => null,
-      },
+      frequencyGoal: frequency == HabitFrequencyType.repeatsInPeriod
+          ? goal
+          : null,
       startDate: startDate,
       endDate: endDate,
       createdAt: DateTime.now(),

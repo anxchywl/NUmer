@@ -64,6 +64,7 @@ class HabitNameStep extends StatelessWidget {
             HabitChoice(
               label: habitCategoryName(l10n, category.name),
               isSelected: category.id == chosen?.id,
+              color: habitInk(Theme.of(context).colorScheme, category.color),
               leading: Icon(
                 category.icon,
                 size: 18,

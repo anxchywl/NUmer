@@ -7,10 +7,10 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/mode_switch.dart';
 
 import '../models/habit.dart';
+import 'habit_course_choices.dart';
 import 'habit_form.dart';
 import 'habit_form_parts.dart';
 import 'habit_time_boxes.dart';
-import 'habit_type_row.dart';
 
 String habitTypeName(AppLocalizations l10n, HabitType type) => switch (type) {
   HabitType.yesNo => l10n.habitYesNo,
@@ -32,70 +32,32 @@ class HabitTrackingStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isTyping = focus.hidesChrome;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final type in HabitType.values) ...[
-          if (!isTyping) ...[
-            if (type != HabitType.values.first)
-              const SizedBox(height: NumerSpace.sm),
-            _type(context, type),
-          ],
-          // keyed, what folds away around a field may not rebuild it
-          if (type == form.type && type != HabitType.yesNo)
-            Padding(
-              key: const ValueKey('goal'),
-              padding: EdgeInsets.only(top: isTyping ? 0 : NumerSpace.sm),
-              child: HabitGoalFields(form: form, focus: focus, isSimple: true),
-            ),
-        ],
-        if (!isTyping) ..._more(context),
+        if (!isTyping)
+          ModeSwitch(
+            labels: [
+              for (final type in HabitType.values) habitTypeName(l10n, type),
+            ],
+            selected: form.type.index,
+            onSelect: (index) {
+              HapticFeedback.selectionClick();
+              form.change(() => form.type = HabitType.values[index]);
+            },
+          ),
+        // keyed, what folds away around a field may not rebuild it
+        if (form.type != HabitType.yesNo)
+          Padding(
+            key: const ValueKey('goal'),
+            padding: EdgeInsets.only(top: isTyping ? 0 : NumerSpace.md),
+            child: HabitGoalFields(form: form, focus: focus, isSimple: true),
+          ),
+        if (!isTyping) HabitCourseChoices(form: form, courses: courses),
       ],
     );
-  }
-
-  Widget _type(BuildContext context, HabitType type) {
-    final l10n = AppLocalizations.of(context)!;
-    return HabitTypeRow(
-      icon: switch (type) {
-        HabitType.yesNo => Icons.check_rounded,
-        HabitType.numeric => Icons.tag_rounded,
-        HabitType.time => Icons.schedule_rounded,
-      },
-      title: habitTypeName(l10n, type),
-      hint: switch (type) {
-        HabitType.yesNo => l10n.habitTrackingYesNoDescription,
-        HabitType.numeric => l10n.habitTrackingNumericDescription,
-        HabitType.time => l10n.habitTrackingTimeDescription,
-      },
-      isSelected: type == form.type,
-      onTap: () => form.change(() => form.type = type),
-    );
-  }
-
-  // most habits need none of it, so it waits behind one word
-  List<Widget> _more(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final hasGoal = form.type != HabitType.yesNo;
-    final hasCourses = courses.isNotEmpty && form.type != HabitType.numeric;
-    if (!hasGoal && !hasCourses) return const [];
-    if (!form.showsMore) {
-      return [
-        const SizedBox(height: NumerSpace.sm),
-        Center(
-          child: TextButton(
-            onPressed: () => form.change(() => form.showsMore = true),
-            child: Text(l10n.habitMoreOptions),
-          ),
-        ),
-      ];
-    }
-    return [
-      const SizedBox(height: NumerSpace.lg),
-      if (hasGoal) HabitComparators(form: form),
-      HabitCourseChoices(form: form, courses: courses),
-    ];
   }
 }
 
@@ -207,51 +169,6 @@ class HabitComparators extends StatelessWidget {
         HapticFeedback.selectionClick();
         form.change(() => form.comparator = _comparators[index]);
       },
-    );
-  }
-}
-
-// studying a chosen course counts for the habit, a plain number cannot follow it
-class HabitCourseChoices extends StatelessWidget {
-  const HabitCourseChoices({
-    super.key,
-    required this.form,
-    required this.courses,
-  });
-
-  final HabitForm form;
-  final List<Course> courses;
-
-  @override
-  Widget build(BuildContext context) {
-    if (courses.isEmpty || form.type == HabitType.numeric) {
-      return const SizedBox.shrink();
-    }
-    final l10n = AppLocalizations.of(context)!;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SizedBox(height: NumerSpace.sm),
-        Text(
-          l10n.habitConnectCourse,
-          style: context.text.itemStrong.copyWith(
-            color: Theme.of(context).colorScheme.primary,
-          ),
-        ),
-        Text(l10n.habitCourseSyncHint, style: context.text.label),
-        const SizedBox(height: NumerSpace.sm),
-        HabitChoices(
-          children: [
-            for (final course in courses)
-              HabitChoice(
-                label: course.name,
-                isSelected: form.courses.contains(course.id),
-                color: Color(course.colorValue),
-                onTap: () => form.toggle(form.courses, course.id),
-              ),
-          ],
-        ),
-      ],
     );
   }
 }

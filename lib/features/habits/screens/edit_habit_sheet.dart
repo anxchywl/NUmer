@@ -7,6 +7,7 @@ import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../create/habit_category_choices.dart';
+import '../create/habit_course_choices.dart';
 import '../create/habit_form.dart';
 import '../create/habit_form_parts.dart';
 import '../create/habit_sheet_frame.dart';
