@@ -33,8 +33,8 @@ the server deploys that go with it ([status](numer2/STATUS.md),
 
 ### Widgets — `home`
 
-- The header shows the study streak and which of the last seven days had study. A sync line
-  appears only when offline or after a failed sync. A running session shows its bar.
+- The header shows the study streak and whether today had study. A sync line appears only when
+  offline or after a failed sync. A running session shows its bar.
 - Below it is a grid of widgets: today's study, habits, upcoming, this week, study group, GPA
   and news, each in three sizes. A new account starts with the first four. GPA is there only
   while its module is visible.
@@ -93,7 +93,8 @@ can follow courses, so studying them counts for it.
 - Restoring, deleting and adding a habit can be undone from their message.
 - A habit is created in steps: name and category, tracking, frequency, dates. Its type, category
   and schedule stay as they were made. A category of one's own takes any colour. The kind of goal
-  and connected courses wait under "More options".
+  is chosen in the edit form. A cycle of work and rest days can no longer be made, one made
+  before keeps running.
 - The calendar in the header shows how much of each day was done.
 
 A habit deleted on one device disappears on the others. A habit that 1.0.3 deleted is gone from

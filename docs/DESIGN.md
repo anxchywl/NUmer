@@ -151,10 +151,11 @@ From `NumerRadius`. Each value has one job.
 | Token | Value | Used for |
 |---|---|---|
 | `sm` | 8 | thumbnails up to 56 pt, skeleton lines, small tags inside data views |
-| `md` | 12 | text fields, images in rows |
+| `md` | 12 | images in rows, the boxes of a code |
 | `lg` | 16 | blocks, toasts, hero images |
 | `xl` | 20 | the top corners of bottom sheets |
 | `tile` | 24 | Home widgets and the cards of the redesigned tabs |
+| `field` | 28 | text fields and number boxes, as round as the buttons beside them |
 | `full` | 999 | avatars, dots, the floating action |
 
 Material's own defaults stay for system dialogs. The floating tab bar is a pill: its radius is
@@ -245,16 +246,17 @@ Both platforms use one floating bar, `NumerTabBar`:
 
 ### 3.2 Tab root header
 
-Every tab root uses `NumerShellHeader`, a pinned sliver on `surface` with 18 side padding:
+Every tab root uses `NumerShellHeader`, a sliver on `surface` with 18 side padding:
 
 - Title: the name of the tab in `pageTitle` (24, bold, `primary`), which the header applies
   itself. A long title shrinks first. Home has its own header (section 4.1).
-- Collapse: 68 high below the safe area, 56 when scrolled. Over the first 32 of scrolling the
-  title scales to 17 and a 1 px `outlineVariant` line appears at the end. Below a tall status
-  bar the row starts up to 11 higher, so a 47 inset gives 104 and 92 in all.
+- Scrolling: 68 high below the safe area. It leaves with the page and fades over the first 40;
+  only a plain strip stays under the status bar. Below a tall status bar the row starts up to
+  11 higher, so a 47 inset gives 104 in all.
 - Actions, right to left: the avatar button (the user's avatar at 32 pt inside a 48 pt
   target, tooltip "Settings", opens Settings), then at most two `NumerIconAction` for that tab.
-- While a tab edits its list, `editing` replaces the actions and the avatar.
+- While a tab edits its list, `editing` replaces the actions and the avatar, and the header
+  slides back and stays, 56 high with a 1 px `outlineVariant` line, so "Done" is in reach.
 
 ### 3.3 Pushed screens and modules
 
@@ -314,22 +316,20 @@ Vertical order is exact. Paddings follow section 2.3.
 ### 4.1 Home
 
 ```
-Streak header      date, streak, last seven days    action: avatar
+Streak header      date, streak                     action: avatar
 [sync line]        meta text, only when offline or sync failed
 [ActiveSessionBar] only while a session runs
 Widget grid        two columns of small, medium and large tiles
 "Edit Home"        text button under the grid, hidden while editing
 ```
 
-Streak header (`lib/features/home/header/`), pinned:
+Streak header (`lib/features/home/header/`):
 
 - The date in `label`, the streak in `figureLarge` and the accent, "day streak" and, in the
-  success colour, "Studied today". Seven dots show the last seven days, today last; they are
-  left out where they do not fit.
+  success colour, "Studied today".
 - Without a streak the number gives way to one line of text.
-- On scroll the date, the second line and the dots fade, the number shrinks into one row and a
-  1 px line appears.
-- While editing, a plus button and "Done" take the place of the avatar and the dots fade away.
+- It leaves with the page like the header of the other tabs.
+- While editing, a plus button and "Done" take the place of the avatar and stay on screen.
 
 Grid (`lib/features/home/grid/`):
 
@@ -601,15 +601,19 @@ Two kinds only.
 
 ### 5.5 Inputs and choices
 
-- Text field: Material's filled style, fill `surfaceContainerHighest`, radius `md`, height 56,
+- Text field: Material's filled style, fill `surfaceContainerHighest`, radius `field`, height 56,
   the floating label inside the fill (never across its top edge). No visible border at rest; a
   2 pt `primary` border only when focused, a 2 pt `error` border in the error state. Helper
   and error text below in `meta` (`error` colour for errors).
-- A choice among 2 to 4 modes: `ModeSwitch`. Words of equal width, 48 high, the chosen one in
+- A choice among 2 to 4 modes: `ModeSwitch`. Words with equal gaps, 48 high, the chosen one in
   `primary` with a short line (24 by 3) that slides under it. No background, border or icon, and
   never Material's `SegmentedButton`.
 - Choices that wrap or allow several (habit days, courses, categories): `HabitChoice`, the same
-  words with a line under each chosen one, for a course in its colour and without a dot.
+  words with a line under each chosen one, for a course in its colour and without a dot. A
+  course not chosen yet shows a stub of its line, and the stubs stretch once, one after
+  another, when the row appears. Courses sit in one swipable row, right of their title.
+- A second choice under a `ModeSwitch`: one word between two `primary` arrows that turn it
+  (`HabitPeriodTurner`), without a background or line. Two rows of underlined modes never stack.
 - A choice among more options: a row showing the current value that opens a sheet with a
   list.
 - Never `ChoiceChip`, `FilterChip`, `InputChip`, `ActionChip` or `Chip`.
@@ -654,7 +658,7 @@ except in Home and Groups, which ask in the small centred box of `showConfirmBox
 **Focus mode (owner rule, every sheet or dialog with a text field).** While the keyboard is up,
 the sheet keeps only the active field: its label and the field. Everything else (title,
 helper text, other fields, gaps, secondary actions) folds away, and the sheet's actions are
-replaced by one primary button, "Done" (or the form's own submit when only one field
+replaced by one compact centred button, "Done" (or the form's own submit when only one field
 exists). Done dismisses the keyboard and the whole form returns. Folding and the button swap
 share one 240 ms ease-out animation; with reduce-motion they switch instantly. The keyboard
 signal is `MediaQuery.viewInsets.bottom > 0`, not focus alone. "Next" on the keyboard moves to
@@ -770,7 +774,7 @@ letter is never bold. Colours come from the primary and surface roles in light a
   label of the page under it.
 - Pieces of Home come in with `EntranceReveal` (`lib/shared/launch/entrance_reveal.dart`):
   the header, each tile in order, the tab bar. A piece with an `outlineRadius` is where a line
-  of the N ends. Nothing else uses it. After a first run the streak counts up and its days fill.
+  of the N ends. Nothing else uses it. After a first run the streak counts up.
 - Signing out and loading after a sign-in show the plain message, never the sky.
 
 ---
