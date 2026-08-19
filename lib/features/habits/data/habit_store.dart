@@ -8,7 +8,6 @@ import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/storage.dart';
 
 import '../models/habit.dart';
-import '../models/habit_progress.dart';
 import 'habit_local.dart';
 import 'habit_streaks.dart';
 
@@ -90,16 +89,15 @@ abstract class HabitStore {
   Future<List<Habit>> getHabits(String userId) async =>
       sortedHabits(Storage.getHabitsFromCache().where((h) => !h.archived));
 
-  Future<void> recalculateStreak(String userId, Habit habit) async {
-    if (!isOpenFor(userId)) return;
+  Future<void> recalculateStreak(String userId, String habitId) async {
+    final local = stored(userId, habitId);
+    if (local == null) return changed();
+    final habit = habitOf(local);
     final done = <String>{};
-    for (final entry in Storage.getHabitHistoryFromCache(habit.id)) {
+    for (final entry in Storage.getHabitHistoryFromCache(habitId)) {
       final day = DateTime.tryParse(entry.dateKey);
       if (day == null) continue;
-      final rule = habit.getRuleForDate(day);
-      if (isHabitMet(entry.value ?? 1, rule.targetValue, rule.comparator)) {
-        done.add(entry.dateKey);
-      }
+      if (habit.ruleOn(day).isMet(entry.value ?? 1)) done.add(entry.dateKey);
     }
     final streaks = habitStreaks(
       habit,
@@ -107,13 +105,10 @@ abstract class HabitStore {
       DateTime.now().startOfDay,
       mondayFirst: startsOnMonday(),
     );
-    final local = stored(userId, habit.id);
-    if (local != null) {
-      local
-        ..currentStreak = streaks.current
-        ..longestStreak = streaks.longest;
-      await save(userId, local);
-    }
+    local
+      ..currentStreak = streaks.current
+      ..longestStreak = streaks.longest;
+    await save(userId, local);
     changed();
   }
 }

@@ -3,11 +3,16 @@ import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
+import 'package:numer_app/core/data/calendar_days.dart';
+import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/storage.dart';
 
 import '../models/habit.dart';
+import '../models/habit_progress.dart';
+import 'habit_edit.dart';
+import 'habit_facts.dart';
 import 'habit_local.dart';
-import 'habit_store.dart';
+import 'habit_log.dart';
 
 const maxHabits = 100;
 
@@ -16,18 +21,16 @@ class HabitLimitReached implements Exception {
 }
 
 // adding, editing, ordering, archiving and removing habits
-mixin HabitLibrary on HabitStore {
-  // creates a habit without an id, any other keeps its place, state and history
+mixin HabitLibrary on HabitLog {
   Future<Habit?> createHabit(String userId, Habit habit) => inTurn(() async {
     if (!isOpenFor(userId)) return null;
-    if (habit.id.isNotEmpty) return _update(userId, habit);
     final current = await getHabits(userId);
     if (current.length >= maxHabits) throw const HabitLimitReached();
     final last = current.fold(-1, (most, h) => max(most, h.sortOrder));
     final created = habit.copyWith(id: newHabitId(userId), sortOrder: last + 1);
     if (!isOpenFor(userId)) return null;
     await Storage.putHabit(newLocalHabit(userId, created, now()));
-    await recalculateStreak(userId, created);
+    await recalculateStreak(userId, created.id);
     return created;
   });
 
@@ -39,32 +42,68 @@ mixin HabitLibrary on HabitStore {
       .doc()
       .id;
 
-  Future<Habit?> _update(String uid, Habit habit) async {
-    final local = stored(uid, habit.id);
+  // the form shows the habit as it was before, a sync may have changed it since
+  Future<Habit?> editHabit(
+    String userId, {
+    required Habit before,
+    required Habit after,
+  }) => inTurn(() async {
+    final local = stored(userId, before.id);
     // removed on another device while its sheet was open
     if (local == null) return null;
-    local
-      ..name = habit.name
-      ..colorValue = habit.color.toARGB32()
-      ..iconCodePoint = habit.iconCodePoint
-      ..iconFamily = habit.iconFamily
-      ..iconPackage = habit.iconPackage
-      ..category = habit.category
-      ..typeIndex = habit.type.index
-      ..targetValue = habit.targetValue
-      ..unit = habit.unit
-      ..comparatorIndex = habit.comparator.index
-      ..frequencyTypeIndex = habit.frequencyType.index
-      ..weekDays = habit.weekDays.toList()
-      ..intervalDays = habit.intervalDays
-      ..frequencyPeriodIndex = habit.frequencyPeriod?.index
-      ..frequencyGoal = habit.frequencyGoal
-      ..startDateMs = habit.startDate.millisecondsSinceEpoch
-      ..endDateMs = habit.endDate?.millisecondsSinceEpoch
-      ..connectedCourseIds = habit.connectedCourseIds;
-    await save(uid, local);
-    await recalculateStreak(uid, habit);
+    final today = DateTime.now().startOfDay;
+    Habit edit(Habit now) => applyHabitEdit(now, before, after, today);
+    await _keepStudied(userId, habitOf(local), edit(habitOf(local)));
+    if (stored(userId, before.id) == null) return null;
+    final now = habitOf(local);
+    final next = edit(now);
+    _write(next, local);
+    local.totalCompletions = max(
+      0,
+      local.totalCompletions +
+          habitDoneKeys(next).length -
+          habitDoneKeys(now).length,
+    );
+    await save(userId, local);
+    await recalculateStreak(userId, before.id);
     return habitOf(local);
+  });
+
+  void _write(Habit habit, LocalHabit local) => local
+    ..name = habit.name
+    ..colorValue = habit.color.toARGB32()
+    ..iconCodePoint = habit.iconCodePoint
+    ..iconFamily = habit.iconFamily
+    ..iconPackage = habit.iconPackage
+    ..category = habit.category
+    ..typeIndex = habit.type.index
+    ..targetValue = habit.targetValue
+    ..unit = habit.unit
+    ..comparatorIndex = habit.comparator.index
+    ..frequencyTypeIndex = habit.frequencyType.index
+    ..weekDays = habit.weekDays.toList()
+    ..intervalDays = habit.intervalDays
+    ..frequencyPeriodIndex = habit.frequencyPeriod?.index
+    ..frequencyGoal = habit.frequencyGoal
+    ..startDateMs = habit.startDate.millisecondsSinceEpoch
+    ..endDateMs = habit.endDate?.millisecondsSinceEpoch
+    ..connectedCourseIds = habit.connectedCourseIds
+    ..rulesJson = encodeHabitRules(habit.previousRules);
+
+  // time studied in a course that is let go stays in the days it was counted in
+  Future<void> _keepStudied(String uid, Habit now, Habit next) async {
+    final kept = next.connectedCourseIds.toSet();
+    final gone = now.connectedCourseIds.where((id) => !kept.contains(id));
+    if (gone.isEmpty) return;
+    for (final day in now.loggedDays) {
+      if (now.ruleOn(day).type != HabitType.time) continue;
+      if (await studiedSeconds(gone, day) <= 0) continue;
+      final still = now.connectedCourseIds.where(kept.contains);
+      final studied = await studiedSeconds(still, day);
+      if (!isOpenFor(uid)) return;
+      final amount = now.amountOn(day);
+      await writeDay(uid, now, day, amount, manual: max(0, amount - studied));
+    }
   }
 
   Future<void> archiveHabit(String userId, String habitId) =>
@@ -79,7 +118,7 @@ mixin HabitLibrary on HabitStore {
         if (local == null || local.archived == archived) return;
         local.archived = archived;
         await save(uid, local);
-        await recalculateStreak(uid, habitOf(local));
+        await recalculateStreak(uid, id);
       });
 
   // habits that are not named, such as ones a sync just brought, follow the named ones

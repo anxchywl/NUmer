@@ -6,6 +6,7 @@ import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/storage.dart';
 
 import '../models/habit.dart';
+import '../models/habit_rule.dart';
 
 Map<String, double> decodeHabitDays(String json) {
   if (json.isEmpty) return {};
@@ -20,6 +21,21 @@ Map<String, double> decodeHabitDays(String json) {
     return {};
   }
 }
+
+List<HabitRule> decodeHabitRules(String json) {
+  if (json.isEmpty) return const [];
+  try {
+    final decoded = jsonDecode(json);
+    if (decoded is! List) return const [];
+    return [for (final one in decoded) ?HabitRule.tryParse(one)]
+      ..sort((a, b) => a.until!.compareTo(b.until!));
+  } on FormatException {
+    return const [];
+  }
+}
+
+String encodeHabitRules(List<HabitRule> rules) =>
+    rules.isEmpty ? '' : jsonEncode([for (final rule in rules) rule.toJson()]);
 
 // the history on the device is newer than the summary kept with the habit
 Map<String, double> _daysOf(LocalHabit local) {
@@ -72,6 +88,7 @@ Habit habitOf(LocalHabit local) {
     archived: local.archived,
     createdAt: DateTime.fromMillisecondsSinceEpoch(local.createdAtMs),
     connectedCourseIds: local.connectedCourseIds,
+    previousRules: decodeHabitRules(local.rulesJson),
   );
 }
 
@@ -104,6 +121,7 @@ LocalHabit newLocalHabit(String uid, Habit habit, int nowMs) => LocalHabit(
   archived: habit.archived,
   createdAtMs: habit.createdAt.millisecondsSinceEpoch,
   connectedCourseIds: habit.connectedCourseIds,
+  rulesJson: encodeHabitRules(habit.previousRules),
 );
 
 List<Habit> sortedHabits(Iterable<LocalHabit> locals) =>

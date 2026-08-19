@@ -10,7 +10,6 @@ import 'package:numer_app/core/data/storage.dart';
 
 import '../habit_dates.dart';
 import '../models/habit.dart';
-import '../models/habit_progress.dart';
 import 'habit_local.dart';
 import 'habit_store.dart';
 
@@ -24,21 +23,24 @@ mixin HabitLog on HabitStore {
     double? value,
   }) => inTurn(() async {
     final day = date.startOfDay;
-    if (day.isBefore(habit.startDate.startOfDay)) return;
-    if (stored(userId, habit.id) == null) return;
+    final local = stored(userId, habit.id);
+    if (local == null) return;
+    // the page may still show the habit as it was before an edit
+    final current = habitOf(local);
+    if (day.isBefore(current.startDate.startOfDay)) return;
     final given = value ?? 0;
     // some progress is kept even when the target is not reached
     var amount = completed || given > 0 ? value ?? 1.0 : 0.0;
     double? manual;
-    if (habit.type == HabitType.time) {
+    if (current.ruleOn(day).type == HabitType.time) {
       // the next session would bring back studied time that was taken away
-      final studied = await studiedSeconds(habit, day);
+      final studied = await studiedSeconds(current.connectedCourseIds, day);
       amount = max(amount, studied.toDouble());
       manual = amount > 0 ? amount - studied : null;
     }
     if (!isOpenFor(userId)) return;
-    await writeDay(userId, habit, day, amount, manual: manual);
-    await recalculateStreak(userId, habit);
+    await writeDay(userId, current, day, amount, manual: manual);
+    await recalculateStreak(userId, habit.id);
   });
 
   // zero takes the day back
@@ -72,8 +74,8 @@ mixin HabitLog on HabitStore {
     );
     final local = stored(uid, habit.id);
     if (local == null) return;
-    final change =
-        (habit.isMet(amount) ? 1 : 0) - (habit.isMet(before) ? 1 : 0);
+    final rule = habit.ruleOn(day);
+    final change = (rule.isMet(amount) ? 1 : 0) - (rule.isMet(before) ? 1 : 0);
     final days = decodeHabitDays(local.last7Json);
     if (amount > 0) {
       days[key] = amount;
@@ -87,12 +89,9 @@ mixin HabitLog on HabitStore {
   }
 
   @protected
-  Future<double> studiedSeconds(Habit habit, DateTime day) async {
-    if (habit.connectedCourseIds.isEmpty) return 0;
+  Future<double> studiedSeconds(Iterable<String> courses, DateTime day) async {
+    if (courses.isEmpty) return 0;
     final seconds = await Storage.secondsByCourseBetween(day, day.addDays(1));
-    return habit.connectedCourseIds.fold<double>(
-      0,
-      (sum, id) => sum + (seconds[id] ?? 0),
-    );
+    return courses.fold<double>(0, (sum, id) => sum + (seconds[id] ?? 0));
   }
 }
