@@ -1,4 +1,2 @@
-// Public surface of the stats feature (statistics, heatmap).
-export 'screens/stats.dart';
-export 'data/heatmap_service.dart';
-export 'widgets/heatmap_calendar.dart';
+// Public surface of the stats feature (study time by week, month or year).
+export 'study_statistics.dart';

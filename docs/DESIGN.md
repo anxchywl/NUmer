@@ -113,7 +113,7 @@ extension), which reads the Material text theme and applies the weight and colou
 | `body` | `bodyMedium` | 14 / 20 | 400 | `onSurface` | paragraphs, sheet text |
 | `meta` | `bodySmall` | 12 / 16 | 400 | `onSurfaceVariant` | secondary line, time, source, helper text |
 | `status` | `labelMedium` | 12 / 16 | 500 | by state | the single status label of a row |
-| button text | `labelLarge` | 14 / 20 | 500 | from the button | never styled by hand |
+| button text | from the theme | 16 / 22 for `FilledButton`, 15 / 20 for `TextButton` | 600 | from the button | never styled by hand |
 
 Rules:
 - Allowed weights: 400, 500, 700. The tile scale (section 2.8) also uses 600.
@@ -151,7 +151,7 @@ From `NumerRadius`. Each value has one job.
 | Token | Value | Used for |
 |---|---|---|
 | `sm` | 8 | thumbnails up to 56 pt, skeleton lines, small tags inside data views |
-| `md` | 12 | buttons, text fields, segmented controls, images in rows |
+| `md` | 12 | text fields, images in rows |
 | `lg` | 16 | blocks, toasts, hero images |
 | `xl` | 20 | the top corners of bottom sheets |
 | `tile` | 24 | Home widgets and the cards of the redesigned tabs |
@@ -284,16 +284,16 @@ descriptors as rows. Adding a module never changes the tab bar.
 |---|---|
 | Home: streak title | Home streak header (section 4.1) |
 | Home: sync status pill | `meta` text under the Home header, only when offline or failing |
-| Home: active session bar | Home and Study, top; opens the course page |
+| Home: active session bar | Home and Study, top; opens the course sheet |
 | Home: course list, reorder, swipe to delete | Study root (section 4.3) |
-| Home: course time sheet (timer, stopwatch, pomodoro) | the timer card of the course page |
+| Home: course time sheet (timer, stopwatch, pomodoro) | the course sheet |
 | Home: add course (pill or FAB) | Study header action (`add`) |
 | Home: AI analysis (pill or FAB) | no entry point while it is paused |
-| Home: goals popup from the credits badge | sheet from the credits of a course row and from "This week" on the course page |
+| Home: goals popup from the credits badge | sheet from the credits of a course row |
 | Habits tab and its sub-screens | Habits tab, one screen with sheets (section 4.7) |
-| Statistics tab | screen pushed from the "This week" tile of Study |
-| History | screen pushed from "See all" on Study, and from a day in Statistics |
-| Habit report download | stays in Statistics |
+| Statistics tab | section of Study under the courses |
+| History | screen pushed from the header of Study |
+| Habit report download | removed with the habit statistics |
 | Groups tab, leaderboard, member sheet, manage screen | Groups tab (section 4.6) |
 | Account tab ("Settings") | Settings screen, opened from the avatar |
 | Calendar export | Settings, unchanged |
@@ -301,7 +301,7 @@ descriptors as rows. Adding a module never changes the tab bar.
 | Profile setup dialog | unchanged |
 | `/timer` screen, `/alarms` screen | no entry point (none exists today); removed as dead code in the shell task |
 | Connections feature | stays hidden |
-| GPA (Gradus) | GPA page from the GPA tile of Study and Home; the module opens from its "Edit semesters" |
+| GPA (Gradus) | GPA page from the GPA of Study and Home; the module opens from its "Edit semesters" |
 | Events, Marketplace (Muto), Piano room (Clavis) | Campus root rows |
 | News | Home widget, and the "News" screen |
 
@@ -405,43 +405,48 @@ Plain rows on the background, no panels and no dividers between them. Side paddi
 Home.
 
 ```
-NumerShellHeader   title: "Study"    actions: add course (Icons.add, tooltip "Add course"), avatar
-[ActiveSessionBar]                   a tap opens the course page
+NumerShellHeader   title: the semester with an arrow, "Study" without grades
+                   actions: History (Icons.history), add course (Icons.add), avatar
+[ActiveSessionBar]                   a tap opens the course sheet
 
-[GPA tile] [This week tile]          170 high, 14 apart, one alone fills the width
-
-Course rows                          no heading
-"History"                 "See all"  -> History screen
-  the three newest sessions          a tap opens the course page
-Row Statistics                       only before the first session
+GPA                                  centred: figure and letter, credits beneath
+Courses                              the course rows
+Statistics                           from the first session on, see below
 Row per other study module           bottom of the list, text at 18 like the rest
 ```
 
-- **Tiles** look and move like Home tiles (section 2.8). GPA opens the GPA page, This week opens
-  Statistics. A tile without data is not there: GPA needs a course with a grade record, This week
-  a session. While GPA has no tile it is a row at the bottom.
+- **Sections** stand on the background without panels and dividers. GPA opens the GPA
+  page. A section without data is not there: GPA needs a course with a grade record, Statistics a
+  session. While GPA has no section it is a row at the bottom.
+- **Semester chooser**: a tap on the title dims the page and unfolds a line with the GPA of every
+  semester, the oldest first. A tap picks one, or the finger pulls the dot along the line and it
+  lands on the nearest one. More than fit scroll sideways, and a dot held at the edge carries the
+  line on. The page changes at once and the line folds by
+  itself. An earlier semester shows its GPA, the study time of the whole semester and its courses
+  with their total time. It is only a look back, the current semester stays the same.
 - **Course row:** a dot of 44, the name on up to two lines, the credits as a pill that opens the
   weekly goal, the studied time, the goal bar, the letter at the end of the last line and three
-  dots. A tap opens the course page, holding lifts the row to reorder it, a swipe to either side
+  dots. A tap opens the course sheet, holding lifts the row to reorder it, a swipe to either side
   asks before it deletes. A name whose words do not fit beside the pill goes under it.
 - Courses with a grade record in another semester than the current one are left out, unless that
   would leave the list empty.
-- **No courses:** only "No courses yet", centred on the background. The header adds one. An account
-  that has habits or older sessions gets a quiet "Statistics" under it.
+- **No courses:** only "No courses yet", centred on the background. The header adds one.
 
-**Course page** (pushed): back, dot, name, then hide from leaderboards, edit and delete, which are
-disabled while the course is running. Below: the timer card, grades while GPA is visible, this
-week with its goal bar, and the newest three sessions with "See all", which opens the rest in
-place. A session opens its note sheet, which also says when it began and ended. A course of an earlier
-semester shows the semester, grades and sessions only, and its timer card while it is running. Edit course holds the name, the colours and a stepper for the credits, up to
+**Course sheet**: the name, then hide from leaderboards, edit and delete, which are disabled while
+the course is running, and the timer, whose chooser has its line in the colour of the course.
+Opened from the GPA page it shows the grades in place of the timer, and so does a course of an
+earlier semester that is not running. Edit course holds the name, the colours and a stepper for the credits, up to
 24. Without credits the grades say so and offer "Set credits", which opens the same sheet. A
 course with a grade record keeps at least one credit. Add course is the same sheet, where the
 credits may stay at 0; with credits it also asks for the experience level.
 
-**Statistics** (pushed): week, month or year on the sliding switch of the timer card, with steps back and forward; the total, one line that
-compares it with the period before, bars, the courses as bars in their colour, the average and the
-best day; then the calendar of study days, which follows the week start setting, and the habit statistics. A running period is compared
-with the same moment of the one before.
+**Statistics** (a section of Study under the courses): week, month or year on the `ModeSwitch`
+of the timer card, with steps back and forward; the total, one line that compares it with the
+period before, bars and the courses as bars in their colour. Touching a column, or sliding over
+them, shows its day or month in place of the period: its name and time above, its courses below,
+which fold and grow in place. A second tap returns to the period. A running
+period is compared with the same moment of the one before. An earlier semester shows the time of
+the whole semester in its place.
 
 **History** (pushed): sessions under their day with its total, and an action that adds time. A row
 opens the note sheet, which also deletes the session.
@@ -573,17 +578,19 @@ current value. The whole row is the tap target.
 
 ### 5.4 Buttons
 
-Three kinds only.
+Two kinds only.
 
 | Kind | Widget | Use |
 |---|---|---|
 | Primary | `FilledButton` | the one main action of a screen or sheet |
-| Secondary | `FilledButton.tonal` | an alternative of equal weight |
-| Text | `TextButton` | dismiss, minor actions, the action of an empty state |
+| Text | `TextButton` | an alternative, dismiss, minor actions, the action of an empty state |
 
-- Height 48, radius `md`, label in sentence case and starting with a verb.
+- Soft: the main action is a pill of `primaryContainer` with `onPrimaryContainer`, 52 high; a
+  text button is words in `onSurfaceVariant`, 48 high. Disabled fades both to 38%. A press
+  shrinks the whole button and springs back.
+- The label is in sentence case and starts with a verb.
 - Full width at the bottom of sheets and forms; intrinsic width inline.
-- Destructive: the same widgets with `error` as the fill or text colour, only inside a
+- Destructive: `NumerTheme.destructive`, `error` words on `error` at 12%, only inside a
   confirm sheet.
 - Loading (owner rule): the label disappears and only a spinner shows, centred, about the
   label's height (20 pt, stroke 2, in the label colour); the button keeps its size because the
@@ -598,8 +605,11 @@ Three kinds only.
   the floating label inside the fill (never across its top edge). No visible border at rest; a
   2 pt `primary` border only when focused, a 2 pt `error` border in the error state. Helper
   and error text below in `meta` (`error` colour for errors).
-- A choice among 2 to 4 modes: Material `SegmentedButton`. The timer card and Statistics use
-  `ModeSwitch`, a pill 44 high whose thumb slides.
+- A choice among 2 to 4 modes: `ModeSwitch`. Words of equal width, 48 high, the chosen one in
+  `primary` with a short line (24 by 3) that slides under it. No background, border or icon, and
+  never Material's `SegmentedButton`.
+- Choices that wrap or allow several (habit days, courses, categories): `HabitChoice`, the same
+  words with a line under each chosen one, for a course in its colour and without a dot.
 - A choice among more options: a row showing the current value that opens a sheet with a
   list.
 - Never `ChoiceChip`, `FilterChip`, `InputChip`, `ActionChip` or `Chip`.
@@ -934,7 +944,7 @@ Material equivalent and no call site is deleted.
 
 | `app_ui` widget | Becomes |
 |---|---|
-| `AppPrimaryButton`, `AppSecondaryButton`, `AppTextButton` | the three buttons of 5.4; the custom colour parameters are removed, except `error` for destructive actions |
+| `AppPrimaryButton`, `AppSecondaryButton`, `AppTextButton` | the buttons of 5.4, the last two are both text buttons; the custom colour parameters are removed, except `error` for destructive actions |
 | `AppIconButton` | `IconButton` with a required tooltip |
 | `AppCard` | `NumerBlock` |
 | `AppListTile` | `NumerRow` |
@@ -992,7 +1002,7 @@ It fails when a count rises or a new file contains a pattern. The baseline may o
 | `CircularProgressIndicator` | skeletons and cached content instead | inside the button loading state in `numer_ui` |
 | `SnackBar(` | one toast | `numer_ui` |
 | `AlertDialog(` | confirm sheets | permission rationales |
-| `OutlinedButton`, `ElevatedButton` | three button kinds | nowhere in new code |
+| `OutlinedButton`, `ElevatedButton` | two button kinds | nowhere in new code |
 | `MdiIcons`, `PhosphorIcons`, `FontAwesomeIcons`, `LucideIcons`, `SimpleIcons` | one icon family | the avatar catalogue |
 | `withOpacity(` | one alpha API | nowhere |
 | `Opacity(` | repaint cost | nowhere in new code |

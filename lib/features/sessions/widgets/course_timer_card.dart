@@ -149,24 +149,15 @@ class _CourseTimerCardState extends State<CourseTimerCard>
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final isActive = _runningIn(state) == _mode;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(NumerRadius.tile),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(NumerSpace.lg),
-        child: ListenableBuilder(
-          listenable: _focus,
-          builder: (context, _) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              NumerFocusFold(hidden: _focus.isTyping, child: _switch(context)),
-              SpringSize(child: _faces(state, isActive)),
-              _actions(state, isActive),
-            ],
-          ),
-        ),
+    return ListenableBuilder(
+      listenable: _focus,
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          NumerFocusFold(hidden: _focus.isTyping, child: _switch(context)),
+          SpringSize(child: _faces(state, isActive)),
+          _actions(state, isActive),
+        ],
       ),
     );
   }
@@ -177,6 +168,7 @@ class _CourseTimerCardState extends State<CourseTimerCard>
       labels: [l10n.timerTab, l10n.stopwatchTab, l10n.pomodoroTab],
       selected: _mode.index,
       onSelect: _select,
+      color: widget.course.color,
     );
   }
 

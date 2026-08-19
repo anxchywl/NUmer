@@ -75,17 +75,15 @@ void main() {
     );
   });
 
-  for (final (safeTop, expanded, collapsed) in [
+  for (final (safeTop, height, held) in [
     (47.0, 104.0, 92.0),
     (59.0, 116.0, 104.0),
     (24.0, 92.0, 80.0),
     (0.0, 68.0, 56.0),
   ]) {
-    testWidgets('collapses from $expanded to $collapsed under $safeTop', (
-      tester,
-    ) async {
+    testWidgets('leaves with the page under $safeTop', (tester) async {
       await _pumpPage(tester, safeTop: safeTop);
-      expect(_header(tester).height, expanded);
+      expect(_header(tester).height, height);
       expect(_lineAlpha(tester), 0);
       final title = tester.getRect(find.text('Study'));
       expect(title.left, 18);
@@ -93,14 +91,16 @@ void main() {
 
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
       await tester.pumpAndSettle();
+      expect(find.text('Study').hitTestable(), findsNothing);
+      expect(find.byTooltip('Settings').hitTestable(), findsNothing);
 
+      await _pumpPage(tester, safeTop: safeTop, editing: const Text('Done'));
+      await tester.pumpAndSettle();
       expect(_header(tester).top, 0);
-      expect(_header(tester).height, collapsed);
+      expect(_header(tester).height, held);
       expect(_lineAlpha(tester), 1);
-      final small = tester.getRect(find.text('Study'));
-      expect(small.left, 18);
-      expect(small.height, closeTo(30 * 17 / 24, 0.1));
-      expect(small.center.dy, closeTo(title.center.dy, 0.1));
+      expect(tester.getRect(find.text('Study')), title);
+      expect(find.text('Done').hitTestable(), findsOneWidget);
     });
   }
 
@@ -149,6 +149,7 @@ Future<void> _pumpPage(
   double scale = 1,
   String title = 'Study',
   int actions = 0,
+  Widget? editing,
 }) {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, 844);
@@ -175,6 +176,7 @@ Future<void> _pumpPage(
               avatar: const SizedBox(),
               avatarTooltip: 'Settings',
               onAvatarPressed: () {},
+              editing: editing,
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 2000)),
           ],

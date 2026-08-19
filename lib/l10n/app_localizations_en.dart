@@ -194,11 +194,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String habitReportDownloadCountdown(int seconds) {
-    return 'Report generation will start in $seconds seconds';
-  }
-
-  @override
   String get fileSavedSuccessfully => 'File generated successfully';
 
   @override
@@ -1346,9 +1341,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get habitsNavLabel => 'Habits';
 
   @override
-  String get habitStatistics => 'Habit statistics';
-
-  @override
   String get habitsAddHabit => 'Add habit';
 
   @override
@@ -1661,24 +1653,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get habitCategoryWork => 'Work';
 
   @override
-  String get habitStatsCompletionRate => 'Completion rate';
-
-  @override
-  String get habitStatsCompleted => 'Completed';
-
-  @override
-  String get habitStatsMissed => 'Missed';
-
-  @override
-  String get habitReportDownload => 'Download Report';
-
-  @override
-  String get habitReportTitle => 'Download report';
-
-  @override
-  String get habitReportDownloadAction => 'Download';
-
-  @override
   String get shareFile => 'Share file';
 
   @override
@@ -1690,32 +1664,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String habitReportFileName(String month, int year) {
     return 'habits_${month}_$year';
   }
-
-  @override
-  String habitReportFailed(String error) {
-    return 'Export failed: $error';
-  }
-
-  @override
-  String get csvDay => 'Day';
-
-  @override
-  String get csvTotalCompleted => 'Total completed';
-
-  @override
-  String get csvTarget => 'Target';
-
-  @override
-  String get csvRate => 'Rate';
-
-  @override
-  String get exportFormat => 'Export format';
-
-  @override
-  String get exportFormatCSV => 'CSV';
-
-  @override
-  String get exportFormatExcel => 'Excel';
 
   @override
   String get exportSuccess => 'Export successful';
@@ -2211,7 +2159,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studyCoursesTitle => 'Courses';
 
   @override
-  String get studySeeAll => 'See all';
+  String get studyWholeSemester => 'Whole semester';
 
   @override
   String get studyNoSessions => 'No sessions yet';
@@ -2233,14 +2181,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String courseDayProgress(String done, String goal) {
     return '$done of $goal today';
   }
-
-  @override
-  String courseGoalOf(String goal) {
-    return 'of $goal';
-  }
-
-  @override
-  String get courseSetGoal => 'Set a weekly goal';
 
   @override
   String courseDeleteTitle(String name) {
@@ -2326,15 +2266,6 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return '$_temp0';
   }
-
-  @override
-  String get statsAverageDay => 'Average day';
-
-  @override
-  String get statsBestNone => 'None yet';
-
-  @override
-  String get statsCalendar => 'Study days';
 
   @override
   String get navCampus => 'Campus';

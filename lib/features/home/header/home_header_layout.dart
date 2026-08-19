@@ -1,4 +1,3 @@
-import 'dart:math';
 import 'dart:ui';
 
 import 'package:flutter/widgets.dart';
@@ -6,8 +5,6 @@ import 'package:flutter/widgets.dart';
 const _hero = 88.0;
 const _bar = 56.0;
 const _maxTextScale = 1.3;
-const _dotPitch = 20.0;
-const _minDotPitch = 12.0;
 
 // places in the header for one text size, all below the status bar
 class HomeHeaderLayout {
@@ -24,11 +21,13 @@ class HomeHeaderLayout {
   final double textScale;
 
   double get maxExtent => statusBar + _hero * textScale;
-  double get minExtent => statusBar + _bar;
+
+  // while home is edited, plus and done stay on screen
+  double get editingExtent => statusBar + _bar;
   double get barCentre => statusBar + _bar / 2;
 
   double extentAt(double offset) =>
-      (maxExtent - offset).clamp(minExtent, maxExtent);
+      (maxExtent - offset).clamp(editingExtent, maxExtent);
 
   double y(double value) => statusBar + value * textScale;
 
@@ -42,17 +41,7 @@ class HomeHeaderLayout {
   int get hashCode => Object.hash(statusBar, textScale);
 }
 
-// parts leave one after another while the header shrinks from 0 to 1
-double homeHeaderFade(double progress, double speed) =>
-    (1 - progress * speed).clamp(0.0, 1.0);
-
 double mix(double from, double to, double t) => lerpDouble(from, to, t)!;
-
-// null when the days would touch the text, then they stay out
-double? homeDotPitch(double free, int days) {
-  final pitch = min(_dotPitch, free / days);
-  return pitch < _minDotPitch ? null : pitch;
-}
 
 double homeTextWidth(BuildContext context, String text, TextStyle style) {
   final painter = TextPainter(

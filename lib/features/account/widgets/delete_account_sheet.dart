@@ -86,14 +86,7 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
       autofillHints: const [AutofillHints.password],
       textInputAction: TextInputAction.done,
       onSubmitted: (_) => _submit(),
-      decoration: InputDecoration(
-        hintText: hint,
-        filled: true,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-      ),
+      decoration: InputDecoration(hintText: hint),
     );
   }
 
@@ -101,12 +94,7 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
     return SizedBox(
       height: 48,
       child: FilledButton(
-        style: FilledButton.styleFrom(
-          backgroundColor: scheme.error,
-          foregroundColor: scheme.onError,
-          disabledBackgroundColor: scheme.error,
-          disabledForegroundColor: scheme.onError,
-        ),
+        style: NumerTheme.destructive(scheme),
         onPressed: _loading ? null : _submit,
         child: NumerButtonChild(
           label: label,

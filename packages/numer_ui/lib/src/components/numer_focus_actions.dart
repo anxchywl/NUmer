@@ -5,6 +5,9 @@ import 'numer_focus_fold.dart';
 
 const Offset _enterOffset = Offset(0, 0.08);
 
+// closing the keyboard is a small step, the field above stays the main thing
+const Size _doneSize = Size(120, 44);
+
 class NumerFocusActions extends StatelessWidget {
   const NumerFocusActions({
     super.key,
@@ -49,7 +52,16 @@ class NumerFocusActions extends StatelessWidget {
       key: ValueKey<bool>(isTyping),
       width: double.infinity,
       child: isTyping
-          ? FilledButton(onPressed: onDone, child: Text(doneLabel))
+          ? Center(
+              heightFactor: 1,
+              child: FilledButton(
+                style: const ButtonStyle(
+                  minimumSize: WidgetStatePropertyAll(_doneSize),
+                ),
+                onPressed: onDone,
+                child: Text(doneLabel),
+              ),
+            )
           : actions,
     ),
   );

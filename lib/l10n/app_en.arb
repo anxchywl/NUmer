@@ -77,14 +77,6 @@
       }
     }
   },
-  "habitReportDownloadCountdown": "Report generation will start in {seconds} seconds",
-  "@habitReportDownloadCountdown": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
   "fileSavedSuccessfully": "File generated successfully",
   "fileSavedAt": "The file is saved at:",
   "unknownPath": "Unknown path",
@@ -602,7 +594,6 @@
   "cannotNudgeSelf": "You cannot nudge yourself.",
   "userProhibitedNudge": "This user has disabled nudges.",
   "habitsNavLabel": "Habits",
-  "habitStatistics": "Habit statistics",
   "habitsAddHabit": "Add habit",
   "habitRequirementMarkDone": "Mark as done",
   "habitFrequencyEveryDay": "Every day",
@@ -746,12 +737,6 @@
   "habitCategoryHome": "Home",
   "habitCategoryHealth": "Health",
   "habitCategoryWork": "Work",
-  "habitStatsCompletionRate": "Completion rate",
-  "habitStatsCompleted": "Completed",
-  "habitStatsMissed": "Missed",
-  "habitReportDownload": "Download Report",
-  "habitReportTitle": "Download report",
-  "habitReportDownloadAction": "Download",
   "shareFile": "Share file",
   "habitReportSaved": "Saved to: {path}",
   "@habitReportSaved": {
@@ -772,21 +757,6 @@
       }
     }
   },
-  "habitReportFailed": "Export failed: {error}",
-  "@habitReportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "csvDay": "Day",
-  "csvTotalCompleted": "Total completed",
-  "csvTarget": "Target",
-  "csvRate": "Rate",
-  "exportFormat": "Export format",
-  "exportFormatCSV": "CSV",
-  "exportFormatExcel": "Excel",
   "exportSuccess": "Export successful",
   "exportSuccessMessage": "Your file has been saved successfully",
   "openFile": "Open file",
@@ -1200,7 +1170,7 @@
   "nudgeNotificationTitle": "Nudge",
   "navStudy": "Study",
   "studyCoursesTitle": "Courses",
-  "studySeeAll": "See all",
+  "studyWholeSemester": "Whole semester",
   "studyNoSessions": "No sessions yet",
   "courseStudied": "{label} {time}",
   "@courseStudied": {
@@ -1236,15 +1206,6 @@
       }
     }
   },
-  "courseGoalOf": "of {goal}",
-  "@courseGoalOf": {
-    "placeholders": {
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
-  "courseSetGoal": "Set a weekly goal",
   "courseDeleteTitle": "Delete {name}?",
   "@courseDeleteTitle": {
     "placeholders": {
@@ -1326,9 +1287,6 @@
       }
     }
   },
-  "statsAverageDay": "Average day",
-  "statsBestNone": "None yet",
-  "statsCalendar": "Study days",
   "navCampus": "Campus",
   "settingsTooltip": "Settings",
   "aboutTitle": "About",

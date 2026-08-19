@@ -4,6 +4,7 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/mode_switch.dart';
 
 import '../models/habit.dart';
 import 'habit_form.dart';
@@ -181,6 +182,12 @@ class HabitGoalFields extends StatelessWidget {
   );
 }
 
+const _comparators = [
+  HabitComparator.atLeast,
+  HabitComparator.lessThan,
+  HabitComparator.exactly,
+];
+
 class HabitComparators extends StatelessWidget {
   const HabitComparators({super.key, required this.form});
 
@@ -189,19 +196,17 @@ class HabitComparators extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return HabitChoices(
-      children: [
-        for (final (comparator, label) in [
-          (HabitComparator.atLeast, l10n.habitComparatorAtLeast),
-          (HabitComparator.lessThan, l10n.habitComparatorLessThan),
-          (HabitComparator.exactly, l10n.habitComparatorExactly),
-        ])
-          HabitChoice(
-            label: label,
-            isSelected: comparator == form.comparator,
-            onTap: () => form.change(() => form.comparator = comparator),
-          ),
+    return ModeSwitch(
+      labels: [
+        l10n.habitComparatorAtLeast,
+        l10n.habitComparatorLessThan,
+        l10n.habitComparatorExactly,
       ],
+      selected: _comparators.indexOf(form.comparator),
+      onSelect: (index) {
+        HapticFeedback.selectionClick();
+        form.change(() => form.comparator = _comparators[index]);
+      },
     );
   }
 }
@@ -241,7 +246,7 @@ class HabitCourseChoices extends StatelessWidget {
               HabitChoice(
                 label: course.name,
                 isSelected: form.courses.contains(course.id),
-                leading: HabitDot(Color(course.colorValue)),
+                color: Color(course.colorValue),
                 onTap: () => form.toggle(form.courses, course.id),
               ),
           ],

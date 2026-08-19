@@ -260,6 +260,7 @@ class HabitSheetFooter extends StatelessWidget {
     this.isNextArrow = false,
     this.isWide = false,
     this.isLoading = false,
+    this.onDelete,
   });
 
   final String back;
@@ -274,6 +275,9 @@ class HabitSheetFooter extends StatelessWidget {
   // the last action of a form fills the row
   final bool isWide;
   final bool isLoading;
+
+  // a bin after the last action, none without it
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -308,9 +312,29 @@ class HabitSheetFooter extends StatelessWidget {
               child: forward,
             ),
           ),
+        if (onDelete != null) ...[
+          const SizedBox(width: NumerSpace.sm),
+          _bin(context),
+        ],
       ],
     );
   }
+
+  Widget _bin(BuildContext context) => HabitEdgeIcon(
+    isEnd: true,
+    inset: (48 - _arrow) / 2,
+    child: NumerIconAction(
+      tooltip: AppLocalizations.of(context)!.delete,
+      onPressed: isLoading ? null : onDelete,
+      icon: Icon(
+        Icons.delete_outline_rounded,
+        size: _arrow,
+        color: Theme.of(
+          context,
+        ).colorScheme.error.withValues(alpha: isLoading ? 0.38 : 1),
+      ),
+    ),
+  );
 
   Widget _arrowButton(
     BuildContext context,

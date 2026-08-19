@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
+import 'package:numer_app/shared/widgets/choice_mark.dart';
+import 'package:numer_app/shared/widgets/spring_value.dart';
+
 import '../widgets/habit_colors.dart';
 
-const _chipHeight = 44.0;
 const _target = 48.0;
 const _firstRepeat = Duration(milliseconds: 250);
 
@@ -59,14 +61,18 @@ class HabitChoices extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: NumerSpace.sm,
-    runSpacing: NumerSpace.xs,
-    children: children,
+  Widget build(BuildContext context) => Transform.translate(
+    // the words line up with the text above, not the space around them
+    offset: const Offset(-NumerSpace.sm, 0),
+    child: Wrap(
+      spacing: NumerSpace.sm,
+      runSpacing: NumerSpace.xs,
+      children: children,
+    ),
   );
 }
 
-// one answer of several, a chosen one carries a check
+// one answer of several, a chosen one has a line under it
 class HabitChoice extends StatelessWidget {
   const HabitChoice({
     super.key,
@@ -74,6 +80,7 @@ class HabitChoice extends StatelessWidget {
     required this.isSelected,
     required this.onTap,
     this.leading,
+    this.color,
   });
 
   final String label;
@@ -81,61 +88,63 @@ class HabitChoice extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget? leading;
 
+  // of the line, the accent without one
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final ink = isSelected
-        ? scheme.onSecondaryContainer
-        : onTap == null
+    final ink = onTap == null
         ? scheme.onSurface.withValues(alpha: 0.38)
-        : scheme.onSurface;
-    final sign = isSelected
-        ? Icon(Icons.check_rounded, size: 18, color: ink)
-        : leading;
+        : isSelected
+        ? (color == null ? scheme.primary : scheme.onSurface)
+        : scheme.onSurfaceVariant;
+    final leading = this.leading;
     return NumerPressable(
       selected: isSelected,
       onTap: onTap,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: _target),
-        child: Align(
-          widthFactor: 1,
-          heightFactor: 1,
-          child: AnimatedContainer(
-            duration: NumerMotion.of(context, NumerMotion.fast),
-            constraints: const BoxConstraints(minHeight: _chipHeight),
-            padding: const EdgeInsets.symmetric(
-              horizontal: NumerSpace.lg,
-              vertical: NumerSpace.sm,
-            ),
-            decoration: BoxDecoration(
-              color: isSelected ? scheme.secondaryContainer : null,
-              borderRadius: BorderRadius.circular(NumerRadius.xl),
-              border: Border.all(
-                color: isSelected
-                    ? scheme.secondaryContainer
-                    : scheme.outlineVariant,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: NumerSpace.sm,
+                vertical: NumerSpace.md,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (leading != null) ...[
+                    leading,
+                    const SizedBox(width: NumerSpace.sm),
+                  ],
+                  Flexible(
+                    child: AnimatedDefaultTextStyle(
+                      duration: NumerMotion.of(context, NumerMotion.fast),
+                      style: context.text.itemStrong.copyWith(color: ink),
+                      child: Text(label),
+                    ),
+                  ),
+                ],
               ),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (sign != null) ...[
-                  sign,
-                  const SizedBox(width: NumerSpace.sm),
-                ],
-                Flexible(
-                  child: Text(
-                    label,
-                    style: context.text.itemStrong.copyWith(color: ink),
-                  ),
-                ),
-              ],
-            ),
-          ),
+            Positioned(bottom: NumerSpace.xs, child: _mark()),
+          ],
         ),
       ),
     );
   }
+
+  Widget _mark() => SpringValue(
+    value: isSelected ? 1 : 0,
+    spring: NumerSpring.pop,
+    builder: (context, shown) => Transform.scale(
+      scaleX: shown.clamp(0, 1.2),
+      child: ChoiceMark(color: color),
+    ),
+  );
 }
 
 class HabitDot extends StatelessWidget {

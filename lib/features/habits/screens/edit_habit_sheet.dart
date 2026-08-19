@@ -84,6 +84,7 @@ class _EditHabitSheetState extends State<EditHabitSheet> {
         onNext: canSave ? _save : null,
         isWide: true,
         isLoading: _isSaving,
+        onDelete: _delete,
       ),
     );
   }
@@ -117,13 +118,6 @@ class _EditHabitSheetState extends State<EditHabitSheet> {
           ),
           const SizedBox(height: NumerSpace.md),
           ..._fixed(context, l10n),
-          TextButton(
-            onPressed: _delete,
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
-            ),
-            child: Text(l10n.delete),
-          ),
         ],
       ],
     );

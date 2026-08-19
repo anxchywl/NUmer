@@ -192,11 +192,6 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String habitReportDownloadCountdown(int seconds) {
-    return 'Есепті дайындау $seconds секундтан кейін басталады';
-  }
-
-  @override
   String get fileSavedSuccessfully => 'Файл сәтті жасалды';
 
   @override
@@ -1338,9 +1333,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get habitsNavLabel => 'Әдеттер';
 
   @override
-  String get habitStatistics => 'Әдеттер статистикасы';
-
-  @override
   String get habitsAddHabit => 'Әдет қосу';
 
   @override
@@ -1652,24 +1644,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get habitCategoryWork => 'Жұмыс';
 
   @override
-  String get habitStatsCompletionRate => 'Орындалу пайызы';
-
-  @override
-  String get habitStatsCompleted => 'Орындалды';
-
-  @override
-  String get habitStatsMissed => 'Жіберіп алдыңыз';
-
-  @override
-  String get habitReportDownload => 'Есепті жүктеп алу';
-
-  @override
-  String get habitReportTitle => 'Есепті жүктеп алу';
-
-  @override
-  String get habitReportDownloadAction => 'Жүктеп алу';
-
-  @override
   String get shareFile => 'Файлды бөлісу';
 
   @override
@@ -1681,32 +1655,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String habitReportFileName(String month, int year) {
     return 'әдеттер_${month}_$year';
   }
-
-  @override
-  String habitReportFailed(String error) {
-    return 'Экспорттау қатесі: $error';
-  }
-
-  @override
-  String get csvDay => 'Күн';
-
-  @override
-  String get csvTotalCompleted => 'Барлығы орындалды';
-
-  @override
-  String get csvTarget => 'Мақсат';
-
-  @override
-  String get csvRate => 'Пайыз';
-
-  @override
-  String get exportFormat => 'Экспорт форматы';
-
-  @override
-  String get exportFormatCSV => 'CSV';
-
-  @override
-  String get exportFormatExcel => 'Excel';
 
   @override
   String get exportSuccess => 'Экспорт сәтті';
@@ -2172,7 +2120,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get studyCoursesTitle => 'Курстар';
 
   @override
-  String get studySeeAll => 'Барлығын көру';
+  String get studyWholeSemester => 'Бүкіл семестр';
 
   @override
   String get studyNoSessions => 'Әзірге сессия жоқ';
@@ -2194,14 +2142,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String courseDayProgress(String done, String goal) {
     return 'Бүгін: $done / $goal';
   }
-
-  @override
-  String courseGoalOf(String goal) {
-    return '/ $goal';
-  }
-
-  @override
-  String get courseSetGoal => 'Апталық мақсат қою';
 
   @override
   String courseDeleteTitle(String name) {
@@ -2288,15 +2228,6 @@ class AppLocalizationsKk extends AppLocalizations {
     });
     return '$_temp0';
   }
-
-  @override
-  String get statsAverageDay => 'Күніне орташа';
-
-  @override
-  String get statsBestNone => 'Әзірге жоқ';
-
-  @override
-  String get statsCalendar => 'Оқу күндері';
 
   @override
   String get navCampus => 'Кампус';

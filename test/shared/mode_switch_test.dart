@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/shared/widgets/choice_mark.dart';
 import 'package:numer_app/shared/widgets/mode_switch.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 const _labels = ['Week', 'Month', 'Year'];
 
 void main() {
-  testWidgets('the thumb lies under the chosen label', (tester) async {
+  testWidgets('the line lies under the chosen label', (tester) async {
     for (final (index, label) in _labels.indexed) {
       await tester.pumpWidget(
         MaterialApp(
@@ -25,26 +26,29 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final track = find.descendant(
-        of: find.byType(ModeSwitch),
-        matching: find.byWidgetPredicate(
-          (widget) => widget is Container && widget.decoration != null,
-        ),
-      );
-      expect(
-        tester.getSize(track),
-        Size(tester.getSize(find.byType(ModeSwitch)).width, 44),
-      );
-      final thumb = tester.getRect(
-        find.descendant(
-          of: find.byType(FractionallySizedBox),
-          matching: find.byType(DecoratedBox),
-        ),
-      );
-      final text = tester.getCenter(find.text(label));
-      expect(thumb.height, 36);
-      expect(thumb.center.dy, closeTo(text.dy, 1));
-      expect(thumb.center.dx, closeTo(text.dx, 4));
+      final mark = tester.getRect(find.byType(ChoiceMark));
+      final text = tester.getRect(find.text(label));
+      expect(tester.getSize(find.byType(ModeSwitch)).height, 48);
+      expect(mark.size, const Size(24, 3));
+      expect(mark.center.dx, closeTo(text.center.dx, 1));
+      expect(mark.top, greaterThan(text.bottom));
     }
+  });
+
+  testWidgets('the gaps between the words are the same', (tester) async {
+    const labels = ['Done or not', 'Amount', 'Time'];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ModeSwitch(labels: labels, selected: 0, onSelect: (_) {}),
+        ),
+      ),
+    );
+
+    final [first, second, third] = [
+      for (final label in labels) tester.getRect(find.text(label)),
+    ];
+    expect(second.left - first.right, closeTo(third.left - second.right, 1));
+    expect(first.left, closeTo(800 - third.right, 1));
   });
 }

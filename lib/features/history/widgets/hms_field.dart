@@ -111,7 +111,6 @@ class HmsField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        border: const OutlineInputBorder(),
         isDense: true,
       ),
       style: Theme.of(context).textTheme.bodyLarge,

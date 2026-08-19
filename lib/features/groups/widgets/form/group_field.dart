@@ -27,9 +27,6 @@ InputDecoration groupFieldDecoration(
   final theme = Theme.of(context);
   final scheme = theme.colorScheme;
   final fields = theme.inputDecorationTheme;
-  InputBorder? rounded(InputBorder? border) => border is OutlineInputBorder
-      ? border.copyWith(borderRadius: BorderRadius.circular(NumerRadius.lg))
-      : border;
   return InputDecoration(
     labelText: label,
     hintText: hint,
@@ -43,16 +40,15 @@ InputDecoration groupFieldDecoration(
     filled: true,
     fillColor: scheme.surfaceContainerLow,
     contentPadding: const EdgeInsets.symmetric(
-      // the border adds the rest of 16
-      horizontal: NumerSpace.md,
+      horizontal: NumerSpace.lg,
       vertical: 14,
     ),
-    border: rounded(fields.border),
-    enabledBorder: rounded(fields.enabledBorder),
-    disabledBorder: rounded(fields.enabledBorder),
-    focusedBorder: rounded(fields.focusedBorder),
-    errorBorder: rounded(fields.errorBorder),
-    focusedErrorBorder: rounded(fields.focusedErrorBorder),
+    border: fields.border,
+    enabledBorder: fields.enabledBorder,
+    disabledBorder: fields.enabledBorder,
+    focusedBorder: fields.focusedBorder,
+    errorBorder: fields.errorBorder,
+    focusedErrorBorder: fields.focusedErrorBorder,
   );
 }
 

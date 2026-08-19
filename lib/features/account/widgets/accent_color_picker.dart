@@ -123,14 +123,7 @@ class _AccentColorPickerState extends State<AccentColorPicker> {
                         FilledButton(
                           onPressed: () {},
                           style: FilledButton.styleFrom(
-                            backgroundColor: widget.currentColor,
-                            foregroundColor:
-                                ThemeData.estimateBrightnessForColor(
-                                      widget.currentColor,
-                                    ) ==
-                                    Brightness.dark
-                                ? Colors.white
-                                : Colors.black,
+                            foregroundColor: widget.currentColor,
                           ),
                           child: Text(l10n.buttonPreview),
                         ),

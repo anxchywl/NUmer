@@ -4,12 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/core/data/calendar_days.dart';
-import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/duration_format.dart';
 import 'package:numer_app/shared/widgets/bar_row.dart';
 import 'package:numer_app/shared/widgets/figure_text.dart';
-import 'package:numer_app/shared/widgets/progress_bar.dart';
 
 import '../models/stats_models.dart';
 import '../stats_labels.dart';
@@ -20,27 +18,33 @@ const _barsHeight = 120.0;
 const _leastFull = 60 * 60;
 
 class PeriodTotal extends StatelessWidget {
-  const PeriodTotal({super.key, required this.period});
+  const PeriodTotal({super.key, required this.period, this.bar});
 
   final StatsPeriod period;
+
+  // the chosen column, the whole period without one
+  final StatsBar? bar;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final change = comparison(l10n, period);
+    final bar = this.bar;
+    final about = bar == null
+        ? comparison(l10n, period)
+        : barName(l10n, period.range, bar.date);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         FigureText(
-          parts: durationParts(l10n, period.total),
-          numberStyle: context.text.figureLarge,
-          unitStyle: context.text.figureSmall,
+          parts: durationParts(l10n, bar?.seconds ?? period.total),
+          numberStyle: context.text.figure,
+          unitStyle: context.text.heading,
         ),
-        if (change != null)
+        if (about != null)
           Padding(
             padding: const EdgeInsets.only(top: NumerSpace.xs),
             child: Text(
-              change,
+              about,
               style: context.text.item.copyWith(
                 fontWeight: FontWeight.w400,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -57,12 +61,16 @@ class PeriodBars extends StatelessWidget {
     super.key,
     required this.period,
     required this.now,
+    required this.selected,
     required this.onTap,
+    required this.onSlide,
   });
 
   final StatsPeriod period;
   final DateTime now;
-  final ValueChanged<DateTime> onTap;
+  final StatsBar? selected;
+  final ValueChanged<StatsBar> onTap;
+  final ValueChanged<StatsBar> onSlide;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +78,7 @@ class PeriodBars extends StatelessWidget {
     final bars = period.bars;
     final range = period.range;
     final seconds = [for (final bar in bars) bar.seconds];
+    final selected = this.selected;
     return BarRow(
       // a new period starts from the floor again
       key: ValueKey((range, period.start)),
@@ -83,140 +92,14 @@ class PeriodBars extends StatelessWidget {
           ? now.month - 1
           : now.calendarDaysSince(period.start),
       labels: [for (final bar in bars) barLabel(l10n, range, bar.date)],
-      semanticLabels: [for (final bar in bars) barName(l10n, range, bar)],
-      onTap: (index) => onTap(bars[index].date),
-    );
-  }
-}
-
-class PeriodCourses extends StatelessWidget {
-  const PeriodCourses({
-    super.key,
-    required this.period,
-    required this.courses,
-    required this.onOpen,
-  });
-
-  final StatsPeriod period;
-  final List<Course> courses;
-  final ValueChanged<Course> onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    int secondsOf(Course course) => period.byCourse[course.id] ?? 0;
-    final studied = courses.where((course) => secondsOf(course) > 0).toList()
-      ..sort((a, b) => secondsOf(b).compareTo(secondsOf(a)));
-    if (studied.isEmpty) return const SizedBox.shrink();
-    final most = secondsOf(studied.first);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(l10n.studyCoursesTitle, style: context.text.heading),
-        ),
-        const SizedBox(height: NumerSpace.sm),
-        for (final course in studied)
-          NumerPressable(
-            onTap: () => onOpen(course),
-            semanticLabel:
-                '${course.name}, ${formatDuration(l10n, secondsOf(course))}',
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _name(context, l10n, course, secondsOf(course)),
-                  const SizedBox(height: NumerSpace.sm),
-                  ProgressBar(
-                    value: secondsOf(course) / most,
-                    color: course.color,
-                    hasTrack: false,
-                  ),
-                ],
-              ),
-            ),
-          ),
+      semanticLabels: [
+        for (final bar in bars)
+          '${barName(l10n, range, bar.date)}, '
+              '${formatDuration(l10n, bar.seconds)}',
       ],
+      selected: selected == null ? null : bars.indexOf(selected),
+      onTap: (index) => onTap(bars[index]),
+      onSlide: (index) => onSlide(bars[index]),
     );
   }
-
-  Widget _name(
-    BuildContext context,
-    AppLocalizations l10n,
-    Course course,
-    int seconds,
-  ) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Expanded(child: Text(course.name, style: context.text.itemStrong)),
-      const SizedBox(width: NumerSpace.md),
-      Text(formatDuration(l10n, seconds), style: _muted(context)),
-    ],
-  );
 }
-
-class PeriodDays extends StatelessWidget {
-  const PeriodDays({super.key, required this.period});
-
-  final StatsPeriod period;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Column(
-      children: [
-        _line(
-          context,
-          l10n.statsAverageDay,
-          formatDuration(l10n, period.averageDay),
-        ),
-        Divider(
-          height: 1,
-          thickness: 1,
-          color: Theme.of(context).colorScheme.outlineVariant,
-        ),
-        _line(context, l10n.bestDay, bestDayName(l10n, period)),
-      ],
-    );
-  }
-
-  Widget _line(BuildContext context, String title, String value) => Semantics(
-    label: '$title, $value',
-    excludeSemantics: true,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 52),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: NumerSpace.sm),
-        child: Row(
-          children: [
-            Expanded(
-              flex: 2,
-              child: Text(
-                title,
-                style: context.text.rowTitle.copyWith(
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 0,
-                ),
-              ),
-            ),
-            const SizedBox(width: NumerSpace.md),
-            Expanded(
-              flex: 3,
-              child: Text(
-                value,
-                textAlign: TextAlign.end,
-                style: _muted(context),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-TextStyle _muted(BuildContext context) => context.text.itemStrong.copyWith(
-  color: Theme.of(context).colorScheme.onSurfaceVariant,
-);

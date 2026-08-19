@@ -50,7 +50,7 @@ class HomeHarness {
   final opened = <String>[];
   late final HomeLayoutStore layout;
   late HomeActions actions;
-  int studiedDays = 0;
+  bool studiedToday = false;
   DateTime Function() clock = DateTime.now;
 
   Future<void> pump(
@@ -75,7 +75,7 @@ class HomeHarness {
       actions: actions,
       faceBuilder: face ?? fakeFace,
       previewBuilder: preview ?? fakePreview,
-      studiedDays: (_) => studiedDays,
+      studiedOn: (_) => studiedToday,
       clock: () => clock(),
     );
     await tester.pumpWidget(

@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../tokens/numer_colors.dart';
 import '../tokens/numer_radius.dart';
+import '../tokens/numer_space.dart';
+import '../tokens/numer_text.dart';
+import '../tokens/numer_tile_text.dart';
+import 'button_press.dart';
 
-const Size _buttonMinimumSize = Size(64, 48);
+const double _off = 0.38;
 const double _focusBorderWidth = 2;
 
 abstract final class NumerTheme {
@@ -16,9 +20,8 @@ abstract final class NumerTheme {
       brightness: brightness,
     );
     final base = ThemeData(useMaterial3: true, colorScheme: scheme);
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(NumerRadius.md),
-    );
+
+    final text = NumerText.of(base);
 
     return base.copyWith(
       extensions: [
@@ -27,19 +30,21 @@ abstract final class NumerTheme {
       appBarTheme: _appBarTheme(base),
       inputDecorationTheme: _inputTheme(scheme),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: _buttonMinimumSize,
-          shape: shape,
+        style: _buttonStyle(
+          scheme,
+          ink: scheme.onPrimaryContainer,
+          fill: scheme.primaryContainer,
+          text: text.action,
+          height: 52,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          minimumSize: _buttonMinimumSize,
-          shape: shape,
+        style: _buttonStyle(
+          scheme,
+          ink: scheme.onSurfaceVariant,
+          text: text.itemStrong,
+          height: 48,
         ),
-      ),
-      segmentedButtonTheme: SegmentedButtonThemeData(
-        style: SegmentedButton.styleFrom(shape: shape),
       ),
       bottomSheetTheme: _bottomSheetTheme(scheme),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
@@ -53,6 +58,58 @@ abstract final class NumerTheme {
       ),
     );
   }
+
+  // for a filled or a text button that deletes or ends something
+  static ButtonStyle destructive(ColorScheme scheme) => ButtonStyle(
+    foregroundColor: _ink(scheme, scheme.error),
+    overlayColor: _focus(scheme.error),
+    backgroundBuilder: _soft(scheme.error.withValues(alpha: 0.12)),
+  );
+
+  static ButtonStyle _buttonStyle(
+    ColorScheme scheme, {
+    required Color ink,
+    required TextStyle text,
+    required double height,
+    Color? fill,
+  }) => ButtonStyle(
+    minimumSize: WidgetStatePropertyAll(Size(64, height)),
+    shape: const WidgetStatePropertyAll(StadiumBorder()),
+    elevation: const WidgetStatePropertyAll(0),
+    splashFactory: NoSplash.splashFactory,
+    backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
+    foregroundColor: _ink(scheme, ink),
+    overlayColor: _focus(ink),
+    textStyle: WidgetStatePropertyAll(text),
+    backgroundBuilder: _soft(fill),
+  );
+
+  static WidgetStateProperty<Color> _ink(ColorScheme scheme, Color ink) =>
+      WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.disabled)
+            ? scheme.onSurface.withValues(alpha: _off)
+            : ink,
+      );
+
+  // a press shrinks the button, only the keyboard focus tints it
+  static WidgetStateProperty<Color> _focus(Color color) =>
+      WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.focused) &&
+                !states.contains(WidgetState.pressed)
+            ? color.withValues(alpha: 0.12)
+            : Colors.transparent,
+      );
+
+  // the fill is drawn here and not by the button, so it shrinks with the words
+  static ButtonLayerBuilder _soft(Color? fill) =>
+      (context, states, child) => ButtonPress(
+        isDown: states.contains(WidgetState.pressed),
+        fill: fill != null && states.contains(WidgetState.disabled)
+            ? fill.withValues(alpha: fill.a * _off)
+            : fill,
+        child: child ?? const SizedBox.shrink(),
+      );
 
   static AppBarTheme _appBarTheme(ThemeData base) {
     final scheme = base.colorScheme;
@@ -76,7 +133,7 @@ abstract final class NumerTheme {
   static InputDecorationThemeData _inputTheme(ColorScheme scheme) {
     OutlineInputBorder border([Color? color]) {
       return _FilledInputBorder(
-        borderRadius: BorderRadius.circular(NumerRadius.md),
+        borderRadius: BorderRadius.circular(NumerRadius.field),
         borderSide: color == null
             ? BorderSide.none
             : BorderSide(color: color, width: _focusBorderWidth),
@@ -86,6 +143,10 @@ abstract final class NumerTheme {
     return InputDecorationThemeData(
       filled: true,
       fillColor: scheme.surfaceContainerHighest,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: NumerSpace.lg,
+        vertical: NumerSpace.sm,
+      ),
       border: border(),
       enabledBorder: border(),
       focusedBorder: border(scheme.primary),

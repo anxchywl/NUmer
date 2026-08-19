@@ -5,7 +5,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 
 const _target = 48.0;
 
-// the pill of the groups pages, a spinner takes the place of its words
+// the button of the groups pages, a spinner takes the place of its words
 class GroupButton extends StatelessWidget {
   const GroupButton({
     super.key,
@@ -14,7 +14,7 @@ class GroupButton extends StatelessWidget {
     this.semanticLabel,
     this.isLoading = false,
     this.isTonal = false,
-  }) : _height = 52;
+  }) : _isSmall = false;
 
   const GroupButton.small({
     super.key,
@@ -23,7 +23,7 @@ class GroupButton extends StatelessWidget {
     this.semanticLabel,
     this.isLoading = false,
     this.isTonal = false,
-  }) : _height = 44;
+  }) : _isSmall = true;
 
   final String label;
 
@@ -32,17 +32,20 @@ class GroupButton extends StatelessWidget {
   final String? semanticLabel;
   final bool isLoading;
   final bool isTonal;
-  final double _height;
+  final bool _isSmall;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isOff = onTap == null && !isLoading;
-    final (fill, ink) = isOff
-        ? (scheme.surfaceContainerHighest, scheme.onSurfaceVariant)
+    final ink = isOff
+        ? scheme.onSurface.withValues(alpha: 0.38)
         : isTonal
-        ? (scheme.secondaryContainer, scheme.onSecondaryContainer)
-        : (scheme.primary, scheme.onPrimary);
+        ? scheme.onSurfaceVariant
+        : scheme.onPrimaryContainer;
+    final style = _isSmall || isTonal
+        ? context.text.itemStrong
+        : context.text.action;
     return NumerPressable(
       onTap: isLoading ? null : onTap,
       semanticLabel: isLoading ? null : semanticLabel,
@@ -51,22 +54,26 @@ class GroupButton extends StatelessWidget {
         child: Center(
           widthFactor: 1,
           heightFactor: 1,
-          child: AnimatedContainer(
-            duration: NumerMotion.of(context, NumerMotion.base),
-            constraints: BoxConstraints(minHeight: _height, minWidth: 112),
+          child: Container(
+            constraints: BoxConstraints(
+              minWidth: _isSmall ? 64 : 112,
+              minHeight: _isSmall ? 44 : 52,
+            ),
+            decoration: BoxDecoration(
+              color: isTonal
+                  ? null
+                  : scheme.primaryContainer.withValues(alpha: isOff ? 0.38 : 1),
+              borderRadius: BorderRadius.circular(NumerRadius.full),
+            ),
             padding: const EdgeInsets.symmetric(
               horizontal: NumerSpace.lg,
               vertical: NumerSpace.sm,
             ),
-            alignment: _height == 52 ? Alignment.center : null,
-            decoration: BoxDecoration(
-              color: fill,
-              borderRadius: BorderRadius.circular(NumerRadius.full),
-            ),
+            alignment: _isSmall ? null : Alignment.center,
             child: IconTheme.merge(
               data: IconThemeData(color: ink),
               child: DefaultTextStyle(
-                style: context.text.itemStrong.copyWith(color: ink),
+                style: style.copyWith(color: ink),
                 child: NumerButtonChild(
                   label: label,
                   loading: isLoading,

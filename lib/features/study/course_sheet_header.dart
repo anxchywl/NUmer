@@ -7,13 +7,11 @@ import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 
-const _dotSize = 24.0;
 const _iconSize = 20.0;
 const _disabledAlpha = 0.38;
-const _maxTextScale = 1.3;
 
-class CoursePageHeader extends StatelessWidget implements PreferredSizeWidget {
-  const CoursePageHeader({
+class CourseSheetHeader extends StatelessWidget {
+  const CourseSheetHeader({
     super.key,
     required this.course,
     required this.isRunning,
@@ -25,9 +23,6 @@ class CoursePageHeader extends StatelessWidget implements PreferredSizeWidget {
   // a course that is being studied is not changed under its session
   final bool isRunning;
   final VoidCallback onDelete;
-
-  @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
   Future<void> _toggleHidden(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
@@ -48,33 +43,19 @@ class CoursePageHeader extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
-    return AppBar(
-      titleSpacing: 0,
-      title: MediaQuery.withClampedTextScaling(
-        maxScaleFactor: _maxTextScale,
-        child: Row(
-          children: [
-            Container(
-              width: _dotSize,
-              height: _dotSize,
-              decoration: BoxDecoration(
-                color: course.color,
-                shape: BoxShape.circle,
-              ),
+    return Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(
+              course.name,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: context.text.heading,
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                course.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: context.text.itemStrong,
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
-      actions: [
         _action(
           tooltip: course.hiddenFromLeaderboard
               ? l10n.unhideFromLeaderboard
@@ -97,7 +78,6 @@ class CoursePageHeader extends StatelessWidget implements PreferredSizeWidget {
           color: colors.error,
           onPressed: onDelete,
         ),
-        const SizedBox(width: NumerSpace.xs),
       ],
     );
   }
@@ -107,13 +87,17 @@ class CoursePageHeader extends StatelessWidget implements PreferredSizeWidget {
     required IconData icon,
     required Color color,
     required VoidCallback onPressed,
-  }) => NumerIconAction(
-    tooltip: tooltip,
-    onPressed: isRunning ? null : onPressed,
-    icon: Icon(
-      icon,
-      size: _iconSize,
-      color: isRunning ? color.withValues(alpha: _disabledAlpha) : color,
+  }) => Transform.translate(
+    // the last icon ends where the rest of the sheet does
+    offset: const Offset((48 - _iconSize) / 2, 0),
+    child: NumerIconAction(
+      tooltip: tooltip,
+      onPressed: isRunning ? null : onPressed,
+      icon: Icon(
+        icon,
+        size: _iconSize,
+        color: isRunning ? color.withValues(alpha: _disabledAlpha) : color,
+      ),
     ),
   );
 }

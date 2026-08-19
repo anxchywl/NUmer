@@ -442,12 +442,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{No sessions found} one{1 session found} other{{count} sessions found}}'**
   String sessionsFound(int count);
 
-  /// No description provided for @habitReportDownloadCountdown.
-  ///
-  /// In en, this message translates to:
-  /// **'Report generation will start in {seconds} seconds'**
-  String habitReportDownloadCountdown(int seconds);
-
   /// No description provided for @fileSavedSuccessfully.
   ///
   /// In en, this message translates to:
@@ -2560,12 +2554,6 @@ abstract class AppLocalizations {
   /// **'Habits'**
   String get habitsNavLabel;
 
-  /// No description provided for @habitStatistics.
-  ///
-  /// In en, this message translates to:
-  /// **'Habit statistics'**
-  String get habitStatistics;
-
   /// No description provided for @habitsAddHabit.
   ///
   /// In en, this message translates to:
@@ -3154,42 +3142,6 @@ abstract class AppLocalizations {
   /// **'Work'**
   String get habitCategoryWork;
 
-  /// No description provided for @habitStatsCompletionRate.
-  ///
-  /// In en, this message translates to:
-  /// **'Completion rate'**
-  String get habitStatsCompletionRate;
-
-  /// No description provided for @habitStatsCompleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Completed'**
-  String get habitStatsCompleted;
-
-  /// No description provided for @habitStatsMissed.
-  ///
-  /// In en, this message translates to:
-  /// **'Missed'**
-  String get habitStatsMissed;
-
-  /// No description provided for @habitReportDownload.
-  ///
-  /// In en, this message translates to:
-  /// **'Download Report'**
-  String get habitReportDownload;
-
-  /// No description provided for @habitReportTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Download report'**
-  String get habitReportTitle;
-
-  /// No description provided for @habitReportDownloadAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Download'**
-  String get habitReportDownloadAction;
-
   /// No description provided for @shareFile.
   ///
   /// In en, this message translates to:
@@ -3207,54 +3159,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'habits_{month}_{year}'**
   String habitReportFileName(String month, int year);
-
-  /// No description provided for @habitReportFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Export failed: {error}'**
-  String habitReportFailed(String error);
-
-  /// No description provided for @csvDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Day'**
-  String get csvDay;
-
-  /// No description provided for @csvTotalCompleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Total completed'**
-  String get csvTotalCompleted;
-
-  /// No description provided for @csvTarget.
-  ///
-  /// In en, this message translates to:
-  /// **'Target'**
-  String get csvTarget;
-
-  /// No description provided for @csvRate.
-  ///
-  /// In en, this message translates to:
-  /// **'Rate'**
-  String get csvRate;
-
-  /// No description provided for @exportFormat.
-  ///
-  /// In en, this message translates to:
-  /// **'Export format'**
-  String get exportFormat;
-
-  /// No description provided for @exportFormatCSV.
-  ///
-  /// In en, this message translates to:
-  /// **'CSV'**
-  String get exportFormatCSV;
-
-  /// No description provided for @exportFormatExcel.
-  ///
-  /// In en, this message translates to:
-  /// **'Excel'**
-  String get exportFormatExcel;
 
   /// No description provided for @exportSuccess.
   ///
@@ -3988,11 +3892,11 @@ abstract class AppLocalizations {
   /// **'Courses'**
   String get studyCoursesTitle;
 
-  /// No description provided for @studySeeAll.
+  /// No description provided for @studyWholeSemester.
   ///
   /// In en, this message translates to:
-  /// **'See all'**
-  String get studySeeAll;
+  /// **'Whole semester'**
+  String get studyWholeSemester;
 
   /// No description provided for @studyNoSessions.
   ///
@@ -4023,18 +3927,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{done} of {goal} today'**
   String courseDayProgress(String done, String goal);
-
-  /// No description provided for @courseGoalOf.
-  ///
-  /// In en, this message translates to:
-  /// **'of {goal}'**
-  String courseGoalOf(String goal);
-
-  /// No description provided for @courseSetGoal.
-  ///
-  /// In en, this message translates to:
-  /// **'Set a weekly goal'**
-  String get courseSetGoal;
 
   /// No description provided for @courseDeleteTitle.
   ///
@@ -4113,24 +4005,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{period, select, week{Your first week} month{Your first month} other{Your first year}}'**
   String statsFirst(String period);
-
-  /// No description provided for @statsAverageDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Average day'**
-  String get statsAverageDay;
-
-  /// No description provided for @statsBestNone.
-  ///
-  /// In en, this message translates to:
-  /// **'None yet'**
-  String get statsBestNone;
-
-  /// No description provided for @statsCalendar.
-  ///
-  /// In en, this message translates to:
-  /// **'Study days'**
-  String get statsCalendar;
 
   /// No description provided for @navCampus.
   ///

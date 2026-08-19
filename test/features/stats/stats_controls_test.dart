@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/stats/models/stats_models.dart';
-import 'package:numer_app/features/stats/widgets/habit_report_selection_view.dart';
 import 'package:numer_app/features/stats/widgets/period_range_selector.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/mode_switch.dart';
@@ -32,26 +31,5 @@ void main() {
     await tester.tap(find.text('Year'));
 
     expect(chosen, [Range.month, Range.year]);
-  });
-
-  testWidgets('the format segments report the chosen format', (tester) async {
-    final chosen = <String>[];
-    await tester.pumpWidget(
-      _app(
-        Builder(
-          builder: (context) => HabitReportSelectionView(
-            selectedMonth: DateTime(2026, 5),
-            selectedFormat: 'excel',
-            onMonthChanged: (_) {},
-            onFormatChanged: chosen.add,
-          ),
-        ),
-      ),
-    );
-    expect(find.byType(ChoiceChip), findsNothing);
-
-    await tester.tap(find.text('CSV'));
-
-    expect(chosen, ['csv']);
   });
 }

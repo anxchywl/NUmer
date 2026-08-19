@@ -5,14 +5,20 @@ enum Range { week, month, year }
 // a day, or a month in the year range
 @immutable
 class StatsBar {
-  const StatsBar(this.date, this.seconds);
+  const StatsBar(this.date, this.byCourse);
 
   final DateTime date;
-  final int seconds;
+
+  // only courses with study
+  final Map<String, int> byCourse;
+
+  int get seconds => byCourse.values.fold(0, (total, value) => total + value);
 
   @override
   bool operator ==(Object other) =>
-      other is StatsBar && other.date == date && other.seconds == seconds;
+      other is StatsBar &&
+      other.date == date &&
+      mapEquals(other.byCourse, byCourse);
 
   @override
   int get hashCode => Object.hash(date, seconds);
@@ -26,11 +32,8 @@ class StatsPeriod {
     required this.start,
     required this.end,
     required this.bars,
-    required this.byCourse,
     required this.previous,
     required this.isFirst,
-    required this.averageDay,
-    required this.bestDay,
   });
 
   final Range range;
@@ -40,7 +43,6 @@ class StatsPeriod {
   final DateTime start;
   final DateTime end;
   final List<StatsBar> bars;
-  final Map<String, int> byCourse;
 
   // the period before, up to the same moment while this one still runs
   final int previous;
@@ -48,11 +50,9 @@ class StatsPeriod {
   // nothing was studied before it
   final bool isFirst;
 
-  // over the days that have come, also those without study
-  final int averageDay;
-  final StatsBar? bestDay;
-
   int get total => bars.fold(0, (total, bar) => total + bar.seconds);
+
+  Map<String, int> get byCourse => addByCourse(bars.map((bar) => bar.byCourse));
 
   @override
   bool operator ==(Object other) =>
@@ -62,11 +62,8 @@ class StatsPeriod {
       other.start == start &&
       other.end == end &&
       listEquals(other.bars, bars) &&
-      mapEquals(other.byCourse, byCourse) &&
       other.previous == previous &&
-      other.isFirst == isFirst &&
-      other.averageDay == averageDay &&
-      other.bestDay == bestDay;
+      other.isFirst == isFirst;
 
   @override
   int get hashCode => Object.hash(
@@ -77,21 +74,15 @@ class StatsPeriod {
     Object.hashAll(bars),
     previous,
     isFirst,
-    averageDay,
-    bestDay,
   );
 }
 
-class HabitStatsResult {
-  final int required;
-  final int completed;
-  final int notCompleted;
-  final double completionRate;
-
-  const HabitStatsResult(
-    this.required,
-    this.completed,
-    this.notCompleted,
-    this.completionRate,
-  );
+Map<String, int> addByCourse(Iterable<Map<String, int>> parts) {
+  final sum = <String, int>{};
+  for (final part in parts) {
+    for (final MapEntry(key: id, value: seconds) in part.entries) {
+      sum[id] = (sum[id] ?? 0) + seconds;
+    }
+  }
+  return sum;
 }

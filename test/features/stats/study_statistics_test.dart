@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/storage.dart';
-import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/features/stats/stats.dart';
 import 'package:numer_app/shared/widgets/bar_row.dart';
 
@@ -34,9 +33,13 @@ Future<void> _pump(
 }) => pumpStudy(
   tester,
   _State(weekStart),
-  StatsScreen(
-    clock: () => _now,
-    onOpenCourse: (_, course) => opened?.add(course.id),
+  Scaffold(
+    body: SingleChildScrollView(
+      child: StudyStatistics(
+        clock: () => _now,
+        onOpenCourse: (_, course) => opened?.add(course.id),
+      ),
+    ),
   ),
   language: language,
   brightness: brightness,
@@ -49,6 +52,24 @@ int _bars(WidgetTester tester) =>
 
 void main() {
   useSessionStorage();
+
+  testWidgets('neither habits nor a calendar are part of it', (tester) async {
+    await addStudy(tester, 'a', DateTime(2026, 6, 15, 10));
+    await _pump(tester);
+
+    expect(
+      find.textContaining(RegExp('habit', caseSensitive: false)),
+      findsNothing,
+    );
+    expect(find.text('Study days'), findsNothing);
+  });
+
+  testWidgets('the week starts on the day the app is set to', (tester) async {
+    await addStudy(tester, 'a', DateTime(2026, 6, 14, 10));
+    await _pump(tester, weekStart: WeekStart.sunday);
+
+    expect(find.text('Algebra'), findsOneWidget);
+  });
 
   testWidgets('courses are listed by their time and open', (tester) async {
     await addStudy(tester, 'a', DateTime(2026, 6, 15, 10), minutes: 30);
@@ -84,7 +105,60 @@ void main() {
     expect(_bars(tester), 30);
   });
 
-  testWidgets('a month of the year opens as a month', (tester) async {
+  testWidgets('a tapped column shows its courses, again the period', (
+    tester,
+  ) async {
+    await addStudy(tester, 'a', DateTime(2026, 6, 15, 10), minutes: 30);
+    await addStudy(tester, 'b', DateTime(2026, 6, 16, 10), minutes: 90);
+    await _pump(tester);
+    final height = tester.getSize(find.byType(StudyStatistics)).height;
+
+    await tester.tap(find.bySemanticsLabel('Monday 15 Jun, 30 min'));
+    await tester.pumpAndSettle();
+    expect(find.text('Monday 15 Jun'), findsOneWidget);
+    expect(find.text('Algebra'), findsOneWidget);
+    expect(find.text('Biology'), findsNothing);
+    expect(tester.getSize(find.byType(StudyStatistics)).height, height);
+
+    await tester.tap(find.bySemanticsLabel('Monday 15 Jun, 30 min'));
+    await tester.pumpAndSettle();
+    expect(find.text('Monday 15 Jun'), findsNothing);
+    expect(find.text('Biology'), findsOneWidget);
+  });
+
+  testWidgets('sliding over the columns changes the day, up to today', (
+    tester,
+  ) async {
+    await addStudy(tester, 'a', DateTime(2026, 6, 15, 10), minutes: 30);
+    await addStudy(tester, 'b', DateTime(2026, 6, 16, 10), minutes: 90);
+    await _pump(tester);
+    Offset column(int index) {
+      final row = tester.getRect(find.byType(BarRow));
+      return Offset(row.left + row.width / 7 * (index + 0.5), row.center.dy);
+    }
+
+    final finger = await tester.startGesture(column(0));
+    await finger.moveTo(column(1));
+    await tester.pumpAndSettle();
+    expect(find.text('Tuesday 16 Jun'), findsOneWidget);
+    expect(find.text('Algebra'), findsNothing);
+
+    await finger.moveTo(column(0));
+    await tester.pumpAndSettle();
+    expect(find.text('Monday 15 Jun'), findsOneWidget);
+    expect(find.text('Algebra'), findsOneWidget);
+
+    await finger.moveTo(column(6));
+    await tester.pumpAndSettle();
+    expect(find.text('Monday 15 Jun'), findsOneWidget);
+    await finger.up();
+
+    await tester.tap(find.byTooltip('Previous week'));
+    await tester.pumpAndSettle();
+    expect(find.text('Monday 15 Jun'), findsNothing);
+  });
+
+  testWidgets('a column of the year is a month', (tester) async {
     await addStudy(tester, 'a', DateTime(2026, 2, 5, 10));
     await _pump(tester);
     await tester.tap(find.text('Year'));
@@ -94,65 +168,8 @@ void main() {
     await tester.tap(find.bySemanticsLabel('February, 30 min'));
     await tester.pumpAndSettle();
 
-    expect(find.text('February 2026'), findsOneWidget);
-    expect(_bars(tester), 28);
-  });
-
-  testWidgets('a day opens in the history, a coming one does not', (
-    tester,
-  ) async {
-    await addStudy(tester, 'a', DateTime(2026, 6, 15, 10));
-    await _pump(tester);
-
-    await tester.tap(find.bySemanticsLabel(RegExp('^Saturday 20 Jun')));
-    await tester.pumpAndSettle();
-    expect(find.byType(HistoryScreen), findsNothing);
-
-    await tester.tap(find.bySemanticsLabel(RegExp('^Monday 15 Jun')));
-    await tester.pumpAndSettle();
-    expect(
-      tester.widget<HistoryScreen>(find.byType(HistoryScreen)).startLocal,
-      DateTime(2026, 6, 15),
-    );
-  });
-
-  testWidgets('a day of the calendar opens in the history', (tester) async {
-    await _pump(tester);
-
-    await tester.tap(
-      find.descendant(
-        of: find.byType(HeatmapCalendar),
-        matching: find.text('9'),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(
-      tester.widget<HistoryScreen>(find.byType(HistoryScreen)).startLocal,
-      DateTime(2026, 6, 9),
-    );
-  });
-
-  testWidgets('the calendar follows the week start of the app', (tester) async {
-    for (final (start, first) in [
-      (WeekStart.monday, 'Mon'),
-      (WeekStart.sunday, 'Sun'),
-    ]) {
-      await _pump(tester, weekStart: start);
-      final calendar = find.byType(HeatmapCalendar);
-      double left(String text) => tester
-          .getCenter(find.descendant(of: calendar, matching: find.text(text)))
-          .dx;
-
-      for (final day in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']) {
-        if (day != first) expect(left(day), greaterThan(left(first)));
-      }
-      // the fifteenth of june 2026 is a monday
-      expect(left('15'), closeTo(left('Mon'), 1));
-      expect(tester.getTopLeft(calendar).dx, 18);
-      expect(tester.getTopRight(calendar).dx, 390 - 18);
-      await tester.pumpWidget(const SizedBox());
-    }
+    expect(find.text('February'), findsOneWidget);
+    expect(find.text('Algebra'), findsOneWidget);
   });
 
   testWidgets('a study day under a minute is not zero', (tester) async {
@@ -167,7 +184,6 @@ void main() {
     await _pump(tester);
 
     expect(find.text('< 1 min'), findsWidgets);
-    expect(find.text('Tuesday, <\u00a01\u00a0min'), findsOneWidget);
     expect(find.text('0 min'), findsNothing);
   });
 

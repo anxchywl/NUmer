@@ -533,7 +533,7 @@ class _ExportSessionSheetState extends State<ExportSessionSheet> {
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
-                child: OutlinedButton.icon(
+                child: TextButton(
                   onPressed: () async {
                     if (_filePath != null) {
                       await SharePlus.instance.share(
@@ -541,8 +541,7 @@ class _ExportSessionSheetState extends State<ExportSessionSheet> {
                       );
                     }
                   },
-                  icon: const Icon(Icons.share),
-                  label: Text(l10n.shareFile),
+                  child: Text(l10n.shareFile),
                 ),
               ),
             ],

@@ -17,7 +17,8 @@ import 'home_header_actions.dart';
 import 'home_header_layout.dart';
 import 'home_streak.dart';
 import 'home_streak_entrance.dart';
-import 'studied_days.dart';
+
+const _fadeDistance = 48.0;
 
 class HomeHeader extends StatefulWidget {
   const HomeHeader({
@@ -26,7 +27,7 @@ class HomeHeader extends StatefulWidget {
     required this.anchors,
     required this.layout,
     required this.sideInset,
-    required this.studiedDays,
+    required this.studiedOn,
     required this.onAdd,
     this.clock = DateTime.now,
   });
@@ -35,7 +36,7 @@ class HomeHeader extends StatefulWidget {
   final HomeAnchors anchors;
   final HomeHeaderLayout layout;
   final double sideInset;
-  final int Function(DateTime today) studiedDays;
+  final bool Function(DateTime day) studiedOn;
   final VoidCallback onAdd;
   final DateTime Function() clock;
 
@@ -56,23 +57,27 @@ class _HomeHeaderState extends State<HomeHeader> with DayWatch {
   @override
   Widget build(BuildContext context) {
     final today = clock().startOfDay;
-    final (count, studied) = context.select<AppState, (int, int)>(
-      (state) => (state.streakCount, widget.studiedDays(today)),
+    final (count, hasToday) = context.select<AppState, (int, bool)>(
+      (state) => (state.streakCount, widget.studiedOn(today)),
     );
-    return SliverPersistentHeader(
-      pinned: true,
-      delegate: _HeaderDelegate(
-        layout: widget.layout,
-        sideInset: widget.sideInset,
-        controller: widget.controller,
-        anchors: widget.anchors,
-        onAdd: widget.onAdd,
-        data: HomeStreakData(
-          count: count,
-          // the same source as the dots, so the two always agree
-          hasToday: studiedDaysAgo(studied, 0),
-          studied: studied,
-          today: today,
+    final data = HomeStreakData(count: count, hasToday: hasToday, today: today);
+    return ListenableBuilder(
+      listenable: widget.controller,
+      builder: (context, _) => TweenAnimationBuilder<double>(
+        tween: Tween(end: widget.controller.isEditing ? 1 : 0),
+        duration: NumerMotion.of(context, NumerMotion.base),
+        curve: NumerMotion.enter,
+        builder: (context, held, _) => SliverPersistentHeader(
+          pinned: true,
+          delegate: _HeaderDelegate(
+            layout: widget.layout,
+            sideInset: widget.sideInset,
+            controller: widget.controller,
+            anchors: widget.anchors,
+            onAdd: widget.onAdd,
+            held: held,
+            data: data,
+          ),
         ),
       ),
     );
@@ -86,6 +91,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.controller,
     required this.anchors,
     required this.onAdd,
+    required this.held,
     required this.data,
   });
 
@@ -94,12 +100,15 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
   final HomeGridController controller;
   final HomeAnchors anchors;
   final VoidCallback onAdd;
+
+  // 0 leaves with the page, 1 keeps plus and done on screen
+  final double held;
   final HomeStreakData data;
 
   @override
   double get maxExtent => layout.maxExtent;
   @override
-  double get minExtent => layout.minExtent;
+  double get minExtent => mix(layout.statusBar, layout.editingExtent, held);
 
   // built again only by its parent, which rebuilds when any of this changes
   @override
@@ -107,7 +116,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
-    final progress = (shrinkOffset / (maxExtent - minExtent)).clamp(0.0, 1.0);
+    final gone = (shrinkOffset / _fadeDistance).clamp(0.0, 1.0);
     final scheme = Theme.of(context).colorScheme;
     return MediaQuery.withClampedTextScaling(
       minScaleFactor: layout.textScale,
@@ -117,8 +126,8 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
           fit: StackFit.expand,
           children: [
             ColoredBox(color: scheme.surface),
-            EntranceReveal.header(child: _content(context, progress)),
-            _hairline(scheme, progress),
+            EntranceReveal.header(child: _content(context, shrinkOffset, gone)),
+            _hairline(scheme, gone * held),
             HomeDim(controller: controller),
           ],
         ),
@@ -126,71 +135,73 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
     );
   }
 
-  Widget _content(BuildContext context, double progress) => Stack(
+  Widget _content(BuildContext context, double offset, double gone) => Stack(
     fit: StackFit.expand,
     children: [
-      Padding(
-        padding: EdgeInsets.symmetric(horizontal: sideInset),
-        child: LayoutBuilder(
-          builder: (context, box) => Stack(
-            clipBehavior: Clip.none,
-            children: [
-              _date(context, progress),
-              Positioned.fill(
-                child: HomeStreakEntrance(
-                  builder: (context, shown) => HomeStreak(
-                    anchor: anchors.streak,
-                    controller: controller,
-                    data: data,
-                    layout: layout,
-                    progress: progress,
-                    width: box.maxWidth,
-                    shown: shown,
+      Positioned(
+        left: sideInset,
+        right: sideInset,
+        top: -offset,
+        height: maxExtent,
+        child: FadeTransition(
+          opacity: AlwaysStoppedAnimation(1 - gone),
+          child: LayoutBuilder(
+            builder: (context, box) => Stack(
+              clipBehavior: Clip.none,
+              children: [
+                _date(context),
+                Positioned.fill(
+                  child: HomeStreakEntrance(
+                    builder: (context, shown) => HomeStreak(
+                      anchor: anchors.streak,
+                      data: data,
+                      layout: layout,
+                      width: box.maxWidth,
+                      shown: shown,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
       Positioned(
         right: sideInset - NumerSpace.sm,
         // without a status bar there is no room to rise into
-        top: max(0, layout.barCentre - 24 - 15 * (1 - progress)),
-        child: HomeHeaderActions(
-          controller: controller,
-          anchors: anchors,
-          onAdd: onAdd,
+        top:
+            max(0, layout.barCentre - 24 - 15 * (1 - gone * held)) -
+            offset * (1 - held),
+        child: FadeTransition(
+          opacity: AlwaysStoppedAnimation(1 - gone * (1 - held)),
+          child: HomeHeaderActions(
+            controller: controller,
+            anchors: anchors,
+            onAdd: onAdd,
+          ),
         ),
       ),
     ],
   );
 
-  Widget _date(BuildContext context, double progress) {
+  Widget _date(BuildContext context) {
     final locale = Localizations.localeOf(context).toString();
     return Positioned(
       left: 0,
-      top: layout.y(4) - 6 * progress,
-      child: FadeTransition(
-        opacity: AlwaysStoppedAnimation(homeHeaderFade(progress, 2.5)),
-        child: Text(
-          DateFormat.MMMEd(locale).format(data.today),
-          style: context.text.label,
-        ),
+      top: layout.y(4),
+      child: Text(
+        DateFormat.MMMEd(locale).format(data.today),
+        style: context.text.label,
       ),
     );
   }
 
-  Widget _hairline(ColorScheme scheme, double progress) => Align(
+  Widget _hairline(ColorScheme scheme, double alpha) => Align(
     alignment: Alignment.bottomCenter,
     child: SizedBox(
       width: double.infinity,
       height: 1,
-      child: ColoredBox(
-        color: scheme.outlineVariant.withValues(
-          alpha: ((progress - 0.85) / 0.15).clamp(0.0, 1.0),
-        ),
-      ),
+      child: ColoredBox(color: scheme.outlineVariant.withValues(alpha: alpha)),
     ),
   );
 }

@@ -26,7 +26,7 @@ import 'grid/home_tile_surface.dart';
 import 'grid/home_widget.dart';
 import 'header/home_header.dart';
 import 'header/home_header_layout.dart';
-import 'header/studied_days.dart';
+import 'header/studied_today.dart';
 import 'home_anchors.dart';
 import 'home_backdrop.dart';
 import 'home_banners.dart';
@@ -42,7 +42,7 @@ class HomeScreen extends StatefulWidget {
     required this.actions,
     this.faceBuilder,
     this.previewBuilder,
-    this.studiedDays = localStudiedDays,
+    this.studiedOn = localStudiedOn,
     this.clock = DateTime.now,
   });
 
@@ -51,7 +51,7 @@ class HomeScreen extends StatefulWidget {
   // stand-ins for the real faces in tests
   final HomeFaceBuilder? faceBuilder;
   final HomeFaceBuilder? previewBuilder;
-  final int Function(DateTime today) studiedDays;
+  final bool Function(DateTime day) studiedOn;
   final DateTime Function() clock;
 
   @override
@@ -215,7 +215,7 @@ class HomeScreenState extends State<HomeScreen>
           return false;
         },
         child: RefreshIndicator(
-          // starts below the pinned header
+          // starts below the header
           edgeOffset: layout.maxExtent,
           onRefresh: _pull,
           child: CustomScrollView(
@@ -229,7 +229,7 @@ class HomeScreenState extends State<HomeScreen>
                 anchors: anchors,
                 layout: layout,
                 sideInset: sideInset,
-                studiedDays: widget.studiedDays,
+                studiedOn: widget.studiedOn,
                 clock: widget.clock,
                 onAdd: tour.isRunning ? addFromTour : openGallery,
               ),

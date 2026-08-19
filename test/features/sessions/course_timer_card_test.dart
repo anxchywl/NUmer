@@ -71,7 +71,8 @@ void main() {
     await h.pump(_page());
     expect(find.textContaining(RegExp(r'^1:05:0\d$')), findsOneWidget);
     await h.tap(_button('Done'));
-    expect(savedSessions.single.kind, 'stopwatch');
+    // two of them when it began before midnight
+    expect({for (final saved in savedSessions) saved.kind}, {'stopwatch'});
     expect(h.state.hasAnyActiveSession, isFalse);
   });
 

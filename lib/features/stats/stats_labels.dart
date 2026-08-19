@@ -59,29 +59,10 @@ String barLabel(AppLocalizations l10n, Range range, DateTime date) {
   };
 }
 
-String barName(AppLocalizations l10n, Range range, StatsBar bar) {
-  final name = range == Range.year
-      ? _capital(DateFormat('LLLL', l10n.localeName).format(bar.date))
-      : dayName(l10n, bar.date);
-  return '$name, ${formatDuration(l10n, bar.seconds)}';
-}
-
-String bestDayName(AppLocalizations l10n, StatsPeriod period) {
-  final best = period.bestDay;
-  if (best == null) return l10n.statsBestNone;
-  final name = period.range == Range.week
-      ? _capital(DateFormat('EEEE', l10n.localeName).format(best.date))
-      : _capital(
-          DateFormat(
-            'd MMM',
-            l10n.localeName,
-          ).format(best.date).replaceAll('.', ''),
-        );
-  return '$name, ${unbrokenDuration(l10n, best.seconds)}';
-}
-
-String monthName(AppLocalizations l10n, int month) =>
-    _capital(DateFormat('LLLL', l10n.localeName).format(DateTime(2025, month)));
+String barName(AppLocalizations l10n, Range range, DateTime date) =>
+    range == Range.year
+    ? _capital(DateFormat('LLLL', l10n.localeName).format(date))
+    : dayName(l10n, date);
 
 String _capital(String text) => toBeginningOfSentenceCase(text);
 

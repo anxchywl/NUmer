@@ -35,11 +35,7 @@ class SettingsLanguageSection extends StatelessWidget {
   Widget _languageSelector(BuildContext context) {
     final current = Localizations.localeOf(context).languageCode;
     return SettingsSegments<String>(
-      segments: [
-        settingsSegment('ru', 'Русский', singleLine: true),
-        settingsSegment('en', 'English', singleLine: true),
-        settingsSegment('kk', 'Қазақша', singleLine: true),
-      ],
+      segments: [('ru', 'Русский'), ('en', 'English'), ('kk', 'Қазақша')],
       selected: current,
       onSelected: (code) async {
         if (code == current) return;
@@ -51,10 +47,7 @@ class SettingsLanguageSection extends StatelessWidget {
   Widget _weekStartSelector(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return SettingsSegments<WeekStart>(
-      segments: [
-        settingsSegment(WeekStart.monday, l10n.mon),
-        settingsSegment(WeekStart.sunday, l10n.sun),
-      ],
+      segments: [(WeekStart.monday, l10n.mon), (WeekStart.sunday, l10n.sun)],
       selected: context.watch<AppState>().weekStart,
       onSelected: (day) => context.read<AppState>().setWeekStart(day),
     );

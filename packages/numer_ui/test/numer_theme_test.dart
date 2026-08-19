@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_ui/numer_ui.dart';
 
@@ -44,7 +45,7 @@ void main() {
         expect(theme.switchTheme.trackColor, isNull);
       });
 
-      testWidgets('a filled button is 48 high with radius 12', (tester) async {
+      testWidgets('a filled button is a soft pill 52 high', (tester) async {
         await tester.pumpWidget(
           MaterialApp(
             theme: theme,
@@ -59,11 +60,47 @@ void main() {
           of: find.byType(FilledButton),
           matching: find.byType(Material),
         );
-        final shape =
-            tester.widget<Material>(surface).shape! as RoundedRectangleBorder;
+        final words = tester.renderObject<RenderParagraph>(find.text('Go'));
 
-        expect(tester.getSize(surface).height, 48);
-        expect(shape.borderRadius, BorderRadius.circular(12));
+        final pill = tester.widget<DecoratedBox>(
+          find
+              .descendant(of: surface, matching: find.byType(DecoratedBox))
+              .first,
+        );
+
+        expect(tester.getSize(surface).height, 52);
+        expect(
+          (pill.decoration as BoxDecoration).color,
+          scheme.primaryContainer,
+        );
+        expect(words.text.style!.color, scheme.onPrimaryContainer);
+        expect(words.text.style!.fontSize, 16);
+      });
+
+      testWidgets('a press shrinks the button and it springs back', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: Scaffold(
+              body: Center(
+                child: FilledButton(onPressed: () {}, child: const Text('Go')),
+              ),
+            ),
+          ),
+        );
+        double width() => tester.getRect(find.text('Go')).width;
+        final still = width();
+
+        final press = await tester.press(find.text('Go'));
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(width(), lessThan(still));
+
+        await press.up();
+        await tester.pumpAndSettle();
+        expect(width(), closeTo(still, 0.1));
       });
 
       testWidgets('a text field is filled and outlined only on focus', (
@@ -84,7 +121,7 @@ void main() {
         expect(decoration().filled, isTrue);
         expect(decoration().fillColor, scheme.surfaceContainerHighest);
         expect(idle.borderSide, BorderSide.none);
-        expect(idle.borderRadius, BorderRadius.circular(12));
+        expect(idle.borderRadius, BorderRadius.circular(28));
         expect(focused.borderSide.color, scheme.primary);
         expect(focused.borderSide.width, 2);
         expect(focused.isOutline, isFalse);

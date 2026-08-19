@@ -112,7 +112,7 @@ InputDecoration resetFieldDecoration(
 }) {
   final colors = Theme.of(context).colorScheme;
   InputBorder border([Color? color]) => _FilledFieldBorder(
-    borderRadius: BorderRadius.circular(NumerRadius.md),
+    borderRadius: BorderRadius.circular(NumerRadius.field),
     borderSide: color == null
         ? BorderSide.none
         : BorderSide(color: color, width: _borderWidth),

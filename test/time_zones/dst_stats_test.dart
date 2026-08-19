@@ -2,13 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:numer_app/app/app_state.dart';
-import 'package:numer_app/core/data/entities.dart';
-import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/history/history.dart';
-import 'package:numer_app/features/stats/data/habit_stats_loader.dart';
 import 'package:numer_app/features/stats/data/stats_loader.dart';
 import 'package:numer_app/features/stats/models/stats_models.dart';
 import 'package:numer_app/features/stats/stats_labels.dart';
@@ -41,22 +38,6 @@ Habit _habit({
   endDate: end,
   createdAt: start,
 );
-
-Future<void> _complete(Iterable<String> dateKeys) async {
-  for (final key in dateKeys) {
-    await Storage.putHabitHistory(
-      LocalHabitHistory(
-        id: 'h_$key',
-        uid: 'u1',
-        habitId: 'h',
-        dateKey: key,
-        completedAtMs: 1,
-        updatedAtMs: 1,
-        value: 1,
-      ),
-    );
-  }
-}
 
 Future<StatsPeriod> _week(DateTime now, {int shift = 0, WeekStart? start}) =>
     loadStats(
@@ -101,7 +82,6 @@ void main() {
         for (var day = 23; day <= 29; day++) DateTime(2026, 3, day),
       ]);
       expect(week.bars.last.seconds, 1800);
-      expect(week.averageDay, 1800 ~/ 7);
     });
 
     test('the bars of an autumn week start at midnight', () async {
@@ -152,32 +132,6 @@ void main() {
       await initializeDateFormatting('en');
 
       expect(periodTitle(l10n, week), '23 - 29 Mar');
-    });
-
-    test('daily habit statistics count every day of the spring week', () async {
-      await _complete([for (var day = 23; day <= 30; day++) '2026-03-$day']);
-
-      final stats = await computeHabitStats(
-        _habit(start: DateTime(2026, 3, 23), end: DateTime(2026, 3, 30)),
-      );
-
-      expect((stats.required, stats.completed), (8, 8));
-    });
-
-    test('weekly habit statistics keep weeks aligned to monday', () async {
-      await _complete(['2026-10-25', '2026-10-26']);
-
-      final stats = await computeHabitStats(
-        _habit(
-          start: DateTime(2026, 10, 19),
-          end: DateTime(2026, 11, 1),
-          type: HabitFrequencyType.repeatsInPeriod,
-          period: HabitPeriod.week,
-          goal: 1,
-        ),
-      );
-
-      expect((stats.required, stats.completed), (2, 2));
     });
 
     test('an interval habit keeps its rhythm after the spring change', () {

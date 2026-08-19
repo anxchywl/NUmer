@@ -112,7 +112,9 @@ void main() {
     }
   }
 
-  testWidgets('every size of every button is 48 high', (tester) async {
+  testWidgets('the size of a button does not change its height', (
+    tester,
+  ) async {
     for (final size in AppButtonSize.values) {
       await tester.pumpWidget(
         host(
@@ -126,12 +128,16 @@ void main() {
         ),
       );
 
-      for (final type in [
-        AppPrimaryButton,
-        AppSecondaryButton,
-        AppTextButton,
+      for (final (type, height) in [
+        (AppPrimaryButton, 52),
+        (AppSecondaryButton, 48),
+        (AppTextButton, 48),
       ]) {
-        expect(tester.getSize(find.byType(type)).height, 48, reason: '$size');
+        expect(
+          tester.getSize(find.byType(type)).height,
+          height,
+          reason: '$size',
+        );
       }
     }
   });
@@ -163,7 +169,7 @@ void main() {
     ).colorScheme;
 
     expect(
-      _styleOf(tester, AppPrimaryButton).backgroundColor!.resolve({}),
+      _styleOf(tester, AppPrimaryButton).foregroundColor!.resolve({}),
       scheme.error,
     );
     expect(

@@ -7,16 +7,11 @@ import '../home_fakes.dart';
 import '../home_harness.dart';
 
 void main() {
-  test('the count and the dots end full', () {
+  test('the count ends full', () {
     expect(HomeStreakShown.all.count(12), 12);
-    expect(HomeStreakShown.all.dot(0), 1);
     expect(const HomeStreakShown(0.2).count(12), 0);
     final middle = const HomeStreakShown(0.5).count(12);
     expect(middle, inExclusiveRange(0, 12));
-    // the oldest day leads
-    const early = HomeStreakShown(0.5);
-    expect(early.dot(6), greaterThan(early.dot(5)));
-    expect(early.dot(0), 0);
   });
 
   for (final (name, firstRun, reduced, counts) in [
@@ -29,8 +24,7 @@ void main() {
           Entrance(phase, firstRun: firstRun, reduced: reduced);
       final entrance = EntranceController(at(EntrancePhase.waiting));
       addTearDown(entrance.dispose);
-      final home = HomeHarness(state: FakeState()..streakCount = 12)
-        ..studiedDays = 0x7f;
+      final home = HomeHarness(state: FakeState()..streakCount = 12);
       await home.pump(
         tester,
         // the first run also plans the tour, which is not of interest here
