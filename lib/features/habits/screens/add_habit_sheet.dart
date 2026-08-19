@@ -250,7 +250,6 @@ class _AddHabitSheetState extends State<AddHabitSheet> {
     ),
     _Step.frequency => HabitFrequencyStep(
       form: _form,
-      focus: _focus,
       weekStart: context.read<AppState>().weekStart,
       onAddDate: () {
         final now = DateTime.now();
