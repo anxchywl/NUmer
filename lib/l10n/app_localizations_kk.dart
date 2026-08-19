@@ -1653,9 +1653,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get habitCategoryTaken => 'Мұндай санат бар';
 
   @override
-  String get habitUndo => 'Қайтару';
-
-  @override
   String get habitNothingDue => 'Ештеңе жоқ';
 
   @override
@@ -1681,21 +1678,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get habitDeleteBody => 'Тарихы да жойылады.';
-
-  @override
-  String habitWasRestored(String name) {
-    return '«$name» қайтарылды';
-  }
-
-  @override
-  String habitWasDeleted(String name) {
-    return '«$name» жойылды';
-  }
-
-  @override
-  String habitAdded(String name) {
-    return '«$name» қосылды';
-  }
 
   @override
   String habitAddedFirstOn(String date) {
@@ -2593,14 +2575,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get gradesDelete => 'Бағаны жою';
-
-  @override
-  String gradesDeleted(String name) {
-    return 'Жойылды: $name';
-  }
-
-  @override
-  String get gradesUndo => 'Қайтару';
 
   @override
   String get gradesSaveFailed => 'Бағаны сақтау мүмкін болмады.';

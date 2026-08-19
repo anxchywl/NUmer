@@ -1661,9 +1661,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get habitCategoryTaken => 'You already have this category';
 
   @override
-  String get habitUndo => 'Undo';
-
-  @override
   String get habitNothingDue => 'Nothing';
 
   @override
@@ -1689,21 +1686,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get habitDeleteBody => 'Its history goes too.';
-
-  @override
-  String habitWasRestored(String name) {
-    return '$name restored';
-  }
-
-  @override
-  String habitWasDeleted(String name) {
-    return '$name deleted';
-  }
-
-  @override
-  String habitAdded(String name) {
-    return '$name added';
-  }
 
   @override
   String habitAddedFirstOn(String date) {
@@ -2638,14 +2620,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gradesDelete => 'Delete grade';
-
-  @override
-  String gradesDeleted(String name) {
-    return '$name deleted';
-  }
-
-  @override
-  String get gradesUndo => 'Undo';
 
   @override
   String get gradesSaveFailed => 'Could not save the grade.';

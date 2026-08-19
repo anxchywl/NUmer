@@ -90,7 +90,8 @@ can follow courses, so studying them counts for it.
   version archived are listed below with Restore. Those also show when there is no other. On a day with nothing due, holding
   the empty page edits the list.
 - Time studied in a connected course stays counted, whatever total is set.
-- Restoring, deleting and adding a habit can be undone from their message.
+- Deleting a habit asks first and cannot be taken back. A new habit that is not due today says its
+  first day.
 - A habit is created in steps: name and category, tracking, frequency, dates. Its type, category
   and schedule stay as they were made. A category of one's own takes any colour. The kind of goal
   is chosen in the edit form. A cycle of work and rest days can no longer be made, one made

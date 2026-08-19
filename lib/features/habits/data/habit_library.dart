@@ -1,10 +1,8 @@
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
-import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/storage.dart';
 
 import '../models/habit.dart';
@@ -16,22 +14,6 @@ const maxHabits = 100;
 class HabitLimitReached implements Exception {
   const HabitLimitReached();
 }
-
-// what a removed or reset habit needs to come back
-class HabitBackup {
-  const HabitBackup._(this._stats, this._entries);
-
-  final LocalHabitStats _stats;
-  final List<LocalHabitHistory> _entries;
-}
-
-typedef LocalHabitStats = ({
-  int total,
-  int current,
-  int longest,
-  String days,
-  bool archived,
-});
 
 // adding, editing, ordering, archiving and removing habits
 mixin HabitLibrary on HabitStore {
@@ -120,81 +102,21 @@ mixin HabitLibrary on HabitStore {
         changed();
       });
 
-  Future<HabitBackup?> deleteHabit(String userId, String habitId) =>
-      inTurn(() async {
-        final local = stored(userId, habitId);
-        if (local == null) return null;
-        final backup = _backUp(local);
-        local.deleted = true;
-        await save(userId, local);
-        for (final entry in Storage.getHabitHistoryFromCache(habitId)) {
-          if (!isOpenFor(userId)) return null;
-          entry
-            ..deleted = true
-            ..dirty = true
-            ..updatedAtMs = now();
-          await Storage.putHabitHistory(entry);
-        }
-        changed();
-        return backup;
-      });
-
-  HabitBackup _backUp(LocalHabit habit) => HabitBackup._(
-    (
-      total: habit.totalCompletions,
-      current: habit.currentStreak,
-      longest: habit.longestStreak,
-      days: habit.last7Json,
-      archived: habit.archived,
-    ),
-    [
-      for (final entry in Storage.getHabitHistoryFromCache(habit.id))
-        _copy(entry, entry.updatedAtMs),
-    ],
-  );
-
-  // everything is written as new, so it wins over the removal wherever that already went
-  Future<void> restoreHabit(
-    String userId,
-    String habitId,
-    HabitBackup backup,
-  ) => inTurn(() async {
-    if (!isOpenFor(userId)) return;
-    final local = Storage.getHabitById(habitId);
-    if (local == null) return;
-    final logged = {
-      for (final entry in Storage.getHabitHistoryFromCache(habitId))
-        entry.dateKey: entry.value ?? 0,
-    };
-    final (:total, :current, :longest, :days, :archived) = backup._stats;
-    local
-      ..deleted = false
-      ..archived = archived
-      ..totalCompletions = total
-      ..currentStreak = current
-      ..longestStreak = longest
-      // a day logged since stays as it is
-      ..last7Json = jsonEncode({...decodeHabitDays(days), ...logged});
-    if (!await save(userId, local)) return;
-    for (final entry in backup._entries) {
-      if (logged.containsKey(entry.dateKey)) continue;
-      if (!isOpenFor(userId)) return;
-      await Storage.putHabitHistory(_copy(entry, now()));
+  // true once the habit is deleted
+  Future<bool> deleteHabit(String userId, String habitId) => inTurn(() async {
+    final local = stored(userId, habitId);
+    if (local == null) return false;
+    local.deleted = true;
+    await save(userId, local);
+    for (final entry in Storage.getHabitHistoryFromCache(habitId)) {
+      if (!isOpenFor(userId)) return false;
+      entry
+        ..deleted = true
+        ..dirty = true
+        ..updatedAtMs = now();
+      await Storage.putHabitHistory(entry);
     }
-    await recalculateStreak(userId, habitOf(local));
+    changed();
+    return true;
   });
-
-  LocalHabitHistory _copy(LocalHabitHistory entry, int updatedAtMs) =>
-      LocalHabitHistory(
-        id: entry.id,
-        uid: entry.uid,
-        habitId: entry.habitId,
-        dateKey: entry.dateKey,
-        completedAtMs: entry.completedAtMs,
-        updatedAtMs: updatedAtMs,
-        note: entry.note,
-        value: entry.value,
-        manualValue: entry.manualValue,
-        version: entry.version + 1,
-      );
 }

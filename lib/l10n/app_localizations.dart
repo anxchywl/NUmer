@@ -3160,12 +3160,6 @@ abstract class AppLocalizations {
   /// **'You already have this category'**
   String get habitCategoryTaken;
 
-  /// No description provided for @habitUndo.
-  ///
-  /// In en, this message translates to:
-  /// **'Undo'**
-  String get habitUndo;
-
   /// No description provided for @habitNothingDue.
   ///
   /// In en, this message translates to:
@@ -3207,24 +3201,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Its history goes too.'**
   String get habitDeleteBody;
-
-  /// No description provided for @habitWasRestored.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} restored'**
-  String habitWasRestored(String name);
-
-  /// No description provided for @habitWasDeleted.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} deleted'**
-  String habitWasDeleted(String name);
-
-  /// No description provided for @habitAdded.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} added'**
-  String habitAdded(String name);
 
   /// No description provided for @habitAddedFirstOn.
   ///
@@ -4599,18 +4575,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete grade'**
   String get gradesDelete;
-
-  /// No description provided for @gradesDeleted.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} deleted'**
-  String gradesDeleted(String name);
-
-  /// No description provided for @gradesUndo.
-  ///
-  /// In en, this message translates to:
-  /// **'Undo'**
-  String get gradesUndo;
 
   /// No description provided for @gradesSaveFailed.
   ///

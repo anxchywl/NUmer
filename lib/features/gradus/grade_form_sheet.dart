@@ -13,30 +13,14 @@ import 'grades_store.dart';
 
 const int _longestName = 40;
 
-// how the form was left when there is more to do than close it
-sealed class GradeFormResult {
-  const GradeFormResult();
-}
-
-class GradeDeleted extends GradeFormResult {
-  const GradeDeleted(this.work, this.at);
-
-  final CourseWork work;
-  final int at;
-}
-
-class GradeLetterWanted extends GradeFormResult {
-  const GradeLetterWanted();
-}
-
-// null adds a new piece of work
-Future<GradeFormResult?> showGradeForm(
+// null adds a new piece of work, true asks for a final letter instead
+Future<bool?> showGradeForm(
   BuildContext context, {
   required String uid,
   required CourseResult? result,
   required String courseId,
   CourseWork? work,
-}) => showNumerFormSheet<GradeFormResult>(
+}) => showNumerFormSheet<bool>(
   context,
   builder: (_) => _GradeForm(
     uid: uid,
@@ -45,7 +29,6 @@ Future<GradeFormResult?> showGradeForm(
       for (final other in result?.work ?? const <CourseWork>[])
         if (other.id != work?.id) other,
     ],
-    at: result?.work.indexWhere((other) => other.id == work?.id) ?? 0,
     work: work,
   ),
 );
@@ -55,14 +38,12 @@ class _GradeForm extends StatefulWidget {
     required this.uid,
     required this.courseId,
     required this.others,
-    required this.at,
     required this.work,
   });
 
   final String uid;
   final String courseId;
   final List<CourseWork> others;
-  final int at;
   final CourseWork? work;
 
   @override
@@ -127,15 +108,12 @@ class _GradeFormState extends State<_GradeForm> {
         weightOfOthers: widget.others.fold(0, (sum, w) => sum + w.weight),
       );
 
-  Future<void> _run(
-    Future<bool> Function() write,
-    GradeFormResult? left,
-  ) async {
+  Future<void> _run(Future<bool> Function() write) async {
     if (_isSaving) return;
     setState(() => _isSaving = true);
     final kept = await write();
     if (!mounted) return;
-    if (kept) return Navigator.pop(context, left);
+    if (kept) return Navigator.pop(context);
     setState(() {
       _isSaving = false;
       _failure = gradeFailureText(
@@ -169,16 +147,12 @@ class _GradeFormState extends State<_GradeForm> {
         work,
         newSemesterName: semester,
       ),
-      null,
     );
   }
 
   Future<void> _delete(CourseWork work) {
     final store = context.read<GradesStore>();
-    return _run(
-      () => store.deleteWork(widget.uid, widget.courseId, work.id),
-      GradeDeleted(work, widget.at),
-    );
+    return _run(() => store.deleteWork(widget.uid, widget.courseId, work.id));
   }
 
   void _changed() => setState(() => _failure = null);
@@ -210,7 +184,7 @@ class _GradeFormState extends State<_GradeForm> {
         ),
         if (work == null)
           TextButton(
-            onPressed: () => Navigator.pop(context, const GradeLetterWanted()),
+            onPressed: () => Navigator.pop(context, true),
             child: Text(l10n.gradesSetLetter),
           )
         else

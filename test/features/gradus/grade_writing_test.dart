@@ -35,8 +35,8 @@ void main() {
 
   tearDown(() => store.dispose());
 
-  Future<bool> save(CourseWork work, {String course = 'c1', int? at}) =>
-      store.saveWork('u1', course, work, newSemesterName: 'Fall 2026', at: at);
+  Future<bool> save(CourseWork work, {String course = 'c1'}) =>
+      store.saveWork('u1', course, work, newSemesterName: 'Fall 2026');
 
   LocalCourseGrade record([String id = 'c1']) =>
       GradeStorage.courseGrades().singleWhere((r) => r.id == id);
@@ -169,15 +169,13 @@ void main() {
     expect(record().gradeLetter, 'Z');
   });
 
-  test('deleted work comes back where it was', () async {
+  test('deleted work leaves the rest in order', () async {
     for (final id in ['a', 'b', 'c']) {
       await save(_work(id));
     }
     expect(await store.deleteWork('u1', 'c1', 'b'), isTrue);
     expect(record().assignments.map((a) => a.id), ['a', 'c']);
     expect(await store.deleteWork('u1', 'c1', 'b'), isFalse);
-    expect(await save(_work('b'), at: 1), isTrue);
-    expect(record().assignments.map((a) => a.id), ['a', 'b', 'c']);
   });
 
   test('a final letter can be chosen and taken away', () async {

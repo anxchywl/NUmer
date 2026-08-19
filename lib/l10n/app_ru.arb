@@ -617,7 +617,6 @@
   "habitWeekNext": "Следующая неделя",
   "habitWeekLast": "Прошлая неделя",
   "habitCategoryTaken": "Такая категория уже есть",
-  "habitUndo": "Отменить",
   "habitNothingDue": "Ничего",
   "habitReorder": "Изменить порядок привычек",
   "habitRestore": "Вернуть",
@@ -646,30 +645,6 @@
     }
   },
   "habitDeleteBody": "История тоже удалится.",
-  "habitWasRestored": "Привычка «{name}» возвращена",
-  "@habitWasRestored": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "habitWasDeleted": "Привычка «{name}» удалена",
-  "@habitWasDeleted": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "habitAdded": "Привычка «{name}» добавлена",
-  "@habitAdded": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "habitAddedFirstOn": "Добавлено, первый раз {date}",
   "@habitAddedFirstOn": {
     "placeholders": {
@@ -1476,15 +1451,6 @@
   "gradesAddTitle": "Новая оценка",
   "gradesEditTitle": "Изменить оценку",
   "gradesDelete": "Удалить оценку",
-  "gradesDeleted": "Удалено: {name}",
-  "@gradesDeleted": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "gradesUndo": "Вернуть",
   "gradesSaveFailed": "Не удалось сохранить оценку.",
   "gradesStillSyncing": "Синхронизация ещё идёт, попробуйте чуть позже.",
   "gradesNeedCredits": "Чтобы вести оценки, укажите кредиты курса, не больше 24",

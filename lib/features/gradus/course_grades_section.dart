@@ -5,10 +5,8 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/app_toast.dart';
 
 import 'final_letter_sheet.dart';
-import 'grade_failure.dart';
 import 'grade_form_sheet.dart';
 import 'grade_format.dart';
 import 'grade_need.dart';
@@ -145,51 +143,19 @@ class CourseGradesSection extends StatelessWidget {
     CourseResult? result,
     CourseWork? work,
   ) async {
-    final left = await showGradeForm(
+    final wantsLetter = await showGradeForm(
       context,
       uid: uid,
       courseId: course.id,
       result: result,
       work: work,
     );
-    if (!context.mounted) return;
-    switch (left) {
-      case null:
-        return;
-      case GradeLetterWanted():
-        await showFinalLetterSheet(
-          context,
-          uid: uid,
-          courseId: course.id,
-          result: result,
-        );
-      case GradeDeleted():
-        _offerUndo(context, uid, left);
-    }
-  }
-
-  void _offerUndo(BuildContext context, String uid, GradeDeleted deleted) {
-    final l10n = AppLocalizations.of(context)!;
-    final store = context.read<GradesStore>();
-    showAppMessage(
+    if (wantsLetter != true || !context.mounted) return;
+    await showFinalLetterSheet(
       context,
-      l10n.gradesDeleted(deleted.work.name),
-      actionLabel: l10n.gradesUndo,
-      onAction: () async {
-        final kept = await store.saveWork(
-          uid,
-          course.id,
-          deleted.work,
-          at: deleted.at,
-          newSemesterName: semesterNameOn(l10n, DateTime.now()),
-        );
-        if (kept || !context.mounted) return;
-        showAppMessage(
-          context,
-          gradeFailureText(l10n, store, uid: uid, courseId: course.id),
-          isError: true,
-        );
-      },
+      uid: uid,
+      courseId: course.id,
+      result: result,
     );
   }
 }

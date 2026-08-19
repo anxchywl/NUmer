@@ -62,7 +62,7 @@ class _EditHabitSheetState extends State<EditHabitSheet> {
     }
   }
 
-  // asked and undone on the page below, the sheet leaves with the habit
+  // asked on the page below, the sheet leaves with the habit
   Future<void> _delete() async {
     final page = Navigator.of(context).context;
     final wasDeleted = await HabitEditing.of(page)?.askToRemove(widget.habit);

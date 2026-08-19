@@ -1668,9 +1668,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitCategoryTaken => 'Такая категория уже есть';
 
   @override
-  String get habitUndo => 'Отменить';
-
-  @override
   String get habitNothingDue => 'Ничего';
 
   @override
@@ -1696,21 +1693,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get habitDeleteBody => 'История тоже удалится.';
-
-  @override
-  String habitWasRestored(String name) {
-    return 'Привычка «$name» возвращена';
-  }
-
-  @override
-  String habitWasDeleted(String name) {
-    return 'Привычка «$name» удалена';
-  }
-
-  @override
-  String habitAdded(String name) {
-    return 'Привычка «$name» добавлена';
-  }
 
   @override
   String habitAddedFirstOn(String date) {
@@ -2676,14 +2658,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get gradesDelete => 'Удалить оценку';
-
-  @override
-  String gradesDeleted(String name) {
-    return 'Удалено: $name';
-  }
-
-  @override
-  String get gradesUndo => 'Вернуть';
 
   @override
   String get gradesSaveFailed => 'Не удалось сохранить оценку.';

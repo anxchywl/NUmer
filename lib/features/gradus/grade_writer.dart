@@ -35,14 +35,14 @@ class GradeWriter {
 
   final HiveTranscriptReader _reader;
 
-  Future<bool> saveWork(GradePlace place, CourseWork work, {int? at}) =>
+  Future<bool> saveWork(GradePlace place, CourseWork work) =>
       _edit(place, (before) {
         final list = [...before.work];
         final index = list.indexWhere((other) => other.id == work.id);
         if (index >= 0) {
           list[index] = work;
         } else {
-          list.insert((at ?? list.length).clamp(0, list.length), work);
+          list.add(work);
         }
         return (letter: before.letter, work: list);
       });
@@ -59,7 +59,7 @@ class GradeWriter {
     if (record == null || !record.assignments.any((a) => a.id == workId)) {
       return false;
     }
-    // the undo could not be written either
+    // its semester is still on the way from a sync
     if (_awaitsSemester(record)) return false;
     return _put(
       record,

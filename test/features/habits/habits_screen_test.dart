@@ -209,11 +209,8 @@ void main() {
       expect(find.text('Archive'), findsNothing);
     });
 
-    testWidgets('a deleted one comes back whole', (tester) async {
-      final habits = MemoryHabits([
-        make('Read', days: {key(1): 1}),
-        make('Gym'),
-      ]);
+    testWidgets('a deleted one leaves without a message', (tester) async {
+      final habits = MemoryHabits([make('Read'), make('Gym')]);
       await pumpHabits(tester, habits);
 
       await hold(tester, 'Read');
@@ -222,28 +219,9 @@ void main() {
       expect(find.text('Delete Read?'), findsOneWidget);
       await tester.tap(find.text('Delete').last);
       await tester.pumpAndSettle();
+
       expect([for (final habit in habits.all) habit.id], ['Gym']);
-
-      await tester.tap(find.text('Undo'));
-      await tester.pumpAndSettle();
-      expect([for (final habit in habits.all) habit.id], ['Read', 'Gym']);
-      expect(habits.named('Read').last7, {key(1): 1});
-    });
-
-    testWidgets('the message leaves by itself', (tester) async {
-      final habits = MemoryHabits([make('Read')]);
-      await pumpHabits(tester, habits);
-      await hold(tester, 'Read');
-      await tester.tap(find.text('Delete'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Delete').last);
-      await tester.pumpAndSettle();
-      expect(find.text('Undo'), findsOneWidget);
-
-      await tester.pump(const Duration(seconds: 6));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Undo'), findsNothing);
+      expect(find.byType(SnackBar), findsNothing);
     });
   });
 

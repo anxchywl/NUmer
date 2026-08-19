@@ -55,16 +55,6 @@ Habit make(
   connectedCourseIds: courses,
 );
 
-class _Backup implements HabitBackup {
-  _Backup(this.habit, this.index);
-
-  final Habit habit;
-  final int index;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
 // keeps habits in a list and tells every listener, like the real one does with hive
 class MemoryHabits implements HabitService {
   MemoryHabits([List<Habit> habits = const []]) : all = [...habits];
@@ -140,26 +130,10 @@ class MemoryHabits implements HabitService {
       put(habitId, (habit) => habit.copyWith(archived: false));
 
   @override
-  Future<HabitBackup?> deleteHabit(String userId, String habitId) async {
-    final index = all.indexWhere((habit) => habit.id == habitId);
-    final habit = all.removeAt(index);
+  Future<bool> deleteHabit(String userId, String habitId) async {
+    all.removeWhere((habit) => habit.id == habitId);
     tell();
-    return _Backup(habit, index);
-  }
-
-  @override
-  Future<void> restoreHabit(
-    String userId,
-    String habitId,
-    HabitBackup backup,
-  ) async {
-    final (:habit, :index) = switch (backup as _Backup) {
-      _Backup(:final habit, :final index) => (habit: habit, index: index),
-    };
-    all
-      ..removeWhere((other) => other.id == habitId)
-      ..insert(index, habit);
-    tell();
+    return true;
   }
 
   @override
