@@ -576,9 +576,6 @@
   "habitYesNo": "Сделано или нет",
   "habitNumeric": "Количество",
   "habitTime": "Время",
-  "habitTrackingYesNoDescription": "Просто отметьте галочкой",
-  "habitTrackingNumericDescription": "Например, 8 стаканов или 20 страниц",
-  "habitTrackingTimeDescription": "Например, 30 минут",
   "habitComparatorAtLeast": "Не менее",
   "habitComparatorLessThan": "Не больше",
   "habitComparatorExactly": "Ровно",
@@ -586,20 +583,14 @@
   "habitUnitLabel": "Единица",
   "habitUnitHint": "Единица, например страницы",
   "habitPerDay": "в день",
-  "habitMoreOptions": "Ещё настройки",
-  "habitFrequencySpecificTitle": "Определенные дни",
+  "habitFrequencySpecificTitle": "По дням",
   "habitFrequencyDailyDescription": "Выполняйте привычку каждый день без пропусков.",
   "habitFrequencySpecificDescription": "Выберите конкретные дни недели или даты.",
   "habitFrequencyPeriodWeekLabel": "Неделя",
   "habitFrequencyPeriodMonthLabel": "Месяц",
   "habitFrequencyPeriodYearLabel": "Год",
-  "habitFrequencyTimesPerPeriodTitle": "Дней за период",
+  "habitFrequencyTimesPerPeriodTitle": "За период",
   "habitFrequencyTimesPerPeriodDescription": "Укажите, сколько дней в неделю, месяц или год.",
-  "habitFrequencyWorkRestTitle": "Работа / Отдых",
-  "habitFrequencyWorkRestDescription": "Задайте повторяющийся цикл. Работа: дни, когда вы выполняете привычку. Отдых: дни без неё.",
-  "habitWorkLabel": "Работа",
-  "habitRestLabel": "Отдых",
-  "habitChooseTimeRangeTitle": "Выберите период начала",
   "habitSchedulingTitle": "Расписание",
   "habitStartDateLabel": "Дата начала",
   "habitEndDateLabel": "Дата окончания",
@@ -610,7 +601,6 @@
   "habitSelectDatePlaceholder": "Выбрать",
   "habitEditTitle": "Изменить",
   "habitConnectCourse": "Связать курс",
-  "habitCourseSyncHint": "Прогресс синхронизируется, когда вы занимаетесь по этим курсам.",
   "habitArchivedLabel": "В архиве",
   "habitsCalendarTitle": "Календарь",
   "habitCategoryStudy": "Учёба",
@@ -620,14 +610,6 @@
   "habitCategoryHealth": "Здоровье",
   "habitCategoryWork": "Работа",
   "shareFile": "Поделиться файлом",
-  "habitReportSaved": "Сохранено: {path}",
-  "@habitReportSaved": {
-    "placeholders": {
-      "path": {
-        "type": "String"
-      }
-    }
-  },
   "exportSuccess": "Экспорт успешен",
   "exportSuccessMessage": "Ваш файл успешно сохранён",
   "openFile": "Открыть файл",
@@ -853,7 +835,9 @@
   "habitTimesPerWeek": "раз в неделю",
   "habitTimesPerMonth": "раз в месяц",
   "habitTimesPerYear": "раз в год",
-  "habitTimesPerPeriod": "Сколько раз за период",
+  "habitAWeek": "в неделю",
+  "habitAMonth": "в месяц",
+  "habitAYear": "в год",
   "habitNoDays": "Дни не выбраны",
   "habitSeconds": "{count} с",
   "@habitSeconds": {
@@ -929,17 +913,6 @@
     }
   },
   "copiedToClipboard": "Скопировано в буфер обмена",
-  "habitReportFileName": "привычки_{month}_{year}",
-  "@habitReportFileName": {
-    "placeholders": {
-      "month": {
-        "type": "String"
-      },
-      "year": {
-        "type": "int"
-      }
-    }
-  },
   "connectionsTabLabel": "Люди",
   "addPersonTitle": "Добавить человека",
   "editPersonTitle": "Редактировать",
@@ -1240,14 +1213,6 @@
   "homeStudiedToday": "Сегодня учились",
   "homeNotStudiedToday": "Сегодня ещё нет",
   "homeStartStreak": "Начните серию сегодня",
-  "homeStudiedDays": "Занятия в {days} из последних 7 дней",
-  "@homeStudiedDays": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "homeEdit": "Изменить главную",
   "homeAddWidget": "Добавить виджет",
   "homeNoWidgets": "На главной нет виджетов.",

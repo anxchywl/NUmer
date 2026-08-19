@@ -1428,16 +1428,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitTime => 'Время';
 
   @override
-  String get habitTrackingYesNoDescription => 'Просто отметьте галочкой';
-
-  @override
-  String get habitTrackingNumericDescription =>
-      'Например, 8 стаканов или 20 страниц';
-
-  @override
-  String get habitTrackingTimeDescription => 'Например, 30 минут';
-
-  @override
   String get habitComparatorAtLeast => 'Не менее';
 
   @override
@@ -1459,10 +1449,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitPerDay => 'в день';
 
   @override
-  String get habitMoreOptions => 'Ещё настройки';
-
-  @override
-  String get habitFrequencySpecificTitle => 'Определенные дни';
+  String get habitFrequencySpecificTitle => 'По дням';
 
   @override
   String get habitFrequencyDailyDescription =>
@@ -1482,27 +1469,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitFrequencyPeriodYearLabel => 'Год';
 
   @override
-  String get habitFrequencyTimesPerPeriodTitle => 'Дней за период';
+  String get habitFrequencyTimesPerPeriodTitle => 'За период';
 
   @override
   String get habitFrequencyTimesPerPeriodDescription =>
       'Укажите, сколько дней в неделю, месяц или год.';
-
-  @override
-  String get habitFrequencyWorkRestTitle => 'Работа / Отдых';
-
-  @override
-  String get habitFrequencyWorkRestDescription =>
-      'Задайте повторяющийся цикл. Работа: дни, когда вы выполняете привычку. Отдых: дни без неё.';
-
-  @override
-  String get habitWorkLabel => 'Работа';
-
-  @override
-  String get habitRestLabel => 'Отдых';
-
-  @override
-  String get habitChooseTimeRangeTitle => 'Выберите период начала';
 
   @override
   String get habitSchedulingTitle => 'Расписание';
@@ -1533,10 +1504,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get habitConnectCourse => 'Связать курс';
-
-  @override
-  String get habitCourseSyncHint =>
-      'Прогресс синхронизируется, когда вы занимаетесь по этим курсам.';
 
   @override
   String get habitArchivedLabel => 'В архиве';
@@ -1661,16 +1628,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shareFile => 'Поделиться файлом';
-
-  @override
-  String habitReportSaved(String path) {
-    return 'Сохранено: $path';
-  }
-
-  @override
-  String habitReportFileName(String month, int year) {
-    return 'привычки_${month}_$year';
-  }
 
   @override
   String get exportSuccess => 'Экспорт успешен';
@@ -1927,7 +1884,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get habitTimesPerYear => 'раз в год';
 
   @override
-  String get habitTimesPerPeriod => 'Сколько раз за период';
+  String get habitAWeek => 'в неделю';
+
+  @override
+  String get habitAMonth => 'в месяц';
+
+  @override
+  String get habitAYear => 'в год';
 
   @override
   String get habitNoDays => 'Дни не выбраны';
@@ -2352,11 +2315,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homeStartStreak => 'Начните серию сегодня';
-
-  @override
-  String homeStudiedDays(int days) {
-    return 'Занятия в $days из последних 7 дней';
-  }
 
   @override
   String get homeEdit => 'Изменить главную';

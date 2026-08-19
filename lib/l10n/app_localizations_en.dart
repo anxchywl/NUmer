@@ -1421,15 +1421,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get habitTime => 'Time';
 
   @override
-  String get habitTrackingYesNoDescription => 'Just tick it off';
-
-  @override
-  String get habitTrackingNumericDescription => 'Like 8 glasses or 20 pages';
-
-  @override
-  String get habitTrackingTimeDescription => 'Like 30 minutes';
-
-  @override
   String get habitComparatorAtLeast => 'At least';
 
   @override
@@ -1449,9 +1440,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get habitPerDay => 'per day';
-
-  @override
-  String get habitMoreOptions => 'More options';
 
   @override
   String get habitFrequencySpecificTitle => 'Specific days';
@@ -1479,23 +1467,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get habitFrequencyTimesPerPeriodDescription =>
       'Set how many days within a week, month, or year.';
-
-  @override
-  String get habitFrequencyWorkRestTitle => 'Work / Rest';
-
-  @override
-  String get habitFrequencyWorkRestDescription =>
-      'Set a repeating cycle. Work is days when you do the habit, rest is days off.';
-
-  @override
-  String get habitWorkLabel => 'Work';
-
-  @override
-  String get habitRestLabel => 'Rest';
-
-  @override
-  String get habitChooseTimeRangeTitle =>
-      'Choose the time range when you want to start';
 
   @override
   String get habitSchedulingTitle => 'Scheduling';
@@ -1526,10 +1497,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get habitConnectCourse => 'Connect course';
-
-  @override
-  String get habitCourseSyncHint =>
-      'Syncs progress when you study for these courses.';
 
   @override
   String get habitArchivedLabel => 'Archived';
@@ -1654,16 +1621,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareFile => 'Share file';
-
-  @override
-  String habitReportSaved(String path) {
-    return 'Saved to: $path';
-  }
-
-  @override
-  String habitReportFileName(String month, int year) {
-    return 'habits_${month}_$year';
-  }
 
   @override
   String get exportSuccess => 'Export successful';
@@ -1896,7 +1853,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get habitTimesPerYear => 'times per year';
 
   @override
-  String get habitTimesPerPeriod => 'Times per period';
+  String get habitAWeek => 'a week';
+
+  @override
+  String get habitAMonth => 'a month';
+
+  @override
+  String get habitAYear => 'a year';
 
   @override
   String get habitNoDays => 'No days chosen';
@@ -2320,11 +2283,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeStartStreak => 'Study today to start your streak';
-
-  @override
-  String homeStudiedDays(int days) {
-    return 'Studied on $days of the last 7 days';
-  }
 
   @override
   String get homeEdit => 'Edit Home';
