@@ -66,6 +66,8 @@ class HabitFrequencyStep extends StatelessWidget {
     HabitFrequencyType.specificDays => l10n.habitFrequencySpecificDescription,
     HabitFrequencyType.repeatsInPeriod =>
       l10n.habitFrequencyTimesPerPeriodDescription,
+    // made before, shown until another is chosen
+    HabitFrequencyType.interval => habitRule(l10n, form.edited()),
     _ => l10n.habitFrequencyDailyDescription,
   };
 

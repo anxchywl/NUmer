@@ -19,6 +19,7 @@ class ModeSwitch extends StatelessWidget {
   });
 
   final List<String> labels;
+  // below zero while none of them is chosen
   final int selected;
   final ValueChanged<int> onSelect;
 
@@ -71,7 +72,6 @@ class ModeSwitch extends StatelessWidget {
   }
 
   Widget _bar(BuildContext context, List<double> slots) {
-    final before = slots.take(selected).fold(0.0, (sum, slot) => sum + slot);
     return SizedBox(
       height: _height,
       child: Stack(
@@ -86,15 +86,19 @@ class ModeSwitch extends StatelessWidget {
                 ),
             ],
           ),
-          Positioned.fill(
-            top: null,
-            bottom: NumerSpace.xs,
-            child: IgnorePointer(child: _mark(before + slots[selected] / 2)),
-          ),
+          if (selected >= 0)
+            Positioned.fill(
+              top: null,
+              bottom: NumerSpace.xs,
+              child: IgnorePointer(child: _mark(_centre(slots))),
+            ),
         ],
       ),
     );
   }
+
+  double _centre(List<double> slots) =>
+      slots.take(selected).fold(slots[selected] / 2, (sum, slot) => sum + slot);
 
   Widget _mark(double centre) => SpringValue(
     value: centre,

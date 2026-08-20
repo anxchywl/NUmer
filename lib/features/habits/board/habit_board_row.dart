@@ -330,17 +330,19 @@ class _HabitBoardRowState extends State<HabitBoardRow>
   Widget _view(Habit habit) {
     final isEditing = _board.isEditing;
     final isFuture = isFutureDate(_board.day);
+    final then = habit.asOf(_board.day);
     final amount = habit.amountOn(_board.day);
-    var share = habit.isMet(amount) ? 1.0 : habit.shareOf(amount);
+    var share = then.isMet(amount) ? 1.0 : then.shareOf(amount);
     if (_isSliding) {
-      final to = _dx > 0 ? 1.0 : habit.shareOf(widget.actions.takenBack(habit));
+      final to = _dx > 0 ? 1.0 : then.shareOf(widget.actions.takenBack(habit));
       share = lerpDouble(share, to, min(1, _dx.abs() / _swipeFar))!;
     }
     return HabitRowView(
-      habit: habit,
+      // the list being edited shows what the habit asks for from now on
+      habit: isEditing ? habit : then,
       amount: amount,
       share: share,
-      isDone: habit.isMet(amount) && !(_isSliding && _dx < 0),
+      isDone: then.isMet(amount) && !(_isSliding && _dx < 0),
       isDue: _board.isDue(widget.id),
       isEditing: isEditing,
       isFuture: isFuture && !isEditing,

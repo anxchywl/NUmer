@@ -28,13 +28,14 @@ Future<void> toggleHabit(
   if (uid == null) return;
 
   final logged = habit.last7[dateKey(date)];
-  if (habit.type == HabitType.yesNo) {
+  final then = habit.asOf(date);
+  if (then.type == HabitType.yesNo) {
     return logHabit(context, habit, date, logged == null ? 1 : 0);
   }
   await showHabitSheet<void>(
     context,
     HabitLoggingSheet(
-      habit: habit,
+      habit: then,
       date: date,
       userId: uid,
       initialValue: logged,
