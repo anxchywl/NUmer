@@ -10,14 +10,17 @@ import 'habit_log.dart';
 
 // studying a course moves the habits that are connected to it
 mixin HabitCourseSync on HabitLog {
+  // as that day knows them, an edited habit may have been of another type
   Future<List<Habit>> _connected(
     String uid,
     String courseId,
     HabitType type,
+    DateTime day,
   ) async => [
     for (final habit in await getHabits(uid))
-      if (habit.type == type && habit.connectedCourseIds.contains(courseId))
-        habit,
+      if (habit.ruleOn(day).type == type &&
+          habit.connectedCourseIds.contains(courseId))
+        habit.asOf(day),
   ];
 
   ({double amount, double? manual}) _logged(Habit habit, DateTime day) {
@@ -37,12 +40,17 @@ mixin HabitCourseSync on HabitLog {
   }) => inTurn(() async {
     if (deltaSeconds == 0) return;
     final day = date.startOfDay;
-    for (final habit in await _connected(userId, courseId, HabitType.yesNo)) {
+    for (final habit in await _connected(
+      userId,
+      courseId,
+      HabitType.yesNo,
+      day,
+    )) {
       if (!habit.isScheduledFor(day)) continue;
       if (habit.isMet(_logged(habit, day).amount)) continue;
       if (!isOpenFor(userId)) return;
       await writeDay(userId, habit, day, habit.targetValue);
-      await recalculateStreak(userId, habit);
+      await recalculateStreak(userId, habit.id);
     }
     changed();
   });
@@ -53,13 +61,18 @@ mixin HabitCourseSync on HabitLog {
     DateTime date,
   ) => inTurn(() async {
     final day = date.startOfDay;
-    for (final habit in await _connected(userId, courseId, HabitType.yesNo)) {
+    for (final habit in await _connected(
+      userId,
+      courseId,
+      HabitType.yesNo,
+      day,
+    )) {
       if (_logged(habit, day).amount <= 0) continue;
       // another connected course may still hold it
-      if (await studiedSeconds(habit, day) > 0) continue;
+      if (await studiedSeconds(habit.connectedCourseIds, day) > 0) continue;
       if (!isOpenFor(userId)) return;
       await writeDay(userId, habit, day, 0);
-      await recalculateStreak(userId, habit);
+      await recalculateStreak(userId, habit.id);
     }
   });
 
@@ -69,7 +82,12 @@ mixin HabitCourseSync on HabitLog {
     DateTime date, {
     double? knownDelta,
   }) => inTurn(() async {
-    for (final habit in await _connected(userId, courseId, HabitType.time)) {
+    for (final habit in await _connected(
+      userId,
+      courseId,
+      HabitType.time,
+      date,
+    )) {
       if (!habit.isScheduledFor(date)) continue;
       await _syncTime(userId, habit, date, knownDelta);
     }
@@ -80,7 +98,7 @@ mixin HabitCourseSync on HabitLog {
     Habit habit,
     DateTime date, {
     double? knownDelta,
-  }) => inTurn(() => _syncTime(userId, habit, date, knownDelta));
+  }) => inTurn(() => _syncTime(userId, habit.asOf(date), date, knownDelta));
 
   Future<void> _syncTime(
     String uid,
@@ -91,13 +109,13 @@ mixin HabitCourseSync on HabitLog {
     if (habit.type != HabitType.time) return;
     final day = date.startOfDay;
     final (:amount, :manual) = _logged(habit, day);
-    final studied = await studiedSeconds(habit, day);
+    final studied = await studiedSeconds(habit.connectedCourseIds, day);
     if (!isOpenFor(uid)) return;
     // older entries do not say how much was typed in, so it is what sessions do not explain
     final typed = manual ?? max(0.0, amount - (studied - (knownDelta ?? 0)));
     final total = typed + studied;
     if (total <= 0 && amount <= 0) return;
     await writeDay(uid, habit, day, total, manual: typed);
-    await recalculateStreak(uid, habit);
+    await recalculateStreak(uid, habit.id);
   }
 }

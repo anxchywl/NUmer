@@ -1,15 +1,12 @@
+import 'dart:math';
+
 import 'package:numer_app/core/data/calendar_days.dart';
 
 import '../habit_dates.dart';
 import '../models/habit.dart';
+import '../models/habit_rule.dart';
 
 typedef HabitStreaks = ({int current, int longest});
-
-DateTime? _parseKey(String key) {
-  final parts = key.split('-').map(int.tryParse).toList();
-  if (parts.length != 3 || parts.contains(null)) return null;
-  return DateTime(parts[0]!, parts[1]!, parts[2]!);
-}
 
 // the keys are the days on which the habit was done
 HabitStreaks habitStreaks(
@@ -18,75 +15,118 @@ HabitStreaks habitStreaks(
   DateTime today, {
   bool mondayFirst = true,
 }) {
-  final days = [for (final key in doneKeys) ?_parseKey(key)]..sort();
+  final days = [for (final key in doneKeys) ?DateTime.tryParse(key)]..sort();
   var start = habit.startDate.startOfDay;
   // days logged before the start still count
   if (days.isNotEmpty && days.first.isBefore(start)) start = days.first;
-  final isByPeriod =
-      habit.frequencyType == HabitFrequencyType.repeatsInPeriod &&
-      habit.frequencyGoal != null;
-  return isByPeriod
-      ? _periodStreaks(habit, days, start, today, mondayFirst)
-      : _dayStreaks(habit, doneKeys, start, today);
+  final walk = _Walk(habit, doneKeys, start, today, mondayFirst);
+  // counted in what the habit asks for today, days or periods
+  final rule = habit.ruleOn(today);
+  return rule.isByPeriod ? walk.periods(rule.period, days) : walk.days();
 }
 
-HabitStreaks _dayStreaks(
-  Habit habit,
-  Set<String> doneKeys,
-  DateTime start,
-  DateTime today,
-) {
-  var run = 0;
-  var longest = 0;
-  for (var day = start; !day.isAfter(today); day = day.addDays(1)) {
-    if (!habit.isScheduledFor(day)) continue;
-    if (doneKeys.contains(dateKey(day))) {
-      run++;
-      if (run > longest) longest = run;
-    } else if (day != today) {
-      // today is still open
-      run = 0;
-    }
-  }
-  return (current: run, longest: longest);
-}
+class _Walk {
+  _Walk(this.habit, this.doneKeys, this.start, this.today, this.mondayFirst);
 
-HabitStreaks _periodStreaks(
-  Habit habit,
-  List<DateTime> days,
-  DateTime start,
-  DateTime today,
-  bool mondayFirst,
-) {
-  final period = habit.frequencyPeriod;
-  final goal = habit.frequencyGoal ?? 1;
-  final counts = <DateTime, int>{};
-  for (final day in days) {
-    final first = periodStart(period, day, mondayFirst: mondayFirst);
-    counts[first] = (counts[first] ?? 0) + 1;
-  }
-  final ended = habit.endDate?.startOfDay;
-  final isOver = ended != null && ended.isBefore(today);
-  final now = periodStart(
-    period,
-    isOver ? ended : today,
-    mondayFirst: mondayFirst,
-  );
-  // the last period is judged only when it was a whole one
-  final isOpen = !isOver || nextPeriod(period, now).isAfter(ended.addDays(1));
-  var run = 0;
-  var longest = 0;
-  var at = periodStart(period, start, mondayFirst: mondayFirst);
-  while (!at.isAfter(now)) {
-    if ((counts[at] ?? 0) >= goal) {
-      run++;
-      if (run > longest) longest = run;
-    } else if (at != now || !isOpen) {
-      run = 0;
+  final Habit habit;
+  final Set<String> doneKeys;
+  final DateTime start;
+  final DateTime today;
+  final bool mondayFirst;
+  int _run = 0;
+  int _longest = 0;
+
+  void _keep() => _longest = max(_longest, ++_run);
+  void _break() => _run = 0;
+
+  bool _isDone(DateTime day) => doneKeys.contains(dateKey(day));
+
+  HabitStreaks days() {
+    for (var day = start; !day.isAfter(today); day = day.addDays(1)) {
+      if (!habit.isScheduledFor(day)) continue;
+      if (_isDone(day)) _keep();
+      if (_isMissed(day)) _break();
     }
-    at = nextPeriod(period, at);
+    return (current: _run, longest: _longest);
   }
-  return (current: run, longest: longest);
+
+  // today is still open, and a period is judged on its last day
+  bool _isMissed(DateTime day) {
+    if (day == today) return false;
+    final rule = habit.ruleOn(day);
+    if (!rule.isByPeriod) return !_isDone(day);
+    final first = periodStart(rule.period, day, mondayFirst: mondayFirst);
+    if (nextPeriod(rule.period, first) != day.addDays(1)) return false;
+    // one that began or changed halfway is not judged
+    if (first.isBefore(start) || !_isAlike(habit.ruleOn(first), rule)) {
+      return false;
+    }
+    var done = 0;
+    for (var at = first; !at.isAfter(day); at = at.addDays(1)) {
+      if (_isDone(at)) done++;
+    }
+    return done < rule.goal!;
+  }
+
+  static bool _isAlike(HabitRule a, HabitRule b) =>
+      a.isByPeriod && a.period == b.period;
+
+  HabitStreaks periods(HabitPeriod period, List<DateTime> days) {
+    final counts = <DateTime, int>{};
+    for (final day in days) {
+      final first = periodStart(period, day, mondayFirst: mondayFirst);
+      counts[first] = (counts[first] ?? 0) + 1;
+    }
+    final ended = habit.endDate?.startOfDay;
+    final isOver = ended != null && ended.isBefore(today);
+    final now = periodStart(
+      period,
+      isOver ? ended : today,
+      mondayFirst: mondayFirst,
+    );
+    // the last period is judged only when it was a whole one
+    final isOpen = !isOver || nextPeriod(period, now).isAfter(ended.addDays(1));
+    var at = periodStart(period, start, mondayFirst: mondayFirst);
+    while (!at.isAfter(now)) {
+      final next = nextPeriod(period, at);
+      final (:goal, :isMissed) = _asked(period, at, next);
+      final count = counts[at] ?? 0;
+      if (goal == null ? count > 0 && !isMissed : count >= goal) {
+        _keep();
+      } else if (isMissed && (at != now || !isOpen)) {
+        _break();
+      }
+      at = next;
+    }
+    return (current: _run, longest: _longest);
+  }
+
+  // what a period was asked, one without a goal of its own by its days
+  ({int? goal, bool isMissed}) _asked(
+    HabitPeriod period,
+    DateTime from,
+    DateTime to,
+  ) {
+    if (habit.previousRules.isEmpty) {
+      return (goal: habit.rule.goal, isMissed: true);
+    }
+    int? goal;
+    var isWhole = true;
+    var isMissed = false;
+    for (var day = from; day.isBefore(to); day = day.addDays(1)) {
+      final rule = habit.ruleOn(day);
+      if (rule.isByPeriod && rule.period == period) {
+        // the easier of two goals, an edit takes nothing away
+        goal = min(goal ?? rule.goal!, rule.goal!);
+        continue;
+      }
+      isWhole = false;
+      if (day.isBefore(today) && habit.isScheduledFor(day) && _isMissed(day)) {
+        isMissed = true;
+      }
+    }
+    return (goal: goal, isMissed: goal == null ? isMissed : isWhole);
+  }
 }
 
 DateTime periodStart(

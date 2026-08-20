@@ -145,7 +145,7 @@ void main() {
     expect(find.text('17.75% of the grade is left after this'), findsOneWidget);
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
-    final (course, work, _) = grades.saved.single;
+    final (course, work) = grades.saved.single;
     expect(course, 'Calculus II');
     expect(
       (work.name, work.score, work.outOf, work.weight),
@@ -214,39 +214,14 @@ void main() {
     expect(_button(tester).onPressed, isNotNull);
   });
 
-  testWidgets('deleted work can be brought back to its place', (tester) async {
-    final grades = await pump(tester);
+  testWidgets('deleted work leaves without a message', (tester) async {
+    await pump(tester);
     await tester.tap(find.text('Midterm 1'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete grade'));
     await tester.pumpAndSettle();
     expect(find.text('Midterm 1'), findsNothing);
-    expect(find.text('Midterm 1 deleted'), findsOneWidget);
-    await tester.tap(find.text('Undo'));
-    await tester.pumpAndSettle();
-    final (_, work, at) = grades.saved.single;
-    expect((work.name, work.score, at), ('Midterm 1', 92, 2));
-  });
-
-  testWidgets('a refused undo says why', (tester) async {
-    for (final (isAwaiting, text) in [
-      (true, 'Still syncing, try again in a moment.'),
-      (false, 'Could not save the grade.'),
-    ]) {
-      await tester.pumpWidget(const SizedBox());
-      final grades = await pump(tester);
-      await tester.tap(find.text('Midterm 1'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Delete grade'));
-      await tester.pumpAndSettle();
-      grades
-        ..refuses = true
-        ..isAwaiting = isAwaiting;
-      await tester.tap(find.text('Undo'));
-      await tester.pumpAndSettle();
-
-      expect(find.text(text), findsOneWidget);
-    }
+    expect(find.byType(SnackBar), findsNothing);
   });
 
   testWidgets('grades that wait for their semester say so', (tester) async {

@@ -157,10 +157,11 @@ class _HabitsScreenState extends State<HabitsScreen>
   void _finish(Habit habit) {
     final amount = habit.amountOn(_selected);
     // what passed a limit is not finished by taking it back
-    if (habit.isMet(amount) || amount > habit.targetValue) return;
+    final then = habit.asOf(_selected);
+    if (then.isMet(amount) || amount > then.targetValue) return;
     HapticFeedback.lightImpact();
     _before[_slot(habit)] = amount;
-    logHabit(context, habit, _selected, habit.targetValue);
+    logHabit(context, habit, _selected, then.targetValue);
   }
 
   void _takeBack(Habit habit) {
@@ -171,9 +172,10 @@ class _HabitsScreenState extends State<HabitsScreen>
 
   double _takenBack(Habit habit) {
     final amount = habit.amountOn(_selected);
-    if (habit.type == HabitType.numeric) return amount > 1 ? amount - 1 : 0;
+    final then = habit.asOf(_selected);
+    if (then.type == HabitType.numeric) return amount > 1 ? amount - 1 : 0;
     final before = _before[_slot(habit)] ?? 0;
-    return habit.isMet(amount) && !habit.isMet(before) ? before : 0;
+    return then.isMet(amount) && !then.isMet(before) ? before : 0;
   }
 
   void _stepBack() =>

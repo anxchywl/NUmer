@@ -110,10 +110,10 @@ class _HabitWeekCardState extends State<HabitWeekCard> {
   Widget _day(BuildContext context, DateTime day) {
     final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
-    final habit = widget.habit;
+    final habit = widget.habit.asOf(day);
     final amount = habit.amountOn(day);
     final isDone = habit.isMet(amount);
-    final isDue = habit.isScheduledFor(day);
+    final isDue = widget.habit.isScheduledFor(day);
     final canLog = isDue && !day.isAfter(widget.today);
     final isToday = day == widget.today;
     final state = isDone

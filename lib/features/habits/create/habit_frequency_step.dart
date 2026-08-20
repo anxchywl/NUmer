@@ -11,90 +11,77 @@ import '../models/habit.dart';
 import '../widgets/habit_text.dart';
 import 'habit_form.dart';
 import 'habit_form_parts.dart';
+import 'habit_period_turner.dart';
 
 const _cell = 44.0;
-const _periods = [HabitPeriod.week, HabitPeriod.month, HabitPeriod.year];
+
+// a cycle of work and rest is still kept, but no longer made
+const _frequencies = [
+  HabitFrequencyType.daily,
+  HabitFrequencyType.specificDays,
+  HabitFrequencyType.repeatsInPeriod,
+];
 
 class HabitFrequencyStep extends StatelessWidget {
   const HabitFrequencyStep({
     super.key,
     required this.form,
-    required this.focus,
     required this.weekStart,
     required this.onAddDate,
   });
 
   final HabitForm form;
-  final NumerSheetFocusMode focus;
   final WeekStart weekStart;
   final VoidCallback onAddDate;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isTyping = focus.hidesChrome;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!isTyping) ...[
-          HabitChoices(
-            children: [
-              for (final (type, label) in [
-                (HabitFrequencyType.daily, l10n.habitFrequencyEveryDay),
-                (
-                  HabitFrequencyType.specificDays,
-                  l10n.habitFrequencySpecificTitle,
-                ),
-                (
-                  HabitFrequencyType.repeatsInPeriod,
-                  l10n.habitFrequencyTimesPerPeriodTitle,
-                ),
-                (HabitFrequencyType.interval, l10n.habitFrequencyWorkRestTitle),
-              ])
-                HabitChoice(
-                  label: label,
-                  isSelected: type == form.frequency,
-                  onTap: () => form.change(() => form.frequency = type),
-                ),
-            ],
-          ),
-          HabitHint(_hint(l10n)),
-        ],
+        ModeSwitch(
+          labels: [
+            l10n.habitFrequencyEveryDay,
+            l10n.habitFrequencySpecificTitle,
+            l10n.habitFrequencyTimesPerPeriodTitle,
+          ],
+          selected: _frequencies.indexOf(form.frequency),
+          onSelect: (index) {
+            HapticFeedback.selectionClick();
+            form.change(() => form.frequency = _frequencies[index]);
+          },
+        ),
+        HabitHint(_hint(l10n), textAlign: TextAlign.center),
         switch (form.frequency) {
-          HabitFrequencyType.daily => const SizedBox.shrink(),
           HabitFrequencyType.specificDays => _specific(context, l10n),
           HabitFrequencyType.repeatsInPeriod => _perPeriod(context, l10n),
-          HabitFrequencyType.interval => _cycle(context, l10n),
+          _ => const SizedBox.shrink(),
         },
       ],
     );
   }
 
   String _hint(AppLocalizations l10n) => switch (form.frequency) {
-    HabitFrequencyType.daily => l10n.habitFrequencyDailyDescription,
     HabitFrequencyType.specificDays => l10n.habitFrequencySpecificDescription,
     HabitFrequencyType.repeatsInPeriod =>
       l10n.habitFrequencyTimesPerPeriodDescription,
-    HabitFrequencyType.interval => l10n.habitFrequencyWorkRestDescription,
+    // made before, shown until another is chosen
+    HabitFrequencyType.interval => habitRule(l10n, form.edited()),
+    _ => l10n.habitFrequencyDailyDescription,
   };
-
-  Widget _periodSwitch(AppLocalizations l10n) => ModeSwitch(
-    labels: [
-      l10n.habitFrequencyPeriodWeekLabel,
-      l10n.habitFrequencyPeriodMonthLabel,
-      l10n.habitFrequencyPeriodYearLabel,
-    ],
-    selected: _periods.indexOf(form.period),
-    onSelect: (index) {
-      HapticFeedback.selectionClick();
-      form.setPeriod(_periods[index]);
-    },
-  );
 
   Widget _specific(BuildContext context, AppLocalizations l10n) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      _periodSwitch(l10n),
+      HabitPeriodTurner(
+        form: form,
+        labels: [
+          l10n.habitFrequencyPeriodWeekLabel,
+          l10n.habitFrequencyPeriodMonthLabel,
+          l10n.habitFrequencyPeriodYearLabel,
+        ],
+      ),
       const SizedBox(height: NumerSpace.sm),
       switch (form.period) {
         HabitPeriod.week => _weekDays(context, l10n),
@@ -199,90 +186,56 @@ class HabitFrequencyStep extends StatelessWidget {
     ],
   );
 
-  Widget _perPeriod(BuildContext context, AppLocalizations l10n) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (!focus.hidesChrome) ...[
-        _periodSwitch(l10n),
-        const SizedBox(height: NumerSpace.md),
-      ],
-      Row(
-        children: [
-          SizedBox(
-            width: 80,
-            child: HabitField(
-              key: const ValueKey('frequency_goal_input'),
-              controller: form.goal,
-              focusNode: focus.nodeFor('goal'),
-              hint: '0',
-              label: l10n.habitTimesPerPeriod,
-              isNumber: true,
-              maxDigits: 3,
-              textAlign: TextAlign.center,
-              onChanged: form.clampGoal,
+  Widget _perPeriod(BuildContext context, AppLocalizations l10n) {
+    final unit = switch (form.period) {
+      HabitPeriod.week => l10n.habitTimesPerWeek,
+      HabitPeriod.month => l10n.habitTimesPerMonth,
+      HabitPeriod.year => l10n.habitTimesPerYear,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: NumerSpace.sm),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _step(context, Icons.remove_rounded, l10n.habitFewerUnit(unit), -1),
+            SizedBox(
+              width: MediaQuery.textScalerOf(context).scale(96),
+              child: Text(
+                '${form.goal}',
+                textAlign: TextAlign.center,
+                style: context.text.figureLarge,
+              ),
             ),
-          ),
-          const SizedBox(width: NumerSpace.md),
-          Expanded(
-            child: Text(switch (form.period) {
-              HabitPeriod.week => l10n.habitTimesPerWeek,
-              HabitPeriod.month => l10n.habitTimesPerMonth,
-              HabitPeriod.year => l10n.habitTimesPerYear,
-            }, style: context.text.item),
-          ),
-        ],
-      ),
-    ],
-  );
-
-  Widget _cycle(BuildContext context, AppLocalizations l10n) => Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      if (!focus.hides('work')) ...[
-        Flexible(child: Text(l10n.habitWorkLabel, style: context.text.item)),
-        const SizedBox(width: NumerSpace.md),
-        _cycleField(
-          const ValueKey('work_days_input'),
-          form.work,
-          'work',
-          l10n.habitWorkLabel,
-          () => focus.moveTo('rest'),
+            _step(context, Icons.add_rounded, l10n.habitMoreUnit(unit), 1),
+          ],
+        ),
+        HabitPeriodTurner(
+          form: form,
+          labels: [l10n.habitAWeek, l10n.habitAMonth, l10n.habitAYear],
         ),
       ],
-      if (!focus.hidesChrome) const SizedBox(width: NumerSpace.md),
-      if (!focus.hides('rest')) ...[
-        _cycleField(
-          const ValueKey('rest_days_input'),
-          form.rest,
-          'rest',
-          l10n.habitRestLabel,
-          null,
-        ),
-        const SizedBox(width: NumerSpace.md),
-        Flexible(child: Text(l10n.habitRestLabel, style: context.text.item)),
-      ],
-    ],
-  );
+    );
+  }
 
-  Widget _cycleField(
-    Key key,
-    TextEditingController controller,
-    String id,
-    String label,
-    VoidCallback? onNext,
-  ) => SizedBox(
-    width: 80,
-    child: HabitField(
-      key: key,
-      controller: controller,
-      focusNode: focus.nodeFor(id),
-      hint: '0',
+  // held, it runs on by itself
+  Widget _step(BuildContext context, IconData icon, String label, int by) {
+    final next = form.goal + by;
+    final canStep = next >= 1 && next <= form.maxGoal;
+    return HabitHoldButton(
       label: label,
-      isNumber: true,
-      maxDigits: 3,
-      textAlign: TextAlign.center,
-      onChanged: form.clampCycle,
-      onNext: onNext,
-    ),
-  );
+      onStep: canStep ? () => form.stepGoal(by) : null,
+      child: SizedBox.square(
+        dimension: 56,
+        child: Icon(
+          icon,
+          size: 28,
+          color: Theme.of(
+            context,
+          ).colorScheme.primary.withValues(alpha: canStep ? 1 : 0.38),
+        ),
+      ),
+    );
+  }
 }

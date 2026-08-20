@@ -4,7 +4,7 @@ import 'habit_library.dart';
 import 'habit_log.dart';
 import 'habit_store.dart';
 
-export 'habit_library.dart' show HabitBackup, HabitLimitReached, maxHabits;
+export 'habit_library.dart' show HabitLimitReached, maxHabits;
 
 class HabitService extends HabitStore
     with HabitCategories, HabitLog, HabitCourseSync, HabitLibrary {}

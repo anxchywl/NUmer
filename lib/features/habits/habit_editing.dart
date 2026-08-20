@@ -19,7 +19,7 @@ import 'widgets/habits_due_on.dart';
 // days to look ahead for the first one, 29 february may be four years away
 const _searched = 1500;
 
-// changes to a whole habit, each can be taken back from its message
+// changes to a whole habit
 class HabitEditing {
   HabitEditing._(this._context, this._service, this._uid);
 
@@ -36,18 +36,7 @@ class HabitEditing {
 
   AppLocalizations get _l10n => AppLocalizations.of(_context)!;
 
-  void _tell(String message, Future<void> Function() undo) {
-    if (!_context.mounted) return;
-    ScaffoldMessenger.of(_context).hideCurrentSnackBar();
-    showAppMessage(
-      _context,
-      message,
-      actionLabel: _l10n.habitUndo,
-      onAction: undo,
-    );
-  }
-
-  // a habit that starts later would seem lost without its first day
+  // a habit that is not due today would seem lost without its first day
   void tellAdded(Habit habit, WeekStart weekStart) {
     if (!_context.mounted) return;
     final today = DateTime.now().startOfDay;
@@ -55,21 +44,19 @@ class HabitEditing {
       _searched,
       today.addDays,
     ).where((day) => isHabitDueOn(habit, day, weekStart)).firstOrNull;
-    _tell(switch (first) {
-      null => _l10n.habitAddedNoDays,
-      _ when first == today => _l10n.habitAdded(habit.name),
-      _ => _l10n.habitAddedFirstOn(habitShortDay(_l10n, first)),
-    }, () => _service.deleteHabit(_uid, habit.id));
+    if (first == today) return;
+    showAppMessage(
+      _context,
+      first == null
+          ? _l10n.habitAddedNoDays
+          : _l10n.habitAddedFirstOn(habitShortDay(_l10n, first)),
+    );
   }
 
   // only habits archived by an older version can come back
   Future<void> restore(Habit habit) async {
     HapticFeedback.lightImpact();
     await _service.unarchiveHabit(_uid, habit.id);
-    _tell(
-      _l10n.habitWasRestored(habit.name),
-      () => _service.archiveHabit(_uid, habit.id),
-    );
   }
 
   // true once the habit is deleted
@@ -84,10 +71,6 @@ class HabitEditing {
       ],
     );
     if (answer != true || !_context.mounted) return false;
-    final message = l10n.habitWasDeleted(habit.name);
-    final backup = await _service.deleteHabit(_uid, habit.id);
-    if (backup == null) return false;
-    _tell(message, () => _service.restoreHabit(_uid, habit.id, backup));
-    return true;
+    return _service.deleteHabit(_uid, habit.id);
   }
 }

@@ -19,7 +19,7 @@ class FakeGrades extends ChangeNotifier implements GradesStore {
   String? chosen;
   bool refuses = false;
   bool isAwaiting = false;
-  final saved = <(String, CourseWork, int?)>[];
+  final saved = <(String, CourseWork)>[];
   final letters = <(String, String?)>[];
   final semesterChoices = <String?>[];
 
@@ -56,10 +56,9 @@ class FakeGrades extends ChangeNotifier implements GradesStore {
     String courseId,
     CourseWork work, {
     required String newSemesterName,
-    int? at,
   }) async {
     if (refuses) return false;
-    saved.add((courseId, work, at));
+    saved.add((courseId, work));
     return true;
   }
 

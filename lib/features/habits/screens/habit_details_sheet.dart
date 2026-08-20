@@ -101,7 +101,7 @@ class _HabitDetailsSheetState extends State<HabitDetailsSheet> with DayWatch {
   }
 
   void _onRing() {
-    if (_habit.type != HabitType.yesNo) {
+    if (_habit.asOf(widget.day).type != HabitType.yesNo) {
       toggleHabit(context, _habit, widget.day);
       return;
     }
@@ -115,7 +115,7 @@ class _HabitDetailsSheetState extends State<HabitDetailsSheet> with DayWatch {
 
   @override
   Widget build(BuildContext context) => SheetStepsScope(
-    onBack: _isEditing ? () => _edit(false) : null,
+    onBack: null,
     child: HabitSheetMorph(
       child: _isEditing
           ? EditHabitSheet(
@@ -179,7 +179,7 @@ class _HabitDetailsSheetState extends State<HabitDetailsSheet> with DayWatch {
   }
 
   void _onWeekDay(DateTime day) =>
-      day == widget.day.startOfDay && _habit.type == HabitType.yesNo
+      day == widget.day.startOfDay && _habit.asOf(day).type == HabitType.yesNo
       ? _onRing()
       : toggleHabit(context, _habit, day);
 
@@ -188,7 +188,7 @@ class _HabitDetailsSheetState extends State<HabitDetailsSheet> with DayWatch {
     final amount = _shown;
     final isScheduled = _habit.isScheduledFor(day);
     return HabitDayCard(
-      habit: _habit,
+      habit: _habit.asOf(day),
       amount: amount,
       dayName: day == _today ? l10n.habitStateToday : habitShortDay(l10n, day),
       isScheduled: isScheduled,

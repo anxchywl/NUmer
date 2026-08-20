@@ -649,9 +649,6 @@
   "habitYesNo": "Done or not",
   "habitNumeric": "Amount",
   "habitTime": "Time",
-  "habitTrackingYesNoDescription": "Just tick it off",
-  "habitTrackingNumericDescription": "Like 8 glasses or 20 pages",
-  "habitTrackingTimeDescription": "Like 30 minutes",
   "habitComparatorAtLeast": "At least",
   "habitComparatorLessThan": "At most",
   "habitComparatorExactly": "Exactly",
@@ -659,7 +656,6 @@
   "habitUnitLabel": "Unit",
   "habitUnitHint": "Unit, such as pages",
   "habitPerDay": "per day",
-  "habitMoreOptions": "More options",
   "habitFrequencySpecificTitle": "Specific days",
   "habitFrequencyDailyDescription": "Do the habit daily without skipping.",
   "habitFrequencySpecificDescription": "Choose exact weekdays or dates.",
@@ -668,22 +664,17 @@
   "habitFrequencyPeriodYearLabel": "Year",
   "habitFrequencyTimesPerPeriodTitle": "Days per period",
   "habitFrequencyTimesPerPeriodDescription": "Set how many days within a week, month, or year.",
-  "habitFrequencyWorkRestTitle": "Work / Rest",
-  "habitFrequencyWorkRestDescription": "Set a repeating cycle. Work is days when you do the habit, rest is days off.",
-  "habitWorkLabel": "Work",
-  "habitRestLabel": "Rest",
-  "habitChooseTimeRangeTitle": "Choose the time range when you want to start",
   "habitSchedulingTitle": "Scheduling",
   "habitStartDateLabel": "Start date",
   "habitEndDateLabel": "End date",
   "habitNoEndDate": "No end date",
   "habitCreateAction": "Create habit",
   "habitAddDateAction": "Add date",
+  "habitFromTomorrow": "Today is already logged, so this starts tomorrow",
   "habitFrequencySectionTitle": "Frequency",
   "habitSelectDatePlaceholder": "Select",
   "habitEditTitle": "Edit habit",
   "habitConnectCourse": "Connect course",
-  "habitCourseSyncHint": "Syncs progress when you study for these courses.",
   "habitArchivedLabel": "Archived",
   "connectionsTabLabel": "People",
   "addPersonTitle": "Add Person",
@@ -738,25 +729,6 @@
   "habitCategoryHealth": "Health",
   "habitCategoryWork": "Work",
   "shareFile": "Share file",
-  "habitReportSaved": "Saved to: {path}",
-  "@habitReportSaved": {
-    "placeholders": {
-      "path": {
-        "type": "String"
-      }
-    }
-  },
-  "habitReportFileName": "habits_{month}_{year}",
-  "@habitReportFileName": {
-    "placeholders": {
-      "month": {
-        "type": "String"
-      },
-      "year": {
-        "type": "int"
-      }
-    }
-  },
   "exportSuccess": "Export successful",
   "exportSuccessMessage": "Your file has been saved successfully",
   "openFile": "Open file",
@@ -776,7 +748,6 @@
   "habitWeekNext": "Next week",
   "habitWeekLast": "Last week",
   "habitCategoryTaken": "You already have this category",
-  "habitUndo": "Undo",
   "habitNothingDue": "Nothing",
   "habitReorder": "Reorder habits",
   "habitRestore": "Restore",
@@ -805,30 +776,6 @@
     }
   },
   "habitDeleteBody": "Its history goes too.",
-  "habitWasRestored": "{name} restored",
-  "@habitWasRestored": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "habitWasDeleted": "{name} deleted",
-  "@habitWasDeleted": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "habitAdded": "{name} added",
-  "@habitAdded": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "habitAddedFirstOn": "Added, first on {date}",
   "@habitAddedFirstOn": {
     "placeholders": {
@@ -994,7 +941,9 @@
   "habitTimesPerWeek": "times per week",
   "habitTimesPerMonth": "times per month",
   "habitTimesPerYear": "times per year",
-  "habitTimesPerPeriod": "Times per period",
+  "habitAWeek": "a week",
+  "habitAMonth": "a month",
+  "habitAYear": "a year",
   "habitNoDays": "No days chosen",
   "habitSeconds": "{count} s",
   "@habitSeconds": {
@@ -1309,14 +1258,6 @@
   "homeStudiedToday": "Studied today",
   "homeNotStudiedToday": "Not yet today",
   "homeStartStreak": "Study today to start your streak",
-  "homeStudiedDays": "Studied on {days} of the last 7 days",
-  "@homeStudiedDays": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "homeEdit": "Edit Home",
   "homeAddWidget": "Add widget",
   "homeNoWidgets": "No widgets on Home.",
@@ -1580,15 +1521,6 @@
   "gradesAddTitle": "Add grade",
   "gradesEditTitle": "Edit grade",
   "gradesDelete": "Delete grade",
-  "gradesDeleted": "{name} deleted",
-  "@gradesDeleted": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "gradesUndo": "Undo",
   "gradesSaveFailed": "Could not save the grade.",
   "gradesStillSyncing": "Still syncing, try again in a moment.",
   "gradesNeedCredits": "To keep grades, give this course credits, up to 24",

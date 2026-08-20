@@ -25,8 +25,10 @@ class _SheetStepsScopeState extends State<SheetStepsScope> {
   bool _isTapOutside = false;
 
   void _onPop(bool didPop) {
-    if (didPop || widget.isBusy) return;
-    _isTapOutside ? Navigator.of(context).pop() : widget.onBack?.call();
+    final onBack = widget.onBack;
+    // without a step to go back to, whatever stopped the sheet answers itself
+    if (didPop || widget.isBusy || onBack == null) return;
+    _isTapOutside ? Navigator.of(context).pop() : onBack();
   }
 
   @override

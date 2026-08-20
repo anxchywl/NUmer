@@ -135,23 +135,24 @@ HabitFaceItem _itemOf(
   double amount,
   DateTime today,
   WeekStart weekStart,
-) => HabitFaceItem(
-  id: habit.id,
-  name: habit.name,
-  amount: amount,
-  target: habit.targetValue,
-  type: habit.type,
-  comparator: habit.comparator,
-  streak: habitStreaks(
-    habit,
-    habitDoneKeys(habit),
-    today,
-    mondayFirst: weekStart == WeekStart.monday,
-  ).current,
-  streakPeriod: habit.frequencyType == HabitFrequencyType.repeatsInPeriod
-      ? habit.frequencyPeriod
-      : null,
-);
+) {
+  final rule = habit.ruleOn(today);
+  return HabitFaceItem(
+    id: habit.id,
+    name: habit.name,
+    amount: amount,
+    target: rule.target,
+    type: rule.type,
+    comparator: rule.comparator,
+    streak: habitStreaks(
+      habit,
+      habitDoneKeys(habit),
+      today,
+      mondayFirst: weekStart == WeekStart.monday,
+    ).current,
+    streakPeriod: rule.isByPeriod ? rule.period : null,
+  );
+}
 
 class HabitsFaceExample extends StatelessWidget {
   const HabitsFaceExample({super.key, required this.size});

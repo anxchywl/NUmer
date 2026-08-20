@@ -2698,24 +2698,6 @@ abstract class AppLocalizations {
   /// **'Time'**
   String get habitTime;
 
-  /// No description provided for @habitTrackingYesNoDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Just tick it off'**
-  String get habitTrackingYesNoDescription;
-
-  /// No description provided for @habitTrackingNumericDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Like 8 glasses or 20 pages'**
-  String get habitTrackingNumericDescription;
-
-  /// No description provided for @habitTrackingTimeDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Like 30 minutes'**
-  String get habitTrackingTimeDescription;
-
   /// No description provided for @habitComparatorAtLeast.
   ///
   /// In en, this message translates to:
@@ -2757,12 +2739,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'per day'**
   String get habitPerDay;
-
-  /// No description provided for @habitMoreOptions.
-  ///
-  /// In en, this message translates to:
-  /// **'More options'**
-  String get habitMoreOptions;
 
   /// No description provided for @habitFrequencySpecificTitle.
   ///
@@ -2812,36 +2788,6 @@ abstract class AppLocalizations {
   /// **'Set how many days within a week, month, or year.'**
   String get habitFrequencyTimesPerPeriodDescription;
 
-  /// No description provided for @habitFrequencyWorkRestTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Work / Rest'**
-  String get habitFrequencyWorkRestTitle;
-
-  /// No description provided for @habitFrequencyWorkRestDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Set a repeating cycle. Work is days when you do the habit, rest is days off.'**
-  String get habitFrequencyWorkRestDescription;
-
-  /// No description provided for @habitWorkLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Work'**
-  String get habitWorkLabel;
-
-  /// No description provided for @habitRestLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Rest'**
-  String get habitRestLabel;
-
-  /// No description provided for @habitChooseTimeRangeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose the time range when you want to start'**
-  String get habitChooseTimeRangeTitle;
-
   /// No description provided for @habitSchedulingTitle.
   ///
   /// In en, this message translates to:
@@ -2878,6 +2824,12 @@ abstract class AppLocalizations {
   /// **'Add date'**
   String get habitAddDateAction;
 
+  /// No description provided for @habitFromTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Today is already logged, so this starts tomorrow'**
+  String get habitFromTomorrow;
+
   /// No description provided for @habitFrequencySectionTitle.
   ///
   /// In en, this message translates to:
@@ -2901,12 +2853,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connect course'**
   String get habitConnectCourse;
-
-  /// No description provided for @habitCourseSyncHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Syncs progress when you study for these courses.'**
-  String get habitCourseSyncHint;
 
   /// No description provided for @habitArchivedLabel.
   ///
@@ -3148,18 +3094,6 @@ abstract class AppLocalizations {
   /// **'Share file'**
   String get shareFile;
 
-  /// No description provided for @habitReportSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved to: {path}'**
-  String habitReportSaved(String path);
-
-  /// No description provided for @habitReportFileName.
-  ///
-  /// In en, this message translates to:
-  /// **'habits_{month}_{year}'**
-  String habitReportFileName(String month, int year);
-
   /// No description provided for @exportSuccess.
   ///
   /// In en, this message translates to:
@@ -3232,12 +3166,6 @@ abstract class AppLocalizations {
   /// **'You already have this category'**
   String get habitCategoryTaken;
 
-  /// No description provided for @habitUndo.
-  ///
-  /// In en, this message translates to:
-  /// **'Undo'**
-  String get habitUndo;
-
   /// No description provided for @habitNothingDue.
   ///
   /// In en, this message translates to:
@@ -3279,24 +3207,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Its history goes too.'**
   String get habitDeleteBody;
-
-  /// No description provided for @habitWasRestored.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} restored'**
-  String habitWasRestored(String name);
-
-  /// No description provided for @habitWasDeleted.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} deleted'**
-  String habitWasDeleted(String name);
-
-  /// No description provided for @habitAdded.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} added'**
-  String habitAdded(String name);
 
   /// No description provided for @habitAddedFirstOn.
   ///
@@ -3460,11 +3370,23 @@ abstract class AppLocalizations {
   /// **'times per year'**
   String get habitTimesPerYear;
 
-  /// No description provided for @habitTimesPerPeriod.
+  /// No description provided for @habitAWeek.
   ///
   /// In en, this message translates to:
-  /// **'Times per period'**
-  String get habitTimesPerPeriod;
+  /// **'a week'**
+  String get habitAWeek;
+
+  /// No description provided for @habitAMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'a month'**
+  String get habitAMonth;
+
+  /// No description provided for @habitAYear.
+  ///
+  /// In en, this message translates to:
+  /// **'a year'**
+  String get habitAYear;
 
   /// No description provided for @habitNoDays.
   ///
@@ -4096,12 +4018,6 @@ abstract class AppLocalizations {
   /// **'Study today to start your streak'**
   String get homeStartStreak;
 
-  /// No description provided for @homeStudiedDays.
-  ///
-  /// In en, this message translates to:
-  /// **'Studied on {days} of the last 7 days'**
-  String homeStudiedDays(int days);
-
   /// No description provided for @homeEdit.
   ///
   /// In en, this message translates to:
@@ -4665,18 +4581,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete grade'**
   String get gradesDelete;
-
-  /// No description provided for @gradesDeleted.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} deleted'**
-  String gradesDeleted(String name);
-
-  /// No description provided for @gradesUndo.
-  ///
-  /// In en, this message translates to:
-  /// **'Undo'**
-  String get gradesUndo;
 
   /// No description provided for @gradesSaveFailed.
   ///

@@ -5,9 +5,9 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/habits/habits.dart';
-import 'package:numer_app/features/habits/create/habit_type_row.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/custom_color_picker.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 class _FakeUser implements User {
@@ -37,6 +37,16 @@ class _FakeHabits implements HabitService {
   Future<Habit?> createHabit(String userId, Habit habit) async {
     created.add((userId, habit));
     return habit;
+  }
+
+  @override
+  Future<Habit?> editHabit(
+    String userId, {
+    required Habit before,
+    required Habit after,
+  }) async {
+    created.add((userId, after));
+    return after;
   }
 
   @override
@@ -125,16 +135,14 @@ Future<void> _nameAndContinue(WidgetTester tester, String name) async {
 }
 
 bool _isChosen(WidgetTester tester, String label) => tester
-    .widget<HabitTypeRow>(find.widgetWithText(HabitTypeRow, label))
-    .isSelected;
+    .widget<NumerPressable>(find.widgetWithText(NumerPressable, label))
+    .selected!;
 
 void main() {
   testWidgets('creates a daily yes or no habit', (tester) async {
     final habits = await _openSheet(tester);
 
     await _nameAndContinue(tester, 'Read');
-    expect(find.text('Calculus'), findsNothing);
-    await _tap(tester, find.text('More options'));
     await _tap(tester, find.text('Calculus'));
     await _tap(tester, find.byTooltip('Next'));
     await _tap(tester, find.byTooltip('Next'));
@@ -191,15 +199,13 @@ void main() {
     expect(habit.weekDays, {1, 5});
   });
 
-  testWidgets('creates a time habit on a work and rest cycle', (tester) async {
+  testWidgets('creates a time habit', (tester) async {
     final habits = await _openSheet(tester);
 
     await _nameAndContinue(tester, 'Gym');
     await _tap(tester, find.text('Time'));
     await _tap(tester, find.byTooltip('Next'));
-    await _tap(tester, find.text('Work / Rest'));
-    await _enter(tester, find.byKey(const ValueKey('work_days_input')), '999');
-    await _enter(tester, find.byKey(const ValueKey('rest_days_input')), '2');
+    expect(find.text('Work / Rest'), findsNothing);
     await _tap(tester, find.byTooltip('Next'));
     await _tap(tester, find.text('Create habit'));
 
@@ -207,9 +213,8 @@ void main() {
     expect(habit.name, 'Gym');
     expect(habit.type, HabitType.time);
     expect(habit.targetValue, 1800);
-    expect(habit.frequencyType, HabitFrequencyType.interval);
-    expect(habit.intervalDays, 365);
-    expect(habit.frequencyGoal, 2);
+    expect(habit.frequencyType, HabitFrequencyType.daily);
+    expect(habit.frequencyGoal, isNull);
   });
 
   testWidgets('clamps a times per period goal to the period', (tester) async {
@@ -218,11 +223,14 @@ void main() {
     await _nameAndContinue(tester, 'Run');
     await _tap(tester, find.byTooltip('Next'));
     await _tap(tester, find.text('Days per period'));
-    final goal = find.byKey(const ValueKey('frequency_goal_input'));
-    await _tap(tester, find.text('Month'));
-    await _enter(tester, goal, '40');
-    await _tap(tester, find.text('Week'));
-    await _tap(tester, find.text('Month'));
+    await _tap(tester, find.bySemanticsLabel('a month'));
+    final more = find.bySemanticsLabel(RegExp('^More times'));
+    for (var goal = 3; goal < 9; goal++) {
+      await _tap(tester, more);
+    }
+    expect(find.text('9'), findsOneWidget);
+    await _tap(tester, find.bySemanticsLabel('a week'));
+    await _tap(tester, find.bySemanticsLabel('a month'));
     await _tap(tester, find.byTooltip('Next'));
     await _tap(tester, find.text('Create habit'));
 
@@ -283,19 +291,24 @@ void main() {
     );
   });
 
-  testWidgets('a habit may ask for at most a number', (tester) async {
-    final habits = await _openSheet(tester);
-    await _nameAndContinue(tester, 'Coffee');
-    await _tap(tester, find.text('Amount'));
-    await _enter(tester, find.widgetWithText(TextFormField, 'How many'), '2');
-    expect(find.text('At most'), findsNothing);
-    await _tap(tester, find.text('More options'));
-    await _tap(tester, find.text('At most'));
+  testWidgets('a goal per week stays between one and seven', (tester) async {
+    await _openSheet(tester);
+    await _nameAndContinue(tester, 'Run');
     await _tap(tester, find.byTooltip('Next'));
-    await _tap(tester, find.byTooltip('Next'));
-    await _tap(tester, find.text('Create habit'));
+    await _tap(tester, find.text('Days per period'));
 
-    expect(habits.created.single.$2.comparator, HabitComparator.lessThan);
+    for (final (label, end) in [('More', '7'), ('Fewer', '1')]) {
+      final step = find.bySemanticsLabel(RegExp('^$label times'));
+      final hold = await tester.startGesture(tester.getCenter(step));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      for (var tick = 0; tick < 10; tick++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      await hold.up();
+      await tester.pumpAndSettle();
+      expect(find.text(end), findsOneWidget);
+    }
   });
 
   testWidgets('an existing category name is refused', (tester) async {
@@ -316,7 +329,7 @@ void main() {
     await _nameAndContinue(tester, 'Tax');
     await _tap(tester, find.byTooltip('Next'));
     await _tap(tester, find.text('Specific days'));
-    await _tap(tester, find.text('Year'));
+    await _tap(tester, find.bySemanticsLabel('Year'));
     await _tap(tester, find.text('Add date'));
     await _tap(tester, find.text('15'));
     await _tap(tester, find.text('Select'));
@@ -333,7 +346,7 @@ void main() {
     await _nameAndContinue(tester, 'Leap');
     await _tap(tester, find.byTooltip('Next'));
     await _tap(tester, find.text('Specific days'));
-    await _tap(tester, find.text('Year'));
+    await _tap(tester, find.bySemanticsLabel('Year'));
     await _tap(tester, find.text('Add date'));
     final back = DateTime.now().month > 2;
     while (find.text('February').evaluate().isEmpty) {

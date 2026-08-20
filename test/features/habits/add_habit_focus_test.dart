@@ -113,56 +113,6 @@ void main() {
     expect(find.byTooltip('Back'), findsOneWidget);
   });
 
-  testWidgets('the work and rest cycle folds around one number', (
-    tester,
-  ) async {
-    await _open(tester);
-    await _toSchedule(tester);
-    await _tap(tester, find.byTooltip('Next'));
-    await _tap(tester, find.text('Work / Rest'));
-    final work = find.byKey(const ValueKey('work_days_input'));
-    final rest = find.byKey(const ValueKey('rest_days_input'));
-
-    await typeIn(tester, work);
-
-    expect(rest, findsNothing);
-    expect(find.text('Every day'), findsNothing);
-    expect(find.text('Days per period'), findsNothing);
-    expectAboveKeyboard(tester, work);
-    expectAboveKeyboard(tester, _done);
-
-    await tester.testTextInput.receiveAction(TextInputAction.next);
-    await tester.pumpAndSettle();
-
-    expect(work, findsNothing);
-    expect(rest, findsOneWidget);
-
-    await tapDone(tester);
-
-    expect(work, findsOneWidget);
-    expect(find.text('Every day'), findsOneWidget);
-  });
-
-  testWidgets('the period goal folds the other frequencies', (tester) async {
-    await _open(tester);
-    await _toSchedule(tester);
-    await _tap(tester, find.byTooltip('Next'));
-    await _tap(tester, find.text('Days per period'));
-    final goal = find.byKey(const ValueKey('frequency_goal_input'));
-
-    await typeIn(tester, goal);
-
-    expect(find.text('Every day'), findsNothing);
-    expect(find.text('Work / Rest'), findsNothing);
-    expectAboveKeyboard(tester, goal);
-    expectAboveKeyboard(tester, _done);
-
-    await tapDone(tester);
-
-    expect(find.text('Every day'), findsOneWidget);
-    expect(find.text('Work / Rest'), findsOneWidget);
-  });
-
   testWidgets('an edited goal keeps listening to the keyboard', (tester) async {
     await openSheet(
       tester,

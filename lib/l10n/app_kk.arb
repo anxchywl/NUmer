@@ -642,9 +642,6 @@
   "habitYesNo": "Орындалды не жоқ",
   "habitNumeric": "Саны",
   "habitTime": "Уақыт",
-  "habitTrackingYesNoDescription": "Жай ғана белгілеп қойыңыз",
-  "habitTrackingNumericDescription": "Мысалы, 8 стақан не 20 бет",
-  "habitTrackingTimeDescription": "Мысалы, 30 минут",
   "habitComparatorAtLeast": "Кемінде",
   "habitComparatorLessThan": "Ең көбі",
   "habitComparatorExactly": "Дәл",
@@ -652,31 +649,25 @@
   "habitUnitLabel": "Бірлік",
   "habitUnitHint": "Бірлік, мысалы бет",
   "habitPerDay": "күніне",
-  "habitMoreOptions": "Қосымша баптаулар",
   "habitFrequencySpecificTitle": "Нақты күндер",
   "habitFrequencyDailyDescription": "Әдетті күн сайын үзіліссіз орындаңыз.",
   "habitFrequencySpecificDescription": "Апта күндерін немесе нақты күндерді таңдаңыз.",
   "habitFrequencyPeriodWeekLabel": "Апта",
   "habitFrequencyPeriodMonthLabel": "Ай",
   "habitFrequencyPeriodYearLabel": "Жыл",
-  "habitFrequencyTimesPerPeriodTitle": "Периодтағы күндер",
+  "habitFrequencyTimesPerPeriodTitle": "Кезең ішінде",
   "habitFrequencyTimesPerPeriodDescription": "Апта, ай немесе жыл ішінде қанша күн орындау керегін қойыңыз.",
-  "habitFrequencyWorkRestTitle": "Жұмыс / Демалыс",
-  "habitFrequencyWorkRestDescription": "Қайталанатын цикл қойыңыз. Жұмыс: әдет орындалатын күндер. Демалыс: бос күндер.",
-  "habitWorkLabel": "Жұмыс",
-  "habitRestLabel": "Демалыс",
-  "habitChooseTimeRangeTitle": "Бастау мерзімін таңдаңыз",
   "habitSchedulingTitle": "Кесте",
   "habitStartDateLabel": "Басталу күні",
   "habitEndDateLabel": "Аяқталу күні",
   "habitNoEndDate": "Аяқтау күні жоқ",
   "habitCreateAction": "Әдетті құру",
   "habitAddDateAction": "Күн қосу",
+  "habitFromTomorrow": "Бүгін белгіленіп қойған, өзгеріс ертең басталады",
   "habitFrequencySectionTitle": "Жиілік",
   "habitSelectDatePlaceholder": "Таңдау",
   "habitEditTitle": "Әдетті өңдеу",
   "habitConnectCourse": "Курсты байланыстыру",
-  "habitCourseSyncHint": "Осы курстарға оқығанда прогресс синхрондалады.",
   "habitArchivedLabel": "Архивте",
   "habitsCalendarTitle": "Календарь",
   "habitCategoryStudy": "Оқу",
@@ -686,14 +677,6 @@
   "habitCategoryHealth": "Денсаулық",
   "habitCategoryWork": "Жұмыс",
   "shareFile": "Файлды бөлісу",
-  "habitReportSaved": "Сақталды: {path}",
-  "@habitReportSaved": {
-    "placeholders": {
-      "path": {
-        "type": "String"
-      }
-    }
-  },
   "exportSuccess": "Экспорт сәтті",
   "exportSuccessMessage": "Файл сәтті сақталды",
   "openFile": "Файлды ашу",
@@ -701,7 +684,6 @@
   "habitWeekNext": "Келесі апта",
   "habitWeekLast": "Өткен апта",
   "habitCategoryTaken": "Мұндай санат бар",
-  "habitUndo": "Қайтару",
   "habitNothingDue": "Ештеңе жоқ",
   "habitReorder": "Әдеттердің ретін өзгерту",
   "habitRestore": "Қайтару",
@@ -730,30 +712,6 @@
     }
   },
   "habitDeleteBody": "Тарихы да жойылады.",
-  "habitWasRestored": "«{name}» қайтарылды",
-  "@habitWasRestored": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "habitWasDeleted": "«{name}» жойылды",
-  "@habitWasDeleted": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "habitAdded": "«{name}» қосылды",
-  "@habitAdded": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "habitAddedFirstOn": "Қосылды, алғашқы күні {date}",
   "@habitAddedFirstOn": {
     "placeholders": {
@@ -919,7 +877,9 @@
   "habitTimesPerWeek": "рет аптасына",
   "habitTimesPerMonth": "рет айына",
   "habitTimesPerYear": "рет жылына",
-  "habitTimesPerPeriod": "Кезең ішінде неше рет",
+  "habitAWeek": "аптасына",
+  "habitAMonth": "айына",
+  "habitAYear": "жылына",
   "habitNoDays": "Күндер таңдалмаған",
   "habitSeconds": "{count} с",
   "@habitSeconds": {
@@ -995,17 +955,6 @@
     }
   },
   "copiedToClipboard": "Алмасу буферіне көшірілді",
-  "habitReportFileName": "әдеттер_{month}_{year}",
-  "@habitReportFileName": {
-    "placeholders": {
-      "month": {
-        "type": "String"
-      },
-      "year": {
-        "type": "int"
-      }
-    }
-  },
   "connectionsTabLabel": "Адамдар",
   "addPersonTitle": "Адам қосу",
   "editPersonTitle": "Өңдеу",
@@ -1302,14 +1251,6 @@
   "homeStudiedToday": "Бүгін оқыдыңыз",
   "homeNotStudiedToday": "Бүгін әлі жоқ",
   "homeStartStreak": "Серияны бүгін бастаңыз",
-  "homeStudiedDays": "Соңғы 7 күннің {days} күнінде оқылды",
-  "@homeStudiedDays": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "homeEdit": "Бастыны өзгерту",
   "homeAddWidget": "Виджет қосу",
   "homeNoWidgets": "Бастыда виджет жоқ.",
@@ -1573,15 +1514,6 @@
   "gradesAddTitle": "Жаңа баға",
   "gradesEditTitle": "Бағаны өзгерту",
   "gradesDelete": "Бағаны жою",
-  "gradesDeleted": "Жойылды: {name}",
-  "@gradesDeleted": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "gradesUndo": "Қайтару",
   "gradesSaveFailed": "Бағаны сақтау мүмкін болмады.",
   "gradesStillSyncing": "Синхрондау әлі жүріп жатыр, сәлден кейін қайталап көріңіз.",
   "gradesNeedCredits": "Баға жүргізу үшін курстың кредитін көрсетіңіз, ең көбі 24",

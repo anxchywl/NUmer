@@ -61,7 +61,7 @@ class HabitTimeBoxes extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: scheme.surfaceContainer,
-                borderRadius: BorderRadius.circular(NumerRadius.lg),
+                borderRadius: BorderRadius.circular(NumerRadius.field),
               ),
               child: FittedBox(
                 child: Text(

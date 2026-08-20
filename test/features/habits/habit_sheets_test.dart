@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/shared/widgets/custom_color_picker.dart';
-import 'package:numer_app/features/habits/create/habit_form_parts.dart';
-import 'package:numer_app/features/habits/create/habit_type_row.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/habits/widgets/habit_logging_sheet.dart';
+import 'package:numer_app/shared/widgets/mode_switch.dart';
+import 'package:numer_ui/numer_ui.dart';
 
 import 'habits_harness.dart';
 
@@ -163,18 +163,17 @@ void main() {
       expect(habits.logs.single, ('Read', dateKey(monday), 1.0));
     });
 
-    testWidgets('delete asks and can be undone from the page', (tester) async {
+    testWidgets('delete asks and closes the sheet', (tester) async {
       final habits = MemoryHabits([water(3)]);
       await pumpHabits(tester, habits);
       await tap(tester, find.text('Water'));
       await tap(tester, find.byTooltip('Edit'));
       await tap(tester, find.byTooltip('Delete'));
       await tap(tester, find.text('Delete').last);
+
       expect(habits.all, isEmpty);
-
-      await tap(tester, find.text('Undo'));
-
-      expect(habits.named('Water').last7, {key(): 3});
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byType(SnackBar), findsNothing);
     });
 
     testWidgets('the pen turns the sheet into its form and back', (
@@ -288,7 +287,7 @@ void main() {
     });
   });
 
-  testWidgets('a new habit shows and can be taken back', (tester) async {
+  testWidgets('a new habit shows without a message', (tester) async {
     final habits = MemoryHabits();
     await pumpHabits(tester, habits);
     await tap(tester, find.byTooltip('Add habit'));
@@ -300,11 +299,7 @@ void main() {
     }
     await tap(tester, find.text('Create habit'));
     expect(find.text('Run'), findsOneWidget);
-    expect(find.text('Run added'), findsOneWidget);
-
-    await tap(tester, find.text('Undo'));
-
-    expect(habits.all, isEmpty);
+    expect(find.byType(SnackBar), findsNothing);
   });
 
   group('sheets fit', () {
@@ -359,18 +354,21 @@ void main() {
         await tap(tester, find.byIcon(Icons.arrow_back_rounded));
         final next = find.byIcon(Icons.arrow_forward_rounded);
         await tap(tester, next);
+        Finder option(int index) => find
+            .descendant(
+              of: find.byType(ModeSwitch).first,
+              matching: find.byType(NumerPressable),
+            )
+            .at(index);
         for (final index in [1, 2]) {
-          await tap(tester, find.byType(HabitTypeRow).at(index));
+          await tap(tester, option(index));
           await look();
         }
-        await tap(tester, find.byType(TextButton).last);
-        await look();
         await tap(tester, next);
-        for (final index in [1, 2, 3]) {
-          await tap(tester, find.byType(HabitChoice).at(index));
+        for (final index in [1, 2, 0]) {
+          await tap(tester, option(index));
           await look();
         }
-        await tap(tester, find.byType(HabitChoice).first);
         await tap(tester, next);
         await look();
       });

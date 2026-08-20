@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/features/habits/data/habit_edit.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -54,16 +56,6 @@ Habit make(
   archived: archived,
   connectedCourseIds: courses,
 );
-
-class _Backup implements HabitBackup {
-  _Backup(this.habit, this.index);
-
-  final Habit habit;
-  final int index;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
 
 // keeps habits in a list and tells every listener, like the real one does with hive
 class MemoryHabits implements HabitService {
@@ -140,26 +132,10 @@ class MemoryHabits implements HabitService {
       put(habitId, (habit) => habit.copyWith(archived: false));
 
   @override
-  Future<HabitBackup?> deleteHabit(String userId, String habitId) async {
-    final index = all.indexWhere((habit) => habit.id == habitId);
-    final habit = all.removeAt(index);
+  Future<bool> deleteHabit(String userId, String habitId) async {
+    all.removeWhere((habit) => habit.id == habitId);
     tell();
-    return _Backup(habit, index);
-  }
-
-  @override
-  Future<void> restoreHabit(
-    String userId,
-    String habitId,
-    HabitBackup backup,
-  ) async {
-    final (:habit, :index) = switch (backup as _Backup) {
-      _Backup(:final habit, :final index) => (habit: habit, index: index),
-    };
-    all
-      ..removeWhere((other) => other.id == habitId)
-      ..insert(index, habit);
-    tell();
+    return true;
   }
 
   @override
@@ -176,14 +152,24 @@ class MemoryHabits implements HabitService {
   @override
   Future<Habit?> createHabit(String userId, Habit habit) async {
     await gate?.future;
-    if (habit.id.isNotEmpty) {
-      put(habit.id, (_) => habit);
-      return habit;
-    }
     final created = habit.copyWith(id: habit.name);
     all.add(created);
     tell();
     return created;
+  }
+
+  @override
+  Future<Habit?> editHabit(
+    String userId, {
+    required Habit before,
+    required Habit after,
+  }) async {
+    await gate?.future;
+    put(
+      before.id,
+      (now) => applyHabitEdit(now, before, after, DateTime.now().startOfDay),
+    );
+    return named(before.id);
   }
 
   @override

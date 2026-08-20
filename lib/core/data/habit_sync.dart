@@ -24,12 +24,7 @@ Map<String, dynamic> habitToRemote(LocalHabit habit) {
     'fq': habit.frequencyTypeIndex,
     'wd': habit.weekDays,
     'iv': habit.intervalDays,
-    'fp': habit.frequencyPeriodIndex,
-    'fg': habit.frequencyGoal,
     'sd': Timestamp.fromMillisecondsSinceEpoch(habit.startDateMs),
-    'ed': habit.endDateMs != null
-        ? Timestamp.fromMillisecondsSinceEpoch(habit.endDateMs!)
-        : null,
     'st': {
       'tc': habit.totalCompletions,
       'cs': habit.currentStreak,
@@ -40,6 +35,7 @@ Map<String, dynamic> habitToRemote(LocalHabit habit) {
     'ar': habit.archived,
     'cr': Timestamp.fromMillisecondsSinceEpoch(habit.createdAtMs),
     'cc': habit.connectedCourseIds,
+    'ru': _decodeRules(habit.rulesJson),
     'rs': resetAtMs != null
         ? Timestamp.fromMillisecondsSinceEpoch(resetAtMs)
         : null,
@@ -47,7 +43,16 @@ Map<String, dynamic> habitToRemote(LocalHabit habit) {
     'updatedAt': FieldValue.serverTimestamp(),
   };
   payload.removeWhere((_, value) => value == null);
-  return payload;
+  final endDateMs = habit.endDateMs;
+  // sent as null when cleared, a merge would keep the old value
+  return {
+    ...payload,
+    'fp': habit.frequencyPeriodIndex,
+    'fg': habit.frequencyGoal,
+    'ed': endDateMs == null
+        ? null
+        : Timestamp.fromMillisecondsSinceEpoch(endDateMs),
+  };
 }
 
 Map<String, dynamic>? _decodeJsonMap(String json) {
@@ -57,6 +62,16 @@ Map<String, dynamic>? _decodeJsonMap(String json) {
     return decoded is Map ? Map<String, dynamic>.from(decoded) : null;
   } on FormatException {
     return null;
+  }
+}
+
+List<dynamic> _decodeRules(String json) {
+  if (json.isEmpty) return const [];
+  try {
+    final decoded = jsonDecode(json);
+    return decoded is List ? decoded : const [];
+  } on FormatException {
+    return const [];
   }
 }
 
@@ -97,7 +112,7 @@ Future<void> applyRemoteHabit(
   int? endDateMs;
   if (data['ed'] is Timestamp) {
     endDateMs = (data['ed'] as Timestamp).toDate().millisecondsSinceEpoch;
-  } else if (data['endDate'] is Timestamp) {
+  } else if (!data.containsKey('ed') && data['endDate'] is Timestamp) {
     endDateMs = (data['endDate'] as Timestamp).toDate().millisecondsSinceEpoch;
   }
 
@@ -118,6 +133,9 @@ Future<void> applyRemoteHabit(
   // parse connected course ids
   final ccRaw = data['cc'] ?? data['connectedCourseIds'] ?? [];
   final connectedCourseIds = (ccRaw as List).map((e) => e.toString()).toList();
+
+  final rules = data['ru'];
+  final rulesJson = rules is List && rules.isNotEmpty ? jsonEncode(rules) : '';
 
   if (habit == null) {
     habit = LocalHabit(
@@ -151,6 +169,7 @@ Future<void> applyRemoteHabit(
       archived: data['ar'] == true || data['archived'] == true,
       createdAtMs: createdAtMs,
       connectedCourseIds: connectedCourseIds,
+      rulesJson: rulesJson,
       resetAtMs: resetAtMs > 0 ? resetAtMs : null,
       dirty: false,
       deleted: data['deleted'] == true,
@@ -198,6 +217,7 @@ Future<void> applyRemoteHabit(
     ..archived = data['ar'] == true || data['archived'] == true
     ..createdAtMs = createdAtMs
     ..connectedCourseIds = connectedCourseIds
+    ..rulesJson = rulesJson
     ..deleted = data['deleted'] == true
     ..resetAtMs = resetAtMs > 0 ? resetAtMs : habit.resetAtMs
     ..updatedAtMs = updatedAt

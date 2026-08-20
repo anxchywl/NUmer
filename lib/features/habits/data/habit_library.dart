@@ -1,15 +1,18 @@
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
+import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/storage.dart';
 
 import '../models/habit.dart';
+import '../models/habit_progress.dart';
+import 'habit_edit.dart';
+import 'habit_facts.dart';
 import 'habit_local.dart';
-import 'habit_store.dart';
+import 'habit_log.dart';
 
 const maxHabits = 100;
 
@@ -17,35 +20,17 @@ class HabitLimitReached implements Exception {
   const HabitLimitReached();
 }
 
-// what a removed or reset habit needs to come back
-class HabitBackup {
-  const HabitBackup._(this._stats, this._entries);
-
-  final LocalHabitStats _stats;
-  final List<LocalHabitHistory> _entries;
-}
-
-typedef LocalHabitStats = ({
-  int total,
-  int current,
-  int longest,
-  String days,
-  bool archived,
-});
-
 // adding, editing, ordering, archiving and removing habits
-mixin HabitLibrary on HabitStore {
-  // creates a habit without an id, any other keeps its place, state and history
+mixin HabitLibrary on HabitLog {
   Future<Habit?> createHabit(String userId, Habit habit) => inTurn(() async {
     if (!isOpenFor(userId)) return null;
-    if (habit.id.isNotEmpty) return _update(userId, habit);
     final current = await getHabits(userId);
     if (current.length >= maxHabits) throw const HabitLimitReached();
     final last = current.fold(-1, (most, h) => max(most, h.sortOrder));
     final created = habit.copyWith(id: newHabitId(userId), sortOrder: last + 1);
     if (!isOpenFor(userId)) return null;
     await Storage.putHabit(newLocalHabit(userId, created, now()));
-    await recalculateStreak(userId, created);
+    await recalculateStreak(userId, created.id);
     return created;
   });
 
@@ -57,32 +42,68 @@ mixin HabitLibrary on HabitStore {
       .doc()
       .id;
 
-  Future<Habit?> _update(String uid, Habit habit) async {
-    final local = stored(uid, habit.id);
+  // the form shows the habit as it was before, a sync may have changed it since
+  Future<Habit?> editHabit(
+    String userId, {
+    required Habit before,
+    required Habit after,
+  }) => inTurn(() async {
+    final local = stored(userId, before.id);
     // removed on another device while its sheet was open
     if (local == null) return null;
-    local
-      ..name = habit.name
-      ..colorValue = habit.color.toARGB32()
-      ..iconCodePoint = habit.iconCodePoint
-      ..iconFamily = habit.iconFamily
-      ..iconPackage = habit.iconPackage
-      ..category = habit.category
-      ..typeIndex = habit.type.index
-      ..targetValue = habit.targetValue
-      ..unit = habit.unit
-      ..comparatorIndex = habit.comparator.index
-      ..frequencyTypeIndex = habit.frequencyType.index
-      ..weekDays = habit.weekDays.toList()
-      ..intervalDays = habit.intervalDays
-      ..frequencyPeriodIndex = habit.frequencyPeriod?.index
-      ..frequencyGoal = habit.frequencyGoal
-      ..startDateMs = habit.startDate.millisecondsSinceEpoch
-      ..endDateMs = habit.endDate?.millisecondsSinceEpoch
-      ..connectedCourseIds = habit.connectedCourseIds;
-    await save(uid, local);
-    await recalculateStreak(uid, habit);
+    final today = DateTime.now().startOfDay;
+    Habit edit(Habit now) => applyHabitEdit(now, before, after, today);
+    await _keepStudied(userId, habitOf(local), edit(habitOf(local)));
+    if (stored(userId, before.id) == null) return null;
+    final now = habitOf(local);
+    final next = edit(now);
+    _write(next, local);
+    local.totalCompletions = max(
+      0,
+      local.totalCompletions +
+          habitDoneKeys(next).length -
+          habitDoneKeys(now).length,
+    );
+    await save(userId, local);
+    await recalculateStreak(userId, before.id);
     return habitOf(local);
+  });
+
+  void _write(Habit habit, LocalHabit local) => local
+    ..name = habit.name
+    ..colorValue = habit.color.toARGB32()
+    ..iconCodePoint = habit.iconCodePoint
+    ..iconFamily = habit.iconFamily
+    ..iconPackage = habit.iconPackage
+    ..category = habit.category
+    ..typeIndex = habit.type.index
+    ..targetValue = habit.targetValue
+    ..unit = habit.unit
+    ..comparatorIndex = habit.comparator.index
+    ..frequencyTypeIndex = habit.frequencyType.index
+    ..weekDays = habit.weekDays.toList()
+    ..intervalDays = habit.intervalDays
+    ..frequencyPeriodIndex = habit.frequencyPeriod?.index
+    ..frequencyGoal = habit.frequencyGoal
+    ..startDateMs = habit.startDate.millisecondsSinceEpoch
+    ..endDateMs = habit.endDate?.millisecondsSinceEpoch
+    ..connectedCourseIds = habit.connectedCourseIds
+    ..rulesJson = encodeHabitRules(habit.previousRules);
+
+  // time studied in a course that is let go stays in the days it was counted in
+  Future<void> _keepStudied(String uid, Habit now, Habit next) async {
+    final kept = next.connectedCourseIds.toSet();
+    final gone = now.connectedCourseIds.where((id) => !kept.contains(id));
+    if (gone.isEmpty) return;
+    for (final day in now.loggedDays) {
+      if (now.ruleOn(day).type != HabitType.time) continue;
+      if (await studiedSeconds(gone, day) <= 0) continue;
+      final still = now.connectedCourseIds.where(kept.contains);
+      final studied = await studiedSeconds(still, day);
+      if (!isOpenFor(uid)) return;
+      final amount = now.amountOn(day);
+      await writeDay(uid, now, day, amount, manual: max(0, amount - studied));
+    }
   }
 
   Future<void> archiveHabit(String userId, String habitId) =>
@@ -97,7 +118,7 @@ mixin HabitLibrary on HabitStore {
         if (local == null || local.archived == archived) return;
         local.archived = archived;
         await save(uid, local);
-        await recalculateStreak(uid, habitOf(local));
+        await recalculateStreak(uid, id);
       });
 
   // habits that are not named, such as ones a sync just brought, follow the named ones
@@ -120,81 +141,21 @@ mixin HabitLibrary on HabitStore {
         changed();
       });
 
-  Future<HabitBackup?> deleteHabit(String userId, String habitId) =>
-      inTurn(() async {
-        final local = stored(userId, habitId);
-        if (local == null) return null;
-        final backup = _backUp(local);
-        local.deleted = true;
-        await save(userId, local);
-        for (final entry in Storage.getHabitHistoryFromCache(habitId)) {
-          if (!isOpenFor(userId)) return null;
-          entry
-            ..deleted = true
-            ..dirty = true
-            ..updatedAtMs = now();
-          await Storage.putHabitHistory(entry);
-        }
-        changed();
-        return backup;
-      });
-
-  HabitBackup _backUp(LocalHabit habit) => HabitBackup._(
-    (
-      total: habit.totalCompletions,
-      current: habit.currentStreak,
-      longest: habit.longestStreak,
-      days: habit.last7Json,
-      archived: habit.archived,
-    ),
-    [
-      for (final entry in Storage.getHabitHistoryFromCache(habit.id))
-        _copy(entry, entry.updatedAtMs),
-    ],
-  );
-
-  // everything is written as new, so it wins over the removal wherever that already went
-  Future<void> restoreHabit(
-    String userId,
-    String habitId,
-    HabitBackup backup,
-  ) => inTurn(() async {
-    if (!isOpenFor(userId)) return;
-    final local = Storage.getHabitById(habitId);
-    if (local == null) return;
-    final logged = {
-      for (final entry in Storage.getHabitHistoryFromCache(habitId))
-        entry.dateKey: entry.value ?? 0,
-    };
-    final (:total, :current, :longest, :days, :archived) = backup._stats;
-    local
-      ..deleted = false
-      ..archived = archived
-      ..totalCompletions = total
-      ..currentStreak = current
-      ..longestStreak = longest
-      // a day logged since stays as it is
-      ..last7Json = jsonEncode({...decodeHabitDays(days), ...logged});
-    if (!await save(userId, local)) return;
-    for (final entry in backup._entries) {
-      if (logged.containsKey(entry.dateKey)) continue;
-      if (!isOpenFor(userId)) return;
-      await Storage.putHabitHistory(_copy(entry, now()));
+  // true once the habit is deleted
+  Future<bool> deleteHabit(String userId, String habitId) => inTurn(() async {
+    final local = stored(userId, habitId);
+    if (local == null) return false;
+    local.deleted = true;
+    await save(userId, local);
+    for (final entry in Storage.getHabitHistoryFromCache(habitId)) {
+      if (!isOpenFor(userId)) return false;
+      entry
+        ..deleted = true
+        ..dirty = true
+        ..updatedAtMs = now();
+      await Storage.putHabitHistory(entry);
     }
-    await recalculateStreak(userId, habitOf(local));
+    changed();
+    return true;
   });
-
-  LocalHabitHistory _copy(LocalHabitHistory entry, int updatedAtMs) =>
-      LocalHabitHistory(
-        id: entry.id,
-        uid: entry.uid,
-        habitId: entry.habitId,
-        dateKey: entry.dateKey,
-        completedAtMs: entry.completedAtMs,
-        updatedAtMs: updatedAtMs,
-        note: entry.note,
-        value: entry.value,
-        manualValue: entry.manualValue,
-        version: entry.version + 1,
-      );
 }

@@ -79,13 +79,8 @@ class GradesStore extends ChangeNotifier {
     String courseId,
     CourseWork work, {
     required String newSemesterName,
-    int? at,
   }) => _write(
-    () => _writer.saveWork(
-      _placeOf(uid, courseId, newSemesterName),
-      work,
-      at: at,
-    ),
+    () => _writer.saveWork(_placeOf(uid, courseId, newSemesterName), work),
   );
 
   Future<bool> deleteWork(String uid, String courseId, String workId) =>

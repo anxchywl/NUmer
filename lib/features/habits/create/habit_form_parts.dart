@@ -38,15 +38,17 @@ class HabitLabel extends StatelessWidget {
 }
 
 class HabitHint extends StatelessWidget {
-  const HabitHint(this.text, {super.key});
+  const HabitHint(this.text, {super.key, this.textAlign});
 
   final String text;
+  final TextAlign? textAlign;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: NumerSpace.sm),
     child: Text(
       text,
+      textAlign: textAlign,
       style: context.text.item.copyWith(
         color: Theme.of(context).colorScheme.onSurfaceVariant,
         fontWeight: FontWeight.w400,
@@ -61,14 +63,11 @@ class HabitChoices extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Transform.translate(
-    // the words line up with the text above, not the space around them
-    offset: const Offset(-NumerSpace.sm, 0),
-    child: Wrap(
-      spacing: NumerSpace.sm,
-      runSpacing: NumerSpace.xs,
-      children: children,
-    ),
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.center,
+    spacing: NumerSpace.sm,
+    runSpacing: NumerSpace.xs,
+    children: children,
   );
 }
 
@@ -81,6 +80,7 @@ class HabitChoice extends StatelessWidget {
     required this.onTap,
     this.leading,
     this.color,
+    this.resting = 0,
   });
 
   final String label;
@@ -90,6 +90,9 @@ class HabitChoice extends StatelessWidget {
 
   // of the line, the accent without one
   final Color? color;
+
+  // how much of the line shows before it is chosen
+  final double resting;
 
   @override
   Widget build(BuildContext context) {
@@ -103,34 +106,35 @@ class HabitChoice extends StatelessWidget {
     return NumerPressable(
       selected: isSelected,
       onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: _target),
-        child: Stack(
-          alignment: Alignment.center,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: NumerSpace.sm),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: NumerSpace.sm,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: NumerSpace.sm,
-                vertical: NumerSpace.md,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (leading != null) ...[
-                    leading,
-                    const SizedBox(width: NumerSpace.sm),
-                  ],
-                  Flexible(
-                    child: AnimatedDefaultTextStyle(
-                      duration: NumerMotion.of(context, NumerMotion.fast),
-                      style: context.text.itemStrong.copyWith(color: ink),
-                      child: Text(label),
+            ?leading,
+            // the line is centred under the words, not under the icon
+            Flexible(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: _target),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: NumerSpace.md,
+                      ),
+                      child: AnimatedDefaultTextStyle(
+                        duration: NumerMotion.of(context, NumerMotion.fast),
+                        style: context.text.itemStrong.copyWith(color: ink),
+                        child: Text(label),
+                      ),
                     ),
-                  ),
-                ],
+                    Positioned(bottom: NumerSpace.xs, child: _mark()),
+                  ],
+                ),
               ),
             ),
-            Positioned(bottom: NumerSpace.xs, child: _mark()),
           ],
         ),
       ),
@@ -138,7 +142,7 @@ class HabitChoice extends StatelessWidget {
   }
 
   Widget _mark() => SpringValue(
-    value: isSelected ? 1 : 0,
+    value: isSelected ? 1 : resting,
     spring: NumerSpring.pop,
     builder: (context, shown) => Transform.scale(
       scaleX: shown.clamp(0, 1.2),
@@ -178,7 +182,6 @@ class HabitField extends StatelessWidget {
     required this.hint,
     this.label,
     this.isNumber = false,
-    this.maxDigits = 5,
     this.formatters,
     this.onChanged,
     this.onNext,
@@ -192,7 +195,6 @@ class HabitField extends StatelessWidget {
   // said for a field whose hint is only a number
   final String? label;
   final bool isNumber;
-  final int maxDigits;
   final List<TextInputFormatter>? formatters;
   final VoidCallback? onChanged;
 
@@ -205,7 +207,7 @@ class HabitField extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final onNext = this.onNext;
     OutlineInputBorder border(BorderSide side) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(NumerRadius.lg),
+      borderRadius: BorderRadius.circular(NumerRadius.field),
       borderSide: side,
     );
     return Semantics(
@@ -228,7 +230,7 @@ class HabitField extends StatelessWidget {
         inputFormatters:
             formatters ??
             [
-              LengthLimitingTextInputFormatter(maxDigits),
+              LengthLimitingTextInputFormatter(5),
               FilteringTextInputFormatter.digitsOnly,
             ],
         decoration: InputDecoration(
@@ -240,7 +242,7 @@ class HabitField extends StatelessWidget {
           filled: true,
           fillColor: scheme.surfaceContainer,
           contentPadding: const EdgeInsets.symmetric(
-            horizontal: NumerSpace.lg,
+            horizontal: NumerSpace.xl,
             vertical: 17,
           ),
           border: border(BorderSide.none),

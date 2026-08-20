@@ -135,7 +135,7 @@ class _HabitHoldMenuState extends State<HabitHoldMenu>
 
   Widget _copy(BuildContext context, String id, double shown) {
     final board = widget.board;
-    final habit = board.habit(id);
+    final habit = board.habit(id).asOf(board.day);
     final amount = habit.amountOn(board.day);
     return ExcludeSemantics(
       child: IgnorePointer(

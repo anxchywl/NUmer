@@ -54,7 +54,11 @@ void main() {
     await log(habit, 0, 1);
     await log(habit, 1, 1);
 
-    await service.createHabit(uid(), habit.copyWith(name: 'Renamed'));
+    await service.editHabit(
+      uid(),
+      before: habit,
+      after: habit.copyWith(name: 'Renamed'),
+    );
 
     final edited = await current(habit.id);
     expect(edited.name, 'Renamed');
@@ -68,7 +72,11 @@ void main() {
     final habit = await add(draft('Read'));
     await service.deleteHabit(uid(), habit.id);
 
-    final saved = await service.createHabit(uid(), habit);
+    final saved = await service.editHabit(
+      uid(),
+      before: habit,
+      after: habit.copyWith(name: 'Back'),
+    );
 
     expect(saved, isNull);
     expect(await names(), isEmpty);
@@ -98,24 +106,18 @@ void main() {
     expect((await current(habit.id)).currentStreak, 1);
   });
 
-  test('a deleted habit comes back whole, also after a sync', () async {
+  test('a deleted habit takes its days along, also on the server', () async {
     final habit = await add(draft('Read'));
     await log(habit, 0, 1);
-    await log(habit, 1, 1);
-    final backup = (await service.deleteHabit(uid(), habit.id))!;
-    expect(await names(), isEmpty);
     await pushed();
 
-    await service.restoreHabit(uid(), habit.id, backup);
+    expect(await service.deleteHabit(uid(), habit.id), isTrue);
 
-    final restored = await current(habit.id);
-    expect(restored.last7, hasLength(2));
-    expect(restored.currentStreak, 2);
-    expect(restored.totalCompletions, 2);
-    // all of it has to reach the server again
+    expect(await names(), isEmpty);
     final db = LocalDatabase.instance;
-    expect(db.dirtyHabits(), hasLength(1));
-    expect(db.dirtyHabitHistory(), hasLength(2));
+    expect(db.dirtyHabits().single.deleted, isTrue);
+    expect(db.dirtyHabitHistory().single.deleted, isTrue);
+    expect(await service.deleteHabit(uid(), 'gone'), isFalse);
   });
 
   test('the order holds habits a sync brought during the drag', () async {
@@ -268,7 +270,11 @@ void main() {
     await log(habit, sunday - 1, 1);
     expect((await current(habit.id)).currentStreak, 1);
 
-    await add((await current(habit.id)).copyWith(name: 'Dive'));
+    await service.editHabit(
+      uid(),
+      before: habit,
+      after: habit.copyWith(name: 'Dive'),
+    );
 
     expect((await current(habit.id)).currentStreak, 1);
   });
