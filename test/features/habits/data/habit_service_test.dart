@@ -54,7 +54,11 @@ void main() {
     await log(habit, 0, 1);
     await log(habit, 1, 1);
 
-    await service.createHabit(uid(), habit.copyWith(name: 'Renamed'));
+    await service.editHabit(
+      uid(),
+      before: habit,
+      after: habit.copyWith(name: 'Renamed'),
+    );
 
     final edited = await current(habit.id);
     expect(edited.name, 'Renamed');
@@ -68,7 +72,11 @@ void main() {
     final habit = await add(draft('Read'));
     await service.deleteHabit(uid(), habit.id);
 
-    final saved = await service.createHabit(uid(), habit);
+    final saved = await service.editHabit(
+      uid(),
+      before: habit,
+      after: habit.copyWith(name: 'Back'),
+    );
 
     expect(saved, isNull);
     expect(await names(), isEmpty);
@@ -262,7 +270,11 @@ void main() {
     await log(habit, sunday - 1, 1);
     expect((await current(habit.id)).currentStreak, 1);
 
-    await add((await current(habit.id)).copyWith(name: 'Dive'));
+    await service.editHabit(
+      uid(),
+      before: habit,
+      after: habit.copyWith(name: 'Dive'),
+    );
 
     expect((await current(habit.id)).currentStreak, 1);
   });

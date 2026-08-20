@@ -40,6 +40,16 @@ class _FakeHabits implements HabitService {
   }
 
   @override
+  Future<Habit?> editHabit(
+    String userId, {
+    required Habit before,
+    required Habit after,
+  }) async {
+    created.add((userId, after));
+    return after;
+  }
+
+  @override
   Future<void> createCategory(String uid, HabitCategory category) async {
     createdCategories.add(category);
   }

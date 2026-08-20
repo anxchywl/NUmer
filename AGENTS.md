@@ -210,8 +210,8 @@ Rules for every module host:
 | 13 | `LocalGoal` | `entities.dart` |
 | 14 | `SyncStateEntry` | `entities.dart` |
 | 15 | `LocalConflict` | `entities.dart` |
-| 16 | `LocalHabit` | `entities.dart` |
-| 17 | `LocalHabitHistory` | `entities.dart` |
+| 16 | `LocalHabit` | `habit_entities.dart` |
+| 17 | `LocalHabitHistory` | `habit_entities.dart` |
 | 18 | `LocalCourseGrade` | `grade_entities.dart` |
 | 19 | `LocalAssignment` (embedded in `LocalCourseGrade`) | `grade_entities.dart` |
 | 20 | `LocalSemester` | `grade_entities.dart` |
@@ -334,7 +334,7 @@ imperative, no period, subject line only, no trailers.
 ## Known debt
 
 - **Layer violations**: the 12 lines of `test/boundaries/allowlist.txt`.
-- **Files over the size limit**: the 14 entries of `scripts/file_size_baseline.txt`. The
+- **Files over the size limit**: the 12 entries of `scripts/file_size_baseline.txt`. The
   largest are `lib/app/app_state.dart`, `lib/core/data/storage.dart`,
   `lib/features/groups/data/group_service.dart` and `lib/core/data/sync_service.dart`.
 - **Peer data**: the member sheet downloads peers' sessions and courses, so the rules still

@@ -537,6 +537,9 @@ One scrolling page under the tab header, with add and the calendar as actions.
   with a small handle. Steps slide sideways inside one sheet. Back returns to the step before.
 - The details have only the name, a pen, the day and the week. The pen turns the sheet into the edit
   form in place: contents fade, the height follows. Back returns the same way.
+- The edit form has the name, the categories, the goal and the courses in place. Tracking,
+  frequency and the dates are rows with an accent value that open their step in the same sheet;
+  a changed step has its own Save.
 - Between the create steps next and back are plain `primary` arrows (28), as in the Home tour.
   Words stay for what closes, saves or creates.
 - Categories, colours and icons are each one row, swiped sideways to the edges of the sheet, with

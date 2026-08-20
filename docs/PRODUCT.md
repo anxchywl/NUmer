@@ -92,10 +92,15 @@ can follow courses, so studying them counts for it.
 - Time studied in a connected course stays counted, whatever total is set.
 - Deleting a habit asks first and cannot be taken back. A new habit that is not due today says its
   first day.
-- A habit is created in steps: name and category, tracking, frequency, dates. Its type, category
-  and schedule stay as they were made. A category of one's own takes any colour. The kind of goal
-  is chosen in the edit form. A cycle of work and rest days can no longer be made, one made
-  before keeps running.
+- A habit is created in steps: name and category, tracking, frequency, dates. A category of one's
+  own takes any colour. The kind of goal is chosen in the edit form.
+- Everything about a habit can be edited later. An edit counts from today, and earlier days keep
+  the goal and the schedule they had. When today is already logged, another way to track or
+  another frequency starts tomorrow, and the form says so.
+- No logged day falls outside the start and end dates. A habit that was over and begins again does
+  not miss the days between. The streak goes on when days turn into weeks or back.
+- A cycle of work and rest days can no longer be made, one made before keeps running until
+  another frequency is chosen.
 - The calendar in the header shows how much of each day was done.
 
 A habit deleted on one device disappears on the others. A habit that 1.0.3 deleted is gone from

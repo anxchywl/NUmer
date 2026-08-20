@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/features/habits/data/habit_edit.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -150,14 +152,24 @@ class MemoryHabits implements HabitService {
   @override
   Future<Habit?> createHabit(String userId, Habit habit) async {
     await gate?.future;
-    if (habit.id.isNotEmpty) {
-      put(habit.id, (_) => habit);
-      return habit;
-    }
     final created = habit.copyWith(id: habit.name);
     all.add(created);
     tell();
     return created;
+  }
+
+  @override
+  Future<Habit?> editHabit(
+    String userId, {
+    required Habit before,
+    required Habit after,
+  }) async {
+    await gate?.future;
+    put(
+      before.id,
+      (now) => applyHabitEdit(now, before, after, DateTime.now().startOfDay),
+    );
+    return named(before.id);
   }
 
   @override
