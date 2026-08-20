@@ -7,8 +7,6 @@ import 'package:numer_app/features/home/grid/home_tile_badge.dart';
 import 'package:numer_app/features/home/grid/home_tile_surface.dart';
 import 'package:numer_app/features/home/grid/home_widget.dart';
 import 'package:numer_app/features/home/home.dart';
-import 'package:numer_app/shared/widgets/tab_swipe_lock.dart';
-import 'package:provider/provider.dart';
 
 import '../home_harness.dart';
 
@@ -124,34 +122,6 @@ void main() {
     await _wait(tester);
 
     expect(home.faceBuilds, before);
-  });
-
-  testWidgets('a sideways drag moves the tile, not the tabs', (tester) async {
-    final home = HomeHarness();
-    final pages = PageController();
-    final lock = TabSwipeLock();
-    addTearDown(pages.dispose);
-    addTearDown(lock.dispose);
-    await home.pump(
-      tester,
-      wrap: (screen) => ChangeNotifierProvider<TabSwipeLock?>.value(
-        value: lock,
-        child: PageView(
-          controller: pages,
-          children: [screen, const SizedBox()],
-        ),
-      ),
-    );
-
-    final finger = await tester.startGesture(home.tile(tester, 2).center);
-    await tester.pump(_hold);
-    expect(lock.isLocked, isTrue);
-    await _drag(finger, tester, const Offset(-250, 0));
-    expect(pages.offset, 0);
-    expect(home.grid(tester).heldId, 2);
-    await finger.up();
-    await _wait(tester);
-    expect(lock.isLocked, isFalse);
   });
 
   testWidgets('a drag to the lower edge scrolls the page', (tester) async {
@@ -329,15 +299,9 @@ void main() {
     tester,
   ) async {
     final home = HomeHarness();
-    final lock = TabSwipeLock();
-    addTearDown(lock.dispose);
     await home.pump(
       tester,
       stored: {'home_layout_v1_u2': '[{"id":1,"kind":"news","size":"small"}]'},
-      wrap: (screen) => ChangeNotifierProvider<TabSwipeLock?>.value(
-        value: lock,
-        child: ListenableBuilder(listenable: lock, builder: (_, _) => screen),
-      ),
     );
     final finger = await tester.startGesture(home.tile(tester, 2).center);
     await tester.pump(_hold);
@@ -349,7 +313,6 @@ void main() {
     await _wait(tester);
 
     expect(tester.takeException(), isNull);
-    expect(lock.isLocked, isFalse);
     expect(home.grid(tester).isEditing, isFalse);
     expect(find.text('news small'), findsOneWidget);
     expect(find.text('today small'), findsNothing);

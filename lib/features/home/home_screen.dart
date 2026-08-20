@@ -11,7 +11,6 @@ import 'package:numer_app/features/news/news.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/launch/entrance_reveal.dart';
 import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
-import 'package:numer_app/shared/widgets/tab_swipe_lock.dart';
 
 import 'faces/home_face.dart';
 import 'gallery/home_floater.dart';
@@ -100,7 +99,6 @@ class HomeScreenState extends State<HomeScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _grid.drag.swipeLock = TabSwipeLock.maybeOf(context);
     final tabs = Scrollable.maybeOf(context, axis: Axis.horizontal)?.position;
     if (tabs == _tabs) return;
     _tabs?.removeListener(_onTabsMoved);

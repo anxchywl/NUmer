@@ -8,7 +8,6 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/launch/entrance.dart';
-import 'package:numer_app/shared/widgets/tab_swipe_lock.dart';
 
 import '../grid/home_layout_store.dart';
 import '../home_anchors.dart';
@@ -23,7 +22,6 @@ mixin HomeTourRunner<T extends StatefulWidget> on State<T> {
   late final HomeTour tour = HomeTour(anchors, onEnd: _onEnd, onGone: _onGone);
   final _ownGate = HomeTourGate();
   HomeTourGate? _shellGate;
-  TabSwipeLock? _swipeLock;
   EntrancePhase? _phase;
   Timer? _wait;
   OverlayEntry? _entry;
@@ -49,7 +47,6 @@ mixin HomeTourRunner<T extends StatefulWidget> on State<T> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _shellGate ??= context.read<HomeTourGate?>();
-    _swipeLock = TabSwipeLock.maybeOf(context);
     final entrance = EntranceScope.maybeOf(context);
     final next = entrance?.value ?? const Entrance(EntrancePhase.done);
     if (_isDecided || next.phase == _phase) return;
@@ -102,7 +99,6 @@ mixin HomeTourRunner<T extends StatefulWidget> on State<T> {
         tour.canStart &&
         !context.read<AppState>().hasAnyActiveSession;
     if (!canShow) return _settleWhenCalm();
-    _swipeLock?.hold(tour);
     tour.start();
     final overlay = Overlay.of(context, rootOverlay: true);
     final themes = InheritedTheme.capture(from: context, to: overlay.context);
@@ -125,7 +121,6 @@ mixin HomeTourRunner<T extends StatefulWidget> on State<T> {
   }
 
   void _onEnd(HomeTourEnd how) {
-    _swipeLock?.release(tour);
     if (how == HomeTourEnd.interrupted) return;
     unawaited(_store.finishTour(_uid));
     if (how != HomeTourEnd.skipped) return;

@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
-import 'package:numer_app/shared/widgets/tab_swipe_lock.dart';
-
 const _binSize = 48.0;
 
 // how far a row is dragged before it asks, as a share of its width
@@ -31,24 +29,14 @@ class _SwipeableCourseItemState extends State<SwipeableCourseItem>
     vsync: this,
     value: 0,
   );
-  TabSwipeLock? _lock;
   bool _isAsking = false;
   double _width = 0;
 
   @override
-  void initState() {
-    super.initState();
-    _lock = TabSwipeLock.maybeOf(context);
-  }
-
-  @override
   void dispose() {
-    _lock?.release(this);
     _offset.dispose();
     super.dispose();
   }
-
-  void _start(DragStartDetails details) => _lock?.hold(this);
 
   void _update(DragUpdateDetails details) {
     if (_isAsking) return;
@@ -61,7 +49,6 @@ class _SwipeableCourseItemState extends State<SwipeableCourseItem>
   }
 
   void _end([DragEndDetails? details]) {
-    _lock?.release(this);
     if (!_isAsking) _settle();
   }
 
@@ -89,7 +76,6 @@ class _SwipeableCourseItemState extends State<SwipeableCourseItem>
     builder: (context, constraints) {
       _width = constraints.maxWidth;
       return GestureDetector(
-        onHorizontalDragStart: _start,
         onHorizontalDragUpdate: _update,
         onHorizontalDragEnd: _end,
         onHorizontalDragCancel: _end,

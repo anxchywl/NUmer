@@ -1,7 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/home/grid/home_widget.dart';
-import 'package:numer_app/shared/widgets/tab_swipe_lock.dart';
-import 'package:provider/provider.dart';
 
 import '../home_harness.dart';
 
@@ -74,17 +72,8 @@ void main() {
 
   testWidgets('a held tile whose module is hidden lets go', (tester) async {
     phoneSize(tester);
-    final lock = TabSwipeLock();
-    addTearDown(lock.dispose);
     final home = HomeHarness();
-    await home.pump(
-      tester,
-      stored: _withGpa,
-      wrap: (screen) => ChangeNotifierProvider<TabSwipeLock?>.value(
-        value: lock,
-        child: screen,
-      ),
-    );
+    await home.pump(tester, stored: _withGpa);
     final grid = home.grid(tester)..enterEdit();
     await waitHome(tester);
     final finger = await _drag(tester, home, 1, const Offset(20, 20));
@@ -101,13 +90,13 @@ void main() {
     await tester.pump();
     expect(tester.takeException(), isNull);
 
-    // the next tile can be picked up and the tabs can be swiped after it
+    // the next tile can be picked up after it
     final next = await _drag(tester, home, 2, const Offset(20, 20));
     expect(grid.heldId, 2);
     await next.up();
     grid.leaveEdit();
     await waitHome(tester);
-    expect(lock.isLocked, isFalse);
+    expect(grid.drag.isActive, isFalse);
     expect(home.kinds, ['gpa', 'habits']);
   });
 

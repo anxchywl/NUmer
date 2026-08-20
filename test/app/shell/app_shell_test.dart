@@ -5,9 +5,9 @@ import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/campus/campus.dart';
 import 'package:numer_app/features/events/events.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
+import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
-import 'package:numer_app/shared/widgets/tab_swipe_lock.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -147,33 +147,37 @@ void main() {
     expect(actions().openGpa, isNotNull);
   });
 
-  testWidgets('a held swipe lock keeps the page, a tab tap still works', (
+  testWidgets('a tab opens at once with a fade and no page is swiped', (
     tester,
   ) async {
     await pumpShell(tester, await _plainConfig());
     await tester.pump();
-    final lock = TabSwipeLock.maybeOf(tester.element(find.byType(HomeScreen)))!;
-    NumerTabBar bar() => tester.widget(find.byType(NumerTabBar));
+    int current() =>
+        tester.widget<NumerTabBar>(find.byType(NumerTabBar)).currentIndex;
+    double shown() => tester
+        .widget<FadeTransition>(
+          find
+              .ancestor(
+                of: find.byType(PageView),
+                matching: find.byType(FadeTransition),
+              )
+              .first,
+        )
+        .opacity
+        .value;
 
-    lock.hold('drag');
-    await tester.pump();
     await tester.fling(find.byType(PageView), const Offset(-500, 0), 2000);
     await tester.pump(const Duration(seconds: 1));
-    expect(bar().currentIndex, 0);
+    expect(current(), 0);
+    expect(shown(), 1);
 
-    lock.release('drag');
+    await tester.tap(find.text('Habits').last);
     await tester.pump();
-    await tester.fling(find.byType(PageView), const Offset(-500, 0), 2000);
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pump(const Duration(seconds: 1));
-    expect(bar().currentIndex, 1);
-
-    lock.hold('drag');
-    await tester.pump();
-    bar().onTap(2);
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    expect(bar().currentIndex, 2);
+    expect(current(), 1);
+    expect(tester.getTopLeft(find.byType(HabitsScreen)).dx, 0);
+    expect(shown(), lessThan(1));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(shown(), 1);
   });
 
   testWidgets('pages keep the raw safe area under the floating bar', (

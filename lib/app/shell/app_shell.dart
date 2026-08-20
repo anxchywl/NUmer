@@ -19,7 +19,6 @@ import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/features/study/study.dart';
 import 'package:numer_app/shared/launch/entrance_reveal.dart';
-import 'package:numer_app/shared/widgets/tab_swipe_lock.dart';
 
 // main navigation shell that hosts the bottom-tab pages
 class AppShell extends StatefulWidget {
@@ -90,10 +89,11 @@ class _RawSafeArea extends StatelessWidget {
   }
 }
 
-class _ShellState extends State<AppShell> with ShellHooks {
+class _ShellState extends State<AppShell>
+    with ShellHooks, SingleTickerProviderStateMixin {
   int _index = 0;
   late final PageController _pageController;
-  final _swipeLock = TabSwipeLock();
+  late final AnimationController _arrival;
   final _homeMenu = HomeMenuLink();
   List<ShellTab> _tabs = const [];
 
@@ -101,6 +101,11 @@ class _ShellState extends State<AppShell> with ShellHooks {
   void initState() {
     super.initState();
     _pageController = PageController(initialPage: _index);
+    _arrival = AnimationController(
+      vsync: this,
+      duration: NumerMotion.fast,
+      value: 1,
+    );
     NotificationTaps.instance.addListener(_openTappedNotification);
     InviteInbox.instance.addListener(_openInvite);
     // a tap that launched the app is waiting before the tabs exist
@@ -114,27 +119,17 @@ class _ShellState extends State<AppShell> with ShellHooks {
     NotificationTaps.instance.removeListener(_openTappedNotification);
     InviteInbox.instance.removeListener(_openInvite);
     _pageController.dispose();
-    _swipeLock.dispose();
+    _arrival.dispose();
     _homeMenu.dispose();
     super.dispose();
   }
 
   void _onTabSelected(int index) {
     if (index == _index) return;
-    final previousIndex = _index;
     setState(() => _index = index);
-    final distance = (index - previousIndex).abs();
+    if (!MediaQuery.disableAnimationsOf(context)) _arrival.forward(from: 0);
     if (_pageController.hasClients) {
-      if (distance <= 1) {
-        _pageController.animateToPage(
-          index,
-          duration: const Duration(milliseconds: 280),
-          curve: Curves.easeOutCubic,
-        );
-      } else {
-        // For non-adjacent tabs, switch directly to avoid scrolling through all pages.
-        _pageController.jumpToPage(index);
-      }
+      _pageController.jumpToPage(index);
       return;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -215,7 +210,6 @@ class _ShellState extends State<AppShell> with ShellHooks {
     _leaveRemovedTab(tabs.length);
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider<TabSwipeLock>.value(value: _swipeLock),
         Provider<HomeTourGate>.value(value: tourGate),
         ListenableProvider<HomeMenuLink>.value(value: _homeMenu),
       ],
@@ -260,16 +254,11 @@ class _ShellState extends State<AppShell> with ShellHooks {
     final pages = [
       for (final tab in tabs) _KeepAlivePage(child: tab.builder(context)),
     ];
-    return ListenableBuilder(
-      listenable: _swipeLock,
-      builder: (context, _) => PageView(
+    return FadeTransition(
+      opacity: _arrival,
+      child: PageView(
         controller: _pageController,
-        physics: _swipeLock.isLocked
-            ? const NeverScrollableScrollPhysics()
-            : const PageScrollPhysics(),
-        onPageChanged: (index) {
-          if (_index != index) setState(() => _index = index);
-        },
+        physics: const NeverScrollableScrollPhysics(),
         children: pages,
       ),
     );

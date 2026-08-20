@@ -9,7 +9,6 @@ import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/tab_swipe_lock.dart';
 
 import '../habit_dates.dart';
 import '../models/habit.dart';
@@ -58,7 +57,6 @@ class _HabitBoardRowState extends State<HabitBoardRow>
   double _dx = 0;
   bool _isSliding = false;
   bool _isAway = false;
-  TabSwipeLock? _lock;
   Offset _heldAt = Offset.zero;
   Timer? _holding;
 
@@ -72,12 +70,6 @@ class _HabitBoardRowState extends State<HabitBoardRow>
     super.initState();
     // an archived row may never read it before it goes
     _slide = AnimationController.unbounded(vsync: this, value: 0);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _lock = TabSwipeLock.maybeOf(context);
   }
 
   @override
@@ -95,8 +87,6 @@ class _HabitBoardRowState extends State<HabitBoardRow>
   @override
   void dispose() {
     _holding?.cancel();
-    final lock = _lock;
-    WidgetsBinding.instance.addPostFrameCallback((_) => lock?.release(this));
     _slide.dispose();
     super.dispose();
   }
@@ -144,7 +134,6 @@ class _HabitBoardRowState extends State<HabitBoardRow>
   }
 
   void _slideStart(DragStartDetails _) {
-    _lock?.hold(this);
     setState(() {
       _dx = 0;
       _isSliding = true;
@@ -159,7 +148,6 @@ class _HabitBoardRowState extends State<HabitBoardRow>
   }
 
   void _slideEnd() {
-    _lock?.release(this);
     final dx = _dx;
     setState(() {
       _dx = 0;

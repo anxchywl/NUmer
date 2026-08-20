@@ -241,8 +241,8 @@ Both platforms use one floating bar, `NumerTabBar`:
 - The page scrolls under the bar and ends at `tabBarClearance(context)`
   (`lib/shared/widgets/tab_bar_clearance.dart`), the only source of that number.
 - The keyboard covers the bar. A toast appears above the bar, or above the keyboard.
-- A swipe turns the page. A tab whose own sideways drag must win holds `TabSwipeLock`
-  (`lib/shared/widgets/tab_swipe_lock.dart`) while the drag runs and always releases it.
+- A tap opens its tab at once: the page changes in place and fades in over `fast`. Tabs neither
+  slide nor turn with a swipe, sideways drags belong to what is on the page.
 
 ### 3.2 Tab root header
 
