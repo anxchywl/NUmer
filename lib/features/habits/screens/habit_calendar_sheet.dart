@@ -260,11 +260,12 @@ class _HabitCalendarSheetState extends State<HabitCalendarSheet> with DayWatch {
   }
 
   String _state(AppLocalizations l10n, Habit habit) {
+    final then = habit.asOf(_selected);
     final amount = habit.amountOn(_selected);
-    if (habit.isMet(amount)) return l10n.habitStateDone;
-    if (amount <= 0 || habit.type == HabitType.yesNo) {
+    if (then.isMet(amount)) return l10n.habitStateDone;
+    if (amount <= 0 || then.type == HabitType.yesNo) {
       return l10n.habitStateNotDone;
     }
-    return habitAmount(l10n, habit, amount);
+    return habitAmount(l10n, then, amount);
   }
 }
