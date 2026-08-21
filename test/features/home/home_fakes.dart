@@ -116,8 +116,6 @@ class FakeState extends ChangeNotifier implements AppState {
   @override
   int pomodoroCompletedWorkFor(String id) => 0;
   @override
-  int pomodoroLongBreakMinutesFor(String id) => 15;
-  @override
   bool pomodoroIsOnBreak(String id) => false;
 
   @override

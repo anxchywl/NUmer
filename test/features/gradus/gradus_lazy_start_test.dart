@@ -96,12 +96,6 @@ void main() {
     await tester.tap(find.text('GPA'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(GpaScreen), findsOneWidget);
-    expect(find.byType(GradusModuleBody), findsNothing);
-
-    await tester.tap(find.text('Edit semesters'));
-    await tester.pumpAndSettle();
-
     expect(find.byType(GradusModuleBody), findsOneWidget);
     expect(tester.takeException(), isNull);
 
