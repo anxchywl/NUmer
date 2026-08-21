@@ -29,8 +29,6 @@ class StudyGrades {
 
   // courses of another semester than the current one
   final Set<String> earlier;
-
-  String? letterOf(String courseId) => overview?.letterOf(courseId);
 }
 
 bool isGpaVisible(BuildContext context) => context
