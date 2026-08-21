@@ -21,7 +21,6 @@ class CourseListSliver extends StatefulWidget {
   const CourseListSliver({
     super.key,
     required this.onOpenCourse,
-    this.letterOf,
     this.hidden = const {},
     this.totals,
     this.slide = const AlwaysStoppedAnimation(Offset.zero),
@@ -30,7 +29,6 @@ class CourseListSliver extends StatefulWidget {
   final ValueChanged<Course> onOpenCourse;
 
   // the grade at the end of a row, null for none
-  final String? Function(String courseId)? letterOf;
 
   // courses that are left out, and keep their place in the order
   final Set<String> hidden;
@@ -98,7 +96,6 @@ class _CourseListSliverState extends State<CourseListSliver>
             state: state,
             figures: study,
             total: totals == null ? null : totals[course.id] ?? 0,
-            letter: widget.letterOf?.call(course.id),
             onOpen: () => widget.onOpenCourse(course),
           ),
         ),
