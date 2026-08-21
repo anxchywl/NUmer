@@ -4,38 +4,6 @@ import 'package:intl/intl.dart';
 
 const gradus.GradeScale gradusScale = gradus.FourPointScale();
 
-// one piece of marked work, the score is null until it is graded
-@immutable
-class CourseWork {
-  const CourseWork({
-    required this.id,
-    required this.name,
-    required this.weight,
-    this.outOf = 100,
-    this.score,
-  });
-
-  final String id;
-  final String name;
-
-  // in percent of the course grade
-  final double weight;
-  final double outOf;
-  final double? score;
-
-  @override
-  bool operator ==(Object other) =>
-      other is CourseWork &&
-      other.id == id &&
-      other.name == name &&
-      other.weight == weight &&
-      other.outOf == outOf &&
-      other.score == score;
-
-  @override
-  int get hashCode => Object.hash(id, name, weight, outOf, score);
-}
-
 @immutable
 class CourseResult {
   const CourseResult({
@@ -44,10 +12,7 @@ class CourseResult {
     required this.code,
     required this.credits,
     this.letter,
-    this.percent,
     this.points,
-    this.isChosen = false,
-    this.work = const [],
     this.colorValue,
   });
 
@@ -57,15 +22,9 @@ class CourseResult {
   final double credits;
   final String? letter;
 
-  // over marked work only, null while nothing is marked
-  final double? percent;
-
   // null when the letter carries no weight in the gpa
   final double? points;
 
-  // the letter was picked by hand and does not come from marked work
-  final bool isChosen;
-  final List<CourseWork> work;
   final int? colorValue;
 
   @override
@@ -76,25 +35,12 @@ class CourseResult {
       other.code == code &&
       other.credits == credits &&
       other.letter == letter &&
-      other.percent == percent &&
       other.points == points &&
-      other.isChosen == isChosen &&
-      listEquals(other.work, work) &&
       other.colorValue == colorValue;
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    name,
-    code,
-    credits,
-    letter,
-    percent,
-    points,
-    isChosen,
-    Object.hashAll(work),
-    colorValue,
-  );
+  int get hashCode =>
+      Object.hash(id, name, code, credits, letter, points, colorValue);
 }
 
 @immutable
@@ -144,7 +90,6 @@ class GradesOverview {
   // the figures are gradus's own, this only arranges them
   factory GradesOverview.of(
     gradus.Transcript transcript, {
-    String? chosenSemesterId,
     double? target,
     Map<String, int> colors = const {},
   }) {
@@ -155,9 +100,10 @@ class GradesOverview {
     final all = gradus.calculateGpa(transcript.courses, gradusScale);
     return GradesOverview(
       semesters: semesters,
+      // one prepared early has no courses yet
       current:
-          semesters.where((s) => s.id == chosenSemesterId).firstOrNull ??
-          _automatic(semesters),
+          semesters.where((s) => s.courses.isNotEmpty).firstOrNull ??
+          semesters.firstOrNull,
       cgpa: all.value,
       credits: all.attemptedCredits,
       target: target,
@@ -172,16 +118,6 @@ class GradesOverview {
   final double? cgpa;
   final double credits;
   final double? target;
-
-  // current while no semester is chosen, one prepared early has no courses yet
-  SemesterResult? get automatic => _automatic(semesters);
-
-  CourseResult? courseResult(String courseId) => semesters
-      .expand((semester) => semester.courses)
-      .where((course) => course.id == courseId)
-      .firstOrNull;
-
-  String? letterOf(String courseId) => courseResult(courseId)?.letter;
 
   // courses without a grade record belong to no semester and are not here
   Set<String> get courseIdsOutsideCurrentSemester => {
@@ -203,10 +139,6 @@ class GradesOverview {
   int get hashCode =>
       Object.hash(Object.hashAll(semesters), current, cgpa, credits, target);
 }
-
-SemesterResult? _automatic(List<SemesterResult> semesters) =>
-    semesters.where((s) => s.courses.isNotEmpty).firstOrNull ??
-    semesters.firstOrNull;
 
 SemesterResult _semester(
   gradus.Semester semester,
@@ -231,19 +163,7 @@ CourseResult _course(gradus.Course course, int? colorValue) {
     code: course.code,
     credits: course.credits,
     letter: result.grade?.letter,
-    percent: result.currentPercentage,
     points: result.weighsOnGpa ? result.grade!.qualityPoints : null,
-    isChosen: result.source == gradus.GradeSource.manual,
-    work: [
-      for (final work in course.assignments)
-        CourseWork(
-          id: work.id,
-          name: work.name,
-          weight: work.weight,
-          outOf: work.maximumScore,
-          score: work.earnedScore,
-        ),
-    ],
     colorValue: colorValue,
   );
 }

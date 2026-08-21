@@ -4,11 +4,9 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/courses/courses.dart';
-import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 
 import 'course_sheet_header.dart';
-import 'study_grades.dart';
 
 Future<void> openCourseSheet(BuildContext context, Course course) =>
     showNumerFormSheet<void>(
@@ -16,18 +14,10 @@ Future<void> openCourseSheet(BuildContext context, Course course) =>
       builder: (_) => CourseSheet(course: course),
     );
 
-Future<void> openCourseGradesSheet(BuildContext context, Course course) =>
-    showNumerFormSheet<void>(
-      context,
-      builder: (_) => CourseSheet(course: course, isGrades: true),
-    );
-
-// the timer of a course, or its grades when it is opened from the gpa
 class CourseSheet extends StatefulWidget {
-  const CourseSheet({super.key, required this.course, this.isGrades = false});
+  const CourseSheet({super.key, required this.course});
 
   final Course course;
-  final bool isGrades;
 
   @override
   State<CourseSheet> createState() => _CourseSheetState();
@@ -74,13 +64,6 @@ class _CourseSheetState extends State<CourseSheet> {
       _course = live;
     }
     final isRunning = activeSessionInfo(state)?.id == _course.id;
-    final grades = StudyGrades.watch(
-      context,
-      state.courses,
-      isVisible: isGpaVisible(context),
-    );
-    // an earlier course is not studied any more, a running one can be stopped
-    final isOver = grades.earlier.contains(_course.id) && !isRunning;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: NumerSheetScroll(
@@ -103,15 +86,7 @@ class _CourseSheetState extends State<CourseSheet> {
                   isRunning: isRunning,
                   onDelete: _delete,
                 ),
-                if (widget.isGrades || isOver)
-                  CourseGradesSection(
-                    course: _course,
-                    onSetCredits: isRunning
-                        ? null
-                        : () => showEditCourseDialog(context, _course),
-                  )
-                else
-                  CourseTimerCard(course: _course),
+                CourseTimerCard(course: _course),
               ],
             ),
           ),

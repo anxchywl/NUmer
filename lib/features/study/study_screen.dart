@@ -15,7 +15,6 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 
 import 'course_sheet.dart';
-import 'gpa_page.dart';
 import 'semester_chooser.dart';
 import 'study_grades.dart';
 import 'semester_study.dart';
@@ -76,9 +75,6 @@ class _StudyScreenState extends State<StudyScreen>
     context,
     rootNavigator: true,
   ).push(MaterialPageRoute<void>(builder: (_) => screen));
-
-  void _openGpa(ModuleDescriptor gpa) =>
-      openGpaPage(context, onEditSemesters: (_) => widget.onOpenModule(gpa));
 
   bool _hasGrades(GradesOverview? grades) =>
       grades?.semesters.any((semester) => semester.courses.isNotEmpty) ?? false;
@@ -238,7 +234,6 @@ class _StudyScreenState extends State<StudyScreen>
             },
       totals: semester == null ? null : _studyOf(semester).byCourse,
       slide: _slide,
-      letterOf: grades.letterOf,
       onOpenCourse: (course) => openCourseSheet(context, course),
     );
   }
@@ -264,7 +259,10 @@ class _StudyScreenState extends State<StudyScreen>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (_hasGrades(grades) && gpa != null)
-          GpaSection(semester: _semester(grades), onTap: () => _openGpa(gpa)),
+          GpaSection(
+            semester: _semester(grades),
+            onTap: () => widget.onOpenModule(gpa),
+          ),
         Padding(
           padding: const EdgeInsets.only(top: 20, bottom: NumerSpace.xs),
           child: Semantics(
@@ -295,9 +293,7 @@ class _StudyScreenState extends State<StudyScreen>
                 title: module.title(l10n),
                 subtitle: module.subtitle(l10n),
                 showChevron: true,
-                onTap: () => module == gpa
-                    ? _openGpa(module)
-                    : widget.onOpenModule(module),
+                onTap: () => widget.onOpenModule(module),
               ),
         ],
       ),
