@@ -109,17 +109,17 @@ the server only, so a device that still shows it brings it back when it is edite
 ## Study
 
 The Study tab — `study` — holds the running session, the GPA of the semester, the course list and
-statistics under it, with History and an add-course action in the header. GPA opens the GPA page.
+statistics under it, with History and an add-course action in the header. GPA opens the calculator.
 GPA and statistics appear once there is something to show. The title names the semester; tapping
 it opens a line of all semesters, and an earlier one shows its GPA, courses and study time. Other
 visible study modules are rows at the bottom.
 
 A course opens as a pop-up with its timer. It also edits, deletes and hides the course, except
-while it is running, and closes by itself when the course is deleted on another device. The grades
-of a course open from the GPA page, its sessions are in History.
+while it is running, and closes by itself when the course is deleted on another device. Its
+sessions are in History, its grades only in the GPA calculator.
 
 While GPA is visible, the list leaves out courses graded in another semester than the current one.
-They stay on the GPA page, where they open with their grades.
+They stay in the calculator. The current semester is the newest one that has courses.
 
 ### Courses and goals — `courses`
 
@@ -130,7 +130,8 @@ leaderboards; see [Who can see what](#who-can-see-what) for what hiding covers.
 ### Timers and sessions — `sessions`
 
 - Three modes: stopwatch, countdown timer, and Pomodoro with work and break pings, started
-  from the pop-up of the course. A Pomodoro stops by itself after four rounds and the long break.
+  from the pop-up of the course. A Pomodoro stops by itself after four rounds and the long break
+  of 15 minutes.
 - Sessions save automatically; a stopwatch stops itself after three hours. With quick notes on,
   the user can add a note after a session.
 - A running session shows a bar on Home and Study, plus an iOS Live Activity or a recording

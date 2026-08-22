@@ -121,7 +121,7 @@ Work in one feature folder where you can, reading its barrel first. New shared U
 ## Modules
 
 A module is a row on the Study or Campus root that opens a pushed screen. GPA is a section of Study and
-its module opens from the GPA page. The UI of a module is a package from its own repository,
+its module opens from there and from Home. The UI of a module is a package from its own repository,
 pinned by tag in `pubspec.yaml`.
 
 | Module | Repository | Package and tag | Host folder | Flag id | Needs a base URL | Account events handler, under its `backend/` |

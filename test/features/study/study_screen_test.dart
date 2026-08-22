@@ -129,7 +129,13 @@ void main() {
 
     expect(find.byType(GpaSection), findsNothing);
     expect(find.text('Calculus I'), findsOneWidget);
-    expect(find.text('A'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(CourseListSliver),
+        matching: find.text('A'),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('every course shows when the current semester has none', (
@@ -157,8 +163,7 @@ void main() {
     await tester.tap(find.widgetWithText(NumerRow, 'GPA'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(GpaScreen), findsOneWidget);
-    expect(opened, isEmpty);
+    expect(opened, [gradusModule]);
   });
 
   testWidgets('another study module is a row at the bottom', (tester) async {
@@ -187,23 +192,21 @@ void main() {
     expect(find.text('Week'), findsOneWidget);
   });
 
-  testWidgets('the gpa opens the gpa and its semesters the module', (
-    tester,
-  ) async {
+  testWidgets('the gpa opens the calculator', (tester) async {
     final opened = <ModuleDescriptor>[];
     await _pump(tester, _state(), opened: opened, grades: _grades());
 
     await tester.tap(find.byType(GpaSection));
     await tester.pumpAndSettle();
-    final page = tester.widget<GpaScreen>(find.byType(GpaScreen));
-    final context = tester.element(find.byType(GpaScreen));
-    page.onEditSemesters(context);
     expect(opened, [gradusModule]);
-
-    page.onOpenCourse(context, 'old');
-    await tester.pumpAndSettle();
-    final sheet = tester.widget<CourseSheet>(find.byType(CourseSheet));
-    expect((sheet.course.id, sheet.isGrades), ('old', true));
+    // a course does not say its letter here
+    expect(
+      find.descendant(
+        of: find.byType(CourseListSliver),
+        matching: find.text('A'),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('a course row opens the course', (tester) async {
@@ -244,25 +247,18 @@ void main() {
     }
   });
 
-  testWidgets('the pushed pages have their title by the arrow', (tester) async {
+  testWidgets('history has its title by the arrow', (tester) async {
     await _pump(tester, _state(), grades: noGrades());
-    for (final (row, title) in [
-      (find.text('GPA'), 'GPA'),
-      (find.byTooltip('History'), 'History'),
-    ]) {
-      await tester.tap(row);
-      await tester.pumpAndSettle();
-      final bar = find.byType(AppBar);
-      Finder inBar(Finder finder) => find.descendant(of: bar, matching: finder);
+    await tester.tap(find.byTooltip('History'));
+    await tester.pumpAndSettle();
+    final bar = find.byType(AppBar);
 
-      expect(
-        tester.getTopLeft(inBar(find.text(title))).dx,
-        tester.getTopLeft(bar).dx + kToolbarHeight,
-        reason: title,
-      );
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-    }
+    expect(
+      tester
+          .getTopLeft(find.descendant(of: bar, matching: find.text('History')))
+          .dx,
+      tester.getTopLeft(bar).dx + kToolbarHeight,
+    );
   });
 
   testWidgets('the header opens the history', (tester) async {
@@ -316,8 +312,6 @@ void main() {
       expect(find.text('Calculus I'), findsOneWidget);
       expect(find.text('2\u00a0h'), findsOneWidget);
       expect(find.text('Algebra'), findsNothing);
-      // looking back changes no setting
-      expect(grades.semesterChoices, isEmpty);
     });
 
     testWidgets('a tap outside folds the line and keeps the semester', (
