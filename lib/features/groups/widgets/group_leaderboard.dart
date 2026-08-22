@@ -10,6 +10,7 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/mode_switch.dart';
+import 'package:numer_app/shared/widgets/spring_size.dart';
 
 import '../data/group_service.dart';
 import '../data/leaderboard_watch.dart';
@@ -24,14 +25,10 @@ class GroupLeaderboard extends StatefulWidget {
     super.key,
     required this.groupId,
     required this.currentUserId,
-    this.whenAlone,
   });
 
   final String groupId;
   final String currentUserId;
-
-  // stands under the podium while nobody else is in the group
-  final Widget? whenAlone;
 
   @override
   State<GroupLeaderboard> createState() => _GroupLeaderboardState();
@@ -43,6 +40,9 @@ class _GroupLeaderboardState extends State<GroupLeaderboard> {
     widget.groupId,
   );
   bool _isOpening = false;
+
+  // of the period before, until the chosen one is read
+  List<MemberStudyData>? _shown;
 
   @override
   void dispose() {
@@ -94,10 +94,14 @@ class _GroupLeaderboardState extends State<GroupLeaderboard> {
             onSelect: _choose,
           ),
           const SizedBox(height: 6),
-          Text(
-            _range(l10n),
-            textAlign: TextAlign.center,
-            style: context.text.label,
+          AnimatedSwitcher(
+            duration: NumerMotion.of(context, NumerMotion.base),
+            child: Text(
+              _range(l10n),
+              key: ValueKey(_watch.period),
+              textAlign: TextAlign.center,
+              style: context.text.label,
+            ),
           ),
           _board(l10n),
         ],
@@ -122,24 +126,32 @@ class _GroupLeaderboardState extends State<GroupLeaderboard> {
       );
     }
     final known = _watch.members;
-    if (known == null) return const NumerSkeleton();
+    final members = known == null ? _shown : _shown = _withYou(known);
+    if (members == null) return const NumerSkeleton();
+    // the times of another period are not to be opened
+    return IgnorePointer(
+      ignoring: known == null,
+      child: AnimatedOpacity(
+        opacity: known == null ? 0.5 : 1,
+        duration: NumerMotion.of(context, NumerMotion.base),
+        child: SpringSize(
+          child: LeaderboardBoard(
+            groupId: widget.groupId,
+            members: members,
+            uid: widget.currentUserId,
+            onOpen: _open,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // under a full board your place is not known
+  List<MemberStudyData> _withYou(List<MemberStudyData> known) {
     final uid = widget.currentUserId;
-    // under a full board your place is not known
-    final members = isListed(known, uid) || known.length >= leaderboardLimit
+    return isListed(known, uid) || known.length >= leaderboardLimit
         ? known
         : rankedWithYou(known, _unlisted(uid));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        LeaderboardBoard(
-          groupId: widget.groupId,
-          members: members,
-          uid: uid,
-          onOpen: _open,
-        ),
-        if (members.length == 1) ?widget.whenAlone,
-      ],
-    );
   }
 
   // a session or a hidden course changes the state, so the time follows it

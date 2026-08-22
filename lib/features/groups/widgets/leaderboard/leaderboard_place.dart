@@ -101,11 +101,11 @@ class _LeaderboardPlaceState extends State<LeaderboardPlace>
     final row = PlaceRow(
       place: widget.index + 1,
       name: name,
-      time: time,
+      seconds: member.studyTimeSeconds,
       isYou: widget.isYou,
       isStacked: widget.layout.isStacked,
     );
-    final caption = PlaceCaption(name: name, time: time);
+    final caption = PlaceCaption(name: name, seconds: member.studyTimeSeconds);
     final light = isStudying ? const StudyingLight() : null;
     final finger = widget.isYou
         ? null

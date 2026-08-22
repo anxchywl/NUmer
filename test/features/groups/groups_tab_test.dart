@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart' hide group;
 import 'package:numer_app/core/links/invite_inbox.dart';
 import 'package:numer_app/features/groups/groups.dart';
+import 'package:numer_app/features/groups/widgets/group_section.dart';
 
 import 'groups_harness.dart';
 
@@ -18,32 +19,38 @@ Future<void> _wait(WidgetTester tester) =>
     tester.pump(const Duration(seconds: 6));
 
 void main() {
-  for (final (role, owner, label) in [
-    (GroupRole.admin, 'me', 'Owner'),
-    (GroupRole.admin, 'aru', 'Admin'),
-    (GroupRole.member, 'aru', 'Member'),
-  ]) {
-    testWidgets('the tile names the role $label', (tester) async {
-      final groups = FakeGroups()
-        ..memberships.value = [membership(role: role)]
-        ..theGroup.value = aGroup(createdBy: owner);
-      rankAll(groups, [student('me', 5), student('aru', 5, name: 'Aru')]);
-      await pumpGroups(tester, groups);
+  testWidgets('the name of the group is the title and opens its settings', (
+    tester,
+  ) async {
+    final groups = FakeGroups();
+    rankAll(groups, board());
+    await pumpGroups(tester, groups);
+    expect(find.text('Groups'), findsNothing);
 
-      expect(find.text('Calc study squad'), findsOneWidget);
-      expect(find.text(label), findsOneWidget);
-    });
-  }
+    await tester.tap(find.text('Calc study squad'));
+    await settle(tester);
+    expect(find.byType(ManageGroupScreen), findsOneWidget);
+  });
 
-  testWidgets('alone in a group the tile opens the invite', (tester) async {
+  testWidgets('alone in a group the header still invites', (tester) async {
     final groups = FakeGroups()..theGroup.value = aGroup(memberCount: 1);
     rankAll(groups, [student('me', 0)]);
     await pumpGroups(tester, groups);
-    expect(find.byIcon(Icons.person_add_alt_outlined), findsNothing);
+    expect(find.textContaining('Nobody'), findsNothing);
 
-    await tester.tap(find.text('Nobody else is here yet'));
+    await tester.tap(find.byIcon(Icons.person_add_alt_outlined));
     await settle(tester);
     expect(find.text('numer.web.app/g/k7Qm2XpA'), findsOneWidget);
+  });
+
+  testWidgets('a second group keeps its own name and board', (tester) async {
+    final groups = FakeGroups();
+    groups.memberships.value = [membership(), membership(groupId: 'g2')];
+    rankAll(groups, board());
+    await pumpGroups(tester, groups);
+
+    expect(find.byType(GroupTitle), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
   });
 
   for (final (role, visibility, mayInvite) in [
@@ -75,16 +82,6 @@ void main() {
     expect(InviteInbox.instance.take(), 'k7Qm2XpA');
     expect(find.textContaining('numer.web.app'), findsNothing);
     expect(find.text('SEDS'), findsOneWidget);
-  });
-
-  testWidgets('members who have not studied yet are not nobody', (
-    tester,
-  ) async {
-    final groups = FakeGroups()..theGroup.value = aGroup(memberCount: 4);
-    rankAll(groups, [student('me', 0)]);
-    await pumpGroups(tester, groups);
-
-    expect(find.text('Nobody else is here yet'), findsNothing);
   });
 
   testWidgets('an unknown membership is not shown as no group', (tester) async {

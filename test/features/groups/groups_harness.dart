@@ -112,8 +112,10 @@ Group aGroup({
   memberCount: memberCount,
 );
 
-GroupMembership membership({GroupRole role = GroupRole.admin}) =>
-    GroupMembership(groupId: 'g1', role: role, joinedAt: DateTime(2026));
+GroupMembership membership({
+  GroupRole role = GroupRole.admin,
+  String groupId = 'g1',
+}) => GroupMembership(groupId: groupId, role: role, joinedAt: DateTime(2026));
 
 GroupMember groupMember(String id, [GroupRole role = GroupRole.member]) =>
     GroupMember(userId: id, role: role, joinedAt: DateTime(2026));
