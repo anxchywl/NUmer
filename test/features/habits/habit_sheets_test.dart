@@ -176,6 +176,32 @@ void main() {
       expect(find.byType(SnackBar), findsNothing);
     });
 
+    testWidgets('the form turns into the delete question and back', (
+      tester,
+    ) async {
+      final habits = MemoryHabits([water(3)]);
+      await pumpHabits(tester, habits);
+      await tap(tester, find.text('Water'));
+      await tap(tester, find.byTooltip('Edit'));
+      final name = find.byKey(const ValueKey('habit_name_input'));
+      await tester.enterText(name, 'Tea');
+      tester.testTextInput.hide();
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      await tap(tester, find.byTooltip('Delete'));
+
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(name.hitTestable(), findsNothing);
+      expect(find.text('Delete Water?').hitTestable(), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(habits.all, hasLength(1));
+      expect(find.text('Delete Water?'), findsNothing);
+      expect(find.text('Tea').hitTestable(), findsOneWidget);
+    });
+
     testWidgets('the pen turns the sheet into its form and back', (
       tester,
     ) async {

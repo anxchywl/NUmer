@@ -341,7 +341,7 @@ Grid (`lib/features/home/grid/`):
 - While editing, tiles sway and carry a minus badge, a tap opens the same bar, and a tile can be
   dragged at once. A dragged tile casts `NumerShadow.lift`; the others move aside, and the page
   scrolls near its edges. "Done", back or a tap on empty space ends editing.
-- "Remove" asks in a small centred box.
+- "Remove" asks in a confirm sheet.
 - With reduce motion tiles have an outline instead of swaying, and fade instead of moving.
 - Moving, resizing and removing are also accessibility actions of each tile. With a keyboard the
   arrows move a tile and Enter opens its bar.
@@ -649,10 +649,12 @@ A sheet or bubble has no close cross. A swipe down or a tap outside closes it, f
 step (`SheetStepsScope`), while back goes one step back. A cross stays only
 where it clears or removes something, such as search text or a photo.
 
-`showNumerConfirm`: a sheet with a one-sentence title, at most one sentence of `body`, a
-primary or destructive button, and a text button "Cancel". Use it for every confirmation,
-except in Home and Groups, which ask in the small centred box of `showConfirmBox`
-(`lib/shared/widgets/centred_box.dart`).
+`showNumerConfirm`: a centred one-sentence title, at most one sentence of `body`, a primary or
+destructive button, and a text button "Cancel". Use it for every confirmation. On a page it is
+a sheet of its own. Asked inside an open sheet it is never a second one: that sheet turns into
+the question in place, its height follows and the content cross-fades. "Cancel" and back turn it
+back with everything typed still there; a swipe down or a tap outside closes it. Pass
+`closesSheet: true` when a yes also closes the sheet, so its form does not show again.
 `AlertDialog` is reserved for operating-system permission rationales.
 
 **Focus mode (owner rule, every sheet or dialog with a text field).** While the keyboard is up,

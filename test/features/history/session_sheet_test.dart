@@ -72,6 +72,7 @@ void main() {
     await tester.tap(find.text('Delete session'));
     await tester.pumpAndSettle();
     expect(state.deletedSessions, isEmpty);
+    expect(find.byType(BottomSheet), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
 
