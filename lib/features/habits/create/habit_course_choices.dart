@@ -4,10 +4,10 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/word_choice.dart';
 
 import '../models/habit.dart';
 import 'habit_form.dart';
-import 'habit_form_parts.dart';
 
 const _stub = 0.3;
 const _wave = 5;
@@ -109,7 +109,7 @@ class _HabitCourseChoicesState extends State<HabitCourseChoices>
     );
   }
 
-  Widget _choice(int index, Course course) => HabitChoice(
+  Widget _choice(int index, Course course) => WordChoice(
     label: course.name,
     isSelected: widget.form.courses.contains(course.id),
     color: Color(course.colorValue),

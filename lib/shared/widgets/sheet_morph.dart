@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 // one sheet that turns into another in place, the height follows
-class HabitSheetMorph extends StatelessWidget {
-  const HabitSheetMorph({super.key, required this.child});
+class SheetMorph extends StatelessWidget {
+  const SheetMorph({super.key, required this.child});
 
   final Widget child;
 

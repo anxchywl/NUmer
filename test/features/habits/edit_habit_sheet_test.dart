@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/features/habits/habits.dart';
-import 'package:numer_app/features/habits/create/habit_schedule_step.dart';
 import 'package:numer_app/shared/widgets/choice_mark.dart';
+import 'package:numer_app/shared/widgets/value_row.dart';
 
 import 'habits_harness.dart';
 
@@ -196,7 +196,7 @@ void main() {
         locale: Locale(locale),
       );
       for (var row = 0; row < 4; row++) {
-        await tap(tester, find.byType(HabitValueRow).at(row));
+        await tap(tester, find.byType(ValueRow).at(row));
         expect(tester.takeException(), isNull);
         expect(
           tester.getSize(find.byType(BottomSheet)).height,

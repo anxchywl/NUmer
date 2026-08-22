@@ -3,10 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/habits/create/habit_course_choices.dart';
 import 'package:numer_app/features/habits/create/habit_form.dart';
-import 'package:numer_app/features/habits/create/habit_form_parts.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/choice_mark.dart';
 import 'package:numer_ui/numer_ui.dart';
+import 'package:numer_app/shared/widgets/word_choice.dart';
 
 void main() {
   testWidgets('the line under a course has its colour', (tester) async {
@@ -17,7 +17,7 @@ void main() {
           brightness: Brightness.light,
         ),
         home: Scaffold(
-          body: HabitChoice(
+          body: WordChoice(
             label: 'Algebra',
             isSelected: true,
             color: Colors.orange,
@@ -43,7 +43,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: Center(
-            child: HabitChoice(
+            child: WordChoice(
               label: 'Study',
               isSelected: true,
               leading: const Icon(Icons.school_outlined),

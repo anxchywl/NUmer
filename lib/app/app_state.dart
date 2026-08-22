@@ -120,9 +120,7 @@ class AppState extends ChangeNotifier {
   static const int kMaxSecs = 10800;
   static const Duration pomodoroWorkDuration = Duration(minutes: 25);
   static const Duration pomodoroShortBreakDuration = Duration(minutes: 5);
-  static const int pomodoroLongBreakMinMinutes = 15;
-  static const int pomodoroLongBreakMaxMinutes = 30;
-  static const int _defaultPomodoroLongBreakMinutes = 15;
+  static const Duration pomodoroLongBreakDuration = Duration(minutes: 15);
   static const int _pomodoroLongBreakEvery = 4;
 
   Map<String, bool> pomodoroRunning = {};
@@ -133,7 +131,6 @@ class AppState extends ChangeNotifier {
   // backwards-compatible alias for older references named pomodoroStart
   Map<String, DateTime?> get pomodoroStart => pomodoroPhaseStart;
   Map<String, int> pomodoroCompletedWork = {};
-  final Map<String, int> _pomodoroLongBreakMinutes = {};
   Timer? _pomodoroTicker;
 
   bool get hasAnyActiveSession =>
@@ -414,11 +411,10 @@ class AppState extends ChangeNotifier {
       Storage.getAlarms(), // 9
       Storage.getCourseMinutes(), // 10
       Storage.getCourseGoalHours(), // 11
-      Storage.getPomodoroLongBreakMinutes(), // 12
-      Storage.getOnboardingCompleted(), // 13
-      Storage.getBootstrapVersionFlag(), // 14
-      Storage.getAccentColor(), // 15
-      Storage.getDailyState(), // 16
+      Storage.getOnboardingCompleted(), // 12
+      Storage.getBootstrapVersionFlag(), // 13
+      Storage.getAccentColor(), // 14
+      Storage.getDailyState(), // 15
     ]);
 
     major = results[0] as String?;
@@ -432,23 +428,21 @@ class AppState extends ChangeNotifier {
     courses = results[8] as List<Course>;
     courseMinutes = results[10] as Map<String, int>;
     _courseGoalHours = results[11] as Map<String, double>;
-    onboardingCompleted = (results[13] as bool?) ?? false;
-    bootstrapVersion = results[14] as int?;
+    onboardingCompleted = (results[12] as bool?) ?? false;
+    bootstrapVersion = results[13] as int?;
 
-    final accentVal = results[15] as int?;
+    final accentVal = results[14] as int?;
     if (accentVal != null) {
       _accentColor = Color(accentVal);
     }
 
     profileComplete = Storage.getProfileComplete();
-    _hydrateDailyState(results[16] as Map<String, Object?>?);
+    _hydrateDailyState(results[15] as Map<String, Object?>?);
     _hydrateStreakFromCache();
 
     _courseGoalHours.removeWhere(
       (id, _) => courses.every((Course c) => c.id != id),
     );
-
-    final storedLongBreaks = results[12] as Map<String, int>;
 
     for (final c in courses) {
       courseMinutes.putIfAbsent(c.id, () => 0);
@@ -462,11 +456,6 @@ class AppState extends ChangeNotifier {
       pomodoroPhaseStart.putIfAbsent(c.id, () => null);
       pomodoroPhaseElapsed.putIfAbsent(c.id, () => Duration.zero);
       pomodoroCompletedWork.putIfAbsent(c.id, () => 0);
-      _pomodoroLongBreakMinutes[c.id] = _clampLongBreakMinutes(
-        storedLongBreaks[c.id] ??
-            _pomodoroLongBreakMinutes[c.id] ??
-            _defaultPomodoroLongBreakMinutes,
-      );
     }
 
     await cancelStoredAlarms(
@@ -977,9 +966,6 @@ class AppState extends ChangeNotifier {
     pomodoroPhaseStart[c.id] = null;
     pomodoroPhaseElapsed[c.id] = Duration.zero;
     pomodoroCompletedWork[c.id] = 0;
-    _pomodoroLongBreakMinutes[c.id] = _clampLongBreakMinutes(
-      _pomodoroLongBreakMinutes[c.id],
-    );
 
     _todayByCourseSeconds.putIfAbsent(c.id, () => 0);
     await Storage.saveCourseMinutes(courseMinutes);
@@ -1035,7 +1021,6 @@ class AppState extends ChangeNotifier {
     pomodoroPhaseStart.remove(id);
     pomodoroPhaseElapsed.remove(id);
     pomodoroCompletedWork.remove(id);
-    _pomodoroLongBreakMinutes.remove(id);
     await setCourseGoalHours(id, null, notify: false);
 
     _todayByCourseSeconds.remove(id);
@@ -1047,7 +1032,6 @@ class AppState extends ChangeNotifier {
     await Storage.removeCourseFromDailyState(id);
     await Storage.removeCourseFromActiveSession(id);
     await Storage.removeCourseFromCourseMinutes(id);
-    await Storage.removePomodoroLongBreakMinutes(id);
 
     await _saveActiveSession();
 
@@ -1471,20 +1455,6 @@ class AppState extends ChangeNotifier {
 
   int pomodoroCompletedWorkFor(String id) => pomodoroCompletedWork[id] ?? 0;
 
-  int pomodoroLongBreakMinutesFor(String id) =>
-      _clampLongBreakMinutes(_pomodoroLongBreakMinutes[id]);
-
-  Future<void> setPomodoroLongBreakMinutes(String id, int minutes) async {
-    final clamped = _clampLongBreakMinutes(minutes);
-    if ((_pomodoroLongBreakMinutes[id] ?? _defaultPomodoroLongBreakMinutes) ==
-        clamped) {
-      return;
-    }
-    _pomodoroLongBreakMinutes[id] = clamped;
-    await Storage.setPomodoroLongBreakMinutes(id, clamped);
-    notifyListeners();
-  }
-
   bool startPomodoro(String id) {
     if (hasAnyActiveSession) return false;
     _clearPomodoroState(id);
@@ -1607,7 +1577,7 @@ class AppState extends ChangeNotifier {
       case PomodoroPhase.shortBreak:
         return pomodoroShortBreakDuration;
       case PomodoroPhase.longBreak:
-        return Duration(minutes: pomodoroLongBreakMinutesFor(id));
+        return pomodoroLongBreakDuration;
     }
   }
 
@@ -1779,15 +1749,6 @@ class AppState extends ChangeNotifier {
     pomodoroPhaseStart[id] = null;
     pomodoroPhaseElapsed[id] = Duration.zero;
     pomodoroCompletedWork[id] = 0;
-  }
-
-  int _clampLongBreakMinutes(int? minutes) {
-    final value = minutes ?? _defaultPomodoroLongBreakMinutes;
-    final num clamped = value.clamp(
-      pomodoroLongBreakMinMinutes,
-      pomodoroLongBreakMaxMinutes,
-    );
-    return clamped.toInt();
   }
 
   Future<void> stopActiveSessionIfAny() async {
@@ -2325,7 +2286,6 @@ class AppState extends ChangeNotifier {
     pomodoroPhaseStart.clear();
     pomodoroPhaseElapsed.clear();
     pomodoroCompletedWork.clear();
-    _pomodoroLongBreakMinutes.clear();
     _pomodoroTicker?.cancel();
     _pomodoroTicker = null;
     _midnightTimer?.cancel();

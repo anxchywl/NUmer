@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
@@ -12,7 +13,6 @@ import '../create/habit_schedule_step.dart';
 import '../create/habit_sheet_frame.dart';
 import '../data/habit_service.dart';
 import '../models/habit_category.dart';
-import '../widgets/habit_confirm.dart';
 
 // creates a habit step by step and closes with it
 class AddHabitSheet extends StatefulWidget {
@@ -48,16 +48,15 @@ class _AddHabitSheetState extends HabitFormSheetState<AddHabitSheet> {
   Future<void> _deleteCategory(HabitCategory category) async {
     final l10n = AppLocalizations.of(context)!;
     final service = context.read<HabitService>();
-    final answer = await showHabitConfirm<bool>(
+    final isConfirmed = await showNumerConfirm(
       context,
       title: l10n.habitCategoryDeleteTitle,
       body: l10n.habitCategoryDeleteMessage(category.name),
-      answers: [
-        (label: l10n.delete, value: true, tone: HabitAnswerTone.danger),
-      ],
+      confirmLabel: l10n.delete,
+      destructive: true,
     );
     final uid = mounted ? this.uid : null;
-    if (answer != true || uid == null) return;
+    if (!isConfirmed || uid == null) return;
     await service.deleteCategory(uid, category.id);
     if (!mounted) return;
     form.change(() => form.category = habitCategoryChoices.first);

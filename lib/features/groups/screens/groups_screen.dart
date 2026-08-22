@@ -71,23 +71,77 @@ class _GroupsScreenState extends State<GroupsScreen> {
     }
     final memberships = snapshot.data;
     if (memberships == null) return const GroupsStatusView.loading();
-    return _page([
-      if (memberships.isEmpty) const FindGroup(),
-      for (final membership in memberships)
-        SliverToBoxAdapter(
-          key: ValueKey(membership.groupId),
-          child: Padding(
-            padding: const EdgeInsets.only(top: NumerSpace.sm, bottom: 20),
-            child: GroupSection(membership: membership, uid: uid),
-          ),
-        ),
-    ]);
+    if (memberships.isEmpty) return _page(const [FindGroup()]);
+    // the newest group names the tab, any other one names itself below
+    final first = memberships.first;
+    return GroupBuilder(
+      key: ValueKey(first.groupId),
+      groupId: first.groupId,
+      builder: (context, snapshot, retry) {
+        final group = snapshot.data;
+        return _page(
+          [
+            _section(GroupBody(group: snapshot, uid: uid, onRetry: retry)),
+            for (final other in memberships.skip(1)) _other(uid, other),
+          ],
+          title: group == null ? null : GroupTitle(group: group),
+          actions: [
+            if (group != null && GroupInviteAction.isAllowed(first, group))
+              GroupInviteAction(group: group),
+          ],
+        );
+      },
+    );
   }
 
-  Widget _page(List<Widget> slivers) => CustomScrollView(
+  Widget _section(Widget child, {Key? key}) => SliverToBoxAdapter(
+    key: key,
+    child: Padding(
+      padding: const EdgeInsets.only(top: NumerSpace.sm, bottom: 20),
+      child: child,
+    ),
+  );
+
+  Widget _other(String uid, GroupMembership membership) => _section(
+    key: ValueKey(membership.groupId),
+    GroupBuilder(
+      groupId: membership.groupId,
+      builder: (context, snapshot, retry) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (snapshot.data case final group?)
+            Row(
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: DefaultTextStyle.merge(
+                      style: context.text.heading,
+                      child: GroupTitle(group: group),
+                    ),
+                  ),
+                ),
+                if (GroupInviteAction.isAllowed(membership, group))
+                  GroupInviteAction(group: group),
+              ],
+            ),
+          GroupBody(group: snapshot, uid: uid, onRetry: retry),
+        ],
+      ),
+    ),
+  );
+
+  Widget _page(
+    List<Widget> slivers, {
+    Widget? title,
+    List<Widget> actions = const [],
+  }) => CustomScrollView(
     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
     slivers: [
-      ShellHeader(title: Text(AppLocalizations.of(context)!.groups)),
+      ShellHeader(
+        title: title ?? Text(AppLocalizations.of(context)!.groups),
+        actions: actions,
+      ),
       for (final sliver in slivers)
         SliverPadding(
           key: sliver.key,

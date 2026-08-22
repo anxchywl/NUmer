@@ -47,22 +47,14 @@ Future<void> _delete(
   AppState state,
   StudySession session,
 ) async {
-  final l10n = AppLocalizations.of(context)!;
-  final confirmed = await showNumerConfirm(
-    context,
-    title: l10n.deleteSession,
-    body: l10n.deleteSessionMessage,
-    confirmLabel: l10n.delete,
-    destructive: true,
-  );
-  if (!confirmed || !context.mounted) return;
   await state.deleteSession(
     id: session.id,
     courseId: session.courseId,
     startLocal: session.start,
     endLocal: session.end,
   );
-  if (context.mounted) showAppMessage(context, l10n.sessionDeleted);
+  if (!context.mounted) return;
+  showAppMessage(context, AppLocalizations.of(context)!.sessionDeleted);
 }
 
 class SessionSheet extends StatefulWidget {
@@ -98,6 +90,19 @@ class _SessionSheetState extends State<SessionSheet> {
     note: widget.hasNote && !delete ? _note.text : null,
     delete: delete,
   ));
+
+  Future<void> _askToDelete() async {
+    final l10n = AppLocalizations.of(context)!;
+    final isConfirmed = await showNumerConfirm(
+      context,
+      title: l10n.deleteSession,
+      body: l10n.deleteSessionMessage,
+      confirmLabel: l10n.delete,
+      destructive: true,
+      closesSheet: true,
+    );
+    if (isConfirmed && mounted) _close(delete: true);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -180,7 +185,7 @@ class _SessionSheetState extends State<SessionSheet> {
             padding: const EdgeInsets.only(top: NumerSpace.sm),
             child: TextButton(
               style: NumerTheme.destructive(Theme.of(context).colorScheme),
-              onPressed: () => _close(delete: true),
+              onPressed: _askToDelete,
               child: Text(l10n.sessionDeleteAction),
             ),
           ),

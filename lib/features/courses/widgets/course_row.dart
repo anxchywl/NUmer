@@ -21,7 +21,6 @@ class CourseRow extends StatelessWidget {
     required this.course,
     required this.state,
     required this.figures,
-    required this.letter,
     required this.onOpen,
     this.total,
   });
@@ -31,7 +30,6 @@ class CourseRow extends StatelessWidget {
 
   // null until they are read, their lines keep their height
   final CourseFigures? figures;
-  final String? letter;
   final VoidCallback onOpen;
 
   // the seconds of a semester that is over, it has no goal any more
@@ -105,7 +103,6 @@ class CourseRow extends StatelessWidget {
       if (_hasSummary) _summary(context),
       if (goal != null) _progress(context, goal),
     ];
-    final letter = this.letter;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 13),
       child: ConstrainedBox(
@@ -116,16 +113,7 @@ class CourseRow extends StatelessWidget {
           children: [
             ...lines.take(lines.length - 1),
             if (goal != null) _bar(goal),
-            if (letter == null)
-              lines.last
-            else
-              Row(
-                children: [
-                  Expanded(child: lines.last),
-                  const SizedBox(width: NumerSpace.sm),
-                  Text(letter, style: context.text.itemStrong),
-                ],
-              ),
+            lines.last,
           ],
         ),
       ),
@@ -184,7 +172,6 @@ class CourseRow extends StatelessWidget {
       if (goal != null) _progressText(l10n, goal),
       if (goal != null && figures != null && seconds >= goal)
         l10n.homeGoalReached,
-      ?letter,
     ].where((part) => part.isNotEmpty).join(', ');
   }
 

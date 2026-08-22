@@ -303,7 +303,7 @@ descriptors as rows. Adding a module never changes the tab bar.
 | Profile setup dialog | unchanged |
 | `/timer` screen, `/alarms` screen | no entry point (none exists today); removed as dead code in the shell task |
 | Connections feature | stays hidden |
-| GPA (Gradus) | GPA page from the GPA of Study and Home; the module opens from its "Edit semesters" |
+| GPA (Gradus) | the calculator, from the GPA of Study and Home |
 | Events, Marketplace (Muto), Piano room (Clavis) | Campus root rows |
 | News | Home widget, and the "News" screen |
 
@@ -341,7 +341,7 @@ Grid (`lib/features/home/grid/`):
 - While editing, tiles sway and carry a minus badge, a tap opens the same bar, and a tile can be
   dragged at once. A dragged tile casts `NumerShadow.lift`; the others move aside, and the page
   scrolls near its edges. "Done", back or a tap on empty space ends editing.
-- "Remove" asks in a small centred box.
+- "Remove" asks in a confirm sheet.
 - With reduce motion tiles have an outline instead of swaying, and fade instead of moving.
 - Moving, resizing and removing are also accessibility actions of each tile. With a keyboard the
   arrows move a tile and Enter opens its bar.
@@ -415,8 +415,8 @@ Statistics                           from the first session on, see below
 Row per other study module           bottom of the list, text at 18 like the rest
 ```
 
-- **Sections** stand on the background without panels and dividers. GPA opens the GPA
-  page. A section without data is not there: GPA needs a course with a grade record, Statistics a
+- **Sections** stand on the background without panels and dividers. GPA opens the
+  calculator. A section without data is not there: GPA needs a course with a grade record, Statistics a
   session. While GPA has no section it is a row at the bottom.
 - **Semester chooser**: a tap on the title dims the page and unfolds a line with the GPA of every
   semester, the oldest first. A tap picks one, or the finger pulls the dot along the line and it
@@ -425,8 +425,7 @@ Row per other study module           bottom of the list, text at 18 like the res
   itself. An earlier semester shows its GPA, the study time of the whole semester and its courses
   with their total time. It is only a look back, the current semester stays the same.
 - **Course row:** a dot of 44, the name on up to two lines, the credits as a pill that opens the
-  weekly goal, the studied time, the goal bar, the letter at the end of the last line and three
-  dots. A tap opens the course sheet, holding lifts the row to reorder it, a swipe to either side
+  weekly goal, the studied time, the goal bar and three dots. Letter grades are only in the calculator. A tap opens the course sheet, holding lifts the row to reorder it, a swipe to either side
   asks before it deletes. A name whose words do not fit beside the pill goes under it.
 - Courses with a grade record in another semester than the current one are left out, unless that
   would leave the list empty.
@@ -434,9 +433,7 @@ Row per other study module           bottom of the list, text at 18 like the res
 
 **Course sheet**: the name, then hide from leaderboards, edit and delete, which are disabled while
 the course is running, and the timer, whose chooser has its line in the colour of the course.
-Opened from the GPA page it shows the grades in place of the timer, and so does a course of an
-earlier semester that is not running. Edit course holds the name, the colours and a stepper for the credits, up to
-24. Without credits the grades say so and offer "Set credits", which opens the same sheet. A
+It shows no grades. Edit course holds the name, the colours and a stepper for the credits, up to 24. A
 course with a grade record keeps at least one credit. Add course is the same sheet, where the
 credits may stay at 0; with credits it also asks for the experience level.
 
@@ -652,10 +649,12 @@ A sheet or bubble has no close cross. A swipe down or a tap outside closes it, f
 step (`SheetStepsScope`), while back goes one step back. A cross stays only
 where it clears or removes something, such as search text or a photo.
 
-`showNumerConfirm`: a sheet with a one-sentence title, at most one sentence of `body`, a
-primary or destructive button, and a text button "Cancel". Use it for every confirmation,
-except in Home and Groups, which ask in the small centred box of `showConfirmBox`
-(`lib/shared/widgets/centred_box.dart`).
+`showNumerConfirm`: a centred one-sentence title, at most one sentence of `body`, a primary or
+destructive button, and a text button "Cancel". Use it for every confirmation. On a page it is
+a sheet of its own. Asked inside an open sheet it is never a second one: that sheet turns into
+the question in place, its height follows and the content cross-fades. "Cancel" and back turn it
+back with everything typed still there; a swipe down or a tap outside closes it. Pass
+`closesSheet: true` when a yes also closes the sheet, so its form does not show again.
 `AlertDialog` is reserved for operating-system permission rationales.
 
 **Focus mode (owner rule, every sheet or dialog with a text field).** While the keyboard is up,

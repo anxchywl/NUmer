@@ -569,36 +569,6 @@ class Storage {
     }
   }
 
-  static Future<Map<String, int>> getPomodoroLongBreakMinutes() async {
-    _ensureUser();
-    final out = <String, int>{};
-    for (final c in _db.courses()) {
-      if (c.pomodoroLongBreakMinutes != null) {
-        out[c.id] = c.pomodoroLongBreakMinutes!;
-      }
-    }
-    return out;
-  }
-
-  static Future<void> setPomodoroLongBreakMinutes(
-    String courseId,
-    int minutes,
-  ) async {
-    _ensureUser();
-    final course = _db.getCourseById(courseId);
-    if (course == null) return;
-    course.pomodoroLongBreakMinutes = minutes;
-    await course.save();
-  }
-
-  static Future<void> removePomodoroLongBreakMinutes(String courseId) async {
-    _ensureUser();
-    final course = _db.getCourseById(courseId);
-    if (course == null) return;
-    course.pomodoroLongBreakMinutes = null;
-    await course.save();
-  }
-
   static Future<Map<String, Object?>?> getDailyState() async {
     _ensureUser();
     final raw = _db.getMeta(_metaDailyState);

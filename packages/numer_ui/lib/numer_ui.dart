@@ -15,6 +15,7 @@ export 'src/components/numer_row.dart';
 export 'src/components/numer_section.dart';
 export 'src/components/numer_sheet.dart';
 export 'src/components/numer_sheet_focus_mode.dart';
+export 'src/components/numer_sheet_question.dart' show NumerSheetQuestionHost;
 export 'src/components/numer_sheet_scroll.dart';
 export 'src/components/numer_shell_header.dart';
 export 'src/components/numer_skeleton.dart';

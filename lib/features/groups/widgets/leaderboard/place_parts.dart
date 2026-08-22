@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
+import 'rolling_time.dart';
 import 'spot_layout.dart';
 
 const _ownRow = 0.4;
@@ -28,14 +29,14 @@ class PlaceRow extends StatelessWidget {
     super.key,
     required this.place,
     required this.name,
-    required this.time,
+    required this.seconds,
     required this.isYou,
     required this.isStacked,
   });
 
   final int place;
   final String name;
-  final String time;
+  final int seconds;
   final bool isYou;
   final bool isStacked;
 
@@ -78,14 +79,14 @@ class PlaceRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       title,
-                      Text(time, maxLines: 1, style: context.text.label),
+                      RollingTime(seconds: seconds, style: context.text.label),
                     ],
                   )
                 : title,
           ),
           if (!isStacked) ...[
             const SizedBox(width: NumerSpace.sm),
-            Text(time, maxLines: 1, style: quiet),
+            RollingTime(seconds: seconds, style: quiet),
           ],
           // the finger of the others stands here
           SizedBox(width: isYou ? NumerSpace.lg : 52),
@@ -96,10 +97,10 @@ class PlaceRow extends StatelessWidget {
 }
 
 class PlaceCaption extends StatelessWidget {
-  const PlaceCaption({super.key, required this.name, required this.time});
+  const PlaceCaption({super.key, required this.name, required this.seconds});
 
   final String name;
-  final String time;
+  final int seconds;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -113,8 +114,8 @@ class PlaceCaption extends StatelessWidget {
       ),
       FittedBox(
         fit: BoxFit.scaleDown,
-        child: Text(
-          time,
+        child: RollingTime(
+          seconds: seconds,
           style: context.text.labelStrong.copyWith(
             color: Theme.of(context).colorScheme.primary,
           ),

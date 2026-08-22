@@ -12,10 +12,7 @@ import 'session_clock_text.dart';
 
 const int _rounds = 4;
 const Size _mark = Size(24, 8);
-const int _step = 5;
 const double _target = 48;
-const double _stepper = 32;
-const double _stepperIcon = 18;
 const double _disabled = 0.4;
 
 class PomodoroFace extends StatelessWidget {
@@ -60,9 +57,7 @@ class PomodoroFace extends StatelessWidget {
             onTap: state.pomodoroIsOnBreak(courseId)
                 ? () => state.skipPomodoroBreak(courseId)
                 : null,
-          )
-        else
-          _LongBreak(courseId: courseId),
+          ),
       ],
     );
   }
@@ -160,90 +155,6 @@ class _SkipBreak extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _LongBreak extends StatelessWidget {
-  const _LongBreak({required this.courseId});
-
-  final String courseId;
-
-  @override
-  Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
-    final l10n = AppLocalizations.of(context)!;
-    final minutes = state.pomodoroLongBreakMinutesFor(courseId);
-    VoidCallback? change(int by) {
-      final next = (minutes + by).clamp(
-        AppState.pomodoroLongBreakMinMinutes,
-        AppState.pomodoroLongBreakMaxMinutes,
-      );
-      if (next == minutes) return null;
-      return () => state.setPomodoroLongBreakMinutes(courseId, next);
-    }
-
-    return Row(
-      children: [
-        Expanded(child: Text(l10n.longBreak, style: context.text.itemStrong)),
-        _StepButton(
-          icon: Icons.remove_rounded,
-          label: l10n.longBreakShorter,
-          onTap: change(-_step),
-        ),
-        ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 60),
-          child: Text(
-            l10n.durationMinutes(minutes),
-            textAlign: TextAlign.center,
-            style: context.text.itemStrong,
-          ),
-        ),
-        _StepButton(
-          icon: Icons.add_rounded,
-          label: l10n.longBreakLonger,
-          onTap: change(_step),
-        ),
-      ],
-    );
-  }
-}
-
-class _StepButton extends StatelessWidget {
-  const _StepButton({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return NumerPressable(
-      onTap: onTap,
-      semanticLabel: label,
-      child: SizedBox.square(
-        dimension: _target,
-        child: Center(
-          child: AnimatedOpacity(
-            duration: NumerMotion.fast,
-            opacity: onTap == null ? _disabled : 1,
-            child: Container(
-              width: _stepper,
-              height: _stepper,
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerHigh,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: _stepperIcon, color: scheme.onSurface),
-            ),
           ),
         ),
       ),

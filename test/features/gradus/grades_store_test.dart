@@ -100,15 +100,6 @@ void main() {
     await expectLater(store.setTarget('u1', 4.5), throwsArgumentError);
   });
 
-  test('a deleted chosen semester falls back to the newest', () async {
-    store.overview('u1');
-    await store.setCurrentSemester('u1', 's0');
-    expect(store.overview('u1').current!.id, 's0');
-    await GradeStorage.deleteSemester('s0');
-    await Future<void>.delayed(_settle);
-    expect(store.overview('u1').current!.id, 's1');
-  });
-
   test('another account sees nothing until its storage opens', () async {
     store.overview('u1');
     expect(store.overview('u2'), GradesOverview.empty);

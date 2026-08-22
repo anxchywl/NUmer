@@ -1,5 +1,6 @@
 // Public surface of the habits feature.
 export 'board/habit_row_view.dart' show HabitIconDisc;
+export 'create/habit_date_pane.dart' show HabitDatePane;
 export 'create/habit_month_grid.dart' show HabitArrow;
 export 'data/habit_facts.dart' show habitDoneKeys;
 export 'data/habit_service.dart';

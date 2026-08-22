@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/value_row.dart';
 
 import '../widgets/habit_text.dart';
 import 'habit_form.dart';
@@ -27,7 +28,7 @@ class HabitScheduleStep extends StatelessWidget {
     final end = form.endDate;
     return Column(
       children: [
-        HabitValueRow(
+        ValueRow(
           title: l10n.habitStartDateLabel,
           value: habitDate(l10n, form.startDate),
           onTap: onStart,
@@ -35,7 +36,7 @@ class HabitScheduleStep extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: HabitValueRow(
+              child: ValueRow(
                 title: l10n.habitEndDateLabel,
                 value: end == null ? l10n.habitNoEndDate : habitDate(l10n, end),
                 onTap: onEnd,
@@ -54,50 +55,6 @@ class HabitScheduleStep extends StatelessWidget {
           ],
         ),
       ],
-    );
-  }
-}
-
-// the value is in the accent, it is what a tap changes
-class HabitValueRow extends StatelessWidget {
-  const HabitValueRow({
-    super.key,
-    required this.title,
-    required this.value,
-    required this.onTap,
-    this.isMissing = false,
-  });
-
-  final String title;
-  final String value;
-  final VoidCallback onTap;
-
-  // the habit cannot be saved without it
-  final bool isMissing;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return NumerPressable(
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 52),
-        child: Row(
-          spacing: NumerSpace.md,
-          children: [
-            Expanded(child: Text(title, style: context.text.item)),
-            Expanded(
-              child: Text(
-                value,
-                textAlign: TextAlign.end,
-                style: context.text.itemStrong.copyWith(
-                  color: isMissing ? scheme.error : scheme.primary,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

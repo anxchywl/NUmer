@@ -82,8 +82,7 @@ void main() {
   ) async {
     await h.pump(_page());
     await h.tap(find.text('Pomodoro'));
-    await h.tap(find.bySemanticsLabel('Longer long break'));
-    expect(find.text('20 min'), findsOneWidget);
+    expect(find.text('Long break'), findsNothing);
     await h.tap(_button('Start'));
     expect(find.text('0 of 4 rounds done'), findsOneWidget);
 
@@ -178,6 +177,7 @@ void main() {
     h.state.pomodoroPhaseStart['math'] = ago(minutes(26));
     await h.tick();
     expect(h.state.pomodoroPhase['math'], PomodoroPhase.longBreak);
+    expect(h.state.pomodoroPhaseDurationFor('math'), minutes(15));
     h.state.skipPomodoroBreak('math').ignore();
     await h.settle();
     expect(h.state.pomodoroRunning['math'], isTrue);
@@ -200,20 +200,15 @@ void main() {
     expect(savedSessions, hasLength(1));
   });
 
-  sessionTest('small pomodoro controls take taps on 48 points', (
-    tester,
-    h,
-  ) async {
+  sessionTest('skip break takes taps on 48 points', (tester, h) async {
     await h.pump(_page());
     await h.tap(find.text('Pomodoro'));
-    Size target(Finder inside) => tester.getSize(
-      find.ancestor(of: inside, matching: find.byType(NumerPressable)).first,
-    );
-    for (final icon in [Icons.add_rounded, Icons.remove_rounded]) {
-      expect(target(find.byIcon(icon)), const Size.square(48));
-    }
     await h.tap(_button('Start'));
-    expect(target(find.text('Skip break')).height, 48);
+    final skip = find.ancestor(
+      of: find.text('Skip break'),
+      matching: find.byType(NumerPressable),
+    );
+    expect(tester.getSize(skip.first).height, 48);
     h.state.resetPomodoro('math').ignore();
   });
 

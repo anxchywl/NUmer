@@ -35,7 +35,6 @@ Future<void> _pump(
       slivers: [
         CourseListSliver(
           hidden: hidden,
-          letterOf: (id) => id == 'a' ? 'A-' : null,
           onOpenCourse: (course) => opened?.add(course),
         ),
       ],
@@ -62,7 +61,7 @@ Future<void> _drag(WidgetTester tester, String from, String to) async {
 void main() {
   useSessionStorage();
 
-  testWidgets('a row shows its day, week, credits and letter', (tester) async {
+  testWidgets('a row shows its day, week and credits', (tester) async {
     final today = daysAgo(0, 0, 0);
     await addStudy(tester, 'a', today, minutes: 80);
     await _pump(tester, _state());
@@ -77,20 +76,16 @@ void main() {
     );
     expect(find.text('Not studied today'), findsNWidgets(2));
     expect(find.text('6 credits'), findsNWidgets(2));
-    expect(find.text('A-'), findsOneWidget);
     // a course without credits has no goal
     expect(find.byType(ProgressBar), findsNWidgets(2));
   });
 
-  testWidgets('both settings off leave the name and the letter', (
-    tester,
-  ) async {
+  testWidgets('both settings off leave the name', (tester) async {
     final state = _state(goals: ProgressView.off)
       ..homeSummaryRange = HomeSummaryRange.off;
     await _pump(tester, state);
 
     expect(find.text('Algebra'), findsOneWidget);
-    expect(find.text('A-'), findsOneWidget);
     expect(find.textContaining('tudied'), findsNothing);
     expect(find.byType(ProgressBar), findsNothing);
     expect(find.byType(CreditsPill), findsNothing);

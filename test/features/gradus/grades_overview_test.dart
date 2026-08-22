@@ -58,7 +58,7 @@ void main() {
     expect(overview.current!.credits, 24);
   });
 
-  test('marked work gives the letter and the percent', () {
+  test('marked work gives the letter', () {
     final overview = GradesOverview.of(
       gradus.Transcript(
         semesters: [_fall],
@@ -67,7 +67,6 @@ void main() {
     );
     final course = overview.current!.courses.single;
     expect(course.letter, 'A-');
-    expect(course.percent, closeTo(91, 1e-9));
     expect(course.points, 3.67);
   });
 
@@ -77,14 +76,13 @@ void main() {
     expect((pass.letter, pass.points), ('P', null));
   });
 
-  test('the newest semester is current until another is chosen', () {
+  test('the newest semester with courses is current', () {
     expect(GradesOverview.of(transcript).current!.id, 's1');
+    final early = gradus.Semester(id: 's2', name: 'Spring 2027', position: 3);
     expect(
-      GradesOverview.of(transcript, chosenSemesterId: 's0').current!.id,
-      's0',
-    );
-    expect(
-      GradesOverview.of(transcript, chosenSemesterId: 'gone').current!.id,
+      GradesOverview.of(
+        transcript.copyWith(semesters: [_spring, _fall, early]),
+      ).current!.id,
       's1',
     );
   });

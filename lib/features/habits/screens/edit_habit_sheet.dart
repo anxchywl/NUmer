@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/value_row.dart';
 
 import '../create/habit_category_chooser.dart';
 import '../create/habit_course_choices.dart';
@@ -60,10 +61,10 @@ class _EditHabitSheetState extends HabitFormSheetState<EditHabitSheet> {
     if (mounted) (widget.onBack ?? () => closeHabitSheet(context))();
   });
 
-  // asked on the page below, the sheet leaves with the habit
+  // the sheet leaves with the habit
   Future<void> _delete() async {
-    final page = Navigator.of(context).context;
-    final wasDeleted = await HabitEditing.of(page)?.askToRemove(widget.habit);
+    final editing = HabitEditing.of(context);
+    final wasDeleted = await editing?.askToRemove(widget.habit);
     if (wasDeleted == true && mounted) closeHabitSheet(context);
   }
 
@@ -135,12 +136,12 @@ class _EditHabitSheetState extends HabitFormSheetState<EditHabitSheet> {
         courses: context.watch<AppState>().courses,
       ),
       const SizedBox(height: NumerSpace.sm),
-      HabitValueRow(
+      ValueRow(
         title: l10n.habitTrackingTitle,
         value: habitTypeName(l10n, form.type),
         onTap: () => go(HabitStep.tracking),
       ),
-      HabitValueRow(
+      ValueRow(
         title: l10n.habitFrequencySectionTitle,
         value: habitRule(l10n, form.edited()),
         isMissing: !form.hasSchedule,
