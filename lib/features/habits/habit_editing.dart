@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
@@ -12,7 +13,6 @@ import 'package:numer_app/shared/widgets/app_toast.dart';
 
 import 'data/habit_service.dart';
 import 'models/habit.dart';
-import 'widgets/habit_confirm.dart';
 import 'widgets/habit_text.dart';
 import 'widgets/habits_due_on.dart';
 
@@ -59,18 +59,19 @@ class HabitEditing {
     await _service.unarchiveHabit(_uid, habit.id);
   }
 
-  // true once the habit is deleted
+  // true after a yes, also when another device deleted it first
   Future<bool> askToRemove(Habit habit) async {
     final l10n = _l10n;
-    final answer = await showHabitConfirm<bool>(
+    final isConfirmed = await showNumerConfirm(
       _context,
       title: l10n.habitDeleteNamedTitle(habit.name),
       body: l10n.habitDeleteBody,
-      answers: [
-        (label: l10n.delete, value: true, tone: HabitAnswerTone.danger),
-      ],
+      confirmLabel: l10n.delete,
+      destructive: true,
+      closesSheet: true,
     );
-    if (answer != true || !_context.mounted) return false;
-    return _service.deleteHabit(_uid, habit.id);
+    if (!isConfirmed || !_context.mounted) return false;
+    await _service.deleteHabit(_uid, habit.id);
+    return true;
   }
 }

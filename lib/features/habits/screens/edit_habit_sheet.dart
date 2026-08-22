@@ -60,10 +60,10 @@ class _EditHabitSheetState extends HabitFormSheetState<EditHabitSheet> {
     if (mounted) (widget.onBack ?? () => closeHabitSheet(context))();
   });
 
-  // asked on the page below, the sheet leaves with the habit
+  // the sheet leaves with the habit
   Future<void> _delete() async {
-    final page = Navigator.of(context).context;
-    final wasDeleted = await HabitEditing.of(page)?.askToRemove(widget.habit);
+    final editing = HabitEditing.of(context);
+    final wasDeleted = await editing?.askToRemove(widget.habit);
     if (wasDeleted == true && mounted) closeHabitSheet(context);
   }
 

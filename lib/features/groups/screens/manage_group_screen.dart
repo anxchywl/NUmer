@@ -7,7 +7,6 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
-import 'package:numer_app/shared/widgets/centred_box.dart';
 
 import '../data/group_service.dart';
 import '../invites/invite_sheet.dart';
@@ -98,7 +97,7 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
   Future<void> _end({required bool isOwner}) async {
     final l10n = AppLocalizations.of(context)!;
     final service = context.read<GroupService>();
-    final confirmed = await showConfirmBox(
+    final confirmed = await showNumerConfirm(
       context,
       title: isOwner ? l10n.deleteGroupTitle : l10n.leaveGroupTitle,
       body: isOwner
@@ -106,7 +105,8 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
           : _group?.isPublic ?? true
           ? l10n.leavePublicGroupMessage
           : l10n.leavePrivateGroupMessage,
-      verb: isOwner ? l10n.delete : l10n.leave,
+      confirmLabel: isOwner ? l10n.delete : l10n.leave,
+      destructive: true,
     );
     if (!confirmed || !mounted || _isEnding) return;
     final name = _group?.name ?? '';

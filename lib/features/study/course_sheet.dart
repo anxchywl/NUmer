@@ -45,7 +45,12 @@ class _CourseSheetState extends State<CourseSheet> {
   Future<void> _delete() async {
     final state = context.read<AppState>();
     final navigator = Navigator.of(context);
-    if (!await confirmDeleteCourse(context, _course) || !mounted) return;
+    final isConfirmed = await confirmDeleteCourse(
+      context,
+      _course,
+      closesSheet: true,
+    );
+    if (!isConfirmed || !mounted) return;
     _isClosing = true;
     navigator.pop();
     await state.removeCourse(_course.id);

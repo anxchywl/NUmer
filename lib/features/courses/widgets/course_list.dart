@@ -128,7 +128,11 @@ class _CourseListSliverState extends State<CourseListSliver>
   }
 }
 
-Future<bool> confirmDeleteCourse(BuildContext context, Course course) {
+Future<bool> confirmDeleteCourse(
+  BuildContext context,
+  Course course, {
+  bool closesSheet = false,
+}) {
   final l10n = AppLocalizations.of(context)!;
   return showNumerConfirm(
     context,
@@ -136,5 +140,6 @@ Future<bool> confirmDeleteCourse(BuildContext context, Course course) {
     body: l10n.courseDeleteBody,
     confirmLabel: l10n.delete,
     destructive: true,
+    closesSheet: closesSheet,
   );
 }

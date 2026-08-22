@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
-import 'package:numer_app/shared/widgets/centred_box.dart';
 
 import '../../data/group_invites.dart';
 import '../../data/group_service.dart';
@@ -82,13 +81,14 @@ class _GroupMembersState extends State<GroupMembers> {
 
   Future<void> _remove(GroupMember member) async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showConfirmBox(
+    final confirmed = await showNumerConfirm(
       context,
       title: l10n.removeMemberTitle,
       body: widget.group.isPublic
           ? l10n.removeMemberMessage
           : '${l10n.removeMemberMessage} ${l10n.removeMemberInvite}',
-      verb: l10n.removeMemberAction,
+      confirmLabel: l10n.removeMemberAction,
+      destructive: true,
     );
     if (!confirmed || !mounted) return;
     final invites = context.read<GroupInvites>();

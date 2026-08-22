@@ -7,7 +7,7 @@ import '../home_dim.dart';
 import '../home_widget_labels.dart';
 import 'home_grid_controller.dart';
 import 'home_grid_packing.dart';
-import 'home_remove_dialog.dart';
+import 'home_remove_question.dart';
 import 'home_tile.dart';
 import 'home_tile_menu.dart';
 import 'home_tile_surface.dart';
@@ -35,7 +35,7 @@ class HomeGridView extends StatelessWidget {
     if (tile == null) return;
     controller.closeMenu();
     final name = homeWidgetName(AppLocalizations.of(context)!, tile.kind);
-    if (await showHomeRemoveDialog(context, name)) controller.remove(id);
+    if (await askToRemoveHomeWidget(context, name)) controller.remove(id);
   }
 
   @override

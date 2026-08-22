@@ -9,7 +9,6 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:numer_app/core/links/invite_link.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/centred_box.dart';
 import 'package:numer_app/shared/widgets/mode_switch.dart';
 import 'package:numer_app/shared/widgets/spring_size.dart';
 
@@ -116,11 +115,12 @@ class _InviteSheetState extends State<InviteSheet> {
   Future<void> _replace() async {
     if (_isBusy) return;
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showConfirmBox(
+    final confirmed = await showNumerConfirm(
       context,
       title: l10n.inviteReplaceTitle,
       body: l10n.inviteReplaceBody,
-      verb: l10n.inviteReplaceVerb,
+      confirmLabel: l10n.inviteReplaceVerb,
+      destructive: true,
     );
     if (!confirmed || !mounted || _isBusy) return;
     setState(() => _isReplacing = true);
