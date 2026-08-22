@@ -240,7 +240,10 @@ void main() {
   });
 
   test('a restart after a forgotten pomodoro counts four rounds', () async {
-    final start = DateTime.now().subtract(const Duration(hours: 10));
+    // whole seconds, a session over midnight is stored in two rounded parts
+    final start = DateTime.now()
+        .copyWith(millisecond: 0, microsecond: 0)
+        .subtract(const Duration(hours: 10));
     await Storage.saveActiveSession({
       'pomodoros': {
         'c1': {

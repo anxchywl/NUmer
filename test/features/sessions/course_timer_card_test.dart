@@ -159,7 +159,14 @@ void main() {
     await h.pump(_page());
     await h.tap(find.text('Pomodoro'));
     h.state.startPomodoro('math');
-    h.state.pomodoroPhaseStart['math'] = ago(minutes(10 * 60));
+    // midnight cuts a session in two and would drop the parts of a second
+    final start = ago(minutes(10 * 60));
+    h.state.pomodoroPhaseStart['math'] = start.subtract(
+      Duration(
+        milliseconds: start.millisecond,
+        microseconds: start.microsecond,
+      ),
+    );
     // a phase ends on each tick, and there are eight in a set
     for (var tick = 0; tick < 10; tick++) {
       await h.tick();
