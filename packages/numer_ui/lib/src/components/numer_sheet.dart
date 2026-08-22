@@ -8,6 +8,7 @@ import '../tokens/numer_text.dart';
 import 'numer_focus_actions.dart';
 import 'numer_focus_fold.dart';
 import 'numer_sheet_focus_mode.dart';
+import 'numer_sheet_question.dart';
 import 'numer_sheet_scroll.dart';
 
 const double _maxHeightFraction = 0.8;
@@ -109,7 +110,10 @@ class _SheetCap extends StatelessWidget {
     );
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: height - handleHeight),
-      child: scrolls ? NumerSheetScroll(child: child) : child,
+      child: NumerSheetQuestionHost(
+        hasHandle: handleHeight > 0,
+        child: scrolls ? NumerSheetScroll(child: child) : child,
+      ),
     );
   }
 }
