@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/hold_menu_item.dart';
 
 import '../habit_dates.dart';
 import '../models/habit_progress.dart';
@@ -14,7 +15,6 @@ import 'habit_row_motion.dart';
 import 'habit_row_view.dart';
 
 const _height = 52.0;
-const _minWidth = 262.0;
 const _gap = 14.0;
 
 // draws the held row and its menu above the whole shell, not as a route:
@@ -202,7 +202,6 @@ class _HabitHoldMenuState extends State<HabitHoldMenu>
           label: habit.name,
           onDismiss: widget.board.closeMenu,
           child: Container(
-            constraints: const BoxConstraints(minWidth: _minWidth),
             height: _height,
             padding: const EdgeInsets.all(NumerSpace.xs),
             decoration: BoxDecoration(
@@ -215,8 +214,17 @@ class _HabitHoldMenuState extends State<HabitHoldMenu>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _item(l10n.edit, scheme.onSurface, () => actions.edit(habit)),
-                  _item(l10n.delete, scheme.error, () => actions.remove(habit)),
+                  HoldMenuItem(
+                    label: l10n.edit,
+                    color: scheme.onSurface,
+                    onTap: () => _choose(() => actions.edit(habit)),
+                  ),
+                  const HoldMenuDivider(),
+                  HoldMenuItem(
+                    label: l10n.delete,
+                    color: scheme.error,
+                    onTap: () => _choose(() => actions.remove(habit)),
+                  ),
                 ],
               ),
             ),
@@ -225,19 +233,4 @@ class _HabitHoldMenuState extends State<HabitHoldMenu>
       ),
     );
   }
-
-  Widget _item(String label, Color color, VoidCallback action) =>
-      NumerPressable(
-        onTap: () => _choose(action),
-        child: Container(
-          height: 48,
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: NumerSpace.lg),
-          child: Text(
-            label,
-            maxLines: 1,
-            style: context.text.itemStrong.copyWith(color: color),
-          ),
-        ),
-      );
 }

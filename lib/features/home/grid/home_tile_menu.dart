@@ -3,13 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/hold_menu_item.dart';
 
 import '../home_widget_labels.dart';
 import 'home_grid_controller.dart';
 import 'home_widget.dart';
 
 const homeMenuHeight = 52.0;
-const _itemHeight = 44.0;
 const _minWidth = 306.0;
 const _gap = 14.0;
 const _edgeGap = 12.0;
@@ -112,13 +112,8 @@ class HomeTileMenu extends StatelessWidget {
               children: [
                 for (final size in HomeWidgetSize.values)
                   _size(context, homeSizeName(l10n, size), size),
-                Container(
-                  width: 1,
-                  height: 20,
-                  margin: const EdgeInsets.symmetric(horizontal: NumerSpace.xs),
-                  color: scheme.outlineVariant,
-                ),
-                _MenuItem(
+                const HoldMenuDivider(),
+                HoldMenuItem(
                   label: l10n.homeWidgetRemove,
                   color: scheme.error,
                   onTap: () => onRemove(tile.id),
@@ -134,53 +129,12 @@ class HomeTileMenu extends StatelessWidget {
   Widget _size(BuildContext context, String label, HomeWidgetSize size) {
     final scheme = Theme.of(context).colorScheme;
     final isCurrent = size == tile.size;
-    return _MenuItem(
+    return HoldMenuItem(
       label: label,
       isCurrent: isCurrent,
       color: isCurrent ? scheme.onSecondaryContainer : scheme.onSurfaceVariant,
       onTap: () =>
           isCurrent ? controller.closeMenu() : controller.resize(tile.id, size),
-    );
-  }
-}
-
-class _MenuItem extends StatelessWidget {
-  const _MenuItem({
-    required this.label,
-    required this.color,
-    required this.onTap,
-    this.isCurrent,
-  });
-
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-  final bool? isCurrent;
-
-  @override
-  Widget build(BuildContext context) {
-    final isOn = isCurrent ?? false;
-    return NumerPressable(
-      onTap: onTap,
-      selected: isCurrent,
-      child: Container(
-        height: _itemHeight,
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: NumerSpace.md),
-        decoration: BoxDecoration(
-          color: isOn ? Theme.of(context).colorScheme.secondaryContainer : null,
-          borderRadius: BorderRadius.circular(NumerRadius.full),
-        ),
-        child: Text(
-          label,
-          maxLines: 1,
-          style:
-              (isCurrent == false
-                      ? context.text.label
-                      : context.text.labelStrong)
-                  .copyWith(color: color),
-        ),
-      ),
     );
   }
 }
