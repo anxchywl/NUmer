@@ -111,9 +111,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get weekStartsOn => 'Апта басталуы';
 
   @override
-  String get displayTotalStudyTime => 'Курс бойынша оқу уақыты';
-
-  @override
   String get displayProgressBar => 'Прогресс жолағы';
 
   @override
@@ -216,9 +213,6 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get deleteAccountHoldConfirmDetail =>
       'Жалғастыру үшін «Жою» түймесін 5 секунд басып тұрыңыз.';
-
-  @override
-  String get studyTimePeriod => 'Кезең';
 
   @override
   String get deleteAccountPermanent =>
@@ -341,9 +335,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get courseAnalysis => 'Курс талдауы';
 
   @override
-  String get noCoursesAvailable => 'Курстар жоқ.';
-
-  @override
   String get selectCourse => 'Курсты таңдаңыз';
 
   @override
@@ -409,21 +400,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get goalsUpdated => 'Мақсаттар жаңартылды';
-
-  @override
-  String get studiedToday => 'Бүгін оқылды';
-
-  @override
-  String get studiedThisWeek => 'Осы аптада оқылды';
-
-  @override
-  String get studiedThisMonth => 'Осы айда оқылды';
-
-  @override
-  String get studiedThisYear => 'Осы жылы оқылды';
-
-  @override
-  String get studiedOverall => 'Жалпы оқылды';
 
   @override
   String get timer => 'таймер';
@@ -689,9 +665,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get groupCodeCopied => 'Көшірілді';
 
   @override
-  String get groupAlone => 'Мұнда әзірге ешкім жоқ';
-
-  @override
   String get groupNudgeTooSoon =>
       'Бұл қатысушыны түртіп қойдыңыз. Кейінірек қайталап көріңіз.';
 
@@ -743,12 +716,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String membersCount(int count) {
     return '$count қатысушы';
   }
-
-  @override
-  String get administrator => 'Админ';
-
-  @override
-  String get memberLabel => 'Қатысушы';
 
   @override
   String get unableToLoadGroup => 'Топ деректерін жүктеу мүмкін болмады';
@@ -1032,13 +999,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get makeAdminTooltip => 'Әкімші ету';
 
   @override
-  String get cannotEnterFutureTime => 'Болашақ уақытты енгізе алмайсыз.';
-
-  @override
-  String get startTimeLaterThanEndTime =>
-      'Басталу уақыты аяқталу уақытынан кеш болмауы керек.';
-
-  @override
   String timeAddedToCourse(String courseName) {
     return 'Уақыт $courseName курсына қосылды';
   }
@@ -1054,9 +1014,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get thisYearShort => 'Осы жыл';
-
-  @override
-  String get overall => 'Барлық уақыт';
 
   @override
   String get dayGoalLabel => 'Күндік';
@@ -1131,15 +1088,7 @@ class AppLocalizationsKk extends AppLocalizations {
       'Раундтар басынан басталады. Уақыт сақталады.';
 
   @override
-  String get timeFormatHint => 'HH:MM:SS';
-
-  @override
   String get addCourseFirst => 'Алдымен курс қосыңыз';
-
-  @override
-  String invalidTimeFormat(String format) {
-    return 'Уақытты $format түрінде енгізіңіз';
-  }
 
   @override
   String get signIn => 'Кіру';
@@ -2064,28 +2013,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get studyCoursesTitle => 'Курстар';
 
   @override
-  String get studyWholeSemester => 'Бүкіл семестр';
-
-  @override
   String get studyNoSessions => 'Әзірге сессия жоқ';
-
-  @override
-  String courseStudied(String label, String time) {
-    return '$label: $time';
-  }
-
-  @override
-  String get courseNotStudiedToday => 'Бүгін оқылмады';
-
-  @override
-  String courseWeekProgress(String done, String goal) {
-    return 'Осы апта: $done / $goal';
-  }
-
-  @override
-  String courseDayProgress(String done, String goal) {
-    return 'Бүгін: $done / $goal';
-  }
 
   @override
   String courseDeleteTitle(String name) {
@@ -2884,9 +2812,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get inviteFriends => 'Достарды шақыру';
 
   @override
-  String get inviteAction => 'Шақыру';
-
-  @override
   String get inviteShare => 'Сілтемемен бөлісу';
 
   @override
@@ -3001,4 +2926,79 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get groupDeleted => 'Топ жойылды';
+
+  @override
+  String get courseCompleted => 'Аяқталған';
+
+  @override
+  String get courseInProgress => 'Оқылуда';
+
+  @override
+  String get courseNoGrade => 'Баға жоқ';
+
+  @override
+  String get courseGrade => 'Баға';
+
+  @override
+  String get courseChangeGrade => 'Өзгерту';
+
+  @override
+  String get courseRemoveGrade => 'Бағаны алып тастау';
+
+  @override
+  String get courseCreditsFirst => 'Алдымен кредитті көрсетіңіз';
+
+  @override
+  String get gradesSaveFailed => 'Бағаны сақтау мүмкін болмады.';
+
+  @override
+  String get gradesStillSyncing =>
+      'Синхрондау әлі жүріп жатыр, сәлден кейін қайталап көріңіз.';
+
+  @override
+  String get addTimeDate => 'Күні';
+
+  @override
+  String semesterFall(String year) {
+    return 'Күз $year';
+  }
+
+  @override
+  String semesterSpring(String year) {
+    return 'Көктем $year';
+  }
+
+  @override
+  String semesterSummer(String year) {
+    return 'Жаз $year';
+  }
+
+  @override
+  String get addTimeFailed => 'Уақытты сақтау мүмкін болмады.';
+
+  @override
+  String get semesterAdd => 'Семестр қосу';
+
+  @override
+  String get semesterRemove => 'Семестрді жою';
+
+  @override
+  String semesterRemoveBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Онымен бірге $count курс, бағалары мен уақыты жойылады.',
+      zero: 'Онда курс жоқ.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seasonSpring => 'Көктем';
+
+  @override
+  String get seasonSummer => 'Жаз';
+
+  @override
+  String get seasonFall => 'Күз';
 }
