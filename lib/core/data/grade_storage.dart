@@ -1,4 +1,5 @@
 import 'package:numer_app/core/data/grade_entities.dart';
+import 'package:numer_app/core/data/letter_only_grades.dart';
 import 'package:numer_app/core/data/local_database.dart';
 
 abstract final class GradeStorage {
@@ -44,6 +45,7 @@ abstract final class GradeStorage {
     _ensureUser();
     final existing = _db.getCourseGradeById(courseId);
     if (existing == null) {
+      if (assignments.isEmpty) await LetterOnlyGrades.add(_db, courseId);
       await _db.putCourseGrade(
         LocalCourseGrade(
           id: courseId,
