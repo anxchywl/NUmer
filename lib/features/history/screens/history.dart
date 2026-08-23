@@ -3,7 +3,6 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
-import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/duration_format.dart';
@@ -41,17 +40,6 @@ class _HistoryScreenState extends State<HistoryScreen>
     to: widget.endLocal,
   );
 
-  Future<void> _addTime() => showNumerCappedSheet<bool>(
-    context: context,
-    useSafeArea: true,
-    isPageColoured: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(NumerRadius.xl)),
-    ),
-    builder: (_) =>
-        AddTimeSheet(day: (widget.startLocal ?? DateTime.now()).startOfDay),
-  );
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -59,60 +47,66 @@ class _HistoryScreenState extends State<HistoryScreen>
       for (final course in context.watch<AppState>().courses) course.id: course,
     };
     return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 0,
-        title: Text(l10n.history),
-        actions: [
-          NumerIconAction(
-            tooltip: l10n.addTime,
-            icon: const Icon(Icons.add),
-            onPressed: _addTime,
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            titleSpacing: 0,
+            title: Text(l10n.history),
+            actions: [
+              NumerIconAction(
+                tooltip: l10n.addTime,
+                icon: const Icon(Icons.add),
+                onPressed: () =>
+                    showAddTimeSheet(context, day: widget.startLocal),
+              ),
+              const SizedBox(width: NumerSpace.xs),
+            ],
           ),
+          ..._sessions(context, courses),
         ],
       ),
-      body: _body(context, courses),
     );
   }
 
-  Widget _body(BuildContext context, Map<String, Course> courses) {
+  List<Widget> _sessions(BuildContext context, Map<String, Course> courses) {
     final sessions = study;
-    if (sessions == null) return const NumerSkeleton();
+    if (sessions == null) {
+      return const [SliverToBoxAdapter(child: NumerSkeleton())];
+    }
     final filter = _filter(context, courses);
     final days = sessions.days;
-    return CustomScrollView(
-      slivers: [
-        if (filter.isNotEmpty)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: _sidePadding,
-                vertical: NumerSpace.sm,
-              ),
-              child: Text(filter, style: context.text.itemStrong),
+    return [
+      if (filter.isNotEmpty)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: _sidePadding,
+              vertical: NumerSpace.sm,
             ),
+            child: Text(filter, style: context.text.itemStrong),
           ),
-        if (days.isEmpty)
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: _empty(context, isFiltered: filter.isNotEmpty),
-          )
-        else
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(
-              _sidePadding,
-              NumerSpace.sm,
-              _sidePadding,
-              NumerSpace.xl + MediaQuery.paddingOf(context).bottom,
-            ),
-            sliver: SliverList.separated(
-              itemCount: days.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 20),
-              itemBuilder: (context, index) =>
-                  _Day(day: days[index], courses: courses),
-            ),
+        ),
+      if (days.isEmpty)
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: _empty(context, isFiltered: filter.isNotEmpty),
+        )
+      else
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            _sidePadding,
+            NumerSpace.sm,
+            _sidePadding,
+            NumerSpace.xl + MediaQuery.paddingOf(context).bottom,
           ),
-      ],
-    );
+          sliver: SliverList.separated(
+            itemCount: days.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 20),
+            itemBuilder: (context, index) =>
+                _Day(day: days[index], courses: courses),
+          ),
+        ),
+    ];
   }
 
   String _filter(BuildContext context, Map<String, Course> courses) {
