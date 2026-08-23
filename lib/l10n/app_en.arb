@@ -33,7 +33,6 @@
   "deletePreset": "Delete preset",
   "presetLimitReached": "Preset limit reached (22)",
   "weekStartsOn": "Week starts on",
-  "displayTotalStudyTime": "Study time per course",
   "displayProgressBar": "Progress bar",
   "notificationsTitle": "Notifications",
   "notificationsSessions": "Study sessions",
@@ -85,7 +84,6 @@
   "deleteAccount": "Delete account",
   "deleteAccountSubtitle": "Permanently delete your account and all data",
   "deleteAccountHoldConfirmDetail": "Hold Delete for 5 seconds to continue.",
-  "studyTimePeriod": "Period",
   "deleteAccountPermanent": "This action is permanent and cannot be undone.",
   "deleteAccountRemovesIntro": "Deleting your account removes:",
   "deleteAccountRemovesStudy": "Study sessions, courses and habit progress",
@@ -130,7 +128,6 @@
   },
   "aiAnalysisComingSoon": "Course analysis is coming soon.",
   "courseAnalysis": "Course analysis",
-  "noCoursesAvailable": "No courses available.",
   "selectCourse": "Select course",
   "sixMonths": "6 months",
   "analysisUpdatesEveryPeriod": "Your analysis updates every new period.",
@@ -175,11 +172,6 @@
   "maxTimeCapped": "3 h is the longest session",
   "studiedLabel": "Studied",
   "goalsUpdated": "Goals updated",
-  "studiedToday": "Studied today",
-  "studiedThisWeek": "Studied this week",
-  "studiedThisMonth": "Studied this month",
-  "studiedThisYear": "Studied this year",
-  "studiedOverall": "Studied overall",
   "timer": "timer",
   "stopwatch": "stopwatch",
   "pomodoro": "pomodoro",
@@ -336,7 +328,6 @@
   "groupStudyingNow": "studying now",
   "groupCopyCode": "Copy",
   "groupCodeCopied": "Copied",
-  "groupAlone": "Nobody else is here yet",
   "groupNudgeTooSoon": "You already nudged this person. Try again later.",
   "noGroupsYet": "You're not in any groups yet",
   "noSearchResults": "No groups found",
@@ -360,8 +351,6 @@
       }
     }
   },
-  "administrator": "Admin",
-  "memberLabel": "Member",
   "unableToLoadGroup": "Unable to load group data",
   "retry": "Retry",
   "groupNotFound": "Group not found or was deleted.",
@@ -452,8 +441,6 @@
   "failedToDemote": "Failed to demote member",
   "demoteTooltip": "Demote to member",
   "makeAdminTooltip": "Make admin",
-  "cannotEnterFutureTime": "You cannot enter future time.",
-  "startTimeLaterThanEndTime": "Start time can’t be later than end time.",
   "timeAddedToCourse": "Time added to {courseName}",
   "@timeAddedToCourse": {
     "placeholders": {
@@ -466,7 +453,6 @@
   "thisWeekShort": "This week",
   "thisMonthShort": "This month",
   "thisYearShort": "This year",
-  "overall": "All time",
   "dayGoalLabel": "Day goal",
   "weekGoalLabel": "Week goal",
   "off": "Off",
@@ -490,16 +476,7 @@
   "done": "Done",
   "leavePomodoroTitle": "Leave Pomodoro?",
   "leavePomodoroMessage": "The rounds start over. Your time is saved.",
-  "timeFormatHint": "HH:MM:SS",
   "addCourseFirst": "Add a course first",
-  "invalidTimeFormat": "Enter times as {format}",
-  "@invalidTimeFormat": {
-    "placeholders": {
-      "format": {
-        "type": "String"
-      }
-    }
-  },
   "signIn": "Sign in",
   "register": "Register",
   "loginSubtitle": "We missed you pal",
@@ -1117,42 +1094,7 @@
   "nudgeNotificationTitle": "Nudge",
   "navStudy": "Study",
   "studyCoursesTitle": "Courses",
-  "studyWholeSemester": "Whole semester",
   "studyNoSessions": "No sessions yet",
-  "courseStudied": "{label} {time}",
-  "@courseStudied": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "courseNotStudiedToday": "Not studied today",
-  "courseWeekProgress": "{done} of {goal} this week",
-  "@courseWeekProgress": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
-  "courseDayProgress": "{done} of {goal} today",
-  "@courseDayProgress": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
   "courseDeleteTitle": "Delete {name}?",
   "@courseDeleteTitle": {
     "placeholders": {
@@ -1752,7 +1694,6 @@
     }
   },
   "inviteFriends": "Invite friends",
-  "inviteAction": "Invite",
   "inviteShare": "Share link",
   "invitePrivateNote": "Only people with this link can join.",
   "invitePublicNote": "Anyone can join with this link.",
@@ -1806,5 +1747,53 @@
       }
     }
   },
-  "groupDeleted": "Group deleted"
+  "groupDeleted": "Group deleted",
+  "courseCompleted": "Completed",
+  "courseInProgress": "In progress",
+  "courseNoGrade": "No grade",
+  "courseGrade": "Grade",
+  "courseChangeGrade": "Change",
+  "courseRemoveGrade": "Remove grade",
+  "courseCreditsFirst": "Add credits first",
+  "gradesSaveFailed": "Could not save the grade.",
+  "gradesStillSyncing": "Still syncing, try again in a moment.",
+  "addTimeDate": "Date",
+  "semesterFall": "Fall {year}",
+  "@semesterFall": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "semesterSpring": "Spring {year}",
+  "@semesterSpring": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "semesterSummer": "Summer {year}",
+  "@semesterSummer": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "addTimeFailed": "Could not save the time.",
+  "semesterAdd": "Add semester",
+  "semesterRemove": "Remove semester",
+  "semesterRemoveBody": "{count, plural, =0{It has no courses.} =1{Its course goes with it, with grades and study time.} other{Its {count} courses go with it, with grades and study time.}}",
+  "@semesterRemoveBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seasonSpring": "Spring",
+  "seasonSummer": "Summer",
+  "seasonFall": "Fall"
 }
