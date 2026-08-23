@@ -8,7 +8,6 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/features/courses/courses.dart';
-import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'data/stats_loader.dart';
 import 'models/stats_models.dart';
@@ -98,14 +97,6 @@ class _StudyStatisticsState extends State<StudyStatistics>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          header: true,
-          child: Text(
-            AppLocalizations.of(context)!.statistics,
-            style: context.text.heading,
-          ),
-        ),
-        const SizedBox(height: NumerSpace.md),
         PeriodRangeControl(
           range: period.range,
           onSetRange: (range) => _show(range, 0),
