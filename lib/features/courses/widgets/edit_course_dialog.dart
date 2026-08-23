@@ -5,8 +5,12 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/grade_storage.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/duration_format.dart';
+import 'package:numer_app/shared/widgets/value_row.dart';
 
 import '../course.dart';
+import '../course_goal.dart';
+import 'course_goal_popup.dart';
 import 'course_sheet.dart';
 
 Future<void> showEditCourseDialog(BuildContext context, Course course) {
@@ -23,6 +27,7 @@ Future<void> showEditCourseDialog(BuildContext context, Course course) {
       color: opened.color,
       credits: opened.credits ?? 0,
       hasGrades: hasGrades,
+      goal: _GoalRow(opened),
       onSave: (draft) {
         // a grade may have come from another device while the sheet was open
         final losesGrades = draft.credits == 0 && hasGrades();
@@ -36,4 +41,25 @@ Future<void> showEditCourseDialog(BuildContext context, Course course) {
       },
     ),
   );
+}
+
+class _GoalRow extends StatelessWidget {
+  const _GoalRow(this.course);
+
+  final Course course;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+    final hours = weeklyGoalHours(state, course);
+    if (hours <= 0 || state.progressView == ProgressView.off) {
+      return const SizedBox.shrink();
+    }
+    final l10n = AppLocalizations.of(context)!;
+    return ValueRow(
+      title: l10n.goalWeeklyTitle,
+      value: formatDuration(l10n, (hours * 3600).round()),
+      onTap: () => openCourseGoalPopup(context, course),
+    );
+  }
 }
