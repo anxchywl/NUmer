@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gradus_feature/gradus_feature.dart' as gradus;
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/home/faces/parts/face_ring.dart';
 import 'package:numer_app/features/home/faces/today/session_clock.dart';
@@ -11,6 +13,7 @@ import 'package:numer_app/features/home/grid/home_widget.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../gradus/grades_screen_fakes.dart';
 import '../../home_fakes.dart';
 import '../face_harness.dart';
 
@@ -58,10 +61,15 @@ void main() {
     WidgetTester tester,
     _State state, [
     HomeWidgetSize size = HomeWidgetSize.medium,
+    FakeGrades? grades,
   ]) => pumpFace(
     tester,
     TodayFace(size: size, actions: calls.actions()),
-    providers: [ChangeNotifierProvider<AppState>.value(value: state)],
+    providers: [
+      ChangeNotifierProvider<AppState>.value(value: state),
+      ChangeNotifierProvider<AuthController>(create: (_) => FakeAuth()),
+      ...gradeProviders(grades: grades),
+    ],
   );
 
   test('arcs share the ring by time and stay inside it', () {
@@ -94,6 +102,30 @@ void main() {
     expect(todayFaceDataOf(state).totalSeconds, 1800);
   });
 
+  testWidgets('a completed course asks for no more time', (tester) async {
+    final state = _State(
+      courses: [course('a', 'Algebra'), course('b', 'Biology')],
+      seconds: {'a': 1800},
+    );
+    int goal() => tester
+        .widget<TodayFaceView>(find.byType(TodayFaceView))
+        .data
+        .goalSeconds;
+    await pump(tester, state);
+    final both = goal();
+    await tester.pumpWidget(const SizedBox());
+
+    final grades = FakeGrades(
+      gradus.Transcript(
+        semesters: [gradus.Semester(id: 'fall', name: 'Fall', position: 1)],
+        courses: [gradedCourse('a', letter: 'A')],
+      ),
+    );
+    await pump(tester, state, HomeWidgetSize.medium, grades);
+    expect(goal(), closeTo(both / 2, 1));
+    expect(find.text('Algebra'), findsOneWidget);
+  });
+
   testWidgets('a night asleep asks the state for the new day', (tester) async {
     var now = DateTime(2026, 12, 2, 23);
     final state = _State();
@@ -104,7 +136,11 @@ void main() {
         actions: calls.actions(),
         now: () => now,
       ),
-      providers: [ChangeNotifierProvider<AppState>.value(value: state)],
+      providers: [
+        ChangeNotifierProvider<AppState>.value(value: state),
+        ChangeNotifierProvider<AuthController>(create: (_) => FakeAuth()),
+        ...gradeProviders(),
+      ],
     );
     now = DateTime(2026, 12, 3, 8);
     for (final to in [AppLifecycleState.inactive, AppLifecycleState.resumed]) {

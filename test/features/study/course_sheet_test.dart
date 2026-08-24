@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/courses/courses.dart';
+import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
+import 'package:numer_app/features/study/course_grade.dart';
 import 'package:numer_app/features/study/course_sheet.dart';
 import 'package:numer_ui/numer_ui.dart';
 
@@ -16,7 +18,7 @@ StudyState _state() => StudyState(
 );
 
 FakeGrades _grades() => grades(
-  current: [gradedCourse('a', letter: 'A')],
+  current: [gradedCourse('a')],
   earlier: [gradedCourse('old', semester: 'spring', letter: 'B+')],
 );
 
@@ -24,6 +26,8 @@ Future<void> _open(
   WidgetTester tester,
   StudyState state, {
   int course = 0,
+  FakeGrades? grades,
+  bool hasGpa = true,
   String language = 'en',
   Brightness brightness = Brightness.light,
   double textScale = 1,
@@ -40,7 +44,8 @@ Future<void> _open(
         ),
       ),
     ),
-    grades: _grades(),
+    grades: grades ?? _grades(),
+    hasGpa: hasGpa,
     language: language,
     brightness: brightness,
     textScale: textScale,
@@ -76,13 +81,113 @@ void main() {
     }
   });
 
-  testWidgets('a course of an earlier semester has its timer too', (
+  testWidgets('a letter completes the course and its removal opens it', (
     tester,
   ) async {
-    await _open(tester, _state(), course: 1);
+    await _open(tester, _state());
+    await tester.tap(find.text('Grade'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CourseTimerCard), findsNothing);
 
+    await tester.tap(find.text('A-'));
+    await tester.pumpAndSettle();
+    expect(find.text('Completed'), findsOneWidget);
+    expect(find.text('3.67'), findsOneWidget);
+    expect(find.byType(CourseTimerCard), findsNothing);
+
+    await tester.tap(find.text('Remove grade'));
+    await tester.pumpAndSettle();
     expect(find.byType(CourseTimerCard), findsOneWidget);
-    expect(find.text('B+'), findsNothing);
+    expect(find.text('Completed'), findsNothing);
+  });
+
+  testWidgets('the arrow leaves the letters without a change', (tester) async {
+    await _open(tester, _state(), course: 1);
+    expect(find.text('B+'), findsOneWidget);
+    await tester.tap(find.text('Change'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('B+'), findsOneWidget);
+    expect(find.text('Completed'), findsOneWidget);
+  });
+
+  testWidgets('a refused letter says so and keeps the letters', (tester) async {
+    final grades = _grades()..answer = LetterSaved.stillSyncing;
+    await _open(tester, _state(), grades: grades);
+    await tester.tap(find.text('Grade'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('A'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Still syncing'), findsOneWidget);
+    expect(find.byType(GradeLetters), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('marked work leaves only its letter and those without points', (
+    tester,
+  ) async {
+    final marked = grades(
+      current: [
+        gradedCourse('a', work: [('Final', 100, 91)]),
+      ],
+    );
+    await _open(tester, _state(), grades: marked);
+    await tester.tap(find.text('Grade'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('B'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GradeLetters), findsOneWidget);
+    await tester.tap(find.text('A-'));
+    await tester.pumpAndSettle();
+    expect(find.text('Completed'), findsOneWidget);
+  });
+
+  testWidgets('an incomplete keeps the timer and can be removed', (
+    tester,
+  ) async {
+    await _open(tester, _state());
+    await tester.tap(find.text('Grade'));
+    await tester.pumpAndSettle();
+    expect(find.text('Remove grade'), findsNothing);
+    await tester.tap(find.text('I'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CourseTimerCard), findsOneWidget);
+
+    await tester.tap(find.text('Grade'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove grade'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add'), findsOneWidget);
+  });
+
+  testWidgets('a course without credits asks for them first', (tester) async {
+    final state = _state()
+      ..courses = [studyCourse('a', name: 'Algebra', credits: null)];
+    await _open(tester, state);
+    await tester.tap(find.text('Grade'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add credits first'), findsOneWidget);
+    expect(find.text('Edit course'), findsWidgets);
+    await tester.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('grades are not offered while it runs or gpa is hidden', (
+    tester,
+  ) async {
+    await _open(tester, _state(), course: 1, hasGpa: false);
+    expect(find.text('Grade'), findsNothing);
+    expect(find.byType(CourseTimerCard), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    final state = _state()..stopwatchRunning = {'old': true};
+    await _open(tester, state, course: 1);
+    expect(find.text('Completed'), findsNothing);
+    expect(find.text('Grade'), findsNothing);
   });
 
   testWidgets('a running course cannot be changed', (tester) async {

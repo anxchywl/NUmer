@@ -1,17 +1,14 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/app/app_state.dart';
-import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/features/courses/courses.dart';
-import 'package:numer_app/features/courses/widgets/credits_pill.dart';
-import 'package:numer_app/shared/widgets/progress_bar.dart';
 
 import '../../time_zones/session_storage.dart';
 import '../study/study_fakes.dart';
 
-StudyState _state({ProgressView goals = ProgressView.week}) => StudyState(
-  goals: goals,
+const _graded = (letter: 'A-', points: '3.67', isCompleted: true);
+
+StudyState _state() => StudyState(
   courses: [
     studyCourse('a', name: 'Algebra'),
     studyCourse('b', name: 'Biology'),
@@ -24,6 +21,8 @@ Future<void> _pump(
   StudyState state, {
   List<Course>? opened,
   Set<String> hidden = const {},
+  Map<String, CourseMark> marks = const {},
+  String? unmarked = 'In progress',
   String language = 'en',
   double textScale = 1,
   Size size = const Size(390, 844),
@@ -35,6 +34,8 @@ Future<void> _pump(
       slivers: [
         CourseListSliver(
           hidden: hidden,
+          marks: marks,
+          unmarked: unmarked,
           onOpenCourse: (course) => opened?.add(course),
         ),
       ],
@@ -61,64 +62,41 @@ Future<void> _drag(WidgetTester tester, String from, String to) async {
 void main() {
   useSessionStorage();
 
-  testWidgets('a row shows its day, week and credits', (tester) async {
-    final today = daysAgo(0, 0, 0);
-    await addStudy(tester, 'a', today, minutes: 80);
-    await _pump(tester, _state());
+  testWidgets('a row shows its credits and its grade', (tester) async {
+    final state = _state();
+    await _pump(tester, state, marks: {'a': _graded});
 
-    expect(
-      find.text('Studied today 1\u00a0h\u00a020\u00a0min'),
-      findsOneWidget,
-    );
-    expect(
-      find.text('1\u00a0h\u00a020\u00a0min of 12\u00a0h this week'),
-      findsOneWidget,
-    );
-    expect(find.text('Not studied today'), findsNWidgets(2));
     expect(find.text('6 credits'), findsNWidgets(2));
-    // a course without credits has no goal
-    expect(find.byType(ProgressBar), findsNWidgets(2));
-  });
-
-  testWidgets('both settings off leave the name', (tester) async {
-    final state = _state(goals: ProgressView.off)
-      ..homeSummaryRange = HomeSummaryRange.off;
-    await _pump(tester, state);
-
-    expect(find.text('Algebra'), findsOneWidget);
+    expect(find.text('A-'), findsOneWidget);
+    expect(find.text('3.67'), findsOneWidget);
+    expect(find.text('In progress'), findsNWidgets(2));
+    expect(
+      tester
+          .widgetList<AnimatedScale>(
+            find.ancestor(
+              of: find.byIcon(Icons.check_rounded),
+              matching: find.byType(AnimatedScale),
+            ),
+          )
+          .map((check) => check.scale),
+      [1, 0, 0],
+    );
+    expect(
+      tester.getTopLeft(find.text('6 credits').first).dy,
+      greaterThan(tester.getBottomLeft(find.text('Algebra')).dy - 1),
+    );
     expect(find.textContaining('tudied'), findsNothing);
-    expect(find.byType(ProgressBar), findsNothing);
-    expect(find.byType(CreditsPill), findsNothing);
+    expect(find.byIcon(Icons.more_vert), findsNothing);
     expect(state.reads, 0);
   });
 
-  testWidgets('the day setting counts today against a seventh', (tester) async {
-    final state = _state(goals: ProgressView.day)
-      ..hours['a'] = 14
-      ..studiedSeconds = 3600;
-    await _pump(tester, state);
-
-    expect(find.text('1\u00a0h of 2\u00a0h today'), findsOneWidget);
-  });
-
-  testWidgets('a new session shows without another read per row', (
+  testWidgets('without grades only the name and credits are left', (
     tester,
   ) async {
-    final state = _state();
-    await _pump(tester, state);
-    final before = state.reads;
+    await _pump(tester, _state(), unmarked: null);
 
-    await tester.runAsync(
-      () => Storage.addSession(
-        courseId: 'b',
-        startLocal: daysAgo(0, 0, 0),
-        endLocal: daysAgo(0, 1, 0),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Studied today 1\u00a0h'), findsOneWidget);
-    expect(state.reads - before, lessThanOrEqualTo(4));
+    expect(find.text('Algebra'), findsOneWidget);
+    expect(find.text('In progress'), findsNothing);
   });
 
   testWidgets('tapping a row opens its course', (tester) async {
@@ -129,23 +107,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(opened.single.id, 'a');
-  });
-
-  testWidgets('the credits open the weekly goal and not the course', (
-    tester,
-  ) async {
-    final opened = <Course>[];
-    final state = _state();
-    await _pump(tester, state, opened: opened);
-
-    await tester.tap(find.byType(CreditsPill).first);
-    await tester.pumpAndSettle();
-    expect(find.text('Weekly goal'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
-    await tester.pumpAndSettle();
-
-    expect(opened, isEmpty);
-    expect(state.hours, {'a': 12});
   });
 
   for (final dx in [500.0, -500.0]) {
@@ -221,13 +182,13 @@ void main() {
       await _pump(
         tester,
         state,
+        marks: {'a': _graded},
         language: language,
         textScale: 1.3,
         size: const Size(320, 700),
       );
 
       expect(tester.takeException(), isNull);
-      expect(find.byType(CreditsPill), findsNWidgets(2));
     });
   }
 }
