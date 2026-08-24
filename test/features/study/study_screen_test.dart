@@ -9,6 +9,7 @@ import 'package:numer_app/features/stats/stats.dart';
 import 'package:numer_app/features/study/course_sheet.dart';
 import 'package:numer_app/features/study/semester_chooser.dart';
 import 'package:numer_app/features/study/semester_line.dart';
+import 'package:numer_app/features/study/statistics_screen.dart';
 import 'package:numer_app/features/study/study.dart';
 import 'package:numer_app/features/study/study_sections.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -72,19 +73,7 @@ void main() {
     expect(find.byTooltip('Add course'), findsOneWidget);
     expect(find.byType(FilledButton), findsNothing);
     expect(find.byType(NumerRow), findsNothing);
-    expect(find.text('History'), findsNothing);
     expect(find.byType(GpaSection), findsNothing);
-    expect(find.byType(StudyStatistics), findsNothing);
-  });
-
-  testWidgets('without courses old sessions bring no statistics', (
-    tester,
-  ) async {
-    await addStudy(tester, 'gone', daysAgo(3));
-    await _pump(tester, StudyState(courses: []));
-
-    expect(find.text('No courses yet'), findsOneWidget);
-    expect(find.byType(StudyStatistics), findsNothing);
   });
 
   testWidgets('nothing is said while the courses still load', (tester) async {
@@ -93,11 +82,19 @@ void main() {
     expect(find.text('No courses yet'), findsNothing);
   });
 
-  testWidgets('gpa, then the courses, then statistics', (tester) async {
+  testWidgets('gpa, then the courses with their grades', (tester) async {
     await addStudy(tester, 'a', daysAgo(1));
     await _pump(tester, _state(), grades: _grades());
 
-    expect(find.text('4.00'), findsOneWidget);
+    final gpa = find.descendant(
+      of: find.byType(GpaSection),
+      matching: find.text('4.00'),
+    );
+    Finder inList(String text) => find.descendant(
+      of: find.byType(CourseListSliver),
+      matching: find.text(text),
+    );
+    expect(gpa, findsOneWidget);
     expect(find.textContaining('Target'), findsNothing);
     expect(find.byType(SessionRow), findsNothing);
     final credits = find.descendant(
@@ -106,12 +103,10 @@ void main() {
     );
     final order = [
       for (final part in [
-        find.text('4.00'),
+        gpa,
         credits,
         find.text('Courses'),
         find.text('Algebra').first,
-        find.text('Statistics'),
-        find.text('This week'),
       ])
         tester.getTopLeft(part).dy,
     ];
@@ -120,6 +115,10 @@ void main() {
     // the course of an earlier semester is left out
     expect(find.text('Calculus I'), findsNothing);
     expect(find.text('Biology'), findsOneWidget);
+    expect(inList('A'), findsOneWidget);
+    expect(inList('4.00'), findsOneWidget);
+    expect(inList('In progress'), findsOneWidget);
+    expect(find.byType(StudyStatistics), findsNothing);
     expect(find.byType(NumerRow), findsNothing);
   });
 
@@ -136,6 +135,7 @@ void main() {
       ),
       findsNothing,
     );
+    expect(find.text('In progress'), findsNothing);
   });
 
   testWidgets('every course shows when the current semester has none', (
@@ -182,16 +182,6 @@ void main() {
     expect(opened, [_other]);
   });
 
-  testWidgets('statistics wait for the first session', (tester) async {
-    await _pump(tester, _state());
-    expect(find.text('Statistics'), findsNothing);
-
-    await addStudy(tester, 'a', daysAgo(0));
-    await tester.pumpAndSettle();
-    expect(find.text('Statistics'), findsOneWidget);
-    expect(find.text('Week'), findsOneWidget);
-  });
-
   testWidgets('the gpa opens the calculator', (tester) async {
     final opened = <ModuleDescriptor>[];
     await _pump(tester, _state(), opened: opened, grades: _grades());
@@ -199,14 +189,6 @@ void main() {
     await tester.tap(find.byType(GpaSection));
     await tester.pumpAndSettle();
     expect(opened, [gradusModule]);
-    // a course does not say its letter here
-    expect(
-      find.descendant(
-        of: find.byType(CourseListSliver),
-        matching: find.text('A'),
-      ),
-      findsNothing,
-    );
   });
 
   testWidgets('a course row opens the course', (tester) async {
@@ -247,26 +229,22 @@ void main() {
     }
   });
 
-  testWidgets('history has its title by the arrow', (tester) async {
-    await _pump(tester, _state(), grades: noGrades());
-    await tester.tap(find.byTooltip('History'));
-    await tester.pumpAndSettle();
-    final bar = find.byType(AppBar);
-
-    expect(
-      tester
-          .getTopLeft(find.descendant(of: bar, matching: find.text('History')))
-          .dx,
-      tester.getTopLeft(bar).dx + kToolbarHeight,
-    );
-  });
-
-  testWidgets('the header opens the history', (tester) async {
+  testWidgets('statistics have their own page with the history', (
+    tester,
+  ) async {
     await _pump(tester, _state());
+    await tester.tap(find.byTooltip('Statistics'));
+    await tester.pumpAndSettle();
+    expect(find.byType(StatisticsScreen), findsOneWidget);
+    expect(find.text('No sessions yet'), findsOneWidget);
+
+    await addStudy(tester, 'a', daysAgo(0));
+    await tester.pumpAndSettle();
+    expect(find.byType(StudyStatistics), findsOneWidget);
+    expect(find.text('Statistics'), findsOneWidget);
 
     await tester.tap(find.byTooltip('History'));
     await tester.pumpAndSettle();
-
     expect(find.byType(HistoryScreen), findsOneWidget);
   });
 
@@ -290,9 +268,6 @@ void main() {
     );
 
     testWidgets('a pick shows its courses and folds the line', (tester) async {
-      await addStudy(tester, 'old', daysAgo(100), minutes: 90);
-      await addStudy(tester, 'old', daysAgo(90));
-      await addStudy(tester, 'a', daysAgo(0));
       final grades = _grades();
       await _pump(tester, _state(), grades: grades);
 
@@ -306,11 +281,9 @@ void main() {
 
       expect(find.byType(SemesterLine), findsNothing);
       expect(find.text('Spring 2026'), findsOneWidget);
-      expect(find.text('3.33'), findsOneWidget);
-      expect(find.text('Whole semester'), findsOneWidget);
-      expect(find.byType(StudyStatistics), findsNothing);
+      expect(find.text('3.33'), findsNWidgets(2));
       expect(find.text('Calculus I'), findsOneWidget);
-      expect(find.text('2\u00a0h'), findsOneWidget);
+      expect(find.text('B+'), findsNWidgets(2));
       expect(find.text('Algebra'), findsNothing);
     });
 
@@ -344,22 +317,72 @@ void main() {
       expect(find.byType(SemesterLine), findsNothing);
     });
 
-    testWidgets('one semester is only a name', (tester) async {
-      await _pump(
-        tester,
-        _state(),
-        grades: grades(current: [gradedCourse('a', letter: 'A')]),
-      );
+    testWidgets('one semester opens too and another is added in place', (
+      tester,
+    ) async {
+      final store = grades(current: [gradedCourse('a', letter: 'A')]);
+      await _pump(tester, _state(), grades: store);
 
-      expect(title, findsOneWidget);
-      expect(find.byIcon(Icons.keyboard_arrow_down), findsNothing);
+      await tester.tap(title);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add semester'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SemesterLine), findsNothing);
+      expect(find.text('2027'), findsOneWidget);
+      await tester.tap(find.byTooltip('Previous year'));
+      await tester.tap(find.byTooltip('Next year'));
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Spring 2027'), findsOneWidget);
+      expect(find.text('No courses yet'), findsOneWidget);
+      expect(find.text('Algebra'), findsNothing);
+
+      await tester.tap(find.byTooltip('Add course'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'Logic');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save').last);
+      await tester.pumpAndSettle();
+      expect(store.placed.values, ['Spring 2027']);
+      expect(find.text('Logic'), findsOneWidget);
     });
 
-    testWidgets('without grades the tab keeps its name', (tester) async {
+    testWidgets('removing asks first and names what goes with it', (
+      tester,
+    ) async {
+      final store = _grades();
+      await _pump(tester, _state(), grades: store);
+
+      Future<void> ask() async {
+        await tester.tap(title);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Remove semester'));
+        await tester.pumpAndSettle();
+      }
+
+      await ask();
+      expect(find.text('Delete Fall 2026?'), findsOneWidget);
+      expect(find.textContaining('Its 2 courses go'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(store.removedSemesters, isEmpty);
+
+      await ask();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(store.removedSemesters, ['fall']);
+    });
+
+    testWidgets('without a semester the name opens the form', (tester) async {
       await _pump(tester, _state());
 
-      expect(find.byType(SemesterTitle), findsNothing);
-      expect(find.text('Study'), findsOneWidget);
+      await tester.tap(find.text('Study'));
+      await tester.pumpAndSettle();
+      expect(find.text('${DateTime.now().year}'), findsOneWidget);
+      expect(find.byTooltip('Back'), findsNothing);
     });
   });
 
