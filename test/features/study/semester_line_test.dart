@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
-import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/features/study/semester_curve.dart';
 import 'package:numer_app/features/study/semester_dot.dart';
 import 'package:numer_app/features/study/semester_line.dart';
-import 'package:numer_app/features/study/semester_study.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 
@@ -54,14 +52,6 @@ Future<List<String>> _pump(
   );
   return picked;
 }
-
-StudySession _session(String course, DateTime day, {int hours = 1}) =>
-    StudySession(
-      id: '$course$day',
-      courseId: course,
-      start: day,
-      end: day.add(Duration(hours: hours)),
-    );
 
 void main() {
   testWidgets('many semesters scroll and open at the chosen one', (
@@ -152,43 +142,5 @@ void main() {
     await _pump(tester, _semesters([null, null]));
 
     expect(tester.takeException(), isNull);
-  });
-
-  test('a semester counts only its own courses, by weeks', () {
-    final start = DateTime(2026, 1, 12, 10);
-    final study = SemesterStudy.of(
-      StudySessions([
-        _session('a', DateTime(2026, 1, 27, 10), hours: 2),
-        _session('other', DateTime(2026, 1, 20, 10)),
-        _session('b', DateTime(2026, 1, 13, 10)),
-        _session('a', start),
-      ]),
-      {'a', 'b'},
-    );
-
-    expect(study.byCourse, {'a': 3 * 3600, 'b': 3600});
-    expect(study.bars, [2 * 3600, 0, 2 * 3600]);
-    expect(study.total, 4 * 3600);
-  });
-
-  test('a long semester keeps to nine bars', () {
-    final study = SemesterStudy.of(
-      StudySessions([
-        _session('a', DateTime(2026, 5, 20)),
-        _session('a', DateTime(2026, 1, 12)),
-      ]),
-      {'a'},
-    );
-
-    expect(study.bars.length, lessThanOrEqualTo(9));
-    expect(study.bars.first, 3600);
-    expect(study.bars.last, 3600);
-  });
-
-  test('a semester without study is empty', () {
-    final study = SemesterStudy.of(const StudySessions([]), {'a'});
-
-    expect(study.total, 0);
-    expect(study.bars, isEmpty);
   });
 }

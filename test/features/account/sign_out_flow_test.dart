@@ -114,9 +114,6 @@ class _FakeState extends ChangeNotifier implements AppState {
   WeekStart get weekStart => WeekStart.monday;
 
   @override
-  HomeSummaryRange get homeSummaryRange => HomeSummaryRange.off;
-
-  @override
   ProgressView get progressView => ProgressView.off;
 
   @override

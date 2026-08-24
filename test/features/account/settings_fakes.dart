@@ -43,7 +43,6 @@ class SettingsAuth extends ChangeNotifier implements AuthController {
 }
 
 class SettingsState extends ChangeNotifier implements AppState {
-  final ranges = <HomeSummaryRange>[];
   final views = <ProgressView>[];
   final notes = <bool>[];
 
@@ -55,9 +54,6 @@ class SettingsState extends ChangeNotifier implements AppState {
   Color get accentColor => Colors.indigo;
   @override
   WeekStart get weekStart => WeekStart.monday;
-  @override
-  HomeSummaryRange get homeSummaryRange =>
-      ranges.lastOrNull ?? HomeSummaryRange.today;
   @override
   ProgressView get progressView => views.lastOrNull ?? ProgressView.week;
   @override
@@ -82,12 +78,6 @@ class SettingsState extends ChangeNotifier implements AppState {
   int? get profileAvatarColorValue => null;
   @override
   Null get profileAvatarImage => null;
-
-  @override
-  Future<void> setHomeSummaryRange(HomeSummaryRange value) async {
-    ranges.add(value);
-    notifyListeners();
-  }
 
   @override
   Future<void> setProgressView(ProgressView value) async {
