@@ -45,30 +45,21 @@ void main() {
     expect(find.text('numer.web.app/g/k7Qm2XpA'), findsOneWidget);
   });
 
-  testWidgets('a small board and its periods stand together above the middle', (
+  testWidgets('the periods stay at the top whatever the group size', (
     tester,
   ) async {
-    tester.view
-      ..physicalSize = const Size(402, 874)
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
     final groups = FakeGroups()..theGroup.value = aGroup(memberCount: 1);
     rankAll(groups, [student('me', 0)]);
     await pumpGroups(tester, groups);
-
     final periods = tester.getRect(find.byType(ModeSwitch));
     final small = tester.getRect(find.byType(LeaderboardBoard));
+    expect(periods.top, lessThan(140));
     expect(small.top - periods.bottom, inInclusiveRange(24, 60));
-    expect(periods.top, greaterThan(140));
-    expect(874 - small.bottom, greaterThan(periods.top));
-    expect((periods.top + small.bottom) / 2, lessThan(874 / 2));
 
     rankAll(groups, [for (var i = 0; i < 9; i++) student('s$i', 90 - i)]);
     await settle(tester);
-    final full = tester.getRect(find.byType(LeaderboardBoard));
-    final higher = tester.getRect(find.byType(ModeSwitch));
-    expect(higher.top, lessThan(periods.top));
-    expect(full.top - higher.bottom, inInclusiveRange(24, 60));
+    expect(tester.getRect(find.byType(ModeSwitch)), periods);
+    expect(tester.getRect(find.byType(LeaderboardBoard)).top, small.top);
   });
 
   testWidgets('a second group keeps its own name and board', (tester) async {
