@@ -87,26 +87,39 @@ class _GroupLeaderboardState extends State<GroupLeaderboard> {
       final l10n = AppLocalizations.of(context)!;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        // room left on the page goes above and below the board alike
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          ModeSwitch(
-            labels: [l10n.today, l10n.week, l10n.month],
-            selected: _watch.period.index,
-            onSelect: _choose,
+          _periods(l10n),
+          Padding(
+            padding: const EdgeInsets.only(top: NumerSpace.xl),
+            child: _board(l10n),
           ),
-          const SizedBox(height: 6),
-          AnimatedSwitcher(
-            duration: NumerMotion.of(context, NumerMotion.base),
-            child: Text(
-              _range(l10n),
-              key: ValueKey(_watch.period),
-              textAlign: TextAlign.center,
-              style: context.text.label,
-            ),
-          ),
-          _board(l10n),
+          const SizedBox.shrink(),
         ],
       );
     },
+  );
+
+  Widget _periods(AppLocalizations l10n) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      ModeSwitch(
+        labels: [l10n.today, l10n.week, l10n.month],
+        selected: _watch.period.index,
+        onSelect: _choose,
+      ),
+      const SizedBox(height: 6),
+      AnimatedSwitcher(
+        duration: NumerMotion.of(context, NumerMotion.base),
+        child: Text(
+          _range(l10n),
+          key: ValueKey(_watch.period),
+          textAlign: TextAlign.center,
+          style: context.text.label,
+        ),
+      ),
+    ],
   );
 
   String _range(AppLocalizations l10n) {

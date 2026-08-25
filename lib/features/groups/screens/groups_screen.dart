@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
@@ -79,9 +81,10 @@ class _GroupsScreenState extends State<GroupsScreen> {
       groupId: first.groupId,
       builder: (context, snapshot, retry) {
         final group = snapshot.data;
+        final body = GroupBody(group: snapshot, uid: uid, onRetry: retry);
         return _page(
           [
-            _section(GroupBody(group: snapshot, uid: uid, onRetry: retry)),
+            if (memberships.length == 1) _onlySection(body) else _section(body),
             for (final other in memberships.skip(1)) _other(uid, other),
           ],
           title: group == null ? null : GroupTitle(group: group),
@@ -94,12 +97,31 @@ class _GroupsScreenState extends State<GroupsScreen> {
     );
   }
 
-  Widget _section(Widget child, {Key? key}) => SliverToBoxAdapter(
-    key: key,
-    child: Padding(
-      padding: const EdgeInsets.only(top: NumerSpace.sm, bottom: 20),
-      child: child,
-    ),
+  Widget _section(Widget child, {Key? key}) =>
+      SliverToBoxAdapter(key: key, child: _padded(child));
+
+  // at least as tall as the page, so a small board stands in the middle
+  Widget _onlySection(Widget child) {
+    final below = tabBarClearance(context);
+    final section = _padded(child);
+    return SliverLayoutBuilder(
+      builder: (context, page) => SliverToBoxAdapter(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: max(
+              0,
+              page.viewportMainAxisExtent - page.precedingScrollExtent - below,
+            ),
+          ),
+          child: section,
+        ),
+      ),
+    );
+  }
+
+  Widget _padded(Widget child) => Padding(
+    padding: const EdgeInsets.only(top: NumerSpace.sm, bottom: 20),
+    child: child,
   );
 
   Widget _other(String uid, GroupMembership membership) => _section(

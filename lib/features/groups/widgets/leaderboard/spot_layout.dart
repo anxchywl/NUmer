@@ -80,6 +80,8 @@ class SpotLayout {
   late final Spot _first = spot(0);
 
   double heightFor(int members) {
+    // nobody stands lower beside a single member
+    if (members == 1) return _captionTop.first + _captionHeight + 10;
     final rows = max(0, members - podiumPlaces);
     return podiumHeight + rows * (rowHeight + rowGap) - (rows > 0 ? rowGap : 0);
   }
