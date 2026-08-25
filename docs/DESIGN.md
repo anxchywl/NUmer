@@ -291,10 +291,10 @@ descriptors as rows. Adding a module never changes the tab bar.
 | Home: course time sheet (timer, stopwatch, pomodoro) | the course sheet |
 | Home: add course (pill or FAB) | Study header action (`add`) |
 | Home: AI analysis (pill or FAB) | no entry point while it is paused |
-| Home: goals popup from the credits badge | sheet from the credits of a course row |
+| Home: goals popup from the credits badge | a row of the Edit course sheet |
 | Habits tab and its sub-screens | Habits tab, one screen with sheets (section 4.7) |
-| Statistics tab | section of Study under the courses |
-| History | screen pushed from the header of Study |
+| Statistics tab | screen pushed from the header of Study |
+| History | screen pushed from the bar of Statistics |
 | Habit report download | removed with the habit statistics |
 | Groups tab, leaderboard, member sheet, manage screen | Groups tab (section 4.6) |
 | Account tab ("Settings") | Settings screen, opened from the avatar |
@@ -405,48 +405,60 @@ Plain rows on the background, no panels and no dividers between them. Side paddi
 Home.
 
 ```
-NumerShellHeader   title: the semester with an arrow, "Study" without grades
-                   actions: History (Icons.history), add course (Icons.add), avatar
+NumerShellHeader   title: the semester as a TitleButton, "Study" before there is one
+                   actions: Statistics (Icons.bar_chart_rounded), add course, avatar
 [ActiveSessionBar]                   a tap opens the course sheet
 
 GPA                                  centred: figure and letter, credits beneath
 Courses                              the course rows
-Statistics                           from the first session on, see below
 Row per other study module           bottom of the list, text at 18 like the rest
 ```
 
 - **Sections** stand on the background without panels and dividers. GPA opens the
-  calculator. A section without data is not there: GPA needs a course with a grade record, Statistics a
-  session. While GPA has no section it is a row at the bottom.
+  calculator. A section without data is not there: GPA needs a course with a
+  grade record. While GPA has no section it is a row at the bottom.
+- **Title that opens something** (`TitleButton`): a thin accent line under the words, soft at rest
+  and full while open. No arrow and no background. The semester here and the group in Groups.
 - **Semester chooser**: a tap on the title dims the page and unfolds a line with the GPA of every
-  semester, the oldest first. A tap picks one, or the finger pulls the dot along the line and it
-  lands on the nearest one. More than fit scroll sideways, and a dot held at the edge carries the
-  line on. The page changes at once and the line folds by
-  itself. An earlier semester shows its GPA, the study time of the whole semester and its courses
-  with their total time. It is only a look back, the current semester stays the same.
-- **Course row:** a dot of 44, the name on up to two lines, the credits as a pill that opens the
-  weekly goal, the studied time, the goal bar and three dots. Letter grades are only in the calculator. A tap opens the course sheet, holding lifts the row to reorder it, a swipe to either side
-  asks before it deletes. A name whose words do not fit beside the pill goes under it.
-- Courses with a grade record in another semester than the current one are left out, unless that
-  would leave the list empty.
+  semester, the oldest first, also when there is only one. A tap picks one, or the finger pulls the
+  dot along the line and it lands on the nearest one. More than fit scroll sideways, and a dot held
+  at the edge carries the line on. The page changes at once and the line folds by itself. Under
+  it "Add semester" turns the panel into a season, a year between two arrows and Add, and a red bin
+  removes the chosen semester after a question that counts its courses. Without a semester the
+  title opens that form. A semester without courses says "No courses yet". Another semester is only
+  looked at, the current one stays the same.
+- **Course row:** a dot of 44, the name on up to two lines with the credits under it, and on the
+  right the letter with its points under it. A course without a letter says "In progress", in an
+  earlier semester "No grade". The dot of a completed course carries a check. A tap opens the
+  course sheet, holding lifts the row to reorder it, a swipe to either side asks before it deletes.
+- Courses of another semester than the current one are left out, unless that would leave the list
+  empty.
 - **No courses:** only "No courses yet", centred on the background. The header adds one.
 
 **Course sheet**: the name, then hide from leaderboards, edit and delete, which are disabled while
 the course is running, and the timer, whose chooser has its line in the colour of the course.
-It shows no grades. Edit course holds the name, the colours and a stepper for the credits, up to 24. A
+Under the timer a row sets the final grade: the sheet turns into the letters, one tap saves and
+turns it back. A course with a final grade is completed. It shows the letter, the points, "Change"
+and "Remove grade" in place of the timer, and takes no sessions until the grade is removed. I and IP leave a
+course open. Marked work in the calculator decides the letter with points, so the other ones are
+dimmed. A running course hides the grade. Edit course holds the name, the colours, a stepper for
+the credits, up to 24, and the weekly goal. A
 course with a grade record keeps at least one credit. Add course is the same sheet, where the
 credits may stay at 0; with credits it also asks for the experience level.
 
-**Statistics** (a section of Study under the courses): week, month or year on the `ModeSwitch`
+**Statistics** (pushed, with History in its bar): week, month or year on the `ModeSwitch`
 of the timer card, with steps back and forward; the total, one line that compares it with the
 period before, bars and the courses as bars in their colour. Touching a column, or sliding over
 them, shows its day or month in place of the period: its name and time above, its courses below,
 which fold and grow in place. A second tap returns to the period. A running
-period is compared with the same moment of the one before. An earlier semester shows the time of
-the whole semester in its place.
+period is compared with the same moment of the one before. Without sessions it is one line.
 
 **History** (pushed): sessions under their day with its total, and an action that adds time. A row
 opens the note sheet, which also deletes the session.
+
+**Add time** (sheet): the courses in a row to swipe, without completed ones, then date, start and
+end as value rows. The calendar and the time wheels open in place. An end before the start or
+ahead of now turns red and cannot be saved.
 
 The title of a pushed page stands right after the arrow (`titleSpacing` 0). Study time above zero
 and under a minute reads "< 1 min", never "0 min".
@@ -487,9 +499,9 @@ Section "About"
 ### 4.6 Groups
 
 ```
-NumerShellHeader   title: "Groups"    actions: avatar
+NumerShellHeader   title: the group as a TitleButton, opens Manage group
+                   actions: invite, avatar
 
-Group tile         name, your role                 actions: invite, settings
 Today, Week, Month with the dates under it
 Podium             second, first, third
 Row per member     place, avatar, name, time, finger
@@ -501,7 +513,10 @@ Row per member     place, avatar, name, time, finger
 - **Studying now** is a green light outside the ring on the podium and a green dot on the avatar
   in a row. The light breathes; with reduce motion it stays still. The row says "studying now"
   to a screen reader, so the colour is never alone.
-- A new ranking walks members to their places. Your own row is tinted and your name reads "You".
+- A new ranking walks members to their places. Another period keeps the board, faded, until its
+  times are read, then they count to the new ones and the board grows or shrinks.
+- A second group stands below with its own name and board.
+- Your own row is tinted and your name reads "You".
 - The finger pokes while its tab is shown. It rests on members who studied, are studying or
   cannot be nudged, and a tap then says why.
 - Without a group: one line of text, "Create group", the search field and the public groups. An
