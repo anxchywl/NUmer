@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/courses/courses.dart';
+import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/duration_format.dart';
+import 'package:numer_app/shared/widgets/page_title.dart';
 
 import '../data/study_session.dart';
 import '../session_dates.dart';
@@ -21,11 +23,17 @@ class HistoryScreen extends StatefulWidget {
     this.startLocal,
     this.endLocal,
     this.courseId,
+    this.scope,
+    this.includes,
   });
 
   final DateTime? startLocal;
   final DateTime? endLocal;
   final String? courseId;
+
+  // what the courses have in common, for the title
+  final String? scope;
+  final bool Function(String courseId)? includes;
 
   @override
   State<HistoryScreen> createState() => _HistoryScreenState();
@@ -33,11 +41,29 @@ class HistoryScreen extends StatefulWidget {
 
 class _HistoryScreenState extends State<HistoryScreen>
     with StudyLoader<HistoryScreen, StudySessions> {
+  // the courses can be others now
+  @override
+  void didUpdateWidget(HistoryScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    refreshStudy();
+  }
+
+  // without any course the sheet says to add one first
+  bool _canAddTime(Iterable<Course> courses) {
+    final completed = watchCompletedCourses(context);
+    final shown = courses.where(
+      (course) => widget.includes?.call(course.id) ?? true,
+    );
+    return shown.isEmpty ||
+        shown.any((course) => !completed.contains(course.id));
+  }
+
   @override
   Future<StudySessions> loadStudy(AppState state) => loadSessions(
     courseId: widget.courseId,
     from: widget.startLocal,
     to: widget.endLocal,
+    includes: widget.includes,
   );
 
   @override
@@ -51,14 +77,18 @@ class _HistoryScreenState extends State<HistoryScreen>
         slivers: [
           SliverAppBar(
             titleSpacing: 0,
-            title: Text(l10n.history),
+            title: PageTitle(l10n.history, scope: widget.scope),
             actions: [
-              NumerIconAction(
-                tooltip: l10n.addTime,
-                icon: const Icon(Icons.add),
-                onPressed: () =>
-                    showAddTimeSheet(context, day: widget.startLocal),
-              ),
+              if (_canAddTime(courses.values))
+                NumerIconAction(
+                  tooltip: l10n.addTime,
+                  icon: const Icon(Icons.add),
+                  onPressed: () => showAddTimeSheet(
+                    context,
+                    day: widget.startLocal,
+                    includes: widget.includes,
+                  ),
+                ),
               const SizedBox(width: NumerSpace.xs),
             ],
           ),

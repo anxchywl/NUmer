@@ -82,6 +82,21 @@ DateTime _sameMoment(
   return moment.isAfter(start) ? start : moment;
 }
 
+// 0 is the period of now, the day may not lie ahead
+int shiftTo(DateTime day, DateTime now, Range range, WeekStart weekStart) {
+  if (!day.isBefore(now)) return 0;
+  return switch (range) {
+    Range.week =>
+      weekBoundsAround(
+            day,
+            weekStart,
+          ).$1.calendarDaysSince(weekBoundsAround(now, weekStart).$1) ~/
+          7,
+    Range.month => (day.year - now.year) * 12 + day.month - now.month,
+    Range.year => day.year - now.year,
+  };
+}
+
 (DateTime, DateTime) rangeBounds(
   DateTime base,
   Range range,

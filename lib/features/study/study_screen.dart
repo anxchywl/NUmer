@@ -81,12 +81,6 @@ class _StudyScreenState extends State<StudyScreen>
       grades?.semesters.where((s) => s.id == _semesterId).firstOrNull ??
       grades?.current;
 
-  bool _isOver(GradesOverview? grades) =>
-      _semester(grades)?.id != grades?.current?.id;
-
-  bool _isEmpty(List<Course> courses, GradesOverview grades) =>
-      !courses.any((course) => grades.isIn(_semester(grades)!.id, course.id));
-
   // the ones after the current semester are only prepared
   bool _isEarlier(GradesOverview grades) {
     int place(SemesterResult? semester) =>
@@ -192,10 +186,9 @@ class _StudyScreenState extends State<StudyScreen>
       state.courses,
       isVisible: gpa != null,
     );
-    final isOver = hasCourses && _isOver(grades.overview);
     // an account that is still loading has no courses either
     final isEmpty = hasCourses
-        ? isOver && _isEmpty(state.courses, grades.overview!)
+        ? !state.courses.any((c) => grades.includes(_semesterId, c.id))
         : state.isHydrated;
     return Scaffold(
       body: CustomScrollView(
@@ -210,7 +203,8 @@ class _StudyScreenState extends State<StudyScreen>
                 child: NumerIconAction(
                   icon: const Icon(Icons.bar_chart_rounded),
                   tooltip: l10n.statistics,
-                  onPressed: () => _open(const StatisticsScreen()),
+                  onPressed: () =>
+                      _open(StatisticsScreen(semesterId: _semesterId)),
                 ),
               ),
               HeaderActionSlot(
@@ -241,7 +235,7 @@ class _StudyScreenState extends State<StudyScreen>
                       child: _top(grades.overview, gpa),
                     ),
                   ),
-                  _courses(state.courses, grades, isOver: isOver),
+                  _courses(state.courses, grades),
                 ],
               ),
             ),
@@ -277,20 +271,13 @@ class _StudyScreenState extends State<StudyScreen>
     );
   }
 
-  Widget _courses(
-    List<Course> courses,
-    StudyGrades grades, {
-    required bool isOver,
-  }) {
-    final semester = isOver ? _semester(grades.overview) : null;
+  Widget _courses(List<Course> courses, StudyGrades grades) {
     final l10n = AppLocalizations.of(context)!;
     return CourseListSliver(
-      hidden: semester == null
-          ? grades.earlier
-          : {
-              for (final course in courses)
-                if (!grades.overview!.isIn(semester.id, course.id)) course.id,
-            },
+      hidden: {
+        for (final course in courses)
+          if (!grades.includes(_semesterId, course.id)) course.id,
+      },
       marks: grades.marks(l10n),
       unmarked: grades.overview == null
           ? null

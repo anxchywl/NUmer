@@ -28,15 +28,29 @@ const _daysBack = 366;
 
 enum _Open { date, start, end }
 
-Future<void> showAddTimeSheet(BuildContext context, {DateTime? day}) =>
-    showNumerFormSheet<void>(context, builder: (_) => AddTimeSheet(day: day));
+Future<void> showAddTimeSheet(
+  BuildContext context, {
+  DateTime? day,
+  bool Function(String courseId)? includes,
+}) => showNumerFormSheet<void>(
+  context,
+  builder: (_) => AddTimeSheet(day: day, includes: includes),
+);
 
 // a session that was not timed: the course, the day and from when to when
 class AddTimeSheet extends StatefulWidget {
-  const AddTimeSheet({super.key, this.day, this.clock = DateTime.now});
+  const AddTimeSheet({
+    super.key,
+    this.day,
+    this.includes,
+    this.clock = DateTime.now,
+  });
 
   // today without one
   final DateTime? day;
+
+  // the courses to choose from, all without it
+  final bool Function(String courseId)? includes;
   final DateTime Function() clock;
 
   @override
@@ -117,7 +131,9 @@ class _AddTimeSheetState extends State<AddTimeSheet> {
     final completed = watchCompletedCourses(context);
     final courses = [
       for (final course in context.watch<AppState>().courses)
-        if (!completed.contains(course.id)) course,
+        if (!completed.contains(course.id) &&
+            (widget.includes?.call(course.id) ?? true))
+          course,
     ];
     final course =
         courses.where((course) => course.id == _courseId).firstOrNull ??

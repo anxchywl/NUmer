@@ -145,7 +145,7 @@ leaderboards; see [Who can see what](#who-can-see-what) for what hiding covers.
 ### Statistics — `stats`
 
 Study time by week, month or year: the total against the period before, bars and time per
-course. It opens from the header of Study. A touched column shows the time and the courses of that
+course. It opens from the header of Study and counts only the courses of the semester shown there. A touched column shows the time and the courses of that
 day, or of that month in a year.
 
 Shared statistics count a session only from its own day, at most 24 hours a day and the newest
@@ -157,8 +157,9 @@ the neighbouring day.
 
 ### History and export — `history`
 
-Past sessions, opened from Statistics. Notes can be edited, sessions
-added by hand or deleted. Sessions export to an `.ics` calendar file from Settings.
+Past sessions of the same semester, opened from Statistics. Notes can be edited, sessions added by
+hand or deleted. Adding is gone once every course of the semester is completed. A session whose
+course is missing is listed in the current semester. Sessions export to an `.ics` calendar file from Settings.
 
 ### Course analysis — `ai_analysis`
 

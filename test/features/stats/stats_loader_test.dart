@@ -104,4 +104,17 @@ void main() {
     expect(first.isFirst, isTrue);
     expect(comparison(l10n, first), 'Your first week');
   });
+
+  test('the way back to a day counts whole periods', () {
+    int to(DateTime day, Range range, [WeekStart start = WeekStart.monday]) =>
+        shiftTo(day, _now, range, start);
+
+    expect(to(_now, Range.week), 0);
+    expect(to(DateTime(2026, 6, 15), Range.week), 0);
+    expect(to(DateTime(2026, 6, 14), Range.week), -1);
+    expect(to(DateTime(2026, 6, 14), Range.week, WeekStart.sunday), 0);
+    expect(to(DateTime(2025, 12, 31), Range.month), -6);
+    expect(to(DateTime(2025, 12, 31), Range.year), -1);
+    expect(to(DateTime(2027), Range.year), 0);
+  });
 }

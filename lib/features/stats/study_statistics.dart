@@ -20,10 +20,18 @@ class StudyStatistics extends StatefulWidget {
   const StudyStatistics({
     super.key,
     required this.onOpenCourse,
+    this.includes,
+    this.opensOn,
     @visibleForTesting this.clock = DateTime.now,
   });
 
   final void Function(BuildContext context, Course course) onOpenCourse;
+
+  // all courses without it
+  final bool Function(String courseId)? includes;
+
+  // the period shown first and after a change of the range, now without it
+  final DateTime? opensOn;
   final DateTime Function() clock;
 
   @override
@@ -33,19 +41,39 @@ class StudyStatistics extends StatefulWidget {
 class _StudyStatisticsState extends State<StudyStatistics>
     with StudyLoader<StudyStatistics, StatsPeriod> {
   Range _range = Range.week;
-  int _shift = 0;
+  late int _shift = _shiftOf(_range);
 
   // of the chosen column, null shows the whole period
   DateTime? _selected;
   final _coursesKey = GlobalKey();
   double _coursesHeight = 0;
 
+  int _shiftOf(Range range) => switch (widget.opensOn) {
+    null => 0,
+    final day => shiftTo(
+      day,
+      widget.clock(),
+      range,
+      context.read<AppState>().weekStart,
+    ),
+  };
+
+  // the courses can be others now
+  @override
+  void didUpdateWidget(StudyStatistics oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    refreshStudy();
+  }
+
   @override
   Future<StatsPeriod> loadStudy(AppState state) => loadStats(
     range: _range,
     shift: _shift,
     weekStart: state.weekStart,
-    courseIds: {for (final course in state.courses) course.id},
+    courseIds: {
+      for (final course in state.courses)
+        if (widget.includes?.call(course.id) ?? true) course.id,
+    },
     now: widget.clock(),
   );
 
@@ -99,7 +127,7 @@ class _StudyStatisticsState extends State<StudyStatistics>
       children: [
         PeriodRangeControl(
           range: period.range,
-          onSetRange: (range) => _show(range, 0),
+          onSetRange: (range) => _show(range, _shiftOf(range)),
         ),
         const SizedBox(height: NumerSpace.sm),
         PeriodNavigator(

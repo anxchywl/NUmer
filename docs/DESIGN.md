@@ -456,11 +456,13 @@ period before, bars and the courses as bars in their colour. Touching a column, 
 them, shows its day or month in place of the period: its name and time above, its courses below,
 which fold and grow in place. A second tap returns to the period. A running
 period is compared with the same moment of the one before. Without sessions it is one line.
+The semester chosen in Study stands under the title in `label`, here and in History; both hold only
+its courses. An earlier semester opens on the period it was studied last.
 
 **History** (pushed): sessions under their day with its total, and an action that adds time. A row
 opens the note sheet, which also deletes the session.
 
-**Add time** (sheet): the courses in a row to swipe, without completed ones, then date, start and
+**Add time** (sheet): the courses of the semester in a row to swipe, without completed ones, then date, start and
 end as value rows. The calendar and the time wheels open in place. An end before the start or
 ahead of now turns red and cannot be saved.
 
