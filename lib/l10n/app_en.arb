@@ -523,7 +523,6 @@
     }
   },
   "skip": "Skip",
-  "noStreakYet": "No streak yet",
   "homeTourTip": "Tip {step} of {total}",
   "@homeTourTip": {
     "placeholders": {
@@ -535,8 +534,6 @@
       }
     }
   },
-  "homeTourStreakTitle": "Your streak",
-  "homeTourStreakBody": "Each day you study adds one. Your first session starts it.",
   "homeTourWidgetsTitle": "Your widgets",
   "homeTourWidgetsBody": "Each widget shows one part of your day. Tap one to open it.",
   "homeTourHoldTitle": "Make Home yours",
@@ -1197,7 +1194,6 @@
   },
   "homeStudiedToday": "Studied today",
   "homeNotStudiedToday": "Not yet today",
-  "homeStartStreak": "Study today to start your streak",
   "homeEdit": "Edit Home",
   "homeAddWidget": "Add widget",
   "homeNoWidgets": "No widgets on Home.",

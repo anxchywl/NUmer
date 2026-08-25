@@ -1197,19 +1197,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skip => 'Пропустить';
 
   @override
-  String get noStreakYet => 'Серии пока нет';
-
-  @override
   String homeTourTip(int step, int total) {
     return 'Подсказка $step из $total';
   }
-
-  @override
-  String get homeTourStreakTitle => 'Ваша серия';
-
-  @override
-  String get homeTourStreakBody =>
-      'Каждый день учёбы добавляет один. Первая сессия начнёт серию.';
 
   @override
   String get homeTourWidgetsTitle => 'Ваши виджеты';
@@ -2220,9 +2210,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homeNotStudiedToday => 'Сегодня ещё нет';
-
-  @override
-  String get homeStartStreak => 'Начните серию сегодня';
 
   @override
   String get homeEdit => 'Изменить главную';

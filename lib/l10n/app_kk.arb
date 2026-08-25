@@ -516,7 +516,6 @@
     }
   },
   "skip": "Өткізіп жіберу",
-  "noStreakYet": "Серия жоқ",
   "homeTourTip": "{total} кеңестің {step}-кеңесі",
   "@homeTourTip": {
     "placeholders": {
@@ -528,8 +527,6 @@
       }
     }
   },
-  "homeTourStreakTitle": "Сіздің серияңыз",
-  "homeTourStreakBody": "Оқыған әр күн серияға қосылады. Ол алғашқы сессиядан басталады.",
   "homeTourWidgetsTitle": "Сіздің виджеттеріңіз",
   "homeTourWidgetsBody": "Әр виджет күніңіздің бір бөлігін көрсетеді. Ашу үшін түртіңіз.",
   "homeTourHoldTitle": "Бастыны өзіңізге бейімдеңіз",
@@ -1190,7 +1187,6 @@
   },
   "homeStudiedToday": "Бүгін оқыдыңыз",
   "homeNotStudiedToday": "Бүгін әлі жоқ",
-  "homeStartStreak": "Серияны бүгін бастаңыз",
   "homeEdit": "Бастыны өзгерту",
   "homeAddWidget": "Виджет қосу",
   "homeNoWidgets": "Бастыда виджет жоқ.",

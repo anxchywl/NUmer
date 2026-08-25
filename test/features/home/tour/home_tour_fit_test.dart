@@ -23,7 +23,6 @@ const _screens = [
 Rect _target(WidgetTester tester, TourHarness tour) {
   final anchors = tour.home.screen(tester).anchors;
   return switch (tour.tour(tester).step) {
-    HomeTourStep.streak => anchors.streakRect!,
     HomeTourStep.add => anchors.plusRect!,
     HomeTourStep.widgets => anchors.tileRect(1)!,
     HomeTourStep.move => anchors.tileRect(2)!,
@@ -52,7 +51,7 @@ void main() {
         for (final step in HomeTourStep.values) {
           if (step == HomeTourStep.add) {
             tour.tour(tester).moveForMe();
-          } else if (step != HomeTourStep.streak) {
+          } else if (step != HomeTourStep.widgets) {
             tour.tour(tester).next();
           }
           await waitTour(tester, 15);

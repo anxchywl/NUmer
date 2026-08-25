@@ -450,7 +450,6 @@
     }
   },
   "skip": "Пропустить",
-  "noStreakYet": "Серии пока нет",
   "homeTourTip": "Подсказка {step} из {total}",
   "@homeTourTip": {
     "placeholders": {
@@ -462,8 +461,6 @@
       }
     }
   },
-  "homeTourStreakTitle": "Ваша серия",
-  "homeTourStreakBody": "Каждый день учёбы добавляет один. Первая сессия начнёт серию.",
   "homeTourWidgetsTitle": "Ваши виджеты",
   "homeTourWidgetsBody": "Каждый виджет показывает часть вашего дня. Нажмите, чтобы открыть.",
   "homeTourHoldTitle": "Настройте главную",
@@ -1128,7 +1125,6 @@
   },
   "homeStudiedToday": "Сегодня учились",
   "homeNotStudiedToday": "Сегодня ещё нет",
-  "homeStartStreak": "Начните серию сегодня",
   "homeEdit": "Изменить главную",
   "homeAddWidget": "Добавить виджет",
   "homeNoWidgets": "На главной нет виджетов.",

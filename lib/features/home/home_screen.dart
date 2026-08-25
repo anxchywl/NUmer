@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/news/news.dart';
@@ -25,6 +26,7 @@ import 'grid/home_tile_surface.dart';
 import 'grid/home_widget.dart';
 import 'header/home_header.dart';
 import 'header/home_header_layout.dart';
+import 'header/home_streak_reveal.dart';
 import 'header/studied_today.dart';
 import 'home_anchors.dart';
 import 'home_backdrop.dart';
@@ -62,6 +64,7 @@ class HomeScreenState extends State<HomeScreen>
   final _viewport = HomeGridViewport();
   late final HomeGridController _grid;
   late final HomeFloater _floater;
+  late final _streak = HomeStreakReveal(this);
   @override
   late final HomeAnchors anchors;
   late final StreamSubscription<HomeGridEvent> _events;
@@ -117,6 +120,7 @@ class HomeScreenState extends State<HomeScreen>
     _tabs?.removeListener(_onTabsMoved);
     _events.cancel();
     _menuLink?.detach();
+    _streak.dispose();
     _floater.dispose();
     _grid.dispose();
     _viewport.dispose();
@@ -128,6 +132,7 @@ class HomeScreenState extends State<HomeScreen>
     final tabs = _tabs;
     if (tabs == null || !tabs.hasPixels || !tabs.hasViewportDimension) return;
     _grid.setVisible(tabs.pixels < tabs.viewportDimension);
+    if (isTabInFront) _streak.settle();
   }
 
   @override
@@ -181,6 +186,11 @@ class HomeScreenState extends State<HomeScreen>
       hidden: _hidden,
       reduced: MediaQuery.disableAnimationsOf(context),
     );
+    _streak.follow(
+      context.select<AppState, int>((state) => state.streakCount),
+      isSeen: isTabInFront && (ModalRoute.isCurrentOf(context) ?? true),
+      reduced: MediaQuery.disableAnimationsOf(context),
+    );
     return Scaffold(
       body: ListenableBuilder(
         listenable: _grid,
@@ -191,13 +201,16 @@ class HomeScreenState extends State<HomeScreen>
           },
           child: child!,
         ),
-        child: LayoutBuilder(builder: _page),
+        child: ListenableBuilder(
+          listenable: _streak.changes,
+          builder: (context, _) => LayoutBuilder(builder: _page),
+        ),
       ),
     );
   }
 
   Widget _page(BuildContext context, BoxConstraints box) {
-    final layout = HomeHeaderLayout.of(context);
+    final layout = HomeHeaderLayout.of(context, streak: _streak.shown);
     final gridWidth = min(box.maxWidth - HomeGrid.side * 2, _maxGridWidth);
     final sideInset = (box.maxWidth - gridWidth) / 2;
     final clearance = tabBarClearance(context);
@@ -227,6 +240,7 @@ class HomeScreenState extends State<HomeScreen>
                 anchors: anchors,
                 layout: layout,
                 sideInset: sideInset,
+                streakCount: _streak.count,
                 studiedOn: widget.studiedOn,
                 clock: widget.clock,
                 onAdd: tour.isRunning ? addFromTour : openGallery,

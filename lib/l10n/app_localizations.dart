@@ -2314,29 +2314,11 @@ abstract class AppLocalizations {
   /// **'Skip'**
   String get skip;
 
-  /// No description provided for @noStreakYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No streak yet'**
-  String get noStreakYet;
-
   /// No description provided for @homeTourTip.
   ///
   /// In en, this message translates to:
   /// **'Tip {step} of {total}'**
   String homeTourTip(int step, int total);
-
-  /// No description provided for @homeTourStreakTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your streak'**
-  String get homeTourStreakTitle;
-
-  /// No description provided for @homeTourStreakBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Each day you study adds one. Your first session starts it.'**
-  String get homeTourStreakBody;
 
   /// No description provided for @homeTourWidgetsTitle.
   ///
@@ -3873,12 +3855,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not yet today'**
   String get homeNotStudiedToday;
-
-  /// No description provided for @homeStartStreak.
-  ///
-  /// In en, this message translates to:
-  /// **'Study today to start your streak'**
-  String get homeStartStreak;
 
   /// No description provided for @homeEdit.
   ///

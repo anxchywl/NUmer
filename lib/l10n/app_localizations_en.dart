@@ -1195,19 +1195,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get skip => 'Skip';
 
   @override
-  String get noStreakYet => 'No streak yet';
-
-  @override
   String homeTourTip(int step, int total) {
     return 'Tip $step of $total';
   }
-
-  @override
-  String get homeTourStreakTitle => 'Your streak';
-
-  @override
-  String get homeTourStreakBody =>
-      'Each day you study adds one. Your first session starts it.';
 
   @override
   String get homeTourWidgetsTitle => 'Your widgets';
@@ -2188,9 +2178,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeNotStudiedToday => 'Not yet today';
-
-  @override
-  String get homeStartStreak => 'Study today to start your streak';
 
   @override
   String get homeEdit => 'Edit Home';

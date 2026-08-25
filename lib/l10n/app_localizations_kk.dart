@@ -1196,19 +1196,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get skip => 'Өткізіп жіберу';
 
   @override
-  String get noStreakYet => 'Серия жоқ';
-
-  @override
   String homeTourTip(int step, int total) {
     return '$total кеңестің $step-кеңесі';
   }
-
-  @override
-  String get homeTourStreakTitle => 'Сіздің серияңыз';
-
-  @override
-  String get homeTourStreakBody =>
-      'Оқыған әр күн серияға қосылады. Ол алғашқы сессиядан басталады.';
 
   @override
   String get homeTourWidgetsTitle => 'Сіздің виджеттеріңіз';
@@ -2149,9 +2139,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get homeNotStudiedToday => 'Бүгін әлі жоқ';
-
-  @override
-  String get homeStartStreak => 'Серияны бүгін бастаңыз';
 
   @override
   String get homeEdit => 'Бастыны өзгерту';

@@ -33,8 +33,9 @@ the server deploys that go with it ([status](numer2/STATUS.md),
 
 ### Widgets — `home`
 
-- The header shows the study streak and whether today had study. A sync line appears only when
-  offline or after a failed sync. A running session shows its bar.
+- The header shows the study streak and whether today had study, and only the date without a
+  streak. A sync line appears only when offline or after a failed sync. A running session shows
+  its bar.
 - Below it is a grid of widgets: today's study, habits, upcoming, this week, study group, GPA
   and news, each in three sizes. A new account starts with the first four. GPA is there only
   while its module is visible.
@@ -42,8 +43,8 @@ the server deploys that go with it ([status](numer2/STATUS.md),
   them and adds new ones from a sheet. A widget can be on Home more than once.
 - The layout is kept per account on this device and does not sync.
 - Pulling down syncs and refreshes the news.
-- After the first start of a new account a short tour shows Home in four steps: the streak, the
-  widgets, holding and moving one widget, and the plus that adds more. The third step waits for a
+- After the first start of a new account a short tour shows Home in three steps: the
+  widgets, holding and moving one widget, and the plus that adds more. The second step waits for a
   real move, or its screen reader action; the last ends when the plus opens the sheet. Skip, on
   the first step, or the system back button ends it for good.
 - A tour that was cut off by closing the app, by a tapped notification or by another account

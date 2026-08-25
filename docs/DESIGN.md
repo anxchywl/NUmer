@@ -327,7 +327,8 @@ Streak header (`lib/features/home/header/`):
 
 - The date in `label`, the streak in `figureLarge` and the accent, "day streak" and, in the
   success colour, "Studied today".
-- Without a streak the number gives way to one line of text.
+- Without a streak the header holds only the date and is 56 high instead of 88. The first study
+  day grows it in 500 ms, as soon as Home is in front, and a lost streak leaves the same way.
 - It leaves with the page like the header of the other tabs.
 - While editing, a plus button and "Done" take the place of the avatar and stay on screen.
 
@@ -354,7 +355,7 @@ First-run tour (`lib/features/home/tour/`), over Home and the tab bar, once per 
   in after. A widget or the plus that has to be touched hops every 1.6 s; a ring in the accent
   closes around the widget while it is held.
 - The bubble is at most 340 wide on `surfaceContainerLow` (dark: `surfaceContainerHigh` with an
-  `outlineVariant` border): a row with a bare back arrow, four dots and a bare forward arrow,
+  `outlineVariant` border): a row with a bare back arrow, three dots and a bare forward arrow,
   then `heading` and one short text, both centred. "Skip" stands in place of the back arrow on
   the first step. A step the user has to do has no forward arrow.
 - The bubble never covers its target: it goes below, above or beside it, and where two rows of

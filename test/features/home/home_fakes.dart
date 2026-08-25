@@ -100,6 +100,12 @@ class FakeState extends ChangeNotifier implements AppState {
   bool get requiresProfileSetup => true;
   @override
   int streakCount = 0;
+
+  void setStreak(int count) {
+    streakCount = count;
+    notifyListeners();
+  }
+
   @override
   bool hasStudyToday = false;
 
