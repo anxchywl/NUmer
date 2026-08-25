@@ -521,7 +521,8 @@ Row per member     place, avatar, name, time, finger
   to a screen reader, so the colour is never alone.
 - A new ranking walks members to their places. Another period keeps the board, faded, until its
   times are read, then they count to the new ones and the board grows or shrinks.
-- A board shorter than the page stands in the middle of the room under the dates. With a second
+- A board shorter than the page stands with its period switch above the middle, a third of the free
+  room over them and the rest below. With a second
   group it does not.
 - A second group stands below with its own name and board.
 - Your own row is tinted and your name reads "You".

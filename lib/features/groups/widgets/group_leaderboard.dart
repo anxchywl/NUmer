@@ -20,6 +20,9 @@ import '../models/group_statistics.dart';
 import 'leaderboard/leaderboard_board.dart';
 import 'user_subjects_bottom_sheet.dart';
 
+// a third of the room left on the page is above, the rest below
+const _place = Alignment(0, -1 / 3);
+
 class GroupLeaderboard extends StatefulWidget {
   const GroupLeaderboard({
     super.key,
@@ -85,18 +88,18 @@ class _GroupLeaderboardState extends State<GroupLeaderboard> {
     listenable: _watch,
     builder: (context, _) {
       final l10n = AppLocalizations.of(context)!;
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        // room left on the page goes above and below the board alike
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          _periods(l10n),
-          Padding(
-            padding: const EdgeInsets.only(top: NumerSpace.xl),
-            child: _board(l10n),
-          ),
-          const SizedBox.shrink(),
-        ],
+      return Align(
+        alignment: _place,
+        heightFactor: 1,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _periods(l10n),
+            const SizedBox(height: NumerSpace.xl),
+            _board(l10n),
+          ],
+        ),
       );
     },
   );

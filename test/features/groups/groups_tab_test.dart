@@ -45,7 +45,9 @@ void main() {
     expect(find.text('numer.web.app/g/k7Qm2XpA'), findsOneWidget);
   });
 
-  testWidgets('a small board stands in the middle of the page', (tester) async {
+  testWidgets('a small board and its periods stand together above the middle', (
+    tester,
+  ) async {
     tester.view
       ..physicalSize = const Size(402, 874)
       ..devicePixelRatio = 1;
@@ -56,14 +58,17 @@ void main() {
 
     final periods = tester.getRect(find.byType(ModeSwitch));
     final small = tester.getRect(find.byType(LeaderboardBoard));
-    final above = small.top - periods.bottom;
-    expect(above, greaterThan(60));
-    expect(874 - small.bottom, greaterThan(above));
+    expect(small.top - periods.bottom, inInclusiveRange(24, 60));
+    expect(periods.top, greaterThan(140));
+    expect(874 - small.bottom, greaterThan(periods.top));
+    expect((periods.top + small.bottom) / 2, lessThan(874 / 2));
 
     rankAll(groups, [for (var i = 0; i < 9; i++) student('s$i', 90 - i)]);
     await settle(tester);
     final full = tester.getRect(find.byType(LeaderboardBoard));
-    expect(full.top - periods.bottom, inInclusiveRange(24, 60));
+    final higher = tester.getRect(find.byType(ModeSwitch));
+    expect(higher.top, lessThan(periods.top));
+    expect(full.top - higher.bottom, inInclusiveRange(24, 60));
   });
 
   testWidgets('a second group keeps its own name and board', (tester) async {
