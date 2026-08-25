@@ -15,6 +15,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 
 import 'course_sheet.dart';
+import 'semester_actions.dart';
 import 'semester_chooser.dart';
 import 'statistics_screen.dart';
 import 'study_grades.dart';
@@ -43,6 +44,8 @@ class _StudyScreenState extends State<StudyScreen>
   String? _shownId;
   bool _isChoosing = false;
   final _header = GlobalKey();
+  final _statistics = GlobalKey();
+  final _add = GlobalKey();
 
   late final AnimationController _turn;
   late final CurvedAnimation _arrival;
@@ -91,6 +94,11 @@ class _StudyScreenState extends State<StudyScreen>
     return place(_semester(grades)) > place(grades.current);
   }
 
+  Rect _placeOf(GlobalKey key) {
+    final box = key.currentContext!.findRenderObject()! as RenderBox;
+    return box.localToGlobal(Offset.zero) & box.size;
+  }
+
   Future<void> _choose(
     List<SemesterResult> choices,
     SemesterResult? semester,
@@ -103,6 +111,7 @@ class _StudyScreenState extends State<StudyScreen>
     await showSemesterChooser(
       context,
       top: top,
+      actions: (remove: _placeOf(_statistics), add: _placeOf(_add)),
       semesters: choices,
       chosen: semester?.id,
       onPick: (id) => _show(id, choices),
@@ -184,6 +193,10 @@ class _StudyScreenState extends State<StudyScreen>
       isVisible: gpa != null,
     );
     final isOver = hasCourses && _isOver(grades.overview);
+    // an account that is still loading has no courses either
+    final isEmpty = hasCourses
+        ? isOver && _isEmpty(state.courses, grades.overview!)
+        : state.isHydrated;
     return Scaffold(
       body: CustomScrollView(
         slivers: [
@@ -191,15 +204,23 @@ class _StudyScreenState extends State<StudyScreen>
             key: _header,
             title: _title(l10n, grades.overview),
             actions: [
-              NumerIconAction(
-                icon: const Icon(Icons.bar_chart_rounded),
-                tooltip: l10n.statistics,
-                onPressed: () => _open(const StatisticsScreen()),
+              HeaderActionSlot(
+                key: _statistics,
+                isAway: _isChoosing,
+                child: NumerIconAction(
+                  icon: const Icon(Icons.bar_chart_rounded),
+                  tooltip: l10n.statistics,
+                  onPressed: () => _open(const StatisticsScreen()),
+                ),
               ),
-              NumerIconAction(
-                icon: const Icon(Icons.add),
-                tooltip: l10n.addCourse,
-                onPressed: () => _addCourse(_semester(grades.overview)),
+              HeaderActionSlot(
+                key: _add,
+                isAway: _isChoosing,
+                child: NumerIconAction(
+                  icon: const Icon(Icons.add),
+                  tooltip: l10n.addCourse,
+                  onPressed: () => _addCourse(_semester(grades.overview)),
+                ),
               ),
             ],
           ),
@@ -209,7 +230,7 @@ class _StudyScreenState extends State<StudyScreen>
               sideInset: _sidePadding,
             ),
           ),
-          if (hasCourses)
+          if (hasCourses && !isEmpty)
             SliverFadeTransition(
               opacity: _arrival,
               sliver: SliverMainAxisGroup(
@@ -221,8 +242,6 @@ class _StudyScreenState extends State<StudyScreen>
                     ),
                   ),
                   _courses(state.courses, grades, isOver: isOver),
-                  if (isOver && _isEmpty(state.courses, grades.overview!))
-                    SliverToBoxAdapter(child: _noCourses()),
                 ],
               ),
             ),
@@ -231,9 +250,14 @@ class _StudyScreenState extends State<StudyScreen>
               hasCourses && !_hasGrades(grades.overview) ? gpa : null,
             ),
           ),
-          // an account that is still loading has no courses either
-          if (!hasCourses && state.isHydrated)
-            SliverFillRemaining(hasScrollBody: false, child: _noCourses())
+          if (isEmpty)
+            SliverFadeTransition(
+              opacity: _arrival,
+              sliver: SliverFillRemaining(
+                hasScrollBody: false,
+                child: _nothing(),
+              ),
+            )
           else
             SliverPadding(
               padding: EdgeInsets.only(bottom: tabBarClearance(context)),
@@ -325,7 +349,7 @@ class _StudyScreenState extends State<StudyScreen>
     );
   }
 
-  Widget _noCourses() => Padding(
+  Widget _nothing() => Padding(
     padding: EdgeInsets.fromLTRB(
       _sidePadding,
       0,
@@ -334,7 +358,7 @@ class _StudyScreenState extends State<StudyScreen>
     ),
     child: Center(
       child: Text(
-        AppLocalizations.of(context)!.noCoursesYet,
+        AppLocalizations.of(context)!.studyNothingYet,
         textAlign: TextAlign.center,
         style: context.text.heading.copyWith(
           color: Theme.of(context).colorScheme.onSurfaceVariant,

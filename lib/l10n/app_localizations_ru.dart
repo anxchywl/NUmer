@@ -359,7 +359,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get weekly => 'Неделя';
 
   @override
-  String get noCoursesYet => 'Курсов пока нет';
+  String get studyNothingYet => 'Пока ничего нет';
 
   @override
   String get chooseACourse => 'Выберите курс';

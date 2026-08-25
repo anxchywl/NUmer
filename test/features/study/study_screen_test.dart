@@ -69,7 +69,7 @@ void main() {
   testWidgets('a new user sees one plain line', (tester) async {
     await _pump(tester, StudyState(courses: []));
 
-    expect(find.text('No courses yet'), findsOneWidget);
+    expect(find.text('Nothing yet'), findsOneWidget);
     expect(find.byTooltip('Add course'), findsOneWidget);
     expect(find.byType(FilledButton), findsNothing);
     expect(find.byType(NumerRow), findsNothing);
@@ -79,7 +79,7 @@ void main() {
   testWidgets('nothing is said while the courses still load', (tester) async {
     await _pump(tester, StudyState(courses: [])..isHydrated = false);
 
-    expect(find.text('No courses yet'), findsNothing);
+    expect(find.text('Nothing yet'), findsNothing);
   });
 
   testWidgets('gpa, then the courses with their grades', (tester) async {
@@ -325,18 +325,22 @@ void main() {
 
       await tester.tap(title);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Add semester'));
+      await tester.tap(find.byTooltip('Add semester'));
       await tester.pumpAndSettle();
       expect(find.byType(SemesterLine), findsNothing);
       expect(find.text('2027'), findsOneWidget);
       await tester.tap(find.byTooltip('Previous year'));
       await tester.tap(find.byTooltip('Next year'));
       await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+      await tester.tap(find.byTooltip('Add'));
       await tester.pumpAndSettle();
 
       expect(find.text('Spring 2027'), findsOneWidget);
-      expect(find.text('No courses yet'), findsOneWidget);
+      final nothing = tester.getCenter(find.text('Nothing yet'));
+      expect(nothing.dx, 195);
+      expect(nothing.dy, inInclusiveRange(560, 620));
+      expect(find.text('Courses'), findsNothing);
+      expect(find.byType(GpaSection), findsNothing);
       expect(find.text('Algebra'), findsNothing);
 
       await tester.tap(find.byTooltip('Add course'));
@@ -374,6 +378,44 @@ void main() {
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
       expect(store.removedSemesters, ['fall']);
+    });
+
+    testWidgets('the header holds the bin and the plus only while it is open', (
+      tester,
+    ) async {
+      await _pump(tester, _state(), grades: _grades());
+      final statistics = tester.getCenter(find.byTooltip('Statistics'));
+      final plus = tester.getCenter(find.byTooltip('Add course'));
+
+      await tester.tap(title);
+      await tester.pumpAndSettle();
+      final remove = find.byTooltip('Remove semester');
+      expect(tester.getCenter(remove), statistics);
+      expect(tester.getCenter(find.byTooltip('Add semester')), plus);
+
+      await tester.tapAt(const Offset(200, 780));
+      await tester.pumpAndSettle();
+      expect(remove, findsNothing);
+      await tester.tap(find.byTooltip('Statistics'));
+      await tester.pumpAndSettle();
+      expect(find.byType(StatisticsScreen), findsOneWidget);
+    });
+
+    testWidgets('the form fits 320 pt with large text', (tester) async {
+      await _pump(
+        tester,
+        _state(),
+        grades: _grades(),
+        language: 'kk',
+        textScale: 1.3,
+        size: const Size(320, 700),
+      );
+      await tester.tap(title);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.add).last);
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.chevron_left_rounded), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('without a semester the name opens the form', (tester) async {

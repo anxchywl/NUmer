@@ -61,34 +61,20 @@ class _TermFormState extends State<TermForm> {
             ],
           ),
           const SizedBox(height: NumerSpace.sm),
-          _year(context, l10n),
-          const SizedBox(height: NumerSpace.sm),
           Row(
             children: [
               SizedBox(
                 width: 48,
                 child: onBack == null
                     ? null
-                    : NumerIconAction(
-                        tooltip: MaterialLocalizations.of(
-                          context,
-                        ).backButtonTooltip,
-                        onPressed: onBack,
-                        icon: Icon(
-                          Icons.arrow_back_rounded,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
+                    : _accent(
+                        MaterialLocalizations.of(context).backButtonTooltip,
+                        Icons.arrow_back_rounded,
+                        onBack,
                       ),
               ),
-              Expanded(
-                child: Center(
-                  child: FilledButton(
-                    onPressed: () => widget.onAdd(_term),
-                    child: Text(l10n.add),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 48),
+              Expanded(child: _year(context, l10n)),
+              _accent(l10n.add, Icons.check_rounded, () => widget.onAdd(_term)),
             ],
           ),
         ],
@@ -98,7 +84,7 @@ class _TermFormState extends State<TermForm> {
 
   Widget _year(BuildContext context, AppLocalizations l10n) => Row(
     mainAxisAlignment: MainAxisAlignment.center,
-    spacing: NumerSpace.sm,
+    spacing: NumerSpace.xs,
     children: [
       _step(l10n.previousYear, Icons.chevron_left_rounded, -1),
       Semantics(
@@ -108,6 +94,13 @@ class _TermFormState extends State<TermForm> {
       _step(l10n.nextYear, Icons.chevron_right_rounded, 1),
     ],
   );
+
+  Widget _accent(String tooltip, IconData icon, VoidCallback onPressed) =>
+      NumerIconAction(
+        tooltip: tooltip,
+        onPressed: onPressed,
+        icon: Icon(icon, color: Theme.of(context).colorScheme.primary),
+      );
 
   Widget _step(String tooltip, IconData icon, int by) {
     final year = _term.year + by;

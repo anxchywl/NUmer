@@ -417,15 +417,18 @@ Row per other study module           bottom of the list, text at 18 like the res
 - **Sections** stand on the background without panels and dividers. GPA opens the
   calculator. A section without data is not there: GPA needs a course with a
   grade record. While GPA has no section it is a row at the bottom.
-- **Title that opens something** (`TitleButton`): a thin accent line under the words, soft at rest
-  and full while open. No arrow and no background. The semester here and the group in Groups.
+- **Title that opens something** (`TitleButton`): a small accent arrow down beside the words, turned
+  up while open. No line and no background. The semester here and the group in Groups.
 - **Semester chooser**: a tap on the title dims the page and unfolds a line with the GPA of every
   semester, the oldest first, also when there is only one. A tap picks one, or the finger pulls the
   dot along the line and it lands on the nearest one. More than fit scroll sideways, and a dot held
-  at the edge carries the line on. The page changes at once and the line folds by itself. Under
-  it "Add semester" turns the panel into a season, a year between two arrows and Add, and a red bin
-  removes the chosen semester after a question that counts its courses. Without a semester the
-  title opens that form. A semester without courses says "No courses yet". Another semester is only
+  at the edge carries the line on. The page changes at once and the line folds by itself. While
+  it is open the two actions of the header turn into a red bin and a plus. The plus turns the panel
+  into a season, a year between two arrows and a check on the right that adds it, and both icons
+  leave. The bin removes the chosen
+  semester after a question that counts its courses. Without a semester the
+  title opens that form. A semester without courses shows
+  only "Nothing yet" in the middle until one is added. Another semester is only
   looked at, the current one stays the same.
 - **Course row:** a dot of 44, the name on up to two lines with the credits under it, and on the
   right the letter with its points under it. A course without a letter says "In progress", in an
@@ -433,7 +436,7 @@ Row per other study module           bottom of the list, text at 18 like the res
   course sheet, holding lifts the row to reorder it, a swipe to either side asks before it deletes.
 - Courses of another semester than the current one are left out, unless that would leave the list
   empty.
-- **No courses:** only "No courses yet", centred on the background. The header adds one.
+- **No courses:** only "Nothing yet", centred on the background. The header adds one.
 
 **Course sheet**: the name, then hide from leaderboards, edit and delete, which are disabled while
 the course is running, and the timer, whose chooser has its line in the colour of the course.
@@ -515,6 +518,8 @@ Row per member     place, avatar, name, time, finger
   to a screen reader, so the colour is never alone.
 - A new ranking walks members to their places. Another period keeps the board, faded, until its
   times are read, then they count to the new ones and the board grows or shrinks.
+- A board shorter than the page stands in the middle of the room under the dates. With a second
+  group it does not.
 - A second group stands below with its own name and board.
 - Your own row is tinted and your name reads "You".
 - The finger pokes while its tab is shown. It rests on members who studied, are studying or
@@ -836,7 +841,7 @@ Use these as the model. If an existing ARB term differs, the existing term wins.
 |---|---|---|---|
 | Empty feed | No news yet. | Новостей пока нет. | Әзірге жаңалық жоқ. |
 | Empty feed action | Refresh | Обновить | Жаңарту |
-| Empty courses | No courses yet. | Курсов пока нет. | Әзірге курс жоқ. |
+| Empty courses | Nothing yet | Пока ничего нет | Әзірге ештеңе жоқ |
 | Habits summary | 3 of 5 done | 3 из 5 выполнено | 5-тен 3 орындалды |
 | Stale feed | Updated 10 min ago | Обновлено 10 мин назад | 10 мин бұрын жаңартылды |
 | Code screen subtitle | We sent a 6-digit code to a.student@nu.edu.kz | Мы отправили 6-значный код на a.student@nu.edu.kz | a.student@nu.edu.kz мекенжайына 6 таңбалы код жібердік |

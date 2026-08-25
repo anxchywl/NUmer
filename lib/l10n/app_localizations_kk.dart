@@ -355,7 +355,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get weekly => 'Апталық';
 
   @override
-  String get noCoursesYet => 'Әзірге курс жоқ';
+  String get studyNothingYet => 'Әзірге ештеңе жоқ';
 
   @override
   String get chooseACourse => 'Курсты таңдаңыз';

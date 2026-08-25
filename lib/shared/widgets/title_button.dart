@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 const _height = 48.0;
-const _line = 2.0;
-const _lineGap = 2.0;
+const _arrow = 24.0;
 
-// the title of a tab that opens something, the line under it says so
+// the title of a tab that opens something, the arrow beside it says so
 class TitleButton extends StatelessWidget {
   const TitleButton({
     super.key,
@@ -32,22 +31,24 @@ class TitleButton extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           widthFactor: 1,
           heightFactor: 1,
-          // the line hangs below, so the name stands where a plain title does
-          child: Stack(
-            clipBehavior: Clip.none,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: -_lineGap - _line,
-                child: AnimatedContainer(
-                  duration: NumerMotion.of(context, NumerMotion.base),
-                  height: _line,
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: isOpen ? 1 : 0.38),
-                    borderRadius: BorderRadius.circular(NumerRadius.full),
-                  ),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              AnimatedRotation(
+                turns: isOpen ? 0.5 : 0,
+                duration: NumerMotion.of(context, NumerMotion.slow),
+                curve: NumerMotion.enter,
+                child: Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: _arrow,
+                  color: color,
                 ),
               ),
             ],

@@ -742,11 +742,11 @@ abstract class AppLocalizations {
   /// **'Weekly'**
   String get weekly;
 
-  /// No description provided for @noCoursesYet.
+  /// No description provided for @studyNothingYet.
   ///
   /// In en, this message translates to:
-  /// **'No courses yet'**
-  String get noCoursesYet;
+  /// **'Nothing yet'**
+  String get studyNothingYet;
 
   /// No description provided for @chooseACourse.
   ///

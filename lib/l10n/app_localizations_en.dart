@@ -357,7 +357,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weekly => 'Weekly';
 
   @override
-  String get noCoursesYet => 'No courses yet';
+  String get studyNothingYet => 'Nothing yet';
 
   @override
   String get chooseACourse => 'Choose a course';

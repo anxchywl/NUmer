@@ -8,6 +8,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/sheet_morph.dart';
 import 'package:numer_app/shared/widgets/title_button.dart';
 
+import 'semester_actions.dart';
 import 'semester_line.dart';
 import 'term_form.dart';
 
@@ -52,6 +53,7 @@ class SemesterTitle extends StatelessWidget {
 Future<void> showSemesterChooser(
   BuildContext context, {
   required double top,
+  required SemesterActionPlaces actions,
   required List<SemesterResult> semesters,
   required String? chosen,
   required ValueChanged<String> onPick,
@@ -60,6 +62,7 @@ Future<void> showSemesterChooser(
 }) => Navigator.of(context, rootNavigator: true).push(
   _ChooserRoute(
     top: top,
+    actions: actions,
     semesters: semesters,
     chosen: chosen,
     onPick: onPick,
@@ -73,6 +76,7 @@ Future<void> showSemesterChooser(
 class _ChooserRoute extends PopupRoute<void> {
   _ChooserRoute({
     required this.top,
+    required this.actions,
     required this.semesters,
     required this.chosen,
     required this.onPick,
@@ -83,6 +87,7 @@ class _ChooserRoute extends PopupRoute<void> {
   });
 
   final double top;
+  final SemesterActionPlaces actions;
   final List<SemesterResult> semesters;
   final String? chosen;
   final ValueChanged<String> onPick;
@@ -179,6 +184,7 @@ class _ChooserState extends State<_Chooser> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final chosen = _chosen;
     return Stack(
       children: [
         Positioned.fill(
@@ -204,12 +210,21 @@ class _ChooserState extends State<_Chooser> {
                 child: FadeTransition(
                   opacity: _shown,
                   // the page above gives no height, the panel is as tall as its content
-                  child: SheetMorph(
-                    child: _isAdding ? _form() : _line(context),
-                  ),
+                  child: SheetMorph(child: _isAdding ? _form() : _line()),
                 ),
               ),
             ),
+          ),
+        ),
+        Positioned.fill(
+          child: SemesterActions(
+            places: widget.route.actions,
+            shown: _shown,
+            isAway: _isAdding,
+            onAdd: () => _setAdding(true),
+            onRemove: chosen == null
+                ? null
+                : () => _leave(() => widget.route.onRemove(chosen)),
           ),
         ),
       ],
@@ -226,53 +241,15 @@ class _ChooserState extends State<_Chooser> {
     );
   }
 
-  Widget _line(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final chosen = _chosen;
-    return Column(
-      key: const ValueKey('line'),
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SemesterLine(
-          semesters: widget.route.semesters,
-          chosen: chosen ?? '',
-          drawn: _shown,
-          onPick: _pick,
-          onSettled: _settle,
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            NumerSpace.sm,
-            0,
-            NumerSpace.sm,
-            NumerSpace.sm,
-          ),
-          child: Row(
-            children: [
-              // as wide as the bin, so the words stand in the middle
-              const SizedBox(width: 48),
-              Expanded(
-                child: Center(
-                  child: TextButton(
-                    onPressed: () => _setAdding(true),
-                    child: Text(l10n.semesterAdd),
-                  ),
-                ),
-              ),
-              NumerIconAction(
-                tooltip: l10n.semesterRemove,
-                onPressed: chosen == null
-                    ? null
-                    : () => _leave(() => widget.route.onRemove(chosen)),
-                icon: Icon(
-                  Icons.delete_outline_rounded,
-                  color: Theme.of(context).colorScheme.error,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+  Widget _line() => Padding(
+    key: const ValueKey('line'),
+    padding: const EdgeInsets.only(bottom: NumerSpace.sm),
+    child: SemesterLine(
+      semesters: widget.route.semesters,
+      chosen: _chosen ?? '',
+      drawn: _shown,
+      onPick: _pick,
+      onSettled: _settle,
+    ),
+  );
 }

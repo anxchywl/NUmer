@@ -141,7 +141,7 @@
   },
   "daily": "Daily",
   "weekly": "Weekly",
-  "noCoursesYet": "No courses yet",
+  "studyNothingYet": "Nothing yet",
   "chooseACourse": "Choose a course",
   "start": "Start",
   "stop": "Stop",
