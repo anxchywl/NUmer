@@ -424,7 +424,8 @@ Row per other study module           bottom of the list, text at 18 like the res
   semester, the oldest first, also when there is only one. A tap picks one, or the finger pulls the
   dot along the line and it lands on the nearest one. More than fit scroll sideways, and a dot held
   at the edge carries the line on. The page changes at once and the line folds by itself. While
-  it is open the two actions of the header turn into a red bin and a plus. The plus turns the panel
+  it is open the statistics turn into a red bin, and the plus goes around once and adds a semester;
+  it goes back around as the line folds. A tap on it turns the panel
   into a season, a year between two arrows and a check on the right that adds it, and both icons
   leave. The bin removes the chosen
   semester after a question that counts its courses. Without a semester the

@@ -4,7 +4,6 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 const _smallest = 0.6;
-const _quarter = 0.25;
 
 typedef SemesterActionPlaces = ({Rect remove, Rect add});
 
@@ -41,6 +40,7 @@ class SemesterActions extends StatelessWidget {
     super.key,
     required this.places,
     required this.shown,
+    required this.turn,
     required this.isAway,
     required this.onAdd,
     required this.onRemove,
@@ -48,6 +48,9 @@ class SemesterActions extends StatelessWidget {
 
   final SemesterActionPlaces places;
   final Animation<double> shown;
+
+  // the plus covers the one of the header and goes around once
+  final Animation<double> turn;
   final bool isAway;
   final VoidCallback onAdd;
   final VoidCallback? onRemove;
@@ -76,13 +79,12 @@ class SemesterActions extends StatelessWidget {
             ),
             Positioned.fromRect(
               rect: places.add,
-              child: _arriving(
+              child: _around(
                 NumerIconAction(
                   tooltip: l10n.semesterAdd,
                   onPressed: onAdd,
-                  // the header has the same plus, the turn says it changed
                   icon: RotationTransition(
-                    turns: shown.drive(Tween(begin: -_quarter, end: 0)),
+                    turns: turn.drive(CurveTween(curve: Curves.easeInOutCubic)),
                     child: const Icon(Icons.add),
                   ),
                 ),
@@ -93,6 +95,14 @@ class SemesterActions extends StatelessWidget {
       ),
     );
   }
+
+  // back in its place while the chooser folds, where the header takes over
+  Widget _around(Widget action) => AnimatedBuilder(
+    animation: turn,
+    builder: (context, child) =>
+        HeaderActionSlot(isAway: isAway && turn.isCompleted, child: child!),
+    child: action,
+  );
 
   Widget _arriving(Widget action) => HeaderActionSlot(
     isAway: isAway,

@@ -59,8 +59,9 @@ Future<void> showSemesterChooser(
   required ValueChanged<String> onPick,
   required ValueChanged<Term> onAdd,
   required ValueChanged<String> onRemove,
-}) => Navigator.of(context, rootNavigator: true).push(
-  _ChooserRoute(
+  required VoidCallback onGone,
+}) {
+  final route = _ChooserRoute(
     top: top,
     actions: actions,
     semesters: semesters,
@@ -70,8 +71,10 @@ Future<void> showSemesterChooser(
     onRemove: onRemove,
     label: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     isStill: MediaQuery.disableAnimationsOf(context),
-  ),
-);
+  );
+  route.completed.then((_) => onGone()).ignore();
+  return Navigator.of(context, rootNavigator: true).push(route);
+}
 
 class _ChooserRoute extends PopupRoute<void> {
   _ChooserRoute({
@@ -220,6 +223,7 @@ class _ChooserState extends State<_Chooser> {
           child: SemesterActions(
             places: widget.route.actions,
             shown: _shown,
+            turn: widget.animation,
             isAway: _isAdding,
             onAdd: () => _setAdding(true),
             onRemove: chosen == null

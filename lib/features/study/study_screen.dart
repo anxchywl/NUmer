@@ -43,6 +43,9 @@ class _StudyScreenState extends State<StudyScreen>
   String? _semesterId;
   String? _shownId;
   bool _isChoosing = false;
+
+  // choosers over the header, one that folds still draws the plus
+  int _covers = 0;
   final _header = GlobalKey();
   final _statistics = GlobalKey();
   final _add = GlobalKey();
@@ -101,7 +104,10 @@ class _StudyScreenState extends State<StudyScreen>
     final top = header is RenderSliver ? header.geometry?.paintExtent : null;
     if (_isChoosing || top == null) return;
     _shownId = semester?.id;
-    setState(() => _isChoosing = true);
+    setState(() {
+      _isChoosing = true;
+      _covers++;
+    });
     await showSemesterChooser(
       context,
       top: top,
@@ -111,6 +117,9 @@ class _StudyScreenState extends State<StudyScreen>
       onPick: (id) => _show(id, choices),
       onAdd: _addSemester,
       onRemove: _removeSemester,
+      onGone: () {
+        if (mounted) setState(() => _covers--);
+      },
     );
     if (mounted) setState(() => _isChoosing = false);
   }
@@ -207,9 +216,12 @@ class _StudyScreenState extends State<StudyScreen>
                       _open(StatisticsScreen(semesterId: _semesterId)),
                 ),
               ),
-              HeaderActionSlot(
+              Visibility(
                 key: _add,
-                isAway: _isChoosing,
+                visible: _covers == 0,
+                maintainState: true,
+                maintainAnimation: true,
+                maintainSize: true,
                 child: NumerIconAction(
                   icon: const Icon(Icons.add),
                   tooltip: l10n.addCourse,

@@ -401,6 +401,49 @@ void main() {
       expect(find.byType(StatisticsScreen), findsOneWidget);
     });
 
+    testWidgets('one plus goes around with the chooser and back', (
+      tester,
+    ) async {
+      await _pump(tester, _state(), grades: _grades());
+      double turn() => tester
+          .widget<RotationTransition>(
+            find.descendant(
+              of: find.byTooltip('Add semester'),
+              matching: find.byType(RotationTransition),
+            ),
+          )
+          .turns
+          .value;
+      bool isPlusBack() => tester
+          .widget<Visibility>(
+            find
+                .ancestor(
+                  of: find.byTooltip('Add course', skipOffstage: false),
+                  matching: find.byType(Visibility),
+                )
+                .first,
+          )
+          .visible;
+
+      await tester.tap(title);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 230));
+      expect(turn(), closeTo(0.5, 0.05));
+      expect(isPlusBack(), isFalse);
+      await tester.pumpAndSettle();
+      expect(turn(), 1);
+
+      await tester.tap(find.byTooltip('Add semester'));
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(200, 780));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(turn(), closeTo(0.5, 0.05));
+      expect(isPlusBack(), isFalse);
+      await tester.pumpAndSettle();
+      expect(isPlusBack(), isTrue);
+    });
+
     testWidgets('the form fits 320 pt with large text', (tester) async {
       await _pump(
         tester,
