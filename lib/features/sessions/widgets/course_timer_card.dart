@@ -178,7 +178,7 @@ class _CourseTimerCardState extends State<CourseTimerCard>
     opacity: _arrival,
     child: Padding(
       padding: EdgeInsets.symmetric(
-        vertical: _focus.isTyping ? 0 : NumerSpace.md,
+        vertical: _focus.isTyping ? 0 : NumerSpace.xxl,
       ),
       child: IndexedStack(
         index: _mode.index,
@@ -218,7 +218,7 @@ class _CourseTimerCardState extends State<CourseTimerCard>
           hidden: _focus.isTyping,
           animateSize: false,
           child: Padding(
-            padding: const EdgeInsets.only(top: NumerSpace.sm),
+            padding: const EdgeInsets.only(top: NumerSpace.xl),
             child: SessionTick(
               elapsed: () => state.currentElapsedTimer(_id),
               runs: isActive,

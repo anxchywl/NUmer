@@ -33,7 +33,7 @@ class PomodoroFace extends StatelessWidget {
     return Column(
       children: [
         _phase(context, state, isPaused),
-        const SizedBox(height: NumerSpace.xs),
+        const SizedBox(height: NumerSpace.md),
         SessionTick(
           elapsed: () => state.currentPomodoroElapsed(courseId),
           runs: isActive && !isPaused,
@@ -49,6 +49,7 @@ class PomodoroFace extends StatelessWidget {
             );
           },
         ),
+        const SizedBox(height: NumerSpace.sm),
         _progress(context, state),
       ],
     );
