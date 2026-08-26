@@ -26,7 +26,8 @@ class HomeBanners extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       _SyncLine(sideInset: sideInset),
-      if (allowsPrompts) const FirstRunCreditsGate(),
+      if (allowsPrompts)
+        FirstRunCreditsGate(next: (course) => CourseSheet(course: course)),
       const AutoFinishWatcher(),
       ActiveSessionBar(onOpen: openCourseSheet, sideInset: sideInset),
     ],
