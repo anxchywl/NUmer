@@ -57,7 +57,7 @@ void main() {
 
   tearDown(() => store.dispose());
 
-  Future<LetterSaved> set(
+  Future<GradeSaved> set(
     String? letter, {
     String course = 'c1',
     String uid = 'u1',
@@ -66,13 +66,13 @@ void main() {
   CourseResult? result() => store.overview('u1').courseResult('c1');
 
   test('a letter completes the course, without one it is open again', () async {
-    expect(await set('A-'), LetterSaved.done);
+    expect(await set('A-'), GradeSaved.done);
     expect(GradeStorage.semesters().single.name, 'Fall 2026');
     expect(GradeStorage.courseGrades().single.dirty, isTrue);
     expect((result()!.letter, result()!.isCompleted), ('A-', true));
     expect(store.overview('u1').completedCourseIds, {'c1'});
 
-    expect(await set(null), LetterSaved.done);
+    expect(await set(null), GradeSaved.done);
     expect(result()!.isCompleted, isFalse);
     expect(store.overview('u1').completedCourseIds, isEmpty);
   });
@@ -101,9 +101,9 @@ void main() {
   });
 
   test('what cannot be graded is refused', () async {
-    expect(await set('A', course: 'c2'), LetterSaved.failed);
-    expect(await set('A', course: 'gone'), LetterSaved.failed);
-    expect(await set('A', uid: 'u2'), LetterSaved.failed);
+    expect(await set('A', course: 'c2'), GradeSaved.failed);
+    expect(await set('A', course: 'gone'), GradeSaved.failed);
+    expect(await set('A', uid: 'u2'), GradeSaved.failed);
     expect(GradeStorage.courseGrades(), isEmpty);
   });
 
@@ -114,7 +114,7 @@ void main() {
       gradeLetter: 'B',
       assignments: const [],
     );
-    expect(await set('A'), LetterSaved.stillSyncing);
+    expect(await set('A'), GradeSaved.stillSyncing);
     expect(GradeStorage.courseGrades().single.gradeLetter, 'B');
   });
 
@@ -211,7 +211,7 @@ void main() {
   });
 
   test('no letter without a record writes nothing', () async {
-    expect(await set(null), LetterSaved.done);
+    expect(await set(null), GradeSaved.done);
     expect(GradeStorage.courseGrades(), isEmpty);
   });
 }

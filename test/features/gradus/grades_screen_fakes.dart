@@ -12,6 +12,7 @@ class FakeGrades extends ChangeNotifier implements GradesStore {
 
   gradus.Transcript transcript;
   final placed = <String, String>{};
+  final halves = <String, CourseHalf>{};
   double? goal;
 
   @override
@@ -60,16 +61,76 @@ class FakeGrades extends ChangeNotifier implements GradesStore {
   Future<void> removeSemester(String uid, String semesterId) async =>
       removedSemesters.add(semesterId);
 
-  LetterSaved answer = LetterSaved.done;
+  GradeSaved answer = GradeSaved.done;
 
   @override
-  Future<LetterSaved> setLetter(
+  CourseHalf? half(String uid, String courseId) => halves[courseId];
+
+  @override
+  Future<void> setHalf(String uid, String courseId, CourseHalf half) async =>
+      halves[courseId] = half;
+
+  final savedWork = <({List<WorkItem> put, Set<String> remove})>[];
+
+  @override
+  Future<GradeSaved> saveWork(
+    String uid,
+    String courseId, {
+    List<WorkItem> put = const [],
+    Set<String> remove = const {},
+    required String newSemesterName,
+  }) async {
+    if (answer != GradeSaved.done) return answer;
+    savedWork.add((put: put, remove: remove));
+    transcript = gradus.Transcript(
+      semesters: transcript.semesters,
+      courses: [
+        for (final course in transcript.courses)
+          if (course.id == courseId) _changed(course, put, remove) else course,
+      ],
+    );
+    notifyListeners();
+    return answer;
+  }
+
+  gradus.Course _changed(
+    gradus.Course course,
+    List<WorkItem> put,
+    Set<String> remove,
+  ) {
+    final changes = {
+      for (final item in put)
+        item.id: gradus.Assignment(
+          id: item.id,
+          courseId: course.id,
+          name: item.name,
+          weight: item.weight,
+          maximumScore: item.maximum,
+          earnedScore: item.score,
+        ),
+    };
+    return gradus.Course(
+      id: course.id,
+      semesterId: course.semesterId,
+      title: course.title,
+      credits: course.credits,
+      grade: course.grade,
+      assignments: [
+        for (final old in course.assignments)
+          if (!remove.contains(old.id)) changes.remove(old.id) ?? old,
+        ...changes.values,
+      ],
+    );
+  }
+
+  @override
+  Future<GradeSaved> setLetter(
     String uid,
     String courseId,
     String? letter, {
     required String newSemesterName,
   }) async {
-    if (answer != LetterSaved.done) return answer;
+    if (answer != GradeSaved.done) return answer;
     transcript = gradus.Transcript(
       semesters: transcript.semesters,
       courses: [
@@ -107,6 +168,23 @@ class FakeGpaFlag extends ChangeNotifier implements AppConfigService {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+// answers with a list, a problem, or waits for the test
+class FakeSyllabus implements SyllabusReader {
+  FakeSyllabus({this.isAvailable = true});
+
+  @override
+  final bool isAvailable;
+
+  int reads = 0;
+  Future<List<WorkItem>?> Function() answer = () async => null;
+
+  @override
+  Future<List<WorkItem>?> read(String uid) {
+    reads++;
+    return answer();
+  }
+}
+
 FakeGrades noGrades() =>
     FakeGrades(gradus.Transcript(semesters: const [], courses: const []));
 
@@ -114,7 +192,11 @@ FakeGrades noGrades() =>
 List<SingleChildWidget> gradeProviders({
   GradesStore? grades,
   bool hasGpa = true,
+  FakeSyllabus? syllabus,
 }) => [
+  Provider<SyllabusReader>.value(
+    value: syllabus ?? FakeSyllabus(isAvailable: false),
+  ),
   ChangeNotifierProvider<GradesStore>.value(value: grades ?? noGrades()),
   ChangeNotifierProvider<AppConfigService>(create: (_) => FakeGpaFlag(hasGpa)),
 ];

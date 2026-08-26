@@ -1,6 +1,7 @@
 # gradus
 
-Hosts the Gradus GPA package and keeps its transcript in NUmer's course, grade and semester
-records.
+Grades of the courses: the letter, the assignments and the semesters, kept in NUmer's course, grade
+and semester records and read with the grade scale of the Gradus package.
 
-Sync changes pulled while GPA is open are not reloaded until it is reopened.
+`SyllabusReader` is the only part that uses the network, and only after a file is asked for. The
+screens are in `lib/features/study/`.
