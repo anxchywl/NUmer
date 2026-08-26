@@ -64,6 +64,8 @@ abstract final class GradeStorage {
         existing.gradeLetter != gradeLetter ||
         !_sameAssignments(existing.assignments, assignments);
     if (!changed) return;
+    // from here on the marked work is known, also when all of it goes again
+    if (assignments.isNotEmpty) await LetterOnlyGrades.remove(_db, courseId);
     existing
       ..semesterId = semesterId
       ..gradeLetter = gradeLetter

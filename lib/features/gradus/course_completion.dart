@@ -6,7 +6,9 @@ import 'package:numer_app/features/auth/auth.dart';
 
 import 'grades_overview.dart';
 import 'grades_store.dart';
-import 'gradus_module.dart';
+
+// the remote flag that shows grades at all
+const gpaFlag = 'gradus';
 
 String watchGradesUid(BuildContext context) => context
     .select<AuthController, String>((auth) => auth.currentUser?.uid ?? '');
@@ -14,11 +16,11 @@ String watchGradesUid(BuildContext context) => context
 String readGradesUid(BuildContext context) =>
     context.read<AuthController>().currentUser?.uid ?? '';
 
-// null while the gpa module is hidden, then no letter can be seen or removed
+// null while grades are hidden, then no letter can be seen or removed
 GradesOverview? watchGrades(BuildContext context) {
   final uid = watchGradesUid(context);
   final isVisible = context.watch<AppConfigService>().isModuleVisible(
-    gradusModule.flagId,
+    gpaFlag,
     uid,
   );
   return isVisible ? context.watch<GradesStore>().overview(uid) : null;
