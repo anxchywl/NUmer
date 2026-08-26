@@ -813,16 +813,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorLoadingLeaderboard => 'Не удалось загрузить таблицу лидеров.';
 
   @override
-  String get courseHiddenFromLeaderboard => 'Курс скрыт из таблицы лидеров';
-
-  @override
-  String get courseVisibleInLeaderboard => 'Курс виден в таблице лидеров';
-
-  @override
   String get hideFromLeaderboard => 'Скрыть из таблицы лидеров';
-
-  @override
-  String get unhideFromLeaderboard => 'Показать в таблице лидеров';
 
   @override
   String get noDataAvailable => 'Нет данных за этот период';

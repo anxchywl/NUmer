@@ -19,6 +19,7 @@ Future<void> showEditCourseDialog(BuildContext context, Course course) {
       state.courses.firstWhere((c) => c.id == course.id, orElse: () => course);
   bool hasGrades() => GradeStorage.hasCourseGrade(course.id);
   final opened = live();
+  final isHidden = ValueNotifier(opened.hiddenFromLeaderboard);
   return showNumerFormSheet<void>(
     context,
     builder: (context) => CourseSheet(
@@ -27,7 +28,7 @@ Future<void> showEditCourseDialog(BuildContext context, Course course) {
       color: opened.color,
       credits: opened.credits ?? 0,
       hasGrades: hasGrades,
-      goal: _GoalRow(opened),
+      rows: [_GoalRow(opened), _HiddenRow(isHidden)],
       onSave: (draft) {
         // a grade may have come from another device while the sheet was open
         final losesGrades = draft.credits == 0 && hasGrades();
@@ -36,6 +37,7 @@ Future<void> showEditCourseDialog(BuildContext context, Course course) {
             name: draft.name,
             colorValue: draft.color.toARGB32(),
             credits: losesGrades ? null : draft.credits,
+            hiddenFromLeaderboard: isHidden.value,
           ),
         );
       },
@@ -62,4 +64,30 @@ class _GoalRow extends StatelessWidget {
       onTap: () => openCourseGoalPopup(context, course),
     );
   }
+}
+
+// saved with the rest of the form
+class _HiddenRow extends StatelessWidget {
+  const _HiddenRow(this.isHidden);
+
+  final ValueNotifier<bool> isHidden;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: isHidden,
+    builder: (context, value, _) => MergeSemantics(
+      child: Row(
+        spacing: NumerSpace.md,
+        children: [
+          Expanded(
+            child: Text(
+              AppLocalizations.of(context)!.hideFromLeaderboard,
+              style: context.text.itemStrong,
+            ),
+          ),
+          Switch(value: value, onChanged: (next) => isHidden.value = next),
+        ],
+      ),
+    ),
+  );
 }

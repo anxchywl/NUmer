@@ -24,13 +24,6 @@ import 'timer_card/time_fields.dart';
 
 enum _Mode { timer, stopwatch, pomodoro }
 
-// air above and below what changes between the switch and the buttons
-const _faceInset = {
-  _Mode.timer: NumerSpace.md,
-  _Mode.stopwatch: 20.0,
-  _Mode.pomodoro: NumerSpace.md,
-};
-
 // the timer, stopwatch and pomodoro of one course, as a block on its page
 class CourseTimerCard extends StatefulWidget {
   const CourseTimerCard({super.key, required this.course});
@@ -42,9 +35,14 @@ class CourseTimerCard extends StatefulWidget {
 }
 
 class _CourseTimerCardState extends State<CourseTimerCard>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   final _entry = TimeEntry();
   final _focus = NumerSheetFocusMode();
+  late final _arrival = AnimationController(
+    vsync: this,
+    duration: NumerMotion.base,
+    value: 1,
+  );
   _Mode _mode = _Mode.timer;
   int? _planned;
 
@@ -67,6 +65,7 @@ class _CourseTimerCardState extends State<CourseTimerCard>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _arrival.dispose();
     _focus.dispose();
     _entry.dispose();
     super.dispose();
@@ -107,6 +106,7 @@ class _CourseTimerCardState extends State<CourseTimerCard>
     }
     _focus.release();
     setState(() => _mode = next);
+    if (!MediaQuery.disableAnimationsOf(context)) _arrival.forward(from: 0);
   }
 
   Future<void> _start() async {
@@ -148,14 +148,15 @@ class _CourseTimerCardState extends State<CourseTimerCard>
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
-    final isActive = _runningIn(state) == _mode;
+    final running = _runningIn(state);
+    final isActive = running == _mode;
     return ListenableBuilder(
       listenable: _focus,
       builder: (context, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           NumerFocusFold(hidden: _focus.isTyping, child: _switch(context)),
-          SpringSize(child: _faces(state, isActive)),
+          SpringSize(child: _faces(state, running)),
           _actions(state, isActive),
         ],
       ),
@@ -172,31 +173,35 @@ class _CourseTimerCardState extends State<CourseTimerCard>
     );
   }
 
-  Widget _faces(AppState state, bool isActive) => AnimatedSwitcher(
-    duration: NumerMotion.base,
-    // the old face stays out of the layout, so the height follows the new one
-    layoutBuilder: (current, previous) => Stack(
-      children: [
-        for (final child in previous)
-          Positioned(top: 0, left: 0, right: 0, child: child),
-        ?current,
-      ],
-    ),
+  // every mode takes the height of the tallest, so the sheet never jumps
+  Widget _faces(AppState state, _Mode? running) => FadeTransition(
+    opacity: _arrival,
     child: Padding(
-      key: ValueKey(_mode),
       padding: EdgeInsets.symmetric(
-        vertical: _focus.isTyping ? 0 : _faceInset[_mode]!,
+        vertical: _focus.isTyping ? 0 : NumerSpace.md,
       ),
-      child: SizedBox(
-        width: double.infinity,
-        child: switch (_mode) {
-          _Mode.timer => _timer(state, isActive),
-          _Mode.stopwatch => _stopwatch(state, isActive),
-          _Mode.pomodoro => PomodoroFace(courseId: _id, isActive: isActive),
-        },
+      child: IndexedStack(
+        index: _mode.index,
+        alignment: Alignment.center,
+        children: [
+          for (final mode in _Mode.values)
+            if (_focus.isTyping && mode != _mode)
+              const SizedBox.shrink()
+            else
+              SizedBox(
+                width: double.infinity,
+                child: _face(state, mode, running == mode),
+              ),
+        ],
       ),
     ),
   );
+
+  Widget _face(AppState state, _Mode mode, bool isActive) => switch (mode) {
+    _Mode.timer => _timer(state, isActive),
+    _Mode.stopwatch => _stopwatch(state, isActive),
+    _Mode.pomodoro => PomodoroFace(courseId: _id, isActive: isActive),
+  };
 
   Widget _timer(AppState state, bool isActive) {
     final l10n = AppLocalizations.of(context)!;

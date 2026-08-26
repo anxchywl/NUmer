@@ -119,7 +119,7 @@ belongs to it. Other visible study modules are rows at the bottom.
 A course opens as a pop-up with its timer and its final grade. A course with a final grade is
 completed: it takes no timer, no added time and no part of the daily goal until the grade is
 removed. Its past sessions stay. A letter of marked work alone does not complete a course. The
-pop-up also edits, deletes and hides the course, except while it is running, and closes by itself
+pop-up also edits and deletes the course, except while it is running, and closes by itself
 when the course is deleted on another device.
 
 While GPA is visible, the list leaves out courses of another semester than the current one.

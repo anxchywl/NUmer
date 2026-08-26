@@ -810,18 +810,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorLoadingLeaderboard => 'Could not load the leaderboard.';
 
   @override
-  String get courseHiddenFromLeaderboard =>
-      'Course is hidden from the leaderboard.';
-
-  @override
-  String get courseVisibleInLeaderboard =>
-      'Course is visible in the leaderboard.';
-
-  @override
-  String get hideFromLeaderboard => 'Hide from Leaderboard';
-
-  @override
-  String get unhideFromLeaderboard => 'Unhide from Leaderboard';
+  String get hideFromLeaderboard => 'Hide from leaderboards';
 
   @override
   String get noDataAvailable => 'No data available for this period';

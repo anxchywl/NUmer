@@ -809,18 +809,7 @@ class AppLocalizationsKk extends AppLocalizations {
       'Көшбасшылар тақтасын жүктеу мүмкін болмады.';
 
   @override
-  String get courseHiddenFromLeaderboard =>
-      'Курс көшбасшылар тақтасынан жасырылды';
-
-  @override
-  String get courseVisibleInLeaderboard =>
-      'Курс көшбасшылар тақтасында көрінеді';
-
-  @override
   String get hideFromLeaderboard => 'Көшбасшылар тақтасынан жасыру';
-
-  @override
-  String get unhideFromLeaderboard => 'Көшбасшылар тақтасында көрсету';
 
   @override
   String get noDataAvailable => 'Бұл кезеңге дерек жоқ';

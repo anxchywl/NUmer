@@ -909,10 +909,7 @@
   "interactionCalendarTitle": "Календарь взаимодействий",
   "signInToViewConnections": "Войдите, чтобы видеть своих людей.",
   "personNotFound": "Человек не найден",
-  "courseHiddenFromLeaderboard": "Курс скрыт из таблицы лидеров",
-  "courseVisibleInLeaderboard": "Курс виден в таблице лидеров",
   "hideFromLeaderboard": "Скрыть из таблицы лидеров",
-  "unhideFromLeaderboard": "Показать в таблице лидеров",
   "errorSaving": "Ошибка сохранения: {error}",
   "@errorSaving": {
     "placeholders": {

@@ -62,7 +62,7 @@ bool _isEnabled(WidgetTester tester, String tooltip) =>
         .onPressed !=
     null;
 
-const _actions = ['Hide from Leaderboard', 'Edit course', 'Delete'];
+const _actions = ['Grade', 'Edit course', 'Delete'];
 
 void main() {
   useSessionStorage();
@@ -85,7 +85,7 @@ void main() {
     tester,
   ) async {
     await _open(tester, _state());
-    await tester.tap(find.text('Grade'));
+    await tester.tap(find.byTooltip('Grade'));
     await tester.pumpAndSettle();
     expect(find.byType(CourseTimerCard), findsNothing);
 
@@ -116,7 +116,7 @@ void main() {
   testWidgets('a refused letter says so and keeps the letters', (tester) async {
     final grades = _grades()..answer = LetterSaved.stillSyncing;
     await _open(tester, _state(), grades: grades);
-    await tester.tap(find.text('Grade'));
+    await tester.tap(find.byTooltip('Grade'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('A'));
     await tester.pumpAndSettle();
@@ -135,7 +135,7 @@ void main() {
       ],
     );
     await _open(tester, _state(), grades: marked);
-    await tester.tap(find.text('Grade'));
+    await tester.tap(find.byTooltip('Grade, A-'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('B'));
@@ -150,25 +150,25 @@ void main() {
     tester,
   ) async {
     await _open(tester, _state());
-    await tester.tap(find.text('Grade'));
+    await tester.tap(find.byTooltip('Grade'));
     await tester.pumpAndSettle();
     expect(find.text('Remove grade'), findsNothing);
     await tester.tap(find.text('I'));
     await tester.pumpAndSettle();
     expect(find.byType(CourseTimerCard), findsOneWidget);
 
-    await tester.tap(find.text('Grade'));
+    await tester.tap(find.byTooltip('Grade, I'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Remove grade'));
     await tester.pumpAndSettle();
-    expect(find.text('Add'), findsOneWidget);
+    expect(find.byTooltip('Grade'), findsOneWidget);
   });
 
   testWidgets('a course without credits asks for them first', (tester) async {
     final state = _state()
       ..courses = [studyCourse('a', name: 'Algebra', credits: null)];
     await _open(tester, state);
-    await tester.tap(find.text('Grade'));
+    await tester.tap(find.byTooltip('Grade'));
     await tester.pumpAndSettle();
 
     expect(find.text('Add credits first'), findsOneWidget);
@@ -180,14 +180,14 @@ void main() {
     tester,
   ) async {
     await _open(tester, _state(), course: 1, hasGpa: false);
-    expect(find.text('Grade'), findsNothing);
+    expect(find.byTooltip('Grade'), findsNothing);
     expect(find.byType(CourseTimerCard), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     final state = _state()..stopwatchRunning = {'old': true};
     await _open(tester, state, course: 1);
     expect(find.text('Completed'), findsNothing);
-    expect(find.text('Grade'), findsNothing);
+    expect(find.byTooltip('Grade'), findsNothing);
   });
 
   testWidgets('a running course cannot be changed', (tester) async {
@@ -203,16 +203,35 @@ void main() {
     expect(_isEnabled(tester, 'Delete'), isTrue);
   });
 
-  testWidgets('the eye hides the course from the leaderboard', (tester) async {
+  testWidgets('the edit form hides the course once it is saved', (
+    tester,
+  ) async {
     final state = _state();
     await _open(tester, state);
-
-    await tester.tap(find.byTooltip('Hide from Leaderboard'));
+    expect(find.byTooltip('Hide from leaderboards'), findsNothing);
+    await tester.tap(find.byTooltip('Edit course'));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.byType(Switch));
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(state.updated, isEmpty);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
     expect(state.updated.single.hiddenFromLeaderboard, isTrue);
-    await tester.pump(const Duration(seconds: 5));
-    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the pop-up keeps its height in every mode', (tester) async {
+    await _open(tester, _state());
+    final before = tester.getRect(find.byType(CourseTimerCard));
+    for (final mode in ['Stopwatch', 'Pomodoro', 'Timer']) {
+      await tester.tap(find.text(mode));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 40));
+        expect(tester.getRect(find.byType(CourseTimerCard)), before);
+      }
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets('the bin deletes after the question and leaves', (tester) async {

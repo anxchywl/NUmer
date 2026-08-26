@@ -11,7 +11,6 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 import 'package:numer_app/shared/widgets/sheet_morph.dart';
 import 'package:numer_app/shared/widgets/sheet_steps_scope.dart';
-import 'package:numer_app/shared/widgets/value_row.dart';
 
 import 'course_grade.dart';
 import 'course_sheet_header.dart';
@@ -149,7 +148,7 @@ class _CourseSheetState extends State<CourseSheet> {
                   result: grades?.courseResult(_course.id),
                   isRunning: isRunning,
                   isGrading: isGrading,
-                  canGrade: canGrade,
+                  hasGrades: grades != null,
                 ),
               ),
             ),
@@ -163,7 +162,7 @@ class _CourseSheetState extends State<CourseSheet> {
     required CourseResult? result,
     required bool isRunning,
     required bool isGrading,
-    required bool canGrade,
+    required bool hasGrades,
   }) {
     final uid = watchGradesUid(context);
     if (isGrading) {
@@ -190,6 +189,9 @@ class _CourseSheetState extends State<CourseSheet> {
           course: _course,
           isRunning: isRunning,
           onDelete: _delete,
+          letter: result?.letter,
+          // a completed course has its own button for it
+          onGrade: hasGrades && !isCompleted ? _grade : null,
         ),
         if (isCompleted)
           CourseGrade(
@@ -197,23 +199,9 @@ class _CourseSheetState extends State<CourseSheet> {
             onChange: _isSaving ? null : _grade,
             onRemove: _isSaving ? null : () => _setLetter(uid, null),
           )
-        else ...[
+        else
           CourseTimerCard(course: _course),
-          if (canGrade) _gradeRow(result?.letter),
-        ],
       ],
-    );
-  }
-
-  Widget _gradeRow(String? letter) {
-    final l10n = AppLocalizations.of(context)!;
-    return NumerFocusFold(
-      hidden: MediaQuery.viewInsetsOf(context).bottom > 0,
-      child: ValueRow(
-        title: l10n.courseGrade,
-        value: letter ?? l10n.add,
-        onTap: _grade,
-      ),
     );
   }
 }

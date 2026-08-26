@@ -1576,29 +1576,11 @@ abstract class AppLocalizations {
   /// **'Could not load the leaderboard.'**
   String get errorLoadingLeaderboard;
 
-  /// No description provided for @courseHiddenFromLeaderboard.
-  ///
-  /// In en, this message translates to:
-  /// **'Course is hidden from the leaderboard.'**
-  String get courseHiddenFromLeaderboard;
-
-  /// No description provided for @courseVisibleInLeaderboard.
-  ///
-  /// In en, this message translates to:
-  /// **'Course is visible in the leaderboard.'**
-  String get courseVisibleInLeaderboard;
-
   /// No description provided for @hideFromLeaderboard.
   ///
   /// In en, this message translates to:
-  /// **'Hide from Leaderboard'**
+  /// **'Hide from leaderboards'**
   String get hideFromLeaderboard;
-
-  /// No description provided for @unhideFromLeaderboard.
-  ///
-  /// In en, this message translates to:
-  /// **'Unhide from Leaderboard'**
-  String get unhideFromLeaderboard;
 
   /// No description provided for @noDataAvailable.
   ///

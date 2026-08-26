@@ -439,14 +439,16 @@ Row per other study module           bottom of the list, text at 18 like the res
   empty.
 - **No courses:** only "Nothing yet", centred on the background. The header adds one.
 
-**Course sheet**: the name, then hide from leaderboards, edit and delete, which are disabled while
-the course is running, and the timer, whose chooser has its line in the colour of the course.
-Under the timer a row sets the final grade: the sheet turns into the letters, one tap saves and
+**Course sheet**: the name, then grade, edit and delete, which are disabled while the course is
+running, and the timer, whose chooser has its line in the colour of the course. Timer, stopwatch
+and pomodoro have one height, centred in it, so the sheet never moves between them; a break puts
+"Skip break" where the rounds were counted. The grade is the icon "A+", or the letter so far in
+`primary`: the sheet turns into the letters, one tap saves and
 turns it back. A course with a final grade is completed. It shows the letter, the points, "Change"
 and "Remove grade" in place of the timer, and takes no sessions until the grade is removed. I and IP leave a
 course open. Marked work in the calculator decides the letter with points, so the other ones are
-dimmed. A running course hides the grade. Edit course holds the name, the colours, a stepper for
-the credits, up to 24, and the weekly goal. A
+dimmed. Edit course holds the name, the colours, a stepper for
+the credits, up to 24, the weekly goal and a switch that hides it from leaderboards. A
 course with a grade record keeps at least one credit. Add course is the same sheet, where the
 credits may stay at 0; with credits it also asks for the experience level.
 

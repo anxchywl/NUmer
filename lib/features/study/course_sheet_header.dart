@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
-import 'package:provider/provider.dart';
 
-import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/app_toast.dart';
 
 const _iconSize = 20.0;
 const _disabledAlpha = 0.38;
+
+// what a grade looks like before there is one
+const _sample = 'A+';
 
 class CourseSheetHeader extends StatelessWidget {
   const CourseSheetHeader({
@@ -16,6 +16,8 @@ class CourseSheetHeader extends StatelessWidget {
     required this.course,
     required this.isRunning,
     required this.onDelete,
+    this.letter,
+    this.onGrade,
   });
 
   final Course course;
@@ -24,20 +26,11 @@ class CourseSheetHeader extends StatelessWidget {
   final bool isRunning;
   final VoidCallback onDelete;
 
-  Future<void> _toggleHidden(BuildContext context) async {
-    final l10n = AppLocalizations.of(context)!;
-    final isHidden = !course.hiddenFromLeaderboard;
-    await context.read<AppState>().updateCourse(
-      course.copyWith(hiddenFromLeaderboard: isHidden),
-    );
-    if (!context.mounted) return;
-    showAppMessage(
-      context,
-      isHidden
-          ? l10n.courseHiddenFromLeaderboard
-          : l10n.courseVisibleInLeaderboard,
-    );
-  }
+  // the grade so far
+  final String? letter;
+
+  // null where the course takes no grade from here
+  final VoidCallback? onGrade;
 
   @override
   Widget build(BuildContext context) {
@@ -56,25 +49,22 @@ class CourseSheetHeader extends StatelessWidget {
             ),
           ),
         ),
-        _action(
-          tooltip: course.hiddenFromLeaderboard
-              ? l10n.unhideFromLeaderboard
-              : l10n.hideFromLeaderboard,
-          icon: course.hiddenFromLeaderboard
-              ? Icons.visibility_off_outlined
-              : Icons.visibility_outlined,
-          color: colors.onSurfaceVariant,
-          onPressed: () => _toggleHidden(context),
-        ),
+        if (onGrade case final onGrade?)
+          _action(
+            tooltip: [l10n.courseGrade, ?letter].join(', '),
+            icon: _LetterIcon(letter ?? _sample),
+            color: letter == null ? colors.onSurfaceVariant : colors.primary,
+            onPressed: onGrade,
+          ),
         _action(
           tooltip: l10n.editCourse,
-          icon: Icons.edit_outlined,
+          icon: const Icon(Icons.edit_outlined),
           color: colors.onSurfaceVariant,
           onPressed: () => showEditCourseDialog(context, course),
         ),
         _action(
           tooltip: l10n.delete,
-          icon: Icons.delete_outline,
+          icon: const Icon(Icons.delete_outline),
           color: colors.error,
           onPressed: onDelete,
         ),
@@ -84,7 +74,7 @@ class CourseSheetHeader extends StatelessWidget {
 
   Widget _action({
     required String tooltip,
-    required IconData icon,
+    required Widget icon,
     required Color color,
     required VoidCallback onPressed,
   }) => Transform.translate(
@@ -93,10 +83,34 @@ class CourseSheetHeader extends StatelessWidget {
     child: NumerIconAction(
       tooltip: tooltip,
       onPressed: isRunning ? null : onPressed,
-      icon: Icon(
-        icon,
-        size: _iconSize,
-        color: isRunning ? color.withValues(alpha: _disabledAlpha) : color,
+      icon: IconTheme.merge(
+        data: IconThemeData(
+          size: _iconSize,
+          color: isRunning ? color.withValues(alpha: _disabledAlpha) : color,
+        ),
+        child: icon,
+      ),
+    ),
+  );
+}
+
+// a letter drawn in the size and colour of the icons beside it
+class _LetterIcon extends StatelessWidget {
+  const _LetterIcon(this.letter);
+
+  final String letter;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: _iconSize,
+    child: FittedBox(
+      child: Text(
+        letter,
+        textScaler: TextScaler.noScaling,
+        style: context.text.heading.copyWith(
+          height: 1,
+          color: IconTheme.of(context).color,
+        ),
       ),
     ),
   );
