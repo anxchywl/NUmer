@@ -114,7 +114,6 @@
   "courseName": "Курс атауы",
   "required": "Міндетті",
   "color": "Түс",
-  "experienceLevel": "Тәжірибе деңгейі",
   "save": "Сақтау",
   "cancel": "Бас тарту",
   "delete": "Жою",
@@ -241,12 +240,6 @@
   "pause": "Кідірту",
   "skipBreak": "Үзілісті өткізіп жіберу",
   "exitAnyway": "Қалай болғанда да шығу",
-  "expLevel1": "Мүлде бастаушы",
-  "expLevel2": "Негіздерін білемін",
-  "expLevel3": "Пәнді сенімді білемін",
-  "expLevel4": "Жоғары деңгейдегі білім",
-  "expLevel5": "Кең тәжірибе",
-  "expLevelDefault": "Сенімді",
   "tip": "Кеңес",
   "nextDay": "Келесі күн",
   "history": "Тарих",
@@ -1441,7 +1434,6 @@
   "newsKindEvent": "Іс-шара",
   "newsOpenLink": "Сілтемені ашу",
   "moduleGradusTitle": "GPA",
-  "moduleGradusSubtitle": "Семестр бойынша бағалар мен GPA",
   "homeGpaAboveTarget": "Мақсаттан жоғары: {gap}",
   "@homeGpaAboveTarget": {
     "placeholders": {
@@ -1774,5 +1766,65 @@
   },
   "seasonSpring": "Көктем",
   "seasonSummer": "Жаз",
-  "seasonFall": "Күз"
+  "seasonFall": "Күз",
+  "courseTrackTime": "Уақытты есептеу",
+  "courseSetUpGrades": "Бағаларды баптау",
+  "courseFinalGrade": "Қорытынды баға",
+  "syllabusTitle": "Силлабус",
+  "syllabusChoose": "Силлабусты таңдау",
+  "syllabusNotice": "Файл мәтінін NUmer-ден тыс ЖИ моделі оқиды. PDF немесе Word, 4 МБ-қа дейін.",
+  "syllabusFile": "Файл таңдау",
+  "syllabusOtherFile": "Басқа файл",
+  "syllabusWrongType": "Тек PDF және Word файлдары",
+  "syllabusTooLarge": "Файл 4 МБ-тан үлкен",
+  "syllabusLocked": "Файл құпиясөзбен қорғалған",
+  "syllabusNoText": "Бұл файлда мәтін жоқ",
+  "syllabusNothingFound": "Тапсырмалар табылмады",
+  "syllabusLimit": "Файл тым көп, кейінірек қайталаңыз",
+  "syllabusUnavailable": "Қазір қолжетімсіз",
+  "syllabusOffline": "Байланыс жоқ",
+  "workTitle": "Тапсырмалар",
+  "workItem": "Тапсырма",
+  "workAdd": "Тапсырма қосу",
+  "workByHand": "Қолмен",
+  "workName": "Атауы",
+  "workWeight": "Салмағы, %",
+  "workScore": "Балл",
+  "workMaximum": "Ең көбі",
+  "workSaveFailed": "Тапсырмаларды сақтау мүмкін болмады.",
+  "workPercent": "{weight}%",
+  "@workPercent": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "workFree": "{weight}% қалды",
+  "@workFree": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "workTotal": "Барлығы {weight}%",
+  "@workTotal": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "workMarked": "{percent}%, {weight}% бағаланды",
+  "@workMarked": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      }
+    }
+  }
 }

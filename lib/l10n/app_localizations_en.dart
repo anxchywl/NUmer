@@ -314,9 +314,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get color => 'Color';
 
   @override
-  String get experienceLevel => 'Experience level';
-
-  @override
   String get save => 'Save';
 
   @override
@@ -508,24 +505,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exitAnyway => 'Exit anyway';
-
-  @override
-  String get expLevel1 => 'Complete noob';
-
-  @override
-  String get expLevel2 => 'Know some basics';
-
-  @override
-  String get expLevel3 => 'Comfortable with the subject';
-
-  @override
-  String get expLevel4 => 'Advanced level of knowledge';
-
-  @override
-  String get expLevel5 => 'Broad experience';
-
-  @override
-  String get expLevelDefault => 'Comfortable';
 
   @override
   String get tip => 'Tip';
@@ -2506,9 +2485,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moduleGradusTitle => 'GPA';
 
   @override
-  String get moduleGradusSubtitle => 'Grades and GPA by semester';
-
-  @override
   String homeGpaAboveTarget(String gap) {
     return '$gap above target';
   }
@@ -3021,4 +2997,100 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seasonFall => 'Fall';
+
+  @override
+  String get courseTrackTime => 'Track time';
+
+  @override
+  String get courseSetUpGrades => 'Set up grades';
+
+  @override
+  String get courseFinalGrade => 'Final grade';
+
+  @override
+  String get syllabusTitle => 'Syllabus';
+
+  @override
+  String get syllabusChoose => 'Choose syllabus';
+
+  @override
+  String get syllabusNotice =>
+      'An AI model outside NUmer reads the text of the file. PDF or Word, up to 4 MB.';
+
+  @override
+  String get syllabusFile => 'Choose file';
+
+  @override
+  String get syllabusOtherFile => 'Another file';
+
+  @override
+  String get syllabusWrongType => 'Only PDF and Word files';
+
+  @override
+  String get syllabusTooLarge => 'The file is larger than 4 MB';
+
+  @override
+  String get syllabusLocked => 'The file has a password';
+
+  @override
+  String get syllabusNoText => 'This file has no text';
+
+  @override
+  String get syllabusNothingFound => 'No assignments found';
+
+  @override
+  String get syllabusLimit => 'Too many files, try again later';
+
+  @override
+  String get syllabusUnavailable => 'Not available right now';
+
+  @override
+  String get syllabusOffline => 'No connection';
+
+  @override
+  String get workTitle => 'Assignments';
+
+  @override
+  String get workItem => 'Assignment';
+
+  @override
+  String get workAdd => 'Add assignment';
+
+  @override
+  String get workByHand => 'By hand';
+
+  @override
+  String get workName => 'Name';
+
+  @override
+  String get workWeight => 'Weight, %';
+
+  @override
+  String get workScore => 'Score';
+
+  @override
+  String get workMaximum => 'Out of';
+
+  @override
+  String get workSaveFailed => 'Could not save the assignments.';
+
+  @override
+  String workPercent(String weight) {
+    return '$weight%';
+  }
+
+  @override
+  String workFree(String weight) {
+    return '$weight% left';
+  }
+
+  @override
+  String workTotal(String weight) {
+    return '$weight% in total';
+  }
+
+  @override
+  String workMarked(String percent, String weight) {
+    return '$percent%, $weight% marked';
+  }
 }

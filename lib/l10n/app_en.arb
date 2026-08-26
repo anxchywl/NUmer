@@ -114,7 +114,6 @@
   "courseName": "Course name",
   "required": "Required",
   "color": "Color",
-  "experienceLevel": "Experience level",
   "save": "Save",
   "cancel": "Cancel",
   "delete": "Delete",
@@ -248,12 +247,6 @@
   "pause": "Pause",
   "skipBreak": "Skip break",
   "exitAnyway": "Exit anyway",
-  "expLevel1": "Complete noob",
-  "expLevel2": "Know some basics",
-  "expLevel3": "Comfortable with the subject",
-  "expLevel4": "Advanced level of knowledge",
-  "expLevel5": "Broad experience",
-  "expLevelDefault": "Comfortable",
   "tip": "Tip",
   "nextDay": "Next day",
   "history": "History",
@@ -1448,7 +1441,6 @@
   "newsKindEvent": "Event",
   "newsOpenLink": "Open link",
   "moduleGradusTitle": "GPA",
-  "moduleGradusSubtitle": "Grades and GPA by semester",
   "homeGpaAboveTarget": "{gap} above target",
   "@homeGpaAboveTarget": {
     "placeholders": {
@@ -1788,5 +1780,65 @@
   },
   "seasonSpring": "Spring",
   "seasonSummer": "Summer",
-  "seasonFall": "Fall"
+  "seasonFall": "Fall",
+  "courseTrackTime": "Track time",
+  "courseSetUpGrades": "Set up grades",
+  "courseFinalGrade": "Final grade",
+  "syllabusTitle": "Syllabus",
+  "syllabusChoose": "Choose syllabus",
+  "syllabusNotice": "An AI model outside NUmer reads the text of the file. PDF or Word, up to 4 MB.",
+  "syllabusFile": "Choose file",
+  "syllabusOtherFile": "Another file",
+  "syllabusWrongType": "Only PDF and Word files",
+  "syllabusTooLarge": "The file is larger than 4 MB",
+  "syllabusLocked": "The file has a password",
+  "syllabusNoText": "This file has no text",
+  "syllabusNothingFound": "No assignments found",
+  "syllabusLimit": "Too many files, try again later",
+  "syllabusUnavailable": "Not available right now",
+  "syllabusOffline": "No connection",
+  "workTitle": "Assignments",
+  "workItem": "Assignment",
+  "workAdd": "Add assignment",
+  "workByHand": "By hand",
+  "workName": "Name",
+  "workWeight": "Weight, %",
+  "workScore": "Score",
+  "workMaximum": "Out of",
+  "workSaveFailed": "Could not save the assignments.",
+  "workPercent": "{weight}%",
+  "@workPercent": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "workFree": "{weight}% left",
+  "@workFree": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "workTotal": "{weight}% in total",
+  "@workTotal": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "workMarked": "{percent}%, {weight}% marked",
+  "@workMarked": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      }
+    }
+  }
 }

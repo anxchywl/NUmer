@@ -114,7 +114,6 @@
   "courseName": "Название курса",
   "required": "Обязательно",
   "color": "Цвет",
-  "experienceLevel": "Уровень опыта",
   "save": "Сохранить",
   "cancel": "Отмена",
   "delete": "Удалить",
@@ -217,12 +216,6 @@
   "pause": "Пауза",
   "skipBreak": "Пропустить перерыв",
   "exitAnyway": "Выйти в любом случае",
-  "expLevel1": "Полный новичок",
-  "expLevel2": "Знаю основы",
-  "expLevel3": "Уверенно владею предметом",
-  "expLevel4": "Продвинутый уровень знаний",
-  "expLevel5": "Широкий опыт",
-  "expLevelDefault": "Уверенно",
   "tip": "Совет",
   "nextDay": "Следующий день",
   "history": "История",
@@ -1379,7 +1372,6 @@
   "newsKindEvent": "Событие",
   "newsOpenLink": "Открыть ссылку",
   "moduleGradusTitle": "GPA",
-  "moduleGradusSubtitle": "Оценки и GPA по семестрам",
   "homeGpaAboveTarget": "На {gap} выше цели",
   "@homeGpaAboveTarget": {
     "placeholders": {
@@ -1712,5 +1704,65 @@
   },
   "seasonSpring": "Весна",
   "seasonSummer": "Лето",
-  "seasonFall": "Осень"
+  "seasonFall": "Осень",
+  "courseTrackTime": "Считать время",
+  "courseSetUpGrades": "Настроить оценки",
+  "courseFinalGrade": "Итоговая оценка",
+  "syllabusTitle": "Силлабус",
+  "syllabusChoose": "Выбрать силлабус",
+  "syllabusNotice": "Текст файла прочитает модель ИИ вне NUmer. PDF или Word, до 4 МБ.",
+  "syllabusFile": "Выбрать файл",
+  "syllabusOtherFile": "Другой файл",
+  "syllabusWrongType": "Только файлы PDF и Word",
+  "syllabusTooLarge": "Файл больше 4 МБ",
+  "syllabusLocked": "Файл защищён паролем",
+  "syllabusNoText": "В этом файле нет текста",
+  "syllabusNothingFound": "Задания не найдены",
+  "syllabusLimit": "Слишком много файлов, попробуйте позже",
+  "syllabusUnavailable": "Сейчас недоступно",
+  "syllabusOffline": "Нет соединения",
+  "workTitle": "Задания",
+  "workItem": "Задание",
+  "workAdd": "Добавить задание",
+  "workByHand": "Вручную",
+  "workName": "Название",
+  "workWeight": "Вес, %",
+  "workScore": "Балл",
+  "workMaximum": "Максимум",
+  "workSaveFailed": "Не удалось сохранить задания.",
+  "workPercent": "{weight}%",
+  "@workPercent": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "workFree": "Осталось {weight}%",
+  "@workFree": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "workTotal": "Всего {weight}%",
+  "@workTotal": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "workMarked": "{percent}%, оценено {weight}%",
+  "@workMarked": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      }
+    }
+  }
 }

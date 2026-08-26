@@ -312,9 +312,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get color => 'Түс';
 
   @override
-  String get experienceLevel => 'Тәжірибе деңгейі';
-
-  @override
   String get save => 'Сақтау';
 
   @override
@@ -506,24 +503,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get exitAnyway => 'Қалай болғанда да шығу';
-
-  @override
-  String get expLevel1 => 'Мүлде бастаушы';
-
-  @override
-  String get expLevel2 => 'Негіздерін білемін';
-
-  @override
-  String get expLevel3 => 'Пәнді сенімді білемін';
-
-  @override
-  String get expLevel4 => 'Жоғары деңгейдегі білім';
-
-  @override
-  String get expLevel5 => 'Кең тәжірибе';
-
-  @override
-  String get expLevelDefault => 'Сенімді';
 
   @override
   String get tip => 'Кеңес';
@@ -2461,9 +2440,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get moduleGradusTitle => 'GPA';
 
   @override
-  String get moduleGradusSubtitle => 'Семестр бойынша бағалар мен GPA';
-
-  @override
   String homeGpaAboveTarget(String gap) {
     return 'Мақсаттан жоғары: $gap';
   }
@@ -2977,4 +2953,100 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get seasonFall => 'Күз';
+
+  @override
+  String get courseTrackTime => 'Уақытты есептеу';
+
+  @override
+  String get courseSetUpGrades => 'Бағаларды баптау';
+
+  @override
+  String get courseFinalGrade => 'Қорытынды баға';
+
+  @override
+  String get syllabusTitle => 'Силлабус';
+
+  @override
+  String get syllabusChoose => 'Силлабусты таңдау';
+
+  @override
+  String get syllabusNotice =>
+      'Файл мәтінін NUmer-ден тыс ЖИ моделі оқиды. PDF немесе Word, 4 МБ-қа дейін.';
+
+  @override
+  String get syllabusFile => 'Файл таңдау';
+
+  @override
+  String get syllabusOtherFile => 'Басқа файл';
+
+  @override
+  String get syllabusWrongType => 'Тек PDF және Word файлдары';
+
+  @override
+  String get syllabusTooLarge => 'Файл 4 МБ-тан үлкен';
+
+  @override
+  String get syllabusLocked => 'Файл құпиясөзбен қорғалған';
+
+  @override
+  String get syllabusNoText => 'Бұл файлда мәтін жоқ';
+
+  @override
+  String get syllabusNothingFound => 'Тапсырмалар табылмады';
+
+  @override
+  String get syllabusLimit => 'Файл тым көп, кейінірек қайталаңыз';
+
+  @override
+  String get syllabusUnavailable => 'Қазір қолжетімсіз';
+
+  @override
+  String get syllabusOffline => 'Байланыс жоқ';
+
+  @override
+  String get workTitle => 'Тапсырмалар';
+
+  @override
+  String get workItem => 'Тапсырма';
+
+  @override
+  String get workAdd => 'Тапсырма қосу';
+
+  @override
+  String get workByHand => 'Қолмен';
+
+  @override
+  String get workName => 'Атауы';
+
+  @override
+  String get workWeight => 'Салмағы, %';
+
+  @override
+  String get workScore => 'Балл';
+
+  @override
+  String get workMaximum => 'Ең көбі';
+
+  @override
+  String get workSaveFailed => 'Тапсырмаларды сақтау мүмкін болмады.';
+
+  @override
+  String workPercent(String weight) {
+    return '$weight%';
+  }
+
+  @override
+  String workFree(String weight) {
+    return '$weight% қалды';
+  }
+
+  @override
+  String workTotal(String weight) {
+    return 'Барлығы $weight%';
+  }
+
+  @override
+  String workMarked(String percent, String weight) {
+    return '$percent%, $weight% бағаланды';
+  }
 }

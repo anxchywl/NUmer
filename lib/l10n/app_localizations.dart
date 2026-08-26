@@ -664,12 +664,6 @@ abstract class AppLocalizations {
   /// **'Color'**
   String get color;
 
-  /// No description provided for @experienceLevel.
-  ///
-  /// In en, this message translates to:
-  /// **'Experience level'**
-  String get experienceLevel;
-
   /// No description provided for @save.
   ///
   /// In en, this message translates to:
@@ -1017,42 +1011,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exit anyway'**
   String get exitAnyway;
-
-  /// No description provided for @expLevel1.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete noob'**
-  String get expLevel1;
-
-  /// No description provided for @expLevel2.
-  ///
-  /// In en, this message translates to:
-  /// **'Know some basics'**
-  String get expLevel2;
-
-  /// No description provided for @expLevel3.
-  ///
-  /// In en, this message translates to:
-  /// **'Comfortable with the subject'**
-  String get expLevel3;
-
-  /// No description provided for @expLevel4.
-  ///
-  /// In en, this message translates to:
-  /// **'Advanced level of knowledge'**
-  String get expLevel4;
-
-  /// No description provided for @expLevel5.
-  ///
-  /// In en, this message translates to:
-  /// **'Broad experience'**
-  String get expLevel5;
-
-  /// No description provided for @expLevelDefault.
-  ///
-  /// In en, this message translates to:
-  /// **'Comfortable'**
-  String get expLevelDefault;
 
   /// No description provided for @tip.
   ///
@@ -4366,12 +4324,6 @@ abstract class AppLocalizations {
   /// **'GPA'**
   String get moduleGradusTitle;
 
-  /// No description provided for @moduleGradusSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Grades and GPA by semester'**
-  String get moduleGradusSubtitle;
-
   /// No description provided for @homeGpaAboveTarget.
   ///
   /// In en, this message translates to:
@@ -5169,6 +5121,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fall'**
   String get seasonFall;
+
+  /// No description provided for @courseTrackTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Track time'**
+  String get courseTrackTime;
+
+  /// No description provided for @courseSetUpGrades.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up grades'**
+  String get courseSetUpGrades;
+
+  /// No description provided for @courseFinalGrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Final grade'**
+  String get courseFinalGrade;
+
+  /// No description provided for @syllabusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Syllabus'**
+  String get syllabusTitle;
+
+  /// No description provided for @syllabusChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose syllabus'**
+  String get syllabusChoose;
+
+  /// No description provided for @syllabusNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'An AI model outside NUmer reads the text of the file. PDF or Word, up to 4 MB.'**
+  String get syllabusNotice;
+
+  /// No description provided for @syllabusFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose file'**
+  String get syllabusFile;
+
+  /// No description provided for @syllabusOtherFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Another file'**
+  String get syllabusOtherFile;
+
+  /// No description provided for @syllabusWrongType.
+  ///
+  /// In en, this message translates to:
+  /// **'Only PDF and Word files'**
+  String get syllabusWrongType;
+
+  /// No description provided for @syllabusTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is larger than 4 MB'**
+  String get syllabusTooLarge;
+
+  /// No description provided for @syllabusLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The file has a password'**
+  String get syllabusLocked;
+
+  /// No description provided for @syllabusNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'This file has no text'**
+  String get syllabusNoText;
+
+  /// No description provided for @syllabusNothingFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No assignments found'**
+  String get syllabusNothingFound;
+
+  /// No description provided for @syllabusLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many files, try again later'**
+  String get syllabusLimit;
+
+  /// No description provided for @syllabusUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available right now'**
+  String get syllabusUnavailable;
+
+  /// No description provided for @syllabusOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection'**
+  String get syllabusOffline;
+
+  /// No description provided for @workTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignments'**
+  String get workTitle;
+
+  /// No description provided for @workItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignment'**
+  String get workItem;
+
+  /// No description provided for @workAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add assignment'**
+  String get workAdd;
+
+  /// No description provided for @workByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'By hand'**
+  String get workByHand;
+
+  /// No description provided for @workName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get workName;
+
+  /// No description provided for @workWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight, %'**
+  String get workWeight;
+
+  /// No description provided for @workScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get workScore;
+
+  /// No description provided for @workMaximum.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of'**
+  String get workMaximum;
+
+  /// No description provided for @workSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the assignments.'**
+  String get workSaveFailed;
+
+  /// No description provided for @workPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{weight}%'**
+  String workPercent(String weight);
+
+  /// No description provided for @workFree.
+  ///
+  /// In en, this message translates to:
+  /// **'{weight}% left'**
+  String workFree(String weight);
+
+  /// No description provided for @workTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{weight}% in total'**
+  String workTotal(String weight);
+
+  /// No description provided for @workMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%, {weight}% marked'**
+  String workMarked(String percent, String weight);
 }
 
 class _AppLocalizationsDelegate
