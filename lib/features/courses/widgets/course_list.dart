@@ -9,9 +9,7 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../course.dart';
-import '../course_figures.dart';
 import '../course_order.dart';
-import '../study_loader.dart';
 import '../swipeable_course_item.dart';
 import 'course_row.dart';
 
@@ -22,19 +20,21 @@ class CourseListSliver extends StatefulWidget {
     super.key,
     required this.onOpenCourse,
     this.hidden = const {},
-    this.totals,
+    this.marks = const {},
+    this.unmarked,
     this.slide = const AlwaysStoppedAnimation(Offset.zero),
   });
 
   final ValueChanged<Course> onOpenCourse;
 
-  // the grade at the end of a row, null for none
-
   // courses that are left out, and keep their place in the order
   final Set<String> hidden;
 
-  // seconds of a whole semester, shown instead of today and the goal
-  final Map<String, int>? totals;
+  // the grades by course
+  final Map<String, CourseMark> marks;
+
+  // what a course without a grade says instead
+  final String? unmarked;
 
   // carries the rows in when the list is swapped for another
   final Animation<Offset> slide;
@@ -43,11 +43,7 @@ class CourseListSliver extends StatefulWidget {
   State<CourseListSliver> createState() => _CourseListSliverState();
 }
 
-class _CourseListSliverState extends State<CourseListSliver>
-    with StudyLoader<CourseListSliver, CourseFigures> {
-  @override
-  Future<CourseFigures> loadStudy(AppState state) => loadCourseFigures(state);
-
+class _CourseListSliverState extends State<CourseListSliver> {
   void _reorder(
     AppState state,
     List<Course> shown,
@@ -82,7 +78,6 @@ class _CourseListSliverState extends State<CourseListSliver>
     int index,
   ) {
     final course = shown[index];
-    final totals = widget.totals;
     return ReorderableDelayedDragStartListener(
       key: ValueKey(course.id),
       index: index,
@@ -93,9 +88,8 @@ class _CourseListSliverState extends State<CourseListSliver>
           onDelete: () => state.removeCourse(course.id),
           child: CourseRow(
             course: course,
-            state: state,
-            figures: study,
-            total: totals == null ? null : totals[course.id] ?? 0,
+            mark: widget.marks[course.id],
+            unmarked: widget.unmarked,
             onOpen: () => widget.onOpenCourse(course),
           ),
         ),

@@ -13,7 +13,6 @@ import 'session_clock_text.dart';
 const int _rounds = 4;
 const Size _mark = Size(24, 8);
 const double _target = 48;
-const double _disabled = 0.4;
 
 class PomodoroFace extends StatelessWidget {
   const PomodoroFace({
@@ -34,7 +33,7 @@ class PomodoroFace extends StatelessWidget {
     return Column(
       children: [
         _phase(context, state, isPaused),
-        const SizedBox(height: NumerSpace.xs),
+        const SizedBox(height: NumerSpace.md),
         SessionTick(
           elapsed: () => state.currentPomodoroElapsed(courseId),
           runs: isActive && !isPaused,
@@ -50,14 +49,8 @@ class PomodoroFace extends StatelessWidget {
             );
           },
         ),
-        const SizedBox(height: NumerSpace.md),
+        const SizedBox(height: NumerSpace.sm),
         _progress(context, state),
-        if (isActive)
-          _SkipBreak(
-            onTap: state.pomodoroIsOnBreak(courseId)
-                ? () => state.skipPomodoroBreak(courseId)
-                : null,
-          ),
       ],
     );
   }
@@ -95,67 +88,76 @@ class PomodoroFace extends StatelessWidget {
     final done = state.pomodoroPhase[courseId] == PomodoroPhase.longBreak
         ? _rounds
         : state.pomodoroCompletedWorkFor(courseId);
-    return Wrap(
-      alignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: NumerSpace.md,
-      runSpacing: NumerSpace.xs,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: NumerSpace.xs,
-          children: [
-            for (var round = 0; round < _rounds; round++)
-              AnimatedContainer(
-                duration: NumerMotion.slow,
-                width: _mark.width,
-                height: _mark.height,
-                decoration: BoxDecoration(
-                  color: round < done
-                      ? scheme.primary
-                      : scheme.secondaryContainer,
-                  borderRadius: BorderRadius.circular(NumerRadius.full),
-                ),
-              ),
-          ],
-        ),
-        Text(
-          AppLocalizations.of(context)!.completedPomodoros(done),
-          style: context.text.label.copyWith(fontWeight: FontWeight.w400),
-        ),
-      ],
+    final rounds = AppLocalizations.of(context)!.completedPomodoros(done);
+    // a break puts its button where the count was, so the height stays
+    final isOnBreak = isActive && state.pomodoroIsOnBreak(courseId);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: _target),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        runAlignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: NumerSpace.md,
+        runSpacing: NumerSpace.xs,
+        children: [
+          Semantics(
+            label: isOnBreak ? rounds : null,
+            child: _marks(scheme, done),
+          ),
+          if (isOnBreak)
+            _SkipBreak(onTap: () => state.skipPomodoroBreak(courseId))
+          else
+            Text(
+              rounds,
+              style: context.text.label.copyWith(fontWeight: FontWeight.w400),
+            ),
+        ],
+      ),
     );
   }
+
+  Widget _marks(ColorScheme scheme, int done) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: NumerSpace.xs,
+    children: [
+      for (var round = 0; round < _rounds; round++)
+        AnimatedContainer(
+          duration: NumerMotion.slow,
+          width: _mark.width,
+          height: _mark.height,
+          decoration: BoxDecoration(
+            color: round < done ? scheme.primary : scheme.secondaryContainer,
+            borderRadius: BorderRadius.circular(NumerRadius.full),
+          ),
+        ),
+    ],
+  );
 }
 
 class _SkipBreak extends StatelessWidget {
   const _SkipBreak({required this.onTap});
 
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.primary;
     return NumerPressable(
       onTap: onTap,
-      child: AnimatedOpacity(
-        duration: NumerMotion.fast,
-        opacity: onTap == null ? _disabled : 1,
-        child: SizedBox(
-          height: _target,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: NumerSpace.sm,
-            children: [
-              Icon(Icons.skip_next_rounded, color: color),
-              Flexible(
-                child: Text(
-                  AppLocalizations.of(context)!.skipBreak,
-                  style: context.text.itemStrong.copyWith(color: color),
-                ),
+      child: SizedBox(
+        height: _target,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: NumerSpace.sm,
+          children: [
+            Icon(Icons.skip_next_rounded, color: color),
+            Flexible(
+              child: Text(
+                AppLocalizations.of(context)!.skipBreak,
+                style: context.text.itemStrong.copyWith(color: color),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

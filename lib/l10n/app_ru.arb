@@ -33,7 +33,6 @@
   "deletePreset": "Удалить пресет",
   "presetLimitReached": "Достигнут лимит пресетов (22)",
   "weekStartsOn": "Начало недели",
-  "displayTotalStudyTime": "Время учёбы по курсам",
   "displayProgressBar": "Полоса прогресса",
   "notificationsTitle": "Уведомления",
   "notificationsSessions": "Учебные сессии",
@@ -85,7 +84,6 @@
   "deleteAccount": "Удалить аккаунт",
   "deleteAccountSubtitle": "Навсегда удалить аккаунт и все данные",
   "deleteAccountHoldConfirmDetail": "Чтобы продолжить, удерживайте «Удалить» 5 секунд.",
-  "studyTimePeriod": "Период",
   "deleteAccountPermanent": "Это действие необратимо, отменить его нельзя.",
   "deleteAccountRemovesIntro": "Вместе с аккаунтом будут удалены:",
   "deleteAccountRemovesStudy": "Учебные сессии, курсы и прогресс привычек",
@@ -123,7 +121,6 @@
   "timeSavedMessage": "Время для \"{courseName}\" сохранено",
   "aiAnalysisComingSoon": "Анализ курса скоро появится.",
   "courseAnalysis": "Анализ курса",
-  "noCoursesAvailable": "Нет доступных курсов.",
   "selectCourse": "Выберите курс",
   "sixMonths": "6 месяцев",
   "analysisUpdatesEveryPeriod": "Анализ обновляется с началом каждого нового периода.",
@@ -137,7 +134,7 @@
   },
   "daily": "День",
   "weekly": "Неделя",
-  "noCoursesYet": "Курсов пока нет",
+  "studyNothingYet": "Пока ничего нет",
   "chooseACourse": "Выберите курс",
   "start": "Старт",
   "stop": "Стоп",
@@ -151,11 +148,6 @@
   "maxTimeCapped": "Самая длинная сессия: 3 ч",
   "studiedLabel": "Изучено",
   "goalsUpdated": "Цели обновлены",
-  "studiedToday": "Изучено сегодня",
-  "studiedThisWeek": "Изучено на этой неделе",
-  "studiedThisMonth": "Изучено в этом месяце",
-  "studiedThisYear": "Изучено в этом году",
-  "studiedOverall": "Изучено всего",
   "timer": "таймер",
   "stopwatch": "секундомер",
   "pomodoro": "помодоро",
@@ -274,7 +266,6 @@
   "groupStudyingNow": "сейчас занимается",
   "groupCopyCode": "Копировать",
   "groupCodeCopied": "Скопировано",
-  "groupAlone": "Здесь пока никого нет",
   "groupNudgeTooSoon": "Вы уже подтолкнули этого участника. Попробуйте позже.",
   "noGroupsYet": "Вы еще не состоите ни в одной группе",
   "noSearchResults": "Группы не найдены",
@@ -291,8 +282,6 @@
   "joinError": "Не удалось вступить в группу. Попробуйте ещё раз.",
   "noDescription": "Описание отсутствует",
   "membersCount": "Участников: {count}",
-  "administrator": "Админ",
-  "memberLabel": "Участник",
   "unableToLoadGroup": "Не удалось загрузить данные группы",
   "retry": "Повторить",
   "groupNotFound": "Группа не найдена или была удалена.",
@@ -379,8 +368,6 @@
   "failedToDemote": "Не удалось понизить администратора",
   "demoteTooltip": "Понизить до участника",
   "makeAdminTooltip": "Сделать администратором",
-  "cannotEnterFutureTime": "Вы не можете вводить время в будущем.",
-  "startTimeLaterThanEndTime": "Время начала не может быть позже времени окончания.",
   "timeAddedToCourse": "Время добавлено в {courseName}",
   "@timeAddedToCourse": {
     "placeholders": {
@@ -393,7 +380,6 @@
   "thisWeekShort": "Эта неделя",
   "thisMonthShort": "Этот месяц",
   "thisYearShort": "Этот год",
-  "overall": "Всё время",
   "dayGoalLabel": "За день",
   "weekGoalLabel": "За неделю",
   "off": "Выкл",
@@ -417,16 +403,7 @@
   "done": "Готово",
   "leavePomodoroTitle": "Выйти из Помодоро?",
   "leavePomodoroMessage": "Раунды начнутся заново. Время сохранится.",
-  "timeFormatHint": "ЧЧ:ММ:СС",
   "addCourseFirst": "Сначала добавьте курс",
-  "invalidTimeFormat": "Введите время как {format}",
-  "@invalidTimeFormat": {
-    "placeholders": {
-      "format": {
-        "type": "String"
-      }
-    }
-  },
   "signIn": "Войти",
   "register": "Регистрация",
   "loginSubtitle": "Мы скучали",
@@ -473,7 +450,6 @@
     }
   },
   "skip": "Пропустить",
-  "noStreakYet": "Серии пока нет",
   "homeTourTip": "Подсказка {step} из {total}",
   "@homeTourTip": {
     "placeholders": {
@@ -485,8 +461,6 @@
       }
     }
   },
-  "homeTourStreakTitle": "Ваша серия",
-  "homeTourStreakBody": "Каждый день учёбы добавляет один. Первая сессия начнёт серию.",
   "homeTourWidgetsTitle": "Ваши виджеты",
   "homeTourWidgetsBody": "Каждый виджет показывает часть вашего дня. Нажмите, чтобы открыть.",
   "homeTourHoldTitle": "Настройте главную",
@@ -935,10 +909,7 @@
   "interactionCalendarTitle": "Календарь взаимодействий",
   "signInToViewConnections": "Войдите, чтобы видеть своих людей.",
   "personNotFound": "Человек не найден",
-  "courseHiddenFromLeaderboard": "Курс скрыт из таблицы лидеров",
-  "courseVisibleInLeaderboard": "Курс виден в таблице лидеров",
   "hideFromLeaderboard": "Скрыть из таблицы лидеров",
-  "unhideFromLeaderboard": "Показать в таблице лидеров",
   "errorSaving": "Ошибка сохранения: {error}",
   "@errorSaving": {
     "placeholders": {
@@ -1048,42 +1019,7 @@
   "nudgeNotificationTitle": "Напоминание",
   "navStudy": "Учёба",
   "studyCoursesTitle": "Курсы",
-  "studyWholeSemester": "Весь семестр",
   "studyNoSessions": "Сессий пока нет",
-  "courseStudied": "{label}: {time}",
-  "@courseStudied": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "courseNotStudiedToday": "Сегодня не занимались",
-  "courseWeekProgress": "{done} из {goal} за неделю",
-  "@courseWeekProgress": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
-  "courseDayProgress": "{done} из {goal} сегодня",
-  "@courseDayProgress": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
   "courseDeleteTitle": "Удалить {name}?",
   "@courseDeleteTitle": {
     "placeholders": {
@@ -1186,7 +1122,6 @@
   },
   "homeStudiedToday": "Сегодня учились",
   "homeNotStudiedToday": "Сегодня ещё нет",
-  "homeStartStreak": "Начните серию сегодня",
   "homeEdit": "Изменить главную",
   "homeAddWidget": "Добавить виджет",
   "homeNoWidgets": "На главной нет виджетов.",
@@ -1676,7 +1611,6 @@
     }
   },
   "inviteFriends": "Пригласить друзей",
-  "inviteAction": "Пригласить",
   "inviteShare": "Поделиться ссылкой",
   "invitePrivateNote": "Вступить можно только по этой ссылке.",
   "invitePublicNote": "По этой ссылке может вступить любой.",
@@ -1730,5 +1664,53 @@
       }
     }
   },
-  "groupDeleted": "Группа удалена"
+  "groupDeleted": "Группа удалена",
+  "courseCompleted": "Завершён",
+  "courseInProgress": "В процессе",
+  "courseNoGrade": "Нет оценки",
+  "courseGrade": "Оценка",
+  "courseChangeGrade": "Изменить",
+  "courseRemoveGrade": "Убрать оценку",
+  "courseCreditsFirst": "Сначала укажите кредиты",
+  "gradesSaveFailed": "Не удалось сохранить оценку.",
+  "gradesStillSyncing": "Синхронизация ещё идёт, попробуйте чуть позже.",
+  "addTimeDate": "Дата",
+  "semesterFall": "Осень {year}",
+  "@semesterFall": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "semesterSpring": "Весна {year}",
+  "@semesterSpring": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "semesterSummer": "Лето {year}",
+  "@semesterSummer": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "addTimeFailed": "Не удалось сохранить время.",
+  "semesterAdd": "Добавить семестр",
+  "semesterRemove": "Удалить семестр",
+  "semesterRemoveBody": "{count, plural, =0{В нём нет курсов.} one{Вместе с ним удалится {count} курс с оценками и временем.} few{Вместе с ним удалятся {count} курса с оценками и временем.} many{Вместе с ним удалятся {count} курсов с оценками и временем.} other{Вместе с ним удалятся {count} курса с оценками и временем.}}",
+  "@semesterRemoveBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seasonSpring": "Весна",
+  "seasonSummer": "Лето",
+  "seasonFall": "Осень"
 }

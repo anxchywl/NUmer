@@ -25,9 +25,6 @@ import 'package:numer_app/l10n/app_localizations.dart';
 // which day the week starts on for calendars and stats
 enum WeekStart { monday, sunday }
 
-// time window shown in the home summary card
-enum HomeSummaryRange { off, today, week, month, year, allTime }
-
 // how study progress is displayed on the home screen
 enum ProgressView { day, week, off }
 
@@ -388,7 +385,6 @@ class AppState extends ChangeNotifier {
     await Future.wait([
       loadLocale(),
       loadWeekStart(),
-      loadHomeSummaryRange(),
       loadProgressView(),
       loadQuickNotesEnabled(),
       loadAllowNudges(),
@@ -2364,84 +2360,6 @@ class AppState extends ChangeNotifier {
     if (trimmed == null || trimmed.isEmpty) return null;
     return trimmed;
   }
-
-  HomeSummaryRange _homeSummaryRange = HomeSummaryRange.today;
-  HomeSummaryRange get homeSummaryRange => _homeSummaryRange;
-
-  Future<void> loadHomeSummaryRange() async {
-    final s = await Storage.getHomeSummaryRange();
-    switch (s) {
-      case 'week':
-        _homeSummaryRange = HomeSummaryRange.week;
-        break;
-      case 'month':
-        _homeSummaryRange = HomeSummaryRange.month;
-        break;
-      case 'year':
-        _homeSummaryRange = HomeSummaryRange.year;
-        break;
-      case 'allTime':
-        _homeSummaryRange = HomeSummaryRange.allTime;
-        break;
-      case 'off':
-        _homeSummaryRange = HomeSummaryRange.off;
-        break;
-      default:
-        _homeSummaryRange = HomeSummaryRange.today;
-    }
-    notifyListeners();
-  }
-
-  Future<void> setHomeSummaryRange(HomeSummaryRange r) async {
-    _homeSummaryRange = r;
-    notifyListeners();
-    final s = switch (r) {
-      HomeSummaryRange.off => 'off',
-      HomeSummaryRange.today => 'today',
-      HomeSummaryRange.week => 'week',
-      HomeSummaryRange.month => 'month',
-      HomeSummaryRange.year => 'year',
-      HomeSummaryRange.allTime => 'allTime',
-    };
-    await Storage.setHomeSummaryRange(s);
-  }
-
-  (DateTime start, DateTime end) homeSummaryBoundsNow() {
-    final now = DateTime.now();
-    switch (_homeSummaryRange) {
-      case HomeSummaryRange.off:
-        return (now, now);
-      case HomeSummaryRange.today:
-        final s = DateTime(now.year, now.month, now.day);
-        return (s, now);
-      case HomeSummaryRange.week:
-        final midnight = DateTime(now.year, now.month, now.day);
-        final wd = midnight.weekday;
-        final offset = (weekStart == WeekStart.monday)
-            ? (wd - DateTime.monday)
-            : (wd % 7);
-        final s = midnight.addDays(-offset);
-        return (s, now);
-      case HomeSummaryRange.month:
-        final s = DateTime(now.year, now.month, 1);
-        return (s, now);
-      case HomeSummaryRange.year:
-        final s = DateTime(now.year, 1, 1);
-        return (s, now);
-      case HomeSummaryRange.allTime:
-        final s = DateTime(1970, 1, 1);
-        return (s, now);
-    }
-  }
-
-  String homeSummaryLabel(BuildContext context) => switch (_homeSummaryRange) {
-    HomeSummaryRange.off => AppLocalizations.of(context)!.off,
-    HomeSummaryRange.today => AppLocalizations.of(context)!.studiedToday,
-    HomeSummaryRange.week => AppLocalizations.of(context)!.studiedThisWeek,
-    HomeSummaryRange.month => AppLocalizations.of(context)!.studiedThisMonth,
-    HomeSummaryRange.year => AppLocalizations.of(context)!.studiedThisYear,
-    HomeSummaryRange.allTime => AppLocalizations.of(context)!.studiedOverall,
-  };
 
   String localizeSessionType(BuildContext context, String? sessionType) {
     if (sessionType == null) return AppLocalizations.of(context)!.session;

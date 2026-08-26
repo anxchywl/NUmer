@@ -111,9 +111,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get weekStartsOn => 'Начало недели';
 
   @override
-  String get displayTotalStudyTime => 'Время учёбы по курсам';
-
-  @override
   String get displayProgressBar => 'Полоса прогресса';
 
   @override
@@ -219,9 +216,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get deleteAccountHoldConfirmDetail =>
       'Чтобы продолжить, удерживайте «Удалить» 5 секунд.';
-
-  @override
-  String get studyTimePeriod => 'Период';
 
   @override
   String get deleteAccountPermanent =>
@@ -345,9 +339,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get courseAnalysis => 'Анализ курса';
 
   @override
-  String get noCoursesAvailable => 'Нет доступных курсов.';
-
-  @override
   String get selectCourse => 'Выберите курс';
 
   @override
@@ -368,7 +359,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get weekly => 'Неделя';
 
   @override
-  String get noCoursesYet => 'Курсов пока нет';
+  String get studyNothingYet => 'Пока ничего нет';
 
   @override
   String get chooseACourse => 'Выберите курс';
@@ -413,21 +404,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get goalsUpdated => 'Цели обновлены';
-
-  @override
-  String get studiedToday => 'Изучено сегодня';
-
-  @override
-  String get studiedThisWeek => 'Изучено на этой неделе';
-
-  @override
-  String get studiedThisMonth => 'Изучено в этом месяце';
-
-  @override
-  String get studiedThisYear => 'Изучено в этом году';
-
-  @override
-  String get studiedOverall => 'Изучено всего';
 
   @override
   String get timer => 'таймер';
@@ -693,9 +669,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get groupCodeCopied => 'Скопировано';
 
   @override
-  String get groupAlone => 'Здесь пока никого нет';
-
-  @override
   String get groupNudgeTooSoon =>
       'Вы уже подтолкнули этого участника. Попробуйте позже.';
 
@@ -747,12 +720,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String membersCount(int count) {
     return 'Участников: $count';
   }
-
-  @override
-  String get administrator => 'Админ';
-
-  @override
-  String get memberLabel => 'Участник';
 
   @override
   String get unableToLoadGroup => 'Не удалось загрузить данные группы';
@@ -846,16 +813,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorLoadingLeaderboard => 'Не удалось загрузить таблицу лидеров.';
 
   @override
-  String get courseHiddenFromLeaderboard => 'Курс скрыт из таблицы лидеров';
-
-  @override
-  String get courseVisibleInLeaderboard => 'Курс виден в таблице лидеров';
-
-  @override
   String get hideFromLeaderboard => 'Скрыть из таблицы лидеров';
-
-  @override
-  String get unhideFromLeaderboard => 'Показать в таблице лидеров';
 
   @override
   String get noDataAvailable => 'Нет данных за этот период';
@@ -1034,13 +992,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get makeAdminTooltip => 'Сделать администратором';
 
   @override
-  String get cannotEnterFutureTime => 'Вы не можете вводить время в будущем.';
-
-  @override
-  String get startTimeLaterThanEndTime =>
-      'Время начала не может быть позже времени окончания.';
-
-  @override
   String timeAddedToCourse(String courseName) {
     return 'Время добавлено в $courseName';
   }
@@ -1056,9 +1007,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get thisYearShort => 'Этот год';
-
-  @override
-  String get overall => 'Всё время';
 
   @override
   String get dayGoalLabel => 'За день';
@@ -1133,15 +1081,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Раунды начнутся заново. Время сохранится.';
 
   @override
-  String get timeFormatHint => 'ЧЧ:ММ:СС';
-
-  @override
   String get addCourseFirst => 'Сначала добавьте курс';
-
-  @override
-  String invalidTimeFormat(String format) {
-    return 'Введите время как $format';
-  }
 
   @override
   String get signIn => 'Войти';
@@ -1248,19 +1188,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skip => 'Пропустить';
 
   @override
-  String get noStreakYet => 'Серии пока нет';
-
-  @override
   String homeTourTip(int step, int total) {
     return 'Подсказка $step из $total';
   }
-
-  @override
-  String get homeTourStreakTitle => 'Ваша серия';
-
-  @override
-  String get homeTourStreakBody =>
-      'Каждый день учёбы добавляет один. Первая сессия начнёт серию.';
 
   @override
   String get homeTourWidgetsTitle => 'Ваши виджеты';
@@ -2131,28 +2061,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get studyCoursesTitle => 'Курсы';
 
   @override
-  String get studyWholeSemester => 'Весь семестр';
-
-  @override
   String get studyNoSessions => 'Сессий пока нет';
-
-  @override
-  String courseStudied(String label, String time) {
-    return '$label: $time';
-  }
-
-  @override
-  String get courseNotStudiedToday => 'Сегодня не занимались';
-
-  @override
-  String courseWeekProgress(String done, String goal) {
-    return '$done из $goal за неделю';
-  }
-
-  @override
-  String courseDayProgress(String done, String goal) {
-    return '$done из $goal сегодня';
-  }
 
   @override
   String courseDeleteTitle(String name) {
@@ -2292,9 +2201,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homeNotStudiedToday => 'Сегодня ещё нет';
-
-  @override
-  String get homeStartStreak => 'Начните серию сегодня';
 
   @override
   String get homeEdit => 'Изменить главную';
@@ -2976,9 +2882,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get inviteFriends => 'Пригласить друзей';
 
   @override
-  String get inviteAction => 'Пригласить';
-
-  @override
   String get inviteShare => 'Поделиться ссылкой';
 
   @override
@@ -3094,4 +2997,82 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get groupDeleted => 'Группа удалена';
+
+  @override
+  String get courseCompleted => 'Завершён';
+
+  @override
+  String get courseInProgress => 'В процессе';
+
+  @override
+  String get courseNoGrade => 'Нет оценки';
+
+  @override
+  String get courseGrade => 'Оценка';
+
+  @override
+  String get courseChangeGrade => 'Изменить';
+
+  @override
+  String get courseRemoveGrade => 'Убрать оценку';
+
+  @override
+  String get courseCreditsFirst => 'Сначала укажите кредиты';
+
+  @override
+  String get gradesSaveFailed => 'Не удалось сохранить оценку.';
+
+  @override
+  String get gradesStillSyncing =>
+      'Синхронизация ещё идёт, попробуйте чуть позже.';
+
+  @override
+  String get addTimeDate => 'Дата';
+
+  @override
+  String semesterFall(String year) {
+    return 'Осень $year';
+  }
+
+  @override
+  String semesterSpring(String year) {
+    return 'Весна $year';
+  }
+
+  @override
+  String semesterSummer(String year) {
+    return 'Лето $year';
+  }
+
+  @override
+  String get addTimeFailed => 'Не удалось сохранить время.';
+
+  @override
+  String get semesterAdd => 'Добавить семестр';
+
+  @override
+  String get semesterRemove => 'Удалить семестр';
+
+  @override
+  String semesterRemoveBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Вместе с ним удалятся $count курса с оценками и временем.',
+      many: 'Вместе с ним удалятся $count курсов с оценками и временем.',
+      few: 'Вместе с ним удалятся $count курса с оценками и временем.',
+      one: 'Вместе с ним удалится $count курс с оценками и временем.',
+      zero: 'В нём нет курсов.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seasonSpring => 'Весна';
+
+  @override
+  String get seasonSummer => 'Лето';
+
+  @override
+  String get seasonFall => 'Осень';
 }

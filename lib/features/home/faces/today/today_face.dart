@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/day_watch.dart';
 import 'package:numer_app/features/courses/courses.dart';
+import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
@@ -42,7 +43,10 @@ class _TodayFaceState extends State<TodayFace> with DayWatch {
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     // signing out empties the state while home is still fading away
-    if (state.isHydrated || _last == null) _last = todayFaceDataOf(state);
+    final completed = watchCompletedCourses(context);
+    if (state.isHydrated || _last == null) {
+      _last = todayFaceDataOf(state, completed: completed);
+    }
     return TodayFaceView(
       data: _last!,
       size: widget.size,
@@ -51,7 +55,10 @@ class _TodayFaceState extends State<TodayFace> with DayWatch {
   }
 }
 
-TodayFaceData todayFaceDataOf(AppState state) {
+TodayFaceData todayFaceDataOf(
+  AppState state, {
+  Set<String> completed = const {},
+}) {
   // the statistics screen leaves out sessions of deleted courses too
   final studied = [
     for (final course in state.courses)
@@ -65,7 +72,7 @@ TodayFaceData todayFaceDataOf(AppState state) {
   ]..sort((a, b) => b.seconds.compareTo(a.seconds));
   return TodayFaceData(
     studied: studied,
-    goalSeconds: dailyGoalSeconds(state),
+    goalSeconds: dailyGoalSeconds(state, completed: completed),
     hasCourses: state.courses.isNotEmpty,
     session: _sessionOf(state),
   );

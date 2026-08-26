@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
-import 'settings_period_sheet.dart';
 import 'settings_segment.dart';
 
 class SettingsDisplaySection extends StatelessWidget {
@@ -20,19 +19,6 @@ class SettingsDisplaySection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         NumerSection(
-          title: l10n.displayTotalStudyTime,
-          child: NumerBlock(
-            children: [
-              NumerRow(
-                title: l10n.studyTimePeriod,
-                value: studyPeriodLabel(l10n, state.homeSummaryRange),
-                showChevron: true,
-                onTap: () => _pickPeriod(context),
-              ),
-            ],
-          ),
-        ),
-        NumerSection(
           title: l10n.displayProgressBar,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: NumerSpace.lg),
@@ -41,14 +27,6 @@ class SettingsDisplaySection extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  Future<void> _pickPeriod(BuildContext context) async {
-    final state = context.read<AppState>();
-    final picked = await showStudyPeriodSheet(context, state.homeSummaryRange);
-    if (picked == null || picked == state.homeSummaryRange) return;
-    HapticFeedback.selectionClick();
-    await state.setHomeSummaryRange(picked);
   }
 
   Widget _progressSelector(AppLocalizations l10n, AppState state) {

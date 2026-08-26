@@ -11,18 +11,29 @@ import '../course.dart';
 import '../course_format.dart';
 import 'course_sheet.dart';
 
-Future<void> showAddCourseSheet(BuildContext context) =>
-    showNumerFormSheet<void>(context, builder: (_) => const AddCourseSheet());
+Future<void> showAddCourseSheet(
+  BuildContext context, {
+  Future<void> Function(String id)? onAdded,
+}) => showNumerFormSheet<void>(
+  context,
+  builder: (_) => AddCourseSheet(onAdded: onAdded),
+);
 
 class AddCourseSheet extends StatelessWidget {
-  const AddCourseSheet({super.key});
+  const AddCourseSheet({super.key, this.onAdded});
+
+  final Future<void> Function(String id)? onAdded;
 
   @override
   Widget build(BuildContext context) => CourseSheet(
     title: AppLocalizations.of(context)!.addCourse,
     color: courseColorChoices.first,
     asksLevel: true,
-    onSave: (draft) => context.read<AppState>().addCourse(_course(draft)),
+    onSave: (draft) async {
+      final course = _course(draft);
+      await context.read<AppState>().addCourse(course);
+      await onAdded?.call(course.id);
+    },
   );
 
   Course _course(CourseDraft draft) {

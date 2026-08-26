@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import '../grid/home_grid_controller.dart';
 import '../home_anchors.dart';
 
-const homeTourSteps = 4;
 const homeTourGlide = Duration(milliseconds: 420);
 const homeTourFade = Duration(milliseconds: 170);
 const homeTourExit = Duration(milliseconds: 370);
@@ -17,7 +16,6 @@ const _landing = Duration(milliseconds: 560);
 const _hintTime = Duration(milliseconds: 2400);
 
 enum HomeTourStep {
-  streak,
   widgets,
   move,
   add;
@@ -52,8 +50,8 @@ class HomeTour extends ChangeNotifier {
   bool _wasHeld = false;
   bool _hasHint = false;
   bool _isBubbleOn = false;
-  HomeTourStep _step = HomeTourStep.streak;
-  (HomeTourStep, bool) _told = (HomeTourStep.streak, false);
+  HomeTourStep _step = HomeTourStep.widgets;
+  (HomeTourStep, bool) _told = (HomeTourStep.widgets, false);
 
   HomeGridController get _grid => anchors.controller;
   bool get _isBusy => !_isRunning || _isLeaving;
@@ -79,7 +77,8 @@ class HomeTour extends ChangeNotifier {
   bool get wantsPlus => !_isBusy && _step == HomeTourStep.add;
 
   // moving a widget needs a second place to move it to
-  bool get canStart => _grid.tiles.length > 1 && anchors.streakRect != null;
+  bool get canStart =>
+      _grid.tiles.length > 1 && anchors.tileRect(_grid.tiles.first.id) != null;
 
   void start() {
     if (_isRunning) return;
@@ -88,7 +87,7 @@ class HomeTour extends ChangeNotifier {
     _grid.leaveEdit();
     _isRunning = true;
     _isLeaving = false;
-    _step = HomeTourStep.streak;
+    _step = HomeTourStep.widgets;
     _told = lit;
     _events = _grid.events.listen(_onGrid);
     _grid.addListener(_onGridChange);
@@ -101,7 +100,7 @@ class HomeTour extends ChangeNotifier {
   }
 
   void back() {
-    if (_isBusy || _step == HomeTourStep.streak) return;
+    if (_isBusy || _step == HomeTourStep.widgets) return;
     final to = HomeTourStep.values[_step.index - 1];
     if (!_grid.isEditing) return _go(to);
     _clearTimers();

@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/courses/courses.dart';
+import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
+import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/app_toast.dart';
+import 'package:numer_app/shared/widgets/sheet_morph.dart';
+import 'package:numer_app/shared/widgets/sheet_steps_scope.dart';
 
+import 'course_grade.dart';
 import 'course_sheet_header.dart';
 
 Future<void> openCourseSheet(BuildContext context, Course course) =>
@@ -26,6 +33,10 @@ class CourseSheet extends StatefulWidget {
 class _CourseSheetState extends State<CourseSheet> {
   late Course _course = widget.course;
   bool _isClosing = false;
+
+  // the letters stand in the place of the course
+  bool _isGrading = false;
+  bool _isSaving = false;
 
   // deleted on another device, or the account that owns it is gone
   void _closeLater() {
@@ -56,6 +67,48 @@ class _CourseSheetState extends State<CourseSheet> {
     await state.removeCourse(_course.id);
   }
 
+  void _grade() {
+    if ((_course.credits ?? 0) <= 0) {
+      showAppMessage(
+        context,
+        AppLocalizations.of(context)!.courseCreditsFirst,
+        isError: true,
+      );
+      showEditCourseDialog(context, _course);
+      return;
+    }
+    setState(() => _isGrading = true);
+  }
+
+  // null takes the grade away and the course can be studied again
+  Future<void> _setLetter(String uid, String? letter) async {
+    if (_isSaving) return;
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _isSaving = true);
+    final saved = await context.read<GradesStore>().setLetter(
+      uid,
+      _course.id,
+      letter,
+      newSemesterName: semesterNameOn(l10n, DateTime.now()),
+    );
+    if (!mounted) return;
+    setState(() {
+      _isSaving = false;
+      if (saved == LetterSaved.done) _isGrading = false;
+    });
+    if (saved == LetterSaved.done) {
+      HapticFeedback.lightImpact();
+      return;
+    }
+    showAppMessage(
+      context,
+      saved == LetterSaved.stillSyncing
+          ? l10n.gradesStillSyncing
+          : l10n.gradesSaveFailed,
+      isError: true,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
@@ -69,34 +122,86 @@ class _CourseSheetState extends State<CourseSheet> {
       _course = live;
     }
     final isRunning = activeSessionInfo(state)?.id == _course.id;
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: NumerSheetScroll(
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              NumerSpace.lg,
-              0,
-              NumerSpace.lg,
-              NumerSpace.lg,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: NumerSpace.md,
-              children: [
-                CourseSheetHeader(
-                  course: _course,
+    final grades = watchGrades(context);
+    // a course is not graded under its own session
+    final canGrade = grades != null && !isRunning;
+    final isGrading = _isGrading && canGrade;
+    return SheetStepsScope(
+      onBack: isGrading ? () => setState(() => _isGrading = false) : null,
+      isBusy: _isSaving,
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: NumerSheetScroll(
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                NumerSpace.lg,
+                0,
+                NumerSpace.lg,
+                NumerSpace.lg,
+              ),
+              child: SheetMorph(
+                child: _step(
+                  result: grades?.courseResult(_course.id),
                   isRunning: isRunning,
-                  onDelete: _delete,
+                  isGrading: isGrading,
+                  hasGrades: grades != null,
                 ),
-                CourseTimerCard(course: _course),
-              ],
+              ),
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _step({
+    required CourseResult? result,
+    required bool isRunning,
+    required bool isGrading,
+    required bool hasGrades,
+  }) {
+    final uid = watchGradesUid(context);
+    if (isGrading) {
+      return GradeLetters(
+        key: const ValueKey('letters'),
+        result: result,
+        onPick: (letter) => _setLetter(uid, letter),
+        // a completed course has its own button for it
+        onRemove: result != null && result.isChosen && !result.isCompleted
+            ? () => _setLetter(uid, null)
+            : null,
+        onBack: () => setState(() => _isGrading = false),
+      );
+    }
+    // a session that was already running when the letter came may still end
+    final isCompleted = !isRunning && (result?.isCompleted ?? false);
+    return Column(
+      key: ValueKey(isCompleted ? 'completed' : 'timer'),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: NumerSpace.md,
+      children: [
+        CourseSheetHeader(
+          course: _course,
+          isRunning: isRunning,
+          onDelete: _delete,
+          letter: result?.letter,
+          // a completed course has its own button for it
+          onGrade: hasGrades && !isCompleted ? _grade : null,
+        ),
+        if (isCompleted)
+          CourseGrade(
+            result: result!,
+            onChange: _isSaving ? null : _grade,
+            onRemove: _isSaving ? null : () => _setLetter(uid, null),
+          )
+        else
+          CourseTimerCard(course: _course),
+      ],
     );
   }
 }

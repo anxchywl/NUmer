@@ -7,6 +7,7 @@ import 'home_header_layout.dart';
 import 'home_streak_entrance.dart';
 
 const _numberGap = 10.0;
+const _smallest = 0.8;
 
 class HomeStreakData {
   const HomeStreakData({
@@ -20,7 +21,7 @@ class HomeStreakData {
   final DateTime today;
 }
 
-// the big count and its two lines
+// the big count and its two lines, nothing without a streak
 class HomeStreak extends StatelessWidget {
   const HomeStreak({
     super.key,
@@ -28,7 +29,6 @@ class HomeStreak extends StatelessWidget {
     required this.layout,
     required this.width,
     this.shown = HomeStreakShown.all,
-    this.anchor,
   });
 
   final HomeStreakData data;
@@ -36,103 +36,75 @@ class HomeStreak extends StatelessWidget {
   final double width;
   final HomeStreakShown shown;
 
-  // sits on a box around the count and its words
-  final Key? anchor;
-
-  bool get _has => data.count > 0;
-
   @override
   Widget build(BuildContext context) {
+    if (layout.streak == 0) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
-    final text = context.text;
-    final headline = _has ? '${data.count}' : l10n.noStreakYet;
-    final headlineStyle = _has
-        ? text.figureLarge.copyWith(
-            color: Theme.of(context).colorScheme.primary,
-          )
-        : text.pageTitle;
-    final headlineWidth = homeTextWidth(context, headline, headlineStyle);
+    final count = '${data.count}';
+    final style = context.text.figureLarge.copyWith(
+      color: Theme.of(context).colorScheme.primary,
+    );
     final title = l10n.homeDayStreak(data.count);
-    final sub = _has
-        ? (data.hasToday ? l10n.homeStudiedToday : l10n.homeNotStudiedToday)
-        : l10n.homeStartStreak;
-    final subStyle = _has ? text.labelStrong : text.label;
-    final subWidth = homeTextWidth(context, sub, subStyle);
-    final titleWidth = homeTextWidth(context, title, text.itemStrong);
-    final taken = _has
-        ? headlineWidth +
-              _numberGap +
-              (subWidth > titleWidth ? subWidth : titleWidth)
-        : (subWidth > headlineWidth ? subWidth : headlineWidth);
+    final sub = data.hasToday
+        ? l10n.homeStudiedToday
+        : l10n.homeNotStudiedToday;
     return Semantics(
       container: true,
       header: true,
       excludeSemantics: true,
-      label: [if (_has) '$headline $title' else headline, sub].join(', '),
-      child: Stack(
-        children: [
-          Positioned(
-            left: 0,
-            top: layout.y(26),
-            width: taken,
-            height: 48 * layout.textScale,
-            child: SizedBox(key: anchor),
+      label: '$count $title, $sub',
+      child: FadeTransition(
+        opacity: AlwaysStoppedAnimation(layout.streak),
+        child: Transform.scale(
+          scale: mix(_smallest, 1, layout.streak),
+          alignment: Alignment.bottomLeft,
+          child: Stack(
+            children: [
+              Positioned(
+                left: 0,
+                top: layout.y(24),
+                child: Text(
+                  '${shown.count(data.count)}',
+                  maxLines: 1,
+                  style: style,
+                ),
+              ),
+              _lines(context, homeTextWidth(context, count, style), title, sub),
+            ],
           ),
-          _headline(
-            _has ? '${shown.count(data.count)}' : headline,
-            headlineStyle,
-          ),
-          if (_has)
-            ..._streakLines(context, headlineWidth, title, sub, subStyle)
-          else
-            _startLine(sub, subStyle),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _headline(String value, TextStyle style) => Positioned(
-    left: 0,
-    top: layout.y(_has ? 24 : 26),
-    child: Text(value, maxLines: 1, style: style),
-  );
-
-  List<Widget> _streakLines(
+  Widget _lines(
     BuildContext context,
     double numberWidth,
     String title,
     String sub,
-    TextStyle subStyle,
   ) {
-    final scheme = Theme.of(context).colorScheme;
-    final success = Theme.of(context).extension<NumerColors>()!.success;
+    final theme = Theme.of(context);
     final left = numberWidth + _numberGap;
-    return [
-      Positioned(
-        left: left,
-        top: layout.y(30),
-        width: width - left,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, maxLines: 1, style: context.text.itemStrong),
-            const SizedBox(height: 2),
-            Text(
-              sub,
-              maxLines: 1,
-              style: subStyle.copyWith(
-                color: data.hasToday ? success : scheme.onSurfaceVariant,
-              ),
+    return Positioned(
+      left: left,
+      top: layout.y(30),
+      width: width - left,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, maxLines: 1, style: context.text.itemStrong),
+          const SizedBox(height: 2),
+          Text(
+            sub,
+            maxLines: 1,
+            style: context.text.labelStrong.copyWith(
+              color: data.hasToday
+                  ? theme.extension<NumerColors>()!.success
+                  : theme.colorScheme.onSurfaceVariant,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-    ];
+    );
   }
-
-  Widget _startLine(String value, TextStyle style) => Positioned(
-    left: 0,
-    top: layout.y(57),
-    child: Text(value, maxLines: 1, style: style),
-  );
 }

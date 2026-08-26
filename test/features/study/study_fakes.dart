@@ -3,11 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gradus_feature/gradus_feature.dart' as gradus;
 import 'package:numer_app/app/app_state.dart';
-import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
-import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -16,14 +14,13 @@ import 'package:provider/provider.dart';
 import '../gradus/grades_screen_fakes.dart';
 import '../home/home_fakes.dart';
 
-export '../gradus/grades_screen_fakes.dart' show FakeGrades, gradedCourse;
+export '../gradus/grades_screen_fakes.dart'
+    show FakeGrades, gradedCourse, noGrades;
 
 // reads its figures from the real storage, as the app state does
 class StudyState extends FakeState {
   StudyState({required super.courses, super.goals = ProgressView.week});
 
-  @override
-  HomeSummaryRange homeSummaryRange = HomeSummaryRange.today;
   @override
   bool quickNotesEnabled = true;
   @override
@@ -55,23 +52,6 @@ class StudyState extends FakeState {
 
   @override
   int todaySecondsFor(String id) => studiedSeconds;
-
-  @override
-  String homeSummaryLabel(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return homeSummaryRange == HomeSummaryRange.today
-        ? l10n.studiedToday
-        : l10n.studiedThisWeek;
-  }
-
-  @override
-  (DateTime, DateTime) homeSummaryBoundsNow() {
-    final now = DateTime.now();
-    return (
-      DateTime(now.year, now.month, now.day),
-      DateTime(now.year, now.month, now.day + 1),
-    );
-  }
 
   @override
   Future<Map<String, int>> secondsByCourseBetween(
@@ -150,18 +130,6 @@ class _SignedIn implements FirebaseAuth {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _Config extends ChangeNotifier implements AppConfigService {
-  _Config(this.hasGpa);
-
-  final bool hasGpa;
-
-  @override
-  bool isModuleVisible(String moduleId, String uid) => hasGpa;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
 Course studyCourse(
   String id, {
   String? name,
@@ -195,9 +163,6 @@ Future<void> addStudy(
     kind: 'manual',
   ),
 );
-
-FakeGrades noGrades() =>
-    FakeGrades(gradus.Transcript(semesters: const [], courses: const []));
 
 // two semesters, the courses named by their ids
 FakeGrades grades({
@@ -235,13 +200,10 @@ Future<void> pumpStudy(
     MultiProvider(
       providers: [
         ChangeNotifierProvider<AppState>.value(value: state),
-        ChangeNotifierProvider<GradesStore>.value(value: grades ?? noGrades()),
+        ...gradeProviders(grades: grades, hasGpa: hasGpa),
         ChangeNotifierProvider<AuthController>(create: (_) => FakeAuth()),
         Provider<HabitService>(create: (_) => _Habits()),
         Provider<FirebaseAuth?>(create: (_) => _SignedIn()),
-        ChangeNotifierProvider<AppConfigService>(
-          create: (_) => _Config(hasGpa),
-        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

@@ -17,8 +17,6 @@ const _rowsLit = 2;
   final grid = anchors.controller;
   final radius = NumerRadius.tile * tileScale;
   switch (tour.step) {
-    case HomeTourStep.streak:
-      return _single(anchors.streakRect);
     case HomeTourStep.add:
       return _single(anchors.plusRect);
     case HomeTourStep.move when !tour.isMoving:

@@ -96,7 +96,7 @@ void main() {
     h.state.pomodoroPhaseStart['math'] = ago(minutes(26));
     await h.tick();
     expect(find.text('Short break'), findsOneWidget);
-    expect(find.text('1 of 4 rounds done'), findsOneWidget);
+    expect(find.bySemanticsLabel('1 of 4 rounds done'), findsOneWidget);
     await h.tap(find.text('Skip break'));
     expect(find.text('Work'), findsOneWidget);
 
@@ -211,6 +211,11 @@ void main() {
     await h.pump(_page());
     await h.tap(find.text('Pomodoro'));
     await h.tap(_button('Start'));
+    final height = tester.getSize(find.byType(CourseTimerCard)).height;
+    expect(find.text('Skip break'), findsNothing);
+    h.state.pomodoroPhaseStart['math'] = ago(minutes(26));
+    await h.tick();
+    expect(tester.getSize(find.byType(CourseTimerCard)).height, height);
     final skip = find.ancestor(
       of: find.text('Skip break'),
       matching: find.byType(NumerPressable),

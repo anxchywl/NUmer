@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/grade_entities.dart';
+import 'package:numer_app/core/data/letter_only_grades.dart';
 import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/sync_parking.dart';
 
@@ -122,20 +123,26 @@ Future<void> _retireCourseGrade(LocalDatabase db, String courseId) async {
 }
 
 Map<String, dynamic> courseGradeToRemote(LocalCourseGrade grade) {
+  // writes merge, so a field left out keeps what the server has
+  final keepsRemoteMarks =
+      grade.assignments.isEmpty &&
+      LetterOnlyGrades.contains(LocalDatabase.instance, grade.id);
   return {
     'uid': grade.uid,
     'semesterId': grade.semesterId,
-    'gradeLetter': grade.gradeLetter,
-    'assignments': [
-      for (final a in grade.assignments)
-        {
-          'id': a.id,
-          'name': a.name,
-          'weight': a.weight,
-          'maximumScore': a.maximumScore,
-          'earnedScore': a.earnedScore,
-        },
-    ],
+    if (!keepsRemoteMarks || grade.gradeLetter != null)
+      'gradeLetter': grade.gradeLetter,
+    if (!keepsRemoteMarks)
+      'assignments': [
+        for (final a in grade.assignments)
+          {
+            'id': a.id,
+            'name': a.name,
+            'weight': a.weight,
+            'maximumScore': a.maximumScore,
+            'earnedScore': a.earnedScore,
+          },
+      ],
     'deleted': grade.deleted,
     'updatedAt': FieldValue.serverTimestamp(),
   };
@@ -175,7 +182,21 @@ Future<void> applyRemoteCourseGrade(
     return;
   }
 
-  if (!await takesRemote(db, grade, 'courseGrades', updatedAt)) return;
+  final isLetterOnly = LetterOnlyGrades.contains(db, id);
+  if (!await takesRemote(db, grade, 'courseGrades', updatedAt)) {
+    if (!isLetterOnly || data['deleted'] == true) return;
+    // the letter stays, it only never knew the marked work
+    if (grade.assignments.isEmpty) {
+      grade
+        ..semesterId = data['semesterId'] as String? ?? grade.semesterId
+        ..gradeLetter = grade.gradeLetter ?? data['gradeLetter'] as String?
+        ..assignments = _assignmentsFromRemote(data['assignments']);
+      await grade.save();
+    }
+    await LetterOnlyGrades.remove(db, id);
+    return;
+  }
+  if (isLetterOnly) await LetterOnlyGrades.remove(db, id);
 
   grade
     ..semesterId = data['semesterId'] as String? ?? grade.semesterId

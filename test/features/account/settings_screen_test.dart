@@ -54,7 +54,6 @@ void main() {
       'Appearance',
       'Language',
       'Week starts on',
-      'Study time per course',
       'Progress bar',
       'Notifications',
       'About',
@@ -76,8 +75,8 @@ void main() {
     );
 
     expect(find.byType(Card), findsNothing);
-    expect(surfaces, findsNWidgets(7));
-    for (var i = 0; i < 7; i++) {
+    expect(surfaces, findsNWidgets(6));
+    for (var i = 0; i < 6; i++) {
       expect(tester.getTopLeft(surfaces.at(i)).dx, NumerSpace.lg);
       expect(tester.getSize(surfaces.at(i)).width, 390 - NumerSpace.lg * 2);
     }

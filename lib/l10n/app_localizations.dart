@@ -304,12 +304,6 @@ abstract class AppLocalizations {
   /// **'Week starts on'**
   String get weekStartsOn;
 
-  /// No description provided for @displayTotalStudyTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Study time per course'**
-  String get displayTotalStudyTime;
-
   /// No description provided for @displayProgressBar.
   ///
   /// In en, this message translates to:
@@ -489,12 +483,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hold Delete for 5 seconds to continue.'**
   String get deleteAccountHoldConfirmDetail;
-
-  /// No description provided for @studyTimePeriod.
-  ///
-  /// In en, this message translates to:
-  /// **'Period'**
-  String get studyTimePeriod;
 
   /// No description provided for @deleteAccountPermanent.
   ///
@@ -718,12 +706,6 @@ abstract class AppLocalizations {
   /// **'Course analysis'**
   String get courseAnalysis;
 
-  /// No description provided for @noCoursesAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'No courses available.'**
-  String get noCoursesAvailable;
-
   /// No description provided for @selectCourse.
   ///
   /// In en, this message translates to:
@@ -760,11 +742,11 @@ abstract class AppLocalizations {
   /// **'Weekly'**
   String get weekly;
 
-  /// No description provided for @noCoursesYet.
+  /// No description provided for @studyNothingYet.
   ///
   /// In en, this message translates to:
-  /// **'No courses yet'**
-  String get noCoursesYet;
+  /// **'Nothing yet'**
+  String get studyNothingYet;
 
   /// No description provided for @chooseACourse.
   ///
@@ -843,36 +825,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Goals updated'**
   String get goalsUpdated;
-
-  /// No description provided for @studiedToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Studied today'**
-  String get studiedToday;
-
-  /// No description provided for @studiedThisWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'Studied this week'**
-  String get studiedThisWeek;
-
-  /// No description provided for @studiedThisMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'Studied this month'**
-  String get studiedThisMonth;
-
-  /// No description provided for @studiedThisYear.
-  ///
-  /// In en, this message translates to:
-  /// **'Studied this year'**
-  String get studiedThisYear;
-
-  /// No description provided for @studiedOverall.
-  ///
-  /// In en, this message translates to:
-  /// **'Studied overall'**
-  String get studiedOverall;
 
   /// No description provided for @timer.
   ///
@@ -1360,12 +1312,6 @@ abstract class AppLocalizations {
   /// **'Copied'**
   String get groupCodeCopied;
 
-  /// No description provided for @groupAlone.
-  ///
-  /// In en, this message translates to:
-  /// **'Nobody else is here yet'**
-  String get groupAlone;
-
   /// No description provided for @groupNudgeTooSoon.
   ///
   /// In en, this message translates to:
@@ -1461,18 +1407,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} member} other{{count} members}}'**
   String membersCount(int count);
-
-  /// No description provided for @administrator.
-  ///
-  /// In en, this message translates to:
-  /// **'Admin'**
-  String get administrator;
-
-  /// No description provided for @memberLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Member'**
-  String get memberLabel;
 
   /// No description provided for @unableToLoadGroup.
   ///
@@ -1642,29 +1576,11 @@ abstract class AppLocalizations {
   /// **'Could not load the leaderboard.'**
   String get errorLoadingLeaderboard;
 
-  /// No description provided for @courseHiddenFromLeaderboard.
-  ///
-  /// In en, this message translates to:
-  /// **'Course is hidden from the leaderboard.'**
-  String get courseHiddenFromLeaderboard;
-
-  /// No description provided for @courseVisibleInLeaderboard.
-  ///
-  /// In en, this message translates to:
-  /// **'Course is visible in the leaderboard.'**
-  String get courseVisibleInLeaderboard;
-
   /// No description provided for @hideFromLeaderboard.
   ///
   /// In en, this message translates to:
-  /// **'Hide from Leaderboard'**
+  /// **'Hide from leaderboards'**
   String get hideFromLeaderboard;
-
-  /// No description provided for @unhideFromLeaderboard.
-  ///
-  /// In en, this message translates to:
-  /// **'Unhide from Leaderboard'**
-  String get unhideFromLeaderboard;
 
   /// No description provided for @noDataAvailable.
   ///
@@ -2014,18 +1930,6 @@ abstract class AppLocalizations {
   /// **'Make admin'**
   String get makeAdminTooltip;
 
-  /// No description provided for @cannotEnterFutureTime.
-  ///
-  /// In en, this message translates to:
-  /// **'You cannot enter future time.'**
-  String get cannotEnterFutureTime;
-
-  /// No description provided for @startTimeLaterThanEndTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Start time can’t be later than end time.'**
-  String get startTimeLaterThanEndTime;
-
   /// No description provided for @timeAddedToCourse.
   ///
   /// In en, this message translates to:
@@ -2055,12 +1959,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This year'**
   String get thisYearShort;
-
-  /// No description provided for @overall.
-  ///
-  /// In en, this message translates to:
-  /// **'All time'**
-  String get overall;
 
   /// No description provided for @dayGoalLabel.
   ///
@@ -2200,23 +2098,11 @@ abstract class AppLocalizations {
   /// **'The rounds start over. Your time is saved.'**
   String get leavePomodoroMessage;
 
-  /// No description provided for @timeFormatHint.
-  ///
-  /// In en, this message translates to:
-  /// **'HH:MM:SS'**
-  String get timeFormatHint;
-
   /// No description provided for @addCourseFirst.
   ///
   /// In en, this message translates to:
   /// **'Add a course first'**
   String get addCourseFirst;
-
-  /// No description provided for @invalidTimeFormat.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter times as {format}'**
-  String invalidTimeFormat(String format);
 
   /// No description provided for @signIn.
   ///
@@ -2410,29 +2296,11 @@ abstract class AppLocalizations {
   /// **'Skip'**
   String get skip;
 
-  /// No description provided for @noStreakYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No streak yet'**
-  String get noStreakYet;
-
   /// No description provided for @homeTourTip.
   ///
   /// In en, this message translates to:
   /// **'Tip {step} of {total}'**
   String homeTourTip(int step, int total);
-
-  /// No description provided for @homeTourStreakTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your streak'**
-  String get homeTourStreakTitle;
-
-  /// No description provided for @homeTourStreakBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Each day you study adds one. Your first session starts it.'**
-  String get homeTourStreakBody;
 
   /// No description provided for @homeTourWidgetsTitle.
   ///
@@ -3802,41 +3670,11 @@ abstract class AppLocalizations {
   /// **'Courses'**
   String get studyCoursesTitle;
 
-  /// No description provided for @studyWholeSemester.
-  ///
-  /// In en, this message translates to:
-  /// **'Whole semester'**
-  String get studyWholeSemester;
-
   /// No description provided for @studyNoSessions.
   ///
   /// In en, this message translates to:
   /// **'No sessions yet'**
   String get studyNoSessions;
-
-  /// No description provided for @courseStudied.
-  ///
-  /// In en, this message translates to:
-  /// **'{label} {time}'**
-  String courseStudied(String label, String time);
-
-  /// No description provided for @courseNotStudiedToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Not studied today'**
-  String get courseNotStudiedToday;
-
-  /// No description provided for @courseWeekProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'{done} of {goal} this week'**
-  String courseWeekProgress(String done, String goal);
-
-  /// No description provided for @courseDayProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'{done} of {goal} today'**
-  String courseDayProgress(String done, String goal);
 
   /// No description provided for @courseDeleteTitle.
   ///
@@ -3999,12 +3837,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not yet today'**
   String get homeNotStudiedToday;
-
-  /// No description provided for @homeStartStreak.
-  ///
-  /// In en, this message translates to:
-  /// **'Study today to start your streak'**
-  String get homeStartStreak;
 
   /// No description provided for @homeEdit.
   ///
@@ -5020,12 +4852,6 @@ abstract class AppLocalizations {
   /// **'Invite friends'**
   String get inviteFriends;
 
-  /// No description provided for @inviteAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Invite'**
-  String get inviteAction;
-
   /// No description provided for @inviteShare.
   ///
   /// In en, this message translates to:
@@ -5223,6 +5049,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Group deleted'**
   String get groupDeleted;
+
+  /// No description provided for @courseCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get courseCompleted;
+
+  /// No description provided for @courseInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get courseInProgress;
+
+  /// No description provided for @courseNoGrade.
+  ///
+  /// In en, this message translates to:
+  /// **'No grade'**
+  String get courseNoGrade;
+
+  /// No description provided for @courseGrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade'**
+  String get courseGrade;
+
+  /// No description provided for @courseChangeGrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get courseChangeGrade;
+
+  /// No description provided for @courseRemoveGrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove grade'**
+  String get courseRemoveGrade;
+
+  /// No description provided for @courseCreditsFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Add credits first'**
+  String get courseCreditsFirst;
+
+  /// No description provided for @gradesSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the grade.'**
+  String get gradesSaveFailed;
+
+  /// No description provided for @gradesStillSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Still syncing, try again in a moment.'**
+  String get gradesStillSyncing;
+
+  /// No description provided for @addTimeDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get addTimeDate;
+
+  /// No description provided for @semesterFall.
+  ///
+  /// In en, this message translates to:
+  /// **'Fall {year}'**
+  String semesterFall(String year);
+
+  /// No description provided for @semesterSpring.
+  ///
+  /// In en, this message translates to:
+  /// **'Spring {year}'**
+  String semesterSpring(String year);
+
+  /// No description provided for @semesterSummer.
+  ///
+  /// In en, this message translates to:
+  /// **'Summer {year}'**
+  String semesterSummer(String year);
+
+  /// No description provided for @addTimeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the time.'**
+  String get addTimeFailed;
+
+  /// No description provided for @semesterAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add semester'**
+  String get semesterAdd;
+
+  /// No description provided for @semesterRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove semester'**
+  String get semesterRemove;
+
+  /// No description provided for @semesterRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{It has no courses.} =1{Its course goes with it, with grades and study time.} other{Its {count} courses go with it, with grades and study time.}}'**
+  String semesterRemoveBody(int count);
+
+  /// No description provided for @seasonSpring.
+  ///
+  /// In en, this message translates to:
+  /// **'Spring'**
+  String get seasonSpring;
+
+  /// No description provided for @seasonSummer.
+  ///
+  /// In en, this message translates to:
+  /// **'Summer'**
+  String get seasonSummer;
+
+  /// No description provided for @seasonFall.
+  ///
+  /// In en, this message translates to:
+  /// **'Fall'**
+  String get seasonFall;
 }
 
 class _AppLocalizationsDelegate

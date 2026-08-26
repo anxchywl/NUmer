@@ -26,6 +26,16 @@ bool hasAnyActiveSessionIn(AppState s) =>
   return null;
 }
 
+// from here on the running session saves the time itself
+DateTime? runningSince(AppState s) => switch (activeSessionInfo(s)) {
+  (kind: 'timer', :final id) => s.timerStart[id],
+  (kind: 'stopwatch', :final id) => s.stopwatchStart[id],
+  (kind: 'pomodoro', :final id) => s.pomodoroPhaseStart[id]?.subtract(
+    s.pomodoroPhaseElapsed[id] ?? Duration.zero,
+  ),
+  _ => null,
+};
+
 // null for a session whose course is gone
 Course? courseOfSession(AppState s, String id) =>
     s.courses.where((course) => course.id == id).firstOrNull;

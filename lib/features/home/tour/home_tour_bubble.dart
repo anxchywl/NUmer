@@ -102,7 +102,7 @@ class HomeTourBubble extends StatelessWidget {
             container: true,
             excludeSemantics: true,
             label:
-                '${l10n.homeTourTip(at, homeTourSteps)}. '
+                '${l10n.homeTourTip(at, HomeTourStep.values.length)}. '
                 '${tip.title}. ${tip.body}',
             child: HomeTourText(tip: tip),
           ),
@@ -115,7 +115,7 @@ class HomeTourBubble extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final material = MaterialLocalizations.of(context);
     final step = tour.told.$1;
-    final leading = step == HomeTourStep.streak
+    final leading = step == HomeTourStep.widgets
         ? _skip(context, scheme, l10n.skip)
         : _arrowButton(
             Icons.arrow_back_rounded,

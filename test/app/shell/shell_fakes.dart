@@ -13,6 +13,7 @@ import 'package:numer_app/core/notifications/notification_permission.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/course.dart';
+import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/home/home.dart';
@@ -24,6 +25,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/home/home_fakes.dart' show habit;
 import '../../features/news/news_fakes.dart' show FakeFeed;
+import '../../features/gradus/grades_screen_fakes.dart';
 
 class _FakeUser implements User {
   @override
@@ -60,9 +62,6 @@ class FakeShellState extends ChangeNotifier implements AppState {
 
   @override
   Uint8List? get profileAvatarImage => null;
-
-  @override
-  HomeSummaryRange get homeSummaryRange => HomeSummaryRange.off;
 
   @override
   int get streakCount => 0;
@@ -191,6 +190,7 @@ Future<void> pumpShell(
         ChangeNotifierProvider<SyncService>(create: (_) => _FakeSync()),
         Provider<GroupService>(create: (_) => _FakeGroups()),
         Provider<GroupInvites>.value(value: invites),
+        ChangeNotifierProvider<GradesStore>(create: (_) => noGrades()),
         Provider<HabitService>(create: (_) => _FakeHabits()),
         Provider<ModuleSession>(
           create: (_) => ModuleSession(

@@ -9,6 +9,9 @@ import 'package:numer_app/core/data/grade_storage.dart';
 
 import 'grades_overview.dart';
 import 'hive_transcript_reader.dart';
+import 'letter_writer.dart';
+import 'semester_writer.dart';
+import 'term.dart';
 
 // a pull writes many records at once and should redraw a widget once
 const _batchWindow = Duration(milliseconds: 50);
@@ -22,6 +25,7 @@ class GradesStore extends ChangeNotifier {
   }
 
   static const _reader = HiveTranscriptReader(gradusScale);
+  static const _writer = LetterWriter(_reader);
 
   final SharedPreferences _prefs;
   final AppState _state;
@@ -58,6 +62,65 @@ class GradesStore extends ChangeNotifier {
         : _prefs.setDouble(_targetKey(uid), target);
     _refresh();
     await written;
+  }
+
+  // null takes the letter away, a refused change writes nothing
+  Future<LetterSaved> setLetter(
+    String uid,
+    String courseId,
+    String? letter, {
+    required String newSemesterName,
+  }) async {
+    final saved = await _writer.save(
+      uid: uid,
+      courseId: courseId,
+      letter: letter,
+      currentSemesterId: overview(uid).current?.id,
+      newSemesterName: newSemesterName,
+    );
+    if (saved == LetterSaved.done) _refresh();
+    return saved;
+  }
+
+  // null once another account is open
+  Future<String?> addSemester(String uid, Term term, String name) async {
+    if (GradeStorage.openUid != uid) return null;
+    if (overview(uid).current case final current?) {
+      await SemesterWriter.pin(
+        _state.courses.map((course) => course.id),
+        current.id,
+      );
+      if (GradeStorage.openUid != uid) return null;
+    }
+    final id = await SemesterWriter.add(term, name);
+    _refresh();
+    return id;
+  }
+
+  Future<void> placeCourse(
+    String uid,
+    String courseId,
+    String semesterId,
+  ) async {
+    if (GradeStorage.openUid != uid) return;
+    await SemesterWriter.pin([courseId], semesterId);
+    _refresh();
+  }
+
+  // takes the courses of the semester with it
+  Future<void> removeSemester(String uid, String semesterId) async {
+    final before = overview(uid);
+    final courses = [
+      for (final course in _state.courses)
+        if (before.isIn(semesterId, course.id)) course.id,
+    ];
+    for (final id in courses) {
+      if (GradeStorage.openUid != uid) return;
+      await _state.removeCourse(id);
+    }
+    if (GradeStorage.openUid != uid) return;
+    await GradeStorage.deleteSemester(semesterId);
+    _refresh();
   }
 
   void _open(String uid) {
@@ -108,10 +171,15 @@ class GradesStore extends ChangeNotifier {
   GradesOverview _read(String uid) {
     // not from the app state, which is empty while it reloads
     final courses = CourseStorage.storedCourses();
+    final ids = {for (final course in courses) course.id};
     return GradesOverview.of(
       _reader.read(courses),
       target: target(uid),
       colors: {for (final course in courses) course.id: course.colorValue},
+      semesterIds: {
+        for (final record in GradeStorage.courseGrades())
+          if (ids.contains(record.id)) record.id: record.semesterId,
+      },
     );
   }
 

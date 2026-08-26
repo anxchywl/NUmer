@@ -8,10 +8,8 @@ class HomeAnchors {
 
   // its events say when a tile was lifted and dropped
   final HomeGridController controller;
-  final GlobalKey streak = GlobalKey();
   final GlobalKey plus = GlobalKey();
 
-  Rect? get streakRect => _rectOf(streak);
   Rect? get plusRect => _rectOf(plus);
   Rect? tileRect(int id) => controller.screenRectOf(id);
 

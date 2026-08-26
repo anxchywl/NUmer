@@ -36,7 +36,6 @@ class Storage {
   static const _metaUserColorPresets = 'user_color_presets_v1';
   static const _metaThemeMode = 'theme_mode_v2';
   static const _metaWeekStart = 'week_start_v2';
-  static const _metaHomeSummaryRange = 'home_summary_range_v2';
   static const _metaProgressView = 'progress_view_v2';
   static const _metaQuickNotesEnabled = 'quick_notes_enabled_v2';
   static const _metaAllowNudges = 'allow_nudges_v2';
@@ -294,29 +293,6 @@ class Storage {
     await _db.putMeta(_metaWeekStart, normalized);
     final doc = _userDoc();
     doc.weekStart = normalized;
-    await _saveUser(doc, dirty: false);
-  }
-
-  static Future<String> getHomeSummaryRange() async {
-    _ensureUser();
-    final raw = _db.getMeta(_metaHomeSummaryRange);
-    const allowed = {'today', 'week', 'month', 'year', 'allTime', 'off'};
-    if (raw is String && allowed.contains(raw)) {
-      return raw;
-    }
-    final docValue = _userDoc().homeSummaryRange;
-    final normalized = allowed.contains(docValue) ? docValue : 'today';
-    await _db.putMeta(_metaHomeSummaryRange, normalized);
-    return normalized;
-  }
-
-  static Future<void> setHomeSummaryRange(String value) async {
-    _ensureUser();
-    const allowed = {'today', 'week', 'month', 'year', 'allTime', 'off'};
-    final normalized = allowed.contains(value) ? value : 'today';
-    await _db.putMeta(_metaHomeSummaryRange, normalized);
-    final doc = _userDoc();
-    doc.homeSummaryRange = normalized;
     await _saveUser(doc, dirty: false);
   }
 

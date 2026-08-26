@@ -29,6 +29,7 @@ class CourseSheet extends StatefulWidget {
     this.credits = 0,
     this.hasGrades = _never,
     this.asksLevel = false,
+    this.rows = const [],
   });
 
   final String title;
@@ -42,6 +43,9 @@ class CourseSheet extends StatefulWidget {
 
   // how much is known already, it sets the first weekly goal
   final bool asksLevel;
+
+  // what only a course that exists already has
+  final List<Widget> rows;
 
   static bool _never() => false;
 
@@ -101,6 +105,7 @@ class _CourseSheetState extends State<CourseSheet> {
                 const SizedBox(height: NumerSpace.sm),
                 _creditsRow(context),
                 if (widget.asksLevel) _levelSection(context),
+                ...widget.rows,
               ],
             ),
           ),

@@ -16,10 +16,6 @@ class HomeTourTip {
     (HomeTourStep, bool) told, {
     bool hint = false,
   }) => switch (told) {
-    (HomeTourStep.streak, _) => HomeTourTip(
-      l10n.homeTourStreakTitle,
-      l10n.homeTourStreakBody,
-    ),
     (HomeTourStep.widgets, _) => HomeTourTip(
       l10n.homeTourWidgetsTitle,
       l10n.homeTourWidgetsBody,

@@ -27,6 +27,7 @@ class HomeHeader extends StatefulWidget {
     required this.anchors,
     required this.layout,
     required this.sideInset,
+    required this.streakCount,
     required this.studiedOn,
     required this.onAdd,
     this.clock = DateTime.now,
@@ -36,6 +37,7 @@ class HomeHeader extends StatefulWidget {
   final HomeAnchors anchors;
   final HomeHeaderLayout layout;
   final double sideInset;
+  final int streakCount;
   final bool Function(DateTime day) studiedOn;
   final VoidCallback onAdd;
   final DateTime Function() clock;
@@ -57,10 +59,14 @@ class _HomeHeaderState extends State<HomeHeader> with DayWatch {
   @override
   Widget build(BuildContext context) {
     final today = clock().startOfDay;
-    final (count, hasToday) = context.select<AppState, (int, bool)>(
-      (state) => (state.streakCount, widget.studiedOn(today)),
+    final hasToday = context.select<AppState, bool>(
+      (_) => widget.studiedOn(today),
     );
-    final data = HomeStreakData(count: count, hasToday: hasToday, today: today);
+    final data = HomeStreakData(
+      count: widget.streakCount,
+      hasToday: hasToday,
+      today: today,
+    );
     return ListenableBuilder(
       listenable: widget.controller,
       builder: (context, _) => TweenAnimationBuilder<double>(
@@ -153,7 +159,6 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
                 Positioned.fill(
                   child: HomeStreakEntrance(
                     builder: (context, shown) => HomeStreak(
-                      anchor: anchors.streak,
                       data: data,
                       layout: layout,
                       width: box.maxWidth,

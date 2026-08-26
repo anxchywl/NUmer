@@ -4,6 +4,9 @@ import 'package:intl/intl.dart';
 
 const gradus.GradeScale gradusScale = gradus.FourPointScale();
 
+// an incomplete and a course in progress are still studied
+const _openLetters = {'I', 'IP'};
+
 @immutable
 class CourseResult {
   const CourseResult({
@@ -13,6 +16,9 @@ class CourseResult {
     required this.credits,
     this.letter,
     this.points,
+    this.isCompleted = false,
+    this.isChosen = false,
+    this.hasMarks = false,
     this.colorValue,
   });
 
@@ -25,6 +31,15 @@ class CourseResult {
   // null when the letter carries no weight in the gpa
   final double? points;
 
+  // the final letter was given, so the course takes no more study time
+  final bool isCompleted;
+
+  // a letter was picked, one that comes from marked work alone was not
+  final bool isChosen;
+
+  // marked work decides which letter with points it is
+  final bool hasMarks;
+
   final int? colorValue;
 
   @override
@@ -36,11 +51,24 @@ class CourseResult {
       other.credits == credits &&
       other.letter == letter &&
       other.points == points &&
+      other.isCompleted == isCompleted &&
+      other.isChosen == isChosen &&
+      other.hasMarks == hasMarks &&
       other.colorValue == colorValue;
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, code, credits, letter, points, colorValue);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    code,
+    credits,
+    letter,
+    points,
+    isCompleted,
+    isChosen,
+    hasMarks,
+    colorValue,
+  );
 }
 
 @immutable
@@ -85,6 +113,7 @@ class GradesOverview {
     this.cgpa,
     this.credits = 0,
     this.target,
+    this.semesterIds = const {},
   });
 
   // the figures are gradus's own, this only arranges them
@@ -92,7 +121,14 @@ class GradesOverview {
     gradus.Transcript transcript, {
     double? target,
     Map<String, int> colors = const {},
+    Map<String, String>? semesterIds,
   }) {
+    final known = {for (final semester in transcript.semesters) semester.id};
+    final placed = {
+      for (final course in transcript.courses) course.id: course.semesterId,
+      for (final MapEntry(:key, :value) in (semesterIds ?? const {}).entries)
+        if (known.contains(value)) key: value,
+    };
     final semesters = [
       for (final semester in transcript.orderedSemesters)
         _semester(semester, transcript.coursesIn(semester.id), colors),
@@ -102,11 +138,12 @@ class GradesOverview {
       semesters: semesters,
       // one prepared early has no courses yet
       current:
-          semesters.where((s) => s.courses.isNotEmpty).firstOrNull ??
+          semesters.where((s) => placed.containsValue(s.id)).firstOrNull ??
           semesters.firstOrNull,
       cgpa: all.value,
       credits: all.attemptedCredits,
       target: target,
+      semesterIds: placed,
     );
   }
 
@@ -119,12 +156,29 @@ class GradesOverview {
   final double credits;
   final double? target;
 
+  // by course, also the ones the calculator leaves out for having no credits
+  final Map<String, String> semesterIds;
+
+  CourseResult? courseResult(String courseId) => semesters
+      .expand((semester) => semester.courses)
+      .where((course) => course.id == courseId)
+      .firstOrNull;
+
+  Set<String> get completedCourseIds => {
+    for (final semester in semesters)
+      for (final course in semester.courses)
+        if (course.isCompleted) course.id,
+  };
+
   // courses without a grade record belong to no semester and are not here
   Set<String> get courseIdsOutsideCurrentSemester => {
-    for (final semester in semesters)
-      if (semester.id != current?.id)
-        for (final course in semester.courses) course.id,
+    for (final MapEntry(:key, :value) in semesterIds.entries)
+      if (value != current?.id) key,
   };
+
+  // a course without a record is studied now
+  bool isIn(String semesterId, String courseId) =>
+      (semesterIds[courseId] ?? current?.id) == semesterId;
 
   @override
   bool operator ==(Object other) =>
@@ -133,12 +187,22 @@ class GradesOverview {
       other.current == current &&
       other.cgpa == cgpa &&
       other.credits == credits &&
-      other.target == target;
+      other.target == target &&
+      mapEquals(other.semesterIds, semesterIds);
 
   @override
-  int get hashCode =>
-      Object.hash(Object.hashAll(semesters), current, cgpa, credits, target);
+  int get hashCode => Object.hash(
+    Object.hashAll(semesters),
+    current,
+    cgpa,
+    credits,
+    target,
+    semesterIds.length,
+  );
 }
+
+bool _isCompleted(gradus.Course course) =>
+    course.grade != null && !_openLetters.contains(course.grade!.letter);
 
 SemesterResult _semester(
   gradus.Semester semester,
@@ -164,9 +228,21 @@ CourseResult _course(gradus.Course course, int? colorValue) {
     credits: course.credits,
     letter: result.grade?.letter,
     points: result.weighsOnGpa ? result.grade!.qualityPoints : null,
+    isCompleted: _isCompleted(course),
+    isChosen: course.grade != null,
+    hasMarks: result.currentPercentage != null,
     colorValue: colorValue,
   );
 }
+
+// from the best to the ones that carry no points
+List<({String letter, double? points})> finalLetters() => [
+  for (final grade in gradusScale.grades)
+    (
+      letter: grade.letter,
+      points: grade.countsTowardGpa ? grade.qualityPoints : null,
+    ),
+];
 
 // two gpas are compared as they are printed, so a shown gap always adds up
 int gpaHundredths(double gpa) =>

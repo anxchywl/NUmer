@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/courses/courses.dart';
+import 'package:numer_app/features/home/header/home_streak.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/features/study/study.dart';
 
@@ -66,13 +67,63 @@ void main() {
     expect(find.byType(ShellAvatarButton), findsOneWidget);
   });
 
-  testWidgets('the header without a streak invites to start one', (
+  testWidgets('the header without a streak shows only the date', (
     tester,
   ) async {
     await HomeHarness().pump(tester);
 
     expect(find.text('Studied today'), findsNothing);
-    expect(find.text('Study today to start your streak'), findsOneWidget);
+    expect(find.byType(HomeStreak), findsOneWidget);
+    expect(find.textContaining('streak'), findsNothing);
+  });
+
+  double gridTop(WidgetTester tester) =>
+      tester.getTopLeft(find.text('today small')).dy;
+
+  testWidgets('a first streak grows the header, a lost one leaves it', (
+    tester,
+  ) async {
+    final home = HomeHarness();
+    await home.pump(tester);
+    final before = gridTop(tester);
+
+    home.state.setStreak(1);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(gridTop(tester), inExclusiveRange(before, before + 32));
+    await tester.pumpAndSettle();
+    expect(gridTop(tester), before + 32);
+    expect(find.text('1'), findsOneWidget);
+
+    home.state.setStreak(0);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(find.text('0'), findsNothing);
+    expect(find.text('1'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(gridTop(tester), before);
+    expect(find.text('1'), findsNothing);
+  });
+
+  testWidgets('a streak started under a page waits for home', (tester) async {
+    final home = HomeHarness();
+    await home.pump(tester);
+    final before = gridTop(tester);
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    navigator.push(
+      DialogRoute<void>(
+        context: navigator.context,
+        builder: (_) => const Text('over home'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    home.state.setStreak(1);
+    await tester.pumpAndSettle();
+    expect(gridTop(tester), before);
+
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(gridTop(tester), before + 32);
   });
 
   for (final (name, sync, shown) in [

@@ -17,6 +17,7 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../gradus/grades_screen_fakes.dart';
 import '../news/news_fakes.dart';
 import 'home_fakes.dart';
 
@@ -84,6 +85,7 @@ class HomeHarness {
           ChangeNotifierProvider<AppState>.value(value: state),
           ChangeNotifierProvider<SyncService>.value(value: sync),
           ChangeNotifierProvider<AuthController>.value(value: auth),
+          ...gradeProviders(),
           ChangeNotifierProvider<HomeLayoutStore>.value(value: layout),
           Provider<HabitService>.value(value: habits),
           Provider<ModuleSession>.value(value: session),

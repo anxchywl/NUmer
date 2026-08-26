@@ -11,23 +11,23 @@ void main() {
   late TourHarness tour;
   setUp(() => tour = TourHarness());
 
-  testWidgets('it points at the streak first and moves on with the arrows', (
+  testWidgets('it points at the widgets first and moves on with the arrows', (
     tester,
   ) async {
     await tour.pump(tester);
     await tour.open(tester);
-    expect(find.text('Your streak'), findsOneWidget);
+    expect(find.text('Your widgets'), findsOneWidget);
     expect(find.text('Skip'), findsOneWidget);
     expect(find.byTooltip('Back'), findsNothing);
 
     await tester.tap(find.byTooltip('Continue'));
     await waitTour(tester);
-    expect(find.text('Your widgets'), findsOneWidget);
+    expect(find.text('Make Home yours'), findsOneWidget);
     expect(find.text('Skip'), findsNothing);
 
     await tester.tap(find.byTooltip('Back'));
     await waitTour(tester);
-    expect(find.text('Your streak'), findsOneWidget);
+    expect(find.text('Your widgets'), findsOneWidget);
     expect(tour.seen(), isFalse);
   });
 
@@ -39,12 +39,12 @@ void main() {
 
     await tester.tapAt(const Offset(300, 600));
     await waitTour(tester);
-    expect(find.text('Your streak'), findsOneWidget);
+    expect(find.text('Your widgets'), findsOneWidget);
     expect(tour.home.opened, isEmpty);
 
-    await tester.tapAt(const Offset(60, 90));
+    await tester.tapAt(tour.home.tile(tester, 1).center);
     await waitTour(tester);
-    expect(find.text('Your widgets'), findsOneWidget);
+    expect(find.text('Make Home yours'), findsOneWidget);
   });
 
   testWidgets('skip closes it for good', (tester) async {
@@ -233,7 +233,7 @@ void main() {
     await tour.pump(tester);
     await tour.open(tester);
     expect(
-      find.semantics.byLabel(RegExp(r'^Tip 1 of 4\. Your streak\.')),
+      find.semantics.byLabel(RegExp(r'^Tip 1 of 3\. Your widgets\.')),
       findsOneWidget,
     );
     // the page under it is not read
@@ -246,14 +246,12 @@ void main() {
     );
     act('Continue');
     await waitTour(tester);
-    act('Continue');
-    await waitTour(tester);
     act('Move this widget for me');
     await waitTour(tester, 15);
     expect(tour.home.kinds.first, 'habits');
-    expect(focused, hasLength(4));
+    expect(focused, hasLength(3));
     expect(
-      find.semantics.byLabel(RegExp(r'^Tip 4 of 4\. Add a widget\.')),
+      find.semantics.byLabel(RegExp(r'^Tip 3 of 3\. Add a widget\.')),
       findsOneWidget,
     );
     act('Add widget');

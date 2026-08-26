@@ -21,6 +21,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../time_zones/session_storage.dart';
+import '../../gradus/grades_screen_fakes.dart';
 import '../home_fakes.dart';
 import 'face_harness.dart';
 
@@ -98,6 +99,7 @@ void main() {
         ChangeNotifierProvider<AppState>.value(value: state),
         ChangeNotifierProvider<SyncService>.value(value: sync),
         ChangeNotifierProvider<AuthController>.value(value: auth),
+        ...gradeProviders(),
         ChangeNotifierProvider<UpcomingStore>(
           create: (_) => UpcomingStore(prefs, cancelNotification: (_) async {}),
         ),

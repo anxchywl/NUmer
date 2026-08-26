@@ -76,12 +76,14 @@ Future<StudySessions> loadSessions({
   String? courseId,
   DateTime? from,
   DateTime? to,
+  bool Function(String courseId)? includes,
 }) async {
   final stored = await Storage.listSessions();
   return StudySessions([
     for (final record in stored)
       if (_session(record) case final session
           when (courseId == null || session.courseId == courseId) &&
+              (includes == null || includes(session.courseId)) &&
               (from == null || session.end.isAfter(from)) &&
               (to == null || session.start.isBefore(to)))
         session,

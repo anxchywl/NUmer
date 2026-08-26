@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart' hide group;
 import 'package:numer_app/core/links/invite_inbox.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/groups/widgets/group_section.dart';
+import 'package:numer_app/features/groups/widgets/leaderboard/leaderboard_board.dart';
+import 'package:numer_app/shared/widgets/mode_switch.dart';
 
 import 'groups_harness.dart';
 
@@ -41,6 +43,23 @@ void main() {
     await tester.tap(find.byIcon(Icons.person_add_alt_outlined));
     await settle(tester);
     expect(find.text('numer.web.app/g/k7Qm2XpA'), findsOneWidget);
+  });
+
+  testWidgets('the periods stay at the top whatever the group size', (
+    tester,
+  ) async {
+    final groups = FakeGroups()..theGroup.value = aGroup(memberCount: 1);
+    rankAll(groups, [student('me', 0)]);
+    await pumpGroups(tester, groups);
+    final periods = tester.getRect(find.byType(ModeSwitch));
+    final small = tester.getRect(find.byType(LeaderboardBoard));
+    expect(periods.top, lessThan(140));
+    expect(small.top - periods.bottom, inInclusiveRange(24, 60));
+
+    rankAll(groups, [for (var i = 0; i < 9; i++) student('s$i', 90 - i)]);
+    await settle(tester);
+    expect(tester.getRect(find.byType(ModeSwitch)), periods);
+    expect(tester.getRect(find.byType(LeaderboardBoard)).top, small.top);
   });
 
   testWidgets('a second group keeps its own name and board', (tester) async {

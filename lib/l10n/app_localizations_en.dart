@@ -111,9 +111,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weekStartsOn => 'Week starts on';
 
   @override
-  String get displayTotalStudyTime => 'Study time per course';
-
-  @override
   String get displayProgressBar => 'Progress bar';
 
   @override
@@ -219,9 +216,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteAccountHoldConfirmDetail =>
       'Hold Delete for 5 seconds to continue.';
-
-  @override
-  String get studyTimePeriod => 'Period';
 
   @override
   String get deleteAccountPermanent =>
@@ -343,9 +337,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courseAnalysis => 'Course analysis';
 
   @override
-  String get noCoursesAvailable => 'No courses available.';
-
-  @override
   String get selectCourse => 'Select course';
 
   @override
@@ -366,7 +357,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weekly => 'Weekly';
 
   @override
-  String get noCoursesYet => 'No courses yet';
+  String get studyNothingYet => 'Nothing yet';
 
   @override
   String get chooseACourse => 'Choose a course';
@@ -411,21 +402,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalsUpdated => 'Goals updated';
-
-  @override
-  String get studiedToday => 'Studied today';
-
-  @override
-  String get studiedThisWeek => 'Studied this week';
-
-  @override
-  String get studiedThisMonth => 'Studied this month';
-
-  @override
-  String get studiedThisYear => 'Studied this year';
-
-  @override
-  String get studiedOverall => 'Studied overall';
 
   @override
   String get timer => 'timer';
@@ -690,9 +666,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupCodeCopied => 'Copied';
 
   @override
-  String get groupAlone => 'Nobody else is here yet';
-
-  @override
   String get groupNudgeTooSoon =>
       'You already nudged this person. Try again later.';
 
@@ -750,12 +723,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get administrator => 'Admin';
-
-  @override
-  String get memberLabel => 'Member';
 
   @override
   String get unableToLoadGroup => 'Unable to load group data';
@@ -843,18 +810,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorLoadingLeaderboard => 'Could not load the leaderboard.';
 
   @override
-  String get courseHiddenFromLeaderboard =>
-      'Course is hidden from the leaderboard.';
-
-  @override
-  String get courseVisibleInLeaderboard =>
-      'Course is visible in the leaderboard.';
-
-  @override
-  String get hideFromLeaderboard => 'Hide from Leaderboard';
-
-  @override
-  String get unhideFromLeaderboard => 'Unhide from Leaderboard';
+  String get hideFromLeaderboard => 'Hide from leaderboards';
 
   @override
   String get noDataAvailable => 'No data available for this period';
@@ -1033,13 +989,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get makeAdminTooltip => 'Make admin';
 
   @override
-  String get cannotEnterFutureTime => 'You cannot enter future time.';
-
-  @override
-  String get startTimeLaterThanEndTime =>
-      'Start time can’t be later than end time.';
-
-  @override
   String timeAddedToCourse(String courseName) {
     return 'Time added to $courseName';
   }
@@ -1055,9 +1004,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get thisYearShort => 'This year';
-
-  @override
-  String get overall => 'All time';
 
   @override
   String get dayGoalLabel => 'Day goal';
@@ -1131,15 +1077,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The rounds start over. Your time is saved.';
 
   @override
-  String get timeFormatHint => 'HH:MM:SS';
-
-  @override
   String get addCourseFirst => 'Add a course first';
-
-  @override
-  String invalidTimeFormat(String format) {
-    return 'Enter times as $format';
-  }
 
   @override
   String get signIn => 'Sign in';
@@ -1246,19 +1184,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get skip => 'Skip';
 
   @override
-  String get noStreakYet => 'No streak yet';
-
-  @override
   String homeTourTip(int step, int total) {
     return 'Tip $step of $total';
   }
-
-  @override
-  String get homeTourStreakTitle => 'Your streak';
-
-  @override
-  String get homeTourStreakBody =>
-      'Each day you study adds one. Your first session starts it.';
 
   @override
   String get homeTourWidgetsTitle => 'Your widgets';
@@ -2102,28 +2030,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studyCoursesTitle => 'Courses';
 
   @override
-  String get studyWholeSemester => 'Whole semester';
-
-  @override
   String get studyNoSessions => 'No sessions yet';
-
-  @override
-  String courseStudied(String label, String time) {
-    return '$label $time';
-  }
-
-  @override
-  String get courseNotStudiedToday => 'Not studied today';
-
-  @override
-  String courseWeekProgress(String done, String goal) {
-    return '$done of $goal this week';
-  }
-
-  @override
-  String courseDayProgress(String done, String goal) {
-    return '$done of $goal today';
-  }
 
   @override
   String courseDeleteTitle(String name) {
@@ -2260,9 +2167,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeNotStudiedToday => 'Not yet today';
-
-  @override
-  String get homeStartStreak => 'Study today to start your streak';
 
   @override
   String get homeEdit => 'Edit Home';
@@ -2929,9 +2833,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inviteFriends => 'Invite friends';
 
   @override
-  String get inviteAction => 'Invite';
-
-  @override
   String get inviteShare => 'Share link';
 
   @override
@@ -3045,4 +2946,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupDeleted => 'Group deleted';
+
+  @override
+  String get courseCompleted => 'Completed';
+
+  @override
+  String get courseInProgress => 'In progress';
+
+  @override
+  String get courseNoGrade => 'No grade';
+
+  @override
+  String get courseGrade => 'Grade';
+
+  @override
+  String get courseChangeGrade => 'Change';
+
+  @override
+  String get courseRemoveGrade => 'Remove grade';
+
+  @override
+  String get courseCreditsFirst => 'Add credits first';
+
+  @override
+  String get gradesSaveFailed => 'Could not save the grade.';
+
+  @override
+  String get gradesStillSyncing => 'Still syncing, try again in a moment.';
+
+  @override
+  String get addTimeDate => 'Date';
+
+  @override
+  String semesterFall(String year) {
+    return 'Fall $year';
+  }
+
+  @override
+  String semesterSpring(String year) {
+    return 'Spring $year';
+  }
+
+  @override
+  String semesterSummer(String year) {
+    return 'Summer $year';
+  }
+
+  @override
+  String get addTimeFailed => 'Could not save the time.';
+
+  @override
+  String get semesterAdd => 'Add semester';
+
+  @override
+  String get semesterRemove => 'Remove semester';
+
+  @override
+  String semesterRemoveBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Its $count courses go with it, with grades and study time.',
+      one: 'Its course goes with it, with grades and study time.',
+      zero: 'It has no courses.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seasonSpring => 'Spring';
+
+  @override
+  String get seasonSummer => 'Summer';
+
+  @override
+  String get seasonFall => 'Fall';
 }

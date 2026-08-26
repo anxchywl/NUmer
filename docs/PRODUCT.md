@@ -33,8 +33,9 @@ the server deploys that go with it ([status](numer2/STATUS.md),
 
 ### Widgets — `home`
 
-- The header shows the study streak and whether today had study. A sync line appears only when
-  offline or after a failed sync. A running session shows its bar.
+- The header shows the study streak and whether today had study, and only the date without a
+  streak. A sync line appears only when offline or after a failed sync. A running session shows
+  its bar.
 - Below it is a grid of widgets: today's study, habits, upcoming, this week, study group, GPA
   and news, each in three sizes. A new account starts with the first four. GPA is there only
   while its module is visible.
@@ -42,8 +43,8 @@ the server deploys that go with it ([status](numer2/STATUS.md),
   them and adds new ones from a sheet. A widget can be on Home more than once.
 - The layout is kept per account on this device and does not sync.
 - Pulling down syncs and refreshes the news.
-- After the first start of a new account a short tour shows Home in four steps: the streak, the
-  widgets, holding and moving one widget, and the plus that adds more. The third step waits for a
+- After the first start of a new account a short tour shows Home in three steps: the
+  widgets, holding and moving one widget, and the plus that adds more. The second step waits for a
   real move, or its screen reader action; the last ends when the plus opens the sheet. Skip, on
   the first step, or the system back button ends it for good.
 - A tour that was cut off by closing the app, by a tapped notification or by another account
@@ -108,18 +109,22 @@ the server only, so a device that still shows it brings it back when it is edite
 
 ## Study
 
-The Study tab — `study` — holds the running session, the GPA of the semester, the course list and
-statistics under it, with History and an add-course action in the header. GPA opens the calculator.
-GPA and statistics appear once there is something to show. The title names the semester; tapping
-it opens a line of all semesters, and an earlier one shows its GPA, courses and study time. Other
-visible study modules are rows at the bottom.
+The Study tab — `study` — holds the running session, the GPA of the semester and the course list,
+with Statistics and an add-course action in the header. GPA opens the calculator and appears once
+there is something to show. The title names the semester; tapping it opens a line of all semesters,
+where one is added or removed, and another one shows its GPA and courses. Removing a semester also
+deletes its courses with their grades and study time. A course added while a semester is shown
+belongs to it. Other visible study modules are rows at the bottom.
 
-A course opens as a pop-up with its timer. It also edits, deletes and hides the course, except
-while it is running, and closes by itself when the course is deleted on another device. Its
-sessions are in History, its grades only in the GPA calculator.
+A course opens as a pop-up with its timer and its final grade. A course with a final grade is
+completed: it takes no timer, no added time and no part of the daily goal until the grade is
+removed. Its past sessions stay. A letter of marked work alone does not complete a course. The
+pop-up also edits and deletes the course, except while it is running, and closes by itself
+when the course is deleted on another device.
 
-While GPA is visible, the list leaves out courses graded in another semester than the current one.
-They stay in the calculator. The current semester is the newest one that has courses.
+While GPA is visible, the list leaves out courses of another semester than the current one.
+The title leads to them. A course without a semester counts to the current one, and stays there
+when a new semester is added. The current semester is the newest one that has courses.
 
 ### Courses and goals — `courses`
 
@@ -140,7 +145,7 @@ leaderboards; see [Who can see what](#who-can-see-what) for what hiding covers.
 ### Statistics — `stats`
 
 Study time by week, month or year: the total against the period before, bars and time per
-course. It is a section of the Study tab. A touched column shows the time and the courses of that
+course. It opens from the header of Study and counts only the courses of the semester shown there. A touched column shows the time and the courses of that
 day, or of that month in a year.
 
 Shared statistics count a session only from its own day, at most 24 hours a day and the newest
@@ -152,8 +157,9 @@ the neighbouring day.
 
 ### History and export — `history`
 
-Past sessions, opened from Study or from a day in Statistics. Notes can be edited, sessions
-added by hand or deleted. Sessions export to an `.ics` calendar file from Settings.
+Past sessions of the same semester, opened from Statistics. Notes can be edited, sessions added by
+hand or deleted. Adding is gone once every course of the semester is completed. A session whose
+course is missing is listed in the current semester. Sessions export to an `.ics` calendar file from Settings.
 
 ### Course analysis — `ai_analysis`
 
@@ -197,7 +203,6 @@ A study module, shown when switched on for you.
   the time stored on the phone. The others see them after their next session.
 - **Member stats:** tapping a member shows their avatar, major, study goal, contact if they
   filled it in, and time per course for the chosen period, without hidden courses.
-- **Alone in a group:** a line under the podium offers to invite friends.
 - **Nudges:** a member can send another a push message in the recipient's language, at most one
   per person per hour and 30 a day. A finger that cannot be
   used says why when it is tapped. Recipients can turn nudges off in Settings. Signing out removes
@@ -262,7 +267,7 @@ Shown when switched on for you.
 - Identity row with sign out and sync now.
 - Profile: avatar, name, major, study goal and contact.
 - Appearance (light, system, dark) and accent colour; language and week start.
-- Study time period per course and goal progress bar options.
+- Goal progress bar options.
 - Notifications: study sessions, group nudges and campus reminders.
 - Switch: quick notes.
 - Calendar export.

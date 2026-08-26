@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -8,16 +10,15 @@ import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
-import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
-import 'package:numer_app/features/stats/stats.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 
 import 'course_sheet.dart';
+import 'semester_actions.dart';
 import 'semester_chooser.dart';
+import 'statistics_screen.dart';
 import 'study_grades.dart';
-import 'semester_study.dart';
 import 'study_sections.dart';
 
 const _sidePadding = 18.0;
@@ -37,14 +38,17 @@ class StudyScreen extends StatefulWidget {
 }
 
 class _StudyScreenState extends State<StudyScreen>
-    with
-        StudyLoader<StudyScreen, StudySessions>,
-        SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin {
   // only looked at here, the current semester stays what it is
   String? _semesterId;
   String? _shownId;
   bool _isChoosing = false;
+
+  // choosers over the header, one that folds still draws the plus
+  int _covers = 0;
   final _header = GlobalKey();
+  final _statistics = GlobalKey();
+  final _add = GlobalKey();
 
   late final AnimationController _turn;
   late final CurvedAnimation _arrival;
@@ -60,9 +64,6 @@ class _StudyScreenState extends State<StudyScreen>
     );
     _arrival = CurvedAnimation(parent: _turn, curve: NumerMotion.enter);
   }
-
-  @override
-  Future<StudySessions> loadStudy(AppState state) => loadSessions();
 
   @override
   void dispose() {
@@ -83,38 +84,89 @@ class _StudyScreenState extends State<StudyScreen>
       grades?.semesters.where((s) => s.id == _semesterId).firstOrNull ??
       grades?.current;
 
-  bool _isOver(GradesOverview? grades) =>
-      _hasGrades(grades) && _semester(grades)?.id != grades?.current?.id;
+  // the ones after the current semester are only prepared
+  bool _isEarlier(GradesOverview grades) {
+    int place(SemesterResult? semester) =>
+        grades.semesters.indexWhere((s) => s.id == semester?.id);
+    return place(_semester(grades)) > place(grades.current);
+  }
 
-  // one prepared early has nothing to show yet
-  List<SemesterResult> _choices(GradesOverview grades) => [
-    for (final semester in grades.semesters)
-      if (semester.courses.isNotEmpty || semester.id == grades.current?.id)
-        semester,
-  ];
-
-  SemesterStudy _studyOf(SemesterResult semester) => SemesterStudy.of(
-    study ?? const StudySessions([]),
-    {for (final course in semester.courses) course.id},
-  );
+  Rect _placeOf(GlobalKey key) {
+    final box = key.currentContext!.findRenderObject()! as RenderBox;
+    return box.localToGlobal(Offset.zero) & box.size;
+  }
 
   Future<void> _choose(
     List<SemesterResult> choices,
-    SemesterResult semester,
+    SemesterResult? semester,
   ) async {
     final header = _header.currentContext?.findRenderObject();
     final top = header is RenderSliver ? header.geometry?.paintExtent : null;
     if (_isChoosing || top == null) return;
-    _shownId = semester.id;
-    setState(() => _isChoosing = true);
+    _shownId = semester?.id;
+    setState(() {
+      _isChoosing = true;
+      _covers++;
+    });
     await showSemesterChooser(
       context,
       top: top,
+      actions: (remove: _placeOf(_statistics), add: _placeOf(_add)),
       semesters: choices,
-      chosen: semester.id,
+      chosen: semester?.id,
       onPick: (id) => _show(id, choices),
+      onAdd: _addSemester,
+      onRemove: _removeSemester,
+      onGone: () {
+        if (mounted) setState(() => _covers--);
+      },
     );
     if (mounted) setState(() => _isChoosing = false);
+  }
+
+  Future<void> _addSemester(Term term) async {
+    final name = term.name(AppLocalizations.of(context)!);
+    final store = context.read<GradesStore>();
+    final id = await store.addSemester(readGradesUid(context), term, name);
+    if (!mounted || id == null) return;
+    setState(() => _semesterId = id);
+    if (!MediaQuery.disableAnimationsOf(context)) _turn.forward(from: 0);
+  }
+
+  Future<void> _removeSemester(String id) async {
+    final l10n = AppLocalizations.of(context)!;
+    final uid = readGradesUid(context);
+    final store = context.read<GradesStore>();
+    final grades = store.overview(uid);
+    final semester = grades.semesters.where((s) => s.id == id).firstOrNull;
+    if (semester == null) return;
+    final courses = context.read<AppState>().courses;
+    final isSure = await showNumerConfirm(
+      context,
+      title: l10n.courseDeleteTitle(semesterTitle(l10n, semester)),
+      body: l10n.semesterRemoveBody(
+        courses.where((course) => grades.isIn(id, course.id)).length,
+      ),
+      confirmLabel: l10n.delete,
+      destructive: true,
+    );
+    if (!isSure || !mounted) return;
+    await store.removeSemester(uid, id);
+    if (mounted) setState(() => _semesterId = null);
+  }
+
+  // a course added while looking at a semester belongs to it
+  void _addCourse(SemesterResult? semester) {
+    final store = context.read<GradesStore>();
+    final uid = readGradesUid(context);
+    unawaited(
+      showAddCourseSheet(
+        context,
+        onAdded: semester == null
+            ? null
+            : (id) => store.placeCourse(uid, id, semester.id),
+      ),
+    );
   }
 
   void _show(String id, List<SemesterResult> choices) {
@@ -143,23 +195,38 @@ class _StudyScreenState extends State<StudyScreen>
       state.courses,
       isVisible: gpa != null,
     );
-    final isOver = hasCourses && _isOver(grades.overview);
+    // an account that is still loading has no courses either
+    final isEmpty = hasCourses
+        ? !state.courses.any((c) => grades.includes(_semesterId, c.id))
+        : state.isHydrated;
     return Scaffold(
       body: CustomScrollView(
         slivers: [
           ShellHeader(
             key: _header,
-            title: _title(l10n, hasCourses ? grades.overview : null),
+            title: _title(l10n, grades.overview),
             actions: [
-              NumerIconAction(
-                icon: const Icon(Icons.history),
-                tooltip: l10n.history,
-                onPressed: () => _open(const HistoryScreen()),
+              HeaderActionSlot(
+                key: _statistics,
+                isAway: _isChoosing,
+                child: NumerIconAction(
+                  icon: const Icon(Icons.bar_chart_rounded),
+                  tooltip: l10n.statistics,
+                  onPressed: () =>
+                      _open(StatisticsScreen(semesterId: _semesterId)),
+                ),
               ),
-              NumerIconAction(
-                icon: const Icon(Icons.add),
-                tooltip: l10n.addCourse,
-                onPressed: () => showAddCourseSheet(context),
+              Visibility(
+                key: _add,
+                visible: _covers == 0,
+                maintainState: true,
+                maintainAnimation: true,
+                maintainSize: true,
+                child: NumerIconAction(
+                  icon: const Icon(Icons.add),
+                  tooltip: l10n.addCourse,
+                  onPressed: () => _addCourse(_semester(grades.overview)),
+                ),
               ),
             ],
           ),
@@ -169,7 +236,7 @@ class _StudyScreenState extends State<StudyScreen>
               sideInset: _sidePadding,
             ),
           ),
-          if (hasCourses)
+          if (hasCourses && !isEmpty)
             SliverFadeTransition(
               opacity: _arrival,
               sliver: SliverMainAxisGroup(
@@ -180,13 +247,7 @@ class _StudyScreenState extends State<StudyScreen>
                       child: _top(grades.overview, gpa),
                     ),
                   ),
-                  _courses(state.courses, grades, isOver: isOver),
-                  SliverToBoxAdapter(
-                    child: SlideTransition(
-                      position: _slide,
-                      child: _time(grades.overview),
-                    ),
-                  ),
+                  _courses(state.courses, grades),
                 ],
               ),
             ),
@@ -195,9 +256,14 @@ class _StudyScreenState extends State<StudyScreen>
               hasCourses && !_hasGrades(grades.overview) ? gpa : null,
             ),
           ),
-          // an account that is still loading has no courses either
-          if (!hasCourses && state.isHydrated)
-            SliverFillRemaining(hasScrollBody: false, child: _noCourses())
+          if (isEmpty)
+            SliverFadeTransition(
+              opacity: _arrival,
+              sliver: SliverFillRemaining(
+                hasScrollBody: false,
+                child: _nothing(),
+              ),
+            )
           else
             SliverPadding(
               padding: EdgeInsets.only(bottom: tabBarClearance(context)),
@@ -208,48 +274,30 @@ class _StudyScreenState extends State<StudyScreen>
   }
 
   Widget _title(AppLocalizations l10n, GradesOverview? grades) {
+    if (grades == null) return Text(l10n.navStudy);
     final semester = _semester(grades);
-    if (semester == null || !_hasGrades(grades)) return Text(l10n.navStudy);
-    final choices = _choices(grades!);
     return SemesterTitle(
       semester: semester,
       isOpen: _isChoosing,
-      onTap: choices.length < 2 ? null : () => _choose(choices, semester),
+      onTap: () => _choose(grades.semesters, semester),
     );
   }
 
-  Widget _courses(
-    List<Course> courses,
-    StudyGrades grades, {
-    required bool isOver,
-  }) {
-    final semester = isOver ? _semester(grades.overview) : null;
-    final own = {...?semester?.courses.map((course) => course.id)};
+  Widget _courses(List<Course> courses, StudyGrades grades) {
+    final l10n = AppLocalizations.of(context)!;
     return CourseListSliver(
-      hidden: semester == null
-          ? grades.earlier
-          : {
-              for (final course in courses)
-                if (!own.contains(course.id)) course.id,
-            },
-      totals: semester == null ? null : _studyOf(semester).byCourse,
+      hidden: {
+        for (final course in courses)
+          if (!grades.includes(_semesterId, course.id)) course.id,
+      },
+      marks: grades.marks(l10n),
+      unmarked: grades.overview == null
+          ? null
+          : _isEarlier(grades.overview!)
+          ? l10n.courseNoGrade
+          : l10n.courseInProgress,
       slide: _slide,
       onOpenCourse: (course) => openCourseSheet(context, course),
-    );
-  }
-
-  // where the time went, a running semester by any period
-  Widget _time(GradesOverview? grades) {
-    final past = _isOver(grades) ? _studyOf(_semester(grades)!) : null;
-    final isEmpty = past == null
-        ? study?.list.isEmpty ?? true
-        : past.total == 0;
-    if (isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(_sidePadding, 28, _sidePadding, 20),
-      child: past == null
-          ? const StudyStatistics(onOpenCourse: openCourseSheet)
-          : SemesterTimeSection(study: past),
     );
   }
 
@@ -300,7 +348,7 @@ class _StudyScreenState extends State<StudyScreen>
     );
   }
 
-  Widget _noCourses() => Padding(
+  Widget _nothing() => Padding(
     padding: EdgeInsets.fromLTRB(
       _sidePadding,
       0,
@@ -309,7 +357,7 @@ class _StudyScreenState extends State<StudyScreen>
     ),
     child: Center(
       child: Text(
-        AppLocalizations.of(context)!.noCoursesYet,
+        AppLocalizations.of(context)!.studyNothingYet,
         textAlign: TextAlign.center,
         style: context.text.heading.copyWith(
           color: Theme.of(context).colorScheme.onSurfaceVariant,
