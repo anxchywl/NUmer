@@ -48,9 +48,6 @@ List<ShellTab> buildShellTabs(
   final studyModules = modulesIn(ModuleSection.study);
   final campusModules = modulesIn(ModuleSection.campus);
   final openable = [...studyModules, ...campusModules];
-  final gpa = studyModules
-      .where((module) => module.id == gradusModule.id)
-      .firstOrNull;
   return <ShellTab>[
     ShellTab(
       destination: ShellDestination.home,
@@ -62,7 +59,9 @@ List<ShellTab> buildShellTabs(
           openStudy: () => onSelect(ShellDestination.study),
           openHabits: () => onSelect(ShellDestination.habits),
           openGroups: () => onSelect(ShellDestination.groups),
-          openGpa: gpa == null ? null : () => openModule(context, gpa),
+          openGpa: config.isModuleVisible(gpaFlag, uid)
+              ? () => onSelect(ShellDestination.study)
+              : null,
           openableModules: {for (final module in openable) module.id},
           openUpcoming: (context, item) =>
               openUpcomingItem(context, item, openable),
