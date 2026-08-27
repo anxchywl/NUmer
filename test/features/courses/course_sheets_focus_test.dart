@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../../shared/sheet_focus_harness.dart';
 import '../../time_zones/session_storage.dart';
 import '../home/home_fakes.dart';
+import 'course_form_harness.dart';
 
 Future<void> _open(
   WidgetTester tester,
@@ -29,7 +30,7 @@ void main() {
     expect(find.text('Add course'), findsNothing);
     expect(find.text('Credits'), findsNothing);
     expect(find.byType(CourseSwatches), findsNothing);
-    expect(find.text('Save'), findsNothing);
+    expect(find.byTooltip('Save'), findsNothing);
     expectAboveKeyboard(tester, fieldLabeled('Course name'));
     expectAboveKeyboard(tester, find.widgetWithText(FilledButton, 'Done'));
 
@@ -37,13 +38,13 @@ void main() {
 
     expect(find.text('Add course'), findsOneWidget);
     expect(fieldLabeled('Course name'), findsOneWidget);
-    expect(find.text('Save'), findsOneWidget);
+    expect(find.byTooltip('Save'), findsOneWidget);
   });
 
   testWidgets('edit course offers every course colour', (tester) async {
     await _open(
       tester,
-      (context) => showEditCourseDialog(context, course('a', 'Algebra')),
+      (context) => showEditForm(context, course('a', 'Algebra')),
     );
 
     for (final color in courseColorChoices) {
@@ -62,19 +63,19 @@ void main() {
   testWidgets('edit course keeps the typed name and done', (tester) async {
     await _open(
       tester,
-      (context) => showEditCourseDialog(context, course('a', 'Algebra')),
+      (context) => showEditForm(context, course('a', 'Algebra')),
     );
 
     await typeIn(tester, fieldLabeled('Course name'));
 
     expect(find.text('Edit course'), findsNothing);
     expect(find.text('Credits'), findsNothing);
-    expect(find.text('Save'), findsNothing);
+    expect(find.byTooltip('Save'), findsNothing);
     expectAboveKeyboard(tester, find.widgetWithText(FilledButton, 'Done'));
 
     await tapDone(tester);
 
     expect(find.text('Edit course'), findsOneWidget);
-    expect(find.text('Save'), findsOneWidget);
+    expect(find.byTooltip('Save'), findsOneWidget);
   });
 }

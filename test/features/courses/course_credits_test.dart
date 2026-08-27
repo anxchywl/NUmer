@@ -9,6 +9,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../../time_zones/session_storage.dart';
 import '../study/study_fakes.dart';
+import 'course_form_harness.dart';
 
 Course _course(double? credits) => Course(
   id: 'a',
@@ -31,7 +32,7 @@ Future<StudyState> _open(WidgetTester tester, double? credits) async {
     Builder(
       builder: (context) => Scaffold(
         body: TextButton(
-          onPressed: () => showEditCourseDialog(context, state.courses.single),
+          onPressed: () => showEditForm(context, state.courses.single),
           child: const Text('open'),
         ),
       ),
@@ -48,7 +49,7 @@ Future<void> _step(WidgetTester tester, String label) async {
 }
 
 Future<void> _save(WidgetTester tester) async {
-  await tester.tap(find.text('Save'));
+  await tester.tap(find.byTooltip('Save'));
   await tester.pumpAndSettle();
 }
 
