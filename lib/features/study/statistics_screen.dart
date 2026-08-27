@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/courses/courses.dart';
-import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/features/stats/stats.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
@@ -15,11 +14,8 @@ import 'study_grades.dart';
 
 const _sidePadding = 18.0;
 
-StudyGrades _watchGrades(BuildContext context) => StudyGrades.watch(
-  context,
-  context.watch<AppState>().courses,
-  isVisible: watchGrades(context) != null,
-);
+StudyGrades _watchGrades(BuildContext context) =>
+    StudyGrades.watch(context, context.watch<AppState>().courses);
 
 // where the time went, and the way to the sessions behind it
 class StatisticsScreen extends StatefulWidget {

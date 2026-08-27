@@ -1,3 +1,3 @@
-// Public surface of the study feature (the tab root, a course, the gpa page).
-export 'course_sheet.dart' show openCourseSheet;
+// Public surface of the study feature (the tab root, a course).
+export 'course_sheet.dart' show CourseSheet, openCourseSheet;
 export 'study_screen.dart';

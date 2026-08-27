@@ -1,25 +1,18 @@
 import 'package:flutter/widgets.dart';
-import 'package:provider/provider.dart';
 
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
-// what the grades change on this tab, nothing while the gpa module is hidden
+// what the grades change on this tab, nothing while grades are hidden
 class StudyGrades {
   const StudyGrades._(this.overview, this.earlier, {this.showsAll = false});
 
   static const none = StudyGrades._(null, {});
 
-  factory StudyGrades.watch(
-    BuildContext context,
-    List<Course> courses, {
-    required bool isVisible,
-  }) {
-    if (!isVisible) return none;
-    final overview = context.watch<GradesStore>().overview(
-      watchGradesUid(context),
-    );
+  factory StudyGrades.watch(BuildContext context, List<Course> courses) {
+    final overview = watchGrades(context);
+    if (overview == null) return none;
     final earlier = overview.courseIdsOutsideCurrentSemester;
     // a semester without courses of its own would leave an empty list
     final hidesAll = courses.every((course) => earlier.contains(course.id));

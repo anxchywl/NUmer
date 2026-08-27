@@ -165,6 +165,7 @@ class _StudyScreenState extends State<StudyScreen>
         onAdded: semester == null
             ? null
             : (id) => store.placeCourse(uid, id, semester.id),
+        next: (course) => CourseSheet(course: course),
       ),
     );
   }
@@ -186,15 +187,8 @@ class _StudyScreenState extends State<StudyScreen>
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final l10n = AppLocalizations.of(context)!;
-    final gpa = widget.modules
-        .where((module) => module.id == gradusModule.id)
-        .firstOrNull;
     final hasCourses = state.courses.isNotEmpty;
-    final grades = StudyGrades.watch(
-      context,
-      state.courses,
-      isVisible: gpa != null,
-    );
+    final grades = StudyGrades.watch(context, state.courses);
     // an account that is still loading has no courses either
     final isEmpty = hasCourses
         ? !state.courses.any((c) => grades.includes(_semesterId, c.id))
@@ -244,18 +238,14 @@ class _StudyScreenState extends State<StudyScreen>
                   SliverToBoxAdapter(
                     child: SlideTransition(
                       position: _slide,
-                      child: _top(grades.overview, gpa),
+                      child: _top(grades.overview),
                     ),
                   ),
                   _courses(state.courses, grades),
                 ],
               ),
             ),
-          SliverToBoxAdapter(
-            child: _modules(
-              hasCourses && !_hasGrades(grades.overview) ? gpa : null,
-            ),
-          ),
+          SliverToBoxAdapter(child: _modules()),
           if (isEmpty)
             SliverFadeTransition(
               opacity: _arrival,
@@ -301,16 +291,12 @@ class _StudyScreenState extends State<StudyScreen>
     );
   }
 
-  Widget _top(GradesOverview? grades, ModuleDescriptor? gpa) => Padding(
+  Widget _top(GradesOverview? grades) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: _sidePadding),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_hasGrades(grades) && gpa != null)
-          GpaSection(
-            semester: _semester(grades),
-            onTap: () => widget.onOpenModule(gpa),
-          ),
+        if (_hasGrades(grades)) GpaSection(semester: _semester(grades)),
         Padding(
           padding: const EdgeInsets.only(top: 20, bottom: NumerSpace.xs),
           child: Semantics(
@@ -325,8 +311,7 @@ class _StudyScreenState extends State<StudyScreen>
     ),
   );
 
-  // what has no figure yet stays reachable as a row
-  Widget _modules(ModuleDescriptor? gpa) {
+  Widget _modules() {
     final l10n = AppLocalizations.of(context)!;
     return Padding(
       // the row brings its own inset, which is a little smaller
@@ -336,13 +321,12 @@ class _StudyScreenState extends State<StudyScreen>
       child: Column(
         children: [
           for (final module in widget.modules)
-            if (module.id != gradusModule.id || module == gpa)
-              NumerRow(
-                title: module.title(l10n),
-                subtitle: module.subtitle(l10n),
-                showChevron: true,
-                onTap: () => widget.onOpenModule(module),
-              ),
+            NumerRow(
+              title: module.title(l10n),
+              subtitle: module.subtitle(l10n),
+              showChevron: true,
+              onTap: () => widget.onOpenModule(module),
+            ),
         ],
       ),
     );
