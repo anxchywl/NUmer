@@ -32,7 +32,7 @@ Study group names and descriptions are filtered on the server against a word lis
 
 Paste this with the notes above, and edit it if a module's state differs:
 
-NUmer contains four campus modules that the operator switches on remotely, per account, as each module's server is opened to students: GPA (Study → GPA, grades and GPA calculation, optional syllabus import), Events (Campus → Events, browse campus events, set reminders and submit event requests), Marketplace (Campus → Marketplace) and Piano room (Campus → Piano room, hourly booking of the campus practice room). They are switched off for most accounts at release and are opened later without an app update. The test account has GPA, Events and Marketplace switched on. Piano room is not switched on for it; we can enable it on request.
+NUmer contains four campus modules that the operator switches on remotely, per account, as each module's server is opened to students: GPA (Study → a course → the A+ icon, grades and GPA calculation, optional syllabus import), Events (Campus → Events, browse campus events, set reminders and submit event requests), Marketplace (Campus → Marketplace) and Piano room (Campus → Piano room, hourly booking of the campus practice room). They are switched off for most accounts at release and are opened later without an app update. The test account has GPA, Events and Marketplace switched on. Piano room is not switched on for it; we can enable it on request.
 
 ## Age rating
 

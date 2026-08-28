@@ -40,7 +40,7 @@ Profile information (optional apart from your name)
 
 
 Study, habit and grade data
-- Courses, including colour, credits, experience level, weekly goal and whether a course is hidden from leaderboards.
+- Courses, including colour, credits, experience level (older courses only), weekly goal and whether a course is hidden from leaderboards.
 - Study sessions: start and end time, duration, course, type (timer, stopwatch or pomodoro) and the notes you write.
 - Goals, habits, habit history and habit categories.
 - Grades: semesters, course grades, assignments, weights and scores.
@@ -93,8 +93,8 @@ AI course analysis
 Course analysis is paused. The App shows a "coming soon" screen, and no course names, study sessions or notes are sent to any AI model. Records that an earlier version of course analysis may have saved with your account stay until you delete your account.
 
 
-Syllabus import in GPA
-This is separate from course analysis and happens only when you choose a PDF or Word file to import. The file is sent to the GPA module server. The server extracts its text and sends the text to a third-party model provided by <syllabus model provider and a link to its data terms, owner fills>. Anything written in the document, including names or contact details, is part of that text. The GPA server does not save the file or the result to a database or disk; it holds the result in memory for a short time so that a repeated upload is not processed twice. Nothing is saved to your account until you save the pre-filled form. How long the model provider keeps the text, and whether it uses it for training: <model provider retention and training use, owner fills>.
+Syllabus import in a course
+This is separate from course analysis and happens only when you choose a PDF or Word file to import. The file is sent to the GPA module server. The server extracts its text and sends the text to a third-party model provided by <syllabus model provider and a link to its data terms, owner fills>. Anything written in the document, including names or contact details, is part of that text. The GPA server does not save the file or the result to a database or disk; it holds the result in memory for a short time so that a repeated upload is not processed twice. Nothing is saved to your account until you save the list of assignments. How long the model provider keeps the text, and whether it uses it for training: <model provider retention and training use, owner fills>.
 
 
 4) Campus modules
@@ -105,7 +105,7 @@ Events, Marketplace and Piano room run on their own servers and work only online
 
 GPA
 - Stores: your grades and semesters are NUmer data, as listed in section 1. The GPA server has no database. It keeps in memory, for a limited time, a count of syllabus imports per account and recent import results (see section 3).
-- Who sees it: only you can read your grades through the App. A course you add in GPA becomes a NUmer course, hidden from leaderboards, and is visible like your other courses (see section 5).
+- Who sees it: only you can read your grades through the App.
 - How long: as long as your account exists.
 
 

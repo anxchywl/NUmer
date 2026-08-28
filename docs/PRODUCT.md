@@ -18,7 +18,7 @@ the server deploys that go with it ([status](numer2/STATUS.md),
 - Five tabs: **Home, Habits, Study, Groups, Campus**. Campus appears only while at least one
   campus module is visible to the user, so otherwise there are four.
 - **Settings** is not a tab. It opens from the user's avatar in the header of every tab.
-- A **module** is a row on Study or Campus that opens a screen above the tab bar; GPA has its own section. It is shown
+- A **module** is a row on Study or Campus that opens a screen above the tab bar; GPA is part of Study and of every course. It is shown
   when switched on for you; a module that needs a server also stays hidden until its address
   is configured. Modules never add tabs, and none loads before it is opened.
 - Screens opened from a tab cover the tab bar. All of them close when the account changes.
@@ -110,13 +110,14 @@ the server only, so a device that still shows it brings it back when it is edite
 ## Study
 
 The Study tab — `study` — holds the running session, the GPA of the semester and the course list,
-with Statistics and an add-course action in the header. GPA opens the calculator and appears once
-there is something to show. The title names the semester; tapping it opens a line of all semesters,
+with Statistics and an add-course action in the header. GPA appears once there is
+something to show. The title names the semester; tapping it opens a line of all semesters,
 where one is added or removed, and another one shows its GPA and courses. Removing a semester also
 deletes its courses with their grades and study time. A course added while a semester is shown
 belongs to it. Other visible study modules are rows at the bottom.
 
-A course opens as a pop-up with its timer and its final grade. A course with a final grade is
+A course opens as a pop-up with its timer and its grades. A new one asks which of the two to start
+with, and the other stays one tap away. A course with a final grade is
 completed: it takes no timer, no added time and no part of the daily goal until the grade is
 removed. Its past sessions stay. A letter of marked work alone does not complete a course. The
 pop-up also edits and deletes the course, except while it is running, and closes by itself
@@ -128,7 +129,7 @@ when a new semester is added. The current semester is the newest one that has co
 
 ### Courses and goals — `courses`
 
-Courses with a colour, credits, experience level, weekly study-hour goal and custom order.
+Courses with a colour, credits, weekly study-hour goal and custom order.
 Courses are reordered, swiped to delete and given goals here. A course can be hidden from
 leaderboards; see [Who can see what](#who-can-see-what) for what hiding covers.
 
@@ -168,18 +169,17 @@ AI model.
 
 ### GPA — `gradus`
 
-A study module, shown when switched on for you.
+Part of Study and of every course, shown when switched on for you.
 
 - Semesters and courses with credits, assignments, weights and scores, and a letter grade on
   the NU scale; semester and cumulative GPA.
-- It uses the same courses as Study and lists those that have a grade. A course added here
-  becomes a NUmer course without a timetable, hidden from leaderboards. Removing it here keeps
-  the course.
-- Grades are kept on the device, sync to the user's own account and work offline. Changes
-  synced from another device while GPA is open show after reopening it.
+- Assignments, their scores and the final grade are set in the pop-up of the course. Each one is
+  saved at once, and together they never weigh more than 100%.
+- Grades are kept on the device, sync to the user's own account and work offline.
 - **Syllabus import** appears once a module server is configured. The chosen PDF or Word file
-  goes to that server, which extracts its text and has a third-party model read it. The result
-  pre-fills the form and nothing is saved until the user saves.
+  goes to that server, which extracts its text and has a third-party model read it. A notice says so
+  before a file is chosen. The assignments found are shown for correction and nothing is saved until
+  the user saves. Scans without text cannot be read.
 
 ## Groups
 
