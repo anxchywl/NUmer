@@ -1,7 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/app/bootstrap.dart';
+import 'package:numer_app/app/crash_hooks.dart';
 import 'package:numer_app/core/observability/crash_reporter.dart';
 
 class _RecordingReporter extends NoopCrashReporter {

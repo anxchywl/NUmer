@@ -15,7 +15,7 @@ import '../gradus/grades_screen_fakes.dart';
 import '../home/home_fakes.dart';
 
 export '../gradus/grades_screen_fakes.dart'
-    show FakeGrades, gradedCourse, noGrades;
+    show FakeGrades, FakeSyllabus, gradedCourse, noGrades;
 
 // reads its figures from the real storage, as the app state does
 class StudyState extends FakeState {
@@ -33,12 +33,16 @@ class StudyState extends FakeState {
   final deletedSessions = <String>[];
   final notes = <String, String>{};
   final hours = <String, double>{};
+  final minutes = <String, int>{};
   int reads = 0;
 
   void change(VoidCallback edit) {
     edit();
     notifyListeners();
   }
+
+  @override
+  int minutesFor(String id) => minutes[id] ?? 0;
 
   @override
   double? goalHoursForCourse(String id) => hours[id];
@@ -186,6 +190,7 @@ Future<void> pumpStudy(
   Widget home, {
   FakeGrades? grades,
   bool hasGpa = true,
+  FakeSyllabus? syllabus,
   String language = 'en',
   Brightness brightness = Brightness.light,
   double textScale = 1,
@@ -200,7 +205,7 @@ Future<void> pumpStudy(
     MultiProvider(
       providers: [
         ChangeNotifierProvider<AppState>.value(value: state),
-        ...gradeProviders(grades: grades, hasGpa: hasGpa),
+        ...gradeProviders(grades: grades, hasGpa: hasGpa, syllabus: syllabus),
         ChangeNotifierProvider<AuthController>(create: (_) => FakeAuth()),
         Provider<HabitService>(create: (_) => _Habits()),
         Provider<FirebaseAuth?>(create: (_) => _SignedIn()),

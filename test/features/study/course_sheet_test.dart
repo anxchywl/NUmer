@@ -20,7 +20,14 @@ StudyState _state() => StudyState(
 FakeGrades _grades() => grades(
   current: [gradedCourse('a')],
   earlier: [gradedCourse('old', semester: 'spring', letter: 'B+')],
-);
+)..halves.addAll({'a': CourseHalf.time, 'old': CourseHalf.time});
+
+Future<void> _openLetters(WidgetTester tester, [String icon = 'Grade']) async {
+  await tester.tap(find.byTooltip(icon));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Final grade'));
+  await tester.pumpAndSettle();
+}
 
 Future<void> _open(
   WidgetTester tester,
@@ -85,8 +92,7 @@ void main() {
     tester,
   ) async {
     await _open(tester, _state());
-    await tester.tap(find.byTooltip('Grade'));
-    await tester.pumpAndSettle();
+    await _openLetters(tester);
     expect(find.byType(CourseTimerCard), findsNothing);
 
     await tester.tap(find.text('A-'));
@@ -97,7 +103,7 @@ void main() {
 
     await tester.tap(find.text('Remove grade'));
     await tester.pumpAndSettle();
-    expect(find.byType(CourseTimerCard), findsOneWidget);
+    expect(find.text('Add assignment'), findsOneWidget);
     expect(find.text('Completed'), findsNothing);
   });
 
@@ -114,10 +120,9 @@ void main() {
   });
 
   testWidgets('a refused letter says so and keeps the letters', (tester) async {
-    final grades = _grades()..answer = LetterSaved.stillSyncing;
+    final grades = _grades()..answer = GradeSaved.stillSyncing;
     await _open(tester, _state(), grades: grades);
-    await tester.tap(find.byTooltip('Grade'));
-    await tester.pumpAndSettle();
+    await _openLetters(tester);
     await tester.tap(find.text('A'));
     await tester.pumpAndSettle();
 
@@ -133,10 +138,9 @@ void main() {
       current: [
         gradedCourse('a', work: [('Final', 100, 91)]),
       ],
-    );
+    )..halves['a'] = CourseHalf.time;
     await _open(tester, _state(), grades: marked);
-    await tester.tap(find.byTooltip('Grade, A-'));
-    await tester.pumpAndSettle();
+    await _openLetters(tester, 'Grade, A-');
 
     await tester.tap(find.text('B'));
     await tester.pumpAndSettle();
@@ -150,18 +154,19 @@ void main() {
     tester,
   ) async {
     await _open(tester, _state());
-    await tester.tap(find.byTooltip('Grade'));
-    await tester.pumpAndSettle();
+    await _openLetters(tester);
     expect(find.text('Remove grade'), findsNothing);
     await tester.tap(find.text('I'));
     await tester.pumpAndSettle();
+    expect(find.text('Completed'), findsNothing);
+    await tester.tap(find.byTooltip('Timer'));
+    await tester.pumpAndSettle();
     expect(find.byType(CourseTimerCard), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Grade, I'));
-    await tester.pumpAndSettle();
+    await _openLetters(tester, 'Grade, I');
     await tester.tap(find.text('Remove grade'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Grade'), findsOneWidget);
+    expect(find.text('Add assignment'), findsOneWidget);
   });
 
   testWidgets('a course without credits asks for them first', (tester) async {
@@ -216,7 +221,7 @@ void main() {
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     expect(state.updated, isEmpty);
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.byTooltip('Save'));
     await tester.pumpAndSettle();
     expect(state.updated.single.hiddenFromLeaderboard, isTrue);
   });
@@ -248,12 +253,12 @@ void main() {
     expect(find.text('open'), findsOneWidget);
   });
 
-  testWidgets('a course deleted elsewhere closes both sheets', (tester) async {
+  testWidgets('a course deleted elsewhere closes its form', (tester) async {
     final state = _state();
     await _open(tester, state);
     await tester.tap(find.byTooltip('Edit course'));
     await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsNWidgets(2));
+    expect(find.byType(BottomSheet), findsOneWidget);
 
     state.change(() => state.courses = [state.courses.last]);
     await tester.pumpAndSettle();

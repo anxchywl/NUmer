@@ -9,17 +9,35 @@ import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/identity/module_session.dart';
 import 'package:numer_app/core/links/invite_inbox.dart';
 import 'package:numer_app/core/links/link_receiver.dart';
+import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/core/notifications/notification_payload.dart';
 import 'package:numer_app/core/notifications/notification_taps.dart';
 import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/auth/auth.dart';
-import 'package:numer_app/features/gradus/gradus_module.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../features/gradus/gradus_fakes.dart';
+
+class _ModuleBody extends StatelessWidget {
+  const _ModuleBody();
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
+final _module = ModuleDescriptor(
+  id: 'any',
+  title: (_) => 'Any',
+  subtitle: (_) => 'Any',
+  icon: Icons.circle,
+  section: ModuleSection.campus,
+  flagId: 'any',
+  builder: (_) => const NumerModuleScaffold(title: 'Any', body: _ModuleBody()),
+);
 
 class _State extends FakeGradusState {
   @override
@@ -123,15 +141,15 @@ Future<UpcomingStore> _pumpApp(
   return upcoming;
 }
 
-Future<UpcomingStore> _openGradus(
+Future<UpcomingStore> _openAny(
   WidgetTester tester,
   _Auth auth, {
   List<int>? cancelled,
 }) async {
   final upcoming = await _pumpApp(tester, auth, cancelled: cancelled);
-  openModule(rootNavigatorKey.currentContext!, gradusModule);
+  openModule(rootNavigatorKey.currentContext!, _module);
   await _settle(tester);
-  expect(find.byType(GradusModuleBody), findsOneWidget);
+  expect(find.byType(_ModuleBody), findsOneWidget);
   return upcoming;
 }
 
@@ -167,34 +185,34 @@ void main() {
 
   testWidgets('signing out closes an open module', (tester) async {
     final auth = _Auth();
-    await _openGradus(tester, auth);
+    await _openAny(tester, auth);
 
     auth.become(null);
     await _settle(tester);
 
-    expect(find.byType(GradusModuleBody), findsNothing);
+    expect(find.byType(_ModuleBody), findsNothing);
     expect(rootNavigatorKey.currentState!.canPop(), isFalse);
   });
 
   testWidgets('another account closes an open module', (tester) async {
     final auth = _Auth();
-    await _openGradus(tester, auth);
+    await _openAny(tester, auth);
 
     auth.become('u2');
     await _settle(tester);
 
-    expect(find.byType(GradusModuleBody), findsNothing);
+    expect(find.byType(_ModuleBody), findsNothing);
   });
 
   testWidgets('a change for the same account keeps it open', (tester) async {
     final auth = _Auth();
     final cancelled = <int>[];
-    final upcoming = await _openGradus(tester, auth, cancelled: cancelled);
+    final upcoming = await _openAny(tester, auth, cancelled: cancelled);
 
     auth.become('u1');
     await _settle(tester);
 
-    expect(find.byType(GradusModuleBody), findsOneWidget);
+    expect(find.byType(_ModuleBody), findsOneWidget);
     expect(upcoming.upcoming('u1'), hasLength(1));
     expect(cancelled, isEmpty);
   });
@@ -270,7 +288,7 @@ void main() {
   ) async {
     final auth = _Auth();
     final cancelled = <int>[];
-    final upcoming = await _openGradus(tester, auth, cancelled: cancelled);
+    final upcoming = await _openAny(tester, auth, cancelled: cancelled);
 
     auth.become(null);
     await _settle(tester);
