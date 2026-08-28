@@ -41,8 +41,6 @@
   "notificationsGroupsHint": "Members can remind you to study",
   "notificationsCampus": "Campus reminders",
   "notificationsCampusHint": "Bookings and events you follow",
-  "quickNotes": "Quick notes",
-  "quickNotesDescription": "Ask for a note after each session",
   "yes": "Yes",
   "no": "No",
   "data": "Data",
@@ -409,7 +407,6 @@
   "startTime": "Start",
   "endTime": "End",
   "duration": "Duration",
-  "reflection": "Reflection",
   "overThis": "over this",
   "credits": "Credit",
   "deleteSession": "Delete session?",
@@ -440,9 +437,6 @@
     }
   },
   "currentDay": "Today",
-  "thisWeekShort": "This week",
-  "thisMonthShort": "This month",
-  "thisYearShort": "This year",
   "dayGoalLabel": "Day goal",
   "weekGoalLabel": "Week goal",
   "off": "Off",
@@ -492,26 +486,7 @@
   "resetPasswordSubtitle": "Enter your email. We will send a 6-digit code.",
   "backToSignIn": "Back to sign in",
   "invalidEmailFormat": "Enter a valid email address.",
-  "sessionNotesHint": "Add notes for this session",
-  "notesSaved": "Notes saved",
   "failedToPrepareData": "Failed to prepare offline data.",
-  "sessionFinished": "Session finished: {duration}",
-  "@sessionFinished": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "whatDidYouWorkOn": "What did you work on?",
-  "failedToSaveReflection": "Failed to save reflection: {error}",
-  "@failedToSaveReflection": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "skip": "Skip",
   "homeTourTip": "Tip {step} of {total}",
   "@homeTourTip": {
@@ -1100,8 +1075,6 @@
       }
     }
   },
-  "sessionNoteTitle": "Note",
-  "sessionTitle": "Session",
   "sessionDeleteAction": "Delete session",
   "statsUpNow": "{period, select, week{Up {time} on this time last week} month{Up {time} on this time last month} other{Up {time} on this time last year}}",
   "@statsUpNow": {
@@ -1149,14 +1122,6 @@
   },
   "statsSame": "{period, select, week{Same as the week before} month{Same as the month before} other{Same as the year before}}",
   "@statsSame": {
-    "placeholders": {
-      "period": {
-        "type": "String"
-      }
-    }
-  },
-  "statsFirst": "{period, select, week{Your first week} month{Your first month} other{Your first year}}",
-  "@statsFirst": {
     "placeholders": {
       "period": {
         "type": "String"

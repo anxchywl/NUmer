@@ -41,8 +41,6 @@
   "notificationsGroupsHint": "Мүшелер сізге оқуды еске сала алады",
   "notificationsCampus": "Кампус еске салулары",
   "notificationsCampusHint": "Брондаулар мен таңдаған іс-шаралар",
-  "quickNotes": "Жылдам жазбалар",
-  "quickNotesDescription": "Әр сессиядан кейін жазба ұсыну",
   "yes": "Иә",
   "no": "Жоқ",
   "data": "Деректер",
@@ -402,7 +400,6 @@
   "startTime": "Бастау",
   "endTime": "Аяқтау",
   "duration": "Ұзақтығы",
-  "reflection": "Ескертпе",
   "overThis": "осы",
   "credits": "Кредит",
   "deleteSession": "Сеансты жою керек пе?",
@@ -433,9 +430,6 @@
     }
   },
   "currentDay": "Бүгін",
-  "thisWeekShort": "Осы апта",
-  "thisMonthShort": "Осы ай",
-  "thisYearShort": "Осы жыл",
   "dayGoalLabel": "Күндік",
   "weekGoalLabel": "Апталық",
   "off": "Өшірулі",
@@ -485,26 +479,7 @@
   "resetPasswordSubtitle": "Поштаңызды енгізіңіз. 6 таңбалы код жібереміз.",
   "backToSignIn": "Кіру бетіне оралу",
   "invalidEmailFormat": "Дұрыс email енгізіңіз.",
-  "sessionNotesHint": "Осы сессияға жазба қосыңыз",
-  "notesSaved": "Жазбалар сақталды",
   "failedToPrepareData": "Деректерді дайындау мүмкін болмады.",
-  "sessionFinished": "Сабақ аяқталды: {duration}",
-  "@sessionFinished": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "whatDidYouWorkOn": "Сіз немен айналыстыңыз?",
-  "failedToSaveReflection": "Жазбаны сақтау мүмкін болмады: {error}",
-  "@failedToSaveReflection": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "skip": "Өткізіп жіберу",
   "homeTourTip": "{total} кеңестің {step}-кеңесі",
   "@homeTourTip": {
@@ -1093,8 +1068,6 @@
       }
     }
   },
-  "sessionNoteTitle": "Жазба",
-  "sessionTitle": "Сессия",
   "sessionDeleteAction": "Сессияны жою",
   "statsUpNow": "{period, select, week{Бір апта бұрынғыдан {time} артық} month{Бір ай бұрынғыдан {time} артық} other{Бір жыл бұрынғыдан {time} артық}}",
   "@statsUpNow": {
@@ -1142,14 +1115,6 @@
   },
   "statsSame": "{period, select, week{Алдыңғы аптамен бірдей} month{Алдыңғы аймен бірдей} other{Алдыңғы жылмен бірдей}}",
   "@statsSame": {
-    "placeholders": {
-      "period": {
-        "type": "String"
-      }
-    }
-  },
-  "statsFirst": "{period, select, week{Алғашқы аптаңыз} month{Алғашқы айыңыз} other{Алғашқы жылыңыз}}",
-  "@statsFirst": {
     "placeholders": {
       "period": {
         "type": "String"

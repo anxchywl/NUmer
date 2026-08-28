@@ -136,12 +136,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get notificationsCampusHint => 'Брони и события из ваших подписок';
 
   @override
-  String get quickNotes => 'Быстрые заметки';
-
-  @override
-  String get quickNotesDescription => 'Предлагать заметку после каждой сессии';
-
-  @override
   String get yes => 'Да';
 
   @override
@@ -903,9 +897,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get duration => 'Длительность';
 
   @override
-  String get reflection => 'Заметка';
-
-  @override
   String get overThis => 'за';
 
   @override
@@ -977,15 +968,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get currentDay => 'Сегодня';
-
-  @override
-  String get thisWeekShort => 'Эта неделя';
-
-  @override
-  String get thisMonthShort => 'Этот месяц';
-
-  @override
-  String get thisYearShort => 'Этот год';
 
   @override
   String get dayGoalLabel => 'За день';
@@ -1142,26 +1124,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get invalidEmailFormat => 'Введите корректный email.';
 
   @override
-  String get sessionNotesHint => 'Добавьте заметки к этой сессии';
-
-  @override
-  String get notesSaved => 'Заметки сохранены';
-
-  @override
   String get failedToPrepareData => 'Не удалось подготовить данные.';
-
-  @override
-  String sessionFinished(String duration) {
-    return 'Занятие завершено: $duration';
-  }
-
-  @override
-  String get whatDidYouWorkOn => 'Над чем вы работали?';
-
-  @override
-  String failedToSaveReflection(String error) {
-    return 'Не удалось сохранить заметку: $error';
-  }
 
   @override
   String get skip => 'Пропустить';
@@ -2060,12 +2023,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get sessionNoteTitle => 'Заметка';
-
-  @override
-  String get sessionTitle => 'Сессия';
-
-  @override
   String get sessionDeleteAction => 'Удалить сессию';
 
   @override
@@ -2114,16 +2071,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'week': 'Столько же, сколько неделей раньше',
       'month': 'Столько же, сколько месяцем раньше',
       'other': 'Столько же, сколько годом раньше',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String statsFirst(String period) {
-    String _temp0 = intl.Intl.selectLogic(period, {
-      'week': 'Ваша первая неделя',
-      'month': 'Ваш первый месяц',
-      'other': 'Ваш первый год',
     });
     return '$_temp0';
   }

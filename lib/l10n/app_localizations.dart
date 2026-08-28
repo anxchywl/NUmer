@@ -352,18 +352,6 @@ abstract class AppLocalizations {
   /// **'Bookings and events you follow'**
   String get notificationsCampusHint;
 
-  /// No description provided for @quickNotes.
-  ///
-  /// In en, this message translates to:
-  /// **'Quick notes'**
-  String get quickNotes;
-
-  /// No description provided for @quickNotesDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Ask for a note after each session'**
-  String get quickNotesDescription;
-
   /// No description provided for @yes.
   ///
   /// In en, this message translates to:
@@ -1756,12 +1744,6 @@ abstract class AppLocalizations {
   /// **'Duration'**
   String get duration;
 
-  /// No description provided for @reflection.
-  ///
-  /// In en, this message translates to:
-  /// **'Reflection'**
-  String get reflection;
-
   /// No description provided for @overThis.
   ///
   /// In en, this message translates to:
@@ -1899,24 +1881,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today'**
   String get currentDay;
-
-  /// No description provided for @thisWeekShort.
-  ///
-  /// In en, this message translates to:
-  /// **'This week'**
-  String get thisWeekShort;
-
-  /// No description provided for @thisMonthShort.
-  ///
-  /// In en, this message translates to:
-  /// **'This month'**
-  String get thisMonthShort;
-
-  /// No description provided for @thisYearShort.
-  ///
-  /// In en, this message translates to:
-  /// **'This year'**
-  String get thisYearShort;
 
   /// No description provided for @dayGoalLabel.
   ///
@@ -2212,41 +2176,11 @@ abstract class AppLocalizations {
   /// **'Enter a valid email address.'**
   String get invalidEmailFormat;
 
-  /// No description provided for @sessionNotesHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Add notes for this session'**
-  String get sessionNotesHint;
-
-  /// No description provided for @notesSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Notes saved'**
-  String get notesSaved;
-
   /// No description provided for @failedToPrepareData.
   ///
   /// In en, this message translates to:
   /// **'Failed to prepare offline data.'**
   String get failedToPrepareData;
-
-  /// No description provided for @sessionFinished.
-  ///
-  /// In en, this message translates to:
-  /// **'Session finished: {duration}'**
-  String sessionFinished(String duration);
-
-  /// No description provided for @whatDidYouWorkOn.
-  ///
-  /// In en, this message translates to:
-  /// **'What did you work on?'**
-  String get whatDidYouWorkOn;
-
-  /// No description provided for @failedToSaveReflection.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to save reflection: {error}'**
-  String failedToSaveReflection(String error);
 
   /// No description provided for @skip.
   ///
@@ -3658,18 +3592,6 @@ abstract class AppLocalizations {
   /// **'{time} this week so far'**
   String goalWeekSoFar(String time);
 
-  /// No description provided for @sessionNoteTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Note'**
-  String get sessionNoteTitle;
-
-  /// No description provided for @sessionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Session'**
-  String get sessionTitle;
-
   /// No description provided for @sessionDeleteAction.
   ///
   /// In en, this message translates to:
@@ -3705,12 +3627,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{period, select, week{Same as the week before} month{Same as the month before} other{Same as the year before}}'**
   String statsSame(String period);
-
-  /// No description provided for @statsFirst.
-  ///
-  /// In en, this message translates to:
-  /// **'{period, select, week{Your first week} month{Your first month} other{Your first year}}'**
-  String statsFirst(String period);
 
   /// No description provided for @navCampus.
   ///

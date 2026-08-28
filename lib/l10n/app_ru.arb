@@ -41,8 +41,6 @@
   "notificationsGroupsHint": "Участники могут напомнить вам об учёбе",
   "notificationsCampus": "Напоминания кампуса",
   "notificationsCampusHint": "Брони и события из ваших подписок",
-  "quickNotes": "Быстрые заметки",
-  "quickNotesDescription": "Предлагать заметку после каждой сессии",
   "yes": "Да",
   "no": "Нет",
   "data": "Данные",
@@ -339,7 +337,6 @@
   "startTime": "Начало",
   "endTime": "Окончание",
   "duration": "Длительность",
-  "reflection": "Заметка",
   "overThis": "за",
   "credits": "Кредит",
   "deleteSession": "Удалить сеанс?",
@@ -370,9 +367,6 @@
     }
   },
   "currentDay": "Сегодня",
-  "thisWeekShort": "Эта неделя",
-  "thisMonthShort": "Этот месяц",
-  "thisYearShort": "Этот год",
   "dayGoalLabel": "За день",
   "weekGoalLabel": "За неделю",
   "off": "Выкл",
@@ -422,26 +416,7 @@
   "resetPasswordSubtitle": "Введите почту. Мы отправим 6-значный код.",
   "backToSignIn": "Назад к входу",
   "invalidEmailFormat": "Введите корректный email.",
-  "sessionNotesHint": "Добавьте заметки к этой сессии",
-  "notesSaved": "Заметки сохранены",
   "failedToPrepareData": "Не удалось подготовить данные.",
-  "sessionFinished": "Занятие завершено: {duration}",
-  "@sessionFinished": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "whatDidYouWorkOn": "Над чем вы работали?",
-  "failedToSaveReflection": "Не удалось сохранить заметку: {error}",
-  "@failedToSaveReflection": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "skip": "Пропустить",
   "homeTourTip": "Подсказка {step} из {total}",
   "@homeTourTip": {
@@ -1031,8 +1006,6 @@
       }
     }
   },
-  "sessionNoteTitle": "Заметка",
-  "sessionTitle": "Сессия",
   "sessionDeleteAction": "Удалить сессию",
   "statsUpNow": "{period, select, week{На {time} больше, чем неделю назад} month{На {time} больше, чем месяц назад} other{На {time} больше, чем год назад}}",
   "@statsUpNow": {
@@ -1080,14 +1053,6 @@
   },
   "statsSame": "{period, select, week{Столько же, сколько неделей раньше} month{Столько же, сколько месяцем раньше} other{Столько же, сколько годом раньше}}",
   "@statsSame": {
-    "placeholders": {
-      "period": {
-        "type": "String"
-      }
-    }
-  },
-  "statsFirst": "{period, select, week{Ваша первая неделя} month{Ваш первый месяц} other{Ваш первый год}}",
-  "@statsFirst": {
     "placeholders": {
       "period": {
         "type": "String"

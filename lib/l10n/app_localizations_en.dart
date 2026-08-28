@@ -135,12 +135,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsCampusHint => 'Bookings and events you follow';
 
   @override
-  String get quickNotes => 'Quick notes';
-
-  @override
-  String get quickNotesDescription => 'Ask for a note after each session';
-
-  @override
   String get yes => 'Yes';
 
   @override
@@ -900,9 +894,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get duration => 'Duration';
 
   @override
-  String get reflection => 'Reflection';
-
-  @override
   String get overThis => 'over this';
 
   @override
@@ -974,15 +965,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currentDay => 'Today';
-
-  @override
-  String get thisWeekShort => 'This week';
-
-  @override
-  String get thisMonthShort => 'This month';
-
-  @override
-  String get thisYearShort => 'This year';
 
   @override
   String get dayGoalLabel => 'Day goal';
@@ -1138,26 +1120,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidEmailFormat => 'Enter a valid email address.';
 
   @override
-  String get sessionNotesHint => 'Add notes for this session';
-
-  @override
-  String get notesSaved => 'Notes saved';
-
-  @override
   String get failedToPrepareData => 'Failed to prepare offline data.';
-
-  @override
-  String sessionFinished(String duration) {
-    return 'Session finished: $duration';
-  }
-
-  @override
-  String get whatDidYouWorkOn => 'What did you work on?';
-
-  @override
-  String failedToSaveReflection(String error) {
-    return 'Failed to save reflection: $error';
-  }
 
   @override
   String get skip => 'Skip';
@@ -2028,12 +1991,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sessionNoteTitle => 'Note';
-
-  @override
-  String get sessionTitle => 'Session';
-
-  @override
   String get sessionDeleteAction => 'Delete session';
 
   @override
@@ -2082,16 +2039,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'week': 'Same as the week before',
       'month': 'Same as the month before',
       'other': 'Same as the year before',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String statsFirst(String period) {
-    String _temp0 = intl.Intl.selectLogic(period, {
-      'week': 'Your first week',
-      'month': 'Your first month',
-      'other': 'Your first year',
     });
     return '$_temp0';
   }

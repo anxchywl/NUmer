@@ -135,12 +135,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get notificationsCampusHint => 'Брондаулар мен таңдаған іс-шаралар';
 
   @override
-  String get quickNotes => 'Жылдам жазбалар';
-
-  @override
-  String get quickNotesDescription => 'Әр сессиядан кейін жазба ұсыну';
-
-  @override
   String get yes => 'Иә';
 
   @override
@@ -899,9 +893,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get duration => 'Ұзақтығы';
 
   @override
-  String get reflection => 'Ескертпе';
-
-  @override
   String get overThis => 'осы';
 
   @override
@@ -973,15 +964,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get currentDay => 'Бүгін';
-
-  @override
-  String get thisWeekShort => 'Осы апта';
-
-  @override
-  String get thisMonthShort => 'Осы ай';
-
-  @override
-  String get thisYearShort => 'Осы жыл';
 
   @override
   String get dayGoalLabel => 'Күндік';
@@ -1139,26 +1121,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get invalidEmailFormat => 'Дұрыс email енгізіңіз.';
 
   @override
-  String get sessionNotesHint => 'Осы сессияға жазба қосыңыз';
-
-  @override
-  String get notesSaved => 'Жазбалар сақталды';
-
-  @override
   String get failedToPrepareData => 'Деректерді дайындау мүмкін болмады.';
-
-  @override
-  String sessionFinished(String duration) {
-    return 'Сабақ аяқталды: $duration';
-  }
-
-  @override
-  String get whatDidYouWorkOn => 'Сіз немен айналыстыңыз?';
-
-  @override
-  String failedToSaveReflection(String error) {
-    return 'Жазбаны сақтау мүмкін болмады: $error';
-  }
 
   @override
   String get skip => 'Өткізіп жіберу';
@@ -1991,12 +1954,6 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String get sessionNoteTitle => 'Жазба';
-
-  @override
-  String get sessionTitle => 'Сессия';
-
-  @override
   String get sessionDeleteAction => 'Сессияны жою';
 
   @override
@@ -2045,16 +2002,6 @@ class AppLocalizationsKk extends AppLocalizations {
       'week': 'Алдыңғы аптамен бірдей',
       'month': 'Алдыңғы аймен бірдей',
       'other': 'Алдыңғы жылмен бірдей',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String statsFirst(String period) {
-    String _temp0 = intl.Intl.selectLogic(period, {
-      'week': 'Алғашқы аптаңыз',
-      'month': 'Алғашқы айыңыз',
-      'other': 'Алғашқы жылыңыз',
     });
     return '$_temp0';
   }
