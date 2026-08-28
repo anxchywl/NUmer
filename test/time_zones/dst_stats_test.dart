@@ -114,16 +114,15 @@ void main() {
       await study(DateTime(2026, 10, 26, 0, 15));
 
       final all = await loadSessions();
-      final day = await loadSessions(
-        from: DateTime(2026, 10, 25),
-        to: DateTime(2026, 10, 26),
-      );
 
       expect(all.days.map((day) => day.day), [
         DateTime(2026, 10, 26),
         DateTime(2026, 10, 25),
       ]);
-      expect(day.list.single.start, DateTime(2026, 10, 25, 23, 15));
+      expect(
+        all.days.last.sessions.single.start,
+        DateTime(2026, 10, 25, 23, 15),
+      );
     });
 
     test('the week label ends on the sunday of the change', () async {

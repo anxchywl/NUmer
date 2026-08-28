@@ -7,6 +7,7 @@ import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/habits/habits.dart';
+import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
@@ -22,8 +23,6 @@ class StudyState extends FakeState {
   StudyState({required super.courses, super.goals = ProgressView.week});
 
   @override
-  bool quickNotesEnabled = true;
-  @override
   bool isHydrated = true;
 
   final added = <Course>[];
@@ -31,7 +30,6 @@ class StudyState extends FakeState {
   final removed = <String>[];
   final reorders = <(int, int)>[];
   final deletedSessions = <String>[];
-  final notes = <String, String>{};
   final hours = <String, double>{};
   final minutes = <String, int>{};
   int reads = 0;
@@ -104,12 +102,6 @@ class StudyState extends FakeState {
   }
 
   @override
-  Future<void> saveSessionNotes({
-    required String id,
-    required String? notes,
-  }) async => this.notes[id] = notes!;
-
-  @override
   Future<void> deleteSession({
     required String id,
     required String courseId,
@@ -133,6 +125,10 @@ class _SignedIn implements FirebaseAuth {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
+
+const historyPage = Scaffold(
+  body: CustomScrollView(slivers: [HistorySessions()]),
+);
 
 Course studyCourse(
   String id, {

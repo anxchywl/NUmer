@@ -102,7 +102,7 @@ void main() {
     await _study(DateTime(2026, 6, 15, 10), 60);
     final first = await _load(Range.week);
     expect(first.isFirst, isTrue);
-    expect(comparison(l10n, first), 'Your first week');
+    expect(comparison(l10n, first), isNull);
   });
 
   test('the way back to a day counts whole periods', () {

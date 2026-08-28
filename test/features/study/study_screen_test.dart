@@ -216,7 +216,7 @@ void main() {
 
     await tester.tap(find.byTooltip('History'));
     await tester.pumpAndSettle();
-    expect(find.byType(HistoryScreen), findsOneWidget);
+    expect(find.byType(HistorySessions), findsOneWidget);
   });
 
   testWidgets('the header adds a course', (tester) async {
@@ -319,13 +319,12 @@ void main() {
       await tester.enterText(find.byType(TextField).first, 'Logic');
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Next'));
+      await tester.tap(find.text('Track time'));
       await tester.pumpAndSettle();
-      expect(find.text('Track time'), findsOneWidget);
       expect(store.placed.values, ['Spring 2027']);
       await tester.tapAt(const Offset(200, 40));
       await tester.pumpAndSettle();
-      expect(find.text('Track time'), findsNothing);
+      expect(find.byType(BottomSheet), findsNothing);
       expect(find.text('Logic'), findsOneWidget);
     });
 

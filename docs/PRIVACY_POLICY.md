@@ -41,7 +41,7 @@ Profile information (optional apart from your name)
 
 Study, habit and grade data
 - Courses, including colour, credits, experience level (older courses only), weekly goal and whether a course is hidden from leaderboards.
-- Study sessions: start and end time, duration, course, type (timer, stopwatch or pomodoro) and the notes you write.
+- Study sessions: start and end time, duration, course, type (timer, stopwatch or pomodoro) and the notes you wrote in earlier versions of the App, which no longer shows or asks for them.
 - Goals, habits, habit history and habit categories.
 - Grades: semesters, course grades, assignments, weights and scores.
 
@@ -77,7 +77,7 @@ Information that stays on your device
 2) How we use information
 We use your information to:
 - Create and manage your account.
-- Provide courses, timers, sessions, goals, habits, grades, session notes and the campus modules.
+- Provide courses, timers, sessions, goals, habits, grades and the campus modules.
 - Sync your data across devices.
 - Enable groups, leaderboards, study statistics and nudges.
 - Send verification codes, password messages and notifications.

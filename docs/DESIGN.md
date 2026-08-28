@@ -294,12 +294,12 @@ descriptors as rows. Adding a module never changes the tab bar.
 | Home: goals popup from the credits badge | a row of the Edit course sheet |
 | Habits tab and its sub-screens | Habits tab, one screen with sheets (section 4.7) |
 | Statistics tab | screen pushed from the header of Study |
-| History | screen pushed from the bar of Statistics |
+| History | the other side of the Statistics screen |
 | Habit report download | removed with the habit statistics |
 | Groups tab, leaderboard, member sheet, manage screen | Groups tab (section 4.6) |
 | Account tab ("Settings") | Settings screen, opened from the avatar |
 | Calendar export | Settings, unchanged |
-| Reflection sheet after a session | unchanged |
+| Reflection sheet after a session | removed with the notes |
 | Profile setup dialog | unchanged |
 | `/timer` screen, `/alarms` screen | no entry point (none exists today); removed as dead code in the shell task |
 | Connections feature | stays hidden |
@@ -441,7 +441,7 @@ Row per other study module           bottom of the list, text at 18 like the res
 - **No courses:** only "Nothing yet", centred on the background. The header adds one.
 
 **Course sheet**: the name, then grade, edit and delete, which are disabled while the course is
-running, and one of its two halves, the timer or the grades. A new course has two buttons there,
+running, and one of its two halves, the timer or the grades. A course that was never opened has two buttons there,
 "Track time" and "Set up grades"; the choice is remembered and the icon before edit leads to the
 other half: "A+", or the letter so far in `primary`, from the timer, a clock from the grades.
 Every step below turns the sheet in place and has an arrow back. The timer's chooser has its line in the colour of the course. Timer, stopwatch
@@ -458,23 +458,29 @@ course open. Marked work decides the letter with points, so the other ones are
 dimmed. Edit course holds the name, the colours, a stepper for
 the credits, up to 24, the weekly goal and a switch that hides it from leaderboards. A
 course with a grade record keeps at least one credit. Add course has the name, the
-colours and the credits, from 6 and at least 1, and turns into the sheet of the new course.
+colours and the credits, from 6 and at least 1. It has no arrow: "Track time" and "Set up grades"
+below add the course, and the sheet turns into it on that half. With grades hidden a check adds it.
+The colours are one row to swipe that ends with the circle of every hue.
 
-**Statistics** (pushed, with History in its bar): week, month or year on the `ModeSwitch`
-of the timer card, with steps back and forward; the total, one line that compares it with the
-period before, bars and the courses as bars in their colour. Touching a column, or sliding over
+**Statistics** (pushed, turns into History and back): week, month or year on the `ModeSwitch`
+of the timer card, with its dates ("21 - 27 Dec", "December 2026", "2026") and steps back and forward; the total, one line that compares it with the
+period before and stays empty for the first one, bars and the courses as bars in their colour. Touching a column, or sliding over
 them, shows its day or month in place of the period: its name and time above, its courses below,
 which fold and grow in place. A second tap returns to the period. A running
 period is compared with the same moment of the one before. Without sessions it is one line.
 The semester chosen in Study stands under the title in `label`, here and in History; both hold only
 its courses. An earlier semester opens on the period it was studied last.
 
-**History** (pushed): sessions under their day with its total, and an action that adds time. A row
-opens the note sheet, which also deletes the session.
+**History** (the other side of Statistics, `page_turn.dart`): the figures fade, then the sessions
+rise under the same bar, where the title changes and the clock turns into a plus that adds time.
+The arrow, back and a swipe from the edge turn it back, to the period that was open. Sessions stand
+under their day with its total. A row opens a sheet with its length, course and time, and one button
+that deletes it.
 
-**Add time** (sheet): the courses of the semester in a row to swipe, without completed ones, then date, start and
-end as value rows. The calendar and the time wheels open in place. An end before the start or
-ahead of now turns red and cannot be saved.
+**Add time** (sheet): date, start and end as value rows, then the courses of the semester as cards
+on an upright wheel, without completed ones, the chosen one in the middle. A tapped row stays alone:
+its name moves to the middle, the calendar or the time wheels open under it and a small "Done" or
+back brings the rest back. An end before the start or ahead of now turns red and cannot be saved.
 
 The title of a pushed page stands right after the arrow (`titleSpacing` 0). Study time above zero
 and under a minute reads "< 1 min", never "0 min".

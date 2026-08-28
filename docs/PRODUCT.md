@@ -138,8 +138,7 @@ leaderboards; see [Who can see what](#who-can-see-what) for what hiding covers.
 - Three modes: stopwatch, countdown timer, and Pomodoro with work and break pings, started
   from the pop-up of the course. A Pomodoro stops by itself after four rounds and the long break
   of 15 minutes.
-- Sessions save automatically; a stopwatch stops itself after three hours. With quick notes on,
-  the user can add a note after a session.
+- Sessions save automatically; a stopwatch stops itself after three hours.
 - A running session shows a bar on Home and Study, plus an iOS Live Activity or a recording
   notification with elapsed time.
 
@@ -158,8 +157,8 @@ the neighbouring day.
 
 ### History and export — `history`
 
-Past sessions of the same semester, opened from Statistics. Notes can be edited, sessions added by
-hand or deleted. Adding is gone once every course of the semester is completed. A session whose
+Past sessions of the same semester, opened from Statistics. Sessions can be added by
+hand or deleted. Notes from earlier versions stay stored with their sessions and are not shown. Adding is gone once every course of the semester is completed. A session whose
 course is missing is listed in the current semester. Sessions export to an `.ics` calendar file from Settings.
 
 ### Course analysis — `ai_analysis`
@@ -269,7 +268,6 @@ Shown when switched on for you.
 - Appearance (light, system, dark) and accent colour; language and week start.
 - Goal progress bar options.
 - Notifications: study sessions, group nudges and campus reminders.
-- Switch: quick notes.
 - Calendar export.
 - About: privacy policy, contact support, app version.
 - Delete account.

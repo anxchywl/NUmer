@@ -77,6 +77,13 @@ Future<void> _save(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+// the card below the chosen one, of which only the edge can be seen
+Future<void> _tapNext(WidgetTester tester) async {
+  final wheel = tester.getRect(find.byType(PageView));
+  await tester.tapAt(wheel.bottomCenter - const Offset(0, 8));
+  await tester.pumpAndSettle();
+}
+
 bool _maySave(WidgetTester tester) =>
     tester
         .widget<FilledButton>(find.widgetWithText(FilledButton, 'Save'))
@@ -88,14 +95,15 @@ Future<void> _turn(WidgetTester tester, String row, int minutes) async {
   await tester.pumpAndSettle();
   tester.widget<TimeWheel>(find.byType(TimeWheel)).onChanged(minutes);
   await tester.pumpAndSettle();
+  await tester.tap(find.text('Done'));
+  await tester.pumpAndSettle();
 }
 
 void main() {
   testWidgets('today ends now and starts an hour before', (tester) async {
     final state = _Sessions();
     await _open(tester, state);
-    await tester.tap(find.text('Biology'));
-    await tester.pumpAndSettle();
+    await _tapNext(tester);
     await _save(tester);
 
     final day = DateTime(2026, 5, 6);
@@ -141,11 +149,63 @@ void main() {
     await _turn(tester, 'End', 9 * 60);
     expect(_maySave(tester), isFalse);
 
-    await tester.tap(find.text('End'));
-    await tester.pumpAndSettle();
     expect(find.byType(TimeWheel), findsNothing);
     await _turn(tester, 'End', 15 * 60);
     expect(_maySave(tester), isFalse);
+  });
+
+  testWidgets('a changed value stands alone with its name in the middle', (
+    tester,
+  ) async {
+    await _open(tester, _Sessions());
+    expect(tester.getCenter(find.text('Add time')).dx, 195);
+    final start = tester.getCenter(find.text('Start'));
+
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(find.text('Start')).dx, 195);
+    expect(start.dx, lessThan(100));
+    for (final other in ['Add time', 'Date', 'End', 'Algebra', 'Save']) {
+      expect(find.text(other), findsNothing, reason: other);
+    }
+
+    // back leaves the value first and the sheet after it
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(find.text('Start')), start);
+    expect(find.text('Algebra'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(AddTimeSheet), findsNothing);
+  });
+
+  testWidgets('the wheel keeps its course while a value is changed', (
+    tester,
+  ) async {
+    final state = _Sessions();
+    await _open(tester, state, day: _day);
+    await tester.drag(find.text('Algebra'), const Offset(0, -110));
+    await tester.pumpAndSettle();
+    await _turn(tester, 'Start', 9 * 60);
+    expect(
+      tester.getCenter(find.text('Biology')).dy,
+      tester.getCenter(find.byType(PageView)).dy,
+    );
+    await _save(tester);
+    expect(state.saved.single.$1, 'b');
+  });
+
+  testWidgets('a course that goes leaves the wheel on another one', (
+    tester,
+  ) async {
+    final state = _Sessions();
+    await _open(tester, state, day: _day);
+    await _tapNext(tester);
+    await state.removeCourse('b');
+    await tester.pumpAndSettle();
+    await _save(tester);
+    expect(state.saved.single.$1, 'a');
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the calendar opens in place and folds after the pick', (
