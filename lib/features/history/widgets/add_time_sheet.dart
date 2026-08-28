@@ -15,10 +15,13 @@ import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 import 'package:numer_app/shared/widgets/time_wheel.dart';
-import 'package:numer_app/shared/widgets/value_row.dart';
-import 'package:numer_app/shared/widgets/word_choice.dart';
+import 'package:numer_app/shared/widgets/sheet_bar.dart';
+import 'package:numer_app/shared/widgets/sheet_frame.dart';
+import 'package:numer_app/shared/widgets/sheet_steps_scope.dart';
 
 import '../session_dates.dart';
+import 'course_wheel.dart';
+import 'focus_row.dart';
 
 const _usualMinutes = 60;
 const _noon = 12 * 60;
@@ -30,20 +33,31 @@ enum _Open { date, start, end }
 
 Future<void> showAddTimeSheet(
   BuildContext context, {
-  DateTime? day,
   bool Function(String courseId)? includes,
 }) => showNumerFormSheet<void>(
   context,
-  builder: (_) => AddTimeSheet(day: day, includes: includes),
+  builder: (_) => AddTimeSheet(includes: includes),
 );
+
+// without any course the sheet says to add one first
+bool watchCanAddTime(
+  BuildContext context, {
+  required bool Function(String courseId) includes,
+}) {
+  final completed = watchCompletedCourses(context);
+  final shown = context.watch<AppState>().courses.where(
+    (course) => includes(course.id),
+  );
+  return shown.isEmpty || shown.any((course) => !completed.contains(course.id));
+}
 
 // a session that was not timed: the course, the day and from when to when
 class AddTimeSheet extends StatefulWidget {
   const AddTimeSheet({
     super.key,
-    this.day,
     this.includes,
-    this.clock = DateTime.now,
+    @visibleForTesting this.day,
+    @visibleForTesting this.clock = DateTime.now,
   });
 
   // today without one
@@ -89,6 +103,8 @@ class _AddTimeSheetState extends State<AddTimeSheet> {
     HapticFeedback.selectionClick();
     setState(() => _open = _open == part ? null : part);
   }
+
+  void _close() => setState(() => _open = null);
 
   void _refuse(String message) {
     if (!mounted) return;
@@ -138,44 +154,50 @@ class _AddTimeSheetState extends State<AddTimeSheet> {
     final course =
         courses.where((course) => course.id == _courseId).firstOrNull ??
         courses.firstOrNull;
-    final isPickingDate = _open == _Open.date;
-    return NumerSheetBody(
-      title: l10n.addTime,
-      primaryAction: FilledButton(
-        onPressed: course == null || !_isValid || _isSaving
-            ? null
-            : () => _save(course),
-        child: Text(l10n.save),
-      ),
-      builder: (context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          NumerFocusFold(
-            hidden: isPickingDate,
-            child: _courses(l10n, courses, course),
-          ),
-          ValueRow(
-            title: l10n.addTimeDate,
-            value: dayName(l10n, _day, now: widget.clock()),
-            onTap: () => _toggle(_Open.date),
-          ),
-          NumerFocusFold(hidden: !isPickingDate, child: _calendar(context)),
-          NumerFocusFold(
-            hidden: isPickingDate,
-            child: Column(
-              children: [
-                _time(l10n, _Open.start, l10n.startTime, _start),
-                _time(l10n, _Open.end, l10n.endTime, _end),
-              ],
+    final isFocused = _open != null;
+    return SheetStepsScope(
+      onBack: isFocused ? _close : null,
+      isBusy: _isSaving,
+      child: SheetFrame(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FadeFold(
+              hidden: isFocused,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: NumerSpace.sm),
+                child: SheetBar(title: l10n.addTime, hasBack: false),
+              ),
             ),
-          ),
-        ],
+            for (final part in _Open.values) _part(l10n, part),
+            FadeFold(
+              hidden: isFocused,
+              child: Padding(
+                padding: const EdgeInsets.only(top: NumerSpace.md),
+                child: _courses(l10n, courses, course),
+              ),
+            ),
+            const SizedBox(height: NumerSpace.lg),
+            NumerFocusActions(
+              isTyping: isFocused,
+              doneLabel: l10n.focusDone,
+              onDone: _close,
+              actions: FilledButton(
+                onPressed: course == null || !_isValid || _isSaving
+                    ? null
+                    : () => _save(course),
+                child: Text(l10n.save),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _courses(AppLocalizations l10n, List<Course> courses, Course? chosen) {
-    if (courses.isEmpty) {
+    if (chosen == null) {
       return SizedBox(
         height: 48,
         child: Center(
@@ -183,27 +205,45 @@ class _AddTimeSheetState extends State<AddTimeSheet> {
         ),
       );
     }
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      clipBehavior: Clip.none,
-      child: Transform.translate(
-        // the first word starts where the title does
-        offset: const Offset(-NumerSpace.sm, 0),
-        child: Row(
-          spacing: NumerSpace.sm,
-          children: [
-            for (final course in courses)
-              WordChoice(
-                label: course.name,
-                isSelected: course.id == chosen?.id,
-                color: course.color,
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  setState(() => _courseId = course.id);
-                },
-              ),
-          ],
-        ),
+    return CourseWheel(
+      courses: courses,
+      chosen: chosen,
+      onChoose: (course) => setState(() => _courseId = course.id),
+    );
+  }
+
+  // a row with what changes its value under it, the others make room for it
+  Widget _part(AppLocalizations l10n, _Open part) {
+    final (title, value) = switch (part) {
+      _Open.date => (
+        l10n.addTimeDate,
+        dayName(l10n, _day, now: widget.clock()),
+      ),
+      _Open.start => (l10n.startTime, clockTime(l10n, _at(_start))),
+      _Open.end => (l10n.endTime, clockTime(l10n, _at(_end))),
+    };
+    final isOpen = _open == part;
+    return FadeFold(
+      hidden: _open != null && !isOpen,
+      child: Column(
+        children: [
+          FocusRow(
+            title: title,
+            value: value,
+            isOpen: isOpen,
+            isMissing: part == _Open.end && !_isValid,
+            onTap: () => _toggle(part),
+          ),
+          FadeFold(
+            hidden: !isOpen,
+            child: Padding(
+              padding: const EdgeInsets.only(top: NumerSpace.sm),
+              child: part == _Open.date
+                  ? _calendar(context)
+                  : _wheel(l10n, isStart: part == _Open.start),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -223,27 +263,10 @@ class _AddTimeSheetState extends State<AddTimeSheet> {
     );
   }
 
-  Widget _time(AppLocalizations l10n, _Open part, String title, int minutes) {
-    final isStart = part == _Open.start;
-    return Column(
-      children: [
-        ValueRow(
-          title: title,
-          value: clockTime(l10n, _at(minutes)),
-          isMissing: !isStart && !_isValid,
-          onTap: () => _toggle(part),
-        ),
-        NumerFocusFold(
-          hidden: _open != part,
-          child: TimeWheel(
-            minutes: minutes,
-            hoursLabel: l10n.sessionHours,
-            minutesLabel: l10n.sessionMinutes,
-            onChanged: (next) =>
-                setState(() => isStart ? _start = next : _end = next),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget _wheel(AppLocalizations l10n, {required bool isStart}) => TimeWheel(
+    minutes: isStart ? _start : _end,
+    hoursLabel: l10n.sessionHours,
+    minutesLabel: l10n.sessionMinutes,
+    onChanged: (next) => setState(() => isStart ? _start = next : _end = next),
+  );
 }

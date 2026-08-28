@@ -18,8 +18,7 @@ class SessionRow extends StatelessWidget {
 
   final String title;
 
-  // when it was, with the note after it
-  final List<String> details;
+  final String details;
   final int seconds;
   final VoidCallback? onTap;
 
@@ -30,11 +29,10 @@ class SessionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final color = this.color;
-    final when = details.where((part) => part.isNotEmpty).join(', ');
     final time = formatDuration(l10n, seconds);
     return NumerPressable(
       onTap: onTap,
-      semanticLabel: [title, when, time].join(', '),
+      semanticLabel: [title, details, time].join(', '),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
@@ -56,7 +54,7 @@ class SessionRow extends StatelessWidget {
                   Text(title, style: context.text.itemStrong),
                   const SizedBox(height: 2),
                   Text(
-                    when,
+                    details,
                     style: context.text.label.copyWith(
                       fontWeight: FontWeight.w400,
                     ),

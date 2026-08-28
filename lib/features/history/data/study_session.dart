@@ -10,7 +10,6 @@ class StudySession {
     required this.courseId,
     required this.start,
     required this.end,
-    this.note = '',
   });
 
   final String id;
@@ -19,7 +18,6 @@ class StudySession {
   // local time
   final DateTime start;
   final DateTime end;
-  final String note;
 
   int get seconds => end.difference(start).inSeconds;
 
@@ -32,11 +30,10 @@ class StudySession {
       other.id == id &&
       other.courseId == courseId &&
       other.start == start &&
-      other.end == end &&
-      other.note == note;
+      other.end == end;
 
   @override
-  int get hashCode => Object.hash(id, courseId, start, end, note);
+  int get hashCode => Object.hash(id, courseId, start, end);
 }
 
 @immutable
@@ -71,21 +68,15 @@ typedef SessionDay = ({DateTime day, List<StudySession> sessions});
 int totalSeconds(Iterable<StudySession> sessions) =>
     sessions.fold(0, (total, session) => total + session.seconds);
 
-// every filter that is left out lets all sessions through
+// all of them without the filter
 Future<StudySessions> loadSessions({
-  String? courseId,
-  DateTime? from,
-  DateTime? to,
   bool Function(String courseId)? includes,
 }) async {
   final stored = await Storage.listSessions();
   return StudySessions([
     for (final record in stored)
       if (_session(record) case final session
-          when (courseId == null || session.courseId == courseId) &&
-              (includes == null || includes(session.courseId)) &&
-              (from == null || session.end.isAfter(from)) &&
-              (to == null || session.start.isBefore(to)))
+          when includes == null || includes(session.courseId))
         session,
   ]);
 }
@@ -95,5 +86,4 @@ StudySession _session(Map<String, dynamic> record) => StudySession(
   courseId: record['courseId'] as String,
   start: record['startLocal'] as DateTime,
   end: record['endLocal'] as DateTime,
-  note: (record['notes'] as String? ?? '').trim(),
 );
