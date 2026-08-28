@@ -10,13 +10,6 @@ import 'models/stats_models.dart';
 String periodTitle(AppLocalizations l10n, StatsPeriod period) {
   final locale = l10n.localeName;
   final start = period.start;
-  if (period.shift == 0) {
-    return switch (period.range) {
-      Range.week => l10n.thisWeekShort,
-      Range.month => l10n.thisMonthShort,
-      Range.year => l10n.thisYearShort,
-    };
-  }
   return switch (period.range) {
     Range.week => _weekTitle(locale, start, period.end.addDays(-1)),
     Range.month => _capital(DateFormat('LLLL y', locale).format(start)),
@@ -32,11 +25,11 @@ String _weekTitle(String locale, DateTime first, DateTime last) {
   return '$start - $end'.replaceAll('.', '');
 }
 
-// how it stands against the period before, null when both are empty
+// how it stands against the period before, null when there is none
 String? comparison(AppLocalizations l10n, StatsPeriod period) {
   final range = period.range.name;
   final total = period.total;
-  if (period.isFirst) return total > 0 ? l10n.statsFirst(range) : null;
+  if (period.isFirst) return null;
   final change = total - period.previous;
   if (total == 0 && change == 0) return null;
   // less than a minute would read as up 0 min

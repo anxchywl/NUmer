@@ -10,14 +10,12 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/page_title.dart';
 
 import 'course_sheet.dart';
+import 'page_turn.dart';
 import 'study_grades.dart';
 
 const _sidePadding = 18.0;
 
-StudyGrades _watchGrades(BuildContext context) =>
-    StudyGrades.watch(context, context.watch<AppState>().courses);
-
-// where the time went, and the way to the sessions behind it
+// where the time went, it turns into the sessions behind it and back
 class StatisticsScreen extends StatefulWidget {
   const StatisticsScreen({super.key, this.semesterId});
 
@@ -29,9 +27,30 @@ class StatisticsScreen extends StatefulWidget {
 }
 
 class _StatisticsScreenState extends State<StatisticsScreen>
-    with StudyLoader<StatisticsScreen, StudySessions> {
+    with
+        SingleTickerProviderStateMixin,
+        StudyLoader<StatisticsScreen, StudySessions> {
+  late final _turn = PageTurn(vsync: this);
+  final _scroll = ScrollController();
+
   // known from the first build, which comes before the first read
   StudyGrades _grades = StudyGrades.none;
+
+  @override
+  void initState() {
+    super.initState();
+    // each side starts from its top
+    _turn.onSwap = () {
+      if (_scroll.hasClients) _scroll.jumpTo(0);
+    };
+  }
+
+  @override
+  void dispose() {
+    _turn.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
 
   bool _includes(String courseId) =>
       _grades.includes(widget.semesterId, courseId);
@@ -40,85 +59,100 @@ class _StatisticsScreenState extends State<StatisticsScreen>
   Future<StudySessions> loadStudy(AppState state) =>
       loadSessions(includes: _includes);
 
-  void _openHistory() => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => _SemesterHistory(semesterId: widget.semesterId),
-    ),
+  void _turnTo({required bool history}) => _turn.show(
+    second: history,
+    isAnimated: !MediaQuery.disableAnimationsOf(context),
   );
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    _grades = _watchGrades(context);
-    final sessions = study?.list;
-    return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            titleSpacing: 0,
-            title: PageTitle(
-              l10n.statistics,
-              scope: _grades.scope(l10n, widget.semesterId),
+    _grades = StudyGrades.watch(context, context.watch<AppState>().courses);
+    final canAdd = watchCanAddTime(context, includes: _includes);
+    return ListenableBuilder(
+      listenable: _turn,
+      builder: (context, _) => PopScope(
+        canPop: !_turn.isSecond,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _turnTo(history: false);
+        },
+        child: Scaffold(
+          body: PageTurnEdge(
+            turn: _turn,
+            child: CustomScrollView(
+              controller: _scroll,
+              slivers: [
+                _bar(context, canAdd: canAdd),
+                TurningSliver(turn: _turn, sliver: _statistics(context)),
+                if (_turn.hasSecond)
+                  TurningSliver(
+                    turn: _turn,
+                    isSecond: true,
+                    sliver: HistorySessions(includes: _includes),
+                  ),
+              ],
             ),
-            actions: [
-              NumerIconAction(
-                tooltip: l10n.history,
-                icon: const Icon(Icons.history),
-                onPressed: _openHistory,
-              ),
-              const SizedBox(width: NumerSpace.xs),
-            ],
           ),
-          if (sessions == null)
-            const SliverToBoxAdapter(child: SizedBox.shrink())
-          else if (sessions.isEmpty)
-            SliverFillRemaining(hasScrollBody: false, child: _empty(l10n))
-          else
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(
-                _sidePadding,
-                NumerSpace.sm,
-                _sidePadding,
-                NumerSpace.xl + MediaQuery.paddingOf(context).bottom,
-              ),
-              sliver: SliverToBoxAdapter(
-                child: StudyStatistics(
-                  onOpenCourse: openCourseSheet,
-                  includes: _includes,
-                  // an earlier semester has nothing to show for this week
-                  opensOn: _grades.isCurrent(widget.semesterId)
-                      ? null
-                      : sessions.first.day,
-                ),
-              ),
-            ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _empty(AppLocalizations l10n) => Center(
-    child: Text(
-      l10n.studyNoSessions,
-      textAlign: TextAlign.center,
-      style: context.text.heading.copyWith(
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
+  Widget _bar(BuildContext context, {required bool canAdd}) {
+    final l10n = AppLocalizations.of(context)!;
+    final isHistory = _turn.isSecond;
+    return SliverAppBar(
+      titleSpacing: 0,
+      title: PageTitle(
+        isHistory ? l10n.history : l10n.statistics,
+        scope: _grades.scope(l10n, widget.semesterId),
       ),
-    ),
-  );
-}
+      actions: [
+        TurningAction(
+          child: !isHistory
+              ? NumerIconAction(
+                  key: const ValueKey('history'),
+                  tooltip: l10n.history,
+                  icon: const Icon(Icons.history),
+                  onPressed: () => _turnTo(history: true),
+                )
+              : canAdd
+              ? NumerIconAction(
+                  key: const ValueKey('add'),
+                  tooltip: l10n.addTime,
+                  icon: const Icon(Icons.add),
+                  onPressed: () =>
+                      showAddTimeSheet(context, includes: _includes),
+                )
+              : const SizedBox.square(key: ValueKey('none'), dimension: 48),
+        ),
+        const SizedBox(width: NumerSpace.xs),
+      ],
+    );
+  }
 
-class _SemesterHistory extends StatelessWidget {
-  const _SemesterHistory({required this.semesterId});
-
-  final String? semesterId;
-
-  @override
-  Widget build(BuildContext context) {
-    final grades = _watchGrades(context);
-    return HistoryScreen(
-      scope: grades.scope(AppLocalizations.of(context)!, semesterId),
-      includes: (courseId) => grades.includes(semesterId, courseId),
+  Widget _statistics(BuildContext context) {
+    final sessions = study?.list;
+    if (sessions == null) {
+      return const SliverToBoxAdapter(child: SizedBox.shrink());
+    }
+    if (sessions.isEmpty) return const NoSessionsYet();
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(
+        _sidePadding,
+        NumerSpace.sm,
+        _sidePadding,
+        NumerSpace.xl + MediaQuery.paddingOf(context).bottom,
+      ),
+      sliver: SliverToBoxAdapter(
+        child: StudyStatistics(
+          onOpenCourse: openCourseSheet,
+          includes: _includes,
+          // an earlier semester has nothing to show for this week
+          opensOn: _grades.isCurrent(widget.semesterId)
+              ? null
+              : sessions.first.day,
+        ),
+      ),
     );
   }
 }
