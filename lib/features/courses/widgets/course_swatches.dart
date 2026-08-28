@@ -3,6 +3,7 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/custom_color_picker.dart';
+import 'package:numer_app/shared/widgets/swipe_row.dart';
 
 import '../course_format.dart';
 
@@ -28,6 +29,7 @@ const courseColorNames = [
   'pink',
 ];
 
+// all colours in one line to swipe, after the last one any other
 class CourseSwatches extends StatelessWidget {
   const CourseSwatches({
     super.key,
@@ -44,7 +46,10 @@ class CourseSwatches extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isChoice = courseColorChoices.any(_isChosen);
-    return Wrap(
+    final chosen = courseColorChoices.indexWhere(_isChosen);
+    return SwipeRow(
+      // the circle of every hue is the last one
+      selected: isChoice ? chosen : courseColorChoices.length,
       children: [
         for (final (index, choice) in courseColorChoices.indexed)
           _swatch(

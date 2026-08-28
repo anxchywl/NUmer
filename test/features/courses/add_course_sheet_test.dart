@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/courses/widgets/course_swatches.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/custom_color_picker.dart';
 import 'package:numer_app/shared/widgets/sheet_bar.dart';
 
 import '../../time_zones/session_storage.dart';
@@ -91,6 +92,19 @@ void main() {
       added.colorValue,
       courseColorChoices[courseColorNames.indexOf('teal')].toARGB32(),
     );
+  });
+
+  testWidgets('every colour is on one line, any other after the last', (
+    tester,
+  ) async {
+    await _open(tester);
+    final line = tester.getCenter(find.bySemanticsLabel('Red')).dy;
+    for (final name in ['Teal', 'Pink', 'Custom color']) {
+      expect(tester.getCenter(find.bySemanticsLabel(name)).dy, line);
+    }
+
+    await _press(tester, find.bySemanticsLabel('Custom color'));
+    expect(find.byType(CustomColorPicker).hitTestable(), findsOneWidget);
   });
 
   testWidgets('credits stay between 1 and 24', (tester) async {

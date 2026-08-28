@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gradus_feature/gradus_feature.dart' as gradus;
-import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/features/study/marks/start_choice.dart';
@@ -43,10 +42,7 @@ Future<void> _open(
       builder: (context) => Scaffold(
         body: TextButton(
           onPressed: () => isNew
-              ? showAddCourseSheet(
-                  context,
-                  next: (course) => CourseSheet(course: course),
-                )
+              ? addCourse(context)
               : openCourseSheet(context, shown.courses.first),
           child: const Text('open'),
         ),
@@ -95,13 +91,11 @@ void main() {
     final grades = noGrades();
     await _open(tester, state: state, grades: grades, isNew: true);
     await _type(tester, _field('Course name'), 'Physics');
-    await _tap(tester, find.byTooltip('Next'));
-
-    expect(find.byType(BottomSheet), findsOneWidget);
-    expect(find.byType(StartChoice), findsOneWidget);
-    expect(find.byTooltip('Grade'), findsNothing);
+    expect(find.byTooltip('Next'), findsNothing);
+    expect(find.byTooltip('Save'), findsNothing);
 
     await _tap(tester, find.text('Track time'));
+    expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.byType(CourseTimerCard), findsOneWidget);
     expect(grades.halves.values, [CourseHalf.time]);
 
@@ -109,6 +103,24 @@ void main() {
     expect(find.text('Add assignment'), findsOneWidget);
     await _tap(tester, find.byTooltip('Timer'));
     expect(find.byType(CourseTimerCard), findsOneWidget);
+  });
+
+  testWidgets('a new course can begin with its grades', (tester) async {
+    final grades = noGrades();
+    await _open(
+      tester,
+      state: StudyState(courses: []),
+      grades: grades,
+      isNew: true,
+    );
+    // nothing to add without a name
+    await _tap(tester, find.text('Set up grades'));
+    expect(grades.halves, isEmpty);
+
+    await _type(tester, _field('Course name'), 'Physics');
+    await _tap(tester, find.text('Set up grades'));
+    expect(grades.halves.values, [CourseHalf.grades]);
+    expect(find.text('Add assignment'), findsOneWidget);
   });
 
   testWidgets('without grades there is nothing to choose', (tester) async {
@@ -119,8 +131,8 @@ void main() {
       isNew: true,
     );
     await _type(tester, _field('Course name'), 'Physics');
-    await _tap(tester, find.byTooltip('Next'));
-    expect(find.byType(StartChoice), findsNothing);
+    expect(find.text('Track time'), findsNothing);
+    await _tap(tester, find.byTooltip('Save'));
     expect(find.byType(CourseTimerCard), findsOneWidget);
   });
 

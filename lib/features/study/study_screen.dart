@@ -14,6 +14,7 @@ import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 
+import 'add_course.dart';
 import 'course_sheet.dart';
 import 'semester_actions.dart';
 import 'semester_chooser.dart';
@@ -160,12 +161,11 @@ class _StudyScreenState extends State<StudyScreen>
     final store = context.read<GradesStore>();
     final uid = readGradesUid(context);
     unawaited(
-      showAddCourseSheet(
+      addCourse(
         context,
         onAdded: semester == null
             ? null
             : (id) => store.placeCourse(uid, id, semester.id),
-        next: (course) => CourseSheet(course: course),
       ),
     );
   }

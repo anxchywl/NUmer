@@ -5,14 +5,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/storage.dart';
 
-import '../course.dart';
-import 'add_course_sheet.dart';
-
 class FirstRunCreditsGate extends StatefulWidget {
-  const FirstRunCreditsGate({super.key, this.next});
+  const FirstRunCreditsGate({super.key, required this.onAddCourse});
 
-  // what the sheet turns into once the course is there
-  final Widget Function(Course course)? next;
+  // opens the sheet and ends once it is closed
+  final Future<void> Function(BuildContext context) onAddCourse;
 
   @override
   State<FirstRunCreditsGate> createState() => _FirstRunCreditsGateState();
@@ -60,7 +57,7 @@ class _FirstRunCreditsGateState extends State<FirstRunCreditsGate> {
       if (pendingAddCourse) {
         _ran = true;
         if (!mounted) return;
-        await showAddCourseSheet(context, next: widget.next);
+        await widget.onAddCourse(context);
         await Storage.setPendingCoursePrompt(false);
         await prefs.setBool('onboarded_credits_v1', true);
         return;

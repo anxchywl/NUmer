@@ -18,6 +18,12 @@ const _maxName = 32;
 // the credits are null until they are changed, so what is stored is never rounded
 typedef CourseDraft = ({String name, Color color, double? credits});
 
+// a way to save that also says what comes after it
+typedef FormStart = ({
+  String label,
+  Future<void> Function(CourseDraft draft) onSave,
+});
+
 // the one form a course is added and edited with
 class CourseForm extends StatefulWidget {
   const CourseForm({
@@ -29,7 +35,7 @@ class CourseForm extends StatefulWidget {
     this.credits = 0,
     this.hasGrades = _never,
     this.onBack,
-    this.leadsOn = false,
+    this.starts = const [],
     this.rows = const [],
   });
 
@@ -45,8 +51,8 @@ class CourseForm extends StatefulWidget {
   // null on the first step of a sheet
   final VoidCallback? onBack;
 
-  // an arrow instead of the check, another step follows
-  final bool leadsOn;
+  // buttons below the form save it in place of the check
+  final List<FormStart> starts;
 
   // what only a course that exists already has
   final List<Widget> rows;
@@ -73,14 +79,10 @@ class _CourseFormState extends State<CourseForm> {
   }
 
   // what follows a save is up to the sheet around the form
-  Future<void> _save() async {
+  Future<void> _save(Future<void> Function(CourseDraft draft) save) async {
     setState(() => _isSaving = true);
     _focus.release();
-    await widget.onSave((
-      name: _name.text.trim(),
-      color: _color,
-      credits: _credits,
-    ));
+    await save((name: _name.text.trim(), color: _color, credits: _credits));
     if (mounted) setState(() => _isSaving = false);
   }
 
@@ -98,13 +100,12 @@ class _CourseFormState extends State<CourseForm> {
           hasBack: widget.onBack != null,
           onBack: _isSaving ? null : widget.onBack,
           actions: [
-            SheetBarAction(
-              icon: widget.leadsOn
-                  ? Icons.arrow_forward_rounded
-                  : Icons.check_rounded,
-              tooltip: widget.leadsOn ? l10n.habitNext : l10n.save,
-              onPressed: canSave ? _save : null,
-            ),
+            if (widget.starts.isEmpty)
+              SheetBarAction(
+                icon: Icons.check_rounded,
+                tooltip: l10n.save,
+                onPressed: canSave ? () => _save(widget.onSave) : null,
+              ),
           ],
         ),
       ),
@@ -124,6 +125,16 @@ class _CourseFormState extends State<CourseForm> {
                 const SizedBox(height: NumerSpace.sm),
                 _creditsRow(context),
                 ...widget.rows,
+                if (widget.starts.isNotEmpty)
+                  const SizedBox(height: NumerSpace.lg),
+                for (final start in widget.starts)
+                  Padding(
+                    padding: const EdgeInsets.only(top: NumerSpace.sm),
+                    child: FilledButton(
+                      onPressed: canSave ? () => _save(start.onSave) : null,
+                      child: Text(start.label),
+                    ),
+                  ),
               ],
             ),
           ),
