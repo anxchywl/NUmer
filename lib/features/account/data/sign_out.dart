@@ -11,7 +11,6 @@ Future<void> signOutAndReset(BuildContext context) async {
   final upcoming = context.read<UpcomingStore>();
   final uid = auth.currentUser?.uid;
   await appState.stopAndSaveAllActiveSessions();
-  await appState.waitForPendingReflections();
   // stopping sync pushes once within its own 5 s budget and reports a timeout once
   await auth.signOut();
   appState.reset();

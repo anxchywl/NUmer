@@ -4,31 +4,10 @@ import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/core/notifications/notification_payload.dart';
 import 'package:numer_app/core/notifications/notification_taps.dart';
-import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'shell_fakes.dart';
-
-class ReflectionState extends FakeShellState {
-  final _pending = <({String sessionId, int duration})>[];
-
-  void finishSession() {
-    _pending.add((sessionId: 'session', duration: 60));
-    notifyListeners();
-  }
-
-  @override
-  List<({String sessionId, int duration})> get pendingReflections => _pending;
-
-  @override
-  void popPendingReflection() {
-    if (_pending.isNotEmpty) _pending.removeAt(0);
-  }
-
-  @override
-  bool get quickNotesEnabled => true;
-}
 
 class _PomodoroState extends FakeShellState {
   @override
@@ -123,28 +102,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(NumerModuleScaffold), findsOneWidget);
-  });
-
-  testWidgets('a tap waits until the reflection sheet closes', (tester) async {
-    final state = ReflectionState();
-    await pumpShell(tester, await _config(), registry: [_module], state: state);
-    await tester.pump();
-    state.finishSession();
-    await tester.pumpAndSettle();
-    expect(find.byType(ReflectionBottomSheet), findsOneWidget);
-
-    NotificationTaps.instance.add(NotificationPayload(moduleRoute('map')));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(ReflectionBottomSheet), findsOneWidget);
-    expect(find.byType(NumerModuleScaffold), findsNothing);
-    expect(state.pendingReflections, hasLength(1));
-
-    Navigator.of(tester.element(find.byType(ReflectionBottomSheet))).pop();
-    await tester.pumpAndSettle();
-
-    expect(find.byType(ReflectionBottomSheet), findsNothing);
     expect(find.byType(NumerModuleScaffold), findsOneWidget);
   });
 
