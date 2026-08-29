@@ -4,6 +4,7 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/history/widgets/add_time_sheet.dart';
+import 'package:numer_app/features/history/widgets/course_wheel.dart';
 import 'package:numer_app/shared/widgets/time_wheel.dart';
 
 import '../study/study_fakes.dart';
@@ -77,7 +78,7 @@ Future<void> _save(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-// the card below the chosen one, of which only the edge can be seen
+// the edge of the next card under the chosen one
 Future<void> _tapNext(WidgetTester tester) async {
   final wheel = tester.getRect(find.byType(PageView));
   await tester.tapAt(wheel.bottomCenter - const Offset(0, 8));
@@ -189,10 +190,26 @@ void main() {
     await _turn(tester, 'Start', 9 * 60);
     expect(
       tester.getCenter(find.text('Biology')).dy,
-      tester.getCenter(find.byType(PageView)).dy,
+      lessThan(tester.getCenter(find.text('Algebra')).dy),
     );
     await _save(tester);
     expect(state.saved.single.$1, 'b');
+  });
+
+  testWidgets('a tap turns the deck, after the last course comes the first', (
+    tester,
+  ) async {
+    final state = _Sessions();
+    await _open(tester, state, day: _day);
+    for (final next in ['Biology', 'Algebra']) {
+      await _tapNext(tester);
+      expect(
+        tester.getSemantics(find.byType(CourseWheel)),
+        containsSemantics(value: next, hasTapAction: true),
+      );
+    }
+    await _save(tester);
+    expect(state.saved.single.$1, 'a');
   });
 
   testWidgets('a course that goes leaves the wheel on another one', (

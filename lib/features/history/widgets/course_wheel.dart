@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -5,11 +8,17 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/features/courses/courses.dart';
 
-const _height = 164.0;
-const _part = 0.68;
-const _dot = 32.0;
+const _card = 72.0;
+const _peek = 10.0;
+const _behind = 2;
+const _narrower = 0.07;
+const _tints = [0.2, 0.13, 0.07];
+const _dot = 28.0;
 
-// the chosen course is in the middle, the next ones look out above and below
+// enough turns back before the first page of an endless deck
+const _laps = 1000;
+
+// a deck, the chosen course on top and the edges of the next ones under it
 class CourseWheel extends StatefulWidget {
   const CourseWheel({
     super.key,
@@ -30,13 +39,19 @@ class _CourseWheelState extends State<CourseWheel> {
   late PageController _pages = _controller();
 
   PageController _controller() => PageController(
-    initialPage: _indexIn(widget.courses),
-    viewportFraction: _part,
+    initialPage: widget.courses.length * _laps + _chosenIndex,
     keepPage: false,
   );
 
-  int _indexIn(List<Course> courses) =>
-      courses.indexWhere((course) => course.id == widget.chosen.id);
+  int get _chosenIndex =>
+      widget.courses.indexWhere((course) => course.id == widget.chosen.id);
+
+  Course _courseAt(int page) => widget.courses[page % widget.courses.length];
+
+  // the pages have no place yet in the first frame
+  double get _page => _pages.hasClients && _pages.position.hasContentDimensions
+      ? _pages.page!
+      : _pages.initialPage.toDouble();
 
   // a sync can add, remove or reorder courses while it is open
   @override
@@ -58,13 +73,14 @@ class _CourseWheelState extends State<CourseWheel> {
     super.dispose();
   }
 
-  void _turnTo(int index) {
+  void _turn(int by) {
+    final page = _page.round() + by;
     if (MediaQuery.disableAnimationsOf(context)) {
-      _pages.jumpToPage(index);
+      _pages.jumpToPage(page);
       return;
     }
     _pages.animateToPage(
-      index,
+      page,
       duration: NumerMotion.slow,
       curve: NumerMotion.enter,
     );
@@ -75,24 +91,80 @@ class _CourseWheelState extends State<CourseWheel> {
     final courses = widget.courses;
     if (courses.length == 1) {
       return SizedBox(
-        height: _height * _part,
-        child: _CourseCard(course: courses.single, isChosen: true),
+        height: _card,
+        child: _CourseCard(course: courses.single, depth: 0),
       );
     }
-    return SizedBox(
-      height: _height,
-      child: PageView.builder(
-        controller: _pages,
-        scrollDirection: Axis.vertical,
-        itemCount: courses.length,
-        onPageChanged: (index) {
-          HapticFeedback.selectionClick();
-          widget.onChoose(courses[index]);
-        },
-        itemBuilder: (context, index) => _CourseCard(
-          course: courses[index],
-          isChosen: courses[index].id == widget.chosen.id,
-          onTap: () => _turnTo(index),
+    final behind = math.min(_behind, courses.length - 1);
+    return Semantics(
+      container: true,
+      button: true,
+      value: widget.chosen.name,
+      increasedValue: _courseAt(_chosenIndex + 1).name,
+      decreasedValue: _courseAt(_chosenIndex - 1).name,
+      onIncrease: () => _turn(1),
+      onDecrease: () => _turn(-1),
+      onTap: () => _turn(1),
+      excludeSemantics: true,
+      child: NumerPressable(
+        onTap: () => _turn(1),
+        child: SizedBox(
+          height: _card + _peek * behind,
+          child: Stack(
+            fit: StackFit.expand,
+            clipBehavior: Clip.none,
+            children: [
+              AnimatedBuilder(
+                animation: _pages,
+                builder: (context, _) => _deck(behind),
+              ),
+              _swipes(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // empty pages take the swipes, the deck is drawn from where they are
+  Widget _swipes() => PageView.builder(
+    key: ObjectKey(_pages),
+    controller: _pages,
+    scrollDirection: Axis.vertical,
+    onPageChanged: (page) {
+      HapticFeedback.selectionClick();
+      widget.onChoose(_courseAt(page));
+    },
+    itemBuilder: (_, _) => const SizedBox.expand(),
+  );
+
+  Widget _deck(int behind) {
+    final page = _page;
+    final top = page.floor();
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        for (var index = (page + behind).ceil(); index >= top; index--)
+          _placed(index, index - page, behind),
+      ],
+    );
+  }
+
+  // the top card leaves upwards while the ones under it come up
+  Widget _placed(int index, double depth, int behind) {
+    final under = math.max(0.0, depth);
+    final shown = depth < 0 ? 1 + depth * 1.6 : behind + 1 - depth;
+    return Positioned(
+      top: depth < 0 ? depth * _card / 2 : depth * _peek,
+      left: 0,
+      right: 0,
+      height: _card,
+      child: FadeTransition(
+        opacity: AlwaysStoppedAnimation(shown.clamp(0, 1)),
+        child: Transform.scale(
+          scale: 1 - under * _narrower,
+          alignment: Alignment.bottomCenter,
+          child: _CourseCard(course: _courseAt(index), depth: under),
         ),
       ),
     );
@@ -100,48 +172,31 @@ class _CourseWheelState extends State<CourseWheel> {
 }
 
 class _CourseCard extends StatelessWidget {
-  const _CourseCard({required this.course, required this.isChosen, this.onTap});
+  const _CourseCard({required this.course, required this.depth});
 
   final Course course;
-  final bool isChosen;
-  final VoidCallback? onTap;
 
-  @override
-  Widget build(BuildContext context) {
-    final duration = NumerMotion.of(context, NumerMotion.base);
-    return AnimatedScale(
-      duration: duration,
-      curve: NumerMotion.enter,
-      scale: isChosen ? 1 : 0.95,
-      child: AnimatedOpacity(
-        duration: duration,
-        opacity: isChosen ? 1 : 0.6,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: NumerSpace.sm),
-          child: NumerPressable(
-            selected: isChosen,
-            onTap: onTap,
-            child: _face(context, duration),
-          ),
-        ),
-      ),
-    );
+  // 0 on top, cards further down are paler
+  final double depth;
+
+  double get _tint {
+    final above = depth.floor().clamp(0, _tints.length - 1);
+    final below = depth.ceil().clamp(0, _tints.length - 1);
+    return lerpDouble(_tints[above], _tints[below], depth - depth.floor())!;
   }
 
-  Widget _face(BuildContext context, Duration duration) {
-    final scheme = Theme.of(context).colorScheme;
-    return AnimatedContainer(
-      duration: duration,
-      padding: const EdgeInsets.symmetric(horizontal: NumerSpace.lg),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(NumerRadius.lg),
-        border: Border.all(
-          color: isChosen
-              ? scheme.primary.withValues(alpha: 0.4)
-              : scheme.outlineVariant,
-        ),
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      // opaque, the card under it must not show through
+      color: Color.alphaBlend(
+        course.color.withValues(alpha: _tint),
+        Theme.of(context).colorScheme.surfaceContainerLow,
       ),
+      borderRadius: BorderRadius.circular(NumerRadius.lg),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: NumerSpace.lg),
       child: Row(
         spacing: NumerSpace.md,
         children: [
@@ -158,11 +213,11 @@ class _CourseCard extends StatelessWidget {
               course.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: context.text.itemStrong,
+              style: context.text.heading,
             ),
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
 }
