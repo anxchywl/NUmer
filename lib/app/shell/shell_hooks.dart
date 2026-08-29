@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
@@ -20,7 +19,6 @@ mixin ShellHooks on State<AppShell> {
   AppState? _appState;
   AuthController? _authController;
   bool _profileDialogActive = false;
-  bool _reflectionSheetActive = false;
   bool _permissionPromptActive = false;
   CampusReminderSetting? _campus;
   NotificationSwitchWatch? _switchWatch;
@@ -32,8 +30,7 @@ mixin ShellHooks on State<AppShell> {
   // home opens it when its tour is over or there is none
   final tourGate = HomeTourGate();
 
-  bool get isPromptOpen =>
-      _profileDialogActive || _reflectionSheetActive || _permissionPromptActive;
+  bool get isPromptOpen => _profileDialogActive || _permissionPromptActive;
 
   void onPromptClosed();
 
@@ -91,7 +88,6 @@ mixin ShellHooks on State<AppShell> {
       return;
     }
     unawaited(_maybeShowProfileDialog(state));
-    unawaited(_maybeShowReflectionSheet(state));
   }
 
   void _handleAuthChanged() {
@@ -209,8 +205,6 @@ mixin ShellHooks on State<AppShell> {
     }
     if (!mounted) return;
     onPromptClosed();
-    final state = _appState;
-    if (state != null) unawaited(_maybeShowReflectionSheet(state));
   }
 
   void _watchNotificationSwitches(AppState state, AuthController auth) {
@@ -251,50 +245,5 @@ mixin ShellHooks on State<AppShell> {
 
       widget.openCourse(context, course);
     });
-  }
-
-  Future<void> _maybeShowReflectionSheet(AppState state) async {
-    if (_reflectionSheetActive || isInviteOpen || !mounted) return;
-    if (state.pendingReflections.isEmpty) return;
-
-    // Gate by Quick Notes setting: if disabled, we clear and skip
-    if (!state.quickNotesEnabled) {
-      while (state.pendingReflections.isNotEmpty) {
-        state.popPendingReflection();
-      }
-      return;
-    }
-
-    // We only show if there is no other modal (profile dialog)
-    if (_profileDialogActive || _permissionPromptActive) return;
-
-    _reflectionSheetActive = true;
-    final item = state.pendingReflections.first;
-
-    try {
-      await showNumerCappedSheet(
-        context: context,
-        scrolls: true,
-        builder: (_) => ReflectionBottomSheet(
-          sessionId: item.sessionId,
-          durationSeconds: item.duration,
-        ),
-      );
-    } finally {
-      // Remove the processed item and reset flag.
-      // We check if it's still the same item to be safe, but popPendingReflection blindly removes first.
-      // This is consistent with how we consumed it.
-      if (state.pendingReflections.isNotEmpty &&
-          state.pendingReflections.first == item) {
-        state.popPendingReflection();
-      } else {
-        // It might have been cleared elsewhere? Unlikely if single thread.
-        // But let's just pop.
-        state.popPendingReflection();
-      }
-
-      _reflectionSheetActive = false;
-      if (mounted) onPromptClosed();
-    }
   }
 }
