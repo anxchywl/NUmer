@@ -70,6 +70,7 @@ void main() {
     expect(find.text('A-'), findsOneWidget);
     expect(find.text('3.67'), findsOneWidget);
     expect(find.text('In progress'), findsNWidgets(2));
+    expect(find.text('Completed'), findsOneWidget);
     expect(
       tester
           .widgetList<AnimatedScale>(
