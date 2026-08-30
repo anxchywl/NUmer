@@ -9,14 +9,14 @@ class CourseBody extends StatelessWidget {
   const CourseBody({
     super.key,
     required this.course,
-    this.isCentred = false,
+    this.place = Alignment.topCenter,
     this.instead,
   });
 
   final Course course;
 
-  // a few buttons stand in the middle, a list begins at the top
-  final bool isCentred;
+  // null for something that spreads over the whole height itself
+  final Alignment? place;
 
   // takes the place of the timer and scrolls once it is higher
   final Widget? instead;
@@ -65,10 +65,10 @@ class CourseBody extends StatelessWidget {
           minWidth: box.maxWidth,
           minHeight: box.maxHeight,
         ),
-        child: Align(
-          alignment: isCentred ? Alignment.center : Alignment.topCenter,
-          child: child,
-        ),
+        child: switch (place) {
+          final place? => Align(alignment: place, child: child),
+          null => child,
+        },
       ),
     ),
   );

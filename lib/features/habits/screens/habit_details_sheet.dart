@@ -200,10 +200,16 @@ class _HabitDetailsSheetState extends State<HabitDetailsSheet> with DayWatch {
 
   Widget _title(BuildContext context) => Row(
     children: [
+      // as wide as the icon, so the name is centred on the sheet
+      const SizedBox(width: 48),
       Expanded(
         child: Semantics(
           header: true,
-          child: Text(_habit.name, style: context.text.figure),
+          child: Text(
+            _habit.name,
+            textAlign: TextAlign.center,
+            style: context.text.figure,
+          ),
         ),
       ),
       HabitEdgeIcon(

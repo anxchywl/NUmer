@@ -29,30 +29,55 @@ class CourseMarks extends StatelessWidget {
   final VoidCallback onLetter;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: (result?.work ?? const []).isEmpty
-        ? _empty(AppLocalizations.of(context)!)
-        : _list(context, AppLocalizations.of(context)!, result!),
-  );
-
-  List<Widget> _empty(AppLocalizations l10n) {
-    final onSyllabus = this.onSyllabus;
-    final hasLetter = result?.isChosen ?? false;
-    return [
-      if (hasLetter) ...[_letter(l10n), const SizedBox(height: NumerSpace.sm)],
-      if (onSyllabus != null) ...[
-        FilledButton(onPressed: onSyllabus, child: Text(l10n.syllabusChoose)),
-        const SizedBox(height: NumerSpace.md),
-      ],
-      FilledButton(onPressed: onAdd, child: Text(l10n.workAdd)),
-      if (!hasLetter) ...[
-        const SizedBox(height: NumerSpace.md),
-        FilledButton(onPressed: onLetter, child: Text(l10n.courseFinalGrade)),
-      ],
-    ];
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final result = this.result;
+    if (result == null || result.work.isEmpty) return _empty(context, l10n);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: _list(context, l10n, result),
+    );
   }
+
+  // the buttons at the bottom, where the timer has its own
+  Widget _empty(BuildContext context, AppLocalizations l10n) {
+    final hasLetter = result?.isChosen ?? false;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox.shrink(),
+        if (hasLetter)
+          _letter(l10n)
+        else
+          Text(
+            l10n.studyNothingYet,
+            textAlign: TextAlign.center,
+            style: context.text.item.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        Padding(
+          padding: const EdgeInsets.only(top: NumerSpace.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: NumerSpace.md,
+            children: [
+              if (onSyllabus case final onSyllabus?)
+                _button(l10n.syllabusChoose, onSyllabus),
+              _button(l10n.workAdd, onAdd),
+              if (!hasLetter) _button(l10n.courseFinalGrade, onLetter),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _button(String label, VoidCallback onPressed) =>
+      FilledButton(onPressed: onPressed, child: Text(label));
 
   List<Widget> _list(
     BuildContext context,
