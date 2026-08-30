@@ -450,7 +450,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | Path | Access | Contents |
 |------|--------|----------|
 | `groups/{groupId}` | signed in reads a public group, otherwise members and admins; the creator creates and deletes; admins edit; the count moves by one; `name` 1 to 60 characters, `description` at most 500, `visibility` `public` or `private`; the server replaces blocked words ([group text filter](#group-text-filter)) | group metadata |
-| `groups/{groupId}/members` | members and admins read, any signed-in user for a public group; users add themselves (installed versions only, see below); the creator changes roles; nobody but the creator removes the creator | membership and role |
+| `groups/{groupId}/members` | members and admins read, any signed-in user for a public group; users add themselves (installed versions only, see below); the creator changes roles; nobody removes the creator, who leaves through `leaveGroup` | membership and role |
 | `groups/{groupId}/invites` | no client reads or writes; admins may still delete through the group-wide delete | invites, unused |
 | `groups/{groupId}/secrets` | admins; a new `joinCode` is 8 to 64 letters and digits, an older shorter one may be saved unchanged | join code of versions before 2.0.0 |
 | `groups/{groupId}/aggregates` | members read, any signed-in user for a public group; server writes; admins and the member delete | member statistics |
@@ -552,6 +552,7 @@ user, except the three password reset ones.
 | `onGroupMemberWrite` | create or delete of a member, retried | `groups` | maintain `groupIndex` | none |
 | `onGroupWrite` | write of a group, retried | `groups` | replace a name or description that has a blocked word ([group text filter](#group-text-filter)); close the private links of a group that becomes public | `GROUP_BLOCKED_WORDS` |
 | `deleteGroupCallable` | callable | `groups` | delete a group with its members and aggregates | App Check list |
+| `leaveGroup` | callable | `groups` | remove the caller; an owner's group goes to a random admin, else a random member, whose account is not being deleted, and is deleted when there is none | App Check list |
 | `joinPrivateGroup` | callable | `groups` | join by code, for versions before 2.0.0 | App Check list |
 | `getGroupInvite`, `updateGroupInvite` | callable | `groups` | the [invite link](#group-invite-links) of a group, its lifetime and its replacement | App Check list |
 | `previewGroupInvite`, `joinByInvite` | callable | `groups` | what a link leads to, and joining by it | App Check list |

@@ -60,6 +60,11 @@ describe('firestore rules hardening', () => {
     });
   });
 
+  it('lets a member leave but not the owner, who would leave a group without one', async () => {
+    await assertSucceeds(as('mem').doc('groups/PUB/members/mem').delete());
+    await assertFails(as('creator').doc('groups/PUB/members/creator').delete());
+  });
+
   describe('public group subcollections', () => {
     it('denies a signed-out read of members and aggregates', async () => {
       await assertFails(anon().doc('groups/PUB/members/mem').get());
