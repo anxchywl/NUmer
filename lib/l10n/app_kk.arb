@@ -342,7 +342,6 @@
   "groupNameHint": "Топ атауын енгізіңіз",
   "visibility": "Көрінуі",
   "descriptionHint": "Тобыңызды бірнеше сөзбен сипаттаңыз",
-  "onlyAdminVisibility": "Тек әкімшілер параметрлерін өзгерте алады.",
   "saving": "Сақталуда...",
   "saveChanges": "Өзгерістерді сақтау",
   "membersTitle": "Қатысушылар",
@@ -412,14 +411,14 @@
   "admin": "Админ",
   "removeMember": "Қатысушыны жою",
   "makeAdmin": "Әкімші ету",
+  "removeAdmin": "Әкімшіліктен алу",
+  "leaveOwnGroupMessage": "Топ иесі басқа админ немесе қатысушы болады.",
   "removeAdmin": "Әкімшіден алу",
   "owner": "Иесі",
   "memberPromoted": "Қатысушы әкімші болып тағайындалды",
   "adminDemoted": "Әкімші қатысушы деңгейіне түсірілді",
   "failedToPromote": "Әкімші етіп тағайындау мүмкін болмады",
   "failedToDemote": "Әкімші деңгейін түсіру мүмкін болмады",
-  "demoteTooltip": "Қатысушы деңгейіне түсіру",
-  "makeAdminTooltip": "Әкімші ету",
   "timeAddedToCourse": "Уақыт {courseName} курсына қосылды",
   "@timeAddedToCourse": {
     "placeholders": {
@@ -1630,8 +1629,6 @@
   },
   "inviteFriends": "Достарды шақыру",
   "inviteShare": "Сілтемемен бөлісу",
-  "invitePrivateNote": "Тек осы сілтеме арқылы қосылуға болады.",
-  "invitePublicNote": "Осы сілтемемен кез келген адам қосыла алады.",
   "inviteWorksFor": "Сілтеме мерзімі",
   "inviteDays": "{count, plural, one{{count} күн} other{{count} күн}}",
   "@inviteDays": {

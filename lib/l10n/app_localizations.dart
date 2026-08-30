@@ -1396,12 +1396,6 @@ abstract class AppLocalizations {
   /// **'Describe your group in a few words'**
   String get descriptionHint;
 
-  /// No description provided for @onlyAdminVisibility.
-  ///
-  /// In en, this message translates to:
-  /// **'Only administrators can change settings.'**
-  String get onlyAdminVisibility;
-
   /// No description provided for @saving.
   ///
   /// In en, this message translates to:
@@ -1822,6 +1816,12 @@ abstract class AppLocalizations {
   /// **'Remove admin'**
   String get removeAdmin;
 
+  /// No description provided for @leaveOwnGroupMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Another admin or member becomes the owner.'**
+  String get leaveOwnGroupMessage;
+
   /// No description provided for @owner.
   ///
   /// In en, this message translates to:
@@ -1851,18 +1851,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to demote member'**
   String get failedToDemote;
-
-  /// No description provided for @demoteTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Demote to member'**
-  String get demoteTooltip;
-
-  /// No description provided for @makeAdminTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Make admin'**
-  String get makeAdminTooltip;
 
   /// No description provided for @timeAddedToCourse.
   ///
@@ -4719,18 +4707,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share link'**
   String get inviteShare;
-
-  /// No description provided for @invitePrivateNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Only people with this link can join.'**
-  String get invitePrivateNote;
-
-  /// No description provided for @invitePublicNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Anyone can join with this link.'**
-  String get invitePublicNote;
 
   /// No description provided for @inviteWorksFor.
   ///
