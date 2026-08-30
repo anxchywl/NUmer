@@ -57,7 +57,7 @@ class _InviteLinkTileState extends State<InviteLinkTile> {
       style: NumerPressStyle.tile,
       onTap: token == null ? null : () => _copy(token),
       child: Container(
-        constraints: const BoxConstraints(minHeight: 64),
+        constraints: const BoxConstraints(minHeight: 56),
         padding: const EdgeInsets.symmetric(horizontal: NumerSpace.lg),
         decoration: BoxDecoration(
           color: scheme.surfaceContainerHigh,
@@ -86,22 +86,32 @@ class _InviteLinkTileState extends State<InviteLinkTile> {
                 ),
               ),
             ),
-            AnimatedOpacity(
+            AnimatedSwitcher(
               duration: fade,
-              opacity: token == null ? 0 : 1,
-              child: Semantics(
-                liveRegion: _copied != null,
-                child: Text(
-                  _copied == null ? l10n.groupCopyCode : l10n.groupCodeCopied,
-                  style: context.text.itemStrong.copyWith(
-                    color: scheme.primary,
-                  ),
-                ),
-              ),
+              child: token == null ? _spinner(l10n, scheme) : _copyLabel(l10n),
             ),
           ],
         ),
       ),
     );
   }
+
+  Widget _copyLabel(AppLocalizations l10n) => Semantics(
+    liveRegion: _copied != null,
+    child: Text(
+      _copied == null ? l10n.groupCopyCode : l10n.groupCodeCopied,
+      style: context.text.itemStrong.copyWith(
+        color: Theme.of(context).colorScheme.primary,
+      ),
+    ),
+  );
+
+  Widget _spinner(AppLocalizations l10n, ColorScheme scheme) => IconTheme.merge(
+    data: IconThemeData(color: scheme.primary),
+    child: NumerButtonChild(
+      label: '',
+      loading: true,
+      loadingHint: l10n.loadingHint,
+    ),
+  );
 }

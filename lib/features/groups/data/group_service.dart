@@ -950,11 +950,14 @@ class GroupService {
     }
   }
 
-  Future<void> leaveGroup(String groupId) async {
-    final uid = _requireUserId();
-    await _removeMember(groupId: groupId, memberId: uid, allowAdmin: true);
-    // Clear cached member data for this group
+  // the server hands the group of an owner on, true when nobody was left and it is gone
+  Future<bool> leaveGroup(String groupId) async {
+    _requireUserId();
+    final answer = await FirebaseFunctions.instance
+        .httpsCallable('leaveGroup')
+        .call<Map<Object?, Object?>>({'groupId': groupId});
     unawaited(Storage.clearMemberCacheForGroup(groupId));
+    return answer.data['deleted'] == true;
   }
 
   Future<void> updateGroup({
@@ -1052,13 +1055,6 @@ class GroupService {
     });
   }
 
-  Future<void> removeMember({
-    required String groupId,
-    required String memberId,
-  }) {
-    return _removeMember(groupId: groupId, memberId: memberId);
-  }
-
   Future<void> deleteGroup(String groupId) async {
     final uid = _requireUserId();
 
@@ -1084,76 +1080,34 @@ class GroupService {
     }
   }
 
-  Future<void> _removeMember({
+  Future<void> removeMember({
     required String groupId,
     required String memberId,
-    bool allowAdmin = false,
   }) async {
     final uid = _requireUserId();
-    // If not self-leaving or allowed admin, check admin permissions first.
-    // Note: If the group is missing, _ensureIsAdmin will fail.
-    // We should allow self-leaving even if the group is missing.
-    if (!allowAdmin || uid != memberId) {
-      // Logic check: Cannot remove the creator
-      final groupSnap = await _groupsRef.doc(groupId).get();
-      if (groupSnap.exists && groupSnap.data()?['createdBy'] == memberId) {
-        throw StateError('Cannot remove the group creator');
-      }
-
-      await _ensureIsAdmin(uid: uid, groupId: groupId);
-    }
-
     final groupRef = _groupsRef.doc(groupId);
+    final memberRef = groupRef.collection('members').doc(memberId);
     final userMembershipRef = _userMembershipRef(memberId, groupId);
+    await _ensureIsAdmin(uid: uid, groupId: groupId);
 
     await _firestore.runTransaction((txn) async {
       final groupSnap = await txn.get(groupRef);
-
-      // If group is missing, we still want to clean up the user's side if they are leaving themselves.
-      if (!groupSnap.exists) {
-        if (uid == memberId) {
-          // Cleanup orphan data for the user
-          txn.delete(userMembershipRef);
-          // We can't delete from group subcollection if group doesn't exist (conceptually),
-          // but we can try to delete the potential orphan member doc just in case.
-          txn.delete(groupRef.collection('members').doc(memberId));
-          txn.delete(groupRef.collection('aggregates').doc(memberId));
-
-          txn.set(_userDoc(memberId), {
-            'groupIds': FieldValue.arrayRemove([groupId]),
-          }, SetOptions(merge: true));
-          return;
-        } else {
-          throw StateError('Group not found');
-        }
+      final group = groupSnap.data();
+      if (group == null) throw StateError('Group not found');
+      // the group may have been handed on to them a moment ago
+      if (group['createdBy'] == memberId) {
+        throw StateError('Cannot remove the group creator');
       }
-
-      final memberRef = groupRef.collection('members').doc(memberId);
       final memberSnap = await txn.get(memberRef);
-      if (!memberSnap.exists) {
-        // Member not in group, but check if we need to clean up user side
-        final membershipSnap = await txn.get(userMembershipRef);
-        if (membershipSnap.exists) {
-          txn.delete(userMembershipRef);
-          txn.set(_userDoc(memberId), {
-            'groupIds': FieldValue.arrayRemove([groupId]),
-          }, SetOptions(merge: true));
-        }
-        return;
-      }
+      // left by themselves meanwhile, the server tidies up after them
+      if (!memberSnap.exists) return;
 
       txn.delete(memberRef);
       txn.delete(userMembershipRef);
       txn.delete(groupRef.collection('aggregates').doc(memberId));
-      if (memberId == uid) {
-        txn.set(_userDoc(memberId), {
-          'groupIds': FieldValue.arrayRemove([groupId]),
-        }, SetOptions(merge: true));
-      }
-      final currentCount =
-          (groupSnap.data()?['memberCount'] as num?)?.toInt() ?? 1;
+      final count = (group['memberCount'] as num?)?.toInt() ?? 1;
       txn.update(groupRef, {
-        'memberCount': currentCount <= 1 ? 0 : currentCount - 1,
+        'memberCount': count <= 1 ? 0 : count - 1,
         'updatedAt': FieldValue.serverTimestamp(),
       });
     });

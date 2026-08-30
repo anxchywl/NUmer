@@ -53,17 +53,26 @@ InputDecoration groupFieldDecoration(
 }
 
 class GroupFormLabel extends StatelessWidget {
-  const GroupFormLabel(this.text, {super.key});
+  const GroupFormLabel(this.text, {super.key, this.count});
 
   final String text;
+
+  // how many there are or how much is used, quiet beside the name
+  final String? count;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: NumerSpace.sm),
     child: Semantics(
       header: true,
-      child: Text(
-        text,
+      child: Text.rich(
+        TextSpan(
+          text: text,
+          children: [
+            if (count case final count?)
+              TextSpan(text: '  $count', style: context.text.label),
+          ],
+        ),
         style: context.text.itemStrong.copyWith(
           color: Theme.of(context).colorScheme.primary,
         ),
@@ -72,7 +81,7 @@ class GroupFormLabel extends StatelessWidget {
   );
 }
 
-// a label over the field and how much fits, under it
+// over the field its label and how much of the room is used
 class GroupTextField extends StatelessWidget {
   const GroupTextField({
     super.key,
@@ -81,11 +90,10 @@ class GroupTextField extends StatelessWidget {
     required this.hint,
     required this.formatters,
     this.enabled = true,
-    this.maxLength,
+    required this.maxLength,
     this.maxLines = 1,
     this.capitalization = TextCapitalization.none,
     this.error,
-    this.onChanged,
   });
 
   final String label;
@@ -93,11 +101,10 @@ class GroupTextField extends StatelessWidget {
   final String hint;
   final List<TextInputFormatter> formatters;
   final bool enabled;
-  final int? maxLength;
+  final int maxLength;
   final int maxLines;
   final TextCapitalization capitalization;
   final String? error;
-  final VoidCallback? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -105,13 +112,20 @@ class GroupTextField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ExcludeSemantics(child: GroupFormLabel(label)),
+        ExcludeSemantics(
+          child: ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) => GroupFormLabel(
+              label,
+              count: '${controller.text.characters.length}/$maxLength',
+            ),
+          ),
+        ),
         Semantics(
           label: label,
           child: TextField(
             controller: controller,
             enabled: enabled,
-            onChanged: (_) => onChanged?.call(),
             maxLength: maxLength,
             minLines: maxLines,
             maxLines: maxLines,
@@ -125,7 +139,7 @@ class GroupTextField extends StatelessWidget {
               context,
               hint: hint,
               error: error,
-            ).copyWith(counterStyle: context.text.label),
+            ).copyWith(counterText: ''),
           ),
         ),
       ],
