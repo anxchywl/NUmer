@@ -434,20 +434,23 @@ Row per other study module           bottom of the list, text at 18 like the res
   looked at, the current one stays the same.
 - **Course row:** a dot of 44, the name on up to two lines with the credits under it, and on the
   right the letter with its points under it. A course without a letter says "In progress", in an
-  earlier semester "No grade". The dot of a completed course carries a check. A tap opens the
+  earlier semester "No grade". The dot is a pale
+  ring while the course goes on. A completed one is full with a check, and "Completed" stands in
+  `success` before its credits. A tap opens the
   course sheet, holding lifts the row to reorder it, a swipe to either side asks before it deletes.
 - Courses of another semester than the current one are left out, unless that would leave the list
   empty.
 - **No courses:** only "Nothing yet", centred on the background. The header adds one.
 
 **Course sheet**: the name, then grade, edit and delete, which are disabled while the course is
-running, and one of its two halves, the timer or the grades. A course that was never opened has two buttons there,
-"Track time" and "Set up grades"; the choice is remembered and the icon before edit leads to the
+running, and one of its two halves, the timer or the grades. A new course begins
+with its timer. The last half is remembered and the icon before edit leads to the
 other half: "A+", or the letter so far in `primary`, from the timer, a clock from the grades.
 Every step below turns the sheet in place and has an arrow back. The timer's chooser has its line in the colour of the course. Timer, stopwatch
 and pomodoro have one height, centred in it, so the sheet never moves between them; a break puts
-"Skip break" where the rounds were counted. The grades start with "Choose syllabus", "By hand" and
-"Final grade". With assignments they show the letter so far, how much is marked, one row per
+"Skip break" where the rounds were counted. Both halves, and the letter of a completed course, are as
+high as the timer: buttons stand in the middle, a longer list scrolls inside. The grades start with three
+buttons: "Choose syllabus", "Add assignment" and "Final grade". With assignments they show the letter so far, how much is marked, one row per
 assignment with its weight and score, and "Add assignment" with the weight that is left. A row
 opens its score, two round fields with one "Done"; the pencil there changes the name and weight.
 "Final grade" turns the sheet into the letters, one tap saves. The syllabus step says who reads the
@@ -456,10 +459,9 @@ to more than 100%, shown in red. A course with a final grade is completed. It sh
 and "Remove grade" in place of the timer, and takes no sessions until the grade is removed. I and IP leave a
 course open. Marked work decides the letter with points, so the other ones are
 dimmed. Edit course holds the name, the colours, a stepper for
-the credits, up to 24, the weekly goal and a switch that hides it from leaderboards. A
+the credits, up to 24, the weekly goal, which turns the sheet into its slider and back, and a switch that hides it from leaderboards. A
 course with a grade record keeps at least one credit. Add course has the name, the
-colours and the credits, from 6 and at least 1. It has no arrow: "Track time" and "Set up grades"
-below add the course, and the sheet turns into it on that half. With grades hidden a check adds it.
+colours and the credits, from 6 and at least 1. A check adds it.
 The colours are one row to swipe that ends with the circle of every hue.
 
 **Statistics** (pushed, turns into History and back): week, month or year on the `ModeSwitch`

@@ -18,12 +18,6 @@ const _maxName = 32;
 // the credits are null until they are changed, so what is stored is never rounded
 typedef CourseDraft = ({String name, Color color, double? credits});
 
-// a way to save that also says what comes after it
-typedef FormStart = ({
-  String label,
-  Future<void> Function(CourseDraft draft) onSave,
-});
-
 // the one form a course is added and edited with
 class CourseForm extends StatefulWidget {
   const CourseForm({
@@ -35,8 +29,8 @@ class CourseForm extends StatefulWidget {
     this.credits = 0,
     this.hasGrades = _never,
     this.onBack,
-    this.starts = const [],
-    this.rows = const [],
+    this.draft,
+    this.rows,
   });
 
   final String title;
@@ -51,11 +45,11 @@ class CourseForm extends StatefulWidget {
   // null on the first step of a sheet
   final VoidCallback? onBack;
 
-  // buttons below the form save it in place of the check
-  final List<FormStart> starts;
+  // changes made before, they outweigh what is stored
+  final CourseDraft? draft;
 
   // what only a course that exists already has
-  final List<Widget> rows;
+  final List<Widget> Function(CourseDraft draft)? rows;
 
   static bool _never() => false;
 
@@ -65,10 +59,12 @@ class CourseForm extends StatefulWidget {
 
 class _CourseFormState extends State<CourseForm> {
   final _focus = NumerSheetFocusMode();
-  late final _name = TextEditingController(text: widget.name);
-  late Color _color = widget.color;
+  late final _name = TextEditingController(
+    text: widget.draft?.name ?? widget.name,
+  );
+  late Color _color = widget.draft?.color ?? widget.color;
   bool _hasPicker = false;
-  double? _credits;
+  late double? _credits = widget.draft?.credits;
   bool _isSaving = false;
 
   @override
@@ -79,10 +75,14 @@ class _CourseFormState extends State<CourseForm> {
   }
 
   // what follows a save is up to the sheet around the form
-  Future<void> _save(Future<void> Function(CourseDraft draft) save) async {
+  Future<void> _save() async {
     setState(() => _isSaving = true);
     _focus.release();
-    await save((name: _name.text.trim(), color: _color, credits: _credits));
+    await widget.onSave((
+      name: _name.text.trim(),
+      color: _color,
+      credits: _credits,
+    ));
     if (mounted) setState(() => _isSaving = false);
   }
 
@@ -100,12 +100,11 @@ class _CourseFormState extends State<CourseForm> {
           hasBack: widget.onBack != null,
           onBack: _isSaving ? null : widget.onBack,
           actions: [
-            if (widget.starts.isEmpty)
-              SheetBarAction(
-                icon: Icons.check_rounded,
-                tooltip: l10n.save,
-                onPressed: canSave ? () => _save(widget.onSave) : null,
-              ),
+            SheetBarAction(
+              icon: Icons.check_rounded,
+              tooltip: l10n.save,
+              onPressed: canSave ? _save : null,
+            ),
           ],
         ),
       ),
@@ -124,17 +123,11 @@ class _CourseFormState extends State<CourseForm> {
                 _picker(context),
                 const SizedBox(height: NumerSpace.sm),
                 _creditsRow(context),
-                ...widget.rows,
-                if (widget.starts.isNotEmpty)
-                  const SizedBox(height: NumerSpace.lg),
-                for (final start in widget.starts)
-                  Padding(
-                    padding: const EdgeInsets.only(top: NumerSpace.sm),
-                    child: FilledButton(
-                      onPressed: canSave ? () => _save(start.onSave) : null,
-                      child: Text(start.label),
-                    ),
-                  ),
+                ...?widget.rows?.call((
+                  name: _name.text,
+                  color: _color,
+                  credits: _credits,
+                )),
               ],
             ),
           ),

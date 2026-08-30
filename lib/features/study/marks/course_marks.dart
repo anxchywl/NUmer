@@ -41,22 +41,16 @@ class CourseMarks extends StatelessWidget {
     final onSyllabus = this.onSyllabus;
     final hasLetter = result?.isChosen ?? false;
     return [
-      const SizedBox(height: NumerSpace.sm),
       if (hasLetter) ...[_letter(l10n), const SizedBox(height: NumerSpace.sm)],
-      FilledButton(
-        onPressed: onSyllabus ?? onAdd,
-        child: Text(onSyllabus == null ? l10n.workAdd : l10n.syllabusChoose),
-      ),
-      const SizedBox(height: NumerSpace.xs),
-      Wrap(
-        alignment: WrapAlignment.spaceEvenly,
-        children: [
-          if (onSyllabus != null)
-            TextButton(onPressed: onAdd, child: Text(l10n.workByHand)),
-          if (!hasLetter)
-            TextButton(onPressed: onLetter, child: Text(l10n.courseFinalGrade)),
-        ],
-      ),
+      if (onSyllabus != null) ...[
+        FilledButton(onPressed: onSyllabus, child: Text(l10n.syllabusChoose)),
+        const SizedBox(height: NumerSpace.md),
+      ],
+      FilledButton(onPressed: onAdd, child: Text(l10n.workAdd)),
+      if (!hasLetter) ...[
+        const SizedBox(height: NumerSpace.md),
+        FilledButton(onPressed: onLetter, child: Text(l10n.courseFinalGrade)),
+      ],
     ];
   }
 

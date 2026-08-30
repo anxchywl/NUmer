@@ -8,21 +8,23 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
-import 'package:numer_app/features/sessions/sessions.dart';
+import 'package:numer_app/features/sessions/sessions.dart'
+    show activeSessionInfo;
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 import 'package:numer_app/shared/widgets/sheet_frame.dart';
 import 'package:numer_app/shared/widgets/sheet_morph.dart';
 import 'package:numer_app/shared/widgets/sheet_steps_scope.dart';
 
+import 'course_body.dart';
 import 'course_grade.dart';
 import 'course_sheet_header.dart';
 import 'course_step.dart';
 import 'marks/course_marks.dart';
 import 'marks/mark_form.dart';
-import 'marks/start_choice.dart';
 import 'marks/syllabus_import.dart';
 import 'marks/syllabus_review.dart';
+import 'marks/work_draft.dart';
 import 'marks/work_form.dart';
 
 Future<void> openCourseSheet(BuildContext context, Course course) =>
@@ -43,6 +45,9 @@ class CourseSheet extends StatefulWidget {
 class _CourseSheetState extends State<CourseSheet> {
   late Course _course = widget.course;
   final _steps = <CourseStep>[];
+
+  // what the edit form held when the goal took its place
+  EditDraft? _edit;
 
   // read from a file and not saved yet
   List<WorkItem> _draft = const [];
@@ -80,6 +85,11 @@ class _CourseSheetState extends State<CourseSheet> {
 
   void _go(CourseStep step) => setState(() => _steps.add(step));
 
+  void _openEdit() {
+    _edit = null;
+    _go(const EditStep());
+  }
+
   void _back() => setState(() {
     if (_steps.isNotEmpty) _steps.removeLast();
   });
@@ -96,7 +106,7 @@ class _CourseSheetState extends State<CourseSheet> {
         AppLocalizations.of(context)!.courseCreditsFirst,
         isError: true,
       );
-      _go(const EditStep());
+      _openEdit();
       return;
     }
     // what is remembered is there at once, the write may finish later
@@ -104,15 +114,15 @@ class _CourseSheetState extends State<CourseSheet> {
     setState(() {});
   }
 
-  // null until the first choice, a course from before opens where it has something
-  CourseHalf? _halfOf(AppState state, String uid, CourseResult? result) {
+  // a course that was never switched opens where it has something
+  CourseHalf _halfOf(AppState state, String uid, CourseResult? result) {
     final last = context.read<GradesStore>().half(uid, _course.id);
     if (last != null && (last == CourseHalf.time || _hasCredits)) return last;
     if (state.minutesFor(_course.id) > 0) return CourseHalf.time;
     if (result != null && (result.isChosen || result.work.isNotEmpty)) {
       return CourseHalf.grades;
     }
-    return null;
+    return CourseHalf.time;
   }
 
   // the way back is the caller's, it stays on the step when nothing was saved
@@ -172,10 +182,7 @@ class _CourseSheetState extends State<CourseSheet> {
   }
 
   void _saveDraftItem(WorkItem item) {
-    final isKnown = _draft.any((other) => other.id == item.id);
-    _draft = isKnown
-        ? [for (final other in _draft) other.id == item.id ? item : other]
-        : [..._draft, item];
+    _draft = putWork(_draft, item);
     _back();
   }
 
@@ -213,7 +220,8 @@ class _CourseSheetState extends State<CourseSheet> {
     // a course is not changed under its own session
     final step = isRunning ? null : _steps.lastOrNull;
     final page =
-        (step == null || (grades == null && step is! EditStep)
+        (step == null ||
+                (grades == null && step is! EditStep && step is! GoalStep)
             ? null
             : _step(step, result)) ??
         _main(state, result, isRunning: isRunning, hasGrades: grades != null);
@@ -234,6 +242,18 @@ class _CourseSheetState extends State<CourseSheet> {
     switch (step) {
       case EditStep():
         return EditCourseForm(
+          key: key,
+          course: _course,
+          draft: _edit,
+          onGoal: (draft) {
+            _edit = draft;
+            _go(const GoalStep());
+          },
+          onBack: _back,
+          onSaved: _back,
+        );
+      case GoalStep():
+        return CourseGoalForm(
           key: key,
           course: _course,
           onBack: _back,
@@ -289,10 +309,7 @@ class _CourseSheetState extends State<CourseSheet> {
         return WorkForm(
           key: key,
           item: item,
-          others: [
-            for (final other in list)
-              if (other.id != itemId) other,
-          ],
+          others: dropWork(list, itemId),
           mayExceed: isDraft,
           isSaving: _isSaving,
           onBack: _back,
@@ -307,10 +324,7 @@ class _CourseSheetState extends State<CourseSheet> {
   }
 
   void _dropDraftItem(WorkItem item) {
-    _draft = [
-      for (final other in _draft)
-        if (other.id != item.id) other,
-    ];
+    _draft = dropWork(_draft, item.id);
     _back();
   }
 
@@ -333,7 +347,7 @@ class _CourseSheetState extends State<CourseSheet> {
         ? CourseHalf.time
         : _halfOf(state, watchGradesUid(context), result);
     return Column(
-      key: ValueKey(isCompleted ? 'completed' : half?.name ?? 'start'),
+      key: const ValueKey('course'),
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: NumerSpace.md,
@@ -341,37 +355,44 @@ class _CourseSheetState extends State<CourseSheet> {
         CourseSheetHeader(
           course: _course,
           isRunning: isRunning,
-          onEdit: () => _go(const EditStep()),
+          onEdit: _openEdit,
           onDelete: _delete,
-          half: half ?? CourseHalf.time,
+          half: half,
           letter: result?.letter,
-          onSwap: hasGrades && !isCompleted && half != null
+          onSwap: hasGrades && !isCompleted
               ? () => _show(
                   half == CourseHalf.time ? CourseHalf.grades : CourseHalf.time,
                 )
               : null,
         ),
-        if (isCompleted)
-          CourseGrade(
-            result: result!,
-            onChange: _isSaving ? null : () => _go(const LettersStep()),
-            onRemove: _isSaving ? null : () => _setLetter(null),
-          )
-        else
-          switch (half) {
-            null => StartChoice(onChoose: _show),
-            CourseHalf.time => CourseTimerCard(course: _course),
-            CourseHalf.grades => CourseMarks(
-              result: result,
-              onSyllabus: context.read<SyllabusReader>().isAvailable
-                  ? () => _go(const SyllabusStep())
-                  : null,
-              onAdd: () => _go(const WorkStep()),
-              onOpen: (item) => _go(MarkStep(item.id)),
-              onLetter: () => _go(const LettersStep()),
-            ),
-          },
+        CourseBody(
+          course: _course,
+          isCentred: isCompleted || (result?.work ?? const []).isEmpty,
+          instead: isCompleted
+              ? _grade(result!)
+              : half == CourseHalf.grades
+              ? _marks(result)
+              : null,
+        ),
       ],
     );
   }
+
+  Widget _grade(CourseResult result) => CourseGrade(
+    key: const ValueKey('completed'),
+    result: result,
+    onChange: _isSaving ? null : () => _go(const LettersStep()),
+    onRemove: _isSaving ? null : () => _setLetter(null),
+  );
+
+  Widget _marks(CourseResult? result) => CourseMarks(
+    key: const ValueKey('marks'),
+    result: result,
+    onSyllabus: context.read<SyllabusReader>().isAvailable
+        ? () => _go(const SyllabusStep())
+        : null,
+    onAdd: () => _go(const WorkStep()),
+    onOpen: (item) => _go(MarkStep(item.id)),
+    onLetter: () => _go(const LettersStep()),
+  );
 }

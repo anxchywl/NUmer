@@ -157,7 +157,6 @@
       }
     }
   },
-  "goalsUpdated": "Мақсаттар жаңартылды",
   "enterTimeFirst": "Алдымен уақытты енгізіңіз",
   "nothingToSave": "Сақтайтын ештеңе жоқ",
   "maxTimeCapped": "Ең ұзақ сессия: 3 сағ",
@@ -1732,8 +1731,6 @@
   "seasonSpring": "Көктем",
   "seasonSummer": "Жаз",
   "seasonFall": "Күз",
-  "courseTrackTime": "Уақытты есептеу",
-  "courseSetUpGrades": "Бағаларды баптау",
   "courseFinalGrade": "Қорытынды баға",
   "syllabusTitle": "Силлабус",
   "syllabusChoose": "Силлабусты таңдау",

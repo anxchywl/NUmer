@@ -10,18 +10,26 @@ import 'package:numer_app/shared/widgets/value_row.dart';
 
 import '../course.dart';
 import '../course_goal.dart';
-import 'course_goal_popup.dart';
 import 'course_form.dart';
+
+// everything in the form that is not saved yet
+typedef EditDraft = ({CourseDraft course, bool isHidden});
 
 class EditCourseForm extends StatefulWidget {
   const EditCourseForm({
     super.key,
     required this.course,
+    this.draft,
+    required this.onGoal,
     required this.onBack,
     required this.onSaved,
   });
 
   final Course course;
+
+  // what it held before the goal took its place
+  final EditDraft? draft;
+  final ValueChanged<EditDraft> onGoal;
   final VoidCallback onBack;
   final VoidCallback onSaved;
 
@@ -31,7 +39,7 @@ class EditCourseForm extends StatefulWidget {
 
 class _EditCourseFormState extends State<EditCourseForm> {
   late final Course _opened = widget.course;
-  late bool _isHidden = _opened.hiddenFromLeaderboard;
+  late bool _isHidden = widget.draft?.isHidden ?? _opened.hiddenFromLeaderboard;
 
   bool _hasGrades() => GradeStorage.hasCourseGrade(_opened.id);
 
@@ -58,13 +66,17 @@ class _EditCourseFormState extends State<EditCourseForm> {
   Widget build(BuildContext context) => CourseForm(
     title: AppLocalizations.of(context)!.editCourse,
     name: _opened.name,
+    draft: widget.draft?.course,
     color: _opened.color,
     credits: _opened.credits ?? 0,
     hasGrades: _hasGrades,
     onBack: widget.onBack,
     onSave: _save,
-    rows: [
-      _GoalRow(_opened),
+    rows: (draft) => [
+      _GoalRow(
+        course: _opened,
+        onTap: () => widget.onGoal((course: draft, isHidden: _isHidden)),
+      ),
       _HiddenRow(
         isHidden: _isHidden,
         onChanged: (next) => setState(() => _isHidden = next),
@@ -74,9 +86,10 @@ class _EditCourseFormState extends State<EditCourseForm> {
 }
 
 class _GoalRow extends StatelessWidget {
-  const _GoalRow(this.course);
+  const _GoalRow({required this.course, required this.onTap});
 
   final Course course;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +102,7 @@ class _GoalRow extends StatelessWidget {
     return ValueRow(
       title: l10n.goalWeeklyTitle,
       value: formatDuration(l10n, (hours * 3600).round()),
-      onTap: () => openCourseGoalPopup(context, course),
+      onTap: onTap,
     );
   }
 }

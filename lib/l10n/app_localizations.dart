@@ -802,12 +802,6 @@ abstract class AppLocalizations {
   /// **'Studied'**
   String get studiedLabel;
 
-  /// No description provided for @goalsUpdated.
-  ///
-  /// In en, this message translates to:
-  /// **'Goals updated'**
-  String get goalsUpdated;
-
   /// No description provided for @timer.
   ///
   /// In en, this message translates to:
@@ -5037,18 +5031,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fall'**
   String get seasonFall;
-
-  /// No description provided for @courseTrackTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Track time'**
-  String get courseTrackTime;
-
-  /// No description provided for @courseSetUpGrades.
-  ///
-  /// In en, this message translates to:
-  /// **'Set up grades'**
-  String get courseSetUpGrades;
 
   /// No description provided for @courseFinalGrade.
   ///

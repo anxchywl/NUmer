@@ -390,9 +390,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get studiedLabel => 'Оқылды';
 
   @override
-  String get goalsUpdated => 'Мақсаттар жаңартылды';
-
-  @override
   String get timer => 'таймер';
 
   @override
@@ -2900,12 +2897,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get seasonFall => 'Күз';
-
-  @override
-  String get courseTrackTime => 'Уақытты есептеу';
-
-  @override
-  String get courseSetUpGrades => 'Бағаларды баптау';
 
   @override
   String get courseFinalGrade => 'Қорытынды баға';

@@ -10,6 +10,11 @@ class EditStep extends CourseStep {
   const EditStep();
 }
 
+// opened from the edit form and leads back to it
+class GoalStep extends CourseStep {
+  const GoalStep();
+}
+
 class LettersStep extends CourseStep {
   const LettersStep();
 }

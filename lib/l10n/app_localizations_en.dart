@@ -392,9 +392,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studiedLabel => 'Studied';
 
   @override
-  String get goalsUpdated => 'Goals updated';
-
-  @override
   String get timer => 'timer';
 
   @override
@@ -2944,12 +2941,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seasonFall => 'Fall';
-
-  @override
-  String get courseTrackTime => 'Track time';
-
-  @override
-  String get courseSetUpGrades => 'Set up grades';
 
   @override
   String get courseFinalGrade => 'Final grade';

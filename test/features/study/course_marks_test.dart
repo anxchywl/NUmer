@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gradus_feature/gradus_feature.dart' as gradus;
 import 'package:numer_app/features/gradus/gradus.dart';
-import 'package:numer_app/features/sessions/sessions.dart';
-import 'package:numer_app/features/study/marks/start_choice.dart';
 import 'package:numer_app/features/study/marks/syllabus_import.dart';
 import 'package:numer_app/features/study/marks/syllabus_review.dart';
 import 'package:numer_app/features/study/marks/work_form.dart';
@@ -84,62 +82,67 @@ bool _isOpen(WidgetTester tester, String tooltip) =>
 void main() {
   useSessionStorage();
 
-  testWidgets('a new course asks how to start in the same sheet', (
+  testWidgets('a new course turns into its timer in the same sheet', (
     tester,
   ) async {
-    final state = StudyState(courses: []);
-    final grades = noGrades();
-    await _open(tester, state: state, grades: grades, isNew: true);
-    await _type(tester, _field('Course name'), 'Physics');
-    expect(find.byTooltip('Next'), findsNothing);
-    expect(find.byTooltip('Save'), findsNothing);
-
-    await _tap(tester, find.text('Track time'));
-    expect(find.byType(BottomSheet), findsOneWidget);
-    expect(find.byType(CourseTimerCard), findsOneWidget);
-    expect(grades.halves.values, [CourseHalf.time]);
-
-    await _tap(tester, find.byTooltip('Grade'));
-    expect(find.text('Add assignment'), findsOneWidget);
-    await _tap(tester, find.byTooltip('Timer'));
-    expect(find.byType(CourseTimerCard), findsOneWidget);
+    for (final hasGpa in [true, false]) {
+      await _open(
+        tester,
+        state: StudyState(courses: []),
+        grades: noGrades(),
+        hasGpa: hasGpa,
+        isNew: true,
+      );
+      expect(_isOpen(tester, 'Save'), isFalse);
+      await _type(tester, _field('Course name'), 'Physics');
+      await _tap(tester, find.byTooltip('Save'));
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.text('Stopwatch').hitTestable(), findsOneWidget);
+      expect(find.byTooltip('Grade'), hasGpa ? findsOneWidget : findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
-  testWidgets('a new course can begin with its grades', (tester) async {
-    final grades = noGrades();
-    await _open(
-      tester,
-      state: StudyState(courses: []),
-      grades: grades,
-      isNew: true,
-    );
-    // nothing to add without a name
-    await _tap(tester, find.text('Set up grades'));
-    expect(grades.halves, isEmpty);
+  testWidgets('both halves have one height, a long list scrolls in it', (
+    tester,
+  ) async {
+    final long = [for (var i = 0; i < 12; i++) ('Quiz $i', 5.0, 90.0)];
+    for (final work in [<(String, double, double?)>[], long]) {
+      await _open(tester, grades: _with(work)..halves['a'] = CourseHalf.time);
+      final sheet = tester.getRect(find.byType(BottomSheet));
+      for (final half in [
+        find.byTooltip(RegExp('^Grade')),
+        find.byTooltip('Timer'),
+      ]) {
+        await tester.tap(half);
+        for (var i = 0; i < 12; i++) {
+          await tester.pump(const Duration(milliseconds: 40));
+          expect(tester.getRect(find.byType(BottomSheet)), sheet);
+        }
+        await tester.pumpAndSettle();
+      }
+      await tester.pumpWidget(const SizedBox());
+    }
 
-    await _type(tester, _field('Course name'), 'Physics');
-    await _tap(tester, find.text('Set up grades'));
-    expect(grades.halves.values, [CourseHalf.grades]);
-    expect(find.text('Add assignment'), findsOneWidget);
+    await _open(tester, grades: _with(long));
+    await _tap(tester, find.text('Quiz 11'));
+    expect(find.text('Quiz 11'), findsWidgets);
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('without grades there is nothing to choose', (tester) async {
-    await _open(
-      tester,
-      state: StudyState(courses: []),
-      hasGpa: false,
-      isNew: true,
-    );
-    await _type(tester, _field('Course name'), 'Physics');
-    expect(find.text('Track time'), findsNothing);
-    await _tap(tester, find.byTooltip('Save'));
-    expect(find.byType(CourseTimerCard), findsOneWidget);
+  testWidgets('empty grades offer the syllabus, one by hand and the letter', (
+    tester,
+  ) async {
+    await _open(tester, syllabus: FakeSyllabus());
+    for (final way in ['Choose syllabus', 'Add assignment', 'Final grade']) {
+      expect(find.text(way).hitTestable(), findsOneWidget, reason: way);
+    }
   });
 
   testWidgets('a course opens where it has something', (tester) async {
     final timed = _state()..minutes['a'] = 30;
     await _open(tester, state: timed, grades: _with([])..halves.clear());
-    expect(find.byType(CourseTimerCard), findsOneWidget);
+    expect(find.text('Stopwatch').hitTestable(), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     await _open(tester, grades: _with([('Quiz', 20, 90)])..halves.clear());
@@ -147,7 +150,7 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
     await _open(tester, grades: _with([])..halves.clear());
-    expect(find.byType(StartChoice), findsOneWidget);
+    expect(find.text('Stopwatch').hitTestable(), findsOneWidget);
   });
 
   testWidgets('assignments are added and marked by hand', (tester) async {
@@ -240,7 +243,7 @@ void main() {
     expect(find.text('Done'), findsOneWidget);
     await grades.saveWork('u1', 'a', remove: {'Quiz'}, newSemesterName: '');
     await tester.pumpAndSettle();
-    expect(find.text('Done'), findsNothing);
+    expect(find.text('Done').hitTestable(), findsNothing);
     expect(find.text('Add assignment'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -345,9 +348,7 @@ void main() {
       void fits(String step) =>
           expect(tester.takeException(), isNull, reason: step);
 
-      await open(_with([])..halves.clear());
-      fits('choice');
-      await _tap(tester, find.text(l10n.courseSetUpGrades));
+      await open(_with([]));
       fits('empty');
       await _tap(tester, find.text(l10n.syllabusChoose));
       fits('notice');

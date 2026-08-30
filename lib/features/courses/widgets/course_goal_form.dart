@@ -8,8 +8,8 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/duration_format.dart';
-import 'package:numer_app/shared/widgets/app_toast.dart';
 import 'package:numer_app/shared/widgets/figure_text.dart';
+import 'package:numer_app/shared/widgets/sheet_bar.dart';
 
 import '../course.dart';
 import '../course_format.dart';
@@ -21,20 +21,25 @@ const _semesterWeeks = 14;
 // where the slider starts for a course without credits
 const _usualHours = 6.0;
 
-Future<void> openCourseGoalPopup(BuildContext context, Course course) =>
-    showNumerFormSheet<void>(context, builder: (_) => _GoalSheet(course));
-
-class _GoalSheet extends StatefulWidget {
-  const _GoalSheet(this.course);
+// the weekly goal of one course, a step of its sheet
+class CourseGoalForm extends StatefulWidget {
+  const CourseGoalForm({
+    super.key,
+    required this.course,
+    required this.onBack,
+    required this.onSaved,
+  });
 
   final Course course;
+  final VoidCallback onBack;
+  final VoidCallback onSaved;
 
   @override
-  State<_GoalSheet> createState() => _GoalSheetState();
+  State<CourseGoalForm> createState() => _CourseGoalFormState();
 }
 
-class _GoalSheetState extends State<_GoalSheet>
-    with StudyLoader<_GoalSheet, int> {
+class _CourseGoalFormState extends State<CourseGoalForm>
+    with StudyLoader<CourseGoalForm, int> {
   late double _hours;
   late final double _least;
   late final double _most;
@@ -58,50 +63,55 @@ class _GoalSheetState extends State<_GoalSheet>
   }
 
   Future<void> _save() async {
-    final l10n = AppLocalizations.of(context)!;
-    final navigator = Navigator.of(context);
     await context.read<AppState>().setCourseGoalHours(widget.course.id, _hours);
-    if (!mounted) return;
-    navigator.pop();
-    showAppMessage(navigator.context, l10n.goalsUpdated);
+    if (mounted) widget.onSaved();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return NumerSheetBody(
-      title: l10n.goalWeeklyTitle,
-      primaryAction: FilledButton(onPressed: _save, child: Text(l10n.save)),
-      builder: (context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _name(context),
-          const SizedBox(height: NumerSpace.sm),
-          Center(
-            child: FigureText(
-              parts: durationParts(l10n, _seconds(_hours)),
-              numberStyle: context.text.clock,
-              unitStyle: context.text.figure,
-              alignment: Alignment.center,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SheetBar(
+          title: l10n.goalWeeklyTitle,
+          onBack: widget.onBack,
+          actions: [
+            SheetBarAction(
+              icon: Icons.check_rounded,
+              tooltip: l10n.save,
+              onPressed: _save,
             ),
+          ],
+        ),
+        const SizedBox(height: NumerSpace.md),
+        _name(context),
+        const SizedBox(height: NumerSpace.sm),
+        Center(
+          child: FigureText(
+            parts: durationParts(l10n, _seconds(_hours)),
+            numberStyle: context.text.clock,
+            unitStyle: context.text.figure,
+            alignment: Alignment.center,
           ),
-          const SizedBox(height: NumerSpace.sm),
-          Slider(
-            min: _least,
-            max: _most,
-            // half an hour a step
-            divisions: math.max(1, ((_most - _least) * 2).round()),
-            value: _hours,
-            semanticFormatterCallback: (hours) =>
-                formatDuration(l10n, _seconds(hours)),
-            onChanged: (hours) => setState(() => _hours = hours),
-          ),
-          const SizedBox(height: NumerSpace.sm),
-          _row(context, l10n.targetPerDay, _hours / 7),
-          const Divider(height: 1),
-          _row(context, l10n.semester(_semesterWeeks), _hours * _semesterWeeks),
-        ],
-      ),
+        ),
+        const SizedBox(height: NumerSpace.sm),
+        Slider(
+          min: _least,
+          max: _most,
+          // half an hour a step
+          divisions: math.max(1, ((_most - _least) * 2).round()),
+          value: _hours,
+          semanticFormatterCallback: (hours) =>
+              formatDuration(l10n, _seconds(hours)),
+          onChanged: (hours) => setState(() => _hours = hours),
+        ),
+        const SizedBox(height: NumerSpace.sm),
+        _row(context, l10n.targetPerDay, _hours / 7),
+        const Divider(height: 1),
+        _row(context, l10n.semester(_semesterWeeks), _hours * _semesterWeeks),
+      ],
     );
   }
 

@@ -16,10 +16,6 @@ String watchGradesUid(BuildContext context) => context
 String readGradesUid(BuildContext context) =>
     context.read<AuthController>().currentUser?.uid ?? '';
 
-bool readHasGrades(BuildContext context) => context
-    .read<AppConfigService>()
-    .isModuleVisible(gpaFlag, readGradesUid(context));
-
 // null while grades are hidden, then no letter can be seen or removed
 GradesOverview? watchGrades(BuildContext context) {
   final uid = watchGradesUid(context);

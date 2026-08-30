@@ -12,6 +12,7 @@ Future<void> showEditForm(BuildContext context, Course course) =>
         child: SheetMorph(
           child: EditCourseForm(
             course: course,
+            onGoal: (_) {},
             onBack: () => Navigator.pop(context),
             onSaved: () => Navigator.pop(context),
           ),

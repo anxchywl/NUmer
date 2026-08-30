@@ -78,7 +78,7 @@ void main() {
     await _open(tester, _state());
 
     expect(find.byType(BottomSheet), findsOneWidget);
-    expect(find.byType(CourseTimerCard), findsOneWidget);
+    expect(find.text('Stopwatch').hitTestable(), findsOneWidget);
     expect(find.text('This week'), findsNothing);
     for (final action in _actions) {
       expect(_isEnabled(tester, action), isTrue, reason: action);
@@ -93,13 +93,13 @@ void main() {
   ) async {
     await _open(tester, _state());
     await _openLetters(tester);
-    expect(find.byType(CourseTimerCard), findsNothing);
+    expect(find.text('Stopwatch').hitTestable(), findsNothing);
 
     await tester.tap(find.text('A-'));
     await tester.pumpAndSettle();
     expect(find.text('Completed'), findsOneWidget);
     expect(find.text('3.67'), findsOneWidget);
-    expect(find.byType(CourseTimerCard), findsNothing);
+    expect(find.text('Stopwatch').hitTestable(), findsNothing);
 
     await tester.tap(find.text('Remove grade'));
     await tester.pumpAndSettle();
@@ -161,7 +161,7 @@ void main() {
     expect(find.text('Completed'), findsNothing);
     await tester.tap(find.byTooltip('Timer'));
     await tester.pumpAndSettle();
-    expect(find.byType(CourseTimerCard), findsOneWidget);
+    expect(find.text('Stopwatch').hitTestable(), findsOneWidget);
 
     await _openLetters(tester, 'Grade, I');
     await tester.tap(find.text('Remove grade'));
@@ -186,7 +186,7 @@ void main() {
   ) async {
     await _open(tester, _state(), course: 1, hasGpa: false);
     expect(find.byTooltip('Grade'), findsNothing);
-    expect(find.byType(CourseTimerCard), findsOneWidget);
+    expect(find.text('Stopwatch').hitTestable(), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     final state = _state()..stopwatchRunning = {'old': true};
@@ -224,6 +224,50 @@ void main() {
     await tester.tap(find.byTooltip('Save'));
     await tester.pumpAndSettle();
     expect(state.updated.single.hiddenFromLeaderboard, isTrue);
+  });
+
+  testWidgets('the weekly goal opens in the sheet and keeps the form', (
+    tester,
+  ) async {
+    final state = _state();
+    await _open(tester, state);
+    await tester.tap(find.byTooltip('Edit course'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Topology');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('More credits'));
+    await tester.pumpAndSettle();
+    final credits = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((text) => text.semanticsLabel)
+        .nonNulls
+        .single;
+
+    await tester.tap(find.text('Weekly goal'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    tester.widget<Slider>(find.byType(Slider)).onChanged!(8);
+    await tester.pump();
+    await tester.tap(find.byTooltip('Save'));
+    await tester.pumpAndSettle();
+
+    expect(state.hours, {'a': 8});
+    expect(find.text('Topology'), findsOneWidget);
+    expect(find.bySemanticsLabel(credits), findsOneWidget);
+    expect(find.text('8 h'), findsOneWidget);
+    expect(state.updated, isEmpty);
+
+    // back from the goal changes nothing
+    await tester.tap(find.text('Weekly goal'));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Save'));
+    await tester.pumpAndSettle();
+    expect(state.updated.single.name, 'Topology');
+    expect(state.hours, {'a': 8});
   });
 
   testWidgets('the pop-up keeps its height in every mode', (tester) async {

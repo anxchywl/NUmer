@@ -394,9 +394,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get studiedLabel => 'Изучено';
 
   @override
-  String get goalsUpdated => 'Цели обновлены';
-
-  @override
   String get timer => 'таймер';
 
   @override
@@ -2998,12 +2995,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get seasonFall => 'Осень';
-
-  @override
-  String get courseTrackTime => 'Считать время';
-
-  @override
-  String get courseSetUpGrades => 'Настроить оценки';
 
   @override
   String get courseFinalGrade => 'Итоговая оценка';
