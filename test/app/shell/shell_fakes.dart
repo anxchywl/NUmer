@@ -94,9 +94,6 @@ class FakeShellState extends ChangeNotifier implements AppState {
   bool get hasAnyActiveSession => false;
 
   @override
-  List<({String sessionId, int duration})> get pendingReflections => const [];
-
-  @override
   ProgressView get progressView => ProgressView.off;
 
   @override

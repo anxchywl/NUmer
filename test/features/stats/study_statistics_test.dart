@@ -88,7 +88,7 @@ void main() {
   testWidgets('the periods change and go back and forward', (tester) async {
     await addStudy(tester, 'a', DateTime(2026, 6, 9, 10));
     await _pump(tester);
-    expect(find.text('This week'), findsOneWidget);
+    expect(find.text('15 - 21 Jun'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Next week'), warnIfMissed: false);
     await tester.tap(find.byTooltip('Previous week'));
@@ -98,7 +98,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Next week'));
     await tester.pumpAndSettle();
-    expect(find.text('This week'), findsOneWidget);
+    expect(find.text('15 - 21 Jun'), findsOneWidget);
 
     await tester.tap(find.text('Month'));
     await tester.pumpAndSettle();

@@ -136,12 +136,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get notificationsCampusHint => 'Брони и события из ваших подписок';
 
   @override
-  String get quickNotes => 'Быстрые заметки';
-
-  @override
-  String get quickNotesDescription => 'Предлагать заметку после каждой сессии';
-
-  @override
   String get yes => 'Да';
 
   @override
@@ -316,9 +310,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get color => 'Цвет';
 
   @override
-  String get experienceLevel => 'Уровень опыта';
-
-  @override
   String get save => 'Сохранить';
 
   @override
@@ -401,9 +392,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get studiedLabel => 'Изучено';
-
-  @override
-  String get goalsUpdated => 'Цели обновлены';
 
   @override
   String get timer => 'таймер';
@@ -510,24 +498,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get exitAnyway => 'Выйти в любом случае';
-
-  @override
-  String get expLevel1 => 'Полный новичок';
-
-  @override
-  String get expLevel2 => 'Знаю основы';
-
-  @override
-  String get expLevel3 => 'Уверенно владею предметом';
-
-  @override
-  String get expLevel4 => 'Продвинутый уровень знаний';
-
-  @override
-  String get expLevel5 => 'Широкий опыт';
-
-  @override
-  String get expLevelDefault => 'Уверенно';
 
   @override
   String get tip => 'Совет';
@@ -924,9 +894,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get duration => 'Длительность';
 
   @override
-  String get reflection => 'Заметка';
-
-  @override
   String get overThis => 'за';
 
   @override
@@ -998,15 +965,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get currentDay => 'Сегодня';
-
-  @override
-  String get thisWeekShort => 'Эта неделя';
-
-  @override
-  String get thisMonthShort => 'Этот месяц';
-
-  @override
-  String get thisYearShort => 'Этот год';
 
   @override
   String get dayGoalLabel => 'За день';
@@ -1163,26 +1121,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get invalidEmailFormat => 'Введите корректный email.';
 
   @override
-  String get sessionNotesHint => 'Добавьте заметки к этой сессии';
-
-  @override
-  String get notesSaved => 'Заметки сохранены';
-
-  @override
   String get failedToPrepareData => 'Не удалось подготовить данные.';
-
-  @override
-  String sessionFinished(String duration) {
-    return 'Занятие завершено: $duration';
-  }
-
-  @override
-  String get whatDidYouWorkOn => 'Над чем вы работали?';
-
-  @override
-  String failedToSaveReflection(String error) {
-    return 'Не удалось сохранить заметку: $error';
-  }
 
   @override
   String get skip => 'Пропустить';
@@ -2081,12 +2020,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get sessionNoteTitle => 'Заметка';
-
-  @override
-  String get sessionTitle => 'Сессия';
-
-  @override
   String get sessionDeleteAction => 'Удалить сессию';
 
   @override
@@ -2135,16 +2068,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'week': 'Столько же, сколько неделей раньше',
       'month': 'Столько же, сколько месяцем раньше',
       'other': 'Столько же, сколько годом раньше',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String statsFirst(String period) {
-    String _temp0 = intl.Intl.selectLogic(period, {
-      'week': 'Ваша первая неделя',
-      'month': 'Ваш первый месяц',
-      'other': 'Ваш первый год',
     });
     return '$_temp0';
   }
@@ -2544,9 +2467,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get moduleGradusTitle => 'GPA';
-
-  @override
-  String get moduleGradusSubtitle => 'Оценки и GPA по семестрам';
 
   @override
   String homeGpaAboveTarget(String gap) {
@@ -3075,4 +2995,94 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get seasonFall => 'Осень';
+
+  @override
+  String get courseFinalGrade => 'Итоговая оценка';
+
+  @override
+  String get syllabusTitle => 'Силлабус';
+
+  @override
+  String get syllabusChoose => 'Выбрать силлабус';
+
+  @override
+  String get syllabusNotice =>
+      'Текст файла прочитает модель ИИ вне NUmer. PDF или Word, до 4 МБ.';
+
+  @override
+  String get syllabusFile => 'Выбрать файл';
+
+  @override
+  String get syllabusOtherFile => 'Другой файл';
+
+  @override
+  String get syllabusWrongType => 'Только файлы PDF и Word';
+
+  @override
+  String get syllabusTooLarge => 'Файл больше 4 МБ';
+
+  @override
+  String get syllabusLocked => 'Файл защищён паролем';
+
+  @override
+  String get syllabusNoText => 'В этом файле нет текста';
+
+  @override
+  String get syllabusNothingFound => 'Задания не найдены';
+
+  @override
+  String get syllabusLimit => 'Слишком много файлов, попробуйте позже';
+
+  @override
+  String get syllabusUnavailable => 'Сейчас недоступно';
+
+  @override
+  String get syllabusOffline => 'Нет соединения';
+
+  @override
+  String get workTitle => 'Задания';
+
+  @override
+  String get workItem => 'Задание';
+
+  @override
+  String get workAdd => 'Добавить задание';
+
+  @override
+  String get workByHand => 'Вручную';
+
+  @override
+  String get workName => 'Название';
+
+  @override
+  String get workWeight => 'Вес, %';
+
+  @override
+  String get workScore => 'Балл';
+
+  @override
+  String get workMaximum => 'Максимум';
+
+  @override
+  String get workSaveFailed => 'Не удалось сохранить задания.';
+
+  @override
+  String workPercent(String weight) {
+    return '$weight%';
+  }
+
+  @override
+  String workFree(String weight) {
+    return 'Осталось $weight%';
+  }
+
+  @override
+  String workTotal(String weight) {
+    return 'Всего $weight%';
+  }
+
+  @override
+  String workMarked(String percent, String weight) {
+    return '$percent%, оценено $weight%';
+  }
 }

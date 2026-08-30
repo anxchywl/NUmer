@@ -5,22 +5,22 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/custom_color_picker.dart';
+import 'package:numer_app/shared/widgets/focus_form.dart';
+import 'package:numer_app/shared/widgets/sheet_bar.dart';
 import 'package:numer_app/shared/widgets/step_button.dart';
 import 'package:numer_app/shared/widgets/underlined_field.dart';
 
 import '../course_credits.dart';
-import '../course_format.dart';
 import 'course_swatches.dart';
 
 const _maxName = 32;
-const _levels = 5;
 
 // the credits are null until they are changed, so what is stored is never rounded
-typedef CourseDraft = ({String name, Color color, double? credits, int level});
+typedef CourseDraft = ({String name, Color color, double? credits});
 
 // the one form a course is added and edited with
-class CourseSheet extends StatefulWidget {
-  const CourseSheet({
+class CourseForm extends StatefulWidget {
+  const CourseForm({
     super.key,
     required this.title,
     required this.onSave,
@@ -28,8 +28,9 @@ class CourseSheet extends StatefulWidget {
     required this.color,
     this.credits = 0,
     this.hasGrades = _never,
-    this.asksLevel = false,
-    this.rows = const [],
+    this.onBack,
+    this.draft,
+    this.rows,
   });
 
   final String title;
@@ -41,25 +42,30 @@ class CourseSheet extends StatefulWidget {
   // a course with grades keeps some credits
   final bool Function() hasGrades;
 
-  // how much is known already, it sets the first weekly goal
-  final bool asksLevel;
+  // null on the first step of a sheet
+  final VoidCallback? onBack;
+
+  // changes made before, they outweigh what is stored
+  final CourseDraft? draft;
 
   // what only a course that exists already has
-  final List<Widget> rows;
+  final List<Widget> Function(CourseDraft draft)? rows;
 
   static bool _never() => false;
 
   @override
-  State<CourseSheet> createState() => _CourseSheetState();
+  State<CourseForm> createState() => _CourseFormState();
 }
 
-class _CourseSheetState extends State<CourseSheet> {
+class _CourseFormState extends State<CourseForm> {
   final _focus = NumerSheetFocusMode();
-  late final _name = TextEditingController(text: widget.name);
-  late Color _color = widget.color;
+  late final _name = TextEditingController(
+    text: widget.draft?.name ?? widget.name,
+  );
+  late Color _color = widget.draft?.color ?? widget.color;
   bool _hasPicker = false;
-  double? _credits;
-  int _level = 3;
+  late double? _credits = widget.draft?.credits;
+  bool _isSaving = false;
 
   @override
   void dispose() {
@@ -68,27 +74,39 @@ class _CourseSheetState extends State<CourseSheet> {
     super.dispose();
   }
 
+  // what follows a save is up to the sheet around the form
   Future<void> _save() async {
-    final navigator = Navigator.of(context);
+    setState(() => _isSaving = true);
+    _focus.release();
     await widget.onSave((
       name: _name.text.trim(),
       color: _color,
       credits: _credits,
-      level: _level,
     ));
-    if (mounted) navigator.pop();
+    if (mounted) setState(() => _isSaving = false);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return NumerSheetBody(
-      title: widget.title,
-      focusMode: _focus,
+    final canSave = _name.text.trim().isNotEmpty && !_isSaving;
+    return FocusForm(
+      focus: _focus,
       doneLabel: l10n.focusDone,
-      primaryAction: FilledButton(
-        onPressed: _name.text.trim().isEmpty ? null : _save,
-        child: Text(l10n.save),
+      bar: Padding(
+        padding: const EdgeInsets.only(bottom: NumerSpace.md),
+        child: SheetBar(
+          title: widget.title,
+          hasBack: widget.onBack != null,
+          onBack: _isSaving ? null : widget.onBack,
+          actions: [
+            SheetBarAction(
+              icon: Icons.check_rounded,
+              tooltip: l10n.save,
+              onPressed: canSave ? _save : null,
+            ),
+          ],
+        ),
       ),
       builder: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -96,6 +114,7 @@ class _CourseSheetState extends State<CourseSheet> {
           _nameField(context),
           NumerFocusFold(
             hidden: _focus.hidesChrome,
+            animateSize: false,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -104,8 +123,11 @@ class _CourseSheetState extends State<CourseSheet> {
                 _picker(context),
                 const SizedBox(height: NumerSpace.sm),
                 _creditsRow(context),
-                if (widget.asksLevel) _levelSection(context),
-                ...widget.rows,
+                ...?widget.rows?.call((
+                  name: _name.text,
+                  color: _color,
+                  credits: _credits,
+                )),
               ],
             ),
           ),
@@ -177,39 +199,6 @@ class _CourseSheetState extends State<CourseSheet> {
       ],
     );
   }
-
-  Widget _levelSection(BuildContext context) => AnimatedCrossFade(
-    duration: NumerMotion.of(context, NumerMotion.slow),
-    crossFadeState: (_credits ?? widget.credits) > 0
-        ? CrossFadeState.showSecond
-        : CrossFadeState.showFirst,
-    firstChild: const SizedBox(width: double.infinity),
-    secondChild: Padding(
-      padding: const EdgeInsets.only(top: NumerSpace.sm),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            AppLocalizations.of(context)!.experienceLevel,
-            style: context.text.itemStrong,
-          ),
-          Slider(
-            min: 1,
-            max: _levels.toDouble(),
-            divisions: _levels - 1,
-            value: _level.toDouble(),
-            semanticFormatterCallback: (level) =>
-                expShortLabel(context, level.round()),
-            onChanged: (level) => setState(() => _level = level.round()),
-          ),
-          Text(
-            expShortLabel(context, _level),
-            style: context.text.label.copyWith(fontWeight: FontWeight.w400),
-          ),
-        ],
-      ),
-    ),
-  );
 
   Widget _picker(BuildContext context) => AnimatedCrossFade(
     duration: NumerMotion.of(context, NumerMotion.slow),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/features/study/statistics_screen.dart';
+import 'package:numer_app/shared/widgets/bar_row.dart';
 
 import '../../time_zones/session_storage.dart';
 import 'study_fakes.dart';
@@ -140,6 +141,73 @@ void main() {
     expect(find.text('Algebra'), findsOneWidget);
   });
 
+  group('history', () {
+    testWidgets('takes the place of the figures and gives it back', (
+      tester,
+    ) async {
+      await addStudy(tester, 'a', daysAgo(0, 0, 1), minutes: 1);
+      await _pump(tester, _grades());
+      await tester.tap(find.text('Month'));
+      await tester.pumpAndSettle();
+      final bars = tester.widget<BarRow>(find.byType(BarRow)).values.length;
+
+      await _openHistory(tester);
+      expect(find.text('History'), findsOneWidget);
+      expect(find.text('Statistics'), findsNothing);
+      expect(find.byType(BarRow), findsNothing);
+      expect(find.byType(StatisticsScreen), findsOneWidget);
+
+      // back returns to the figures as they were
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Statistics'), findsOneWidget);
+      expect(find.byType(SessionRow), findsNothing);
+      expect(
+        tester.widget<BarRow>(find.byType(BarRow)).values,
+        hasLength(bars),
+      );
+    });
+
+    testWidgets('goes with a swipe from the edge, not with a short one', (
+      tester,
+    ) async {
+      await addStudy(tester, 'a', daysAgo(1));
+      await _pump(tester, _grades());
+      await _openHistory(tester);
+
+      await tester.timedDragFrom(
+        const Offset(5, 400),
+        const Offset(60, 0),
+        const Duration(seconds: 1),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('History'), findsOneWidget);
+
+      await tester.timedDragFrom(
+        const Offset(5, 400),
+        const Offset(300, 0),
+        const Duration(seconds: 1),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Statistics'), findsOneWidget);
+    });
+
+    testWidgets('a long one is left from its top', (tester) async {
+      for (var day = 1; day <= 30; day++) {
+        await addStudy(tester, 'a', daysAgo(day));
+      }
+      await _pump(tester, _grades());
+      await _openHistory(tester);
+      await tester.drag(find.byType(SessionRow).first, const Offset(0, -600));
+      await tester.pumpAndSettle();
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Statistics').hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('added time', () {
     testWidgets('goes only to courses of the semester', (tester) async {
       await _pump(tester, _grades(), semester: 'spring');
@@ -176,7 +244,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.history));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      final bar = tester.getRect(find.byType(AppBar).last);
+      final bar = tester.getRect(find.byType(AppBar));
       final scope = tester.getRect(find.text('Fall 2026').last);
       expect(scope.bottom, lessThanOrEqualTo(bar.bottom));
       expect(scope.right, lessThanOrEqualTo(bar.right));

@@ -120,9 +120,10 @@ Work in one feature folder where you can, reading its barrel first. New shared U
 
 ## Modules
 
-A module is a row on the Study or Campus root that opens a pushed screen. GPA is a section of Study and
-its module opens from there and from Home. The UI of a module is a package from its own repository,
-pinned by tag in `pubspec.yaml`.
+A module is a row on the Study or Campus root that opens a pushed screen. GPA is no row: its figure
+is on Study and Home and its assignments are in the course sheet, so it has a flag but no
+`ModuleDescriptor`, and NUmer uses only the grade scale and the syllabus importer of its package.
+The UI of a module is a package from its own repository, pinned by tag in `pubspec.yaml`.
 
 | Module | Repository | Package and tag | Host folder | Flag id | Needs a base URL | Account events handler, under its `backend/` |
 |--------|------------|-----------------|-------------|---------|------------------|----------------------------------|

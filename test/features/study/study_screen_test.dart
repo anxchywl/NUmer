@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/courses/courses.dart';
-import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/features/stats/stats.dart';
-import 'package:numer_app/features/study/course_sheet.dart';
 import 'package:numer_app/features/study/semester_chooser.dart';
 import 'package:numer_app/features/study/semester_line.dart';
 import 'package:numer_app/features/study/statistics_screen.dart';
@@ -44,9 +42,10 @@ FakeGrades _grades() => grades(
 Future<void> _pump(
   WidgetTester tester,
   StudyState state, {
-  List<ModuleDescriptor> modules = const [gradusModule],
+  List<ModuleDescriptor> modules = const [],
   List<ModuleDescriptor>? opened,
   FakeGrades? grades,
+  bool hasGpa = true,
   String language = 'en',
   Brightness brightness = Brightness.light,
   double textScale = 1,
@@ -56,7 +55,7 @@ Future<void> _pump(
   state,
   StudyScreen(modules: modules, onOpenModule: (module) => opened?.add(module)),
   grades: grades,
-  hasGpa: modules.contains(gradusModule),
+  hasGpa: hasGpa,
   language: language,
   brightness: brightness,
   textScale: textScale,
@@ -124,7 +123,7 @@ void main() {
 
   testWidgets('without the gpa module no grade is left', (tester) async {
     await addStudy(tester, 'a', daysAgo(0));
-    await _pump(tester, _state(), modules: const [], grades: _grades());
+    await _pump(tester, _state(), hasGpa: false, grades: _grades());
 
     expect(find.byType(GpaSection), findsNothing);
     expect(find.text('Calculus I'), findsOneWidget);
@@ -153,25 +152,12 @@ void main() {
     expect(find.text('Calculus I'), findsOneWidget);
   });
 
-  testWidgets('without grades the gpa stays reachable as a row', (
-    tester,
-  ) async {
-    final opened = <ModuleDescriptor>[];
-    await _pump(tester, _state(), opened: opened);
-    expect(find.byType(GpaSection), findsNothing);
-
-    await tester.tap(find.widgetWithText(NumerRow, 'GPA'));
-    await tester.pumpAndSettle();
-
-    expect(opened, [gradusModule]);
-  });
-
   testWidgets('another study module is a row at the bottom', (tester) async {
     final opened = <ModuleDescriptor>[];
     await _pump(
       tester,
       _state(),
-      modules: [gradusModule, _other],
+      modules: [_other],
       opened: opened,
       grades: _grades(),
     );
@@ -182,13 +168,10 @@ void main() {
     expect(opened, [_other]);
   });
 
-  testWidgets('the gpa opens the calculator', (tester) async {
-    final opened = <ModuleDescriptor>[];
-    await _pump(tester, _state(), opened: opened, grades: _grades());
-
-    await tester.tap(find.byType(GpaSection));
-    await tester.pumpAndSettle();
-    expect(opened, [gradusModule]);
+  testWidgets('without a grade there is no gpa', (tester) async {
+    await _pump(tester, _state());
+    expect(find.text('GPA'), findsNothing);
+    expect(find.byType(NumerRow), findsNothing);
   });
 
   testWidgets('a course row opens the course', (tester) async {
@@ -217,18 +200,6 @@ void main() {
     expect(tester.widget<CourseSheet>(find.byType(CourseSheet)).course.id, 'b');
   });
 
-  testWidgets('the rows at the bottom start where the rest does', (
-    tester,
-  ) async {
-    await _pump(tester, _state(), grades: noGrades());
-
-    final edge = tester.getTopLeft(find.text('Courses')).dx;
-    expect(edge, 18);
-    for (final title in ['GPA']) {
-      expect(tester.getTopLeft(find.text(title)).dx, edge, reason: title);
-    }
-  });
-
   testWidgets('statistics have their own page with the history', (
     tester,
   ) async {
@@ -245,7 +216,7 @@ void main() {
 
     await tester.tap(find.byTooltip('History'));
     await tester.pumpAndSettle();
-    expect(find.byType(HistoryScreen), findsOneWidget);
+    expect(find.byType(HistorySessions), findsOneWidget);
   });
 
   testWidgets('the header adds a course', (tester) async {
@@ -348,9 +319,12 @@ void main() {
       await tester.enterText(find.byType(TextField).first, 'Logic');
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Save').last);
+      await tester.tap(find.byTooltip('Save'));
       await tester.pumpAndSettle();
       expect(store.placed.values, ['Spring 2027']);
+      await tester.tapAt(const Offset(200, 40));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
       expect(find.text('Logic'), findsOneWidget);
     });
 

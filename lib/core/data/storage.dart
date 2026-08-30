@@ -37,7 +37,6 @@ class Storage {
   static const _metaThemeMode = 'theme_mode_v2';
   static const _metaWeekStart = 'week_start_v2';
   static const _metaProgressView = 'progress_view_v2';
-  static const _metaQuickNotesEnabled = 'quick_notes_enabled_v2';
   static const _metaAllowNudges = 'allow_nudges_v2';
   static const _metaEisenhowerMatrixEnabled = 'eisenhower_matrix_enabled_v2';
   static const _metaSessionNotificationsEnabled = 'session_notifs_enabled_v2';
@@ -316,23 +315,6 @@ class Storage {
     await _db.putMeta(_metaProgressView, normalized);
     final doc = _userDoc();
     doc.progressView = normalized;
-    await _saveUser(doc, dirty: false);
-  }
-
-  static Future<bool> getQuickNotesEnabled() async {
-    _ensureUser();
-    final raw = _db.getMeta(_metaQuickNotesEnabled);
-    if (raw is bool) return raw;
-    final fallback = _userDoc().quickNotesEnabled;
-    await _db.putMeta(_metaQuickNotesEnabled, fallback);
-    return fallback;
-  }
-
-  static Future<void> setQuickNotesEnabled(bool value) async {
-    _ensureUser();
-    await _db.putMeta(_metaQuickNotesEnabled, value);
-    final doc = _userDoc();
-    doc.quickNotesEnabled = value;
     await _saveUser(doc, dirty: false);
   }
 
@@ -1070,19 +1052,6 @@ class Storage {
     );
     final day = startUtc.toLocal();
     _sessionUpdateController.add([DateTime(day.year, day.month, day.day)]);
-  }
-
-  static Future<void> setSessionNotes(String id, String? notes) async {
-    _ensureUser();
-    final session = _db.getSessionById(id);
-    if (session == null) return;
-    final normalized = notes?.trim();
-    session.notes = (normalized == null || normalized.isEmpty)
-        ? null
-        : normalized;
-    session.dirty = true;
-    session.updatedAtMs = _now();
-    await session.save();
   }
 
   static Future<List<Map<String, dynamic>>> listSessions({

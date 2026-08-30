@@ -1,26 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
-import 'habit_sheet_frame.dart';
-
 // choices in one line, swiped sideways, that brings the chosen one into view
-class HabitSwipeRow extends StatefulWidget {
-  const HabitSwipeRow({
+class SwipeRow extends StatefulWidget {
+  const SwipeRow({
     super.key,
     required this.selected,
     required this.children,
     this.spacing = 0,
+    this.side = 0,
   });
 
   final int selected;
   final List<Widget> children;
   final double spacing;
 
+  // the margin inside a row as wide as its sheet, without it the sheet has one
+  final double side;
+
   @override
-  State<HabitSwipeRow> createState() => _HabitSwipeRowState();
+  State<SwipeRow> createState() => _SwipeRowState();
 }
 
-class _HabitSwipeRowState extends State<HabitSwipeRow> {
+class _SwipeRowState extends State<SwipeRow> {
   final _scroll = ScrollController();
   final _chosen = GlobalKey();
 
@@ -31,7 +33,7 @@ class _HabitSwipeRowState extends State<HabitSwipeRow> {
   }
 
   @override
-  void didUpdateWidget(HabitSwipeRow old) {
+  void didUpdateWidget(SwipeRow old) {
     super.didUpdateWidget(old);
     if (old.selected != widget.selected) _show(isAnimated: true);
   }
@@ -61,8 +63,9 @@ class _HabitSwipeRowState extends State<HabitSwipeRow> {
   Widget build(BuildContext context) => SingleChildScrollView(
     controller: _scroll,
     scrollDirection: Axis.horizontal,
-    // runs on to the edges of the sheet, which can be touched too
-    padding: const EdgeInsets.symmetric(horizontal: habitSheetSide),
+    // runs on to the edges of the sheet
+    clipBehavior: Clip.none,
+    padding: EdgeInsets.symmetric(horizontal: widget.side),
     child: Row(
       spacing: widget.spacing,
       children: [

@@ -41,8 +41,6 @@
   "notificationsGroupsHint": "Мүшелер сізге оқуды еске сала алады",
   "notificationsCampus": "Кампус еске салулары",
   "notificationsCampusHint": "Брондаулар мен таңдаған іс-шаралар",
-  "quickNotes": "Жылдам жазбалар",
-  "quickNotesDescription": "Әр сессиядан кейін жазба ұсыну",
   "yes": "Иә",
   "no": "Жоқ",
   "data": "Деректер",
@@ -114,7 +112,6 @@
   "courseName": "Курс атауы",
   "required": "Міндетті",
   "color": "Түс",
-  "experienceLevel": "Тәжірибе деңгейі",
   "save": "Сақтау",
   "cancel": "Бас тарту",
   "delete": "Жою",
@@ -160,7 +157,6 @@
       }
     }
   },
-  "goalsUpdated": "Мақсаттар жаңартылды",
   "enterTimeFirst": "Алдымен уақытты енгізіңіз",
   "nothingToSave": "Сақтайтын ештеңе жоқ",
   "maxTimeCapped": "Ең ұзақ сессия: 3 сағ",
@@ -241,12 +237,6 @@
   "pause": "Кідірту",
   "skipBreak": "Үзілісті өткізіп жіберу",
   "exitAnyway": "Қалай болғанда да шығу",
-  "expLevel1": "Мүлде бастаушы",
-  "expLevel2": "Негіздерін білемін",
-  "expLevel3": "Пәнді сенімді білемін",
-  "expLevel4": "Жоғары деңгейдегі білім",
-  "expLevel5": "Кең тәжірибе",
-  "expLevelDefault": "Сенімді",
   "tip": "Кеңес",
   "nextDay": "Келесі күн",
   "history": "Тарих",
@@ -409,7 +399,6 @@
   "startTime": "Бастау",
   "endTime": "Аяқтау",
   "duration": "Ұзақтығы",
-  "reflection": "Ескертпе",
   "overThis": "осы",
   "credits": "Кредит",
   "deleteSession": "Сеансты жою керек пе?",
@@ -440,9 +429,6 @@
     }
   },
   "currentDay": "Бүгін",
-  "thisWeekShort": "Осы апта",
-  "thisMonthShort": "Осы ай",
-  "thisYearShort": "Осы жыл",
   "dayGoalLabel": "Күндік",
   "weekGoalLabel": "Апталық",
   "off": "Өшірулі",
@@ -492,26 +478,7 @@
   "resetPasswordSubtitle": "Поштаңызды енгізіңіз. 6 таңбалы код жібереміз.",
   "backToSignIn": "Кіру бетіне оралу",
   "invalidEmailFormat": "Дұрыс email енгізіңіз.",
-  "sessionNotesHint": "Осы сессияға жазба қосыңыз",
-  "notesSaved": "Жазбалар сақталды",
   "failedToPrepareData": "Деректерді дайындау мүмкін болмады.",
-  "sessionFinished": "Сабақ аяқталды: {duration}",
-  "@sessionFinished": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "whatDidYouWorkOn": "Сіз немен айналыстыңыз?",
-  "failedToSaveReflection": "Жазбаны сақтау мүмкін болмады: {error}",
-  "@failedToSaveReflection": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "skip": "Өткізіп жіберу",
   "homeTourTip": "{total} кеңестің {step}-кеңесі",
   "@homeTourTip": {
@@ -1100,8 +1067,6 @@
       }
     }
   },
-  "sessionNoteTitle": "Жазба",
-  "sessionTitle": "Сессия",
   "sessionDeleteAction": "Сессияны жою",
   "statsUpNow": "{period, select, week{Бір апта бұрынғыдан {time} артық} month{Бір ай бұрынғыдан {time} артық} other{Бір жыл бұрынғыдан {time} артық}}",
   "@statsUpNow": {
@@ -1149,14 +1114,6 @@
   },
   "statsSame": "{period, select, week{Алдыңғы аптамен бірдей} month{Алдыңғы аймен бірдей} other{Алдыңғы жылмен бірдей}}",
   "@statsSame": {
-    "placeholders": {
-      "period": {
-        "type": "String"
-      }
-    }
-  },
-  "statsFirst": "{period, select, week{Алғашқы аптаңыз} month{Алғашқы айыңыз} other{Алғашқы жылыңыз}}",
-  "@statsFirst": {
     "placeholders": {
       "period": {
         "type": "String"
@@ -1441,7 +1398,6 @@
   "newsKindEvent": "Іс-шара",
   "newsOpenLink": "Сілтемені ашу",
   "moduleGradusTitle": "GPA",
-  "moduleGradusSubtitle": "Семестр бойынша бағалар мен GPA",
   "homeGpaAboveTarget": "Мақсаттан жоғары: {gap}",
   "@homeGpaAboveTarget": {
     "placeholders": {
@@ -1774,5 +1730,63 @@
   },
   "seasonSpring": "Көктем",
   "seasonSummer": "Жаз",
-  "seasonFall": "Күз"
+  "seasonFall": "Күз",
+  "courseFinalGrade": "Қорытынды баға",
+  "syllabusTitle": "Силлабус",
+  "syllabusChoose": "Силлабусты таңдау",
+  "syllabusNotice": "Файл мәтінін NUmer-ден тыс ЖИ моделі оқиды. PDF немесе Word, 4 МБ-қа дейін.",
+  "syllabusFile": "Файл таңдау",
+  "syllabusOtherFile": "Басқа файл",
+  "syllabusWrongType": "Тек PDF және Word файлдары",
+  "syllabusTooLarge": "Файл 4 МБ-тан үлкен",
+  "syllabusLocked": "Файл құпиясөзбен қорғалған",
+  "syllabusNoText": "Бұл файлда мәтін жоқ",
+  "syllabusNothingFound": "Тапсырмалар табылмады",
+  "syllabusLimit": "Файл тым көп, кейінірек қайталаңыз",
+  "syllabusUnavailable": "Қазір қолжетімсіз",
+  "syllabusOffline": "Байланыс жоқ",
+  "workTitle": "Тапсырмалар",
+  "workItem": "Тапсырма",
+  "workAdd": "Тапсырма қосу",
+  "workByHand": "Қолмен",
+  "workName": "Атауы",
+  "workWeight": "Салмағы, %",
+  "workScore": "Балл",
+  "workMaximum": "Ең көбі",
+  "workSaveFailed": "Тапсырмаларды сақтау мүмкін болмады.",
+  "workPercent": "{weight}%",
+  "@workPercent": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "workFree": "{weight}% қалды",
+  "@workFree": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "workTotal": "Барлығы {weight}%",
+  "@workTotal": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "workMarked": "{percent}%, {weight}% бағаланды",
+  "@workMarked": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      }
+    }
+  }
 }

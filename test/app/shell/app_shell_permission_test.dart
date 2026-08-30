@@ -4,23 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/notifications/notification_permission.dart';
-import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/notifications/permission_fakes.dart';
 import 'shell_fakes.dart';
 
 class _SwitchState extends FakeShellState {
-  final _pending = <({String sessionId, int duration})>[];
   bool nudges = false;
 
   void allowNudgesNow() {
     nudges = true;
-    notifyListeners();
-  }
-
-  void finishSession() {
-    _pending.add((sessionId: 'session', duration: 60));
     notifyListeners();
   }
 
@@ -29,17 +22,6 @@ class _SwitchState extends FakeShellState {
 
   @override
   bool get allowNudges => nudges;
-
-  @override
-  List<({String sessionId, int duration})> get pendingReflections => _pending;
-
-  @override
-  void popPendingReflection() {
-    if (_pending.isNotEmpty) _pending.removeAt(0);
-  }
-
-  @override
-  bool get quickNotesEnabled => true;
 }
 
 void main() {
@@ -93,20 +75,5 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(messaging.requests, 1);
-  });
-
-  testWidgets('a reflection waits for the explanation to close', (
-    tester,
-  ) async {
-    await pumpWithPermission(tester);
-
-    state.finishSession();
-    await tester.pumpAndSettle();
-    expect(find.byType(ReflectionBottomSheet), findsNothing);
-
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(ReflectionBottomSheet), findsOneWidget);
   });
 }

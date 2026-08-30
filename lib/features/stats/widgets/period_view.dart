@@ -40,17 +40,17 @@ class PeriodTotal extends StatelessWidget {
           numberStyle: context.text.figure,
           unitStyle: context.text.heading,
         ),
-        if (about != null)
-          Padding(
-            padding: const EdgeInsets.only(top: NumerSpace.xs),
-            child: Text(
-              about,
-              style: context.text.item.copyWith(
-                fontWeight: FontWeight.w400,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+        // empty it keeps its place, a chosen column writes there
+        Padding(
+          padding: const EdgeInsets.only(top: NumerSpace.xs),
+          child: Text(
+            about ?? '',
+            style: context.text.item.copyWith(
+              fontWeight: FontWeight.w400,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
+        ),
       ],
     );
   }

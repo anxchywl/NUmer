@@ -3,6 +3,7 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/sheet_bar.dart';
 
 import 'study_grades.dart';
 
@@ -74,7 +75,6 @@ class CourseGrade extends StatelessWidget {
 
 const _columns = 4;
 const _cellHeight = 60.0;
-const _arrowSize = 28.0;
 
 // the letters a course can end with, one tap saves
 class GradeLetters extends StatelessWidget {
@@ -92,7 +92,9 @@ class GradeLetters extends StatelessWidget {
 
   // null without a chosen letter
   final VoidCallback? onRemove;
-  final VoidCallback onBack;
+
+  // null during a save
+  final VoidCallback? onBack;
 
   // marked work outweighs any other letter with points
   bool _isOpen(({String letter, double? points}) grade) =>
@@ -108,33 +110,7 @@ class GradeLetters extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: NumerSpace.lg,
       children: [
-        Row(
-          children: [
-            Transform.translate(
-              offset: const Offset(-(48 - _arrowSize) / 2, 0),
-              child: NumerIconAction(
-                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                onPressed: onBack,
-                icon: Icon(
-                  Icons.arrow_back_rounded,
-                  size: _arrowSize,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-            ),
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  l10n.courseGrade,
-                  textAlign: TextAlign.center,
-                  style: context.text.figureSmall,
-                ),
-              ),
-            ),
-            const SizedBox(width: 48),
-          ],
-        ),
+        SheetBar(title: l10n.courseFinalGrade, onBack: onBack),
         _grid(context, l10n, [
           for (final grade in grades)
             if (grade.points != null) grade,

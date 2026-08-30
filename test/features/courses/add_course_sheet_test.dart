@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/courses/widgets/course_swatches.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/custom_color_picker.dart';
+import 'package:numer_app/shared/widgets/sheet_bar.dart';
 
 import '../../time_zones/session_storage.dart';
 import '../study/study_fakes.dart';
@@ -55,58 +57,67 @@ Future<void> _name(WidgetTester tester, String name) async {
 }
 
 VoidCallback? _save(WidgetTester tester) =>
-    tester.widget<FilledButton>(find.byType(FilledButton)).onPressed;
+    tester.widget<SheetBarAction>(find.byType(SheetBarAction)).onPressed;
 
 void main() {
   useSessionStorage();
 
-  testWidgets('a course is added without credits', (tester) async {
+  testWidgets('a course needs a name and starts with six credits', (
+    tester,
+  ) async {
     final state = await _open(tester);
     expect(_save(tester), isNull);
     await _name(tester, '  ');
     expect(_save(tester), isNull);
 
     await _name(tester, 'Algebra ');
-    await _press(tester, find.text('Save'));
+    await _press(tester, find.byTooltip('Save'));
 
     final added = state.added.single;
-    expect(
-      (added.name, added.credits, added.expLevel),
-      ('Algebra', null, null),
-    );
+    expect((added.name, added.credits, added.expLevel), ('Algebra', 6, null));
     expect(find.byType(AddCourseSheet), findsNothing);
   });
 
-  testWidgets('colour, credits and level are kept', (tester) async {
+  testWidgets('colour and credits are kept', (tester) async {
     final state = await _open(tester);
     await _name(tester, 'Algebra');
     expect(tester.getSize(find.bySemanticsLabel('Teal')), const Size(48, 48));
     await _press(tester, find.bySemanticsLabel('Teal'));
-    await _more(tester, 6);
-    await tester.drag(find.byType(Slider).last, const Offset(400, 0));
-    await tester.pumpAndSettle();
-    await _press(tester, find.text('Save'));
+    await _more(tester, 2);
+    await _press(tester, find.byTooltip('Save'));
 
     final added = state.added.single;
-    expect((added.credits, added.expLevel), (6, 5));
+    expect(added.credits, 8);
     expect(
       added.colorValue,
       courseColorChoices[courseColorNames.indexOf('teal')].toARGB32(),
     );
   });
 
-  testWidgets('credits end at 24 and go back to none', (tester) async {
+  testWidgets('every colour is on one line, any other after the last', (
+    tester,
+  ) async {
+    await _open(tester);
+    final line = tester.getCenter(find.bySemanticsLabel('Red')).dy;
+    for (final name in ['Teal', 'Pink', 'Custom color']) {
+      expect(tester.getCenter(find.bySemanticsLabel(name)).dy, line);
+    }
+
+    await _press(tester, find.bySemanticsLabel('Custom color'));
+    expect(find.byType(CustomColorPicker).hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('credits stay between 1 and 24', (tester) async {
     final state = await _open(tester);
     await _name(tester, 'Algebra');
-    await _more(tester, 26);
+    await _more(tester, 20);
     expect(find.text('24'), findsOneWidget);
 
     for (var i = 0; i < 25; i++) {
       await _press(tester, find.bySemanticsLabel('Fewer credits'));
     }
-    await _press(tester, find.text('Save'));
-    expect(state.added.single.credits, isNull);
-    expect(state.added.single.expLevel, isNull);
+    await _press(tester, find.byTooltip('Save'));
+    expect(state.added.single.credits, 1);
   });
 
   for (final language in ['en', 'ru', 'kk']) {

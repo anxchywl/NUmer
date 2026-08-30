@@ -14,7 +14,7 @@ import '../widgets/settings/settings_identity_card.dart';
 import '../widgets/settings/settings_language_section.dart';
 import '../widgets/settings/settings_notifications_section.dart';
 import '../widgets/settings/settings_profile_section.dart';
-import '../widgets/settings/settings_switches_section.dart';
+import '../widgets/settings/settings_export_section.dart';
 
 // the app bar stops scaling its title here
 const double _maxTitleScale = 1.34;
@@ -69,7 +69,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       const SettingsLanguageSection(),
       const SettingsDisplaySection(),
       SettingsNotificationsSection(uid: uid),
-      const SettingsSwitchesSection(),
+      const SettingsExportSection(),
       const SettingsAboutSection(),
       SettingsDeleteSection(hostContext: context),
     ];

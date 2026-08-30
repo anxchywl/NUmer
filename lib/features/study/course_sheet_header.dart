@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/features/courses/courses.dart';
+import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 const _iconSize = 20.0;
@@ -16,8 +17,10 @@ class CourseSheetHeader extends StatelessWidget {
     required this.course,
     required this.isRunning,
     required this.onDelete,
+    required this.onEdit,
+    this.half = CourseHalf.time,
     this.letter,
-    this.onGrade,
+    this.onSwap,
   });
 
   final Course course;
@@ -25,12 +28,16 @@ class CourseSheetHeader extends StatelessWidget {
   // a course that is being studied is not changed under its session
   final bool isRunning;
   final VoidCallback onDelete;
+  final VoidCallback onEdit;
+
+  // the half below, its icon leads to the other one
+  final CourseHalf half;
 
   // the grade so far
   final String? letter;
 
-  // null where the course takes no grade from here
-  final VoidCallback? onGrade;
+  // null where the course has only one half
+  final VoidCallback? onSwap;
 
   @override
   Widget build(BuildContext context) {
@@ -49,18 +56,27 @@ class CourseSheetHeader extends StatelessWidget {
             ),
           ),
         ),
-        if (onGrade case final onGrade?)
-          _action(
-            tooltip: [l10n.courseGrade, ?letter].join(', '),
-            icon: _LetterIcon(letter ?? _sample),
-            color: letter == null ? colors.onSurfaceVariant : colors.primary,
-            onPressed: onGrade,
-          ),
+        if (onSwap case final onSwap?)
+          half == CourseHalf.grades
+              ? _action(
+                  tooltip: l10n.timerTab,
+                  icon: const Icon(Icons.schedule_rounded),
+                  color: colors.onSurfaceVariant,
+                  onPressed: onSwap,
+                )
+              : _action(
+                  tooltip: [l10n.courseGrade, ?letter].join(', '),
+                  icon: _LetterIcon(letter ?? _sample),
+                  color: letter == null
+                      ? colors.onSurfaceVariant
+                      : colors.primary,
+                  onPressed: onSwap,
+                ),
         _action(
           tooltip: l10n.editCourse,
           icon: const Icon(Icons.edit_outlined),
           color: colors.onSurfaceVariant,
-          onPressed: () => showEditCourseDialog(context, course),
+          onPressed: onEdit,
         ),
         _action(
           tooltip: l10n.delete,

@@ -216,8 +216,6 @@ class AppState extends ChangeNotifier {
     await Storage.setAccentColor(color.toARGB32());
   }
 
-  bool _quickNotesEnabled = true;
-  bool get quickNotesEnabled => _quickNotesEnabled;
   bool _allowNudges = true;
   bool get allowNudges => _allowNudges;
   bool _eisenhowerMatrixEnabled = false;
@@ -226,25 +224,6 @@ class AppState extends ChangeNotifier {
   bool get sessionNotificationsEnabled => _sessionNotificationsEnabled;
   Map<String, double> _courseGoalHours = {};
   double? goalHoursForCourse(String id) => _courseGoalHours[id];
-
-  final List<({String sessionId, int duration})> _pendingReflections = [];
-  List<({String sessionId, int duration})> get pendingReflections =>
-      List.unmodifiable(_pendingReflections);
-
-  void popPendingReflection() {
-    if (_pendingReflections.isNotEmpty) {
-      _pendingReflections.removeAt(0);
-      notifyListeners();
-    }
-  }
-
-  void _queueReflection(String sessionId, int seconds) {
-    if (!_quickNotesEnabled || seconds <= 0) return;
-    // avoid queuing the same reflection multiple times
-    final exists = _pendingReflections.any((e) => e.sessionId == sessionId);
-    if (exists) return;
-    _pendingReflections.add((sessionId: sessionId, duration: seconds));
-  }
 
   // stops and persists every running timer, stopwatch and pomodoro, used on sign-out and shutdown
   Future<void> stopAndSaveAllActiveSessions() async {
@@ -270,16 +249,6 @@ class AppState extends ChangeNotifier {
     for (final id in pomodoroIds) {
       await resetPomodoroAndSave(id);
     }
-  }
-
-  Future<void> waitForPendingReflections() async {
-    // the time is saved already, so a note nobody can ask for holds nothing up
-    for (var idle = 0; _pendingReflections.isNotEmpty && idle < 10; idle++) {
-      if (ReflectionBottomSheet.isOpen) idle = 0;
-      if (!ReflectionBottomSheet.isOpen) notifyListeners();
-      await Future.delayed(const Duration(milliseconds: 100));
-    }
-    _pendingReflections.clear();
   }
 
   Future<void> loadLocale() async {
@@ -386,7 +355,6 @@ class AppState extends ChangeNotifier {
       loadLocale(),
       loadWeekStart(),
       loadProgressView(),
-      loadQuickNotesEnabled(),
       loadAllowNudges(),
       loadEisenhowerMatrixEnabled(),
       loadSessionNotificationsEnabled(),
@@ -561,7 +529,7 @@ class AppState extends ChangeNotifier {
     } catch (_) {}
     try {
       await _recomputeTodayFromSessions();
-      await enforceActiveSessionBounds(duringLoad: true);
+      await enforceActiveSessionBounds();
       await _catchUpPomodoros();
       if (pomodoroRunning.values.any((v) => v == true)) {
         _ensurePomodoroTicker();
@@ -598,17 +566,6 @@ class AppState extends ChangeNotifier {
     await Storage.setProgressView(
       v == ProgressView.week ? 'week' : (v == ProgressView.off ? 'off' : 'day'),
     );
-  }
-
-  Future<void> loadQuickNotesEnabled() async {
-    _quickNotesEnabled = await Storage.getQuickNotesEnabled();
-    notifyListeners();
-  }
-
-  Future<void> setQuickNotesEnabled(bool value) async {
-    _quickNotesEnabled = value;
-    notifyListeners();
-    await Storage.setQuickNotesEnabled(value);
   }
 
   Future<void> loadAllowNudges() async {
@@ -1115,11 +1072,7 @@ class AppState extends ChangeNotifier {
     return true;
   }
 
-  Future<int> stopTimer(
-    String id, {
-    DateTime? forcedEnd,
-    bool suppressReflection = false,
-  }) async {
+  Future<int> stopTimer(String id, {DateTime? forcedEnd}) async {
     if (timerRunning[id] != true || timerStart[id] == null) return 0;
 
     final start = timerStart[id]!;
@@ -1169,7 +1122,7 @@ class AppState extends ChangeNotifier {
 
     // a stop repeated after a kill rewrites the same sessions and adds only the time since
     final recorded = recordedRun(LocalDatabase.instance, id, start, cut);
-    final sessionId = await _addSessionSplitAcrossMidnight(
+    await _addSessionSplitAcrossMidnight(
       courseId: id,
       startLocal: start,
       endLocal: now,
@@ -1182,10 +1135,7 @@ class AppState extends ChangeNotifier {
 
     unawaited(_cancelTimerNotification(id));
 
-    if (sessionId != null && !suppressReflection) {
-      _queueReflection(sessionId, totalSecs);
-      notifyListeners();
-    }
+    notifyListeners();
 
     // sync time habits, mirrors the stopwatch logic
     if (_habitService != null) {
@@ -1238,11 +1188,7 @@ class AppState extends ChangeNotifier {
     return true;
   }
 
-  Future<int> stopStopwatch(
-    String id, {
-    DateTime? forcedEnd,
-    bool suppressReflection = false,
-  }) async {
+  Future<int> stopStopwatch(String id, {DateTime? forcedEnd}) async {
     if (stopwatchRunning[id] != true || stopwatchStart[id] == null) return 0;
     final start = stopwatchStart[id]!;
     var now = forcedEnd ?? DateTime.now();
@@ -1291,7 +1237,7 @@ class AppState extends ChangeNotifier {
 
     // a stop repeated after a kill rewrites the same sessions and adds only the time since
     final recorded = recordedRun(LocalDatabase.instance, id, start, cut);
-    final sessionId = await _addSessionSplitAcrossMidnight(
+    await _addSessionSplitAcrossMidnight(
       courseId: id,
       startLocal: start,
       endLocal: now,
@@ -1304,10 +1250,7 @@ class AppState extends ChangeNotifier {
 
     unawaited(_cancelStopwatchNotification(id));
 
-    if (sessionId != null && !suppressReflection) {
-      _queueReflection(sessionId, totalSecs);
-      notifyListeners();
-    }
+    notifyListeners();
 
     // sync time habits
     if (_habitService != null) {
@@ -1336,7 +1279,7 @@ class AppState extends ChangeNotifier {
     return totalSecs;
   }
 
-  Future<void> enforceActiveSessionBounds({bool duringLoad = false}) async {
+  Future<void> enforceActiveSessionBounds() async {
     final runningTimerIds = timerRunning.entries
         .where((e) => e.value == true)
         .map((e) => e.key)
@@ -1372,11 +1315,7 @@ class AppState extends ChangeNotifier {
       if (plannedSecs != null && plannedSecs > 0) {
         final plannedEnd = start.add(Duration(seconds: plannedSecs));
         if (!now.isBefore(plannedEnd)) {
-          await stopTimer(
-            id,
-            forcedEnd: plannedEnd,
-            suppressReflection: duringLoad,
-          );
+          await stopTimer(id, forcedEnd: plannedEnd);
           await prefs?.remove('timer_planned_$id');
           continue;
         }
@@ -1384,11 +1323,7 @@ class AppState extends ChangeNotifier {
 
       final hardCapEnd = start.add(const Duration(seconds: kMaxSecs));
       if (!now.isBefore(hardCapEnd)) {
-        await stopTimer(
-          id,
-          forcedEnd: hardCapEnd,
-          suppressReflection: duringLoad,
-        );
+        await stopTimer(id, forcedEnd: hardCapEnd);
       }
     }
 
@@ -1399,11 +1334,7 @@ class AppState extends ChangeNotifier {
       }
       final hardCapEnd = start.add(const Duration(seconds: kMaxSecs));
       if (!now.isBefore(hardCapEnd)) {
-        await stopStopwatch(
-          id,
-          forcedEnd: hardCapEnd,
-          suppressReflection: duringLoad,
-        );
+        await stopStopwatch(id, forcedEnd: hardCapEnd);
       }
     }
 
@@ -1643,7 +1574,7 @@ class AppState extends ChangeNotifier {
     final start = end.subtract(Duration(seconds: secs));
     final day = DateTime(end.year, end.month, end.day);
     final recorded = recordedRun(LocalDatabase.instance, id, start, day);
-    final sessionId = await _addSessionSplitAcrossMidnight(
+    await _addSessionSplitAcrossMidnight(
       courseId: id,
       startLocal: start,
       endLocal: end,
@@ -1651,9 +1582,6 @@ class AppState extends ChangeNotifier {
     );
     await addStudySeconds(id, secs - recorded.total);
     await addMinutesToCourse(id, secs ~/ 60 - recorded.total ~/ 60);
-    if (sessionId != null) {
-      _queueReflection(sessionId, secs);
-    }
 
     // sync time habits
     if (_habitService != null) {
@@ -2495,15 +2423,6 @@ class AppState extends ChangeNotifier {
     }
 
     _updateStreak();
-    _triggerSync();
-    notifyListeners();
-  }
-
-  Future<void> saveSessionNotes({
-    required String id,
-    required String? notes,
-  }) async {
-    await Storage.setSessionNotes(id, notes);
     _triggerSync();
     notifyListeners();
   }

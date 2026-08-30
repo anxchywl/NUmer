@@ -6,7 +6,6 @@ import 'package:numer_app/core/notifications/notification_payload.dart';
 import 'package:numer_app/core/notifications/notification_permission.dart';
 import 'package:numer_app/core/notifications/notification_taps.dart';
 import 'package:numer_app/features/home/tour/home_tour_layer.dart';
-import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,27 +14,11 @@ import 'shell_fakes.dart';
 
 const _prompt = 'Turn on notifications?';
 
-class _ReflectingState extends FakeShellState {
-  final _pending = <({String sessionId, int duration})>[];
-
-  void finishSession() {
-    _pending.add((sessionId: 'session', duration: 60));
-    notifyListeners();
-  }
-
+class _PromptState extends FakeShellState {
   @override
   bool get sessionNotificationsEnabled => true;
   @override
   bool get allowNudges => false;
-  @override
-  List<({String sessionId, int duration})> get pendingReflections => _pending;
-  @override
-  void popPendingReflection() {
-    if (_pending.isNotEmpty) _pending.removeAt(0);
-  }
-
-  @override
-  bool get quickNotesEnabled => true;
 }
 
 Future<void> _wait(WidgetTester tester, [int tenths = 10]) async {
@@ -45,7 +28,7 @@ Future<void> _wait(WidgetTester tester, [int tenths = 10]) async {
 }
 
 void main() {
-  late _ReflectingState state;
+  late _PromptState state;
 
   setUp(() => NotificationTaps.instance.take());
 
@@ -54,7 +37,7 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({'home_tour_due_v1_u1': true});
-    state = _ReflectingState();
+    state = _PromptState();
     await pumpShell(
       tester,
       AppConfigService(
@@ -71,23 +54,15 @@ void main() {
     await _wait(tester);
   }
 
-  testWidgets('the tour is alone, the prompts follow it', (tester) async {
+  testWidgets('the tour is alone, the prompt follows it', (tester) async {
     await pump(tester);
     expect(find.byType(HomeTourLayer), findsOneWidget);
-    state.finishSession();
-    await _wait(tester);
     expect(find.text(_prompt), findsNothing);
-    expect(find.byType(ReflectionBottomSheet), findsNothing);
 
     await tester.tap(find.text('Skip'));
     await _wait(tester);
     expect(find.byType(HomeTourLayer), findsNothing);
     expect(find.text(_prompt), findsOneWidget);
-    expect(find.byType(ReflectionBottomSheet), findsNothing);
-
-    await tester.tap(find.text('Cancel'));
-    await _wait(tester);
-    expect(find.byType(ReflectionBottomSheet), findsOneWidget);
   });
 
   testWidgets('it lies over the tab bar', (tester) async {

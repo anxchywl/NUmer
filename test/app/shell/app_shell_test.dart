@@ -4,7 +4,6 @@ import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/campus/campus.dart';
 import 'package:numer_app/features/events/events.dart';
-import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
@@ -118,9 +117,7 @@ void main() {
     });
   }
 
-  testWidgets('home opens gpa only while its module is visible', (
-    tester,
-  ) async {
+  testWidgets('home opens gpa only while grades are visible', (tester) async {
     var enabled = false;
     SharedPreferences.setMockInitialValues({});
     final config = AppConfigService(
@@ -136,7 +133,7 @@ void main() {
       build: 10,
     );
     await config.refresh();
-    await pumpShell(tester, config, registry: [gradusModule]);
+    await pumpShell(tester, config, registry: const []);
     HomeActions actions() =>
         tester.widget<HomeScreen>(find.byType(HomeScreen)).actions;
     expect(actions().openGpa, isNull);
@@ -145,6 +142,12 @@ void main() {
     await config.refresh(force: true);
     await tester.pump();
     expect(actions().openGpa, isNotNull);
+
+    actions().openGpa!();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    final bar = tester.widget<NumerTabBar>(find.byType(NumerTabBar));
+    expect(bar.currentIndex, 2);
   });
 
   testWidgets('a tab opens at once with a fade and no page is swiped', (

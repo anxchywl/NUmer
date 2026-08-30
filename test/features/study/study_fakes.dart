@@ -7,6 +7,7 @@ import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/habits/habits.dart';
+import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
@@ -15,14 +16,12 @@ import '../gradus/grades_screen_fakes.dart';
 import '../home/home_fakes.dart';
 
 export '../gradus/grades_screen_fakes.dart'
-    show FakeGrades, gradedCourse, noGrades;
+    show FakeGrades, FakeSyllabus, gradedCourse, noGrades;
 
 // reads its figures from the real storage, as the app state does
 class StudyState extends FakeState {
   StudyState({required super.courses, super.goals = ProgressView.week});
 
-  @override
-  bool quickNotesEnabled = true;
   @override
   bool isHydrated = true;
 
@@ -31,14 +30,17 @@ class StudyState extends FakeState {
   final removed = <String>[];
   final reorders = <(int, int)>[];
   final deletedSessions = <String>[];
-  final notes = <String, String>{};
   final hours = <String, double>{};
+  final minutes = <String, int>{};
   int reads = 0;
 
   void change(VoidCallback edit) {
     edit();
     notifyListeners();
   }
+
+  @override
+  int minutesFor(String id) => minutes[id] ?? 0;
 
   @override
   double? goalHoursForCourse(String id) => hours[id];
@@ -100,12 +102,6 @@ class StudyState extends FakeState {
   }
 
   @override
-  Future<void> saveSessionNotes({
-    required String id,
-    required String? notes,
-  }) async => this.notes[id] = notes!;
-
-  @override
   Future<void> deleteSession({
     required String id,
     required String courseId,
@@ -129,6 +125,10 @@ class _SignedIn implements FirebaseAuth {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
+
+const historyPage = Scaffold(
+  body: CustomScrollView(slivers: [HistorySessions()]),
+);
 
 Course studyCourse(
   String id, {
@@ -186,6 +186,7 @@ Future<void> pumpStudy(
   Widget home, {
   FakeGrades? grades,
   bool hasGpa = true,
+  FakeSyllabus? syllabus,
   String language = 'en',
   Brightness brightness = Brightness.light,
   double textScale = 1,
@@ -200,7 +201,7 @@ Future<void> pumpStudy(
     MultiProvider(
       providers: [
         ChangeNotifierProvider<AppState>.value(value: state),
-        ...gradeProviders(grades: grades, hasGpa: hasGpa),
+        ...gradeProviders(grades: grades, hasGpa: hasGpa, syllabus: syllabus),
         ChangeNotifierProvider<AuthController>(create: (_) => FakeAuth()),
         Provider<HabitService>(create: (_) => _Habits()),
         Provider<FirebaseAuth?>(create: (_) => _SignedIn()),

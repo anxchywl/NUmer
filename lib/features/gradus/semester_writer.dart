@@ -4,7 +4,7 @@ import 'package:numer_app/core/data/grade_storage.dart';
 
 import 'term.dart';
 
-// semesters added and removed outside the calculator, in the records it reads
+// semesters and the courses in them
 abstract final class SemesterWriter {
   // the semester that already covers the term is returned as it is
   static Future<String> add(Term term, String name) async {

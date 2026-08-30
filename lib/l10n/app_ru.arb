@@ -41,8 +41,6 @@
   "notificationsGroupsHint": "Участники могут напомнить вам об учёбе",
   "notificationsCampus": "Напоминания кампуса",
   "notificationsCampusHint": "Брони и события из ваших подписок",
-  "quickNotes": "Быстрые заметки",
-  "quickNotesDescription": "Предлагать заметку после каждой сессии",
   "yes": "Да",
   "no": "Нет",
   "data": "Данные",
@@ -114,7 +112,6 @@
   "courseName": "Название курса",
   "required": "Обязательно",
   "color": "Цвет",
-  "experienceLevel": "Уровень опыта",
   "save": "Сохранить",
   "cancel": "Отмена",
   "delete": "Удалить",
@@ -147,7 +144,6 @@
   "nothingToSave": "Нечего сохранять",
   "maxTimeCapped": "Самая длинная сессия: 3 ч",
   "studiedLabel": "Изучено",
-  "goalsUpdated": "Цели обновлены",
   "timer": "таймер",
   "stopwatch": "секундомер",
   "pomodoro": "помодоро",
@@ -217,12 +213,6 @@
   "pause": "Пауза",
   "skipBreak": "Пропустить перерыв",
   "exitAnyway": "Выйти в любом случае",
-  "expLevel1": "Полный новичок",
-  "expLevel2": "Знаю основы",
-  "expLevel3": "Уверенно владею предметом",
-  "expLevel4": "Продвинутый уровень знаний",
-  "expLevel5": "Широкий опыт",
-  "expLevelDefault": "Уверенно",
   "tip": "Совет",
   "nextDay": "Следующий день",
   "history": "История",
@@ -346,7 +336,6 @@
   "startTime": "Начало",
   "endTime": "Окончание",
   "duration": "Длительность",
-  "reflection": "Заметка",
   "overThis": "за",
   "credits": "Кредит",
   "deleteSession": "Удалить сеанс?",
@@ -377,9 +366,6 @@
     }
   },
   "currentDay": "Сегодня",
-  "thisWeekShort": "Эта неделя",
-  "thisMonthShort": "Этот месяц",
-  "thisYearShort": "Этот год",
   "dayGoalLabel": "За день",
   "weekGoalLabel": "За неделю",
   "off": "Выкл",
@@ -429,26 +415,7 @@
   "resetPasswordSubtitle": "Введите почту. Мы отправим 6-значный код.",
   "backToSignIn": "Назад к входу",
   "invalidEmailFormat": "Введите корректный email.",
-  "sessionNotesHint": "Добавьте заметки к этой сессии",
-  "notesSaved": "Заметки сохранены",
   "failedToPrepareData": "Не удалось подготовить данные.",
-  "sessionFinished": "Занятие завершено: {duration}",
-  "@sessionFinished": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "whatDidYouWorkOn": "Над чем вы работали?",
-  "failedToSaveReflection": "Не удалось сохранить заметку: {error}",
-  "@failedToSaveReflection": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "skip": "Пропустить",
   "homeTourTip": "Подсказка {step} из {total}",
   "@homeTourTip": {
@@ -1038,8 +1005,6 @@
       }
     }
   },
-  "sessionNoteTitle": "Заметка",
-  "sessionTitle": "Сессия",
   "sessionDeleteAction": "Удалить сессию",
   "statsUpNow": "{period, select, week{На {time} больше, чем неделю назад} month{На {time} больше, чем месяц назад} other{На {time} больше, чем год назад}}",
   "@statsUpNow": {
@@ -1087,14 +1052,6 @@
   },
   "statsSame": "{period, select, week{Столько же, сколько неделей раньше} month{Столько же, сколько месяцем раньше} other{Столько же, сколько годом раньше}}",
   "@statsSame": {
-    "placeholders": {
-      "period": {
-        "type": "String"
-      }
-    }
-  },
-  "statsFirst": "{period, select, week{Ваша первая неделя} month{Ваш первый месяц} other{Ваш первый год}}",
-  "@statsFirst": {
     "placeholders": {
       "period": {
         "type": "String"
@@ -1379,7 +1336,6 @@
   "newsKindEvent": "Событие",
   "newsOpenLink": "Открыть ссылку",
   "moduleGradusTitle": "GPA",
-  "moduleGradusSubtitle": "Оценки и GPA по семестрам",
   "homeGpaAboveTarget": "На {gap} выше цели",
   "@homeGpaAboveTarget": {
     "placeholders": {
@@ -1712,5 +1668,63 @@
   },
   "seasonSpring": "Весна",
   "seasonSummer": "Лето",
-  "seasonFall": "Осень"
+  "seasonFall": "Осень",
+  "courseFinalGrade": "Итоговая оценка",
+  "syllabusTitle": "Силлабус",
+  "syllabusChoose": "Выбрать силлабус",
+  "syllabusNotice": "Текст файла прочитает модель ИИ вне NUmer. PDF или Word, до 4 МБ.",
+  "syllabusFile": "Выбрать файл",
+  "syllabusOtherFile": "Другой файл",
+  "syllabusWrongType": "Только файлы PDF и Word",
+  "syllabusTooLarge": "Файл больше 4 МБ",
+  "syllabusLocked": "Файл защищён паролем",
+  "syllabusNoText": "В этом файле нет текста",
+  "syllabusNothingFound": "Задания не найдены",
+  "syllabusLimit": "Слишком много файлов, попробуйте позже",
+  "syllabusUnavailable": "Сейчас недоступно",
+  "syllabusOffline": "Нет соединения",
+  "workTitle": "Задания",
+  "workItem": "Задание",
+  "workAdd": "Добавить задание",
+  "workByHand": "Вручную",
+  "workName": "Название",
+  "workWeight": "Вес, %",
+  "workScore": "Балл",
+  "workMaximum": "Максимум",
+  "workSaveFailed": "Не удалось сохранить задания.",
+  "workPercent": "{weight}%",
+  "@workPercent": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "workFree": "Осталось {weight}%",
+  "@workFree": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "workTotal": "Всего {weight}%",
+  "@workTotal": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "workMarked": "{percent}%, оценено {weight}%",
+  "@workMarked": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      }
+    }
+  }
 }

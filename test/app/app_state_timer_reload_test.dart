@@ -61,7 +61,6 @@ void main() {
       final stopping = state.stopTimer(
         'c1',
         forcedEnd: DateTime.now().add(const Duration(minutes: 2)),
-        suppressReflection: true,
       );
       // what a pull finishing in the middle of the stop runs
       await state.load(force: true);
@@ -89,7 +88,7 @@ void main() {
     expect(state.timerRunning['c1'], isTrue);
     expect(state.timerStart['c1'], start);
     expect(state.timerElapsed['c1'], const Duration(minutes: 5));
-    await state.stopTimer('c1', suppressReflection: true);
+    await state.stopTimer('c1');
   });
 
   test('a stop repeated after a kill adds only the time since', () async {
@@ -107,13 +106,11 @@ void main() {
     await state.stopTimer(
       'c1',
       forcedEnd: start.add(const Duration(minutes: 10)),
-      suppressReflection: true,
     );
     running();
     await state.stopTimer(
       'c1',
       forcedEnd: start.add(const Duration(minutes: 12)),
-      suppressReflection: true,
     );
 
     final sessions = LocalDatabase.instance.sessions().where(
@@ -143,14 +140,13 @@ void main() {
       await state.stopStopwatch(
         'c1',
         forcedEnd: start.add(const Duration(minutes: 10)),
-        suppressReflection: true,
       );
-      await Storage.setSessionNotes(startingAt(start).single.id, 'kept');
+      final session = startingAt(start).single..notes = 'kept';
+      await session.save();
       running();
       await state.stopStopwatch(
         'c1',
         forcedEnd: start.add(const Duration(minutes: 15)),
-        suppressReflection: true,
       );
 
       expect(startingAt(start).single.seconds, 15 * 60);
@@ -210,7 +206,6 @@ void main() {
       await state.stopTimer(
         'c1',
         forcedEnd: start.add(const Duration(minutes: 60)),
-        suppressReflection: true,
       );
 
       expect(state.minutesFor('c1') - before, 60);

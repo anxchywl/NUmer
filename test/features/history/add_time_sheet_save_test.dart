@@ -4,6 +4,7 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/history/widgets/add_time_sheet.dart';
+import 'package:numer_app/features/history/widgets/course_cards.dart';
 import 'package:numer_app/shared/widgets/time_wheel.dart';
 
 import '../study/study_fakes.dart';
@@ -77,6 +78,13 @@ Future<void> _save(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+// the edge of the next card beside the chosen one
+Future<void> _tapNext(WidgetTester tester) async {
+  final cards = tester.getRect(find.byType(PageView));
+  await tester.tapAt(cards.centerRight - const Offset(8, 0));
+  await tester.pumpAndSettle();
+}
+
 bool _maySave(WidgetTester tester) =>
     tester
         .widget<FilledButton>(find.widgetWithText(FilledButton, 'Save'))
@@ -88,14 +96,15 @@ Future<void> _turn(WidgetTester tester, String row, int minutes) async {
   await tester.pumpAndSettle();
   tester.widget<TimeWheel>(find.byType(TimeWheel)).onChanged(minutes);
   await tester.pumpAndSettle();
+  await tester.tap(find.text('Done'));
+  await tester.pumpAndSettle();
 }
 
 void main() {
   testWidgets('today ends now and starts an hour before', (tester) async {
     final state = _Sessions();
     await _open(tester, state);
-    await tester.tap(find.text('Biology'));
-    await tester.pumpAndSettle();
+    await _tapNext(tester);
     await _save(tester);
 
     final day = DateTime(2026, 5, 6);
@@ -141,11 +150,80 @@ void main() {
     await _turn(tester, 'End', 9 * 60);
     expect(_maySave(tester), isFalse);
 
-    await tester.tap(find.text('End'));
-    await tester.pumpAndSettle();
     expect(find.byType(TimeWheel), findsNothing);
     await _turn(tester, 'End', 15 * 60);
     expect(_maySave(tester), isFalse);
+  });
+
+  testWidgets('a changed value stands alone with its name in the middle', (
+    tester,
+  ) async {
+    await _open(tester, _Sessions());
+    expect(tester.getCenter(find.text('Add time')).dx, 195);
+    final start = tester.getCenter(find.text('Start'));
+
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(find.text('Start')).dx, 195);
+    expect(start.dx, lessThan(100));
+    for (final other in ['Add time', 'Date', 'End', 'Algebra', 'Save']) {
+      expect(find.text(other), findsNothing, reason: other);
+    }
+
+    // back leaves the value first and the sheet after it
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(find.text('Start')), start);
+    expect(find.text('Algebra'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(AddTimeSheet), findsNothing);
+  });
+
+  testWidgets('the cards keep their course while a value is changed', (
+    tester,
+  ) async {
+    final state = _Sessions();
+    await _open(tester, state, day: _day);
+    await tester.drag(find.text('Algebra'), const Offset(-250, 0));
+    await tester.pumpAndSettle();
+    await _turn(tester, 'Start', 9 * 60);
+    expect(
+      tester.getSemantics(find.byType(CourseCards)),
+      containsSemantics(value: 'Biology'),
+    );
+    await _save(tester);
+    expect(state.saved.single.$1, 'b');
+  });
+
+  testWidgets(
+    'a tap brings the next course, after the last course comes the first',
+    (tester) async {
+      final state = _Sessions();
+      await _open(tester, state, day: _day);
+      for (final next in ['Biology', 'Algebra']) {
+        await _tapNext(tester);
+        expect(
+          tester.getSemantics(find.byType(CourseCards)),
+          containsSemantics(value: next, hasTapAction: true),
+        );
+      }
+      await _save(tester);
+      expect(state.saved.single.$1, 'a');
+    },
+  );
+
+  testWidgets('a course that goes leaves the cards on another one', (
+    tester,
+  ) async {
+    final state = _Sessions();
+    await _open(tester, state, day: _day);
+    await _tapNext(tester);
+    await state.removeCourse('b');
+    await tester.pumpAndSettle();
+    await _save(tester);
+    expect(state.saved.single.$1, 'a');
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the calendar opens in place and folds after the pick', (

@@ -81,9 +81,6 @@ class _FakeState extends ChangeNotifier implements AppState {
   Future<void> stopAndSaveAllActiveSessions() async => calls.add('stop');
 
   @override
-  Future<void> waitForPendingReflections() async => calls.add('reflections');
-
-  @override
   Future<void> reset() async => calls.add('reset');
 
   @override
@@ -115,9 +112,6 @@ class _FakeState extends ChangeNotifier implements AppState {
 
   @override
   ProgressView get progressView => ProgressView.off;
-
-  @override
-  bool get quickNotesEnabled => false;
 
   @override
   bool get allowNudges => false;
@@ -215,7 +209,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
 
-    expect(state.calls, ['stop', 'reflections', 'reset']);
+    expect(state.calls, ['stop', 'reset']);
     // stopping sync pushes within its own budget, a second push here doubled the wait
     expect(sync.pushes, 0);
     expect(upcoming.upcoming('u1'), isEmpty);

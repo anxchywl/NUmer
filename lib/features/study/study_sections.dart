@@ -8,10 +8,9 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/spring_in.dart';
 
 class GpaSection extends StatelessWidget {
-  const GpaSection({super.key, required this.semester, required this.onTap});
+  const GpaSection({super.key, required this.semester});
 
   final SemesterResult? semester;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -21,10 +20,8 @@ class GpaSection extends StatelessWidget {
       final credits? when credits > 0 => formatCredits(l10n, credits),
       _ => null,
     };
-    return NumerPressable(
-      onTap: onTap,
-      style: NumerPressStyle.tile,
-      semanticLabel: [
+    return Semantics(
+      label: [
         l10n.moduleGradusTitle,
         if (gpa == null)
           l10n.homeGpaNone
@@ -32,6 +29,7 @@ class GpaSection extends StatelessWidget {
           '${formatGpa(l10n.localeName, gpa)} ${gpaLetter(gpa)}',
         ?credits,
       ].join(', '),
+      excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: NumerSpace.lg),
         child: Column(

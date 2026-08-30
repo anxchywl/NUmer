@@ -7,9 +7,11 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/course_storage.dart';
 import 'package:numer_app/core/data/grade_storage.dart';
 
+import 'course_halves.dart';
+import 'course_work.dart';
+import 'grade_writer.dart';
 import 'grades_overview.dart';
 import 'hive_transcript_reader.dart';
-import 'letter_writer.dart';
 import 'semester_writer.dart';
 import 'term.dart';
 
@@ -25,11 +27,12 @@ class GradesStore extends ChangeNotifier {
   }
 
   static const _reader = HiveTranscriptReader(gradusScale);
-  static const _writer = LetterWriter(_reader);
+  static const _writer = GradeWriter(_reader);
 
   final SharedPreferences _prefs;
   final AppState _state;
   final List<StreamSubscription<Object?>> _watching = [];
+  late final CourseHalves _halves = CourseHalves(_prefs);
 
   String? _uid;
   GradesOverview _overview = GradesOverview.empty;
@@ -38,7 +41,7 @@ class GradesStore extends ChangeNotifier {
   // somebody asked before the storage of the account was open
   bool _missed = false;
 
-  String _targetKey(String uid) => 'gpa_target_v1_$uid';
+  String _goalKey(String uid) => 'gpa_target_v1_$uid';
 
   GradesOverview overview(String uid) {
     if (uid.isEmpty || GradeStorage.openUid != uid) {
@@ -49,7 +52,7 @@ class GradesStore extends ChangeNotifier {
     return _overview;
   }
 
-  double? target(String uid) => _prefs.getDouble(_targetKey(uid));
+  double? target(String uid) => _prefs.getDouble(_goalKey(uid));
 
   // null clears it
   Future<void> setTarget(String uid, double? target) async {
@@ -58,28 +61,60 @@ class GradesStore extends ChangeNotifier {
     }
     if (GradeStorage.openUid != uid) return;
     final written = target == null
-        ? _prefs.remove(_targetKey(uid))
-        : _prefs.setDouble(_targetKey(uid), target);
+        ? _prefs.remove(_goalKey(uid))
+        : _prefs.setDouble(_goalKey(uid), target);
     _refresh();
     await written;
   }
 
   // null takes the letter away, a refused change writes nothing
-  Future<LetterSaved> setLetter(
+  Future<GradeSaved> setLetter(
     String uid,
     String courseId,
     String? letter, {
     required String newSemesterName,
-  }) async {
-    final saved = await _writer.save(
-      uid: uid,
-      courseId: courseId,
-      letter: letter,
-      currentSemesterId: overview(uid).current?.id,
-      newSemesterName: newSemesterName,
-    );
-    if (saved == LetterSaved.done) _refresh();
+  }) => _write(
+    _writer.saveLetter(_target(uid, courseId, newSemesterName), letter),
+  );
+
+  // all of it or nothing, weights above the full one are refused
+  Future<GradeSaved> saveWork(
+    String uid,
+    String courseId, {
+    List<WorkItem> put = const [],
+    Set<String> remove = const {},
+    required String newSemesterName,
+  }) => _write(
+    _writer.saveWork(
+      _target(uid, courseId, newSemesterName),
+      put: put,
+      remove: remove,
+    ),
+  );
+
+  GradeTarget _target(String uid, String courseId, String newSemesterName) => (
+    uid: uid,
+    courseId: courseId,
+    currentSemesterId: overview(uid).current?.id,
+    newSemesterName: newSemesterName,
+  );
+
+  Future<GradeSaved> _write(Future<GradeSaved> change) async {
+    final saved = await change;
+    if (saved == GradeSaved.done) _refresh();
     return saved;
+  }
+
+  CourseHalf? half(String uid, String courseId) => _halves.of(uid, courseId);
+
+  Future<void> setHalf(String uid, String courseId, CourseHalf half) async {
+    if (GradeStorage.openUid != uid) return;
+    await _halves.set(
+      uid,
+      courseId,
+      half,
+      known: {for (final course in _state.courses) course.id},
+    );
   }
 
   // null once another account is open

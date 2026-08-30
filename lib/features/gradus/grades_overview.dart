@@ -2,7 +2,18 @@ import 'package:flutter/foundation.dart';
 import 'package:gradus_feature/gradus_feature.dart' as gradus;
 import 'package:intl/intl.dart';
 
-const gradus.GradeScale gradusScale = gradus.FourPointScale();
+import 'course_work.dart';
+
+const gradus.GradeScale gradusScale = _Scale();
+
+// weighing leaves 89.99999999999999 of a 90, which is still an A-
+class _Scale extends gradus.FourPointScale {
+  const _Scale();
+
+  @override
+  gradus.Grade? forPercentage(double percentage) =>
+      super.forPercentage((percentage * 1e6).round() / 1e6);
+}
 
 // an incomplete and a course in progress are still studied
 const _openLetters = {'I', 'IP'};
@@ -18,7 +29,9 @@ class CourseResult {
     this.points,
     this.isCompleted = false,
     this.isChosen = false,
-    this.hasMarks = false,
+    this.percentage,
+    this.markedWeight = 0,
+    this.work = const [],
     this.colorValue,
   });
 
@@ -37,8 +50,13 @@ class CourseResult {
   // a letter was picked, one that comes from marked work alone was not
   final bool isChosen;
 
+  // of the marked work alone, null without any
+  final double? percentage;
+  final double markedWeight;
+  final List<WorkItem> work;
+
   // marked work decides which letter with points it is
-  final bool hasMarks;
+  bool get hasMarks => percentage != null;
 
   final int? colorValue;
 
@@ -53,7 +71,9 @@ class CourseResult {
       other.points == points &&
       other.isCompleted == isCompleted &&
       other.isChosen == isChosen &&
-      other.hasMarks == hasMarks &&
+      other.percentage == percentage &&
+      other.markedWeight == markedWeight &&
+      listEquals(other.work, work) &&
       other.colorValue == colorValue;
 
   @override
@@ -66,7 +86,9 @@ class CourseResult {
     points,
     isCompleted,
     isChosen,
-    hasMarks,
+    percentage,
+    markedWeight,
+    Object.hashAll(work),
     colorValue,
   );
 }
@@ -230,7 +252,18 @@ CourseResult _course(gradus.Course course, int? colorValue) {
     points: result.weighsOnGpa ? result.grade!.qualityPoints : null,
     isCompleted: _isCompleted(course),
     isChosen: course.grade != null,
-    hasMarks: result.currentPercentage != null,
+    percentage: result.currentPercentage,
+    markedWeight: result.gradedWeight,
+    work: [
+      for (final assignment in course.assignments)
+        WorkItem(
+          id: assignment.id,
+          name: assignment.name,
+          weight: assignment.weight,
+          maximum: assignment.maximumScore,
+          score: assignment.earnedScore,
+        ),
+    ],
     colorValue: colorValue,
   );
 }

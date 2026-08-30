@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/app/app_state.dart';
-import 'package:numer_app/l10n/app_localizations.dart';
 
 const courseColorChoices = <Color>[
   Color(0xFFEF4444), // Red
@@ -34,23 +33,6 @@ double hoursPerCreditForLevel(int level) {
       return 1.0;
     default:
       return 2.0;
-  }
-}
-
-String expShortLabel(BuildContext context, int level) {
-  switch (level) {
-    case 1:
-      return AppLocalizations.of(context)!.expLevel1;
-    case 2:
-      return AppLocalizations.of(context)!.expLevel2;
-    case 3:
-      return AppLocalizations.of(context)!.expLevel3;
-    case 4:
-      return AppLocalizations.of(context)!.expLevel4;
-    case 5:
-      return AppLocalizations.of(context)!.expLevel5;
-    default:
-      return AppLocalizations.of(context)!.expLevelDefault;
   }
 }
 

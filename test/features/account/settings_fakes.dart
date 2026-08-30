@@ -44,7 +44,6 @@ class SettingsAuth extends ChangeNotifier implements AuthController {
 
 class SettingsState extends ChangeNotifier implements AppState {
   final views = <ProgressView>[];
-  final notes = <bool>[];
 
   @override
   bool get isLoaded => true;
@@ -56,8 +55,6 @@ class SettingsState extends ChangeNotifier implements AppState {
   WeekStart get weekStart => WeekStart.monday;
   @override
   ProgressView get progressView => views.lastOrNull ?? ProgressView.week;
-  @override
-  bool get quickNotesEnabled => notes.lastOrNull ?? true;
   @override
   bool get eisenhowerMatrixEnabled => false;
   @override
@@ -82,12 +79,6 @@ class SettingsState extends ChangeNotifier implements AppState {
   @override
   Future<void> setProgressView(ProgressView value) async {
     views.add(value);
-    notifyListeners();
-  }
-
-  @override
-  Future<void> setQuickNotesEnabled(bool value) async {
-    notes.add(value);
     notifyListeners();
   }
 

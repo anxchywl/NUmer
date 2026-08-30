@@ -135,12 +135,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get notificationsCampusHint => 'Брондаулар мен таңдаған іс-шаралар';
 
   @override
-  String get quickNotes => 'Жылдам жазбалар';
-
-  @override
-  String get quickNotesDescription => 'Әр сессиядан кейін жазба ұсыну';
-
-  @override
   String get yes => 'Иә';
 
   @override
@@ -312,9 +306,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get color => 'Түс';
 
   @override
-  String get experienceLevel => 'Тәжірибе деңгейі';
-
-  @override
   String get save => 'Сақтау';
 
   @override
@@ -397,9 +388,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get studiedLabel => 'Оқылды';
-
-  @override
-  String get goalsUpdated => 'Мақсаттар жаңартылды';
 
   @override
   String get timer => 'таймер';
@@ -506,24 +494,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get exitAnyway => 'Қалай болғанда да шығу';
-
-  @override
-  String get expLevel1 => 'Мүлде бастаушы';
-
-  @override
-  String get expLevel2 => 'Негіздерін білемін';
-
-  @override
-  String get expLevel3 => 'Пәнді сенімді білемін';
-
-  @override
-  String get expLevel4 => 'Жоғары деңгейдегі білім';
-
-  @override
-  String get expLevel5 => 'Кең тәжірибе';
-
-  @override
-  String get expLevelDefault => 'Сенімді';
 
   @override
   String get tip => 'Кеңес';
@@ -920,9 +890,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get duration => 'Ұзақтығы';
 
   @override
-  String get reflection => 'Ескертпе';
-
-  @override
   String get overThis => 'осы';
 
   @override
@@ -994,15 +961,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get currentDay => 'Бүгін';
-
-  @override
-  String get thisWeekShort => 'Осы апта';
-
-  @override
-  String get thisMonthShort => 'Осы ай';
-
-  @override
-  String get thisYearShort => 'Осы жыл';
 
   @override
   String get dayGoalLabel => 'Күндік';
@@ -1160,26 +1118,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get invalidEmailFormat => 'Дұрыс email енгізіңіз.';
 
   @override
-  String get sessionNotesHint => 'Осы сессияға жазба қосыңыз';
-
-  @override
-  String get notesSaved => 'Жазбалар сақталды';
-
-  @override
   String get failedToPrepareData => 'Деректерді дайындау мүмкін болмады.';
-
-  @override
-  String sessionFinished(String duration) {
-    return 'Сабақ аяқталды: $duration';
-  }
-
-  @override
-  String get whatDidYouWorkOn => 'Сіз немен айналыстыңыз?';
-
-  @override
-  String failedToSaveReflection(String error) {
-    return 'Жазбаны сақтау мүмкін болмады: $error';
-  }
 
   @override
   String get skip => 'Өткізіп жіберу';
@@ -2012,12 +1951,6 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String get sessionNoteTitle => 'Жазба';
-
-  @override
-  String get sessionTitle => 'Сессия';
-
-  @override
   String get sessionDeleteAction => 'Сессияны жою';
 
   @override
@@ -2066,16 +1999,6 @@ class AppLocalizationsKk extends AppLocalizations {
       'week': 'Алдыңғы аптамен бірдей',
       'month': 'Алдыңғы аймен бірдей',
       'other': 'Алдыңғы жылмен бірдей',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String statsFirst(String period) {
-    String _temp0 = intl.Intl.selectLogic(period, {
-      'week': 'Алғашқы аптаңыз',
-      'month': 'Алғашқы айыңыз',
-      'other': 'Алғашқы жылыңыз',
     });
     return '$_temp0';
   }
@@ -2459,9 +2382,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get moduleGradusTitle => 'GPA';
-
-  @override
-  String get moduleGradusSubtitle => 'Семестр бойынша бағалар мен GPA';
 
   @override
   String homeGpaAboveTarget(String gap) {
@@ -2977,4 +2897,94 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get seasonFall => 'Күз';
+
+  @override
+  String get courseFinalGrade => 'Қорытынды баға';
+
+  @override
+  String get syllabusTitle => 'Силлабус';
+
+  @override
+  String get syllabusChoose => 'Силлабусты таңдау';
+
+  @override
+  String get syllabusNotice =>
+      'Файл мәтінін NUmer-ден тыс ЖИ моделі оқиды. PDF немесе Word, 4 МБ-қа дейін.';
+
+  @override
+  String get syllabusFile => 'Файл таңдау';
+
+  @override
+  String get syllabusOtherFile => 'Басқа файл';
+
+  @override
+  String get syllabusWrongType => 'Тек PDF және Word файлдары';
+
+  @override
+  String get syllabusTooLarge => 'Файл 4 МБ-тан үлкен';
+
+  @override
+  String get syllabusLocked => 'Файл құпиясөзбен қорғалған';
+
+  @override
+  String get syllabusNoText => 'Бұл файлда мәтін жоқ';
+
+  @override
+  String get syllabusNothingFound => 'Тапсырмалар табылмады';
+
+  @override
+  String get syllabusLimit => 'Файл тым көп, кейінірек қайталаңыз';
+
+  @override
+  String get syllabusUnavailable => 'Қазір қолжетімсіз';
+
+  @override
+  String get syllabusOffline => 'Байланыс жоқ';
+
+  @override
+  String get workTitle => 'Тапсырмалар';
+
+  @override
+  String get workItem => 'Тапсырма';
+
+  @override
+  String get workAdd => 'Тапсырма қосу';
+
+  @override
+  String get workByHand => 'Қолмен';
+
+  @override
+  String get workName => 'Атауы';
+
+  @override
+  String get workWeight => 'Салмағы, %';
+
+  @override
+  String get workScore => 'Балл';
+
+  @override
+  String get workMaximum => 'Ең көбі';
+
+  @override
+  String get workSaveFailed => 'Тапсырмаларды сақтау мүмкін болмады.';
+
+  @override
+  String workPercent(String weight) {
+    return '$weight%';
+  }
+
+  @override
+  String workFree(String weight) {
+    return '$weight% қалды';
+  }
+
+  @override
+  String workTotal(String weight) {
+    return 'Барлығы $weight%';
+  }
+
+  @override
+  String workMarked(String percent, String weight) {
+    return '$percent%, $weight% бағаланды';
+  }
 }

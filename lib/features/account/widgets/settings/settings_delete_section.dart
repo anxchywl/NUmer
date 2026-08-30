@@ -54,7 +54,6 @@ Future<void> _confirmDeleteAccount(BuildContext context) async {
         password: password,
         beforeDelete: () async {
           await appState.stopAndSaveAllActiveSessions();
-          await appState.waitForPendingReflections();
           await syncService.pushNow();
         },
       );

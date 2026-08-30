@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
+import 'package:numer_app/shared/widgets/swipe_row.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/word_choice.dart';
 
@@ -8,7 +9,7 @@ import '../models/habit_category.dart';
 import '../widgets/habit_colors.dart';
 import 'habit_category_choices.dart';
 import 'habit_form.dart';
-import 'habit_swipe_row.dart';
+import 'habit_sheet_frame.dart';
 
 // all categories in one row, the chosen one underlined, a plus after the last
 class HabitCategoryChooser extends StatelessWidget {
@@ -56,7 +57,8 @@ class HabitCategoryChooser extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        HabitSwipeRow(
+        SwipeRow(
+          side: habitSheetSide,
           selected: all.indexWhere((each) => each.name == name),
           spacing: NumerSpace.sm,
           children: [
