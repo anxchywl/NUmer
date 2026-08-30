@@ -434,9 +434,7 @@ Row per other study module           bottom of the list, text at 18 like the res
   looked at, the current one stays the same.
 - **Course row:** a dot of 44, the name on up to two lines with the credits under it, and on the
   right the letter with its points under it. A course without a letter says "In progress", in an
-  earlier semester "No grade". The dot is a pale
-  ring while the course goes on. A completed one is full with a check, and "Completed" stands in
-  `success` before its credits. A tap opens the
+  earlier semester "No grade". The dot of a completed course carries a check. A tap opens the
   course sheet, holding lifts the row to reorder it, a swipe to either side asks before it deletes.
 - Courses of another semester than the current one are left out, unless that would leave the list
   empty.

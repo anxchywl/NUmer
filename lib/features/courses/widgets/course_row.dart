@@ -8,9 +8,6 @@ import '../course.dart';
 
 const _sidePadding = 18.0;
 const _dotSize = 44.0;
-const _checkSize = 28.0;
-const _ring = 3.0;
-const _openTint = 0.18;
 
 // large text shrinks here before it squeezes the name
 const _endWidth = 104.0;
@@ -82,29 +79,19 @@ class CourseRow extends StatelessWidget {
     );
   }
 
-  // a ring while the course goes on, full with a check once it is completed
   Widget _dot(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final shade = ThemeData.estimateBrightnessForColor(course.color);
-    final duration = NumerMotion.of(context, NumerMotion.base);
-    return AnimatedContainer(
-      duration: duration,
+    return Container(
       width: _dotSize,
       height: _dotSize,
-      decoration: BoxDecoration(
-        color: _isCompleted
-            ? course.color
-            : course.color.withValues(alpha: _openTint),
-        border: Border.all(color: course.color, width: _ring),
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: course.color, shape: BoxShape.circle),
       child: AnimatedScale(
         scale: _isCompleted ? 1 : 0,
-        duration: duration,
+        duration: NumerMotion.of(context, NumerMotion.base),
         curve: NumerMotion.enter,
         child: Icon(
           Icons.check_rounded,
-          size: _checkSize,
           color: shade == scheme.brightness ? scheme.onSurface : scheme.surface,
         ),
       ),
@@ -125,19 +112,7 @@ class CourseRow extends StatelessWidget {
           letterSpacing: 0,
         ),
       ),
-      Wrap(
-        spacing: NumerSpace.sm,
-        children: [
-          if (_isCompleted)
-            Text(
-              AppLocalizations.of(context)!.courseCompleted,
-              style: context.text.labelStrong.copyWith(
-                color: Theme.of(context).extension<NumerColors>()!.success,
-              ),
-            ),
-          if (credits != null) Text(credits, style: _quiet(context)),
-        ],
-      ),
+      if (credits != null) Text(credits, style: _quiet(context)),
     ],
   );
 
