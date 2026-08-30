@@ -20,7 +20,7 @@ import 'package:numer_app/shared/widgets/sheet_frame.dart';
 import 'package:numer_app/shared/widgets/sheet_steps_scope.dart';
 
 import '../session_dates.dart';
-import 'course_wheel.dart';
+import 'course_cards.dart';
 import 'focus_row.dart';
 
 const _usualMinutes = 60;
@@ -205,7 +205,7 @@ class _AddTimeSheetState extends State<AddTimeSheet> {
         ),
       );
     }
-    return CourseWheel(
+    return CourseCards(
       courses: courses,
       chosen: chosen,
       onChoose: (course) => setState(() => _courseId = course.id),

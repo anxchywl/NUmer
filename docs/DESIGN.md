@@ -477,9 +477,10 @@ The arrow, back and a swipe from the edge turn it back, to the period that was o
 under their day with its total. A row opens a sheet with its length, course and time, and one button
 that deletes it.
 
-**Add time** (sheet): date, start and end as value rows, then the courses of the semester as a
-deck of cards, without completed ones: the chosen one on top in its own colour, the edges of the next
-two under it. A swipe or a tap turns the deck, which has no end. A tapped row stays alone:
+**Add time** (sheet): date, start and end as value rows, then the courses of the semester as
+one row of cards to swipe sideways, without completed ones: the chosen one in the middle in its own
+colour, the paler edges of its neighbours beside it. A tap brings a neighbour in, the row has no end.
+A tapped row stays alone:
 its name moves to the middle, the calendar or the time wheels open under it and a small "Done" or
 back brings the rest back. An end before the start or ahead of now turns red and cannot be saved.
 

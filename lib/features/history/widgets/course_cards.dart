@@ -1,6 +1,3 @@
-import 'dart:math' as math;
-import 'dart:ui' show lerpDouble;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,19 +5,19 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/features/courses/courses.dart';
 
-const _card = 72.0;
-const _peek = 10.0;
-const _behind = 2;
-const _narrower = 0.07;
-const _tints = [0.2, 0.13, 0.07];
+const _height = 72.0;
+const _part = 0.8;
+const _smaller = 0.08;
+const _tint = 0.2;
+const _paleTint = 0.09;
 const _dot = 28.0;
 
-// enough turns back before the first page of an endless deck
+// enough turns back before the first page of an endless row
 const _laps = 1000;
 
-// a deck, the chosen course on top and the edges of the next ones under it
-class CourseWheel extends StatefulWidget {
-  const CourseWheel({
+// a row to swipe, the chosen course in the middle and its neighbours beside it
+class CourseCards extends StatefulWidget {
+  const CourseCards({
     super.key,
     required this.courses,
     required this.chosen,
@@ -32,14 +29,15 @@ class CourseWheel extends StatefulWidget {
   final ValueChanged<Course> onChoose;
 
   @override
-  State<CourseWheel> createState() => _CourseWheelState();
+  State<CourseCards> createState() => _CourseCardsState();
 }
 
-class _CourseWheelState extends State<CourseWheel> {
+class _CourseCardsState extends State<CourseCards> {
   late PageController _pages = _controller();
 
   PageController _controller() => PageController(
     initialPage: widget.courses.length * _laps + _chosenIndex,
+    viewportFraction: _part,
     keepPage: false,
   );
 
@@ -55,7 +53,7 @@ class _CourseWheelState extends State<CourseWheel> {
 
   // a sync can add, remove or reorder courses while it is open
   @override
-  void didUpdateWidget(CourseWheel oldWidget) {
+  void didUpdateWidget(CourseCards oldWidget) {
     super.didUpdateWidget(oldWidget);
     final isSame = listEquals(
       [for (final course in oldWidget.courses) course.id],
@@ -73,8 +71,7 @@ class _CourseWheelState extends State<CourseWheel> {
     super.dispose();
   }
 
-  void _turn(int by) {
-    final page = _page.round() + by;
+  void _turnTo(int page) {
     if (MediaQuery.disableAnimationsOf(context)) {
       _pages.jumpToPage(page);
       return;
@@ -86,16 +83,17 @@ class _CourseWheelState extends State<CourseWheel> {
     );
   }
 
+  void _turn(int by) => _turnTo(_page.round() + by);
+
   @override
   Widget build(BuildContext context) {
     final courses = widget.courses;
     if (courses.length == 1) {
       return SizedBox(
-        height: _card,
-        child: _CourseCard(course: courses.single, depth: 0),
+        height: _height,
+        child: _CourseCard(course: courses.single, away: 0),
       );
     }
-    final behind = math.min(_behind, courses.length - 1);
     return Semantics(
       container: true,
       button: true,
@@ -106,93 +104,51 @@ class _CourseWheelState extends State<CourseWheel> {
       onDecrease: () => _turn(-1),
       onTap: () => _turn(1),
       excludeSemantics: true,
-      child: NumerPressable(
-        onTap: () => _turn(1),
-        child: SizedBox(
-          height: _card + _peek * behind,
-          child: Stack(
-            fit: StackFit.expand,
-            clipBehavior: Clip.none,
-            children: [
-              AnimatedBuilder(
-                animation: _pages,
-                builder: (context, _) => _deck(behind),
-              ),
-              _swipes(),
-            ],
+      child: SizedBox(
+        height: _height,
+        child: PageView.builder(
+          key: ObjectKey(_pages),
+          controller: _pages,
+          // runs on to the edges of the sheet
+          clipBehavior: Clip.none,
+          onPageChanged: (page) {
+            HapticFeedback.selectionClick();
+            widget.onChoose(_courseAt(page));
+          },
+          itemBuilder: (_, page) => AnimatedBuilder(
+            animation: _pages,
+            builder: (_, _) => _placed(page),
           ),
         ),
       ),
     );
   }
 
-  // empty pages take the swipes, the deck is drawn from where they are
-  Widget _swipes() => PageView.builder(
-    key: ObjectKey(_pages),
-    controller: _pages,
-    scrollDirection: Axis.vertical,
-    onPageChanged: (page) {
-      HapticFeedback.selectionClick();
-      widget.onChoose(_courseAt(page));
-    },
-    itemBuilder: (_, _) => const SizedBox.expand(),
-  );
-
-  Widget _deck(int behind) {
-    final page = _page;
-    final top = page.floor();
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        for (var index = (page + behind).ceil(); index >= top; index--)
-          _placed(index, index - page, behind),
-      ],
-    );
-  }
-
-  // the top card leaves upwards while the ones under it come up
-  Widget _placed(int index, double depth, int behind) {
-    final under = math.max(0.0, depth);
-    final shown = depth < 0 ? 1 + depth * 1.6 : behind + 1 - depth;
-    return Positioned(
-      top: depth < 0 ? depth * _card / 2 : depth * _peek,
-      left: 0,
-      right: 0,
-      height: _card,
-      child: FadeTransition(
-        opacity: AlwaysStoppedAnimation(shown.clamp(0, 1)),
-        child: Transform.scale(
-          scale: 1 - under * _narrower,
-          alignment: Alignment.bottomCenter,
-          child: _CourseCard(course: _courseAt(index), depth: under),
-        ),
+  // a tapped neighbour comes to the middle, the middle one makes way
+  Widget _placed(int page) {
+    final away = (page - _page).abs().clamp(0.0, 1.0);
+    return Transform.scale(
+      scale: 1 - away * _smaller,
+      child: NumerPressable(
+        onTap: () => page == _page.round() ? _turn(1) : _turnTo(page),
+        child: _CourseCard(course: _courseAt(page), away: away),
       ),
     );
   }
 }
 
 class _CourseCard extends StatelessWidget {
-  const _CourseCard({required this.course, required this.depth});
+  const _CourseCard({required this.course, required this.away});
 
   final Course course;
 
-  // 0 on top, cards further down are paler
-  final double depth;
-
-  double get _tint {
-    final above = depth.floor().clamp(0, _tints.length - 1);
-    final below = depth.ceil().clamp(0, _tints.length - 1);
-    return lerpDouble(_tints[above], _tints[below], depth - depth.floor())!;
-  }
+  // 0 in the middle, 1 for a neighbour
+  final double away;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      // opaque, the card under it must not show through
-      color: Color.alphaBlend(
-        course.color.withValues(alpha: _tint),
-        Theme.of(context).colorScheme.surfaceContainerLow,
-      ),
+      color: course.color.withValues(alpha: _tint + (_paleTint - _tint) * away),
       borderRadius: BorderRadius.circular(NumerRadius.lg),
     ),
     child: Padding(

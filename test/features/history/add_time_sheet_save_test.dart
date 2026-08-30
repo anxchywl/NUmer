@@ -4,7 +4,7 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/history/widgets/add_time_sheet.dart';
-import 'package:numer_app/features/history/widgets/course_wheel.dart';
+import 'package:numer_app/features/history/widgets/course_cards.dart';
 import 'package:numer_app/shared/widgets/time_wheel.dart';
 
 import '../study/study_fakes.dart';
@@ -78,10 +78,10 @@ Future<void> _save(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-// the edge of the next card under the chosen one
+// the edge of the next card beside the chosen one
 Future<void> _tapNext(WidgetTester tester) async {
-  final wheel = tester.getRect(find.byType(PageView));
-  await tester.tapAt(wheel.bottomCenter - const Offset(0, 8));
+  final cards = tester.getRect(find.byType(PageView));
+  await tester.tapAt(cards.centerRight - const Offset(8, 0));
   await tester.pumpAndSettle();
 }
 
@@ -180,39 +180,40 @@ void main() {
     expect(find.byType(AddTimeSheet), findsNothing);
   });
 
-  testWidgets('the wheel keeps its course while a value is changed', (
+  testWidgets('the cards keep their course while a value is changed', (
     tester,
   ) async {
     final state = _Sessions();
     await _open(tester, state, day: _day);
-    await tester.drag(find.text('Algebra'), const Offset(0, -110));
+    await tester.drag(find.text('Algebra'), const Offset(-250, 0));
     await tester.pumpAndSettle();
     await _turn(tester, 'Start', 9 * 60);
     expect(
-      tester.getCenter(find.text('Biology')).dy,
-      lessThan(tester.getCenter(find.text('Algebra')).dy),
+      tester.getSemantics(find.byType(CourseCards)),
+      containsSemantics(value: 'Biology'),
     );
     await _save(tester);
     expect(state.saved.single.$1, 'b');
   });
 
-  testWidgets('a tap turns the deck, after the last course comes the first', (
-    tester,
-  ) async {
-    final state = _Sessions();
-    await _open(tester, state, day: _day);
-    for (final next in ['Biology', 'Algebra']) {
-      await _tapNext(tester);
-      expect(
-        tester.getSemantics(find.byType(CourseWheel)),
-        containsSemantics(value: next, hasTapAction: true),
-      );
-    }
-    await _save(tester);
-    expect(state.saved.single.$1, 'a');
-  });
+  testWidgets(
+    'a tap brings the next course, after the last course comes the first',
+    (tester) async {
+      final state = _Sessions();
+      await _open(tester, state, day: _day);
+      for (final next in ['Biology', 'Algebra']) {
+        await _tapNext(tester);
+        expect(
+          tester.getSemantics(find.byType(CourseCards)),
+          containsSemantics(value: next, hasTapAction: true),
+        );
+      }
+      await _save(tester);
+      expect(state.saved.single.$1, 'a');
+    },
+  );
 
-  testWidgets('a course that goes leaves the wheel on another one', (
+  testWidgets('a course that goes leaves the cards on another one', (
     tester,
   ) async {
     final state = _Sessions();

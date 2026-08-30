@@ -93,9 +93,16 @@ class FadeFold extends StatelessWidget {
       alignment: Alignment.topCenter,
       children: [...previous, ?current],
     ),
-    transitionBuilder: (child, animation) => SizeTransition(
-      sizeFactor: animation,
-      axisAlignment: -1,
+    transitionBuilder: (child, animation) => AnimatedBuilder(
+      animation: animation,
+      builder: (_, child) => ClipRect(
+        clipper: const _HeightClipper(),
+        child: Align(
+          alignment: Alignment.topCenter,
+          heightFactor: animation.value,
+          child: child,
+        ),
+      ),
       child: FadeTransition(opacity: animation, child: child),
     ),
     child: hidden
@@ -106,4 +113,16 @@ class FadeFold extends StatelessWidget {
             child: child,
           ),
   );
+}
+
+// cuts what is folded, a row may still run on to the edges of the sheet
+class _HeightClipper extends CustomClipper<Rect> {
+  const _HeightClipper();
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(-size.width, 0, size.width * 2, size.height);
+
+  @override
+  bool shouldReclip(_HeightClipper oldClipper) => false;
 }
