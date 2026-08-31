@@ -103,31 +103,53 @@ void main() {
     }
   });
 
-  testWidgets('both halves have one height, a long list scrolls in it', (
+  testWidgets('a long list is as high as the timer and scrolls in it', (
     tester,
   ) async {
     final long = [for (var i = 0; i < 12; i++) ('Quiz $i', 5.0, 90.0)];
-    for (final work in [<(String, double, double?)>[], long]) {
-      await _open(tester, grades: _with(work)..halves['a'] = CourseHalf.time);
-      final sheet = tester.getRect(find.byType(BottomSheet));
-      for (final half in [
-        find.byTooltip(RegExp('^Grade')),
-        find.byTooltip('Timer'),
-      ]) {
-        await tester.tap(half);
-        for (var i = 0; i < 12; i++) {
-          await tester.pump(const Duration(milliseconds: 40));
-          expect(tester.getRect(find.byType(BottomSheet)), sheet);
-        }
-        await tester.pumpAndSettle();
+    await _open(tester, grades: _with(long)..halves['a'] = CourseHalf.time);
+    final sheet = tester.getRect(find.byType(BottomSheet));
+    for (final half in [
+      find.byTooltip(RegExp('^Grade')),
+      find.byTooltip('Timer'),
+    ]) {
+      await tester.tap(half);
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 40));
+        expect(tester.getRect(find.byType(BottomSheet)), sheet);
       }
-      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
     }
+    await tester.pumpWidget(const SizedBox());
 
     await _open(tester, grades: _with(long));
     await _tap(tester, find.text('Quiz 11'));
     expect(find.text('Quiz 11'), findsWidgets);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('empty grades shrink the sheet to their buttons and back', (
+    tester,
+  ) async {
+    await _open(tester, grades: _with([])..halves['a'] = CourseHalf.time);
+    double height() => tester.getSize(find.byType(BottomSheet)).height;
+    final full = height();
+
+    await tester.tap(find.byTooltip(RegExp('^Grade')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    final halfway = height();
+    await tester.pumpAndSettle();
+    final short = height();
+    expect(halfway, inExclusiveRange(short, full));
+    final header = tester.getRect(find.byTooltip('Timer')).bottom;
+    final first = tester.getRect(find.byType(FilledButton).first).top;
+    expect(first - header, lessThan(32));
+
+    await tester.tap(find.byTooltip('Timer'));
+    await tester.pumpAndSettle();
+    expect(height(), full);
+    expect(find.text('Stopwatch').hitTestable(), findsOneWidget);
   });
 
   testWidgets('empty grades offer the syllabus, one by hand and the letter', (

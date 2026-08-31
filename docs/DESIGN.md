@@ -447,8 +447,8 @@ other half: "A+", or the letter so far in `primary`, from the timer, a clock fro
 Every step below turns the sheet in place and has an arrow back. The timer's chooser has its line in the colour of the course. Timer, stopwatch
 and pomodoro have one height, centred in it, so the sheet never moves between them; a break puts
 "Skip break" where the rounds were counted. Both halves, and the letter of a completed course, are as
-high as the timer, a longer list scrolls inside. The grades start with "Nothing yet" and, at the bottom, three
-buttons: "Choose syllabus", "Add assignment" and "Final grade". With assignments they show the letter so far, how much is marked, one row per
+high as the timer, a longer list scrolls inside. The grades start with three buttons,
+and the sheet shrinks to them: "Choose syllabus", "Add assignment" and "Final grade". With assignments they show the letter so far, how much is marked, one row per
 assignment with its weight and score, and "Add assignment" with the weight that is left. A row
 opens its score, two round fields with one "Done"; the pencil there changes the name and weight.
 "Final grade" turns the sheet into the letters, one tap saves. The syllabus step says who reads the

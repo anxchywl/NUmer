@@ -32,7 +32,7 @@ class CourseMarks extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final result = this.result;
-    if (result == null || result.work.isEmpty) return _empty(context, l10n);
+    if (result == null || result.work.isEmpty) return _empty(l10n);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -40,38 +40,18 @@ class CourseMarks extends StatelessWidget {
     );
   }
 
-  // the buttons at the bottom, where the timer has its own
-  Widget _empty(BuildContext context, AppLocalizations l10n) {
+  Widget _empty(AppLocalizations l10n) {
     final hasLetter = result?.isChosen ?? false;
     return Column(
       mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: NumerSpace.md,
       children: [
-        const SizedBox.shrink(),
-        if (hasLetter)
-          _letter(l10n)
-        else
-          Text(
-            l10n.studyNothingYet,
-            textAlign: TextAlign.center,
-            style: context.text.item.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-        Padding(
-          padding: const EdgeInsets.only(top: NumerSpace.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: NumerSpace.md,
-            children: [
-              if (onSyllabus case final onSyllabus?)
-                _button(l10n.syllabusChoose, onSyllabus),
-              _button(l10n.workAdd, onAdd),
-              if (!hasLetter) _button(l10n.courseFinalGrade, onLetter),
-            ],
-          ),
-        ),
+        if (hasLetter) _letter(l10n),
+        if (onSyllabus case final onSyllabus?)
+          _button(l10n.syllabusChoose, onSyllabus),
+        _button(l10n.workAdd, onAdd),
+        if (!hasLetter) _button(l10n.courseFinalGrade, onLetter),
       ],
     );
   }
