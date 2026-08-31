@@ -62,9 +62,9 @@ void main() {
     tester,
   ) async {
     await _open(tester, FakeInvites(), isPublic: true);
-    expect(find.text('Anyone can join with this link.'), findsOneWidget);
-    expect(find.text('Link works for'), findsNothing);
-    expect(find.text('Replace link'), findsNothing);
+    expect(find.text(_link), findsOneWidget);
+    expect(find.text('7 days'), findsNothing);
+    expect(find.byTooltip('Replace link'), findsNothing);
   });
 
   testWidgets('the time moves at once and goes back when it fails', (
@@ -101,22 +101,26 @@ void main() {
   ) async {
     final invites = FakeInvites();
     await _open(tester, invites);
-    await tester.tap(find.text('Replace link'));
+    await tester.tap(find.byTooltip('Replace link'));
     await settle(tester);
     await tester.tap(find.text('Cancel'));
     await settle(tester);
     expect(invites.calls, ['of']);
 
     invites.answer = Completer();
-    await tester.tap(find.text('Replace link'));
+    await tester.tap(find.byTooltip('Replace link'));
     await settle(tester);
     await tester.tap(find.text('Replace'));
     await settle(tester);
     expect(find.text(_link), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text('Copy'), findsNothing);
     expect(tester.widget<GroupButton>(find.byType(GroupButton)).onTap, isNull);
     invites.answer!.complete();
     await settle(tester);
     expect(find.text('numer.web.app/g/NEW2link'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('Copy'), findsOneWidget);
   });
 
   testWidgets('a lost answer never leaves the replaced link on show', (
@@ -125,7 +129,7 @@ void main() {
     final invites = FakeInvites();
     await _open(tester, invites);
     Future<void> replace() async {
-      await tester.tap(find.text('Replace link'));
+      await tester.tap(find.byTooltip('Replace link'));
       await settle(tester);
       await tester.tap(find.text('Replace'));
       await settle(tester);

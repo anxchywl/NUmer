@@ -271,8 +271,14 @@ class FakeGroups implements GroupService {
     GroupVisibility? visibility,
   }) => _call('update $name|$description|${visibility?.name}');
 
+  // nobody else was in the group
+  bool leavesNobody = false;
+
   @override
-  Future<void> leaveGroup(String groupId) => _call('leave');
+  Future<bool> leaveGroup(String groupId) async {
+    await _call('leave');
+    return leavesNobody;
+  }
 
   @override
   Future<void> deleteGroup(String groupId) => _call('delete');
