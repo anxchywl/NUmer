@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/courses/courses.dart';
-import 'package:numer_app/features/courses/widgets/course_swatches.dart';
+import 'package:numer_app/shared/widgets/color_swatches.dart';
 import 'package:provider/provider.dart';
 
 import '../../shared/sheet_focus_harness.dart';
@@ -29,7 +29,7 @@ void main() {
 
     expect(find.text('Add course'), findsNothing);
     expect(find.text('Credits'), findsNothing);
-    expect(find.byType(CourseSwatches), findsNothing);
+    expect(find.byType(ColorSwatches), findsNothing);
     expect(find.byTooltip('Save'), findsNothing);
     expectAboveKeyboard(tester, fieldLabeled('Course name'));
     expectAboveKeyboard(tester, find.widgetWithText(FilledButton, 'Done'));

@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/custom_color_picker.dart';
+import 'package:numer_app/shared/widgets/color_swatches.dart';
 import 'package:numer_app/shared/widgets/focus_form.dart';
 import 'package:numer_app/shared/widgets/sheet_bar.dart';
 import 'package:numer_app/shared/widgets/step_button.dart';
@@ -119,8 +119,12 @@ class _CourseFormState extends State<CourseForm> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: NumerSpace.lg),
-                _swatches(),
-                _picker(context),
+                _swatches(context),
+                ColorPickerFold(
+                  isOpen: _hasPicker,
+                  color: _color,
+                  onChanged: (color) => setState(() => _color = color),
+                ),
                 const SizedBox(height: NumerSpace.sm),
                 _creditsRow(context),
                 ...?widget.rows?.call((
@@ -154,7 +158,8 @@ class _CourseFormState extends State<CourseForm> {
     ),
   );
 
-  Widget _swatches() => CourseSwatches(
+  Widget _swatches(BuildContext context) => ColorSwatches(
+    choices: namedCourseColors(AppLocalizations.of(context)!),
     color: _color,
     onPick: (color) => setState(() {
       _color = color;
@@ -199,19 +204,4 @@ class _CourseFormState extends State<CourseForm> {
       ],
     );
   }
-
-  Widget _picker(BuildContext context) => AnimatedCrossFade(
-    duration: NumerMotion.of(context, NumerMotion.slow),
-    crossFadeState: _hasPicker
-        ? CrossFadeState.showSecond
-        : CrossFadeState.showFirst,
-    firstChild: const SizedBox(width: double.infinity),
-    secondChild: Padding(
-      padding: const EdgeInsets.only(top: NumerSpace.lg),
-      child: CustomColorPicker(
-        initial: _color,
-        onChanged: (color) => setState(() => _color = color),
-      ),
-    ),
-  );
 }
