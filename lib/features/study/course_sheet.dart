@@ -367,7 +367,8 @@ class _CourseSheetState extends State<CourseSheet> {
         ),
         CourseBody(
           course: _course,
-          isCentred: isCompleted || (result?.work ?? const []).isEmpty,
+          isCentred: isCompleted,
+          isShort: !isCompleted && (result?.work ?? const []).isEmpty,
           instead: isCompleted
               ? _grade(result!)
               : half == CourseHalf.grades

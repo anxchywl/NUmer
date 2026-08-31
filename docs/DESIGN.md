@@ -440,15 +440,15 @@ Row per other study module           bottom of the list, text at 18 like the res
   empty.
 - **No courses:** only "Nothing yet", centred on the background. The header adds one.
 
-**Course sheet**: the name, then grade, edit and delete, which are disabled while the course is
+**Course sheet**: the name in the centre between the icon of the other half and edit and delete, which are disabled while the course is
 running, and one of its two halves, the timer or the grades. A new course begins
-with its timer. The last half is remembered and the icon before edit leads to the
+with its timer. The last half is remembered and the icon at the left leads to the
 other half: "A+", or the letter so far in `primary`, from the timer, a clock from the grades.
 Every step below turns the sheet in place and has an arrow back. The timer's chooser has its line in the colour of the course. Timer, stopwatch
 and pomodoro have one height, centred in it, so the sheet never moves between them; a break puts
 "Skip break" where the rounds were counted. Both halves, and the letter of a completed course, are as
-high as the timer: buttons stand in the middle, a longer list scrolls inside. The grades start with three
-buttons: "Choose syllabus", "Add assignment" and "Final grade". With assignments they show the letter so far, how much is marked, one row per
+high as the timer, a longer list scrolls inside. The grades start with three buttons,
+and the sheet shrinks to them: "Choose syllabus", "Add assignment" and "Final grade". With assignments they show the letter so far, how much is marked, one row per
 assignment with its weight and score, and "Add assignment" with the weight that is left. A row
 opens its score, two round fields with one "Done"; the pencil there changes the name and weight.
 "Final grade" turns the sheet into the letters, one tap saves. The syllabus step says who reads the
@@ -548,11 +548,15 @@ Row per member     place, avatar, name, time, finger
   empty list is one line of plain text.
 - The member sheet has the avatar, name, major, goal and contact, then the total and a bar per
   course.
-- Manage group and Create group are pushed pages with their labels in `primary`. "Save changes"
-  is grey until something changed. The owner's action in the bar deletes the group, everybody
-  else's leaves it.
-- **Invite sheet:** who can join, the link in a tile that a tap copies, for a private group the
-  time switch with its end under it, "Share link", and "Replace link" as plain text. The switch
+- Manage group and Create group are pushed pages with their labels in `primary`. In Manage
+  group a check in the bar saves and is only there while something changed. The counters of the name
+  and description stand beside their labels, visibility is a `ModeSwitch`, and an icon beside
+  "Members" invites. Members are rows without a background. Holding or tapping one you may change
+  lifts it over a pill: "Make admin" or "Remove admin" for the owner, and "Remove member". The page
+  ends with "Leave group", and for the owner "Delete group", which is the only one when alone.
+- **Invite sheet:** the link in a tile that a tap copies, with a small
+  spinner in place of "Copy" while it loads, for a private group the time switch with
+  its end under it, then "Share link" with an icon beside it that replaces the link. The switch
   moves at once and goes back when the change fails.
 - **Join sheet:** centred, the group's name in `figure`, kind and members, description, "Join
   group", and under it what members will see. A link that ended says so and how to get a new one.
@@ -674,7 +678,7 @@ action pills.
 
 ### 5.7 Sheets
 
-`showNumerSheet`: background `surfaceContainerLow`, top radius `xl`, a drag handle, a title
+`showNumerSheet`: background `surfaceContainerLow`, top radius `xl`, a drag handle, a centred title
 in `sectionTitle`, content padding 16, then the primary button. It opens on the root navigator.
 Only the drag handle stays in place: title, content and buttons are one scroll
 (`NumerSheetScroll`), and a pull down past its top closes the sheet.

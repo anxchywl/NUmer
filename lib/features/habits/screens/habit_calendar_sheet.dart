@@ -104,6 +104,7 @@ class _HabitCalendarSheetState extends State<HabitCalendarSheet> with DayWatch {
                       header: true,
                       child: Text(
                         l10n.habitsCalendarTitle,
+                        textAlign: TextAlign.center,
                         style: context.text.figure,
                       ),
                     ),

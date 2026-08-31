@@ -52,7 +52,7 @@ void main() {
     expect(groups.calls, ['create Chess||private']);
     expect(find.byType(CreateGroupScreen), findsNothing);
     expect(find.text('numer.web.app/g/k7Qm2XpA'), findsOneWidget);
-    expect(find.text('Replace link'), findsOneWidget);
+    expect(find.byTooltip('Replace link'), findsOneWidget);
   });
 
   testWidgets('a failure keeps the form', (tester) async {

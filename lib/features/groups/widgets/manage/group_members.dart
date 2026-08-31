@@ -8,10 +8,9 @@ import 'package:numer_app/shared/widgets/app_toast.dart';
 import '../../data/group_invites.dart';
 import '../../data/group_service.dart';
 import '../../models/group.dart';
+import '../form/group_field.dart';
 import '../user_profile_tile.dart';
-import 'member_label.dart';
-
-const _tileGap = 14.0;
+import 'member_menu.dart';
 
 // everybody in the group, and what you may do about them
 class GroupMembers extends StatefulWidget {
@@ -20,11 +19,19 @@ class GroupMembers extends StatefulWidget {
     required this.group,
     required this.uid,
     required this.isAdmin,
+    required this.onInvite,
+    required this.footer,
   });
 
   final Group group;
   final String uid;
   final bool isAdmin;
+
+  // null for somebody who may not invite
+  final VoidCallback? onInvite;
+
+  // what ends the list, told how many members there are
+  final Widget Function(int count) footer;
 
   @override
   State<GroupMembers> createState() => _GroupMembersState();
@@ -113,11 +120,10 @@ class _GroupMembersState extends State<GroupMembers> {
     builder: (context, snapshot) {
       final l10n = AppLocalizations.of(context)!;
       final members = snapshot.data;
+      final count = members?.length ?? widget.group.memberCount;
       return SliverMainAxisGroup(
         slivers: [
-          SliverToBoxAdapter(
-            child: _heading(l10n, members?.length ?? widget.group.memberCount),
-          ),
+          SliverToBoxAdapter(child: _heading(l10n, count)),
           if (snapshot.hasError)
             SliverToBoxAdapter(
               child: NumerErrorState(
@@ -133,32 +139,43 @@ class _GroupMembersState extends State<GroupMembers> {
               child: NumerEmptyState(message: l10n.noMembersYetLabel),
             )
           else
-            SliverList.separated(
+            SliverList.builder(
               itemCount: members.length,
-              separatorBuilder: (_, _) => const SizedBox(height: _tileGap),
               itemBuilder: (_, index) => _tile(l10n, members[index]),
             ),
+          SliverToBoxAdapter(child: widget.footer(count)),
         ],
       );
     },
   );
 
   Widget _heading(AppLocalizations l10n, int count) => Padding(
-    padding: const EdgeInsets.only(top: NumerSpace.xxl, bottom: NumerSpace.md),
-    child: Semantics(
-      header: true,
-      child: Text.rich(
-        TextSpan(
-          children: [
-            TextSpan(
-              text: l10n.membersTitle,
-              style: context.text.itemStrong.copyWith(
-                color: Theme.of(context).colorScheme.primary,
+    padding: const EdgeInsets.only(top: NumerSpace.xl),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Row(
+        children: [
+          Expanded(
+            child: Padding(
+              // the label keeps a gap below, the icon beside it is centred
+              padding: const EdgeInsets.only(top: NumerSpace.sm),
+              child: GroupFormLabel(l10n.membersTitle, count: '($count)'),
+            ),
+          ),
+          if (widget.onInvite case final onInvite?)
+            Transform.translate(
+              // the icon and not its target ends where the rows do
+              offset: const Offset(NumerSpace.md, 0),
+              child: NumerIconAction(
+                tooltip: l10n.inviteFriends,
+                onPressed: onInvite,
+                icon: Icon(
+                  Icons.person_add_alt_1_outlined,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
               ),
             ),
-            TextSpan(text: '  ($count)', style: context.text.label),
-          ],
-        ),
+        ],
       ),
     ),
   );
@@ -167,52 +184,37 @@ class _GroupMembersState extends State<GroupMembers> {
     final isMemberAdmin = member.role == GroupRole.admin;
     final isMemberOwner = member.userId == widget.group.createdBy;
     final isYou = member.userId == widget.uid;
-    final canRemove =
-        !isYou &&
-        !isMemberOwner &&
-        (_isOwner || widget.isAdmin && !isMemberAdmin);
     return UserProfileTile(
       key: ValueKey(member.userId),
       userId: member.userId,
-      label: canRemove
-          ? null
-          : isYou
-          ? MemberLabel(
-              isMemberOwner
-                  ? l10n.youOwner
-                  : isMemberAdmin
-                  ? l10n.youAdmin
-                  : l10n.youMember,
-              isYou: true,
-            )
-          : isMemberOwner
-          ? MemberLabel(l10n.owner)
-          : isMemberAdmin
-          ? MemberLabel(l10n.admin)
-          : null,
-      actions: canRemove ? _actions(l10n, member) : const [],
+      label: switch ((isYou, isMemberOwner, isMemberAdmin)) {
+        (true, true, _) => l10n.youOwner,
+        (true, _, true) => l10n.youAdmin,
+        (true, _, _) => l10n.youMember,
+        (_, true, _) => l10n.owner,
+        (_, _, true) => l10n.admin,
+        _ => null,
+      },
+      actions: _actions(l10n, member),
     );
   }
 
-  List<Widget> _actions(AppLocalizations l10n, GroupMember member) {
-    final color = Theme.of(context).colorScheme.onSurfaceVariant;
+  List<MemberAction> _actions(AppLocalizations l10n, GroupMember member) {
     final isMemberAdmin = member.role == GroupRole.admin;
-    final isBusy = _busy.contains(member.userId);
+    final canChange =
+        member.userId != widget.uid &&
+        member.userId != widget.group.createdBy &&
+        !_busy.contains(member.userId) &&
+        (_isOwner || widget.isAdmin && !isMemberAdmin);
     return [
-      if (_isOwner)
-        NumerIconAction(
-          tooltip: isMemberAdmin ? l10n.demoteTooltip : l10n.makeAdminTooltip,
-          onPressed: isBusy ? null : () => _changeRole(member),
-          icon: Icon(
-            isMemberAdmin ? Icons.arrow_downward : Icons.arrow_upward,
-            color: color,
-          ),
+      if (canChange && _isOwner)
+        (
+          label: isMemberAdmin ? l10n.removeAdmin : l10n.makeAdmin,
+          isRemoval: false,
+          run: () => _changeRole(member),
         ),
-      NumerIconAction(
-        tooltip: l10n.removeMember,
-        onPressed: isBusy ? null : () => _remove(member),
-        icon: Icon(Icons.remove_circle_outline, color: color),
-      ),
+      if (canChange)
+        (label: l10n.removeMember, isRemoval: true, run: () => _remove(member)),
     ];
   }
 }

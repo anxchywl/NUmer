@@ -161,25 +161,16 @@ class _InviteSheetState extends State<InviteSheet> {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  widget.isPublic
-                      ? l10n.invitePublicNote
-                      : l10n.invitePrivateNote,
-                  style: context.text.label,
-                ),
-                const SizedBox(height: NumerSpace.lg),
                 InviteLinkTile(token: _isReplacing ? null : _invite?.token),
                 if (!widget.isPublic) ..._time(l10n),
-                const SizedBox(height: NumerSpace.xl),
-                Builder(
-                  builder: (button) => GroupButton(
-                    label: l10n.inviteShare,
-                    onTap: _invite == null || _isReplacing
-                        ? null
-                        : () => _share(button),
-                  ),
+                const SizedBox(height: NumerSpace.lg),
+                Row(
+                  spacing: NumerSpace.xs,
+                  children: [
+                    Expanded(child: _shareButton(l10n)),
+                    if (!widget.isPublic) _replaceAction(l10n),
+                  ],
                 ),
-                if (!widget.isPublic) _replaceAction(l10n),
               ],
             ),
     );
@@ -188,24 +179,23 @@ class _InviteSheetState extends State<InviteSheet> {
   List<Widget> _time(AppLocalizations l10n) {
     final days = _wantedLifetime ?? _invite?.lifetimeDays ?? 7;
     return [
-      const SizedBox(height: NumerSpace.xl),
-      Semantics(
-        header: true,
-        child: Text(l10n.inviteWorksFor, style: context.text.itemStrong),
-      ),
       const SizedBox(height: NumerSpace.sm),
       IgnorePointer(
         ignoring: _invite == null || _isBusy,
-        child: ModeSwitch(
-          labels: [
-            for (final days in _lifetimes)
-              days == 0 ? l10n.inviteAlways : l10n.inviteDays(days),
-          ],
-          selected: _lifetimes.indexOf(days),
-          onSelect: (index) => _setLifetime(_lifetimes[index]),
+        child: Semantics(
+          container: true,
+          explicitChildNodes: true,
+          label: l10n.inviteWorksFor,
+          child: ModeSwitch(
+            labels: [
+              for (final days in _lifetimes)
+                days == 0 ? l10n.inviteAlways : l10n.inviteDays(days),
+            ],
+            selected: _lifetimes.indexOf(days),
+            onSelect: (index) => _setLifetime(_lifetimes[index]),
+          ),
         ),
       ),
-      const SizedBox(height: NumerSpace.sm),
       SpringSize(child: _until(l10n)),
     ];
   }
@@ -217,6 +207,7 @@ class _InviteSheetState extends State<InviteSheet> {
         liveRegion: true,
         child: Text(
           error,
+          textAlign: TextAlign.center,
           style: context.text.label.copyWith(
             color: Theme.of(context).colorScheme.error,
           ),
@@ -232,23 +223,25 @@ class _InviteSheetState extends State<InviteSheet> {
           : l10n.inviteUntil(
               DateFormat.MMMd(l10n.localeName).add_Hm().format(end),
             ),
+      textAlign: TextAlign.center,
       style: context.text.label,
     );
   }
 
-  Widget _replaceAction(AppLocalizations l10n) => Padding(
-    padding: const EdgeInsets.only(top: NumerSpace.xs),
-    child: NumerPressable(
-      onTap: _invite == null || _isBusy ? null : _replace,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 48),
-        alignment: Alignment.center,
-        child: Text(
-          l10n.inviteReplace,
-          style: context.text.itemStrong.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
+  Widget _shareButton(AppLocalizations l10n) => Builder(
+    builder: (button) => GroupButton(
+      label: l10n.inviteShare,
+      onTap: _invite == null || _isReplacing ? null : () => _share(button),
+    ),
+  );
+
+  Widget _replaceAction(AppLocalizations l10n) => NumerIconAction(
+    tooltip: l10n.inviteReplace,
+    onPressed: _invite == null || _isBusy ? null : _replace,
+    icon: Icon(
+      Icons.refresh_rounded,
+      color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(
+        alpha: _invite == null || _isBusy ? 0.38 : 1,
       ),
     ),
   );

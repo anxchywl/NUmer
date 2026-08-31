@@ -182,7 +182,11 @@ class NumerSheetBody extends StatelessWidget {
         right: NumerSpace.lg,
         bottom: NumerSpace.lg,
       ),
-      child: Text(title, style: context.text.sectionTitle),
+      child: Text(
+        title,
+        textAlign: TextAlign.center,
+        style: context.text.sectionTitle,
+      ),
     );
     final focus = focusMode;
     if (focus == null) return heading;

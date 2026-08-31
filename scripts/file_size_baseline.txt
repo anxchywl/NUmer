@@ -8,5 +8,5 @@
 503 lib/features/connections/data/connections_service.dart
 509 lib/features/connections/screens/connections_screen.dart
 660 lib/features/connections/screens/person_details_screen.dart
-1220 lib/features/groups/data/group_service.dart
+1174 lib/features/groups/data/group_service.dart
 568 lib/features/history/widgets/export_session_dialog.dart

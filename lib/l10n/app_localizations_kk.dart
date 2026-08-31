@@ -712,10 +712,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get descriptionHint => 'Тобыңызды бірнеше сөзбен сипаттаңыз';
 
   @override
-  String get onlyAdminVisibility =>
-      'Тек әкімшілер параметрлерін өзгерте алады.';
-
-  @override
   String get saving => 'Сақталуда...';
 
   @override
@@ -934,6 +930,10 @@ class AppLocalizationsKk extends AppLocalizations {
   String get removeAdmin => 'Әкімшіден алу';
 
   @override
+  String get leaveOwnGroupMessage =>
+      'Топ иесі басқа админ немесе қатысушы болады.';
+
+  @override
   String get owner => 'Иесі';
 
   @override
@@ -947,12 +947,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get failedToDemote => 'Әкімші деңгейін түсіру мүмкін болмады';
-
-  @override
-  String get demoteTooltip => 'Қатысушы деңгейіне түсіру';
-
-  @override
-  String get makeAdminTooltip => 'Әкімші ету';
 
   @override
   String timeAddedToCourse(String courseName) {
@@ -2709,12 +2703,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get inviteShare => 'Сілтемемен бөлісу';
-
-  @override
-  String get invitePrivateNote => 'Тек осы сілтеме арқылы қосылуға болады.';
-
-  @override
-  String get invitePublicNote => 'Осы сілтемемен кез келген адам қосыла алады.';
 
   @override
   String get inviteWorksFor => 'Сілтеме мерзімі';

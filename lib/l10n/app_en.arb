@@ -349,7 +349,6 @@
   "groupNameHint": "Enter group name",
   "visibility": "Visibility",
   "descriptionHint": "Describe your group in a few words",
-  "onlyAdminVisibility": "Only administrators can change settings.",
   "saving": "Saving...",
   "saveChanges": "Save changes",
   "membersTitle": "Members",
@@ -420,13 +419,13 @@
   "removeMember": "Remove member",
   "makeAdmin": "Make admin",
   "removeAdmin": "Remove admin",
+  "leaveOwnGroupMessage": "Another admin or member becomes the owner.",
+  "removeAdmin": "Remove admin",
   "owner": "Owner",
   "memberPromoted": "Member promoted to admin",
   "adminDemoted": "Admin demoted to member",
   "failedToPromote": "Failed to promote member",
   "failedToDemote": "Failed to demote member",
-  "demoteTooltip": "Demote to member",
-  "makeAdminTooltip": "Make admin",
   "timeAddedToCourse": "Time added to {courseName}",
   "@timeAddedToCourse": {
     "placeholders": {
@@ -1644,8 +1643,6 @@
   },
   "inviteFriends": "Invite friends",
   "inviteShare": "Share link",
-  "invitePrivateNote": "Only people with this link can join.",
-  "invitePublicNote": "Anyone can join with this link.",
   "inviteWorksFor": "Link works for",
   "inviteDays": "{count, plural, one{{count} day} other{{count} days}}",
   "@inviteDays": {

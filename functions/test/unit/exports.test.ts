@@ -9,6 +9,7 @@ describe('exports', () => {
       'joinByInvite',
       'joinPrivateGroup',
       'joinPublicGroup',
+      'leaveGroup',
       'onAccountEventCreated',
       'onAnnouncementWrite',
       'onCourseWrite',

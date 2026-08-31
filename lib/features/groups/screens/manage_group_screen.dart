@@ -11,11 +11,12 @@ import 'package:numer_app/shared/widgets/app_toast.dart';
 import '../data/group_service.dart';
 import '../invites/invite_sheet.dart';
 import '../models/group.dart';
-import '../widgets/group_button.dart';
 import '../widgets/groups_page.dart';
-import '../widgets/manage/end_group_action.dart';
+import '../widgets/manage/end_group_actions.dart';
+import '../widgets/manage/group_draft.dart';
 import '../widgets/manage/group_members.dart';
 import '../widgets/manage/group_settings_form.dart';
+import '../widgets/manage/save_group_action.dart';
 
 class ManageGroupScreen extends StatefulWidget {
   const ManageGroupScreen({super.key, required this.groupId});
@@ -35,7 +36,10 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
   bool _hasGroup = false;
   bool _hasMembership = false;
   bool _failed = false;
-  bool _isEnding = false;
+  GroupEnd? _ending;
+
+  // starts over with the account, what somebody else typed is not theirs
+  GroupDraft? _draft;
 
   // what arrived while the group goes away, the page keeps what it showed
   final _held = <VoidCallback>[];
@@ -46,6 +50,7 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
     final uid = context.watch<AuthController>().currentUser?.uid;
     if (uid == _uid) return;
     _uid = uid;
+    _dropDraft();
     _watch();
   }
 
@@ -53,7 +58,24 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
   void dispose() {
     _groups?.cancel();
     _memberships?.cancel();
+    _draft?.dispose();
     super.dispose();
+  }
+
+  // the form that shows it is only gone after this frame
+  void _dropDraft() {
+    final old = _draft;
+    _draft = null;
+    if (old == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+  }
+
+  void _setGroup(Group? group) {
+    _group = group;
+    _hasGroup = true;
+    if (group == null) return;
+    final draft = _draft;
+    draft == null ? _draft = GroupDraft(group) : draft.follow(group);
   }
 
   void _watch() {
@@ -65,10 +87,7 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
     if (uid == null) return;
     final service = context.read<GroupService>();
     _groups = service.watchGroup(widget.groupId).listen((group) {
-      _update(() {
-        _group = group;
-        _hasGroup = true;
-      });
+      _update(() => _setGroup(group));
     }, onError: _onError);
     _memberships = service.watchMembershipForUser(uid, widget.groupId).listen((
       membership,
@@ -83,51 +102,86 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
   void _onError(Object _) => _update(() => _failed = true);
 
   void _update(VoidCallback change) =>
-      _isEnding ? _held.add(change) : setState(change);
+      _ending != null ? _held.add(change) : setState(change);
 
   // the end can fail here and still have happened on the server
   void _stay() => setState(() {
-    _isEnding = false;
+    _ending = null;
     for (final change in _held) {
       change();
     }
     _held.clear();
   });
 
-  Future<void> _end({required bool isOwner}) async {
+  Future<void> _save() async {
     final l10n = AppLocalizations.of(context)!;
     final service = context.read<GroupService>();
-    final confirmed = await showNumerConfirm(
+    FocusScope.of(context).unfocus();
+    try {
+      await _draft!.save(
+        (name, description, visibility) => service.updateGroup(
+          groupId: widget.groupId,
+          name: name,
+          description: description,
+          visibility: visibility,
+        ),
+      );
+      if (mounted) showAppMessage(context, l10n.groupUpdated);
+    } on Object {
+      if (!mounted) return;
+      showAppMessage(context, l10n.failedToUpdateGroup, isError: true);
+    }
+  }
+
+  Future<bool> _confirm(AppLocalizations l10n, GroupEnd end) {
+    final group = _group;
+    final isOwner = group?.createdBy == _uid;
+    return showNumerConfirm(
       context,
-      title: isOwner ? l10n.deleteGroupTitle : l10n.leaveGroupTitle,
-      body: isOwner
+      title: end == GroupEnd.delete
+          ? l10n.deleteGroupTitle
+          : l10n.leaveGroupTitle,
+      body: end == GroupEnd.delete
           ? l10n.deleteGroupMessage
-          : _group?.isPublic ?? true
-          ? l10n.leavePublicGroupMessage
-          : l10n.leavePrivateGroupMessage,
-      confirmLabel: isOwner ? l10n.delete : l10n.leave,
+          : [
+              if (isOwner) l10n.leaveOwnGroupMessage,
+              group?.isPublic ?? true
+                  ? l10n.leavePublicGroupMessage
+                  : l10n.leavePrivateGroupMessage,
+            ].join(' '),
+      confirmLabel: end == GroupEnd.delete ? l10n.delete : l10n.leave,
       destructive: true,
     );
-    if (!confirmed || !mounted || _isEnding) return;
+  }
+
+  Future<void> _end(GroupEnd end) async {
+    final l10n = AppLocalizations.of(context)!;
+    final service = context.read<GroupService>();
+    if (!await _confirm(l10n, end) || !mounted || _ending != null) return;
     final name = _group?.name ?? '';
     final under = Navigator.of(context).context;
-    setState(() => _isEnding = true);
+    setState(() => _ending = end);
     try {
-      isOwner
-          ? await service.deleteGroup(widget.groupId)
-          : await service.leaveGroup(widget.groupId);
+      var isGone = true;
+      if (end == GroupEnd.leave) {
+        isGone = await service.leaveGroup(widget.groupId);
+      } else {
+        await service.deleteGroup(widget.groupId);
+      }
       if (mounted) closeGroupsPage(context);
       if (under.mounted) {
         showAppMessage(
           under,
-          isOwner ? l10n.groupDeleted : l10n.groupLeft(name),
+          isGone ? l10n.groupDeleted : l10n.groupLeft(name),
         );
       }
     } on Object {
       if (!mounted) return;
       showAppMessage(
         context,
-        isOwner ? l10n.failedToDeleteGroup : l10n.failedToLeaveGroup,
+        end == GroupEnd.delete
+            ? l10n.failedToDeleteGroup
+            : l10n.failedToLeaveGroup,
         isError: true,
       );
       _stay();
@@ -138,6 +192,7 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final (uid, group, membership) = (_uid, _group, _membership);
+    final draft = _draft;
     if (uid == null) return _message(l10n, l10n.signInToManage);
     // a removed member is also refused the group, so this comes first
     if (_hasMembership && membership == null) {
@@ -155,47 +210,50 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
       ]);
     }
     if (_hasGroup && group == null) return _message(l10n, l10n.groupNotFound);
-    if (group == null || membership == null || !_hasGroup || !_hasMembership) {
+    if (draft == null ||
+        group == null ||
+        membership == null ||
+        !_hasGroup ||
+        !_hasMembership) {
       return _page(l10n, const [SliverToBoxAdapter(child: NumerSkeleton())]);
     }
-    final isOwner = group.createdBy == uid;
+    final isAdmin = membership.isAdmin;
     return GroupsPage(
       title: l10n.manageGroup,
-      action: EndGroupAction(
-        isOwner: isOwner,
-        isEnding: _isEnding,
-        onTap: () => _end(isOwner: isOwner),
-      ),
+      action: isAdmin
+          ? SaveGroupAction(
+              draft: draft,
+              onSave: _ending == null ? _save : null,
+            )
+          : null,
       slivers: [
         SliverToBoxAdapter(
           child: GroupSettingsForm(
             key: ValueKey(uid),
-            group: group,
-            isAdmin: membership.isAdmin,
+            draft: draft,
+            isAdmin: isAdmin,
           ),
         ),
-        if (membership.isAdmin || group.isPublic)
-          SliverToBoxAdapter(child: _invite(l10n, group)),
-        GroupMembers(group: group, uid: uid, isAdmin: membership.isAdmin),
+        GroupMembers(
+          group: group,
+          uid: uid,
+          isAdmin: isAdmin,
+          onInvite: (isAdmin || group.isPublic) && _ending == null
+              ? () => _invite(group)
+              : null,
+          footer: (count) => EndGroupActions(
+            isOwner: group.createdBy == uid,
+            isAlone: count <= 1,
+            ending: _ending,
+            onEnd: _end,
+          ),
+        ),
       ],
     );
   }
 
-  Widget _invite(AppLocalizations l10n, Group group) => Padding(
-    padding: const EdgeInsets.only(top: NumerSpace.sm),
-    child: GroupButton(
-      label: l10n.inviteFriends,
-      isTonal: true,
-      onTap: _isEnding
-          ? null
-          : () => unawaited(
-              showInviteSheet(
-                context,
-                groupId: group.id,
-                isPublic: group.isPublic,
-              ),
-            ),
-    ),
+  void _invite(Group group) => unawaited(
+    showInviteSheet(context, groupId: group.id, isPublic: group.isPublic),
   );
 
   Widget _page(AppLocalizations l10n, List<Widget> slivers) =>

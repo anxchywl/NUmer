@@ -215,8 +215,9 @@ service cloud.firestore {
         allow update: if isGroupCreator(groupId)
           && affected().hasOnly(['role'])
           && request.resource.data.role in ['admin', 'member'];
+        // an owner leaves through leaveGroup, which hands the group on
         allow delete: if isSignedIn() && (
-          memberId == request.auth.uid
+          (memberId == request.auth.uid && !isGroupCreator(groupId))
           || (isGroupAdmin(groupId) && memberId != groupData(groupId).createdBy)
         );
       }

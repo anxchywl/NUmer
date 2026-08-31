@@ -717,10 +717,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get descriptionHint => 'Опишите вашу группу в нескольких словах';
 
   @override
-  String get onlyAdminVisibility =>
-      'Только администраторы могут менять настройки.';
-
-  @override
   String get saving => 'Сохранение...';
 
   @override
@@ -932,10 +928,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get removeMember => 'Удалить участника';
 
   @override
-  String get makeAdmin => 'Сделать администратором';
+  String get makeAdmin => 'Сделать админом';
 
   @override
   String get removeAdmin => 'Снять администратора';
+
+  @override
+  String get leaveOwnGroupMessage =>
+      'Владельцем станет другой админ или участник.';
 
   @override
   String get owner => 'Владелец';
@@ -951,12 +951,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get failedToDemote => 'Не удалось понизить администратора';
-
-  @override
-  String get demoteTooltip => 'Понизить до участника';
-
-  @override
-  String get makeAdminTooltip => 'Сделать администратором';
 
   @override
   String timeAddedToCourse(String courseName) {
@@ -2803,12 +2797,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get inviteShare => 'Поделиться ссылкой';
-
-  @override
-  String get invitePrivateNote => 'Вступить можно только по этой ссылке.';
-
-  @override
-  String get invitePublicNote => 'По этой ссылке может вступить любой.';
 
   @override
   String get inviteWorksFor => 'Ссылка действует';

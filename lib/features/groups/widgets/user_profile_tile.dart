@@ -7,9 +7,11 @@ import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../data/public_profile_source.dart';
 import '../models/public_profile.dart';
+import 'manage/member_menu.dart';
 
 // a longer label breaks into lines and leaves the name its room
 const _labelRoom = 120.0;
+const _minHeight = 64.0;
 
 // a tile that follows the public profile of a member
 class UserProfileTile extends StatefulWidget {
@@ -21,8 +23,10 @@ class UserProfileTile extends StatefulWidget {
   });
 
   final String userId;
-  final Widget? label;
-  final List<Widget> actions;
+  final String? label;
+
+  // what a hold offers
+  final List<MemberAction> actions;
 
   @override
   State<UserProfileTile> createState() => _UserProfileTileState();
@@ -61,46 +65,43 @@ class _UserProfileTileState extends State<UserProfileTile>
         ? AppLocalizations.of(context)!.memberFallbackName
         : known;
     final major = profile?.major ?? '';
-    return Container(
-      constraints: const BoxConstraints(minHeight: 76),
-      padding: EdgeInsets.fromLTRB(
-        NumerSpace.lg,
-        14,
-        widget.actions.isEmpty ? NumerSpace.lg : NumerSpace.xs,
-        14,
-      ),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(NumerRadius.tile),
-      ),
-      child: Row(
-        children: [
-          UniversalAvatar(
-            name: name,
-            avatarIndex: profile?.avatarIndex,
-            avatarColorValue: profile?.avatarColorValue,
-            avatarImageBase64: profile?.avatarImageBase64,
-            size: 48,
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(name, style: context.text.itemStrong),
-                if (major.isNotEmpty) Text(major, style: context.text.label),
-              ],
+    return MemberMenu(
+      name: name,
+      actions: widget.actions,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: _minHeight),
+        child: Row(
+          children: [
+            UniversalAvatar(
+              name: name,
+              avatarIndex: profile?.avatarIndex,
+              avatarColorValue: profile?.avatarColorValue,
+              avatarImageBase64: profile?.avatarImageBase64,
+              size: 48,
             ),
-          ),
-          if (widget.label case final label?) ...[
-            const SizedBox(width: NumerSpace.sm),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: _labelRoom),
-              child: label,
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name, style: context.text.itemStrong),
+                  if (major.isNotEmpty) Text(major, style: context.text.label),
+                ],
+              ),
             ),
+            if (widget.label case final label?) ...[
+              const SizedBox(width: NumerSpace.sm),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: _labelRoom),
+                child: Text(
+                  label,
+                  textAlign: TextAlign.end,
+                  style: context.text.label,
+                ),
+              ),
+            ],
           ],
-          ...widget.actions,
-        ],
+        ),
       ),
     );
   }

@@ -159,6 +159,7 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
       padding: const EdgeInsets.only(bottom: 16),
       child: Text(
         l10n.deleteAccountPasswordTitle,
+        textAlign: TextAlign.center,
         style: theme.textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.bold,
         ),

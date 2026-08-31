@@ -179,7 +179,11 @@ class _ResetPasswordSheetState extends State<ResetPasswordSheet> {
         NumerSpace.lg,
         NumerSpace.sm,
       ),
-      child: Text(l10n.codeScreenTitle, style: context.text.sectionTitle),
+      child: Text(
+        l10n.codeScreenTitle,
+        textAlign: TextAlign.center,
+        style: context.text.sectionTitle,
+      ),
     );
   }
 }

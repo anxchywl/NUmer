@@ -187,7 +187,8 @@ Part of Study and of every course, shown when switched on for you.
 - Students create, search and join **public** groups, at most 10 a day, or join **private** ones
   by an invite link.
   A group has an owner, admins and members; admins manage it, and leaving or deleting a group
-  asks first.
+  asks first. An owner can leave too: a random admin, or without one a random member, becomes the
+  owner. A group nobody is left in is deleted.
 - **Invite links:** admins share the link of a private group, any member that of a public one.
   Opening it shows the group's name, description and member count before joining, and what
   members will see. A private link works for 1, 7 or 30 days or until it is replaced, and

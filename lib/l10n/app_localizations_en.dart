@@ -719,9 +719,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get descriptionHint => 'Describe your group in a few words';
 
   @override
-  String get onlyAdminVisibility => 'Only administrators can change settings.';
-
-  @override
   String get saving => 'Saving...';
 
   @override
@@ -935,6 +932,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removeAdmin => 'Remove admin';
 
   @override
+  String get leaveOwnGroupMessage =>
+      'Another admin or member becomes the owner.';
+
+  @override
   String get owner => 'Owner';
 
   @override
@@ -948,12 +949,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get failedToDemote => 'Failed to demote member';
-
-  @override
-  String get demoteTooltip => 'Demote to member';
-
-  @override
-  String get makeAdminTooltip => 'Make admin';
 
   @override
   String timeAddedToCourse(String courseName) {
@@ -2754,12 +2749,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inviteShare => 'Share link';
-
-  @override
-  String get invitePrivateNote => 'Only people with this link can join.';
-
-  @override
-  String get invitePublicNote => 'Anyone can join with this link.';
 
   @override
   String get inviteWorksFor => 'Link works for';
