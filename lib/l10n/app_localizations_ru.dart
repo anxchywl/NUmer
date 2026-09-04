@@ -45,16 +45,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get accentColor => 'Акцентный цвет';
 
   @override
-  String get buttonPreview => 'Кнопка';
-
-  @override
-  String get accentColorDescription => 'Настройте ваш основной цвет';
-
-  @override
   String get preview => 'Предпросмотр';
-
-  @override
-  String get textExample => 'Пример текста';
 
   @override
   String get customColor => 'Свой цвет';
@@ -64,9 +55,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get saturation => 'Насыщенность';
-
-  @override
-  String get lightness => 'Яркость';
 
   @override
   String get presets => 'Пресеты';
@@ -90,12 +78,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tealPreset => 'Бирюзовый';
 
   @override
-  String get createPreset => 'Создать пресет';
-
-  @override
-  String get presetName => 'Название пресета';
-
-  @override
   String get lettersOnly => 'Буквы и пробелы';
 
   @override
@@ -103,9 +85,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get deletePreset => 'Удалить пресет';
-
-  @override
-  String get presetLimitReached => 'Достигнут лимит пресетов (22)';
 
   @override
   String get weekStartsOn => 'Начало недели';
@@ -120,20 +99,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get notificationsSessions => 'Учебные сессии';
 
   @override
-  String get notificationsSessionsHint => 'Управление сессией во время записи';
-
-  @override
   String get notificationsGroups => 'Напоминания от групп';
 
   @override
-  String get notificationsGroupsHint =>
-      'Участники могут напомнить вам об учёбе';
-
-  @override
   String get notificationsCampus => 'Напоминания кампуса';
-
-  @override
-  String get notificationsCampusHint => 'Брони и события из ваших подписок';
 
   @override
   String get yes => 'Да';
@@ -153,9 +122,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get exportToCalendarSubtitle => 'Сессии как события в календаре';
-
-  @override
   String get allCourses => 'Все курсы';
 
   @override
@@ -163,9 +129,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get export => 'Экспортировать';
-
-  @override
-  String get exporting => 'Экспорт...';
 
   @override
   String exportFailedMessage(String error) {
@@ -186,58 +149,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get fileSavedSuccessfully => 'Файл успешно создан';
-
-  @override
   String get fileSavedAt => 'Файл сохранён по пути:';
 
   @override
   String get unknownPath => 'Неизвестный путь';
 
   @override
-  String get nextSteps => 'Следующие шаги:';
-
-  @override
-  String get exportCalendarNextStepsBody =>
-      '• Откройте этот файл и импортируйте его в приложение календаря,\n• ИЛИ откройте настройки приложения календаря и импортируйте файл вручную.';
-
-  @override
   String get deleteAccount => 'Удалить аккаунт';
 
   @override
-  String get deleteAccountSubtitle => 'Навсегда удалить аккаунт и все данные';
-
-  @override
-  String get deleteAccountHoldConfirmDetail =>
-      'Чтобы продолжить, удерживайте «Удалить» 5 секунд.';
-
-  @override
-  String get deleteAccountPermanent =>
-      'Это действие необратимо, отменить его нельзя.';
-
-  @override
-  String get deleteAccountRemovesIntro => 'Вместе с аккаунтом будут удалены:';
-
-  @override
-  String get deleteAccountRemovesStudy =>
-      'Учебные сессии, курсы и прогресс привычек';
-
-  @override
-  String get deleteAccountRemovesGroups =>
-      'Участие в группе и созданные вами группы';
-
-  @override
-  String get deleteAccountRemovesProfile => 'Профиль и настройки';
-
-  @override
-  String get deleteAccountRemovesModules =>
-      'Объявления в Маркетплейсе, брони комнаты с пианино и заявки в Событиях';
-
-  @override
   String get deleteAccountFinalTitle => 'Последнее подтверждение';
-
-  @override
-  String get deleteAccountTypePrompt => 'Чтобы подтвердить удаление, введите:';
 
   @override
   String get deleteAccountPhrase => 'Я действительно хочу удалить аккаунт';
@@ -253,10 +174,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get deletingAccount => 'Удаление аккаунта...';
-
-  @override
-  String get deleteAccountPasswordTitle =>
-      'Введите пароль, чтобы удалить аккаунт';
 
   @override
   String get deleteAccountWrongPassword =>
@@ -328,9 +245,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get courseAnalysis => 'Анализ курса';
-
-  @override
-  String get selectCourse => 'Выберите курс';
 
   @override
   String get sixMonths => '6 месяцев';
@@ -786,12 +700,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get groupLeaderboard => 'Таблица лидеров';
-
-  @override
-  String get sun => 'Вс';
-
-  @override
-  String get mon => 'Пн';
 
   @override
   String get sunday => 'Воскресенье';
@@ -3072,5 +2980,62 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String workMarked(String percent, String weight) {
     return '$percent%, оценено $weight%';
+  }
+
+  @override
+  String get settingsAllOn => 'Все';
+
+  @override
+  String get settingsOn => 'Вкл';
+
+  @override
+  String get settingsSynced => 'Синхронизировано';
+
+  @override
+  String get settingsPartlySynced => 'Частично';
+
+  @override
+  String get settingsOffline => 'Нет сети';
+
+  @override
+  String get settingsSync => 'Синхронизация';
+
+  @override
+  String get settingsSyncNow => 'Сейчас';
+
+  @override
+  String get settingsWrite => 'Написать';
+
+  @override
+  String get settingsRead => 'Открыть';
+
+  @override
+  String get avatarFromInitials => 'Инициалы';
+
+  @override
+  String get signOutTitle => 'Выйти?';
+
+  @override
+  String get signOutBody => 'Данные останутся в аккаунте.';
+
+  @override
+  String get deleteAccountTitle => 'Удалить аккаунт?';
+
+  @override
+  String get deleteAccountBody =>
+      'Сессии, курсы, оценки, привычки, объявления и брони удалятся навсегда, как и созданные вами группы.';
+
+  @override
+  String get deleteAccountHold => 'Удерживайте для удаления';
+
+  @override
+  String get deleteAccountContinue => 'Продолжить';
+
+  @override
+  String get deleteAccountPassword => 'Введите пароль';
+
+  @override
+  String settingsCountOn(int count) {
+    return 'Включено: $count';
   }
 }

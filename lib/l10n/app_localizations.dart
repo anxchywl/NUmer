@@ -172,29 +172,11 @@ abstract class AppLocalizations {
   /// **'Accent color'**
   String get accentColor;
 
-  /// No description provided for @buttonPreview.
-  ///
-  /// In en, this message translates to:
-  /// **'Button'**
-  String get buttonPreview;
-
-  /// No description provided for @accentColorDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Customize your primary color'**
-  String get accentColorDescription;
-
   /// No description provided for @preview.
   ///
   /// In en, this message translates to:
   /// **'Preview'**
   String get preview;
-
-  /// No description provided for @textExample.
-  ///
-  /// In en, this message translates to:
-  /// **'Text example'**
-  String get textExample;
 
   /// No description provided for @customColor.
   ///
@@ -213,12 +195,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saturation'**
   String get saturation;
-
-  /// No description provided for @lightness.
-  ///
-  /// In en, this message translates to:
-  /// **'Lightness'**
-  String get lightness;
 
   /// No description provided for @presets.
   ///
@@ -262,18 +238,6 @@ abstract class AppLocalizations {
   /// **'Teal'**
   String get tealPreset;
 
-  /// No description provided for @createPreset.
-  ///
-  /// In en, this message translates to:
-  /// **'Create preset'**
-  String get createPreset;
-
-  /// No description provided for @presetName.
-  ///
-  /// In en, this message translates to:
-  /// **'Preset name'**
-  String get presetName;
-
   /// No description provided for @lettersOnly.
   ///
   /// In en, this message translates to:
@@ -291,12 +255,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete preset'**
   String get deletePreset;
-
-  /// No description provided for @presetLimitReached.
-  ///
-  /// In en, this message translates to:
-  /// **'Preset limit reached (22)'**
-  String get presetLimitReached;
 
   /// No description provided for @weekStartsOn.
   ///
@@ -322,35 +280,17 @@ abstract class AppLocalizations {
   /// **'Study sessions'**
   String get notificationsSessions;
 
-  /// No description provided for @notificationsSessionsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Session controls while recording'**
-  String get notificationsSessionsHint;
-
   /// No description provided for @notificationsGroups.
   ///
   /// In en, this message translates to:
   /// **'Nudges from groups'**
   String get notificationsGroups;
 
-  /// No description provided for @notificationsGroupsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Members can remind you to study'**
-  String get notificationsGroupsHint;
-
   /// No description provided for @notificationsCampus.
   ///
   /// In en, this message translates to:
   /// **'Campus reminders'**
   String get notificationsCampus;
-
-  /// No description provided for @notificationsCampusHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Bookings and events you follow'**
-  String get notificationsCampusHint;
 
   /// No description provided for @yes.
   ///
@@ -382,12 +322,6 @@ abstract class AppLocalizations {
   /// **'Export will start in {seconds} seconds'**
   String exportWillStartIn(int seconds);
 
-  /// No description provided for @exportToCalendarSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Save your sessions as calendar events'**
-  String get exportToCalendarSubtitle;
-
   /// No description provided for @allCourses.
   ///
   /// In en, this message translates to:
@@ -406,12 +340,6 @@ abstract class AppLocalizations {
   /// **'Export'**
   String get export;
 
-  /// No description provided for @exporting.
-  ///
-  /// In en, this message translates to:
-  /// **'Exporting...'**
-  String get exporting;
-
   /// No description provided for @exportFailedMessage.
   ///
   /// In en, this message translates to:
@@ -423,12 +351,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{No sessions found} one{1 session found} other{{count} sessions found}}'**
   String sessionsFound(int count);
-
-  /// No description provided for @fileSavedSuccessfully.
-  ///
-  /// In en, this message translates to:
-  /// **'File generated successfully'**
-  String get fileSavedSuccessfully;
 
   /// No description provided for @fileSavedAt.
   ///
@@ -442,83 +364,17 @@ abstract class AppLocalizations {
   /// **'Unknown path'**
   String get unknownPath;
 
-  /// No description provided for @nextSteps.
-  ///
-  /// In en, this message translates to:
-  /// **'Next steps:'**
-  String get nextSteps;
-
-  /// No description provided for @exportCalendarNextStepsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'• Open this file and import it into your calendar app,\n• OR open your calendar app settings and import the file manually.'**
-  String get exportCalendarNextStepsBody;
-
   /// No description provided for @deleteAccount.
   ///
   /// In en, this message translates to:
   /// **'Delete account'**
   String get deleteAccount;
 
-  /// No description provided for @deleteAccountSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Permanently delete your account and all data'**
-  String get deleteAccountSubtitle;
-
-  /// No description provided for @deleteAccountHoldConfirmDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Hold Delete for 5 seconds to continue.'**
-  String get deleteAccountHoldConfirmDetail;
-
-  /// No description provided for @deleteAccountPermanent.
-  ///
-  /// In en, this message translates to:
-  /// **'This action is permanent and cannot be undone.'**
-  String get deleteAccountPermanent;
-
-  /// No description provided for @deleteAccountRemovesIntro.
-  ///
-  /// In en, this message translates to:
-  /// **'Deleting your account removes:'**
-  String get deleteAccountRemovesIntro;
-
-  /// No description provided for @deleteAccountRemovesStudy.
-  ///
-  /// In en, this message translates to:
-  /// **'Study sessions, courses and habit progress'**
-  String get deleteAccountRemovesStudy;
-
-  /// No description provided for @deleteAccountRemovesGroups.
-  ///
-  /// In en, this message translates to:
-  /// **'Your group membership and any group you created'**
-  String get deleteAccountRemovesGroups;
-
-  /// No description provided for @deleteAccountRemovesProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'Your profile and settings'**
-  String get deleteAccountRemovesProfile;
-
-  /// No description provided for @deleteAccountRemovesModules.
-  ///
-  /// In en, this message translates to:
-  /// **'Marketplace listings, Piano room bookings and Events requests'**
-  String get deleteAccountRemovesModules;
-
   /// No description provided for @deleteAccountFinalTitle.
   ///
   /// In en, this message translates to:
   /// **'Final confirmation'**
   String get deleteAccountFinalTitle;
-
-  /// No description provided for @deleteAccountTypePrompt.
-  ///
-  /// In en, this message translates to:
-  /// **'To confirm deletion, type:'**
-  String get deleteAccountTypePrompt;
 
   /// No description provided for @deleteAccountPhrase.
   ///
@@ -549,12 +405,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deleting account...'**
   String get deletingAccount;
-
-  /// No description provided for @deleteAccountPasswordTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your password to delete the account'**
-  String get deleteAccountPasswordTitle;
 
   /// No description provided for @deleteAccountWrongPassword.
   ///
@@ -687,12 +537,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Course analysis'**
   String get courseAnalysis;
-
-  /// No description provided for @selectCourse.
-  ///
-  /// In en, this message translates to:
-  /// **'Select course'**
-  String get selectCourse;
 
   /// No description provided for @sixMonths.
   ///
@@ -1527,18 +1371,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Group leaderboard'**
   String get groupLeaderboard;
-
-  /// No description provided for @sun.
-  ///
-  /// In en, this message translates to:
-  /// **'Sun'**
-  String get sun;
-
-  /// No description provided for @mon.
-  ///
-  /// In en, this message translates to:
-  /// **'Mon'**
-  String get mon;
 
   /// No description provided for @sunday.
   ///
@@ -5169,6 +5001,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{percent}%, {weight}% marked'**
   String workMarked(String percent, String weight);
+
+  /// No description provided for @settingsAllOn.
+  ///
+  /// In en, this message translates to:
+  /// **'All on'**
+  String get settingsAllOn;
+
+  /// No description provided for @settingsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get settingsOn;
+
+  /// No description provided for @settingsSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get settingsSynced;
+
+  /// No description provided for @settingsPartlySynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly synced'**
+  String get settingsPartlySynced;
+
+  /// No description provided for @settingsOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get settingsOffline;
+
+  /// No description provided for @settingsSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get settingsSync;
+
+  /// No description provided for @settingsSyncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get settingsSyncNow;
+
+  /// No description provided for @settingsWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write'**
+  String get settingsWrite;
+
+  /// No description provided for @settingsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get settingsRead;
+
+  /// No description provided for @avatarFromInitials.
+  ///
+  /// In en, this message translates to:
+  /// **'Initials'**
+  String get avatarFromInitials;
+
+  /// No description provided for @signOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get signOutTitle;
+
+  /// No description provided for @signOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data stays in your account.'**
+  String get signOutBody;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sessions, courses, grades, habits, listings and bookings are deleted for good, and so are the groups you created.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteAccountHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to delete'**
+  String get deleteAccountHold;
+
+  /// No description provided for @deleteAccountContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get deleteAccountContinue;
+
+  /// No description provided for @deleteAccountPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get deleteAccountPassword;
+
+  /// No description provided for @settingsCountOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} on'**
+  String settingsCountOn(int count);
 }
 
 class _AppLocalizationsDelegate
