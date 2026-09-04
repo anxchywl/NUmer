@@ -13,6 +13,7 @@ class ProfileFields extends StatefulWidget {
     required this.goal,
     required this.autofocusName,
     this.focus,
+    this.animateSize = true,
   });
 
   final TextEditingController name;
@@ -21,6 +22,9 @@ class ProfileFields extends StatefulWidget {
   final TextEditingController goal;
   final bool autofocusName;
   final NumerSheetFocusMode? focus;
+
+  // false in a sheet that animates its own height
+  final bool animateSize;
 
   @override
   State<ProfileFields> createState() => _ProfileFieldsState();
@@ -56,11 +60,18 @@ class _ProfileFieldsState extends State<ProfileFields> {
   Widget _folded(String id, Widget field) {
     final focus = widget.focus;
     if (focus == null) return field;
-    return NumerFocusFold(hidden: focus.hides(id), child: field);
+    return NumerFocusFold(
+      hidden: focus.hides(id),
+      animateSize: widget.animateSize,
+      child: field,
+    );
   }
 
-  Widget _gap() =>
-      NumerFocusGap(hidden: widget.focus?.hidesChrome ?? false, height: 10);
+  Widget _gap() => NumerFocusGap(
+    hidden: widget.focus?.hidesChrome ?? false,
+    height: 10,
+    animateSize: widget.animateSize,
+  );
 
   // only a dialog with a focus mode moves between fields from the keyboard
   TextInputAction? _action(String? next) {

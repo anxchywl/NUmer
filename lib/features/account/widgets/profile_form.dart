@@ -45,7 +45,6 @@ class ProfileForm extends StatefulWidget {
     required this.onSubmit,
     this.autofocusName = false,
     this.focusMode,
-    this.showPreview = true,
   });
 
   final String initialName;
@@ -61,7 +60,6 @@ class ProfileForm extends StatefulWidget {
 
   // set when the form sits in a dialog, null on a full screen
   final NumerSheetFocusMode? focusMode;
-  final bool showPreview;
 
   @override
   State<ProfileForm> createState() => _ProfileFormState();
@@ -245,15 +243,14 @@ class _ProfileFormState extends State<ProfileForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.showPreview)
-          _folded(
-            ProfilePreview(
-              name: _nameCtrl.text.trim(),
-              goal: _goalCtrl.text.trim(),
-              avatarIndex: _avatarIndex,
-              avatarColorValue: _avatarColorValue,
-            ),
+        _folded(
+          ProfilePreview(
+            name: _nameCtrl.text.trim(),
+            goal: _goalCtrl.text.trim(),
+            avatarIndex: _avatarIndex,
+            avatarColorValue: _avatarColorValue,
           ),
+        ),
         Form(
           key: _formKey,
           child: ProfileFields(
