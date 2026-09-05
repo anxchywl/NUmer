@@ -12,7 +12,8 @@ import '../data/group_service.dart';
 import '../invites/invite_sheet.dart';
 import '../models/group.dart';
 import '../widgets/groups_page.dart';
-import '../widgets/manage/end_group_actions.dart';
+import '../widgets/manage/delete_group_action.dart';
+import '../widgets/manage/end_group_action.dart';
 import '../widgets/manage/group_draft.dart';
 import '../widgets/manage/group_members.dart';
 import '../widgets/manage/group_settings_form.dart';
@@ -33,6 +34,7 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
   String? _uid;
   Group? _group;
   GroupMembership? _membership;
+  int? _memberCount;
   bool _hasGroup = false;
   bool _hasMembership = false;
   bool _failed = false;
@@ -82,6 +84,7 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
     _groups?.cancel();
     _memberships?.cancel();
     _hasGroup = _hasMembership = _failed = false;
+    _memberCount = null;
     _held.clear();
     final uid = _uid;
     if (uid == null) return;
@@ -218,14 +221,20 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
       return _page(l10n, const [SliverToBoxAdapter(child: NumerSkeleton())]);
     }
     final isAdmin = membership.isAdmin;
+    final isOwner = group.createdBy == uid;
+    final isAlone = (_memberCount ?? group.memberCount) <= 1;
+    final end = isOwner && isAlone ? GroupEnd.delete : GroupEnd.leave;
     return GroupsPage(
       title: l10n.manageGroup,
-      action: isAdmin
-          ? SaveGroupAction(
-              draft: draft,
-              onSave: _ending == null ? _save : null,
-            )
-          : null,
+      actions: [
+        if (isAdmin)
+          SaveGroupAction(draft: draft, onSave: _ending == null ? _save : null),
+        if (isOwner && !isAlone)
+          DeleteGroupAction(
+            isDeleting: _ending == GroupEnd.delete,
+            onDelete: _ending == null ? () => _end(GroupEnd.delete) : null,
+          ),
+      ],
       slivers: [
         SliverToBoxAdapter(
           child: GroupSettingsForm(
@@ -241,11 +250,13 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
           onInvite: (isAdmin || group.isPublic) && _ending == null
               ? () => _invite(group)
               : null,
-          footer: (count) => EndGroupActions(
-            isOwner: group.createdBy == uid,
-            isAlone: count <= 1,
-            ending: _ending,
-            onEnd: _end,
+          onCount: (count) => _update(() => _memberCount = count),
+        ),
+        SliverToBoxAdapter(
+          child: EndGroupAction(
+            end: end,
+            isLoading: _ending == end,
+            onEnd: _ending == null ? () => _end(end) : null,
           ),
         ),
       ],

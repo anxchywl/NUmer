@@ -562,7 +562,8 @@ Row per member     place, avatar, name, time, finger
   and description stand beside their labels, visibility is a `ModeSwitch`, and an icon beside
   "Members" invites. Members are rows without a background. Holding or tapping one you may change
   lifts it over a pill: "Make admin" or "Remove admin" for the owner, and "Remove member". The page
-  ends with "Leave group", and for the owner "Delete group", which is the only one when alone.
+  ends with "Leave group". An owner deletes the group with the red bin at the right end of the bar;
+  one who is alone has no bin, the page ends with "Delete group" instead.
 - **Invite sheet:** the link in a tile that a tap copies, with a small
   spinner in place of "Copy" while it loads, for a private group the time switch with
   its end under it, then "Share link" with an icon beside it that replaces the link. The switch

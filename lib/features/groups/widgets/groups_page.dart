@@ -10,12 +10,12 @@ class GroupsPage extends StatefulWidget {
     super.key,
     required this.title,
     required this.slivers,
-    this.action,
+    this.actions = const [],
   });
 
   final String title;
   final List<Widget> slivers;
-  final Widget? action;
+  final List<Widget> actions;
 
   @override
   State<GroupsPage> createState() => _GroupsPageState();
@@ -46,7 +46,7 @@ class _GroupsPageState extends State<GroupsPage> {
           ),
         ),
         actions: [
-          ?widget.action,
+          ...widget.actions,
           const SizedBox(width: NumerSpace.xs),
         ],
         shape: Border(

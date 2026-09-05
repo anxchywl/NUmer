@@ -20,7 +20,7 @@ class GroupMembers extends StatefulWidget {
     required this.uid,
     required this.isAdmin,
     required this.onInvite,
-    required this.footer,
+    required this.onCount,
   });
 
   final Group group;
@@ -30,8 +30,7 @@ class GroupMembers extends StatefulWidget {
   // null for somebody who may not invite
   final VoidCallback? onInvite;
 
-  // what ends the list, told how many members there are
-  final Widget Function(int count) footer;
+  final ValueChanged<int> onCount;
 
   @override
   State<GroupMembers> createState() => _GroupMembersState();
@@ -45,8 +44,13 @@ class _GroupMembersState extends State<GroupMembers> {
 
   bool get _isOwner => widget.group.createdBy == widget.uid;
 
-  Stream<List<GroupMember>> _watch() =>
-      context.read<GroupService>().watchGroupMembers(widget.group.id);
+  Stream<List<GroupMember>> _watch() => context
+      .read<GroupService>()
+      .watchGroupMembers(widget.group.id)
+      .map((members) {
+        if (mounted) widget.onCount(members.length);
+        return members;
+      });
 
   Future<void> _change(
     String memberId,
@@ -143,7 +147,6 @@ class _GroupMembersState extends State<GroupMembers> {
               itemCount: members.length,
               itemBuilder: (_, index) => _tile(l10n, members[index]),
             ),
-          SliverToBoxAdapter(child: widget.footer(count)),
         ],
       );
     },
