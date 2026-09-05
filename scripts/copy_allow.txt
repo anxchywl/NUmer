@@ -1,7 +1,4 @@
-app_en.arb:exportCalendarNextStepsBody:bullet
 app_en.arb:passwordInvalidChars:en_dash
-app_kk.arb:exportCalendarNextStepsBody:bullet
 app_kk.arb:passwordInvalidChars:en_dash
-app_ru.arb:exportCalendarNextStepsBody:bullet
 app_ru.arb:passwordInvalidChars:en_dash
 app_ru.arb:sessionNotificationBody:exclamation
