@@ -45,16 +45,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accentColor => 'Accent color';
 
   @override
-  String get buttonPreview => 'Button';
-
-  @override
-  String get accentColorDescription => 'Customize your primary color';
-
-  @override
   String get preview => 'Preview';
-
-  @override
-  String get textExample => 'Text example';
 
   @override
   String get customColor => 'Custom color';
@@ -64,9 +55,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saturation => 'Saturation';
-
-  @override
-  String get lightness => 'Lightness';
 
   @override
   String get presets => 'Presets';
@@ -90,12 +78,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tealPreset => 'Teal';
 
   @override
-  String get createPreset => 'Create preset';
-
-  @override
-  String get presetName => 'Preset name';
-
-  @override
   String get lettersOnly => 'Letters and spaces only';
 
   @override
@@ -103,9 +85,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deletePreset => 'Delete preset';
-
-  @override
-  String get presetLimitReached => 'Preset limit reached (22)';
 
   @override
   String get weekStartsOn => 'Week starts on';
@@ -120,19 +99,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsSessions => 'Study sessions';
 
   @override
-  String get notificationsSessionsHint => 'Session controls while recording';
-
-  @override
   String get notificationsGroups => 'Nudges from groups';
 
   @override
-  String get notificationsGroupsHint => 'Members can remind you to study';
-
-  @override
   String get notificationsCampus => 'Campus reminders';
-
-  @override
-  String get notificationsCampusHint => 'Bookings and events you follow';
 
   @override
   String get yes => 'Yes';
@@ -152,10 +122,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get exportToCalendarSubtitle =>
-      'Save your sessions as calendar events';
-
-  @override
   String get allCourses => 'All courses';
 
   @override
@@ -163,9 +129,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get export => 'Export';
-
-  @override
-  String get exporting => 'Exporting...';
 
   @override
   String exportFailedMessage(String error) {
@@ -185,59 +148,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get fileSavedSuccessfully => 'File generated successfully';
-
-  @override
   String get fileSavedAt => 'The file is saved at:';
 
   @override
   String get unknownPath => 'Unknown path';
 
   @override
-  String get nextSteps => 'Next steps:';
-
-  @override
-  String get exportCalendarNextStepsBody =>
-      '• Open this file and import it into your calendar app,\n• OR open your calendar app settings and import the file manually.';
-
-  @override
   String get deleteAccount => 'Delete account';
 
   @override
-  String get deleteAccountSubtitle =>
-      'Permanently delete your account and all data';
-
-  @override
-  String get deleteAccountHoldConfirmDetail =>
-      'Hold Delete for 5 seconds to continue.';
-
-  @override
-  String get deleteAccountPermanent =>
-      'This action is permanent and cannot be undone.';
-
-  @override
-  String get deleteAccountRemovesIntro => 'Deleting your account removes:';
-
-  @override
-  String get deleteAccountRemovesStudy =>
-      'Study sessions, courses and habit progress';
-
-  @override
-  String get deleteAccountRemovesGroups =>
-      'Your group membership and any group you created';
-
-  @override
-  String get deleteAccountRemovesProfile => 'Your profile and settings';
-
-  @override
-  String get deleteAccountRemovesModules =>
-      'Marketplace listings, Piano room bookings and Events requests';
-
-  @override
   String get deleteAccountFinalTitle => 'Final confirmation';
-
-  @override
-  String get deleteAccountTypePrompt => 'To confirm deletion, type:';
 
   @override
   String get deleteAccountPhrase => 'I really want to delete my account';
@@ -253,10 +173,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deletingAccount => 'Deleting account...';
-
-  @override
-  String get deleteAccountPasswordTitle =>
-      'Enter your password to delete the account';
 
   @override
   String get deleteAccountWrongPassword => 'Wrong password. Try again.';
@@ -326,9 +242,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get courseAnalysis => 'Course analysis';
-
-  @override
-  String get selectCourse => 'Select course';
 
   @override
   String get sixMonths => '6 months';
@@ -784,12 +697,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupLeaderboard => 'Group leaderboard';
-
-  @override
-  String get sun => 'Sun';
-
-  @override
-  String get mon => 'Mon';
 
   @override
   String get sunday => 'Sunday';
@@ -3019,5 +2926,62 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String workMarked(String percent, String weight) {
     return '$percent%, $weight% marked';
+  }
+
+  @override
+  String get settingsAllOn => 'All on';
+
+  @override
+  String get settingsOn => 'On';
+
+  @override
+  String get settingsSynced => 'Synced';
+
+  @override
+  String get settingsPartlySynced => 'Partly synced';
+
+  @override
+  String get settingsOffline => 'Offline';
+
+  @override
+  String get settingsSync => 'Sync';
+
+  @override
+  String get settingsSyncNow => 'Now';
+
+  @override
+  String get settingsWrite => 'Write';
+
+  @override
+  String get settingsRead => 'Read';
+
+  @override
+  String get avatarFromInitials => 'Initials';
+
+  @override
+  String get signOutTitle => 'Sign out?';
+
+  @override
+  String get signOutBody => 'Your data stays in your account.';
+
+  @override
+  String get deleteAccountTitle => 'Delete account?';
+
+  @override
+  String get deleteAccountBody =>
+      'Your sessions, courses, grades, habits, listings and bookings are deleted for good, and so are the groups you created.';
+
+  @override
+  String get deleteAccountHold => 'Hold to delete';
+
+  @override
+  String get deleteAccountContinue => 'Continue';
+
+  @override
+  String get deleteAccountPassword => 'Enter your password';
+
+  @override
+  String settingsCountOn(int count) {
+    return '$count on';
   }
 }

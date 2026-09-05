@@ -45,16 +45,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get accentColor => 'Акцент түсі';
 
   @override
-  String get buttonPreview => 'Түйме';
-
-  @override
-  String get accentColorDescription => 'Негізгі түсіңізді реттеңіз';
-
-  @override
   String get preview => 'Алдын ала қарау';
-
-  @override
-  String get textExample => 'Мәтін үлгісі';
 
   @override
   String get customColor => 'Өз түсіңіз';
@@ -64,9 +55,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get saturation => 'Қанықтылық';
-
-  @override
-  String get lightness => 'Жарықтық';
 
   @override
   String get presets => 'Пресеттер';
@@ -90,12 +78,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get tealPreset => 'Көкшіл';
 
   @override
-  String get createPreset => 'Пресет құру';
-
-  @override
-  String get presetName => 'Пресет атауы';
-
-  @override
   String get lettersOnly => 'Әріптер мен бос орындар';
 
   @override
@@ -103,9 +85,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get deletePreset => 'Пресетті жою';
-
-  @override
-  String get presetLimitReached => 'Пресеттер саны шегіне жетті (22)';
 
   @override
   String get weekStartsOn => 'Апта басталуы';
@@ -120,19 +99,10 @@ class AppLocalizationsKk extends AppLocalizations {
   String get notificationsSessions => 'Оқу сессиялары';
 
   @override
-  String get notificationsSessionsHint => 'Жазу кезінде сессияны басқару';
-
-  @override
   String get notificationsGroups => 'Топтардан еске салулар';
 
   @override
-  String get notificationsGroupsHint => 'Мүшелер сізге оқуды еске сала алады';
-
-  @override
   String get notificationsCampus => 'Кампус еске салулары';
-
-  @override
-  String get notificationsCampusHint => 'Брондаулар мен таңдаған іс-шаралар';
 
   @override
   String get yes => 'Иә';
@@ -152,9 +122,6 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String get exportToCalendarSubtitle => 'Сессияларды күнтізбеге сақтау';
-
-  @override
   String get allCourses => 'Барлық курстар';
 
   @override
@@ -162,9 +129,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get export => 'Экспорттау';
-
-  @override
-  String get exporting => 'Экспортталуда...';
 
   @override
   String exportFailedMessage(String error) {
@@ -183,58 +147,16 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String get fileSavedSuccessfully => 'Файл сәтті жасалды';
-
-  @override
   String get fileSavedAt => 'Файл келесі жерде сақталды:';
 
   @override
   String get unknownPath => 'Белгісіз жол';
 
   @override
-  String get nextSteps => 'Келесі қадамдар:';
-
-  @override
-  String get exportCalendarNextStepsBody =>
-      '• Осы файлды ашып, оны күнтізбе қолданбаңызға импорттаңыз,\n• НЕМЕСЕ күнтізбе қолданбасының баптауларын ашып, файлды қолмен импорттаңыз.';
-
-  @override
   String get deleteAccount => 'Есептік жазбаны жою';
 
   @override
-  String get deleteAccountSubtitle => 'Барлық деректер біржола жойылады';
-
-  @override
-  String get deleteAccountHoldConfirmDetail =>
-      'Жалғастыру үшін «Жою» түймесін 5 секунд басып тұрыңыз.';
-
-  @override
-  String get deleteAccountPermanent =>
-      'Бұл әрекет біржола орындалады, оны кері қайтару мүмкін емес.';
-
-  @override
-  String get deleteAccountRemovesIntro => 'Есептік жазбамен бірге жойылады:';
-
-  @override
-  String get deleteAccountRemovesStudy =>
-      'Оқу сессиялары, курстар және әдеттер прогресі';
-
-  @override
-  String get deleteAccountRemovesGroups =>
-      'Топтағы мүшелігіңіз және өзіңіз құрған топтар';
-
-  @override
-  String get deleteAccountRemovesProfile => 'Профиль мен баптаулар';
-
-  @override
-  String get deleteAccountRemovesModules =>
-      'Маркетплейстегі хабарландырулар, фортепиано бөлмесінің брондары және Іс-шаралардағы өтінімдер';
-
-  @override
   String get deleteAccountFinalTitle => 'Соңғы растау';
-
-  @override
-  String get deleteAccountTypePrompt => 'Жоюды растау үшін теріңіз:';
 
   @override
   String get deleteAccountPhrase => 'Есептік жазбамды шынымен жойғым келеді';
@@ -250,10 +172,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get deletingAccount => 'Есептік жазба жойылуда...';
-
-  @override
-  String get deleteAccountPasswordTitle =>
-      'Аккаунтты жою үшін құпиясөзді енгізіңіз';
 
   @override
   String get deleteAccountWrongPassword => 'Құпиясөз қате. Қайталап көріңіз.';
@@ -324,9 +242,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get courseAnalysis => 'Курс талдауы';
-
-  @override
-  String get selectCourse => 'Курсты таңдаңыз';
 
   @override
   String get sixMonths => '6 ай';
@@ -782,12 +697,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get groupLeaderboard => 'Көшбасшылар тақтасы';
-
-  @override
-  String get sun => 'Жс';
-
-  @override
-  String get mon => 'Дс';
 
   @override
   String get sunday => 'Жексенбі';
@@ -2974,5 +2883,62 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String workMarked(String percent, String weight) {
     return '$percent%, $weight% бағаланды';
+  }
+
+  @override
+  String get settingsAllOn => 'Барлығы';
+
+  @override
+  String get settingsOn => 'Қосулы';
+
+  @override
+  String get settingsSynced => 'Синхрондалған';
+
+  @override
+  String get settingsPartlySynced => 'Ішінара';
+
+  @override
+  String get settingsOffline => 'Желі жоқ';
+
+  @override
+  String get settingsSync => 'Синхрондау';
+
+  @override
+  String get settingsSyncNow => 'Қазір';
+
+  @override
+  String get settingsWrite => 'Жазу';
+
+  @override
+  String get settingsRead => 'Ашу';
+
+  @override
+  String get avatarFromInitials => 'Бас әріптер';
+
+  @override
+  String get signOutTitle => 'Шығу керек пе?';
+
+  @override
+  String get signOutBody => 'Деректер аккаунтта қалады.';
+
+  @override
+  String get deleteAccountTitle => 'Аккаунт жойылсын ба?';
+
+  @override
+  String get deleteAccountBody =>
+      'Сессиялар, курстар, бағалар, әдеттер, хабарландырулар мен брондар және өзіңіз құрған топтар біржола жойылады.';
+
+  @override
+  String get deleteAccountHold => 'Жою үшін басып тұрыңыз';
+
+  @override
+  String get deleteAccountContinue => 'Жалғастыру';
+
+  @override
+  String get deleteAccountPassword => 'Құпиясөзді енгізіңіз';
+
+  @override
+  String settingsCountOn(int count) {
+    return 'Қосулы: $count';
   }
 }

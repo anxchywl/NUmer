@@ -1,0 +1,228 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/features/account/account.dart';
+import 'package:numer_app/features/account/widgets/settings/settings_hold_button.dart';
+import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/shared/widgets/mode_switch.dart';
+import 'package:numer_app/shared/widgets/sheet_bar.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+
+import '../../shared/sheet_focus_harness.dart';
+import 'settings_fakes.dart';
+
+const _phrase = 'I really want to delete my account';
+
+Future<SettingsState> _open(
+  WidgetTester tester,
+  String row, {
+  SettingsAuth? auth,
+  SettingsSync? sync,
+}) async {
+  final state = await pumpSettings(
+    tester,
+    const SettingsScreen(),
+    auth: auth,
+    sync: sync,
+  );
+  await _tap(tester, find.text(row));
+  return state;
+}
+
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _hold(WidgetTester tester, Duration duration) async {
+  final hold = await tester.startGesture(
+    tester.getCenter(find.byType(HoldToConfirmButton)),
+  );
+  // the press registers after the gesture arena settles
+  await tester.pump(const Duration(milliseconds: 200));
+  await tester.pump(duration);
+  await tester.pump(const Duration(milliseconds: 100));
+  await hold.up();
+  await tester.pumpAndSettle();
+}
+
+Future<void> _toPassword(WidgetTester tester) async {
+  await _tap(tester, find.text('Delete account'));
+  await _hold(tester, const Duration(seconds: 5));
+  await tester.enterText(find.byType(TextField), _phrase);
+  await tester.pump();
+  await _tap(tester, find.widgetWithText(FilledButton, 'Continue'));
+}
+
+void main() {
+  setUp(
+    () => PackageInfo.setMockInitialValues(
+      appName: 'Numer',
+      packageName: 'numer',
+      version: '2.0.0',
+      buildNumber: '20',
+      buildSignature: '',
+    ),
+  );
+
+  testWidgets('a value of the look opens in place and leads back', (
+    tester,
+  ) async {
+    final state = await _open(tester, 'Appearance');
+    await _tap(tester, find.text('Progress bar'));
+
+    expect(find.widgetWithText(SheetBar, 'Progress bar'), findsOneWidget);
+    expect(find.byType(ModeSwitch), findsOneWidget);
+    await _tap(tester, find.text('Day goal'));
+    expect(state.views, [ProgressView.day]);
+
+    await _tap(tester, find.byTooltip('Back').last);
+    expect(find.widgetWithText(SheetBar, 'Appearance'), findsOneWidget);
+    expect(find.text('Day goal'), findsOneWidget);
+  });
+
+  testWidgets('a colour saved in an older version can still be chosen', (
+    tester,
+  ) async {
+    final state = await _open(tester, 'Appearance');
+
+    await _tap(tester, find.bySemanticsLabel('Emerald'));
+    await _tap(tester, find.bySemanticsLabel('Sea'));
+
+    expect(state.accents.map((color) => color.toARGB32()), [
+      0xFF10B981,
+      0xFF006994,
+    ]);
+  });
+
+  testWidgets('a colour picked right before closing is kept', (tester) async {
+    final state = await _open(tester, 'Appearance');
+    await _tap(tester, find.bySemanticsLabel('Custom color'));
+    expect(state.accents, isEmpty);
+
+    final sheet = tester.getRect(find.byType(ModeSwitch));
+    await tester.tapAt(Offset(sheet.center.dx, sheet.bottom + 160));
+    await tester.pump();
+    await tester.tapAt(const Offset(195, 5));
+    await tester.pumpAndSettle();
+
+    expect(state.accents, hasLength(1));
+  });
+
+  testWidgets('a notification flips where it stands', (tester) async {
+    await _open(tester, 'Notifications');
+    expect(find.text('On'), findsNWidgets(3));
+
+    await _tap(tester, find.text('Nudges from groups'));
+    await _tap(tester, find.text('Campus reminders'));
+
+    expect(find.text('On'), findsOneWidget);
+    expect(find.text('Off'), findsNWidgets(2));
+    expect(find.text('1 on'), findsOneWidget);
+  });
+
+  testWidgets('sync starts from its row', (tester) async {
+    final sync = SettingsSync();
+    await _open(tester, 'Data', sync: sync);
+
+    await _tap(tester, find.text('Sync'));
+
+    expect(sync.syncs, 1);
+  });
+
+  testWidgets('the profile is saved from its header', (tester) async {
+    final auth = SettingsAuth();
+    final state = await _open(tester, 'Profile', auth: auth);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Aru Bek'),
+      'Dana',
+    );
+    await tester.pump();
+    await _tap(tester, find.bySemanticsLabel('Initials'));
+    await _tap(tester, find.byTooltip('Save'));
+
+    expect(auth.names, ['Dana']);
+    expect(state.saved.single, containsPair('name', 'Dana'));
+    expect(state.saved.single, containsPair('major', 'Biology'));
+    expect(state.saved.single, containsPair('avatar', null));
+    expect(find.byType(SheetBar), findsNothing);
+  });
+
+  testWidgets('typing in the profile leaves one field and done', (
+    tester,
+  ) async {
+    await _open(tester, 'Profile');
+    final major = find.widgetWithText(TextFormField, 'Biology');
+
+    await typeIn(tester, major);
+
+    expect(find.byType(TextFormField), findsOneWidget);
+    expect(find.byTooltip('Save'), findsNothing);
+    expect(find.bySemanticsLabel('Initials'), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Done'), findsOneWidget);
+  });
+
+  testWidgets('letting go before five seconds deletes nothing', (tester) async {
+    await _open(tester, 'Data');
+    await _tap(tester, find.text('Delete account'));
+
+    await _hold(tester, const Duration(milliseconds: 4500));
+
+    expect(find.byType(HoldToConfirmButton), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+  });
+
+  testWidgets('only the phrase leads to the password', (tester) async {
+    await _open(tester, 'Data');
+    await _tap(tester, find.text('Delete account'));
+    await _hold(tester, const Duration(seconds: 5));
+    final next = find.widgetWithText(FilledButton, 'Continue');
+
+    await tester.enterText(find.byType(TextField), 'delete');
+    await tester.pump();
+
+    expect(tester.widget<FilledButton>(next).onPressed, isNull);
+  });
+
+  testWidgets('a wrong password stays and can be tried again', (tester) async {
+    final auth = SettingsAuth()..failure = DeleteAccountFailure.wrongPassword;
+    final state = await _open(tester, 'Data', auth: auth);
+    await _toPassword(tester);
+
+    await tester.enterText(find.byType(TextField), 'wrong');
+    await tester.pump();
+    await _tap(tester, find.widgetWithText(FilledButton, 'Delete forever'));
+
+    expect(find.text('Wrong password. Try again.'), findsOneWidget);
+    expect(auth.passwords, ['wrong']);
+    expect(state.stops, 0);
+  });
+
+  testWidgets('nothing closes the pop-up while it deletes', (tester) async {
+    final answer = Completer<void>();
+    final auth = SettingsAuth()..answer = answer.future;
+    final sync = SettingsSync();
+    final state = await _open(tester, 'Data', auth: auth, sync: sync);
+    await _toPassword(tester);
+    await tester.enterText(find.byType(TextField), 'right');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete forever'));
+    await tester.pump();
+
+    await tester.tapAt(const Offset(195, 5));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(TextField), findsOneWidget);
+
+    answer.complete();
+    await tester.pumpAndSettle();
+
+    expect(state.stops, 1);
+    expect(sync.pushes, 1);
+    expect(find.byType(TextField), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+}

@@ -264,18 +264,18 @@ Shown when switched on for you.
 
 ### Settings and profile — `account`
 
-- Identity row with sign out and sync now.
-- Profile: avatar, name, major, study goal and contact.
-- Appearance (light, system, dark) and accent colour; language and week start.
-- Goal progress bar options.
+The screen shows who is signed in and five rows, each opening a pop-up:
+
+- Profile: name, major, contact, study goal, picture and its colour.
+- Appearance: light, system or dark, accent colour, language, week start, progress bar. Accent
+  colours saved by hand in an older version stay in the list; new ones are not saved by name.
 - Notifications: study sessions, group nudges and campus reminders.
-- Calendar export.
-- About: privacy policy, contact support, app version.
-- Delete account.
+- Data: sync now, calendar export, sign out, delete account.
+- About: contact support, privacy policy, app version.
 
 ### Notifications
 
-- The Notifications section has three switches: live study session controls, nudges from groups,
+- The Notifications pop-up turns three things on and off: live study session controls, nudges from groups,
   and campus notifications for piano room bookings and followed events.
 - Campus reminders default to on for each account on this device, and signing out resets that
   choice. Turning them off cancels scheduled campus notifications and keeps the items in
@@ -283,7 +283,7 @@ Shown when switched on for you.
 - Session completion and goal notifications stay on. Habits and announcements send none.
 - The app never asks for notification permission before sign-in. On the first app screen after
   the terms, a sheet says what notifications are for, and only "Turn on" shows the system prompt.
-  After Cancel the sheet comes back once, on a later launch. Turning on any of the three switches
+  After Cancel the sheet comes back once, on a later launch. Turning on any of the three
   shows the system prompt while it has never been answered. On iOS the Settings app shows no
   notification switch for NUmer until that prompt has been answered once.
 - Tapping a notification opens its screen: study notifications open Study, nudges open Groups, a

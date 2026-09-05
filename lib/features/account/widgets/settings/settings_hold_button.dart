@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
-const double _height = 48;
+const double _height = 52;
 
 class HoldToConfirmButton extends StatefulWidget {
   const HoldToConfirmButton({
@@ -83,7 +83,7 @@ class _HoldToConfirmButtonState extends State<HoldToConfirmButton>
       button: true,
       child: Material(
         color: scheme.errorContainer,
-        borderRadius: BorderRadius.circular(NumerRadius.md),
+        borderRadius: BorderRadius.circular(NumerRadius.full),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTapDown: _confirmed ? null : (_) => _startHold(),
@@ -121,20 +121,12 @@ class _HoldToConfirmButtonState extends State<HoldToConfirmButton>
   }
 
   Widget _content(BuildContext context, Color color) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(Icons.delete_outline, color: color),
-        const SizedBox(width: NumerSpace.sm),
-        Flexible(
-          child: Text(
-            widget.label,
-            style: Theme.of(
-              context,
-            ).textTheme.labelLarge?.copyWith(color: color),
-          ),
-        ),
-      ],
+    return Center(
+      child: Text(
+        widget.label,
+        textAlign: TextAlign.center,
+        style: context.text.action.copyWith(color: color),
+      ),
     );
   }
 }

@@ -334,8 +334,8 @@ imperative, no period, subject line only, no trailers.
 
 ## Known debt
 
-- **Layer violations**: the 12 lines of `test/boundaries/allowlist.txt`.
-- **Files over the size limit**: the 12 entries of `scripts/file_size_baseline.txt`. The
+- **Layer violations**: the 11 lines of `test/boundaries/allowlist.txt`.
+- **Files over the size limit**: the 11 entries of `scripts/file_size_baseline.txt`. The
   largest are `lib/app/app_state.dart`, `lib/core/data/storage.dart`,
   `lib/features/groups/data/group_service.dart` and `lib/core/data/sync_service.dart`.
 - **Peer data**: the member sheet downloads peers' sessions and courses, so the rules still
@@ -344,7 +344,6 @@ imperative, no period, subject line only, no trailers.
   devices that study the same course offline each push their own total. Increments need a
   pending delta per course, and 1.0.3 writes absolute values anyway.
 - **Debug prints** remain in older files, for example `lib/features/auth/data/auth_service.dart`.
-- **Skipped test**: `test/features/account/accent_color_picker_test.dart`.
 
 ## Agent gotchas
 

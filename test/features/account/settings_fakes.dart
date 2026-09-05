@@ -6,10 +6,23 @@ import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+const settingsRows = {
+  'en': ['Profile', 'Appearance', 'Notifications', 'Data', 'About'],
+  'ru': ['Профиль', 'Внешний вид', 'Уведомления', 'Данные', 'О приложении'],
+  'kk': [
+    'Профиль',
+    'Сыртқы түрі',
+    'Хабарландырулар',
+    'Деректер',
+    'Қолданба туралы',
+  ],
+};
 
 class _FakeUser implements User {
   @override
@@ -26,8 +39,29 @@ class _FakeUser implements User {
 }
 
 class SettingsAuth extends ChangeNotifier implements AuthController {
+  final names = <String>[];
+  final passwords = <String>[];
+  DeleteAccountFailure? failure;
+
+  // held open while a test looks at the loading state
+  Future<void>? answer;
+
   @override
   final User? currentUser = _FakeUser();
+
+  @override
+  Future<void> updateDisplayName(String name) async => names.add(name);
+
+  @override
+  Future<DeleteAccountFailure?> deleteAccount({
+    required String password,
+    Future<void> Function()? beforeDelete,
+  }) async {
+    passwords.add(password);
+    await answer;
+    if (failure == null) await beforeDelete?.call();
+    return failure;
+  }
 
   @override
   Map<String, dynamic>? get profile => null;
@@ -44,13 +78,63 @@ class SettingsAuth extends ChangeNotifier implements AuthController {
 
 class SettingsState extends ChangeNotifier implements AppState {
   final views = <ProgressView>[];
+  final accents = <Color>[];
+  final saved = <Map<String, Object?>>[];
+  int stops = 0;
+
+  @override
+  List<Course> get courses => [];
+  @override
+  List<({String name, int colorValue})> get userColorPresets => [
+    (name: 'Sea', colorValue: 0xFF006994),
+  ];
+  @override
+  Future<void> setAccentColor(Color color) async {
+    accents.add(color);
+    notifyListeners();
+  }
+
+  @override
+  Future<void> stopAndSaveAllActiveSessions() async => stops++;
+
+  @override
+  Future<void> saveProfile({
+    required String name,
+    String? goal,
+    String? majorText,
+    String? contact,
+    int? avatarIndex,
+    int? avatarColorValue,
+  }) async => saved.add({
+    'name': name,
+    'goal': goal,
+    'major': majorText,
+    'contact': contact,
+    'avatar': avatarIndex,
+    'color': avatarColorValue,
+  });
+
+  bool _nudges = true;
+  @override
+  Future<void> setAllowNudges(bool value) async {
+    _nudges = value;
+    notifyListeners();
+  }
+
+  @override
+  Future<void> setSessionNotificationsEnabled(bool value) async {
+    _sessions = value;
+    notifyListeners();
+  }
+
+  bool _sessions = true;
 
   @override
   bool get isLoaded => true;
   @override
   ThemeMode get themeMode => ThemeMode.light;
   @override
-  Color get accentColor => Colors.indigo;
+  Color get accentColor => accents.lastOrNull ?? const Color(0xFF448AFF);
   @override
   WeekStart get weekStart => WeekStart.monday;
   @override
@@ -58,13 +142,13 @@ class SettingsState extends ChangeNotifier implements AppState {
   @override
   bool get eisenhowerMatrixEnabled => false;
   @override
-  bool get sessionNotificationsEnabled => true;
+  bool get sessionNotificationsEnabled => _sessions;
   @override
-  bool get allowNudges => true;
+  bool get allowNudges => _nudges;
   @override
   String? get profileName => 'Aru Bek';
   @override
-  String? get major => null;
+  String? get major => 'Biology';
   @override
   String? get profileContact => null;
   @override
@@ -86,9 +170,27 @@ class SettingsState extends ChangeNotifier implements AppState {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _FakeSync extends ChangeNotifier implements SyncService {
+class SettingsSync extends ChangeNotifier implements SyncService {
+  SettingsSync([this.status = SyncStatus.upToDate]);
+
+  int syncs = 0;
+  int pushes = 0;
+
   @override
-  SyncStatus get status => SyncStatus.upToDate;
+  final SyncStatus status;
+
+  @override
+  bool get hasParkedRecords => false;
+
+  @override
+  Future<void> syncNow({
+    bool force = false,
+    bool full = false,
+    bool startup = false,
+  }) async => syncs++;
+
+  @override
+  Future<void> pushNow() async => pushes++;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -101,6 +203,9 @@ Future<SettingsState> pumpSettings(
   Size size = const Size(390, 844),
   double textScale = 1,
   EdgeInsets padding = EdgeInsets.zero,
+  SettingsAuth? auth,
+  SettingsSync? sync,
+  bool settles = true,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -113,8 +218,13 @@ Future<SettingsState> pumpSettings(
     MultiProvider(
       providers: [
         ChangeNotifierProvider<AppState>.value(value: state),
-        ChangeNotifierProvider<AuthController>(create: (_) => SettingsAuth()),
-        ChangeNotifierProvider<SyncService>(create: (_) => _FakeSync()),
+        ChangeNotifierProvider<AuthController>(
+          create: (_) => auth ?? SettingsAuth(),
+        ),
+        ChangeNotifierProvider<SyncService>(
+          create: (_) => sync ?? SettingsSync(),
+        ),
+        ChangeNotifierProvider<UpcomingStore>.value(value: upcoming),
         ChangeNotifierProvider<CampusReminderSetting>(
           create: (_) => CampusReminderSetting(prefs, upcoming: upcoming),
         ),
@@ -138,6 +248,10 @@ Future<SettingsState> pumpSettings(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settles) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+  }
   return state;
 }

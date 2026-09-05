@@ -298,7 +298,7 @@ descriptors as rows. Adding a module never changes the tab bar.
 | Habit report download | removed with the habit statistics |
 | Groups tab, leaderboard, member sheet, manage screen | Groups tab (section 4.6) |
 | Account tab ("Settings") | Settings screen, opened from the avatar |
-| Calendar export | Settings, unchanged |
+| Calendar export | Settings, inside the Data pop-up |
 | Reflection sheet after a session | removed with the notes |
 | Profile setup dialog | unchanged |
 | `/timer` screen, `/alarms` screen | no entry point (none exists today); removed as dead code in the shell task |
@@ -503,22 +503,31 @@ Block
 
 ### 4.5 Settings
 
-Settings is a pushed screen reached from the avatar. In order, it shows identity,
-profile, appearance, accent colour, language, week start, display options, Notifications,
-feature switches, export, About and account deletion.
-
-Notifications groups three switch rows in a single block: study sessions, nudges from
-groups and campus reminders. Each row has a title and a short description.
-
-The About section appears before "Delete account":
+A pushed screen opened from the avatar. Its title scrolls away with the page.
 
 ```
-Section "About"
-  Block
-    Row  Privacy policy    -> opens the policy
-    Row  Contact support   -> opens the mail app to the support address
-    Row  Version           value: "2.0.0 (33)"
+Avatar 72, name, email
+Row  Profile         the major
+Row  Appearance      Light, System or Dark
+Row  Notifications   "All on", "2 on" or "Off"
+Row  Data            "Synced", "Offline" or a spinner
+Row  About           the version
 ```
+
+- A row is 76 high: the title in `figureSmall`, its value in `itemStrong` and the accent on the
+  right (`RollingText`: a new value rolls in over the old one). No icons, lines or panels. A press
+  shrinks it.
+- Each row opens one pop-up. Everything further happens inside it: a step takes the place of the
+  one before and has a back arrow, no second pop-up opens over it.
+- **Profile**: the four fields, then the initials and every picture in one line to swipe
+  (`AvatarRow`), then the colour of the picture. The check in the header saves.
+- **Appearance**: the theme as underlined words, the accent colours in one line that ends with any
+  colour (`ColorSwatches`), then language, week start and progress bar as rows that open their own
+  chooser. The accent changes the app at once.
+- **Notifications**: each row flips between "On" and "Off".
+- **Data**: sync, calendar export, sign out, delete account. Signing out asks first. Deleting takes
+  a hold of five seconds, a typed phrase and the password. Nothing closes the pop-up meanwhile.
+- **About**: support, the privacy policy and the version, which is grey because it opens nothing.
 
 ### 4.6 Groups
 
