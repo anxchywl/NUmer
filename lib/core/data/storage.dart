@@ -244,13 +244,6 @@ class Storage {
     return [];
   }
 
-  static Future<void> saveUserColorPresets(
-    List<Map<String, dynamic>> presets,
-  ) async {
-    _ensureUser();
-    await _db.putMeta(_metaUserColorPresets, presets);
-  }
-
   static Future<bool> getProfilePromptShown() async {
     _ensureUser();
     return _db.getMeta(_metaProfilePromptShown) == true;

@@ -181,27 +181,6 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> addUserColorPreset(String name, Color color) async {
-    if (_userColorPresets.length >= 22) return;
-    _userColorPresets.add((name: name, colorValue: color.toARGB32()));
-    notifyListeners();
-    await _saveUserColorPresets();
-  }
-
-  Future<void> removeUserColorPreset(int index) async {
-    if (index < 0 || index >= _userColorPresets.length) return;
-    _userColorPresets.removeAt(index);
-    notifyListeners();
-    await _saveUserColorPresets();
-  }
-
-  Future<void> _saveUserColorPresets() async {
-    final list = _userColorPresets
-        .map((p) => {'name': p.name, 'colorValue': p.colorValue})
-        .toList();
-    await Storage.saveUserColorPresets(list);
-  }
-
   Future<void> loadAccentColor() async {
     final val = await Storage.getAccentColor();
     if (val != null) {

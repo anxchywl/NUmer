@@ -8,12 +8,9 @@ print	lib/core/notifications/recording_notification_service.dart	4
 print	lib/core/startup_metrics.dart	2
 color_literal	lib/features/account/models/profile_avatar.dart	132
 icon_pack	lib/features/account/models/profile_avatar.dart	129
-chip	lib/features/account/widgets/accent_color_picker.dart	3
-color_literal	lib/features/account/widgets/accent_color_picker.dart	17
-text_literal	lib/features/account/widgets/accent_color_picker.dart	2
+color_literal	lib/features/account/widgets/accent_color_picker.dart	5
 color_literal	lib/features/account/widgets/profile_avatar_picker.dart	3
 shadow	lib/features/account/widgets/profile_setup_dialog.dart	1
-text_literal	lib/features/account/widgets/settings/settings_segment.dart	2
 color_literal	lib/features/account/widgets/universal_avatar.dart	2
 print	lib/features/auth/data/auth_service.dart	1
 shadow	lib/features/auth/screens/auth_screen.dart	3
@@ -43,9 +40,6 @@ color_literal	lib/features/courses/course_format.dart	13
 print	lib/features/groups/data/group_service.dart	10
 text_literal	lib/features/habits/models/habit_category.dart	1
 weight	lib/features/history/widgets/add_time_sheet.dart	1
-color_literal	lib/features/history/widgets/export_session_dialog.dart	1
-spinner	lib/features/history/widgets/export_session_dialog.dart	1
-button	lib/features/history/widgets/export_session_dialog.dart	1
 spinner	lib/shared/widgets/loading_screen.dart	1
 shadow	lib/shared/widgets/tip_icon.dart	1
 color_literal	lib/shared/widgets/tip_icon.dart	1
