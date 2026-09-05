@@ -96,6 +96,9 @@ class _FakeState extends ChangeNotifier implements AppState {
   String? get profileName => 'Aru';
 
   @override
+  String? get major => null;
+
+  @override
   int? get profileAvatarIndex => null;
 
   @override
@@ -131,6 +134,9 @@ class _FakeSync extends ChangeNotifier implements SyncService {
 
   @override
   SyncStatus get status => SyncStatus.upToDate;
+
+  @override
+  bool get hasParkedRecords => false;
 
   @override
   Future<void> pushNow() async => pushes++;
@@ -204,7 +210,15 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
+    await tester.tap(find.text('Data'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.text('Sign out'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Sign out?'), findsOneWidget);
+    expect(state.calls, isEmpty);
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
