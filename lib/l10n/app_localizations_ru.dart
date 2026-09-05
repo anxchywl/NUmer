@@ -3023,7 +3023,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'Сессии, курсы, оценки, привычки, объявления и брони удалятся навсегда, как и созданные вами группы.';
+      'Сессии, курсы, оценки, привычки, объявления и брони удалятся навсегда. Ваша группа перейдёт другому админу или участнику.';
 
   @override
   String get deleteAccountHold => 'Удерживайте для удаления';

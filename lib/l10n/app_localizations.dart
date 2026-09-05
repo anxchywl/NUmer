@@ -5083,7 +5083,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountBody.
   ///
   /// In en, this message translates to:
-  /// **'Your sessions, courses, grades, habits, listings and bookings are deleted for good, and so are the groups you created.'**
+  /// **'Your sessions, courses, grades, habits, listings and bookings are deleted for good. A group you own goes to another admin or member.'**
   String get deleteAccountBody;
 
   /// No description provided for @deleteAccountHold.

@@ -2969,7 +2969,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'Your sessions, courses, grades, habits, listings and bookings are deleted for good, and so are the groups you created.';
+      'Your sessions, courses, grades, habits, listings and bookings are deleted for good. A group you own goes to another admin or member.';
 
   @override
   String get deleteAccountHold => 'Hold to delete';

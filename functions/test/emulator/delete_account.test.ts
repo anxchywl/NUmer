@@ -130,12 +130,16 @@ async function expectPurged({ uid, other, owned, joined }: Seeded) {
   expect(await exists(`nudges/${uid}-sent`)).toBe(false);
   expect(await exists(`nudges/${uid}-received`)).toBe(false);
   expect(await exists(`nudges/${uid}-unrelated`)).toBe(true);
-  expect(await exists(`groups/${owned}`)).toBe(false);
+  const handedOn = await db.doc(`groups/${owned}`).get();
+  expect(handedOn.data()).toMatchObject({ createdBy: other, memberCount: 1 });
+  expect((await db.doc(`groups/${owned}/members/${other}`).get()).get('role')).toBe('admin');
+  expect(await exists(`groups/${owned}/members/${uid}`)).toBe(false);
+  expect(await exists(`groups/${owned}/aggregates/${uid}`)).toBe(false);
   expect(await exists(`groups/${joined}/members/${uid}`)).toBe(false);
   expect(await exists(`groups/${joined}/aggregates/${uid}`)).toBe(false);
   expect((await db.doc(`groups/${joined}`).get()).get('memberCount')).toBe(1);
-  expect((await db.doc(`users/${other}`).get()).get('groupIds')).toEqual([joined]);
-  expect(await exists(`users/${other}/groupMemberships/${owned}`)).toBe(false);
+  expect((await db.doc(`users/${other}`).get()).get('groupIds')).toEqual([owned, joined]);
+  expect((await db.doc(`users/${other}/groupMemberships/${owned}`).get()).get('role')).toBe('admin');
   expect(await authUserExists(uid)).toBe(false);
   expect(await exists(`accountEvents/deleted_${uid}`)).toBe(true);
   expect((await db.doc(`deletedUsers/${uid}`).get()).get('status')).toBe('done');
@@ -193,6 +197,31 @@ describe('account deletion', () => {
     const events = await db.collection('accountEvents').where('subject', '==', uid).get();
     expect(events.size).toBe(1);
     expect(events.docs[0].get('occurredAt').isEqual(first)).toBe(true);
+  });
+
+  it.each([false, true])('deletes a group nobody else is in, broken off before: %s', async (brokeOff) => {
+    const { uid, other, owned } = await seed('alone');
+    await db.doc(`groups/${owned}/members/${other}`).delete();
+    await db.doc(`groupInvites/${owned}`).set({ groupId: owned });
+    // the group document goes first, the rest is found through the membership
+    if (brokeOff) await db.doc(`groups/${owned}`).delete();
+    await callDelete({}, caller(uid, emailOf(uid)));
+    await purgeUser(uid);
+
+    expect(await exists(`groups/${owned}`)).toBe(false);
+    expect(await db.doc(`groups/${owned}`).listCollections()).toEqual([]);
+    expect(await exists(`groupInvites/${owned}`)).toBe(false);
+  });
+
+  it('never hands a group to somebody whose account goes at the same time', async () => {
+    const { uid, other, owned, joined } = await seed('both');
+    await auth.createUser({ uid: other, email: emailOf(other) });
+    await Promise.all([uid, other].map((id) => callDelete({}, caller(id, emailOf(id)))));
+
+    await Promise.all([purgeUser(uid), purgeUser(other)]);
+
+    expect(await exists(`groups/${owned}`)).toBe(false);
+    expect(await exists(`groups/${joined}`)).toBe(false);
   });
 
   it('finishes when the auth user is already gone', async () => {

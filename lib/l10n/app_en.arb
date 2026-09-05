@@ -1784,7 +1784,7 @@
   "signOutTitle": "Sign out?",
   "signOutBody": "Your data stays in your account.",
   "deleteAccountTitle": "Delete account?",
-  "deleteAccountBody": "Your sessions, courses, grades, habits, listings and bookings are deleted for good, and so are the groups you created.",
+  "deleteAccountBody": "Your sessions, courses, grades, habits, listings and bookings are deleted for good. A group you own goes to another admin or member.",
   "deleteAccountHold": "Hold to delete",
   "deleteAccountContinue": "Continue",
   "deleteAccountPassword": "Enter your password",

@@ -91,6 +91,13 @@ async function leave(uid: string, groupRef: FirebaseFirestore.DocumentReference)
   });
 }
 
+// for an account that goes away, a repeat finishes whatever broke off
+export async function leaveForGood(uid: string, groupId: string) {
+  const groupRef = db.collection('groups').doc(groupId);
+  if ((await leave(uid, groupRef)) !== 'left') await deleteGroupCascade(groupRef);
+  await dropMembership(uid, groupRef);
+}
+
 // may be called again after a lost answer, somebody who already left only gets tidied up
 export const leaveGroup = functions.https.onCall(async (data, context) => {
   requireAppCheck(context, 'leaveGroup');
