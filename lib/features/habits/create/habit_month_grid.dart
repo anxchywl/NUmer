@@ -73,7 +73,7 @@ class HabitMonthGrid extends StatelessWidget {
             ),
           ],
         ),
-        if (!isYearly) _names(context, l10n),
+        if (!isYearly) HabitWeekdays(weekStart: weekStart),
         for (var from = 1 - lead; from <= length; from += 7)
           Row(
             children: [
@@ -91,8 +91,16 @@ class HabitMonthGrid extends StatelessWidget {
       ],
     );
   }
+}
 
-  Widget _names(BuildContext context, AppLocalizations l10n) {
+class HabitWeekdays extends StatelessWidget {
+  const HabitWeekdays({super.key, required this.weekStart});
+
+  final WeekStart weekStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final week = weekDatesFor(DateTime(2026, 1, 7), weekStart);
     return ExcludeSemantics(
       child: Padding(

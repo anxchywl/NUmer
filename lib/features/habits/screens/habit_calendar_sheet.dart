@@ -1,5 +1,6 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -9,22 +10,22 @@ import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/day_watch.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/swipe_row.dart';
+import 'package:numer_app/shared/widgets/word_choice.dart';
 
 import '../board/habit_feed.dart';
-import '../create/habit_form_parts.dart';
-import '../create/habit_month_grid.dart';
+import '../calendar/habit_day_cell.dart';
+import '../calendar/habit_months.dart';
 import '../create/habit_sheet_frame.dart';
 import '../data/habit_service.dart';
+import '../habit_actions.dart';
+import '../habit_dates.dart';
 import '../models/habit.dart';
-import '../models/habit_day_summary.dart';
 import '../models/habit_progress.dart';
-import '../widgets/habit_ring.dart';
+import '../widgets/habit_colors.dart';
 import '../widgets/habit_text.dart';
-import '../widgets/habits_due_on.dart';
 
-const _circle = 38.0;
-
-// how much of each day was done, and what the chosen day held
+// the months of one habit, a tap on a day marks it
 class HabitCalendarSheet extends StatefulWidget {
   const HabitCalendarSheet({super.key, this.now = DateTime.now});
 
@@ -36,10 +37,9 @@ class HabitCalendarSheet extends StatefulWidget {
 
 class _HabitCalendarSheetState extends State<HabitCalendarSheet> with DayWatch {
   late final HabitFeed _feed;
-  List<Habit>? _habits;
+  List<Habit> _habits = const [];
+  String? _chosenId;
   late DateTime _today = clock().startOfDay;
-  late DateTime _selected = _today;
-  late DateTime _month = monthOf(_today);
 
   @override
   DateTime Function() get clock => widget.now;
@@ -65,10 +65,15 @@ class _HabitCalendarSheetState extends State<HabitCalendarSheet> with DayWatch {
   @override
   void onNewDay() => setState(() => _today = clock().startOfDay);
 
-  // the first month with anything in it, days may be logged before a start
+  // the chosen one may be deleted on another device meanwhile
+  Habit? get _habit =>
+      _habits.where((habit) => habit.id == _chosenId).firstOrNull ??
+      _habits.firstOrNull;
+
+  // of all habits, so another choice stays on the same month
   DateTime get _first {
     var first = _today;
-    for (final habit in _habits ?? const <Habit>[]) {
+    for (final habit in _habits) {
       if (habit.startDate.isBefore(first)) first = habit.startDate;
     }
     return first;
@@ -76,7 +81,7 @@ class _HabitCalendarSheetState extends State<HabitCalendarSheet> with DayWatch {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final habit = _habit;
     final weekStart = context.select<AppState, WeekStart>(
       (state) => state.weekStart,
     );
@@ -87,186 +92,113 @@ class _HabitCalendarSheetState extends State<HabitCalendarSheet> with DayWatch {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const HabitGrabber(),
-          const SizedBox(height: NumerSpace.sm),
           Flexible(
             child: NumerSheetScroll(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  habitSheetSide,
-                  0,
-                  habitSheetSide,
-                  NumerSpace.xl,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        l10n.habitsCalendarTitle,
-                        textAlign: TextAlign.center,
-                        style: context.text.figure,
-                      ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (habit != null) _chooser(context, habit),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      habitSheetSide,
+                      NumerSpace.sm,
+                      habitSheetSide,
+                      NumerSpace.sm,
                     ),
-                    const SizedBox(height: NumerSpace.md),
-                    _monthCard(context, weekStart),
-                    const SizedBox(height: NumerSpace.xl),
-                    ..._chosen(context, l10n, weekStart),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _monthCard(BuildContext context, WeekStart weekStart) => Container(
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(NumerRadius.tile),
-    ),
-    padding: const EdgeInsets.fromLTRB(NumerSpace.lg, 8, 8, NumerSpace.sm),
-    child: HabitMonthGrid(
-      month: _month,
-      first: _first,
-      last: _today,
-      weekStart: weekStart,
-      onMonth: (month) => setState(() => _month = month),
-      day: (context, day) => _day(context, day, weekStart),
-    ),
-  );
-
-  Widget _day(BuildContext context, DateTime day, WeekStart weekStart) {
-    final l10n = AppLocalizations.of(context)!;
-    final scheme = Theme.of(context).colorScheme;
-    final isFuture = day.isAfter(_today);
-    final (:done, :total) = isFuture
-        ? (done: 0, total: 0)
-        : summarizeHabitsForDay(
-            _habits ?? const [],
-            day,
-            mondayFirst: weekStart == WeekStart.monday,
-          );
-    final isFull = total > 0 && done == total;
-    final isSelected = day == _selected;
-    return NumerPressable(
-      semanticLabel: total == 0
-          ? habitDayName(l10n, day)
-          : l10n.habitDayShare(habitDayName(l10n, day), done, total),
-      selected: isSelected,
-      onTap: isFuture
-          ? null
-          : () {
-              HapticFeedback.selectionClick();
-              setState(() => _selected = day);
-            },
-      child: Center(
-        child: Container(
-          width: _circle,
-          height: _circle,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: isFull ? scheme.primary.withValues(alpha: 0.25) : null,
-          ),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (total > 0 && !isFull)
-                HabitRing(
-                  color: scheme.primary,
-                  share: done / total,
-                  isDone: false,
-                  size: _circle,
-                  stroke: 3,
-                ),
-              Center(
-                child: FittedBox(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(
-                          width: 2,
-                          color: isSelected
-                              ? scheme.onSurface
-                              : scheme.onSurface.withValues(alpha: 0),
-                        ),
-                      ),
-                    ),
-                    child: Text(
-                      '${day.day}',
-                      style:
-                          (isSelected
-                                  ? context.text.itemStrong
-                                  : context.text.item)
-                              .copyWith(
-                                color: scheme.onSurface.withValues(
-                                  alpha: isFuture ? 0.38 : 1,
-                                ),
-                              ),
+                    child: HabitMonths(
+                      first: _first,
+                      last: _today,
+                      weekStart: weekStart,
+                      summary: (month) => _summary(context, habit, month),
+                      day: (context, day) =>
+                          _day(context, habit, day, weekStart),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  List<Widget> _chosen(
-    BuildContext context,
-    AppLocalizations l10n,
-    WeekStart weekStart,
-  ) {
-    final due = habitsDueOn(_habits ?? const [], _selected, weekStart);
-    final done = due.where((habit) => habit.isDoneOn(_selected)).length;
-    final quiet = context.text.item.copyWith(
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-    );
-    return [
-      Row(
-        children: [
-          Expanded(
-            child: Text(
-              upperFirst(habitDayName(l10n, _selected)),
-              style: context.text.heading,
             ),
           ),
-          if (due.isNotEmpty)
-            Text(l10n.homeCountOf('$done', '${due.length}'), style: quiet),
         ],
       ),
-      const SizedBox(height: NumerSpace.sm),
-      if (due.isEmpty && _habits != null)
-        Text(l10n.habitNothingDue, style: quiet),
-      for (final habit in due)
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: MergeSemantics(
-            child: Row(
-              children: [
-                HabitDot(habit.color),
-                const SizedBox(width: NumerSpace.md),
-                Expanded(child: Text(habit.name, style: context.text.item)),
-                const SizedBox(width: NumerSpace.md),
-                Text(_state(l10n, habit), style: quiet),
-              ],
-            ),
-          ),
-        ),
-    ];
+    );
   }
 
-  String _state(AppLocalizations l10n, Habit habit) {
-    final then = habit.asOf(_selected);
-    final amount = habit.amountOn(_selected);
-    if (then.isMet(amount)) return l10n.habitStateDone;
-    if (amount <= 0 || then.type == HabitType.yesNo) {
-      return l10n.habitStateNotDone;
+  Widget _chooser(BuildContext context, Habit chosen) {
+    final scheme = Theme.of(context).colorScheme;
+    return SwipeRow(
+      side: habitSheetSide,
+      isCentred: true,
+      selected: _habits.indexOf(chosen),
+      spacing: NumerSpace.sm,
+      children: [
+        for (final habit in _habits)
+          WordChoice(
+            label: habit.name,
+            isSelected: habit.id == chosen.id,
+            color: habitInk(scheme, habit.color),
+            onTap: () => setState(() => _chosenId = habit.id),
+          ),
+      ],
+    );
+  }
+
+  String _summary(BuildContext context, Habit? habit, DateTime month) {
+    if (habit == null) return '';
+    final l10n = AppLocalizations.of(context)!;
+    var (done, asked) = (0, 0);
+    final length = DateTime(month.year, month.month + 1, 0).day;
+    for (var date = 0; date < length; date++) {
+      final day = month.addDays(date);
+      if (day.isAfter(_today)) break;
+      final isDone = habit.isDoneOn(day);
+      if (isDone) done++;
+      if (isDone || habit.isScheduledFor(day)) asked++;
     }
-    return habitAmount(l10n, then, amount);
+    if (asked == 0) return '';
+    // so many times a week asks for no particular day
+    if (habit.rule.isByPeriod) return l10n.homeHabitDays(done);
+    return l10n.habitDaysDone(done, asked);
+  }
+
+  Widget _day(
+    BuildContext context,
+    Habit? habit,
+    DateTime day,
+    WeekStart weekStart,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final name = habitDayName(l10n, day);
+    if (habit == null) {
+      return HabitDayCell(
+        day: day.day,
+        color: Theme.of(context).colorScheme.primary,
+        isDone: false,
+        isStarted: false,
+        joinsBefore: false,
+        joinsAfter: false,
+        isToday: day == _today,
+        label: name,
+        onTap: null,
+      );
+    }
+    bool isDone(DateTime day) => !day.isAfter(_today) && habit.isDoneOn(day);
+    final done = isDone(day);
+    final column = weekStartOffset(day, weekStart);
+    final last = DateTime(day.year, day.month + 1, 0).day;
+    final canMark = habit.isScheduledFor(day) && !day.isAfter(_today);
+    return HabitDayCell(
+      day: day.day,
+      color: habit.color,
+      isDone: done,
+      isStarted: !done && habit.amountOn(day) > 0,
+      joinsBefore: done && column > 0 && day.day > 1 && isDone(day.addDays(-1)),
+      joinsAfter:
+          done && column < 6 && day.day < last && isDone(day.addDays(1)),
+      isToday: day == _today,
+      label: '$name, ${done ? l10n.habitStateDone : l10n.habitStateNotDone}',
+      onTap: canMark
+          ? () => unawaited(markHabitDay(context, habit, day))
+          : null,
+    );
   }
 }

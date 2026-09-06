@@ -1660,11 +1660,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String habitDayShare(String day, int done, int total) {
-    return '$day, сделано $done из $total';
-  }
-
-  @override
   String get copiedToClipboard => 'Скопировано в буфер обмена';
 
   @override
@@ -3002,4 +2997,17 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get findGroupHint => 'Название или ссылка';
+
+  @override
+  String habitDaysDone(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$done из $total дня',
+      many: '$done из $total дней',
+      few: '$done из $total дней',
+      one: '$done из $total дня',
+    );
+    return '$_temp0';
+  }
 }

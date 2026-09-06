@@ -102,7 +102,7 @@ can follow courses, so studying them counts for it.
   not miss the days between. The streak goes on when days turn into weeks or back.
 - A cycle of work and rest days can no longer be made, one made before keeps running until
   another frequency is chosen.
-- The calendar in the header shows how much of each day was done.
+- The calendar in the header shows the done days of one habit by month, and marks any earlier day.
 
 A habit deleted on one device disappears on the others. A habit that 1.0.3 deleted is gone from
 the server only, so a device that still shows it brings it back when it is edited there.

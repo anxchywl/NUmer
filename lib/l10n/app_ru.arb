@@ -773,20 +773,6 @@
       }
     }
   },
-  "habitDayShare": "{day}, сделано {done} из {total}",
-  "@habitDayShare": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "copiedToClipboard": "Скопировано в буфер обмена",
   "connectionsTabLabel": "Люди",
   "addPersonTitle": "Добавить человека",
@@ -1694,5 +1680,6 @@
   "deleteAccountPassword": "Введите пароль",
   "settingsCountOn": "Включено: {count}",
   "join": "Вступить",
-  "findGroupHint": "Название или ссылка"
+  "findGroupHint": "Название или ссылка",
+  "habitDaysDone": "{total, plural, one{{done} из {total} дня} few{{done} из {total} дней} many{{done} из {total} дней} other{{done} из {total} дня}}"
 }

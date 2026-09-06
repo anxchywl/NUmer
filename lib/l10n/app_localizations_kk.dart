@@ -1590,11 +1590,6 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String habitDayShare(String day, int done, int total) {
-    return '$day, $total ішінен $done орындалды';
-  }
-
-  @override
   String get copiedToClipboard => 'Алмасу буферіне көшірілді';
 
   @override
@@ -2904,4 +2899,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get findGroupHint => 'Атауы немесе сілтеме';
+
+  @override
+  String habitDaysDone(int done, int total) {
+    return '$total күннің $done';
+  }
 }

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
@@ -9,6 +11,7 @@ class SwipeRow extends StatefulWidget {
     required this.children,
     this.spacing = 0,
     this.side = 0,
+    this.isCentred = false,
   });
 
   final int selected;
@@ -17,6 +20,9 @@ class SwipeRow extends StatefulWidget {
 
   // the margin inside a row as wide as its sheet, without it the sheet has one
   final double side;
+
+  // in the middle while all of them fit
+  final bool isCentred;
 
   @override
   State<SwipeRow> createState() => _SwipeRowState();
@@ -60,21 +66,29 @@ class _SwipeRowState extends State<SwipeRow> {
       });
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
+  Widget build(BuildContext context) => widget.isCentred
+      ? LayoutBuilder(builder: (_, box) => _line(box.maxWidth))
+      : _line(0);
+
+  Widget _line(double room) => SingleChildScrollView(
     controller: _scroll,
     scrollDirection: Axis.horizontal,
     // runs on to the edges of the sheet
     clipBehavior: Clip.none,
     padding: EdgeInsets.symmetric(horizontal: widget.side),
-    child: Row(
-      spacing: widget.spacing,
-      children: [
-        for (final (index, child) in widget.children.indexed)
-          KeyedSubtree(
-            key: index == widget.selected ? _chosen : null,
-            child: child,
-          ),
-      ],
+    child: ConstrainedBox(
+      constraints: BoxConstraints(minWidth: max(0, room - 2 * widget.side)),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: widget.spacing,
+        children: [
+          for (final (index, child) in widget.children.indexed)
+            KeyedSubtree(
+              key: index == widget.selected ? _chosen : null,
+              child: child,
+            ),
+        ],
+      ),
     ),
   );
 }

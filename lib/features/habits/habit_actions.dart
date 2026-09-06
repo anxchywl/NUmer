@@ -10,6 +10,7 @@ import 'data/habit_service.dart';
 import 'habit_dates.dart';
 import 'habit_editing.dart';
 import 'models/habit.dart';
+import 'models/habit_progress.dart';
 import 'screens/add_habit_sheet.dart';
 import 'screens/edit_habit_sheet.dart';
 import 'screens/habit_calendar_sheet.dart';
@@ -41,6 +42,21 @@ Future<void> toggleHabit(
       initialValue: logged,
     ),
   );
+}
+
+// an empty day becomes done at once, an amount already there is never lost to a tap
+Future<void> markHabitDay(
+  BuildContext context,
+  Habit habit,
+  DateTime day,
+) async {
+  final then = habit.asOf(day);
+  final target = then.targetValue;
+  if (then.type == HabitType.yesNo || then.amountOn(day) > 0 || target <= 0) {
+    return toggleHabit(context, habit, day);
+  }
+  HapticFeedback.lightImpact();
+  await logHabit(context, habit, day, target);
 }
 
 // writes the whole amount of a day, zero takes the day back

@@ -1627,11 +1627,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String habitDayShare(String day, int done, int total) {
-    return '$day, $done of $total done';
-  }
-
-  @override
   String get copiedToClipboard => 'Copied to clipboard';
 
   @override
@@ -2947,4 +2942,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get findGroupHint => 'Group name or invite link';
+
+  @override
+  String habitDaysDone(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$done of $total days',
+      one: '$done of $total day',
+    );
+    return '$_temp0';
+  }
 }

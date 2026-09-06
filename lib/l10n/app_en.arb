@@ -900,20 +900,6 @@
       }
     }
   },
-  "habitDayShare": "{day}, {done} of {total} done",
-  "@habitDayShare": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "copiedToClipboard": "Copied to clipboard",
   "sessionNotificationTitle": "Session reminder",
   "sessionNotificationBody": "It is time for your {name} session.",
@@ -1777,5 +1763,16 @@
     }
   },
   "join": "Join",
-  "findGroupHint": "Group name or invite link"
+  "findGroupHint": "Group name or invite link",
+  "habitDaysDone": "{total, plural, one{{done} of {total} day} other{{done} of {total} days}}",
+  "@habitDaysDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

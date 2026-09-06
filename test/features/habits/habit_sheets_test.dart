@@ -281,24 +281,44 @@ void main() {
   });
 
   group('calendar', () {
-    testWidgets('lists a chosen day with its states', (tester) async {
-      await pumpHabits(
-        tester,
-        MemoryHabits([
-          make('Read', days: {key(): 1}),
-          water(5),
-          make('Gym'),
-        ]),
-      );
-      await tap(tester, find.byTooltip('Calendar'));
-      Finder state(String text) => find.descendant(
-        of: find.byType(HabitCalendarSheet),
-        matching: find.text(text),
-      );
+    Finder today() => find
+        .descendant(
+          of: find.byType(HabitCalendarSheet),
+          matching: find.text('${DateTime.now().day}'),
+        )
+        .hitTestable();
 
-      expect(state('1 of 3'), findsOneWidget);
-      expect(state('5 of 8 glasses'), findsOneWidget);
-      expect(state('Not done'), findsOneWidget);
+    testWidgets('a tap marks a day of the chosen habit', (tester) async {
+      final habits = MemoryHabits([make('Read'), make('Gym')]);
+      await pumpHabits(tester, habits);
+      await tap(tester, find.byTooltip('Calendar'));
+      await tap(
+        tester,
+        find.descendant(
+          of: find.byType(HabitCalendarSheet),
+          matching: find.text('Gym'),
+        ),
+      );
+      await tap(tester, today());
+      expect(habits.named('Gym').last7[key()], 1);
+      expect(habits.named('Read').last7, isEmpty);
+
+      await tap(tester, today());
+      expect(habits.named('Gym').last7[key()] ?? 0, 0);
+    });
+
+    testWidgets('an amount is filled at once and never thrown away', (
+      tester,
+    ) async {
+      final habits = MemoryHabits([water()]);
+      await pumpHabits(tester, habits);
+      await tap(tester, find.byTooltip('Calendar'));
+      await tap(tester, today());
+      expect(habits.named('Water').last7[key()], 8);
+
+      await tap(tester, today());
+      expect(habits.named('Water').last7[key()], 8);
+      expect(find.byType(HabitLoggingSheet), findsOneWidget);
     });
 
     testWidgets('has no month after this one', (tester) async {

@@ -2956,12 +2956,6 @@ abstract class AppLocalizations {
   /// **'Icon {index}'**
   String habitIconNumber(int index);
 
-  /// No description provided for @habitDayShare.
-  ///
-  /// In en, this message translates to:
-  /// **'{day}, {done} of {total} done'**
-  String habitDayShare(String day, int done, int total);
-
   /// No description provided for @copiedToClipboard.
   ///
   /// In en, this message translates to:
@@ -5043,6 +5037,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Group name or invite link'**
   String get findGroupHint;
+
+  /// No description provided for @habitDaysDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, one{{done} of {total} day} other{{done} of {total} days}}'**
+  String habitDaysDone(int done, int total);
 }
 
 class _AppLocalizationsDelegate

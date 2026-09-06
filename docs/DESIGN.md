@@ -588,6 +588,10 @@ One scrolling page under the tab header, with add and the calendar as actions.
 - No habits, and nothing due on a day, are one short text in the middle of the free space.
 - Details, calendar, logging, edit and the create steps are sheets of at most 80% of the screen
   with a small handle. Steps slide sideways inside one sheet. Back returns to the step before.
+- The calendar shows one habit at a time: a swipable line of names underlined in their colours, the
+  month as the title between arrows, how many days were done, and the days joined in the habit
+  colour where they follow each other. Months are swiped. A tap marks an empty day as done or
+  clears a yes or no day; a day with an amount opens the logging sheet. The height stays the same.
 - The details have only the name, a pen, the day and the week. The pen turns the sheet into the edit
   form in place: contents fade, the height follows. Back returns the same way.
 - The edit form has the name, the categories, the goal and the courses in place. Tracking,

@@ -836,20 +836,6 @@
       }
     }
   },
-  "habitDayShare": "{day}, {total} ішінен {done} орындалды",
-  "@habitDayShare": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "copiedToClipboard": "Алмасу буферіне көшірілді",
   "connectionsTabLabel": "Адамдар",
   "addPersonTitle": "Адам қосу",
@@ -1756,5 +1742,6 @@
   "deleteAccountPassword": "Құпиясөзді енгізіңіз",
   "settingsCountOn": "Қосулы: {count}",
   "join": "Қосылу",
-  "findGroupHint": "Атауы немесе сілтеме"
+  "findGroupHint": "Атауы немесе сілтеме",
+  "habitDaysDone": "{total} күннің {done}"
 }

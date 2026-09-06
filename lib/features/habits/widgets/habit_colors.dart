@@ -8,6 +8,9 @@ import '../models/habit_category.dart';
 // the least contrast of an icon with its tint
 const _readable = 2.2;
 
+// the least contrast of a bold number with its circle
+const _legible = 3.0;
+
 bool _isDark(ColorScheme scheme) => scheme.brightness == Brightness.dark;
 
 // the soft disc behind the icon of a habit
@@ -43,6 +46,14 @@ Color habitMark(ColorScheme scheme, Color color) {
   final light = _isDark(scheme) ? scheme.onSurface : scheme.surface;
   final dark = _isDark(scheme) ? scheme.surface : scheme.onSurface;
   return color.computeLuminance() > 0.6 ? dark : light;
+}
+
+// a number needs more contrast than an icon, so a middle colour takes the dark one
+Color habitDigit(ColorScheme scheme, Color fill) {
+  final mark = habitMark(scheme, fill);
+  if (_contrast(mark, fill) >= _legible) return mark;
+  final other = mark == scheme.surface ? scheme.onSurface : scheme.surface;
+  return _contrast(other, fill) > _contrast(mark, fill) ? other : mark;
 }
 
 IconData habitIcon(Habit habit) => storedIcon(
