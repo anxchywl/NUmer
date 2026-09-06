@@ -952,48 +952,6 @@ abstract class AppLocalizations {
   /// **'Create a group'**
   String get createGroupTitle;
 
-  /// No description provided for @createGroupHeading.
-  ///
-  /// In en, this message translates to:
-  /// **'Start a community'**
-  String get createGroupHeading;
-
-  /// No description provided for @createGroupNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Create a space for your friends or classmates to study together'**
-  String get createGroupNote;
-
-  /// No description provided for @createGroupDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Group details'**
-  String get createGroupDetails;
-
-  /// No description provided for @createGroupAbout.
-  ///
-  /// In en, this message translates to:
-  /// **'What is this group about?'**
-  String get createGroupAbout;
-
-  /// No description provided for @createGroupPrivacy.
-  ///
-  /// In en, this message translates to:
-  /// **'Privacy settings'**
-  String get createGroupPrivacy;
-
-  /// No description provided for @createGroupAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Create community'**
-  String get createGroupAction;
-
-  /// No description provided for @createGroupDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Group created'**
-  String get createGroupDone;
-
   /// No description provided for @createGroupFailed.
   ///
   /// In en, this message translates to:
@@ -4678,18 +4636,6 @@ abstract class AppLocalizations {
   /// **'Private group'**
   String get privateGroup;
 
-  /// No description provided for @visibilityPublicNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Anyone can find and join it.'**
-  String get visibilityPublicNote;
-
-  /// No description provided for @visibilityPrivateNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Only people with your invite link can join.'**
-  String get visibilityPrivateNote;
-
   /// No description provided for @removeMemberInvite.
   ///
   /// In en, this message translates to:
@@ -4707,12 +4653,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You will need an invite to come back.'**
   String get leavePrivateGroupMessage;
-
-  /// No description provided for @groupLeft.
-  ///
-  /// In en, this message translates to:
-  /// **'You left {name}'**
-  String groupLeft(String name);
 
   /// No description provided for @groupDeleted.
   ///

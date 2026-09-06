@@ -472,28 +472,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createGroupTitle => 'Create a group';
 
   @override
-  String get createGroupHeading => 'Start a community';
-
-  @override
-  String get createGroupNote =>
-      'Create a space for your friends or classmates to study together';
-
-  @override
-  String get createGroupDetails => 'Group details';
-
-  @override
-  String get createGroupAbout => 'What is this group about?';
-
-  @override
-  String get createGroupPrivacy => 'Privacy settings';
-
-  @override
-  String get createGroupAction => 'Create community';
-
-  @override
-  String get createGroupDone => 'Group created';
-
-  @override
   String get createGroupFailed => 'Could not create the group. Try again.';
 
   @override
@@ -2739,13 +2717,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privateGroup => 'Private group';
 
   @override
-  String get visibilityPublicNote => 'Anyone can find and join it.';
-
-  @override
-  String get visibilityPrivateNote =>
-      'Only people with your invite link can join.';
-
-  @override
   String get removeMemberInvite => 'The invite link will be replaced.';
 
   @override
@@ -2754,11 +2725,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get leavePrivateGroupMessage =>
       'You will need an invite to come back.';
-
-  @override
-  String groupLeft(String name) {
-    return 'You left $name';
-  }
 
   @override
   String get groupDeleted => 'Group deleted';

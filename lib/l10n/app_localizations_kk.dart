@@ -472,28 +472,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get createGroupTitle => 'Топ құру';
 
   @override
-  String get createGroupHeading => 'Қауымдастық құрыңыз';
-
-  @override
-  String get createGroupNote =>
-      'Достарыңыз бен курстастарыңыз бірге оқитын орын';
-
-  @override
-  String get createGroupDetails => 'Топ туралы';
-
-  @override
-  String get createGroupAbout => 'Бұл топ не туралы?';
-
-  @override
-  String get createGroupPrivacy => 'Құпиялылық';
-
-  @override
-  String get createGroupAction => 'Қауымдастық құру';
-
-  @override
-  String get createGroupDone => 'Топ құрылды';
-
-  @override
   String get createGroupFailed =>
       'Топты құру мүмкін болмады. Қайталап көріңіз.';
 
@@ -2696,13 +2674,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get privateGroup => 'Жабық топ';
 
   @override
-  String get visibilityPublicNote => 'Кез келген адам тауып, қосыла алады.';
-
-  @override
-  String get visibilityPrivateNote =>
-      'Тек сіздің сілтемеңізбен қосылуға болады.';
-
-  @override
   String get removeMemberInvite => 'Шақыру сілтемесі ауыстырылады.';
 
   @override
@@ -2711,11 +2682,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get leavePrivateGroupMessage => 'Қайту үшін шақыру керек болады.';
-
-  @override
-  String groupLeft(String name) {
-    return 'Сіз «$name» тобынан шықтыңыз';
-  }
 
   @override
   String get groupDeleted => 'Топ жойылды';

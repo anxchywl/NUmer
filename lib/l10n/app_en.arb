@@ -251,13 +251,6 @@
   },
   "createGroup": "Create group",
   "createGroupTitle": "Create a group",
-  "createGroupHeading": "Start a community",
-  "createGroupNote": "Create a space for your friends or classmates to study together",
-  "createGroupDetails": "Group details",
-  "createGroupAbout": "What is this group about?",
-  "createGroupPrivacy": "Privacy settings",
-  "createGroupAction": "Create community",
-  "createGroupDone": "Group created",
   "createGroupFailed": "Could not create the group. Try again.",
   "joinGroup": "Join group",
   "groupName": "Group name",
@@ -1651,19 +1644,9 @@
   "inviteSignIn": "Sign in to open your invite",
   "publicGroup": "Public group",
   "privateGroup": "Private group",
-  "visibilityPublicNote": "Anyone can find and join it.",
-  "visibilityPrivateNote": "Only people with your invite link can join.",
   "removeMemberInvite": "The invite link will be replaced.",
   "leavePublicGroupMessage": "You can join again at any time.",
   "leavePrivateGroupMessage": "You will need an invite to come back.",
-  "groupLeft": "You left {name}",
-  "@groupLeft": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "groupDeleted": "Group deleted",
   "courseCompleted": "Completed",
   "courseInProgress": "In progress",

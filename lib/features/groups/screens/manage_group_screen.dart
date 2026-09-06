@@ -161,7 +161,6 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
     final l10n = AppLocalizations.of(context)!;
     final service = context.read<GroupService>();
     if (!await _confirm(l10n, end) || !mounted || _ending != null) return;
-    final name = _group?.name ?? '';
     final under = Navigator.of(context).context;
     setState(() => _ending = end);
     try {
@@ -172,11 +171,9 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
         await service.deleteGroup(widget.groupId);
       }
       if (mounted) closeGroupsPage(context);
-      if (under.mounted) {
-        showAppMessage(
-          under,
-          isGone ? l10n.groupDeleted : l10n.groupLeft(name),
-        );
+      // leaving speaks for itself, a group that went with it does not
+      if (isGone && under.mounted) {
+        showAppMessage(under, l10n.groupDeleted);
       }
     } on Object {
       if (!mounted) return;

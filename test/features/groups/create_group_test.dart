@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart' hide group;
 import 'package:numer_app/features/groups/groups.dart';
-import 'package:numer_app/features/groups/widgets/group_button.dart';
+import 'package:numer_app/shared/widgets/sheet_bar.dart';
 
 import 'groups_harness.dart';
 
@@ -13,44 +13,43 @@ Future<FakeGroups> _open(WidgetTester tester) async {
   return groups;
 }
 
-final _create = find.byType(GroupButton).last;
+final _create = find.descendant(
+  of: find.byType(CreateGroupSheet),
+  matching: find.byTooltip('Create group'),
+);
+
+bool _isReady(WidgetTester tester) =>
+    tester.widget<SheetBarAction>(find.byType(SheetBarAction)).onPressed !=
+    null;
 
 void main() {
   testWidgets('a public group needs only a name', (tester) async {
     final groups = await _open(tester);
-    await tester.tap(_create);
-    await settle(tester);
-    expect(groups.calls, isEmpty);
-    expect(find.text('Enter a name for your group'), findsOneWidget);
-
-    await tester.enterText(find.byType(TextField).first, 'Chess 7');
+    expect(_isReady(tester), isFalse);
+    await tester.enterText(find.byType(TextField).at(1), ' ');
     await tester.pump();
-    expect(find.text('Enter a name for your group'), findsNothing);
+    expect(_isReady(tester), isFalse);
+
+    await tester.enterText(find.byType(TextField).at(1), 'Chess 7');
+    await tester.pump();
     await tester.tap(_create);
     await settle(tester);
 
     expect(groups.calls, ['create Chess 7||public']);
-    expect(find.byType(CreateGroupScreen), findsNothing);
-    await tester.pump(const Duration(seconds: 6));
   });
 
-  testWidgets('a private group needs no code and goes on to its link', (
-    tester,
-  ) async {
+  testWidgets('the sheet turns into the link of the new group', (tester) async {
     final groups = await _open(tester);
-    expect(find.text('Anyone can find and join it.'), findsOneWidget);
-    await tester.enterText(find.byType(TextField).first, 'Chess');
+    await tester.enterText(find.byType(TextField).at(1), 'Chess');
     await tester.tap(find.text('Private'));
     await settle(tester);
-    expect(
-      find.text('Only people with your invite link can join.'),
-      findsOneWidget,
-    );
     await tester.tap(_create);
     await settle(tester);
 
     expect(groups.calls, ['create Chess||private']);
-    expect(find.byType(CreateGroupScreen), findsNothing);
+    expect(find.byType(CreateGroupSheet), findsOneWidget);
+    expect(find.text('Create a group'), findsNothing);
+    expect(find.text('Invite friends'), findsOneWidget);
     expect(find.text('numer.web.app/g/k7Qm2XpA'), findsOneWidget);
     expect(find.byTooltip('Replace link'), findsOneWidget);
   });
@@ -58,12 +57,28 @@ void main() {
   testWidgets('a failure keeps the form', (tester) async {
     final groups = await _open(tester);
     groups.failure = StateError('internal');
-    await tester.enterText(find.byType(TextField).first, 'Chess');
+    await tester.enterText(find.byType(TextField).at(1), 'Chess');
+    await tester.pump();
     await tester.tap(_create);
     await settle(tester);
 
     expect(find.text('Could not create the group. Try again.'), findsOneWidget);
     expect(find.text('Chess'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 6));
+    expect(_isReady(tester), isTrue);
+  });
+
+  testWidgets('only the active field stays while typing', (tester) async {
+    await _open(tester);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.tap(find.byType(TextField).at(1));
+    await settle(tester);
+
+    expect(find.textContaining('Group name  '), findsOneWidget);
+    expect(find.textContaining('Description  '), findsNothing);
+    expect(find.text('Public'), findsNothing);
+    await tester.tap(find.text('Done'));
+    await settle(tester);
+    expect(find.textContaining('Description  '), findsOneWidget);
   });
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
+import 'package:numer_app/l10n/app_localizations.dart';
+
 const _target = 48.0;
 const _iconSize = 28.0;
 const _disabledAlpha = 0.38;
@@ -72,17 +74,32 @@ class SheetBarAction extends StatelessWidget {
     required this.tooltip,
     required this.onPressed,
     this.isDestructive = false,
+    this.isLoading = false,
   });
 
   final IconData icon;
   final String tooltip;
   final VoidCallback? onPressed;
   final bool isDestructive;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final color = isDestructive ? colors.error : colors.primary;
+    if (isLoading) {
+      return SizedBox.square(
+        dimension: _target,
+        child: Center(
+          child: NumerButtonChild(
+            label: '',
+            loading: true,
+            loadingHint:
+                '$tooltip, ${AppLocalizations.of(context)!.loadingHint}',
+          ),
+        ),
+      );
+    }
     return NumerIconAction(
       tooltip: tooltip,
       onPressed: onPressed,

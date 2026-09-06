@@ -11,7 +11,7 @@ import 'package:numer_app/shared/widgets/app_toast.dart';
 
 import '../data/group_service.dart';
 import '../models/group.dart';
-import '../screens/create_group_screen.dart';
+import 'create_group_sheet.dart';
 import 'form/group_field.dart';
 import 'group_button.dart';
 import 'join_error_text.dart';
@@ -70,10 +70,7 @@ class _FindGroupState extends State<FindGroup> {
 
   void _create() {
     if (ModalRoute.of(context)?.isCurrent == false) return;
-    Navigator.of(
-      context,
-      rootNavigator: true,
-    ).push(MaterialPageRoute<void>(builder: (_) => const CreateGroupScreen()));
+    unawaited(showCreateGroupSheet(context));
   }
 
   Future<void> _join(Group group) async {

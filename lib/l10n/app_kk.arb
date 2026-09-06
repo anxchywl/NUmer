@@ -244,13 +244,6 @@
   },
   "createGroup": "Топ құру",
   "createGroupTitle": "Топ құру",
-  "createGroupHeading": "Қауымдастық құрыңыз",
-  "createGroupNote": "Достарыңыз бен курстастарыңыз бірге оқитын орын",
-  "createGroupDetails": "Топ туралы",
-  "createGroupAbout": "Бұл топ не туралы?",
-  "createGroupPrivacy": "Құпиялылық",
-  "createGroupAction": "Қауымдастық құру",
-  "createGroupDone": "Топ құрылды",
   "createGroupFailed": "Топты құру мүмкін болмады. Қайталап көріңіз.",
   "joinGroup": "Топқа қосылу",
   "groupName": "Топ атауы",
@@ -1637,19 +1630,9 @@
   "inviteSignIn": "Шақыруды ашу үшін кіріңіз",
   "publicGroup": "Ашық топ",
   "privateGroup": "Жабық топ",
-  "visibilityPublicNote": "Кез келген адам тауып, қосыла алады.",
-  "visibilityPrivateNote": "Тек сіздің сілтемеңізбен қосылуға болады.",
   "removeMemberInvite": "Шақыру сілтемесі ауыстырылады.",
   "leavePublicGroupMessage": "Кез келген уақытта қайта қосыла аласыз.",
   "leavePrivateGroupMessage": "Қайту үшін шақыру керек болады.",
-  "groupLeft": "Сіз «{name}» тобынан шықтыңыз",
-  "@groupLeft": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "groupDeleted": "Топ жойылды",
   "courseCompleted": "Аяқталған",
   "courseInProgress": "Оқылуда",

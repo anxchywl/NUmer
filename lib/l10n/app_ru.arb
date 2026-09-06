@@ -206,13 +206,6 @@
   "semester": "Семестр, {weeks} недель",
   "createGroup": "Создать группу",
   "createGroupTitle": "Создать группу",
-  "createGroupHeading": "Создайте сообщество",
-  "createGroupNote": "Место, где друзья и однокурсники занимаются вместе",
-  "createGroupDetails": "О группе",
-  "createGroupAbout": "О чём эта группа?",
-  "createGroupPrivacy": "Приватность",
-  "createGroupAction": "Создать сообщество",
-  "createGroupDone": "Группа создана",
   "createGroupFailed": "Не удалось создать группу. Попробуйте ещё раз.",
   "joinGroup": "Присоединиться",
   "groupName": "Название группы",
@@ -1575,19 +1568,9 @@
   "inviteSignIn": "Войдите, чтобы открыть приглашение",
   "publicGroup": "Публичная группа",
   "privateGroup": "Приватная группа",
-  "visibilityPublicNote": "Найти и вступить может любой.",
-  "visibilityPrivateNote": "Вступить можно только по вашей ссылке.",
   "removeMemberInvite": "Ссылка-приглашение будет заменена.",
   "leavePublicGroupMessage": "Вернуться можно в любой момент.",
   "leavePrivateGroupMessage": "Чтобы вернуться, понадобится приглашение.",
-  "groupLeft": "Вы вышли из группы «{name}»",
-  "@groupLeft": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "groupDeleted": "Группа удалена",
   "courseCompleted": "Завершён",
   "courseInProgress": "В процессе",

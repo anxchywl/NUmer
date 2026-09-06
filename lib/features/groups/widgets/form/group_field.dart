@@ -23,6 +23,7 @@ InputDecoration groupFieldDecoration(
   String? error,
   String? helper,
   IconData? icon,
+  bool isOnSheet = false,
 }) {
   final theme = Theme.of(context);
   final scheme = theme.colorScheme;
@@ -38,7 +39,7 @@ InputDecoration groupFieldDecoration(
     floatingLabelBehavior: FloatingLabelBehavior.always,
     prefixIcon: icon == null ? null : Icon(icon),
     filled: true,
-    fillColor: scheme.surfaceContainerLow,
+    fillColor: isOnSheet ? scheme.surface : scheme.surfaceContainerLow,
     contentPadding: const EdgeInsets.symmetric(
       horizontal: NumerSpace.lg,
       vertical: 14,
@@ -94,6 +95,9 @@ class GroupTextField extends StatelessWidget {
     this.maxLines = 1,
     this.capitalization = TextCapitalization.none,
     this.error,
+    this.focusNode,
+    this.onSubmitted,
+    this.isOnSheet = false,
   });
 
   final String label;
@@ -105,6 +109,11 @@ class GroupTextField extends StatelessWidget {
   final int maxLines;
   final TextCapitalization capitalization;
   final String? error;
+  final FocusNode? focusNode;
+
+  // the way on to the next field
+  final VoidCallback? onSubmitted;
+  final bool isOnSheet;
 
   @override
   Widget build(BuildContext context) {
@@ -125,6 +134,9 @@ class GroupTextField extends StatelessWidget {
           label: label,
           child: TextField(
             controller: controller,
+            focusNode: focusNode,
+            textInputAction: onSubmitted == null ? null : TextInputAction.next,
+            onEditingComplete: onSubmitted,
             enabled: enabled,
             maxLength: maxLength,
             minLines: maxLines,
@@ -139,6 +151,7 @@ class GroupTextField extends StatelessWidget {
               context,
               hint: hint,
               error: error,
+              isOnSheet: isOnSheet,
             ).copyWith(counterText: ''),
           ),
         ),

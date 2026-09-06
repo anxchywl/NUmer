@@ -155,7 +155,7 @@ void main() {
     expect(groups.calls, ['leave']);
     expect(find.byType(ManageGroupScreen), findsNothing);
     expect(find.text('under'), findsOneWidget);
-    expect(find.text('You left Calc study squad'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
     await tester.pump(const Duration(seconds: 6));
   });
 
@@ -225,7 +225,7 @@ void main() {
     );
     await _choose(tester, 'Leave');
     expect(groups.calls, ['leave']);
-    expect(find.text('You left Calc study squad'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
     await tester.pump(const Duration(seconds: 6));
   });
 
