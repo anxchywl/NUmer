@@ -50,6 +50,7 @@ FakeGroups _group({
 
 final _name = find.byType(TextField).first;
 final _save = find.byTooltip('Save changes');
+final _delete = find.byTooltip('Delete group');
 
 Future<void> _hold(WidgetTester tester, String name) async {
   await tester.longPress(find.text(name));
@@ -145,6 +146,7 @@ void main() {
     await settle(tester);
     expect(find.text('Remove member'), findsNothing);
     expect(find.text('Delete group'), findsNothing);
+    expect(_delete, findsNothing);
 
     await tester.tap(find.text('Leave group'));
     await settle(tester);
@@ -153,7 +155,7 @@ void main() {
     expect(groups.calls, ['leave']);
     expect(find.byType(ManageGroupScreen), findsNothing);
     expect(find.text('under'), findsOneWidget);
-    expect(find.text('You left Calc study squad'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
     await tester.pump(const Duration(seconds: 6));
   });
 
@@ -223,7 +225,7 @@ void main() {
     );
     await _choose(tester, 'Leave');
     expect(groups.calls, ['leave']);
-    expect(find.text('You left Calc study squad'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
     await tester.pump(const Duration(seconds: 6));
   });
 
@@ -233,6 +235,7 @@ void main() {
     await _open(tester, groups);
     expect(find.text('Leave group'), findsNothing);
     expect(find.text('Delete group'), findsOneWidget);
+    expect(_delete, findsNothing);
 
     groups.people.value = [
       groupMember('me', GroupRole.admin),
@@ -240,6 +243,8 @@ void main() {
     ];
     await settle(tester);
     expect(find.text('Leave group'), findsOneWidget);
+    expect(find.text('Delete group'), findsNothing);
+    expect(_delete, findsOneWidget);
   });
 
   testWidgets('leaving as the last one says the group is gone', (tester) async {
@@ -264,7 +269,7 @@ void main() {
       groupMember('tim'),
     ];
     await settle(tester);
-    expect(find.text('Delete group'), findsOneWidget);
+    expect(_delete, findsOneWidget);
     await _hold(tester, 'Timur');
     expect(find.text('Make admin'), findsOneWidget);
   });
@@ -303,7 +308,7 @@ void main() {
   ) async {
     final groups = _group()..answer = Completer();
     await _open(tester, groups);
-    await tester.tap(find.text('Delete group'));
+    await tester.tap(_delete);
     await settle(tester);
     await tester.tap(find.text('Delete'));
     await settle(tester);
@@ -326,13 +331,13 @@ void main() {
   ) async {
     final groups = _group()..failure = StateError('internal');
     await _open(tester, groups);
-    await tester.tap(find.text('Delete group'));
+    await tester.tap(_delete);
     await settle(tester);
     await tester.tap(find.text('Delete'));
     await settle(tester);
 
     expect(find.text('Could not delete the group. Try again.'), findsOneWidget);
-    expect(find.text('Delete group'), findsOneWidget);
+    expect(_delete, findsOneWidget);
     await tester.pump(const Duration(seconds: 6));
   });
 
@@ -343,7 +348,7 @@ void main() {
       ..answer = Completer()
       ..failure = StateError('deadline');
     await _open(tester, groups);
-    await tester.tap(find.text('Delete group'));
+    await tester.tap(_delete);
     await settle(tester);
     await tester.tap(find.text('Delete'));
     await settle(tester);

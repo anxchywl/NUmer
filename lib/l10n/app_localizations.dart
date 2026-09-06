@@ -952,48 +952,6 @@ abstract class AppLocalizations {
   /// **'Create a group'**
   String get createGroupTitle;
 
-  /// No description provided for @createGroupHeading.
-  ///
-  /// In en, this message translates to:
-  /// **'Start a community'**
-  String get createGroupHeading;
-
-  /// No description provided for @createGroupNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Create a space for your friends or classmates to study together'**
-  String get createGroupNote;
-
-  /// No description provided for @createGroupDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Group details'**
-  String get createGroupDetails;
-
-  /// No description provided for @createGroupAbout.
-  ///
-  /// In en, this message translates to:
-  /// **'What is this group about?'**
-  String get createGroupAbout;
-
-  /// No description provided for @createGroupPrivacy.
-  ///
-  /// In en, this message translates to:
-  /// **'Privacy settings'**
-  String get createGroupPrivacy;
-
-  /// No description provided for @createGroupAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Create community'**
-  String get createGroupAction;
-
-  /// No description provided for @createGroupDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Group created'**
-  String get createGroupDone;
-
   /// No description provided for @createGroupFailed.
   ///
   /// In en, this message translates to:
@@ -1117,7 +1075,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'You are not in a group yet'**
+  /// **'No group yet'**
   String get groupsEmpty;
 
   /// No description provided for @publicGroupsEmpty.
@@ -1150,23 +1108,11 @@ abstract class AppLocalizations {
   /// **'Find a group'**
   String get findPublicGroupHint;
 
-  /// No description provided for @searchResults.
-  ///
-  /// In en, this message translates to:
-  /// **'Search results'**
-  String get searchResults;
-
   /// No description provided for @joinedSuccessfully.
   ///
   /// In en, this message translates to:
   /// **'You joined the group'**
   String get joinedSuccessfully;
-
-  /// No description provided for @publicGroups.
-  ///
-  /// In en, this message translates to:
-  /// **'Public groups'**
-  String get publicGroups;
 
   /// No description provided for @joinLimitReached.
   ///
@@ -1179,12 +1125,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not join the group. Try again.'**
   String get joinError;
-
-  /// No description provided for @noDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'No description provided'**
-  String get noDescription;
 
   /// No description provided for @membersCount.
   ///
@@ -4678,18 +4618,6 @@ abstract class AppLocalizations {
   /// **'Private group'**
   String get privateGroup;
 
-  /// No description provided for @visibilityPublicNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Anyone can find and join it.'**
-  String get visibilityPublicNote;
-
-  /// No description provided for @visibilityPrivateNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Only people with your invite link can join.'**
-  String get visibilityPrivateNote;
-
   /// No description provided for @removeMemberInvite.
   ///
   /// In en, this message translates to:
@@ -4707,12 +4635,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You will need an invite to come back.'**
   String get leavePrivateGroupMessage;
-
-  /// No description provided for @groupLeft.
-  ///
-  /// In en, this message translates to:
-  /// **'You left {name}'**
-  String groupLeft(String name);
 
   /// No description provided for @groupDeleted.
   ///
@@ -5083,7 +5005,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountBody.
   ///
   /// In en, this message translates to:
-  /// **'Your sessions, courses, grades, habits, listings and bookings are deleted for good, and so are the groups you created.'**
+  /// **'Your sessions, courses, grades, habits, listings and bookings are deleted for good. A group you own goes to another admin or member.'**
   String get deleteAccountBody;
 
   /// No description provided for @deleteAccountHold.
@@ -5109,6 +5031,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} on'**
   String settingsCountOn(int count);
+
+  /// No description provided for @join.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get join;
+
+  /// No description provided for @findGroupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Group name or invite link'**
+  String get findGroupHint;
 }
 
 class _AppLocalizationsDelegate

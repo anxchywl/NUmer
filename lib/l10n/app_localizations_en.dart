@@ -472,28 +472,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createGroupTitle => 'Create a group';
 
   @override
-  String get createGroupHeading => 'Start a community';
-
-  @override
-  String get createGroupNote =>
-      'Create a space for your friends or classmates to study together';
-
-  @override
-  String get createGroupDetails => 'Group details';
-
-  @override
-  String get createGroupAbout => 'What is this group about?';
-
-  @override
-  String get createGroupPrivacy => 'Privacy settings';
-
-  @override
-  String get createGroupAction => 'Create community';
-
-  @override
-  String get createGroupDone => 'Group created';
-
-  @override
   String get createGroupFailed => 'Could not create the group. Try again.';
 
   @override
@@ -559,7 +537,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noSearchResults => 'No groups found';
 
   @override
-  String get groupsEmpty => 'You are not in a group yet';
+  String get groupsEmpty => 'No group yet';
 
   @override
   String get publicGroupsEmpty => 'No public groups yet';
@@ -578,13 +556,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get findPublicGroupHint => 'Find a group';
 
   @override
-  String get searchResults => 'Search results';
-
-  @override
   String get joinedSuccessfully => 'You joined the group';
-
-  @override
-  String get publicGroups => 'Public groups';
 
   @override
   String get joinLimitReached =>
@@ -592,9 +564,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get joinError => 'Could not join the group. Try again.';
-
-  @override
-  String get noDescription => 'No description provided';
 
   @override
   String membersCount(int count) {
@@ -2739,13 +2708,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privateGroup => 'Private group';
 
   @override
-  String get visibilityPublicNote => 'Anyone can find and join it.';
-
-  @override
-  String get visibilityPrivateNote =>
-      'Only people with your invite link can join.';
-
-  @override
   String get removeMemberInvite => 'The invite link will be replaced.';
 
   @override
@@ -2754,11 +2716,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get leavePrivateGroupMessage =>
       'You will need an invite to come back.';
-
-  @override
-  String groupLeft(String name) {
-    return 'You left $name';
-  }
 
   @override
   String get groupDeleted => 'Group deleted';
@@ -2969,7 +2926,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'Your sessions, courses, grades, habits, listings and bookings are deleted for good, and so are the groups you created.';
+      'Your sessions, courses, grades, habits, listings and bookings are deleted for good. A group you own goes to another admin or member.';
 
   @override
   String get deleteAccountHold => 'Hold to delete';
@@ -2984,4 +2941,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsCountOn(int count) {
     return '$count on';
   }
+
+  @override
+  String get join => 'Join';
+
+  @override
+  String get findGroupHint => 'Group name or invite link';
 }

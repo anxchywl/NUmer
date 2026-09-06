@@ -9,9 +9,9 @@ import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 
 import '../data/group_service.dart';
 import '../models/group.dart';
-import '../widgets/find_group.dart';
 import '../widgets/group_section.dart';
 import '../widgets/groups_status_view.dart';
+import '../widgets/no_group.dart';
 
 const _sidePadding = 18.0;
 
@@ -71,7 +71,9 @@ class _GroupsScreenState extends State<GroupsScreen> {
     }
     final memberships = snapshot.data;
     if (memberships == null) return const GroupsStatusView.loading();
-    if (memberships.isEmpty) return _page(const [FindGroup()]);
+    if (memberships.isEmpty) {
+      return _page(const [NoGroup()], hasClearance: false);
+    }
     // the newest group names the tab, any other one names itself below
     final first = memberships.first;
     return GroupBuilder(
@@ -135,6 +137,8 @@ class _GroupsScreenState extends State<GroupsScreen> {
     List<Widget> slivers, {
     Widget? title,
     List<Widget> actions = const [],
+    // false for a sliver that brings its own
+    bool hasClearance = true,
   }) => CustomScrollView(
     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
     slivers: [
@@ -148,7 +152,8 @@ class _GroupsScreenState extends State<GroupsScreen> {
           padding: const EdgeInsets.symmetric(horizontal: _sidePadding),
           sliver: sliver,
         ),
-      SliverToBoxAdapter(child: SizedBox(height: tabBarClearance(context))),
+      if (hasClearance)
+        SliverToBoxAdapter(child: SizedBox(height: tabBarClearance(context))),
     ],
   );
 }

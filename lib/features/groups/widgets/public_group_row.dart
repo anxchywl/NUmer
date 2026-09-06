@@ -1,0 +1,57 @@
+import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
+
+import 'package:numer_app/l10n/app_localizations.dart';
+
+import '../models/group.dart';
+import 'group_button.dart';
+
+const _height = 72.0;
+
+class PublicGroupRow extends StatelessWidget {
+  const PublicGroupRow({
+    super.key,
+    required this.group,
+    required this.isJoining,
+    required this.onJoin,
+  });
+
+  final Group group;
+  final bool isJoining;
+  final VoidCallback onJoin;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final members = l10n.membersCount(group.memberCount);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: _height),
+      child: Row(
+        spacing: NumerSpace.md,
+        children: [
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(group.name, style: context.text.heading),
+                Text(
+                  group.description.isEmpty
+                      ? members
+                      : '$members · ${group.description}',
+                  style: context.text.label,
+                ),
+              ],
+            ),
+          ),
+          GroupTextButton(
+            label: l10n.join,
+            semanticLabel: '${l10n.joinGroup}, ${group.name}',
+            isLoading: isJoining,
+            onTap: onJoin,
+          ),
+        ],
+      ),
+    );
+  }
+}

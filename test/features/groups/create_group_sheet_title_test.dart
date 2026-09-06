@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/features/groups/screens/create_group_screen.dart';
+import 'package:numer_app/features/groups/widgets/create_group_sheet.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 void main() {
@@ -17,14 +17,11 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: Locale(language),
-          home: const CreateGroupScreen(),
+          home: const Scaffold(body: CreateGroupSheet()),
         ),
       );
 
-      expect(
-        find.descendant(of: find.byType(AppBar), matching: find.text(title)),
-        findsOneWidget,
-      );
+      expect(find.text(title), findsOneWidget);
     });
   }
 }

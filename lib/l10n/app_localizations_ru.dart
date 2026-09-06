@@ -475,28 +475,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createGroupTitle => 'Создать группу';
 
   @override
-  String get createGroupHeading => 'Создайте сообщество';
-
-  @override
-  String get createGroupNote =>
-      'Место, где друзья и однокурсники занимаются вместе';
-
-  @override
-  String get createGroupDetails => 'О группе';
-
-  @override
-  String get createGroupAbout => 'О чём эта группа?';
-
-  @override
-  String get createGroupPrivacy => 'Приватность';
-
-  @override
-  String get createGroupAction => 'Создать сообщество';
-
-  @override
-  String get createGroupDone => 'Группа создана';
-
-  @override
   String get createGroupFailed =>
       'Не удалось создать группу. Попробуйте ещё раз.';
 
@@ -563,7 +541,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noSearchResults => 'Группы не найдены';
 
   @override
-  String get groupsEmpty => 'Вы пока не состоите в группе';
+  String get groupsEmpty => 'Группы пока нет';
 
   @override
   String get publicGroupsEmpty => 'Публичных групп пока нет';
@@ -582,13 +560,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get findPublicGroupHint => 'Найти группу';
 
   @override
-  String get searchResults => 'Результаты поиска';
-
-  @override
   String get joinedSuccessfully => 'Вы вступили в группу';
-
-  @override
-  String get publicGroups => 'Публичные группы';
 
   @override
   String get joinLimitReached =>
@@ -596,9 +568,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get joinError => 'Не удалось вступить в группу. Попробуйте ещё раз.';
-
-  @override
-  String get noDescription => 'Описание отсутствует';
 
   @override
   String membersCount(int count) {
@@ -2791,12 +2760,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get privateGroup => 'Приватная группа';
 
   @override
-  String get visibilityPublicNote => 'Найти и вступить может любой.';
-
-  @override
-  String get visibilityPrivateNote => 'Вступить можно только по вашей ссылке.';
-
-  @override
   String get removeMemberInvite => 'Ссылка-приглашение будет заменена.';
 
   @override
@@ -2805,11 +2768,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get leavePrivateGroupMessage =>
       'Чтобы вернуться, понадобится приглашение.';
-
-  @override
-  String groupLeft(String name) {
-    return 'Вы вышли из группы «$name»';
-  }
 
   @override
   String get groupDeleted => 'Группа удалена';
@@ -3023,7 +2981,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'Сессии, курсы, оценки, привычки, объявления и брони удалятся навсегда, как и созданные вами группы.';
+      'Сессии, курсы, оценки, привычки, объявления и брони удалятся навсегда. Ваша группа перейдёт другому админу или участнику.';
 
   @override
   String get deleteAccountHold => 'Удерживайте для удаления';
@@ -3038,4 +2996,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String settingsCountOn(int count) {
     return 'Включено: $count';
   }
+
+  @override
+  String get join => 'Вступить';
+
+  @override
+  String get findGroupHint => 'Название или ссылка';
 }

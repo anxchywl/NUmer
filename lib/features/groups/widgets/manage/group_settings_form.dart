@@ -6,7 +6,7 @@ import 'package:numer_app/shared/widgets/mode_switch.dart';
 
 import '../../models/group.dart';
 import '../form/group_field.dart';
-import '../form/visibility_cards.dart';
+import '../form/visibility_label.dart';
 import 'group_draft.dart';
 
 // name, description and visibility, read only for plain members
@@ -59,7 +59,7 @@ class GroupSettingsForm extends StatelessWidget {
           child: ModeSwitch(
             labels: [
               for (final visibility in GroupVisibility.values)
-                visibilityLook(l10n, visibility).$1,
+                visibilityLabel(l10n, visibility),
             ],
             selected: draft.visibility.index,
             onSelect: (index) =>

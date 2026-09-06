@@ -251,13 +251,6 @@
   },
   "createGroup": "Create group",
   "createGroupTitle": "Create a group",
-  "createGroupHeading": "Start a community",
-  "createGroupNote": "Create a space for your friends or classmates to study together",
-  "createGroupDetails": "Group details",
-  "createGroupAbout": "What is this group about?",
-  "createGroupPrivacy": "Privacy settings",
-  "createGroupAction": "Create community",
-  "createGroupDone": "Group created",
   "createGroupFailed": "Could not create the group. Try again.",
   "joinGroup": "Join group",
   "groupName": "Group name",
@@ -295,18 +288,15 @@
   "groupNudgeTooSoon": "You already nudged this person. Try again later.",
   "noGroupsYet": "You're not in any groups yet",
   "noSearchResults": "No groups found",
-  "groupsEmpty": "You are not in a group yet",
+  "groupsEmpty": "No group yet",
   "publicGroupsEmpty": "No public groups yet",
   "groupsLoadError": "Could not load groups.",
   "createOrJoinPrompt": "Create a new group or join an existing one to collaborate with others",
   "signInPrompt": "Sign in to explore groups.",
   "findPublicGroupHint": "Find a group",
-  "searchResults": "Search results",
   "joinedSuccessfully": "You joined the group",
-  "publicGroups": "Public groups",
   "joinLimitReached": "You can join up to 10 groups a day. Try again tomorrow.",
   "joinError": "Could not join the group. Try again.",
-  "noDescription": "No description provided",
   "membersCount": "{count, plural, one{{count} member} other{{count} members}}",
   "@membersCount": {
     "placeholders": {
@@ -1651,19 +1641,9 @@
   "inviteSignIn": "Sign in to open your invite",
   "publicGroup": "Public group",
   "privateGroup": "Private group",
-  "visibilityPublicNote": "Anyone can find and join it.",
-  "visibilityPrivateNote": "Only people with your invite link can join.",
   "removeMemberInvite": "The invite link will be replaced.",
   "leavePublicGroupMessage": "You can join again at any time.",
   "leavePrivateGroupMessage": "You will need an invite to come back.",
-  "groupLeft": "You left {name}",
-  "@groupLeft": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "groupDeleted": "Group deleted",
   "courseCompleted": "Completed",
   "courseInProgress": "In progress",
@@ -1784,7 +1764,7 @@
   "signOutTitle": "Sign out?",
   "signOutBody": "Your data stays in your account.",
   "deleteAccountTitle": "Delete account?",
-  "deleteAccountBody": "Your sessions, courses, grades, habits, listings and bookings are deleted for good, and so are the groups you created.",
+  "deleteAccountBody": "Your sessions, courses, grades, habits, listings and bookings are deleted for good. A group you own goes to another admin or member.",
   "deleteAccountHold": "Hold to delete",
   "deleteAccountContinue": "Continue",
   "deleteAccountPassword": "Enter your password",
@@ -1795,5 +1775,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "join": "Join",
+  "findGroupHint": "Group name or invite link"
 }

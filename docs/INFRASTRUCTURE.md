@@ -718,8 +718,9 @@ group against `GROUP_BLOCKED_WORDS`.
 
 The client re-authenticates with the password, then `deleteAccountCallable` disables the Auth
 user, revokes its refresh tokens and creates `deletedUsers/{uid}` (`pending`, no expiry).
-`onUserDeletionRequested` runs `purgeUser`: memberships and owned groups, `users/{uid}` and its
-subtree, nudges, the user's invites in the groups it belonged to (`groups/*/invites/{uid}`; one
+`onUserDeletionRequested` runs `purgeUser`: it leaves every group the way `leaveGroup` does, so an
+owned group passes to another member and is deleted only when nobody can take it. Then it removes
+`users/{uid}` and its subtree, nudges, the user's invites in the groups it belonged to (`groups/*/invites/{uid}`; one
 in another group is not found without a scan, and nothing writes invites), `email_index`,
 `authCodes`, `publicProfiles`, `groupIndex`, the Auth user, then `accountEvents/deleted_{uid}` for
 module backends, and marks the marker `done` with `expiresAt` 30 days later. Every step is

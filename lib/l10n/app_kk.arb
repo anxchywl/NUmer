@@ -244,13 +244,6 @@
   },
   "createGroup": "Топ құру",
   "createGroupTitle": "Топ құру",
-  "createGroupHeading": "Қауымдастық құрыңыз",
-  "createGroupNote": "Достарыңыз бен курстастарыңыз бірге оқитын орын",
-  "createGroupDetails": "Топ туралы",
-  "createGroupAbout": "Бұл топ не туралы?",
-  "createGroupPrivacy": "Құпиялылық",
-  "createGroupAction": "Қауымдастық құру",
-  "createGroupDone": "Топ құрылды",
   "createGroupFailed": "Топты құру мүмкін болмады. Қайталап көріңіз.",
   "joinGroup": "Топқа қосылу",
   "groupName": "Топ атауы",
@@ -288,18 +281,15 @@
   "groupNudgeTooSoon": "Бұл қатысушыны түртіп қойдыңыз. Кейінірек қайталап көріңіз.",
   "noGroupsYet": "Сіз әлі бірде-бір топқа кірмедіңіз",
   "noSearchResults": "Топтар табылмады",
-  "groupsEmpty": "Сіз әзірге ешбір топта емессіз",
+  "groupsEmpty": "Әзірге топ жоқ",
   "publicGroupsEmpty": "Әзірге ашық топ жоқ",
   "groupsLoadError": "Топтарды жүктеу мүмкін болмады.",
   "createOrJoinPrompt": "Жаңа топ құрыңыз немесе бар топқа қосылып, басқалармен бірлесе жұмыс істеңіз",
   "signInPrompt": "Топтарды көру үшін кіріңіз.",
   "findPublicGroupHint": "Топты табу",
-  "searchResults": "Іздеу нәтижелері",
   "joinedSuccessfully": "Сіз топқа қосылдыңыз",
-  "publicGroups": "Ашық топтар",
   "joinLimitReached": "Күніне 10 топқа дейін қосылуға болады. Ертең қайталап көріңіз.",
   "joinError": "Топқа қосылу мүмкін болмады. Қайталап көріңіз.",
-  "noDescription": "Сипаттама жоқ",
   "membersCount": "{count} қатысушы",
   "@membersCount": {
     "placeholders": {
@@ -1637,19 +1627,9 @@
   "inviteSignIn": "Шақыруды ашу үшін кіріңіз",
   "publicGroup": "Ашық топ",
   "privateGroup": "Жабық топ",
-  "visibilityPublicNote": "Кез келген адам тауып, қосыла алады.",
-  "visibilityPrivateNote": "Тек сіздің сілтемеңізбен қосылуға болады.",
   "removeMemberInvite": "Шақыру сілтемесі ауыстырылады.",
   "leavePublicGroupMessage": "Кез келген уақытта қайта қосыла аласыз.",
   "leavePrivateGroupMessage": "Қайту үшін шақыру керек болады.",
-  "groupLeft": "Сіз «{name}» тобынан шықтыңыз",
-  "@groupLeft": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "groupDeleted": "Топ жойылды",
   "courseCompleted": "Аяқталған",
   "courseInProgress": "Оқылуда",
@@ -1770,9 +1750,11 @@
   "signOutTitle": "Шығу керек пе?",
   "signOutBody": "Деректер аккаунтта қалады.",
   "deleteAccountTitle": "Аккаунт жойылсын ба?",
-  "deleteAccountBody": "Сессиялар, курстар, бағалар, әдеттер, хабарландырулар мен брондар және өзіңіз құрған топтар біржола жойылады.",
+  "deleteAccountBody": "Сессиялар, курстар, бағалар, әдеттер, хабарландырулар мен брондар біржола жойылады. Сіздің тобыңыз басқа админге немесе қатысушыға өтеді.",
   "deleteAccountHold": "Жою үшін басып тұрыңыз",
   "deleteAccountContinue": "Жалғастыру",
   "deleteAccountPassword": "Құпиясөзді енгізіңіз",
-  "settingsCountOn": "Қосулы: {count}"
+  "settingsCountOn": "Қосулы: {count}",
+  "join": "Қосылу",
+  "findGroupHint": "Атауы немесе сілтеме"
 }

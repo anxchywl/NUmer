@@ -553,16 +553,19 @@ Row per member     place, avatar, name, time, finger
 - Your own row is tinted and your name reads "You".
 - The finger pokes while its tab is shown. It rests on members who studied, are studying or
   cannot be nudged, and a tap then says why.
-- Without a group: one line of text, "Create group", the search field and the public groups. An
-  empty list is one line of plain text.
+- Without a group: the three empty places of the leaderboard, "No group yet", "Create group" and
+  "Find a group" under it, centred in the page. Finding is a sheet with one field for a name or an
+  invite link and the public groups as rows without a background. A join that fails says why there.
 - The member sheet has the avatar, name, major, goal and contact, then the total and a bar per
   course.
-- Manage group and Create group are pushed pages with their labels in `primary`. In Manage
-  group a check in the bar saves and is only there while something changed. The counters of the name
+- Manage group is a pushed page with its labels in `primary`. A check in the bar saves and is only there while something changed. The counters of the name
   and description stand beside their labels, visibility is a `ModeSwitch`, and an icon beside
   "Members" invites. Members are rows without a background. Holding or tapping one you may change
   lifts it over a pill: "Make admin" or "Remove admin" for the owner, and "Remove member". The page
-  ends with "Leave group", and for the owner "Delete group", which is the only one when alone.
+  ends with "Leave group". An owner deletes the group with the red bin at the right end of the bar;
+  one who is alone has no bin, the page ends with "Delete group" instead.
+- Create group is a sheet with the same name, description and visibility fields. The check in its bar
+  is dim without a name and a spinner while it saves, then the sheet turns into the invite.
 - **Invite sheet:** the link in a tile that a tap copies, with a small
   spinner in place of "Copy" while it loads, for a private group the time switch with
   its end under it, then "Share link" with an icon beside it that replaces the link. The switch

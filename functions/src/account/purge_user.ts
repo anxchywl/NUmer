@@ -2,7 +2,8 @@ import * as functions from 'firebase-functions/v1';
 import * as admin from 'firebase-admin';
 import { db } from '../shared/admin';
 import { normalizeEmail, sha256Hex } from '../auth/codes';
-import { deleteGroupCascade, deleteQueryBatch, removeUserMemberships } from '../groups/cleanup';
+import { deleteQueryBatch } from '../groups/cleanup';
+import { leaveForGood } from '../groups/leave';
 import { deletionMarkerRef } from '../shared/user_writes';
 import { isStaleEvent } from '../shared/event_age';
 
@@ -23,16 +24,15 @@ function hasCode(err: unknown, code: unknown): boolean {
 }
 
 // the ids stay on the marker so later passes can remove documents a racing trigger wrote back
-async function removeGroups(uid: string) {
+async function leaveGroups(uid: string) {
   const owned = await db.collection('groups').where('createdBy', '==', uid).get();
   const memberships = await userRef(uid).collection('groupMemberships').select().get();
-  const groupIds = [...owned.docs, ...memberships.docs].map((doc) => doc.id);
+  const groupIds = [...new Set([...owned.docs, ...memberships.docs].map((doc) => doc.id))];
   if (groupIds.length > 0) {
     await deletionMarkerRef(uid).update({ groupIds: admin.firestore.FieldValue.arrayUnion(...groupIds) });
   }
-  await removeUserMemberships(uid, new Set(owned.docs.map((doc) => doc.id)));
-  for (const group of owned.docs) {
-    await deleteGroupCascade(group.ref);
+  for (const groupId of groupIds) {
+    await leaveForGood(uid, groupId);
   }
 }
 
@@ -119,7 +119,7 @@ async function markDone(uid: string) {
 
 // the root document goes first so triggers see the user as gone and stop writing
 const purgeSteps: [string, (uid: string) => Promise<unknown>][] = [
-  ['groups', removeGroups],
+  ['groups', leaveGroups],
   ['user_document', (uid) => userRef(uid).delete()],
   ['user_tree', (uid) => db.recursiveDelete(userRef(uid))],
   ['nudges', deleteNudges],

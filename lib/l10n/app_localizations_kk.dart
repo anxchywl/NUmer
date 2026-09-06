@@ -472,28 +472,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get createGroupTitle => 'Топ құру';
 
   @override
-  String get createGroupHeading => 'Қауымдастық құрыңыз';
-
-  @override
-  String get createGroupNote =>
-      'Достарыңыз бен курстастарыңыз бірге оқитын орын';
-
-  @override
-  String get createGroupDetails => 'Топ туралы';
-
-  @override
-  String get createGroupAbout => 'Бұл топ не туралы?';
-
-  @override
-  String get createGroupPrivacy => 'Құпиялылық';
-
-  @override
-  String get createGroupAction => 'Қауымдастық құру';
-
-  @override
-  String get createGroupDone => 'Топ құрылды';
-
-  @override
   String get createGroupFailed =>
       'Топты құру мүмкін болмады. Қайталап көріңіз.';
 
@@ -560,7 +538,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get noSearchResults => 'Топтар табылмады';
 
   @override
-  String get groupsEmpty => 'Сіз әзірге ешбір топта емессіз';
+  String get groupsEmpty => 'Әзірге топ жоқ';
 
   @override
   String get publicGroupsEmpty => 'Әзірге ашық топ жоқ';
@@ -579,13 +557,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get findPublicGroupHint => 'Топты табу';
 
   @override
-  String get searchResults => 'Іздеу нәтижелері';
-
-  @override
   String get joinedSuccessfully => 'Сіз топқа қосылдыңыз';
-
-  @override
-  String get publicGroups => 'Ашық топтар';
 
   @override
   String get joinLimitReached =>
@@ -593,9 +565,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get joinError => 'Топқа қосылу мүмкін болмады. Қайталап көріңіз.';
-
-  @override
-  String get noDescription => 'Сипаттама жоқ';
 
   @override
   String membersCount(int count) {
@@ -2696,13 +2665,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get privateGroup => 'Жабық топ';
 
   @override
-  String get visibilityPublicNote => 'Кез келген адам тауып, қосыла алады.';
-
-  @override
-  String get visibilityPrivateNote =>
-      'Тек сіздің сілтемеңізбен қосылуға болады.';
-
-  @override
   String get removeMemberInvite => 'Шақыру сілтемесі ауыстырылады.';
 
   @override
@@ -2711,11 +2673,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get leavePrivateGroupMessage => 'Қайту үшін шақыру керек болады.';
-
-  @override
-  String groupLeft(String name) {
-    return 'Сіз «$name» тобынан шықтыңыз';
-  }
 
   @override
   String get groupDeleted => 'Топ жойылды';
@@ -2926,7 +2883,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'Сессиялар, курстар, бағалар, әдеттер, хабарландырулар мен брондар және өзіңіз құрған топтар біржола жойылады.';
+      'Сессиялар, курстар, бағалар, әдеттер, хабарландырулар мен брондар біржола жойылады. Сіздің тобыңыз басқа админге немесе қатысушыға өтеді.';
 
   @override
   String get deleteAccountHold => 'Жою үшін басып тұрыңыз';
@@ -2941,4 +2898,10 @@ class AppLocalizationsKk extends AppLocalizations {
   String settingsCountOn(int count) {
     return 'Қосулы: $count';
   }
+
+  @override
+  String get join => 'Қосылу';
+
+  @override
+  String get findGroupHint => 'Атауы немесе сілтеме';
 }

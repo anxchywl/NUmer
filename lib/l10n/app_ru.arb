@@ -206,13 +206,6 @@
   "semester": "Семестр, {weeks} недель",
   "createGroup": "Создать группу",
   "createGroupTitle": "Создать группу",
-  "createGroupHeading": "Создайте сообщество",
-  "createGroupNote": "Место, где друзья и однокурсники занимаются вместе",
-  "createGroupDetails": "О группе",
-  "createGroupAbout": "О чём эта группа?",
-  "createGroupPrivacy": "Приватность",
-  "createGroupAction": "Создать сообщество",
-  "createGroupDone": "Группа создана",
   "createGroupFailed": "Не удалось создать группу. Попробуйте ещё раз.",
   "joinGroup": "Присоединиться",
   "groupName": "Название группы",
@@ -233,18 +226,15 @@
   "groupNudgeTooSoon": "Вы уже подтолкнули этого участника. Попробуйте позже.",
   "noGroupsYet": "Вы еще не состоите ни в одной группе",
   "noSearchResults": "Группы не найдены",
-  "groupsEmpty": "Вы пока не состоите в группе",
+  "groupsEmpty": "Группы пока нет",
   "publicGroupsEmpty": "Публичных групп пока нет",
   "groupsLoadError": "Не удалось загрузить группы.",
   "createOrJoinPrompt": "Создайте новую группу или присоединитесь к существующей, чтобы сотрудничать с другими",
   "signInPrompt": "Войдите, чтобы исследовать группы.",
   "findPublicGroupHint": "Найти группу",
-  "searchResults": "Результаты поиска",
   "joinedSuccessfully": "Вы вступили в группу",
-  "publicGroups": "Публичные группы",
   "joinLimitReached": "В день можно вступить не более чем в 10 групп. Попробуйте завтра.",
   "joinError": "Не удалось вступить в группу. Попробуйте ещё раз.",
-  "noDescription": "Описание отсутствует",
   "membersCount": "Участников: {count}",
   "unableToLoadGroup": "Не удалось загрузить данные группы",
   "retry": "Повторить",
@@ -1575,19 +1565,9 @@
   "inviteSignIn": "Войдите, чтобы открыть приглашение",
   "publicGroup": "Публичная группа",
   "privateGroup": "Приватная группа",
-  "visibilityPublicNote": "Найти и вступить может любой.",
-  "visibilityPrivateNote": "Вступить можно только по вашей ссылке.",
   "removeMemberInvite": "Ссылка-приглашение будет заменена.",
   "leavePublicGroupMessage": "Вернуться можно в любой момент.",
   "leavePrivateGroupMessage": "Чтобы вернуться, понадобится приглашение.",
-  "groupLeft": "Вы вышли из группы «{name}»",
-  "@groupLeft": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "groupDeleted": "Группа удалена",
   "courseCompleted": "Завершён",
   "courseInProgress": "В процессе",
@@ -1708,9 +1688,11 @@
   "signOutTitle": "Выйти?",
   "signOutBody": "Данные останутся в аккаунте.",
   "deleteAccountTitle": "Удалить аккаунт?",
-  "deleteAccountBody": "Сессии, курсы, оценки, привычки, объявления и брони удалятся навсегда, как и созданные вами группы.",
+  "deleteAccountBody": "Сессии, курсы, оценки, привычки, объявления и брони удалятся навсегда. Ваша группа перейдёт другому админу или участнику.",
   "deleteAccountHold": "Удерживайте для удаления",
   "deleteAccountContinue": "Продолжить",
   "deleteAccountPassword": "Введите пароль",
-  "settingsCountOn": "Включено: {count}"
+  "settingsCountOn": "Включено: {count}",
+  "join": "Вступить",
+  "findGroupHint": "Название или ссылка"
 }
