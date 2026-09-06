@@ -537,7 +537,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noSearchResults => 'No groups found';
 
   @override
-  String get groupsEmpty => 'You are not in a group yet';
+  String get groupsEmpty => 'No group yet';
 
   @override
   String get publicGroupsEmpty => 'No public groups yet';
@@ -556,13 +556,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get findPublicGroupHint => 'Find a group';
 
   @override
-  String get searchResults => 'Search results';
-
-  @override
   String get joinedSuccessfully => 'You joined the group';
-
-  @override
-  String get publicGroups => 'Public groups';
 
   @override
   String get joinLimitReached =>
@@ -570,9 +564,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get joinError => 'Could not join the group. Try again.';
-
-  @override
-  String get noDescription => 'No description provided';
 
   @override
   String membersCount(int count) {
@@ -2950,4 +2941,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsCountOn(int count) {
     return '$count on';
   }
+
+  @override
+  String get join => 'Join';
+
+  @override
+  String get findGroupHint => 'Group name or invite link';
 }

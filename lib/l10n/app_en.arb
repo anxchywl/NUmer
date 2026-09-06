@@ -288,18 +288,15 @@
   "groupNudgeTooSoon": "You already nudged this person. Try again later.",
   "noGroupsYet": "You're not in any groups yet",
   "noSearchResults": "No groups found",
-  "groupsEmpty": "You are not in a group yet",
+  "groupsEmpty": "No group yet",
   "publicGroupsEmpty": "No public groups yet",
   "groupsLoadError": "Could not load groups.",
   "createOrJoinPrompt": "Create a new group or join an existing one to collaborate with others",
   "signInPrompt": "Sign in to explore groups.",
   "findPublicGroupHint": "Find a group",
-  "searchResults": "Search results",
   "joinedSuccessfully": "You joined the group",
-  "publicGroups": "Public groups",
   "joinLimitReached": "You can join up to 10 groups a day. Try again tomorrow.",
   "joinError": "Could not join the group. Try again.",
-  "noDescription": "No description provided",
   "membersCount": "{count, plural, one{{count} member} other{{count} members}}",
   "@membersCount": {
     "placeholders": {
@@ -1778,5 +1775,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "join": "Join",
+  "findGroupHint": "Group name or invite link"
 }

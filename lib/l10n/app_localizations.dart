@@ -1075,7 +1075,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'You are not in a group yet'**
+  /// **'No group yet'**
   String get groupsEmpty;
 
   /// No description provided for @publicGroupsEmpty.
@@ -1108,23 +1108,11 @@ abstract class AppLocalizations {
   /// **'Find a group'**
   String get findPublicGroupHint;
 
-  /// No description provided for @searchResults.
-  ///
-  /// In en, this message translates to:
-  /// **'Search results'**
-  String get searchResults;
-
   /// No description provided for @joinedSuccessfully.
   ///
   /// In en, this message translates to:
   /// **'You joined the group'**
   String get joinedSuccessfully;
-
-  /// No description provided for @publicGroups.
-  ///
-  /// In en, this message translates to:
-  /// **'Public groups'**
-  String get publicGroups;
 
   /// No description provided for @joinLimitReached.
   ///
@@ -1137,12 +1125,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not join the group. Try again.'**
   String get joinError;
-
-  /// No description provided for @noDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'No description provided'**
-  String get noDescription;
 
   /// No description provided for @membersCount.
   ///
@@ -5049,6 +5031,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} on'**
   String settingsCountOn(int count);
+
+  /// No description provided for @join.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get join;
+
+  /// No description provided for @findGroupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Group name or invite link'**
+  String get findGroupHint;
 }
 
 class _AppLocalizationsDelegate

@@ -281,18 +281,15 @@
   "groupNudgeTooSoon": "Бұл қатысушыны түртіп қойдыңыз. Кейінірек қайталап көріңіз.",
   "noGroupsYet": "Сіз әлі бірде-бір топқа кірмедіңіз",
   "noSearchResults": "Топтар табылмады",
-  "groupsEmpty": "Сіз әзірге ешбір топта емессіз",
+  "groupsEmpty": "Әзірге топ жоқ",
   "publicGroupsEmpty": "Әзірге ашық топ жоқ",
   "groupsLoadError": "Топтарды жүктеу мүмкін болмады.",
   "createOrJoinPrompt": "Жаңа топ құрыңыз немесе бар топқа қосылып, басқалармен бірлесе жұмыс істеңіз",
   "signInPrompt": "Топтарды көру үшін кіріңіз.",
   "findPublicGroupHint": "Топты табу",
-  "searchResults": "Іздеу нәтижелері",
   "joinedSuccessfully": "Сіз топқа қосылдыңыз",
-  "publicGroups": "Ашық топтар",
   "joinLimitReached": "Күніне 10 топқа дейін қосылуға болады. Ертең қайталап көріңіз.",
   "joinError": "Топқа қосылу мүмкін болмады. Қайталап көріңіз.",
-  "noDescription": "Сипаттама жоқ",
   "membersCount": "{count} қатысушы",
   "@membersCount": {
     "placeholders": {
@@ -1757,5 +1754,7 @@
   "deleteAccountHold": "Жою үшін басып тұрыңыз",
   "deleteAccountContinue": "Жалғастыру",
   "deleteAccountPassword": "Құпиясөзді енгізіңіз",
-  "settingsCountOn": "Қосулы: {count}"
+  "settingsCountOn": "Қосулы: {count}",
+  "join": "Қосылу",
+  "findGroupHint": "Атауы немесе сілтеме"
 }

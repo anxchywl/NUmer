@@ -89,14 +89,19 @@ Future<void> _pump(WidgetTester tester, _FakeGroups groups) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _find(WidgetTester tester) async {
+  await tester.tap(find.text('Find a group'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('no groups shows one sentence and a plain create button', (
     tester,
   ) async {
     await _pump(tester, _FakeGroups());
 
-    expect(find.text('You are not in a group yet'), findsOneWidget);
-    expect(find.text('No public groups yet'), findsOneWidget);
+    expect(find.text('No group yet'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
     expect(find.byType(GroupButton), findsOneWidget);
     final button = find.widgetWithText(GroupButton, 'Create group');
     expect(button, findsOneWidget);
@@ -109,6 +114,8 @@ void main() {
 
   testWidgets('a search with no match says so', (tester) async {
     await _pump(tester, _FakeGroups());
+    await _find(tester);
+    expect(find.text('No public groups yet'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'chess');
     await tester.pump(const Duration(milliseconds: 300));
@@ -121,6 +128,7 @@ void main() {
   testWidgets('a failed list offers a retry', (tester) async {
     final groups = _FakeGroups(failPublic: true);
     await _pump(tester, groups);
+    await _find(tester);
     expect(find.text('Could not load groups.'), findsOneWidget);
 
     groups.failPublic = false;

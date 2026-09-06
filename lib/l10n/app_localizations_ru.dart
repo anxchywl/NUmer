@@ -541,7 +541,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noSearchResults => 'Группы не найдены';
 
   @override
-  String get groupsEmpty => 'Вы пока не состоите в группе';
+  String get groupsEmpty => 'Группы пока нет';
 
   @override
   String get publicGroupsEmpty => 'Публичных групп пока нет';
@@ -560,13 +560,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get findPublicGroupHint => 'Найти группу';
 
   @override
-  String get searchResults => 'Результаты поиска';
-
-  @override
   String get joinedSuccessfully => 'Вы вступили в группу';
-
-  @override
-  String get publicGroups => 'Публичные группы';
 
   @override
   String get joinLimitReached =>
@@ -574,9 +568,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get joinError => 'Не удалось вступить в группу. Попробуйте ещё раз.';
-
-  @override
-  String get noDescription => 'Описание отсутствует';
 
   @override
   String membersCount(int count) {
@@ -3005,4 +2996,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String settingsCountOn(int count) {
     return 'Включено: $count';
   }
+
+  @override
+  String get join => 'Вступить';
+
+  @override
+  String get findGroupHint => 'Название или ссылка';
 }

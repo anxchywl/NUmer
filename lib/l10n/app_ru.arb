@@ -226,18 +226,15 @@
   "groupNudgeTooSoon": "Вы уже подтолкнули этого участника. Попробуйте позже.",
   "noGroupsYet": "Вы еще не состоите ни в одной группе",
   "noSearchResults": "Группы не найдены",
-  "groupsEmpty": "Вы пока не состоите в группе",
+  "groupsEmpty": "Группы пока нет",
   "publicGroupsEmpty": "Публичных групп пока нет",
   "groupsLoadError": "Не удалось загрузить группы.",
   "createOrJoinPrompt": "Создайте новую группу или присоединитесь к существующей, чтобы сотрудничать с другими",
   "signInPrompt": "Войдите, чтобы исследовать группы.",
   "findPublicGroupHint": "Найти группу",
-  "searchResults": "Результаты поиска",
   "joinedSuccessfully": "Вы вступили в группу",
-  "publicGroups": "Публичные группы",
   "joinLimitReached": "В день можно вступить не более чем в 10 групп. Попробуйте завтра.",
   "joinError": "Не удалось вступить в группу. Попробуйте ещё раз.",
-  "noDescription": "Описание отсутствует",
   "membersCount": "Участников: {count}",
   "unableToLoadGroup": "Не удалось загрузить данные группы",
   "retry": "Повторить",
@@ -1695,5 +1692,7 @@
   "deleteAccountHold": "Удерживайте для удаления",
   "deleteAccountContinue": "Продолжить",
   "deleteAccountPassword": "Введите пароль",
-  "settingsCountOn": "Включено: {count}"
+  "settingsCountOn": "Включено: {count}",
+  "join": "Вступить",
+  "findGroupHint": "Название или ссылка"
 }

@@ -26,11 +26,11 @@ void main() {
   testWidgets('a public group needs only a name', (tester) async {
     final groups = await _open(tester);
     expect(_isReady(tester), isFalse);
-    await tester.enterText(find.byType(TextField).at(1), ' ');
+    await tester.enterText(find.byType(TextField).first, ' ');
     await tester.pump();
     expect(_isReady(tester), isFalse);
 
-    await tester.enterText(find.byType(TextField).at(1), 'Chess 7');
+    await tester.enterText(find.byType(TextField).first, 'Chess 7');
     await tester.pump();
     await tester.tap(_create);
     await settle(tester);
@@ -40,7 +40,7 @@ void main() {
 
   testWidgets('the sheet turns into the link of the new group', (tester) async {
     final groups = await _open(tester);
-    await tester.enterText(find.byType(TextField).at(1), 'Chess');
+    await tester.enterText(find.byType(TextField).first, 'Chess');
     await tester.tap(find.text('Private'));
     await settle(tester);
     await tester.tap(_create);
@@ -57,7 +57,7 @@ void main() {
   testWidgets('a failure keeps the form', (tester) async {
     final groups = await _open(tester);
     groups.failure = StateError('internal');
-    await tester.enterText(find.byType(TextField).at(1), 'Chess');
+    await tester.enterText(find.byType(TextField).first, 'Chess');
     await tester.pump();
     await tester.tap(_create);
     await settle(tester);
@@ -71,7 +71,7 @@ void main() {
     await _open(tester);
     tester.view.viewInsets = const FakeViewPadding(bottom: 300);
     addTearDown(tester.view.resetViewInsets);
-    await tester.tap(find.byType(TextField).at(1));
+    await tester.tap(find.byType(TextField).first);
     await settle(tester);
 
     expect(find.textContaining('Group name  '), findsOneWidget);

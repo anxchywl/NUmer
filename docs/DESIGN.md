@@ -553,8 +553,9 @@ Row per member     place, avatar, name, time, finger
 - Your own row is tinted and your name reads "You".
 - The finger pokes while its tab is shown. It rests on members who studied, are studying or
   cannot be nudged, and a tap then says why.
-- Without a group: one line of text, "Create group", the search field and the public groups. An
-  empty list is one line of plain text.
+- Without a group: the three empty places of the leaderboard, "No group yet", "Create group" and
+  "Find a group" under it, centred in the page. Finding is a sheet with one field for a name or an
+  invite link and the public groups as rows without a background. A join that fails says why there.
 - The member sheet has the avatar, name, major, goal and contact, then the total and a bar per
   course.
 - Manage group is a pushed page with its labels in `primary`. A check in the bar saves and is only there while something changed. The counters of the name
