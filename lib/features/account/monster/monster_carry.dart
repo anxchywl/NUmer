@@ -1,0 +1,221 @@
+import 'dart:math' as math;
+
+import 'data/monster_kind.dart';
+import 'monster_arms.dart';
+import 'monster_frame.dart';
+import 'monster_hand.dart';
+import 'monster_markup.dart';
+
+// the middle of the board and what is left between its edges
+const _signMiddle = -51.5;
+const _signRoom = 44;
+
+typedef _Spot = (double x, double y);
+
+// rest, a small dip, up in an arc, at the mouth, twice a sip, back, settle
+const carryTimes = [
+  ...[0, .38, .42, .48, .54, .6, .65, .7, .75, .8, .87, .92, 1],
+];
+
+// one value per moment above
+List<T> carrySteps<T>(T rest, T dip, T mid, T there, T tip, T up, [T? settle]) {
+  return [
+    ...[rest, rest, dip, mid, there, tip, up, tip, up, there, mid],
+    ...[settle ?? dip, rest],
+  ];
+}
+
+// where the hand goes and how the thing leans once it gets there
+({_Spot at, double lean})? _goalOf(MonsterFrame frame) {
+  if (frame.hasHelmet) return null;
+  final y = frame.lipY;
+  final hasPair =
+      frame.lenses.length > 1 ||
+      frame.lenses.isEmpty && frame.kind.head != MonsterHead.stalk;
+  return switch (frame.traits.item) {
+    1 => (at: (127, y + 21), lean: -3),
+    2 => (at: (118, y + 50), lean: 4),
+    3 => (at: (110, y + 41), lean: -14),
+    5 => (at: (111, y + 28), lean: -12),
+    6 => (at: (119, y + 49), lean: -24),
+    7 => (
+      at: (100 + (hasPair ? 18 * frame.eyeScale : 0), frame.kind.faceY + 36),
+      lean: 0,
+    ),
+    18 || 21 || 23 => (at: (118, y + 44), lean: -22),
+    20 => (at: (118, y + 42), lean: -14),
+    _ => null,
+  };
+}
+
+bool reachesFace(MonsterFrame frame) => _goalOf(frame) != null;
+
+MonsterFront drawCarry(MonsterFrame frame, MonsterArms arms, MonsterItem item) {
+  final id = frame.traits.item, clock = frame.clock, isLive = frame.isLive;
+  final way = frame.traits.gripOf(1);
+  final goal = _goalOf(frame);
+  final rest = _restOf(frame, item);
+  final lean = goal?.lean ?? (id == 4 ? -10 : -14);
+  final path = _path(frame, item, rest, goal?.at);
+  final inward = goal == null
+      ? 0.0
+      : .6 + math.max(0, 1 - (goal.at.$1 - 100).abs() / 60) * .4;
+  final poses = _poses(frame, path, inward);
+  final spots = [for (final (x, y) in path) '${r1(x)} ${r1(y)}'];
+  final tipped = goal == null
+      ? lean + 7
+      : lean - (id == 1 ? 2 : (id == 3 ? -9 : 3));
+  final act = goal == null || !frame.canChew ? null : _actOf(id, item);
+  final joins = goal != null && frame.canChew;
+
+  var thing = _thing(frame, item, isEaten: isLive && joins);
+  final offset = item.offset != 0
+      ? item.offset
+      : item.grip == MonsterGrip.cup
+      ? item.half + 1
+      : 0;
+  if (offset != 0) thing = place(-offset, 0, thing);
+  final motion = isLive ? clock.values('d', carryTimes, _spread(poses)) : '';
+  final moves = isLive
+      ? clock.transform('translate', carryTimes, _spread(spots))
+      : '';
+  final turns = isLive
+      ? clock.transform('rotate', carryTimes, [
+          for (final turn in carrySteps<num>(
+            item.tilt,
+            item.tilt - 1,
+            item.tilt + 5,
+            lean,
+            tipped,
+            lean,
+            item.tilt + 1,
+          ))
+            n(turn),
+        ])
+      : '';
+  final body =
+      '${arms.hanging(-1)}${arms.limb(1, poses.first, motion)}'
+      '<g transform="translate(${spots.first})">$moves'
+      '<g transform="rotate(${n(item.tilt)})">$turns'
+      '${drawGrip(item, way)}${outlined(thing)}${drawFist(item, way)}</g></g>';
+  return (body: body, act: act);
+}
+
+List<T> _spread<T>(List<T> p) =>
+    carrySteps(p[0], p[1], p[2], p[3], p[4], p[5], p[6]);
+
+MonsterAct? _actOf(int id, MonsterItem item) => item.isBitten
+    ? MonsterAct.chew
+    : switch (id) {
+        1 => MonsterAct.sip,
+        2 => MonsterAct.suck,
+        3 => MonsterAct.lick,
+        _ => null,
+      };
+
+_Spot _restOf(MonsterFrame frame, MonsterItem item) {
+  final y = frame.kind.shoulderY, shoulder = frame.shoulder;
+  final aside = item.grip == MonsterGrip.cup || item.offset != 0
+      ? shoulder + 29
+      : math.max(
+          shoulder + 25,
+          frame.outline.widestBetween(y - 48, y) + item.half + 9,
+        );
+  return (math.min(100 + aside, 174), y + 2 - item.lift);
+}
+
+List<_Spot> _path(MonsterFrame frame, MonsterItem item, _Spot rest, _Spot? at) {
+  final (x, y) = at ?? (rest.$1 - 5, rest.$2 - 9);
+  final nudges = item.isBitten
+      ? const [0.0, 14.0, 14.0]
+      : switch (frame.traits.item) {
+          1 => const [-2.0, -4.5, -3.0],
+          2 => const [3.0, 3.0, 4.0],
+          3 => const [0.0, 2.0, -2.0],
+          _ => const [0.0, -1.0, 1.0],
+        };
+  final aside = item.isBitten ? 8 : 0;
+  return [
+    rest,
+    (rest.$1 + 1, rest.$2 + 4),
+    ((rest.$1 + x) / 2 + 9, (rest.$2 + y) / 2 + 3),
+    (x, y + nudges[0]),
+    (x + aside, y + nudges[1]),
+    (x + aside, y + nudges[2]),
+    (rest.$1, rest.$2 + 3),
+  ];
+}
+
+// the arm for every spot, turned inwards the closer it is to the face
+List<String> _poses(MonsterFrame frame, List<_Spot> path, double inward) {
+  final x = 100 + frame.shoulder, y = frame.kind.shoulderY;
+  final turns = [0, 0, inward * .45, inward, inward, inward, 0];
+  return [
+    for (final (i, (handX, handY)) in path.indexed)
+      'M${r1(x)} ${r1(y)}'
+          'C${r1(x + 8 + turns[i] * 24)} ${r1(y + 26 - turns[i] * 4)} '
+          '${r1(handX - 12 + turns[i] * 48)} '
+          '${r1(handY + 34 - turns[i] * 14)} '
+          '${r1(handX + 2)} ${r1(handY + 2)}',
+  ];
+}
+
+String _thing(MonsterFrame frame, MonsterItem item, {required bool isEaten}) {
+  final id = frame.traits.item, clock = frame.clock;
+  var body = item.body;
+  if (item.hasWords) {
+    final sign = frame.traits.sign, isLong = sign.length > 3;
+    body += words(
+      sign,
+      -2,
+      _signMiddle,
+      isLong ? 17.5 : 23,
+      inkColour,
+      room: _signRoom,
+    );
+  }
+  if (item.isBitten) {
+    body = body
+        .replaceFirst(
+          '@BITE@',
+          isEaten ? clock.visible(.59, .999, isInside: false) : '',
+        )
+        .replaceFirst(
+          '@LEFT@',
+          isEaten ? clock.visible(.59, .999, isInside: true) : '',
+        );
+  }
+  if (id == 2 && isEaten) body += _risingTea(frame);
+  if (id == 1) body = _mug(frame, body, isEaten: isEaten);
+  return body;
+}
+
+String _risingTea(MonsterFrame frame) =>
+    '<path d="M-3-24L-8-47" fill="none" stroke="#6B4630" stroke-width="2.6" '
+    'stroke-linecap="round" stroke-dasharray="5 5" opacity="0">'
+    '${frame.clock.visible(.55, .77, isInside: true)}'
+    '<animate attributeName="stroke-dashoffset" values="10;0" dur=".35s" '
+    'repeatCount="indefinite"/></path>';
+
+// the rim closes and the bottom shows while the mug is tipped
+String _mug(MonsterFrame frame, String body, {required bool isEaten}) {
+  final clock = frame.clock;
+  String squash(List<String> steps) => isEaten
+      ? clock.transform('scale', carryTimes, _spread([...steps, steps[1]]))
+      : '';
+  final steam = frame.isLive ? clock.visible(.42, .92, isInside: false) : '';
+  return body
+      .replaceFirst('<g class="j4">', '<g>$steam')
+      .replaceFirst(
+        '@F@',
+        squash(['1 1', '1 1', '1.03 .98', '1.08 .95', '1.12 .8', '1.12 .84']),
+      )
+      .replaceFirst(
+        '@G@',
+        squash(['1 0', '1 0', '1 0', '1 .25', '1 1', '1 .85']),
+      )
+      .replaceFirst(
+        '@R@',
+        squash(['1 1', '1 1', '1 .6', '1.08 .15', '1.12 0', '1.12 0']),
+      );
+}
