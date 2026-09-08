@@ -96,7 +96,11 @@ class _LeaderboardPlaceState extends State<LeaderboardPlace>
     ].join(', ');
     // built once, only their places change on every frame
     final avatar = FittedBox(
-      child: MemberAvatar(member: member, size: _drawnAvatar),
+      child: MemberAvatar(
+        member: member,
+        size: _drawnAvatar,
+        isLive: _isOnPodium,
+      ),
     );
     final row = PlaceRow(
       place: widget.index + 1,

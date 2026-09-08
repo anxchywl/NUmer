@@ -1,17 +1,15 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
-import 'package:numer_app/features/account/models/profile_avatar.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 import 'package:numer_app/shared/widgets/sheet_focus.dart';
 import 'package:numer_ui/numer_ui.dart';
 
-import 'profile_avatar_picker.dart';
+import '../monster/monster_generator.dart';
+import '../monster/monster_index.dart';
 import 'profile_fields.dart';
-import 'profile_preview.dart';
 
 class ProfileFormData {
   const ProfileFormData({
@@ -40,7 +38,6 @@ class ProfileForm extends StatefulWidget {
     this.initialGoal,
     this.initialAvatarIndex,
     this.initialAvatarColorValue,
-    this.initialAvatarBytes,
     required this.primaryButtonLabel,
     required this.onSubmit,
     this.autofocusName = false,
@@ -53,7 +50,6 @@ class ProfileForm extends StatefulWidget {
   final String? initialGoal;
   final int? initialAvatarIndex;
   final int? initialAvatarColorValue;
-  final Uint8List? initialAvatarBytes;
   final String primaryButtonLabel;
   final Future<void> Function(ProfileFormData data) onSubmit;
   final bool autofocusName;
@@ -76,9 +72,7 @@ class _ProfileFormState extends State<ProfileForm> {
   int? _avatarColorValue;
   bool _saving = false;
   bool _saved = false;
-  bool _showColorPicker = false;
   Timer? _savedTimer;
-  ScrollController? _scrollController;
 
   @override
   void initState() {
@@ -87,42 +81,14 @@ class _ProfileFormState extends State<ProfileForm> {
     _majorCtrl = TextEditingController(text: widget.initialMajor ?? '');
     _contactCtrl = TextEditingController(text: widget.initialContact ?? '');
     _goalCtrl = TextEditingController(text: widget.initialGoal ?? '');
-    _avatarIndex = widget.initialAvatarIndex;
+    // nobody starts without a character
+    _avatarIndex = widget.initialAvatarIndex ?? generateAvatarIndex();
     _avatarColorValue = widget.initialAvatarColorValue;
 
     _nameCtrl.addListener(_handleFieldChange);
     _majorCtrl.addListener(_handleFieldChange);
     _contactCtrl.addListener(_handleFieldChange);
     _goalCtrl.addListener(_handleFieldChange);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_scrollController == null) {
-      final viewportWidth =
-          MediaQuery.sizeOf(context).width - NumerSpace.lg * 2;
-      final itemWidth = 68.0;
-      final offset =
-          ((_avatarIndex ?? 0) * itemWidth) -
-          (viewportWidth / 2) +
-          (itemWidth / 2);
-      _scrollController = ScrollController(
-        initialScrollOffset: offset < 0 ? 0 : offset,
-      );
-    }
-  }
-
-  void _scrollToIndex(int index) {
-    if (_scrollController == null || !_scrollController!.hasClients) return;
-    final viewportWidth = _scrollController!.position.viewportDimension;
-    final itemWidth = 68.0;
-    final offset = (index * itemWidth) - (viewportWidth / 2) + (itemWidth / 2);
-    _scrollController!.animateTo(
-      offset,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeOut,
-    );
   }
 
   @override
@@ -145,14 +111,9 @@ class _ProfileFormState extends State<ProfileForm> {
       _goalCtrl.text = widget.initialGoal ?? '';
     }
     if (oldWidget.initialAvatarIndex != widget.initialAvatarIndex) {
-      if (widget.initialAvatarIndex != _avatarIndex) {
-        setState(() {
-          _avatarIndex = widget.initialAvatarIndex;
-        });
-        if (_avatarIndex != null) {
-          _scrollToIndex(_avatarIndex!);
-        }
-      }
+      setState(() {
+        _avatarIndex = widget.initialAvatarIndex ?? _avatarIndex;
+      });
     }
     if (oldWidget.initialAvatarColorValue != widget.initialAvatarColorValue) {
       setState(() {
@@ -176,7 +137,6 @@ class _ProfileFormState extends State<ProfileForm> {
     _goalCtrl
       ..removeListener(_handleFieldChange)
       ..dispose();
-    _scrollController?.dispose();
     super.dispose();
   }
 
@@ -223,7 +183,6 @@ class _ProfileFormState extends State<ProfileForm> {
     setState(() {
       _saving = false;
       _saved = true;
-      _showColorPicker = false;
     });
     _savedTimer?.cancel();
     _savedTimer = Timer(const Duration(seconds: 2), () {
@@ -235,20 +194,18 @@ class _ProfileFormState extends State<ProfileForm> {
 
   @override
   Widget build(BuildContext context) {
-    final option =
-        (_avatarIndex != null && _avatarIndex! < profileAvatarOptions.length)
-        ? profileAvatarOptions[_avatarIndex!]
-        : null;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _folded(
-          ProfilePreview(
-            name: _nameCtrl.text.trim(),
-            goal: _goalCtrl.text.trim(),
-            avatarIndex: _avatarIndex,
-            avatarColorValue: _avatarColorValue,
+          Padding(
+            padding: const EdgeInsets.only(bottom: NumerSpace.xl),
+            child: MonsterGenerator(
+              index: _avatarIndex,
+              name: _nameCtrl.text,
+              colorValue: _avatarColorValue,
+              onChanged: (index) => setState(() => _avatarIndex = index),
+            ),
           ),
         ),
         Form(
@@ -262,7 +219,6 @@ class _ProfileFormState extends State<ProfileForm> {
             autofocusName: widget.autofocusName,
           ),
         ),
-        _folded(_buildAvatarSection(context, option)),
         const SizedBox(height: 24),
         _buildActions(),
       ],
@@ -288,83 +244,6 @@ class _ProfileFormState extends State<ProfileForm> {
     final focus = widget.focusMode;
     if (focus == null) return button;
     return SheetDoneActions(focus: focus, actions: button);
-  }
-
-  Color _backgroundFor(BuildContext context, ProfileAvatarOption? option) {
-    final custom = _avatarColorValue;
-    if (custom != null) return Color(custom);
-    return option?.background ?? Theme.of(context).colorScheme.primaryContainer;
-  }
-
-  Widget _buildAvatarSection(
-    BuildContext context,
-    ProfileAvatarOption? option,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SizedBox(height: 24),
-        _buildAvatarList(_backgroundFor(context, option)),
-        _buildColorChooser(),
-      ],
-    );
-  }
-
-  Widget _buildAvatarList(Color background) {
-    return SizedBox(
-      height: 80,
-      child: ListView.builder(
-        // the list leaves the tree while typing and must come back where it was
-        key: const PageStorageKey('profile_avatars'),
-        controller: _scrollController,
-        scrollDirection: Axis.horizontal,
-        itemCount: profileAvatarOptions.length,
-        padding: EdgeInsets.zero,
-        itemBuilder: (context, index) {
-          return Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: Center(
-              child: ProfileAvatarChip(
-                option: profileAvatarOptions[index],
-                backgroundColor: background,
-                selected: _avatarIndex == index,
-                onTap: () => _selectAvatar(index),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  void _selectAvatar(int index) {
-    setState(() {
-      _avatarIndex = index;
-      _showColorPicker = true;
-    });
-    _scrollToIndex(index);
-  }
-
-  Widget _buildColorChooser() {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 300),
-      transitionBuilder: (Widget child, Animation<double> animation) {
-        return SizeTransition(
-          sizeFactor: animation,
-          axisAlignment: -1.0,
-          child: FadeTransition(opacity: animation, child: child),
-        );
-      },
-      child: _showColorPicker && _avatarIndex != null
-          ? Padding(
-              padding: const EdgeInsets.only(top: 24),
-              child: ProfileColorChooser(
-                selectedColorValue: _avatarColorValue,
-                onColorChanged: (cv) => setState(() => _avatarColorValue = cv),
-              ),
-            )
-          : const SizedBox.shrink(),
-    );
   }
 
   Widget _buildButtonChild() {

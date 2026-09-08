@@ -35,7 +35,7 @@ class MemberProfile extends StatelessWidget {
           ? CrossAxisAlignment.center
           : CrossAxisAlignment.start,
       children: [
-        MemberAvatar(member: member, size: _avatar),
+        MemberAvatar(member: member, size: _avatar, isLive: true),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
