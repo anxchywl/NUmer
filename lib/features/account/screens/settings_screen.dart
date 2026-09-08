@@ -146,6 +146,7 @@ class _Identity extends StatelessWidget {
           avatarColorValue: state.profileAvatarColorValue,
           avatarImageBytes: state.profileAvatarImage,
           size: _avatarSize,
+          isLive: true,
         ),
         Expanded(
           child: Column(
