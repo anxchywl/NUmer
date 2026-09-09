@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../tokens/numer_colors.dart';
@@ -10,6 +12,9 @@ import 'button_press.dart';
 const double _off = 0.38;
 const double _focusBorderWidth = 2;
 
+// how far apart the channels of a colour are before it has a hue
+const double _hueSpread = 0.1;
+
 abstract final class NumerTheme {
   static ThemeData build({
     required Color seed,
@@ -18,6 +23,10 @@ abstract final class NumerTheme {
     final scheme = ColorScheme.fromSeed(
       seedColor: seed,
       brightness: brightness,
+      // grey and black have no hue, the usual scheme would make one up
+      dynamicSchemeVariant: _hasHue(seed)
+          ? DynamicSchemeVariant.tonalSpot
+          : DynamicSchemeVariant.neutral,
     );
     final base = ThemeData(useMaterial3: true, colorScheme: scheme);
 
@@ -57,6 +66,11 @@ abstract final class NumerTheme {
         foregroundColor: scheme.onPrimaryContainer,
       ),
     );
+  }
+
+  static bool _hasHue(Color seed) {
+    final channels = [seed.r, seed.g, seed.b];
+    return channels.reduce(math.max) - channels.reduce(math.min) > _hueSpread;
   }
 
   // for a filled or a text button that deletes or ends something

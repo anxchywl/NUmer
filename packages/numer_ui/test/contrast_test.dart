@@ -18,7 +18,51 @@ double _contrast(Color first, Color second) {
   return (max(a, b) + 0.05) / (min(a, b) + 0.05);
 }
 
+// every hue, pale to strong and dark to light, as the picker offers them
+final _anyAccent = [
+  for (var hue = 0.0; hue < 360; hue += 30)
+    for (final saturation in [0.0, 0.08, 0.3, 1.0])
+      for (final value in [0.0, 0.3, 0.7, 1.0])
+        HSVColor.fromAHSV(1, hue, saturation, value).toColor(),
+];
+
 void main() {
+  for (final brightness in Brightness.values) {
+    test('any accent reads everywhere in ${brightness.name}', () {
+      for (final accent in _anyAccent) {
+        final scheme = NumerTheme.build(
+          seed: accent,
+          brightness: brightness,
+        ).colorScheme;
+        final pages = [scheme.surface, scheme.surfaceContainerLow];
+        for (final (ink, page, least) in [
+          for (final page in pages) (scheme.primary, page, 4.5),
+          (scheme.primary, scheme.surfaceContainerHighest, 4.5),
+          (scheme.onPrimary, scheme.primary, 4.5),
+          (scheme.onPrimaryContainer, scheme.primaryContainer, 4.5),
+          for (final page in pages) (scheme.onSurface, page, 7.0),
+          for (final page in pages) (scheme.onSurfaceVariant, page, 4.5),
+        ]) {
+          expect(
+            _contrast(ink, page),
+            greaterThanOrEqualTo(least),
+            reason: '$ink on $page for $accent',
+          );
+        }
+      }
+    });
+  }
+
+  test('a grey accent stays grey', () {
+    for (final value in [0.0, 0.5, 1.0]) {
+      final primary = NumerTheme.build(
+        seed: HSVColor.fromAHSV(1, 0, 0, value).toColor(),
+        brightness: Brightness.light,
+      ).colorScheme.primary;
+      expect(HSVColor.fromColor(primary).saturation, lessThan(0.2));
+    }
+  });
+
   for (final preset in _accentPresets) {
     for (final brightness in Brightness.values) {
       final name = '${preset.toRadixString(16)} ${brightness.name}';

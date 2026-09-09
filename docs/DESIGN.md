@@ -52,7 +52,7 @@ All tokens live in `packages/numer_ui/lib/src/tokens/`. Names below are the Dart
 
 The scheme is `ColorScheme.fromSeed(seedColor: accent, brightness: brightness)`, built once
 by `NumerTheme.build({required Color seed, required Brightness brightness})`. Use roles,
-never literals.
+never literals. A grey or black accent has no hue and takes the `neutral` variant.
 
 | Use | Role |
 |---|---|
@@ -95,7 +95,7 @@ Rules:
 - The two splash backgrounds shown before the theme exists (`0xFF121212`, `0xFFFFFFFF`) stay.
 
 Contrast is tested, not assumed: `packages/numer_ui/test/contrast_test.dart` builds the light
-and dark scheme for the five accent presets and asserts `onSurface` and `onSurfaceVariant`
+and dark scheme for the five accent presets, and for 192 more over the whole picker, and asserts `onSurface` and `onSurfaceVariant`
 on `surface` and on `surfaceContainerHighest` at 4.5:1 or more, `primary` on `surface` at
 3:1 or more, and `success`, `warning`, `error` on both surfaces at 4.5:1 or more.
 
