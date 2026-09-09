@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/account/monster/data/monster_chances.dart';
+import 'package:numer_app/features/account/monster/data/monster_legends.dart';
+import 'package:numer_app/features/account/monster/data/monster_subcultures.dart';
 import 'package:numer_app/features/account/monster/monster_index.dart';
 import 'package:numer_app/features/account/monster/monster_markup_builder.dart';
 import 'package:numer_app/features/account/monster/monster_place.dart';
@@ -17,10 +19,10 @@ void main() {
   test('a saved number keeps its character', () {
     expect(monsterCount, 129024000000000);
     expect([0, 1234567, 9876543210, monsterCount - 1].map(_printOf), const [
-      231337312,
-      137865,
-      390816350,
-      619578147,
+      699630037,
+      156253164,
+      415372280,
+      994369280,
     ]);
   });
 
@@ -52,7 +54,14 @@ void main() {
         drawn.where(test).length / drawn.length;
 
     expect(share((traits) => traits.item == 9), closeTo(.07, .015));
-    expect(share((traits) => traits.legend != null), closeTo(.06, .015));
+    expect(
+      share((traits) => monsterLegends.contains(traits.legend)),
+      closeTo(.06, .015),
+    );
+    expect(
+      share((traits) => monsterSubcultures.contains(traits.legend)),
+      closeTo(.06, .015),
+    );
     expect(
       share((traits) => traits.place == MonsterPlace.police),
       closeTo(.05, .015),
@@ -61,6 +70,61 @@ void main() {
       share((traits) => traits.place == MonsterPlace.snow),
       closeTo(.04, .015),
     );
+    for (final place in [
+      MonsterPlace.shower,
+      MonsterPlace.night,
+      MonsterPlace.desk,
+    ]) {
+      expect(
+        share((traits) => traits.place == place),
+        closeTo(.04, .015),
+        reason: place.name,
+      );
+    }
+  });
+
+  test('the sleeping and the busy hold nothing', () {
+    final random = Random(8);
+    final drawn = [
+      for (var i = 0; i < 3000; i++) MonsterTraits(nextMonster(null, random)),
+    ];
+    for (final place in [MonsterPlace.night, MonsterPlace.desk]) {
+      final some = drawn.where((traits) => traits.place == place);
+      expect(some, isNotEmpty);
+      expect(some.every((traits) => traits.held == null), isTrue);
+      expect(some.every((traits) => !traits.hasBook), isTrue);
+    }
+  });
+
+  test('a figure has two things at most and a busy one has one', () {
+    final random = Random(9);
+    for (var i = 0; i < 3000; i++) {
+      final traits = MonsterTraits(nextMonster(null, random));
+      if (traits.legend != null) continue;
+      final things = [
+        traits.worn != null,
+        traits.clothes != 0,
+        traits.held != null || traits.hasBook,
+      ].where((has) => has).length;
+      final isBusy = traits.kind.isBusy || traits.kind.isPlain;
+      // the hat of a scene comes with it
+      final isScene = traits.place != MonsterPlace.none;
+      expect(
+        things,
+        lessThanOrEqualTo(isBusy && !isScene ? 1 : 2),
+        reason: '${traits.number}',
+      );
+    }
+  });
+
+  test('nobody showers dressed', () {
+    final random = Random(6);
+    final washing = [
+      for (var i = 0; i < 2000; i++) MonsterTraits(nextMonster(null, random)),
+    ].where((traits) => traits.place == MonsterPlace.shower);
+    expect(washing, isNotEmpty);
+    expect(washing.every((traits) => traits.clothes == 0), isTrue);
+    expect(washing.every((traits) => traits.legend == null), isTrue);
   });
 
   test('an arrested one holds nothing but the placard', () {

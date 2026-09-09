@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/account/monster/data/monster_signs.dart';
 import 'package:numer_app/features/account/monster/data/monster_types.dart';
+import 'package:numer_app/features/account/monster/monster_frame.dart';
+import 'package:numer_app/features/account/monster/monster_head.dart';
 import 'package:numer_app/features/account/monster/monster_traits.dart';
 import 'package:numer_app/features/account/monster/scene/monster_painter.dart';
 import 'package:numer_app/features/account/monster/scene/monster_scene.dart';
@@ -58,6 +60,25 @@ void main() {
       expect(text.width, lessThanOrEqualTo(room + 1), reason: words);
       text.dispose();
     }
+  });
+
+  test('no head stands out above the brim of its hat', () {
+    final random = Random(7);
+    var worn = 0;
+    for (var i = 0; i < 3000; i++) {
+      final traits = MonsterTraits(nextMonster(null, random));
+      final hat = traits.worn;
+      if (hat?.brim == null || hat!.isPerched) continue;
+      worn++;
+      final frame = MonsterFrame(traits, isLive: false);
+      final head = drawHead(frame);
+      final y = double.parse(
+        RegExp(r'translate\(100 ([\d.]+)\)').firstMatch(head.crown)!.group(1)!,
+      );
+      final top = SvgPath.parse(frame.body).build().getBounds().top;
+      expect(top, greaterThanOrEqualTo(y - 1.2), reason: '${traits.number}');
+    }
+    expect(worn, greaterThan(100));
   });
 
   test('signs of their own belong to a type that exists', () {

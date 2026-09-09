@@ -4,6 +4,7 @@ import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/account/monster/monster_avatar.dart';
 import 'package:numer_app/features/account/monster/monster_generator.dart';
 import 'package:numer_app/features/account/monster/monster_index.dart';
+import 'package:numer_app/features/account/monster/monster_stage.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 
@@ -56,6 +57,22 @@ void main() {
       expect(_numbers(tester), [made.last - monsterOffset]);
     }
     expect(made.toSet(), hasLength(12));
+  });
+
+  testWidgets('the swap stays inside the circle', (tester) async {
+    await _pump(tester, index: monsterOffset + 42);
+    await tester.tap(find.text('Generate'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    final circle = find
+        .ancestor(of: find.byType(MonsterView), matching: find.byType(ClipOval))
+        .first;
+    expect(tester.getSize(circle), tester.getSize(find.byType(MonsterStage)));
+    expect(
+      find.descendant(of: circle, matching: find.byType(MonsterView)),
+      findsNWidgets(2),
+    );
   });
 
   testWidgets('tapping again while they swap keeps the last one', (

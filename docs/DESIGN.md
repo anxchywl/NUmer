@@ -755,21 +755,28 @@ recoverable error. One sentence. No raw `SnackBar`.
 
 ### 5.11 Avatar
 
-`UniversalAvatar`, sizes 32 (header), 40 (rows), 48 (member lists), 72 (settings). It shows a
+`UniversalAvatar`, sizes 32 (header), 40 (rows), 48 (member lists), 104 (settings). It shows a
 saved photo, else a character, else the icon chosen in an older version. Without any it is a
 `primaryContainer` circle with the initials of the first two words of the name in
 `onPrimaryContainer`, or a person icon when there is no name.
 
 Characters (`lib/features/account/monster/`):
 
-- One number draws one character: body, clothes, item, face, colours, name and line. It is saved
+- One number draws one character: body, clothes, item, face and colours. It is saved
   as `avatarIndex` from 1000 up, so older versions show the initials for it. A change to the parts
   or their order redraws every saved avatar; `monster_traits_test.dart` fails on it.
 - "Generate" (`MonsterGenerator`) is the only choice. The next one has another colour, body and
-  type, and takes the place of the last in one of five ways (`swapWays`). Seven in ten are happy,
-  three have not slept.
+  type, and takes the place of the last in one of five ways (`swapWays`), all inside the circle.
+  Seven in ten are happy, three have not slept.
 - How often a thing, a hat, a sign or a scene comes up is in `data/monster_chances.dart`, out of a
-  hundred. Most just stand there; signs, police photos, legends and the new year are rare.
+  hundred. Most just stand there. The rest is rare: signs, police photos, showers, a bed, a desk
+  at night, subcultures, legends and the new year.
+- A figure is one idea and a few details, never a pile. A simple one gets two of hat, clothes and
+  thing at most. One with wings, a mane or a shell (`MonsterKind.isBusy`), food and objects get
+  one. A scene brings its own and nothing is added. Stripes, dots and small events are only for
+  those with nothing on.
+- A hat is as wide as the head at its brim (`MonsterHat.brim`), and the head stops under it, so
+  nothing shows above or beside it on any body.
 - A hand goes round what it holds, in one of five ways (`gripWays`). Words on a sign or a placard
   shrink until they fit it.
 - A legend is a hairstyle and an outfit on an animal. It never has a real name, photo or lyric.
