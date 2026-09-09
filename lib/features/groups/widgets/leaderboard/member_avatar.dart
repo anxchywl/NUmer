@@ -9,10 +9,16 @@ import '../../models/group_statistics.dart';
 
 // keeps the decoded picture, so an update does not make it blink
 class MemberAvatar extends StatefulWidget {
-  const MemberAvatar({super.key, required this.member, required this.size});
+  const MemberAvatar({
+    super.key,
+    required this.member,
+    required this.size,
+    this.isLive = false,
+  });
 
   final MemberStudyData member;
   final double size;
+  final bool isLive;
 
   @override
   State<MemberAvatar> createState() => _MemberAvatarState();
@@ -46,5 +52,6 @@ class _MemberAvatarState extends State<MemberAvatar> {
     avatarColorValue: widget.member.avatarColorValue,
     avatarImageBytes: _picture,
     size: widget.size,
+    isLive: widget.isLive,
   );
 }

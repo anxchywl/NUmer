@@ -266,7 +266,9 @@ Shown when switched on for you.
 
 The screen shows who is signed in and five rows, each opening a pop-up:
 
-- Profile: name, major, contact, study goal, picture and its colour.
+- Profile: name, major, contact, study goal and the avatar. One button generates a new character with
+  its own name and line; a new account starts with one. An icon or colour chosen earlier stays until
+  then.
 - Appearance: light, system or dark, accent colour, language, week start, progress bar. Accent
   colours saved by hand in an older version stay in the list; new ones are not saved by name.
 - Notifications: study sessions, group nudges and campus reminders.

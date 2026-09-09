@@ -36,7 +36,7 @@ Account information
 
 Profile information (optional apart from your name)
 - Profile name, major, contact information and personal goal.
-- Avatar: the selected icon and colour, or a photo saved by an earlier version of the App.
+- Avatar: the number of the generated character, or the icon, colour or photo saved by an earlier version of the App.
 
 
 Study, habit and grade data

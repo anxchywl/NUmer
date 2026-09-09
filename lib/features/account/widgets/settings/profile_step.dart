@@ -4,15 +4,12 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/auth/auth.dart';
-import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/color_swatches.dart';
 import 'package:numer_app/shared/widgets/focus_form.dart';
 import 'package:numer_app/shared/widgets/sheet_bar.dart';
 
-import '../../models/profile_avatar.dart';
+import '../../monster/monster_generator.dart';
 import '../profile_fields.dart';
-import 'avatar_row.dart';
 
 class ProfileStep extends StatefulWidget {
   const ProfileStep({super.key, required this.onSaved});
@@ -32,8 +29,6 @@ class _ProfileStepState extends State<ProfileStep> {
   late final _contact = TextEditingController(text: _state.profileContact);
   late final _goal = TextEditingController(text: _state.profileGoal);
   late int? _avatar = _state.profileAvatarIndex;
-  late int? _color = _state.profileAvatarColorValue;
-  bool _hasPicker = false;
   bool _isSaving = false;
 
   @override
@@ -66,7 +61,7 @@ class _ProfileStepState extends State<ProfileStep> {
       contact: _contact.text,
       goal: _goal.text,
       avatarIndex: _avatar,
-      avatarColorValue: _color,
+      avatarColorValue: _state.profileAvatarColorValue,
     );
     if (mounted) widget.onSaved();
   }
@@ -95,6 +90,19 @@ class _ProfileStepState extends State<ProfileStep> {
       builder: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          NumerFocusFold(
+            hidden: _focus.hidesChrome,
+            animateSize: false,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: NumerSpace.xl),
+              child: MonsterGenerator(
+                index: _avatar,
+                name: _name.text,
+                colorValue: _state.profileAvatarColorValue,
+                onChanged: (index) => setState(() => _avatar = index),
+              ),
+            ),
+          ),
           Form(
             key: _form,
             child: ProfileFields(
@@ -107,51 +115,8 @@ class _ProfileStepState extends State<ProfileStep> {
               animateSize: false,
             ),
           ),
-          NumerFocusFold(
-            hidden: _focus.hidesChrome,
-            animateSize: false,
-            child: _picture(l10n),
-          ),
         ],
       ),
-    );
-  }
-
-  Widget _picture(AppLocalizations l10n) {
-    final color = _color;
-    final own = profileAvatarOptionFor(_avatar)?.background;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SizedBox(height: NumerSpace.lg),
-        AvatarRow(
-          name: _name.text,
-          selected: _avatar,
-          color: color,
-          onPick: (index) => setState(() {
-            _avatar = index;
-            _hasPicker = false;
-          }),
-        ),
-        // initials take the accent, only a picture has a colour of its own
-        if (own != null) ...[
-          const SizedBox(height: NumerSpace.md),
-          ColorSwatches(
-            choices: namedCourseColors(l10n),
-            color: color == null ? null : Color(color),
-            onPick: (next) => setState(() {
-              _color = next.toARGB32();
-              _hasPicker = false;
-            }),
-            onCustom: () => setState(() => _hasPicker = !_hasPicker),
-          ),
-          ColorPickerFold(
-            isOpen: _hasPicker,
-            color: color == null ? own : Color(color),
-            onChanged: (next) => setState(() => _color = next.toARGB32()),
-          ),
-        ],
-      ],
     );
   }
 }

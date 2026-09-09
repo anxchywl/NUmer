@@ -10,6 +10,13 @@ const _width = 390.0;
 const _height = 844.0;
 const _keyboardHeight = 336.0;
 
+// a character never stops moving, so nothing around it would settle
+void stopMotion(WidgetTester tester) {
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+}
+
 Future<void> openSheet(
   WidgetTester tester,
   Future<void> Function(BuildContext context) open, {

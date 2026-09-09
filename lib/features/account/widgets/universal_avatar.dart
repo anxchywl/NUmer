@@ -5,8 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import '../models/profile_avatar.dart';
+import '../monster/monster_avatar.dart';
+import '../monster/monster_index.dart';
 
-// avatar that resolves, in order, an image, an icon option, or the initials
+// an image, a character, an icon from before the characters, or the initials
 class UniversalAvatar extends StatelessWidget {
   final String? name;
   final int? avatarIndex;
@@ -15,6 +17,9 @@ class UniversalAvatar extends StatelessWidget {
   final Uint8List? avatarImageBytes;
   final double size;
   final double? fontSize;
+
+  // a character moves, only for the few large ones on a screen
+  final bool isLive;
 
   const UniversalAvatar({
     super.key,
@@ -25,6 +30,7 @@ class UniversalAvatar extends StatelessWidget {
     this.avatarImageBytes,
     required this.size,
     this.fontSize,
+    this.isLive = false,
   });
 
   @override
@@ -47,6 +53,11 @@ class UniversalAvatar extends StatelessWidget {
   }
 
   Widget _buildFallback(BuildContext context) {
+    final monster = monsterNumberOf(avatarIndex);
+    if (monster != null) {
+      return MonsterView(number: monster, size: size, isLive: isLive);
+    }
+
     // preset icon option
     final option = profileAvatarOptionFor(avatarIndex);
     if (option != null) {

@@ -59,7 +59,7 @@ void main() {
   testWidgets('an unknown index counts as no choice', (tester) async {
     await _pump(
       tester,
-      const UniversalAvatar(name: 'Aru', avatarIndex: 100000, size: 32),
+      const UniversalAvatar(name: 'Aru', avatarIndex: 999, size: 32),
     );
     expect(find.text('A'), findsOneWidget);
   });
