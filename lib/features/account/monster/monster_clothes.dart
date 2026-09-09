@@ -7,9 +7,6 @@ import 'monster_place.dart';
 
 const _prints = ['ok', 'C+', '404', 'meh', ':|', 'no.'];
 
-// items on their way to the mouth, the arm would cross a print
-const _raised = [1, 2, 3, 6, 18, 20, 21, 23];
-
 const _gold = '#B98A1C';
 const _tube = '#3B4356';
 
@@ -18,26 +15,19 @@ String drawSuit(MonsterFrame frame) {
   if (!frame.isDressed) return '';
   final y = frame.kind.neckY;
   final area = 'M20 ${n(y + 2)}Q100 ${n(y + 26)} 180 ${n(y + 2)}V240H20z';
-  final ribs = [
-    for (final x in [-34, -22, -10, 2, 14, 26, 38])
-      line('M${100 + x} ${r1(y + 19 - x * x / 200)}v6', '{8}', 2.2),
-  ].join();
   final pocket = frame.hasHood ? line('M74 196Q100 204 126 196', '{8}', 3) : '';
   return '${fill(area, '{8}')}<g transform="translate(-5 0)">'
       '<g clip-path="url(#b)">${fill(area, '{5}')}'
-      '${frame.hasHood ? '' : _print(frame)}$ribs</g></g>$pocket';
+      '${frame.hasHood ? '' : _print(frame)}</g></g>$pocket';
 }
 
 String _print(MonsterFrame frame) {
   final traits = frame.traits;
-  if (traits.seed % 3 != 0 || _raised.contains(traits.item)) {
+  // a thing in the hands is enough
+  if (traits.legend != null || traits.held != null || traits.hasBook) return '';
+  if (traits.seed % 3 != 0) {
     return line('M20 168Q100 184 180 168', '{6}', 9) +
         line('M20 178Q100 194 180 178', '{8}', 2.5);
-  }
-  if (traits.hasBook ||
-      traits.place == MonsterPlace.police ||
-      (frame.item?.isSign ?? false)) {
-    return '';
   }
   return words(_prints[traits.seed % _prints.length], 100, 187, 21, '{6}');
 }

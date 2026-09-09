@@ -37,7 +37,7 @@ MonsterMarkup buildMonster(MonsterTraits traits, {required bool isLive}) {
   final world = event.isLight ? event.world : outlined(event.world);
   return (
     figure: back + _posed(frame, event.nudge, figure) + world + over,
-    body: frame.outline.path,
+    body: frame.body,
   );
 }
 
@@ -58,30 +58,14 @@ String _posed(MonsterFrame frame, String nudge, String figure) {
 }
 
 String _body(MonsterFrame frame, MonsterHeadwear head, String suit) {
-  final d = frame.outline.path;
+  final d = frame.body;
   return '${outlined(head.back)}<path d="$d" fill="$inkColour" '
       'stroke="$inkColour" stroke-width="$_lineWidth" '
       'stroke-linejoin="round"/>${fill(d, '{1}')}<g clip-path="url(#b)">'
       '<path d="$d" fill="{0}" transform="translate(-3.5 -2)"/>'
-      '${drawMarks(frame)}${frame.kind.front}${head.shade}${_fur(frame)}'
+      '${drawMarks(frame)}${frame.kind.front}${head.shade}'
       '<path d="${frame.neckline(4, 20)}" fill="none" stroke="#14101F" '
       'stroke-opacity=".16" stroke-width="13"/>$suit</g>';
-}
-
-String _fur(MonsterFrame frame) {
-  if (frame.kind.isPlain || frame.hasHelmet) return '';
-  return [
-    for (final (side, down) in [(-.84, 0), (.7, 4), (-.74, 11), (.62, 14)])
-      () {
-        final y = frame.mouthY + down;
-        final x = 100 + side * frame.outline.widthAt(y);
-        return line(
-          'M${r1(x - 3)} ${r1(y)}l3 5M${r1(x + 3)} ${r1(y + 1)}l2 4',
-          '{1}',
-          2.2,
-        );
-      }(),
-  ].join();
 }
 
 String _face(MonsterFrame frame, MonsterEvent event, String lips) {

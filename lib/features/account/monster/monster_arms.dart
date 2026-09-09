@@ -1,8 +1,10 @@
 import 'monster_book.dart';
 import 'monster_carry.dart';
+import 'monster_desk.dart';
 import 'monster_frame.dart';
 import 'monster_hand.dart';
 import 'monster_markup.dart';
+import 'monster_night.dart';
 import 'monster_place.dart';
 
 const _thickness = 16;
@@ -17,6 +19,10 @@ MonsterFront drawFront(MonsterFrame frame) {
   final item = frame.item;
   if (frame.traits.place == MonsterPlace.police) {
     return drawPlacard(frame, arms);
+  }
+  if (frame.traits.place == MonsterPlace.desk) return drawDesk(frame, arms);
+  if (frame.traits.place == MonsterPlace.night) {
+    return (body: drawBlanket(frame), act: null);
   }
   if (item != null) return drawCarry(frame, arms, item);
   if (frame.traits.hasBook) return (body: drawBook(frame, arms), act: null);

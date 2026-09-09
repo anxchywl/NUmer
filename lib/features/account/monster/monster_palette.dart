@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'monster_night.dart';
 import 'monster_place.dart';
 import 'monster_traits.dart';
 
@@ -45,9 +46,12 @@ class MonsterPalette {
 
   Color get backdrop => _colors[_backdrop];
 
-  // the wall of a police station is the same for everybody
-  Color backdropOf(MonsterTraits traits) =>
-      traits.place == MonsterPlace.police ? read(wallColour) : backdrop;
+  // the police and the night look the same to everybody
+  Color backdropOf(MonsterTraits traits) => switch (traits.place) {
+    MonsterPlace.police => read(wallColour),
+    MonsterPlace.night => read(nightColour),
+    _ => backdrop,
+  };
 
   // {5}, #1F1B2B or rgba(255,40,50,.3)
   Color read(String value) {

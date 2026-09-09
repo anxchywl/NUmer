@@ -6,9 +6,21 @@ import 'monster_clock.dart';
 import 'monster_frame.dart';
 import 'monster_hand.dart';
 import 'monster_markup.dart';
+import 'monster_night.dart';
+import 'monster_shower.dart';
 
 // where some of them ended up, the others are just there
-enum MonsterPlace { none, police, rain, papers, confetti, snow }
+enum MonsterPlace {
+  none,
+  police,
+  rain,
+  papers,
+  confetti,
+  snow,
+  shower,
+  night,
+  desk,
+}
 
 const wallColour = '#C9CFD6';
 const _wallInk = 'rgba(31,27,43,.32)';
@@ -18,7 +30,11 @@ const _confetti = [
 ];
 
 // how much of the height is left for the figure
-double roomOf(MonsterPlace place) => place == MonsterPlace.rain ? 146 : 178;
+double roomOf(MonsterPlace place) => switch (place) {
+  MonsterPlace.rain => 146,
+  MonsterPlace.shower => 156,
+  _ => 178,
+};
 
 typedef MonsterSurroundings = ({String back, String front});
 
@@ -27,17 +43,20 @@ MonsterSurroundings drawSurroundings(MonsterFrame frame) =>
       MonsterPlace.none => (back: '', front: ''),
       MonsterPlace.police => (back: _heights, front: _flash(frame)),
       MonsterPlace.rain => (
-        back: _rain(const [38, 58, 78, 122, 142, 160]),
-        front: _rain(const [48, 68, 132, 152]) + outlined(cloud(100, 26)),
+        back: _rain(const [44, 78, 142]),
+        front: _rain(const [60, 132]) + outlined(cloud(100, 26)),
       ),
       MonsterPlace.papers => (back: _papers, front: ''),
       MonsterPlace.snow => (
-        back: _garland + _flakes(const [30, 58, 88, 116, 146, 172], 3.6),
-        front: _flakes(const [44, 72, 130, 158], 4.4),
+        back: _flakes(const [30, 74, 116, 164], 3.6),
+        front: _flakes(const [48, 146], 4.4),
       ),
+      MonsterPlace.night => (back: nightBack, front: ''),
+      MonsterPlace.desk => (back: '', front: ''),
+      MonsterPlace.shower => (back: showerBack, front: showerFront),
       MonsterPlace.confetti => (
-        back: _pieces(const [22, 47, 70, 96, 124, 151, 176]),
-        front: _pieces(const [34, 60, 141, 166]),
+        back: _pieces(const [26, 62, 124, 168]),
+        front: _pieces(const [40, 150]),
       ),
     };
 
@@ -45,15 +64,15 @@ MonsterSurroundings drawSurroundings(MonsterFrame frame) =>
 double _reach(num distance) => math.sqrt(97 * 97 - distance * distance);
 
 final _heights = [
-  for (final (i, height) in [190, 180, 170, 160, 150, 140].indexed)
+  for (final (i, height) in [190, 170, 150].indexed)
     () {
-      final y = 24 + i * 24, half = _reach(y - 100);
+      final y = 24 + i * 48, half = _reach(y - 100);
       return line(
             'M${r1(100 - half)} ${n(y)}H${r1(100 + half)}',
             _wallInk,
-            i.isEven ? 2.6 : 1.4,
+            2.4,
           ) +
-          (i.isEven && i > 0
+          (i > 0
               ? words('$height', 100 - half + 17, y - 4, 10, _wallInk) +
                     words('$height', 100 + half - 17, y - 4, 10, _wallInk)
               : '');
@@ -88,11 +107,9 @@ MonsterFront drawPlacard(MonsterFrame frame, MonsterArms arms) {
   final board =
       pill(52, 147, 96, 45, '#2F2B3D', 4) +
       pill(55, 150, 90, 39, '#3B3650', 2.5);
-  final number = '$seed'.padLeft(4, '0');
   final text =
-      words('NU $number', 100, 154.5, 7, '#B9B4CC', room: 50) +
-      words(first, 100, 166, 15, _paper, room: 56) +
-      words(second, 100, 180, 15, _paper, room: 56);
+      words(first, 100, 161, 15, _paper, room: 56) +
+      words(second, 100, 177, 15, _paper, room: 56);
   return (body: '$reach${outlined(board)}$text$hands', act: null);
 }
 
@@ -116,25 +133,6 @@ String _flakes(List<int> places, num size) => [
   for (final (i, x) in places.indexed)
     _falling(i, x, 6 + i % 3 * .8, dot(0, 0, size, whiteColour)),
 ].join();
-
-final _garland =
-    line('M22 44Q60 74 100 44 140 74 178 44', 'rgba(20,16,31,.5)', 2.4) +
-    [
-      for (final (i, (x, y)) in [
-        (34, 53),
-        (52, 59),
-        (72, 58),
-        (90, 50),
-        (110, 50),
-        (128, 58),
-        (148, 59),
-        (166, 53),
-      ].indexed)
-        '<circle cx="$x" cy="${y + 4}" r="5" '
-            'fill="${_confetti[i % _confetti.length]}">'
-            '<animate attributeName="opacity" values="1;.3;1" dur="1.8s" '
-            'begin="-${n(round1(i * .4))}s" repeatCount="indefinite"/></circle>',
-    ].join();
 
 String _falling(int i, num x, num seconds, String body) {
   final half = _reach(x - 100) - 6;
@@ -161,9 +159,7 @@ String _pieces(List<int> places) => [
 final _papers = [
   for (final (i, (x, mark)) in [
     (24, 'F'),
-    (50, 'D'),
     (82, '?'),
-    (118, 'F'),
     (150, 'C'),
     (176, 'F'),
   ].indexed)

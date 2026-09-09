@@ -9,28 +9,11 @@ import 'monster_index.dart';
 import 'monster_palette.dart';
 import 'monster_swap.dart';
 import 'monster_traits.dart';
-import 'scene/svg_path.dart';
 
 // how tall a figure is for its width, some of it stands below the circle
 const _figureHeight = 1.2;
 const _stage = 1250;
 const _backdropFrom = 340;
-const _opensUntil = .78;
-
-// the circle, and the same outline with room above it and at its sides
-const _field = 208.0;
-final _circle = SvgPath.parse(
-  'M0 104C0 46.6 46.6 0 104 0C161.4 0 208 46.6 208 104'
-  'L208 104C208 161.4 161.4 208 104 208C46.6 208 0 161.4 0 104Z',
-);
-final _openAbove = SvgPath.parse(
-  'M-90 104C-90 -60 -40 -150 104 -150C248 -150 298 -60 298 104'
-  'L208 104C208 161.4 161.4 208 104 208C46.6 208 0 161.4 0 104Z',
-);
-final _openWide = SvgPath.parse(
-  'M-90 104C-90 -60 -40 -150 104 -150C248 -150 298 -60 298 104'
-  'L298 104C298 208 298 208 104 208C-90 208 -90 208 -90 104Z',
-);
 
 // a large avatar, the next one takes its place in one of five ways
 class MonsterStage extends StatefulWidget {
@@ -117,7 +100,6 @@ class _MonsterStageState extends State<MonsterStage>
       _posed(next, widget.index, SwapPose.along(way.comes, t)),
     ];
     return Stack(
-      clipBehavior: Clip.none,
       fit: StackFit.expand,
       children: [
         DecoratedBox(
@@ -130,8 +112,8 @@ class _MonsterStageState extends State<MonsterStage>
             ),
           ),
         ),
-        ClipPath(
-          clipper: _StageClipper(way.isWide ? _openWide : _openAbove, _swap),
+        // a swap happens inside the circle
+        ClipOval(
           child: Stack(
             clipBehavior: Clip.none,
             fit: StackFit.expand,
@@ -186,27 +168,4 @@ class _MonsterStageState extends State<MonsterStage>
     final traits = MonsterTraits(number);
     return MonsterPalette.of(traits).backdropOf(traits);
   }
-}
-
-class _StageClipper extends CustomClipper<Path> {
-  const _StageClipper(this.open, this.swap) : super(reclip: swap);
-
-  final SvgPath open;
-  final Animation<double> swap;
-
-  @override
-  Path getClip(Size size) {
-    final closes = ((swap.value - _opensUntil) / (1 - _opensUntil)).clamp(
-      0.0,
-      1.0,
-    );
-    final shape = SvgPath.lerp(open, _circle, Curves.ease.transform(closes));
-    final scale = size.width / _field;
-    return shape.build().transform(
-      Matrix4.diagonal3Values(scale, scale, 1).storage,
-    );
-  }
-
-  @override
-  bool shouldReclip(_StageClipper oldClipper) => oldClipper.open != open;
 }

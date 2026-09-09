@@ -5,6 +5,7 @@ import 'monster_arms.dart';
 import 'monster_frame.dart';
 import 'monster_hand.dart';
 import 'monster_markup.dart';
+import 'monster_place.dart';
 
 // the middle of the board and what is left between its edges
 const _signMiddle = -51.5;
@@ -43,6 +44,10 @@ List<T> carrySteps<T>(T rest, T dip, T mid, T there, T tip, T up, [T? settle]) {
       lean: 0,
     ),
     18 || 21 || 23 => (at: (118, y + 44), lean: -22),
+    24 || 28 when frame.traits.place == MonsterPlace.shower => (
+      at: (129, y + 48),
+      lean: -26,
+    ),
     20 => (at: (118, y + 42), lean: -14),
     _ => null,
   };

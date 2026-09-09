@@ -5,6 +5,9 @@ import 'monster_carry.dart';
 import 'monster_clock.dart';
 import 'monster_frame.dart';
 import 'monster_markup.dart';
+import 'monster_night.dart';
+import 'monster_place.dart';
+import 'monster_shower.dart';
 
 const _tooth = '#FBF7EE';
 
@@ -23,7 +26,11 @@ MonsterMouth drawMouth(MonsterFrame frame, MonsterAct? act) {
   final nose = frame.kind.hasNose
       ? egg(100, frame.mouthY - 6, 7, 4.5, '{3}')
       : '';
-  final usual = _at(frame, frame.traits.mouthBody);
+  final usual = _at(frame, switch (frame.traits.place) {
+    MonsterPlace.shower => singing(isLive: frame.isLive),
+    MonsterPlace.night => snoring(isLive: frame.isLive),
+    _ => frame.traits.mouthBody,
+  });
   final action = frame.isLive && act != null ? _actions(frame, act) : null;
   if (action == null) return (lips: '$nose$usual', overCup: '', nod: '');
   final (:from, :to, :body, :lip) = action;

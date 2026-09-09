@@ -30,6 +30,9 @@ class MonsterFrame {
   // the highest point so far, clothes and hats can raise it
   double peak;
 
+  // the body, a hat hides what is above its brim
+  late String body = outline.path;
+
   MonsterKind get kind => traits.kind;
   late final double eyeScale = kind.eyeScale * .97;
   late final double mouthY = kind.mouthY ?? kind.faceY + 24;

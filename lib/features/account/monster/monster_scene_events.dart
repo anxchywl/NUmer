@@ -3,9 +3,12 @@ import 'dart:math' as math;
 import 'monster_arms.dart';
 import 'monster_clock.dart';
 import 'monster_clothes.dart';
+import 'monster_desk.dart';
 import 'monster_frame.dart';
 import 'monster_markup.dart';
+import 'monster_night.dart';
 import 'monster_place.dart';
+import 'monster_shower.dart';
 
 const _paper = '#F6F1E4';
 
@@ -36,8 +39,21 @@ class MonsterEvent {
 
 MonsterEvent drawEvent(MonsterFrame frame) {
   final traits = frame.traits;
+  if (frame.isLive) {
+    final own = switch (traits.place) {
+      MonsterPlace.shower => MonsterEvent(world: _music.world, nudge: swaying),
+      MonsterPlace.night => MonsterEvent(world: snores, nudge: breathing),
+      MonsterPlace.desk => MonsterEvent(
+        world: drawThoughts(frame),
+        gaze: readingGaze,
+      ),
+      _ => null,
+    };
+    if (own != null) return own;
+  }
   if (!frame.isLive ||
       frame.item != null ||
+      traits.legend != null ||
       traits.place != MonsterPlace.none) {
     return const MonsterEvent();
   }
@@ -45,6 +61,7 @@ MonsterEvent drawEvent(MonsterFrame frame) {
   if (traits.clothes == 5) {
     return wearsHeadphones(frame) ? _music : _apple(frame);
   }
+  if (!traits.isBare || frame.kind.isBusy) return _yawn(frame);
   return switch (traits.seed % 8) {
     0 => _apple(frame),
     1 => _yawn(frame),

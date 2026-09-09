@@ -62,6 +62,17 @@ class MonsterOutline {
   double widthAt(num y) =>
       _widths.reduce((a, b) => (b.$2 - y).abs() < (a.$2 - y).abs() ? b : a).$1;
 
+  // the edge without what is above a brim
+  String pathBelow(num y) {
+    final side = [
+      (widthAt(y), y),
+      for (final point in _widths)
+        if (point.$2 > y) point,
+    ];
+    final edge = [...side, for (final (x, y) in side.reversed) (-x, y)];
+    return 'M${edge.map((p) => '${r1(100 + p.$1)} ${r1(p.$2)}').join('L')}z';
+  }
+
   // the first height that is wide enough for a brim
   double heightFor(num width) {
     for (final (x, y) in _widths) {

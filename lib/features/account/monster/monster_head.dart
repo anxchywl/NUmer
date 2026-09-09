@@ -36,19 +36,17 @@ MonsterHeadwear drawHead(MonsterFrame frame) {
 MonsterHeadwear _hat(MonsterFrame frame) {
   final kind = frame.kind, hat = frame.hat, outline = frame.outline;
   if (hat == null) return (back: kind.back, crown: '', shade: '');
-  final lid = kind.faceY - 15 * frame.eyeScale - hat.dip;
-  final y = hat.isPerched
-      ? kind.top - 1
-      : math.max(
-          kind.top + 1,
-          math.min(lid, outline.heightFor(hat.isSmall ? 24 : 37)),
-        );
+  final brim = hat.brim;
+  final y = _brimHeight(frame, hat);
   final half = math.max(17.0, outline.widthAt(y));
   final size = hat.isPerched
       ? .9
-      : hat.isSmall
-      ? .82
-      : math.min(1, (half + 2) / 38);
+      : brim != null
+      ? ((half + 3) / brim).clamp(.7, 1.3)
+      : math.min(1.0, (half + 2) / 38);
+  if (brim != null && !hat.isPerched) {
+    frame.body = outline.pathBelow(y + hat.edge * size - 1);
+  }
   frame.peak = math.min(
     y - hat.height * size,
     kind.hasFixedPeak ? frame.peak : 99,
@@ -73,6 +71,17 @@ MonsterHeadwear _hat(MonsterFrame frame) {
             10 * size,
           ),
   );
+}
+
+double _brimHeight(MonsterFrame frame, MonsterHat hat) {
+  final kind = frame.kind, brim = hat.brim, outline = frame.outline;
+  if (hat.isPerched) {
+    final tip = brim == null ? kind.top : outline.heightFor(brim) - 3;
+    return math.max(kind.top, math.min(tip, kind.top + 26)) - 1;
+  }
+  final lid = kind.faceY - 15 * frame.eyeScale - hat.dip;
+  final wide = outline.heightFor(hat.isSmall ? 24 : 37);
+  return math.max(kind.top + 1, math.min(lid, wide));
 }
 
 final _mushroom =
