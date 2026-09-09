@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/account/account.dart';
-import 'package:numer_ui/numer_ui.dart';
+import 'package:numer_app/features/account/monster/monster_index.dart';
 
 import '../../shared/sheet_focus_harness.dart';
 
@@ -20,6 +20,7 @@ Future<void> _open(BuildContext context) => showGeneralDialog<void>(
 
 void main() {
   testWidgets('profile setup keeps the typed field and done', (tester) async {
+    stopMotion(tester);
     await openSheet(tester, _open);
 
     await typeIn(tester, fieldLabeled('Name'));
@@ -46,6 +47,7 @@ void main() {
   testWidgets('done after another field leaves nothing focused', (
     tester,
   ) async {
+    stopMotion(tester);
     await openSheet(tester, _open);
     expect(focusedFields(tester), 1);
     await showKeyboard(tester);
@@ -61,18 +63,29 @@ void main() {
     expect(find.text('Save profile'), findsOneWidget);
   });
 
-  testWidgets('the preview text starts beside the avatar', (tester) async {
-    await openSheet(tester, _open);
-    final avatar = find.byType(UniversalAvatar);
-    final goal = find.text('Add a personal goal');
-    final title = find.byWidgetPredicate(
-      (widget) => widget is Text && widget.data == 'Aru',
+  testWidgets('everybody starts with a character of their own', (tester) async {
+    ProfileFormData? saved;
+    stopMotion(tester);
+    await openSheet(
+      tester,
+      (context) => showGeneralDialog<void>(
+        context: context,
+        pageBuilder: (_, _, _) => ProfileSetupDialog(
+          formBuilder: (focus) => ProfileForm(
+            focusMode: focus,
+            initialName: 'Aru',
+            primaryButtonLabel: 'Save profile',
+            onSubmit: (data) async => saved = data,
+          ),
+        ),
+      ),
     );
 
-    expect(tester.getTopLeft(title).dx, tester.getTopLeft(goal).dx);
-    expect(
-      tester.getTopLeft(title).dx,
-      tester.getTopRight(avatar).dx + NumerSpace.md,
-    );
+    await tester.ensureVisible(find.text('Save profile'));
+    await tester.tap(find.text('Save profile'));
+    await tester.pump();
+
+    expect(saved?.avatarIndex, greaterThanOrEqualTo(monsterOffset));
+    await tester.pump(const Duration(seconds: 3));
   });
 }

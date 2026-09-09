@@ -519,8 +519,8 @@ Row  About           the version
   shrinks it.
 - Each row opens one pop-up. Everything further happens inside it: a step takes the place of the
   one before and has a back arrow, no second pop-up opens over it.
-- **Profile**: the four fields, then the initials and every picture in one line to swipe
-  (`AvatarRow`), then the colour of the picture. The check in the header saves.
+- **Profile**: the avatar with its name, its line and "Generate" ([5.11](#511-avatar)), then the
+  four fields. The check in the header saves.
 - **Appearance**: the theme as underlined words, the accent colours in one line that ends with any
   colour (`ColorSwatches`), then language, week start and progress bar as rows that open their own
   chooser. The accent changes the app at once.
@@ -755,9 +755,27 @@ recoverable error. One sentence. No raw `SnackBar`.
 
 ### 5.11 Avatar
 
-`UniversalAvatar`, sizes 32 (header), 40 (rows), 48 (profile). A saved photo or a chosen icon
-shows as it is. Without either it is a `primaryContainer` circle with the initials of the first
-two words of the name in `onPrimaryContainer`, or a person icon when there is no name.
+`UniversalAvatar`, sizes 32 (header), 40 (rows), 48 (member lists), 72 (settings). It shows a
+saved photo, else a character, else the icon chosen in an older version. Without any it is a
+`primaryContainer` circle with the initials of the first two words of the name in
+`onPrimaryContainer`, or a person icon when there is no name.
+
+Characters (`lib/features/account/monster/`):
+
+- One number draws one character: body, clothes, item, face, colours, name and line. It is saved
+  as `avatarIndex` from 1000 up, so older versions show the initials for it. A change to the parts
+  or their order redraws every saved avatar; `monster_traits_test.dart` fails on it.
+- "Generate" (`MonsterGenerator`) is the only choice. The next one has another colour, body and
+  type, and takes the place of the last in one of five ways (`swapWays`). Seven in ten are happy,
+  three have not slept.
+- How often a thing, a hat, a sign or a scene comes up is in `data/monster_chances.dart`, out of a
+  hundred. Most just stand there; signs, police photos, legends and the new year are rare.
+- A hand goes round what it holds, in one of five ways (`gripWays`). Words on a sign or a placard
+  shrink until they fit it.
+- A legend is a hairstyle and an outfit on an animal. It never has a real name, photo or lyric.
+- They move only where `isLive` is set: settings, the profile, the podium and the member sheet.
+  Everywhere else they are still, and with reduced motion they are still everywhere.
+- Their colours are drawing content, not roles, and are the same in both themes.
 
 ---
 

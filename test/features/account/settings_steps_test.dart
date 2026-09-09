@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/account/account.dart';
+import 'package:numer_app/features/account/monster/monster_index.dart';
 import 'package:numer_app/features/account/widgets/settings/settings_hold_button.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/shared/widgets/mode_switch.dart';
@@ -134,6 +135,7 @@ void main() {
   });
 
   testWidgets('the profile is saved from its header', (tester) async {
+    stopMotion(tester);
     final auth = SettingsAuth();
     final state = await _open(tester, 'Profile', auth: auth);
 
@@ -142,13 +144,16 @@ void main() {
       'Dana',
     );
     await tester.pump();
-    await _tap(tester, find.bySemanticsLabel('Initials'));
+    await _tap(tester, find.text('Generate'));
     await _tap(tester, find.byTooltip('Save'));
 
     expect(auth.names, ['Dana']);
     expect(state.saved.single, containsPair('name', 'Dana'));
     expect(state.saved.single, containsPair('major', 'Biology'));
-    expect(state.saved.single, containsPair('avatar', null));
+    expect(
+      state.saved.single,
+      containsPair('avatar', greaterThanOrEqualTo(monsterOffset)),
+    );
     expect(find.byType(SheetBar), findsNothing);
   });
 
@@ -162,7 +167,7 @@ void main() {
 
     expect(find.byType(TextFormField), findsOneWidget);
     expect(find.byTooltip('Save'), findsNothing);
-    expect(find.bySemanticsLabel('Initials'), findsNothing);
+    expect(find.text('Generate'), findsNothing);
     expect(find.widgetWithText(FilledButton, 'Done'), findsOneWidget);
   });
 
