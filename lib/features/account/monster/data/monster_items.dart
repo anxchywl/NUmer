@@ -173,4 +173,10 @@ const monsterItems = [
     body:
         '<circle cx="1" cy="-18" r="20" fill="#F59A2C"/><ellipse cx="-6" cy="-26" rx="5" ry="3" fill="#FFC777" transform="rotate(-30 -6 -26)"/><path d="M2-37C8-48 20-48 24-41 18-35 8-34 2-37z" fill="#4E9E3E" stroke="#4E9E3E" stroke-width="3" stroke-linejoin="round"/><path d="M1-34V-40" fill="none" stroke="#5B7A2A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
   ),
+  MonsterItem(
+    half: 4,
+    tilt: 10,
+    body:
+        '<rect x="-4" y="-26" width="8" height="62" rx="4" fill="#C98A4B"/><rect x="-22" y="-52" width="11" height="30" rx="3" fill="#FBF7EE"/><path d="M-21-46h9M-21-40h9M-21-34h9M-21-28h9" fill="none" stroke="#CFD8E3" stroke-width="2"/><rect x="-13" y="-56" width="17" height="38" rx="7" fill="#A96A33"/>',
+  ),
 ];

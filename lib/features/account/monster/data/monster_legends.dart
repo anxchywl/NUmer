@@ -72,7 +72,7 @@ const monsterLegends = [
     cloth: 'F7F3E8',
     clothes: 6,
     neck:
-        '<path d="M-48 14L-58-16-30-6-10 26zM48 14L58-16 30-6 10 26z" fill="#FBF7EE" stroke="#FBF7EE" stroke-width="5" stroke-linejoin="round"/><path d="M-50-6L-22 14M50-6L22 14" fill="none" stroke="#EDB83A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 24l4 8 9 1-6 6 2 9-9-4-9 4 2-9-6-6 9-1z" fill="#EDB83A" stroke="#EDB83A" stroke-width="3" stroke-linejoin="round"/>',
+        '<path d="M-48 14L-58-16-30-6-10 26zM48 14L58-16 30-6 10 26z" fill="#FBF7EE" stroke="#FBF7EE" stroke-width="5" stroke-linejoin="round"/>',
   ),
   MonsterLegend(
     id: 'soloist',
@@ -112,9 +112,9 @@ const monsterLegends = [
     ),
     cloth: '23202B',
     clothes: 6,
-    item: 4,
+    item: 19,
     neck:
-        '<path d="M-46 6L-60-14-36-12-8 40-14 62H-52zM46 6L60-14 36-12 8 40 14 62H52z" fill="#23202B" stroke="#23202B" stroke-width="5" stroke-linejoin="round"/><path d="M-40-6L-14 40M40-6L14 40" fill="none" stroke="#4A4458" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+        '<path d="M-46 6L-60-14-36-12-8 40-14 62H-52zM46 6L60-14 36-12 8 40 14 62H52z" fill="#23202B" stroke="#23202B" stroke-width="5" stroke-linejoin="round"/>',
   ),
   MonsterLegend(
     id: 'captain',
@@ -122,7 +122,7 @@ const monsterLegends = [
       height: 26,
       dip: 10,
       body:
-          '<path d="M-40 6C-44-20-22-28 0-28 22-28 44-20 40 6 20-4-20-4-40 6z" fill="#B8333B" stroke="#B8333B" stroke-width="4" stroke-linejoin="round"/><path d="M-36 2Q0-9 36 2" fill="none" stroke="#8E2C35" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22-4C30 8 26 20 32 34" fill="none" stroke="#EDB83A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="36" r="4.5" fill="#F6F1E4"/><circle cx="-14" cy="-16" r="2.4" fill="#F6F1E4"/><circle cx="6" cy="-19" r="2.4" fill="#F6F1E4"/><circle cx="22" cy="-14" r="2.4" fill="#F6F1E4"/>',
+          '<path d="M-40 6C-44-20-22-28 0-28 22-28 44-20 40 6 20-4-20-4-40 6z" fill="#B8333B" stroke="#B8333B" stroke-width="4" stroke-linejoin="round"/><path d="M-36 2Q0-9 36 2" fill="none" stroke="#8E2C35" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22-4C30 8 26 20 32 34" fill="none" stroke="#EDB83A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="36" r="4.5" fill="#F6F1E4"/>',
     ),
     cloth: '7A5A3C',
     item: 19,

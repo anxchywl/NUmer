@@ -10,9 +10,12 @@ const hatChances = {
 
 // what happens to them, most just stand there
 const themeChances = {
-  ...{'plain': 71, 'sign': 7, 'legend': 6, 'police': 5, 'mood': 5},
-  ...{'winter': 4, 'papers': 2},
+  ...{'plain': 53, 'sign': 7, 'legend': 6, 'police': 5, 'mood': 5},
+  ...{'winter': 4, 'papers': 2, 'shower': 4, 'subculture': 6},
+  ...{'asleep': 4, 'desk': 4},
 };
+// a microphone, a brush to sing into, or empty hands
+const showerItems = [28, 24, 28, 19];
 const winterItems = [25, 26, 27, 25, 1, 19];
 
 T pickBy<T>(Map<T, int> chances, int roll) {

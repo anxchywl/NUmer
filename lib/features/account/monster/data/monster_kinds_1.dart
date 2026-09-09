@@ -51,6 +51,7 @@ const monsterKinds1 = [
         '<circle cx="73" cy="60" r="21" fill="{0}"/><circle cx="127" cy="60" r="21" fill="{0}"/>',
   ),
   MonsterKind(
+    isBusy: true,
     top: 48,
     profile: '32 55 54 86 43 112 32 128 38 150 44 180 45 230',
     faceY: 88,
@@ -141,6 +142,7 @@ const monsterKinds1 = [
         '<rect x="47" y="74" width="10" height="24" rx="5" fill="{1}"/><rect x="143" y="74" width="10" height="24" rx="5" fill="{1}"/>',
   ),
   MonsterKind(
+    isBusy: true,
     top: 66,
     profile: '30 68 40 96 43 124 47 160 48 230',
     faceY: 103,
@@ -174,6 +176,7 @@ const monsterKinds1 = [
     hasMarks: true,
   ),
   MonsterKind(
+    isBusy: true,
     top: 40,
     profile: '24 46 41 74 34 106 23 124 30 144 40 166 42 230',
     faceY: 80,
@@ -223,6 +226,7 @@ const monsterKinds1 = [
     hasMarks: true,
   ),
   MonsterKind(
+    isBusy: true,
     top: 44,
     profile: '24 48 43 76 47 108 50 158 52 230',
     faceY: 80,
@@ -239,6 +243,7 @@ const monsterKinds1 = [
         '<ellipse cx="100" cy="110" rx="30" ry="18" fill="{2}"/><ellipse cx="90" cy="103" rx="3" ry="3.8" fill="{3}"/><ellipse cx="110" cy="103" rx="3" ry="3.8" fill="{3}"/>',
   ),
   MonsterKind(
+    isBusy: true,
     top: 46,
     profile: '25 51 44 78 44 110 48 158 50 230',
     faceY: 82,

@@ -2,6 +2,7 @@ import 'monster_kind.dart';
 
 const monsterKinds3 = [
   MonsterKind(
+    isBusy: true,
     top: 48,
     profile: '28 52 47 80 48 114 50 162 51 230',
     faceY: 87,
@@ -16,6 +17,7 @@ const monsterKinds3 = [
         '<path d="M40 132Q100 146 160 132" fill="none" stroke="{3}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 160Q100 174 160 160" fill="none" stroke="{3}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 188Q100 202 160 188" fill="none" stroke="{3}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>',
   ),
   MonsterKind(
+    isBusy: true,
     top: 48,
     profile: '28 52 47 80 48 114 50 162 51 230',
     faceY: 87,
@@ -30,6 +32,7 @@ const monsterKinds3 = [
         '<path d="M60 142l9 12 9-9 11 11 11-11 11 11 11-11 9 9 9-12z" fill="{2}" stroke="{2}" stroke-width="5" stroke-linejoin="round"/>',
   ),
   MonsterKind(
+    isBusy: true,
     top: 50,
     profile: '30 54 50 84 44 114 46 162 48 230',
     faceY: 88,
@@ -74,6 +77,7 @@ const monsterKinds3 = [
         '<path d="M-60 40l140 190M20 40l-140 190" fill="none" stroke="{1}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-20 40l140 190M60 40l-140 190" fill="none" stroke="{1}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 40l140 190M100 40l-140 190" fill="none" stroke="{1}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 40l140 190M140 40l-140 190" fill="none" stroke="{1}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 40l140 190M180 40l-140 190" fill="none" stroke="{1}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M140 40l140 190M220 40l-140 190" fill="none" stroke="{1}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M180 40l140 190M260 40l-140 190" fill="none" stroke="{1}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="100" cy="104" rx="39" ry="27" fill="{0}"/>',
   ),
   MonsterKind(
+    isBusy: true,
     top: 52,
     profile: '34 56 44 84 44 116 40 140 44 165 46 230',
     faceY: 88,
@@ -87,6 +91,7 @@ const monsterKinds3 = [
         '<circle cx="62" cy="77" r="24" fill="{1}"/><circle cx="142" cy="77" r="24" fill="{1}"/><circle cx="82" cy="57" r="23" fill="{1}"/><circle cx="120" cy="53" r="25" fill="{1}"/><circle cx="52" cy="105" r="20" fill="{1}"/><circle cx="152" cy="105" r="20" fill="{1}"/><circle cx="66" cy="125" r="16" fill="{1}"/><circle cx="138" cy="125" r="16" fill="{1}"/><circle cx="60" cy="74" r="24" fill="{0}"/><circle cx="140" cy="74" r="24" fill="{0}"/><circle cx="80" cy="54" r="23" fill="{0}"/><circle cx="118" cy="50" r="25" fill="{0}"/><circle cx="50" cy="102" r="20" fill="{0}"/><circle cx="150" cy="102" r="20" fill="{0}"/><circle cx="64" cy="122" r="16" fill="{0}"/><circle cx="136" cy="122" r="16" fill="{0}"/>',
   ),
   MonsterKind(
+    isBusy: true,
     top: 50,
     profile: '30 54 48 82 44 112 38 130 44 160 47 230',
     faceY: 86,
@@ -100,6 +105,7 @@ const monsterKinds3 = [
         '<g class="t" style="transform-origin:100px 90px"><g transform="translate(100 92)"><path d="M-9-50L0-78 9-50z" fill="{5}" stroke="{5}" stroke-width="6" stroke-linejoin="round"/></g><g transform="translate(100 92) rotate(30)"><path d="M-9-50L0-70 9-50z" fill="{6}" stroke="{6}" stroke-width="6" stroke-linejoin="round"/></g><g transform="translate(100 92) rotate(60)"><path d="M-9-50L0-78 9-50z" fill="{5}" stroke="{5}" stroke-width="6" stroke-linejoin="round"/></g><g transform="translate(100 92) rotate(90)"><path d="M-9-50L0-70 9-50z" fill="{6}" stroke="{6}" stroke-width="6" stroke-linejoin="round"/></g><g transform="translate(100 92) rotate(120)"><path d="M-9-50L0-78 9-50z" fill="{5}" stroke="{5}" stroke-width="6" stroke-linejoin="round"/></g><g transform="translate(100 92) rotate(150)"><path d="M-9-50L0-70 9-50z" fill="{6}" stroke="{6}" stroke-width="6" stroke-linejoin="round"/></g><g transform="translate(100 92) rotate(180)"><path d="M-9-50L0-78 9-50z" fill="{5}" stroke="{5}" stroke-width="6" stroke-linejoin="round"/></g><g transform="translate(100 92) rotate(210)"><path d="M-9-50L0-70 9-50z" fill="{6}" stroke="{6}" stroke-width="6" stroke-linejoin="round"/></g><g transform="translate(100 92) rotate(240)"><path d="M-9-50L0-78 9-50z" fill="{5}" stroke="{5}" stroke-width="6" stroke-linejoin="round"/></g><g transform="translate(100 92) rotate(270)"><path d="M-9-50L0-70 9-50z" fill="{6}" stroke="{6}" stroke-width="6" stroke-linejoin="round"/></g><g transform="translate(100 92) rotate(300)"><path d="M-9-50L0-78 9-50z" fill="{5}" stroke="{5}" stroke-width="6" stroke-linejoin="round"/></g><g transform="translate(100 92) rotate(330)"><path d="M-9-50L0-70 9-50z" fill="{6}" stroke="{6}" stroke-width="6" stroke-linejoin="round"/></g></g>',
   ),
   MonsterKind(
+    isBusy: true,
     top: 46,
     profile: '34 50 59 80 54 112 40 132 42 155 48 230',
     faceY: 84,
@@ -112,6 +118,7 @@ const monsterKinds3 = [
     front: '<ellipse cx="100" cy="128" rx="48" ry="30" fill="{2}"/>',
   ),
   MonsterKind(
+    isBusy: true,
     top: 36,
     profile: '34 42 55 72 48 104 42 128 47 160 50 230',
     faceY: 84,
@@ -152,6 +159,7 @@ const monsterKinds3 = [
         '<g class="t" style="transform-origin:60px 170px"><path d="M70 186C36 190 26 160 38 138" fill="none" stroke="{1}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(38 134) rotate(12)"><path d="M-10 4L0-14 10 4z" fill="{1}" stroke="{1}" stroke-width="6" stroke-linejoin="round"/></g></g><g transform="translate(75 56) scale(-1 1)"><path d="M-9 4C-8-10 0-24 16-30 14-14 12-4 8 8z" fill="{3}" stroke="{3}" stroke-width="5" stroke-linejoin="round"/></g><g transform="translate(125 56) scale(1 1)"><path d="M-9 4C-8-10 0-24 16-30 14-14 12-4 8 8z" fill="{3}" stroke="{3}" stroke-width="5" stroke-linejoin="round"/></g><g transform="translate(52 92) rotate(-74)"><path d="M-13 10L0-20 13 10z" fill="{0}" stroke="{0}" stroke-width="8" stroke-linejoin="round"/><path d="M-5 6L0-9 5 6z" fill="{2}" stroke="{2}" stroke-width="4" stroke-linejoin="round"/></g><g transform="translate(148 92) rotate(74)"><path d="M-13 10L0-20 13 10z" fill="{0}" stroke="{0}" stroke-width="8" stroke-linejoin="round"/><path d="M-5 6L0-9 5 6z" fill="{2}" stroke="{2}" stroke-width="4" stroke-linejoin="round"/></g>',
   ),
   MonsterKind(
+    isBusy: true,
     top: 50,
     profile: '36 54 56 84 55 116 48 140 50 165 52 230',
     faceY: 80,
@@ -168,6 +176,7 @@ const monsterKinds3 = [
         '<g class="t u" style="transform-origin:0px 0px"><path d="M0 0C-6-30 26-46 42-22" fill="none" stroke="{3}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="43" cy="-10" r="17" fill="rgba(255,246,170,.45)"/><circle cx="43" cy="-10" r="10.5" fill="#FFF6B0"/></g>',
   ),
   MonsterKind(
+    isBusy: true,
     top: 54,
     profile: '28 58 44 84 44 114 46 160 48 230',
     faceY: 89,
@@ -182,6 +191,7 @@ const monsterKinds3 = [
     front: '<ellipse cx="100" cy="112" rx="24" ry="15" fill="{2}"/>',
   ),
   MonsterKind(
+    isBusy: true,
     top: 48,
     profile: '28 52 47 80 48 114 50 162 51 230',
     faceY: 87,
@@ -256,6 +266,7 @@ const monsterKinds3 = [
         '<path d="M40 40H160V136H40z" fill="{2}"/><ellipse cx="80" cy="90" rx="18" ry="22" fill="{3}" transform="rotate(-24 80 90)"/><ellipse cx="120" cy="90" rx="18" ry="22" fill="{3}" transform="rotate(24 120 90)"/>',
   ),
   MonsterKind(
+    isBusy: true,
     top: 50,
     profile: '50 51 58 58 58 116 50 124 28 128 34 146 43 165 45 230',
     faceY: 80,

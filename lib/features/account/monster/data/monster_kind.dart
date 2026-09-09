@@ -24,6 +24,7 @@ class MonsterKind {
     this.hasFlower = false,
     this.hasNose = false,
     this.isPlain = false,
+    this.isBusy = false,
     this.hasMarks = false,
     this.tones,
     this.back = '',
@@ -53,6 +54,9 @@ class MonsterKind {
   final bool hasFlower;
   final bool hasNose;
   final bool isPlain;
+
+  // wings, a mane or a shell are enough to look at
+  final bool isBusy;
   final bool hasMarks;
 
   // skin, shade, belly and dark, when it cannot be any colour
@@ -69,6 +73,8 @@ class MonsterHat {
     required this.height,
     required this.dip,
     required this.body,
+    this.brim,
+    this.edge = 0,
     this.isPerched = false,
     this.isSmall = false,
   });
@@ -78,6 +84,12 @@ class MonsterHat {
   // how far the brim stays above the eyes
   final double dip;
   final String body;
+
+  // half the width it has to cover, without one the head stays whole
+  final double? brim;
+
+  // how far under the brim line the head may stop
+  final double edge;
   final bool isPerched;
   final bool isSmall;
 }

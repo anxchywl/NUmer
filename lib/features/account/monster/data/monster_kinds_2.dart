@@ -34,6 +34,7 @@ const monsterKinds2 = [
         '<path d="M62 110l-20-4M62 117l-20 3" fill="none" stroke="{3}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M138 110l20-4M138 117l20 3" fill="none" stroke="{3}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
   ),
   MonsterKind(
+    isBusy: true,
     top: 46,
     profile: '30 50 46 78 44 112 51 160 54 230',
     faceY: 84,
@@ -97,6 +98,7 @@ const monsterKinds2 = [
         '<ellipse cx="100" cy="101" rx="10" ry="13" fill="{3}"/><ellipse cx="97" cy="95" rx="3" ry="4" fill="rgba(255,255,255,.4)"/>',
   ),
   MonsterKind(
+    isBusy: true,
     top: 44,
     profile: '25 49 43 77 47 114 50 165 49 230',
     faceY: 86,
@@ -113,6 +115,7 @@ const monsterKinds2 = [
         '<path d="M76 146l8 11 8-8 8 10 8-10 8 8 8-11z" fill="{2}" stroke="{2}" stroke-width="5" stroke-linejoin="round"/>',
   ),
   MonsterKind(
+    isBusy: true,
     top: 54,
     profile: '27 59 46 86 48 118 50 165 52 230',
     faceY: 91,
@@ -127,6 +130,7 @@ const monsterKinds2 = [
         '<g transform="translate(87 60) scale(-1 1)"><path d="M0 0C-2-20 4-30 14-46M2-22Q14-22 20-32M6-34Q-2-40-2-48" fill="none" stroke="#E9BE84" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(64 72) rotate(-48)"><ellipse cx="0" cy="-26" rx="12" ry="32" fill="{0}"/><ellipse cx="0" cy="-24" rx="6" ry="22" fill="{2}"/></g><g transform="translate(113 60) scale(1 1)"><path d="M0 0C-2-20 4-30 14-46M2-22Q14-22 20-32M6-34Q-2-40-2-48" fill="none" stroke="#E9BE84" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(136 72) rotate(48)"><ellipse cx="0" cy="-26" rx="12" ry="32" fill="{0}"/><ellipse cx="0" cy="-24" rx="6" ry="22" fill="{2}"/></g>',
   ),
   MonsterKind(
+    isBusy: true,
     top: 48,
     profile: '27 53 43 80 45 110 50 158 52 230',
     faceY: 82,
@@ -147,6 +151,7 @@ const monsterKinds2 = [
         '<g transform="translate(-20 10) rotate(-14)"><path d="M-6 6L0-24 6 6z" fill="#FFF0D2" stroke="#FFF0D2" stroke-width="5" stroke-linejoin="round"/></g><g transform="translate(20 10) rotate(14)"><path d="M-6 6L0-24 6 6z" fill="#FFF0D2" stroke="#FFF0D2" stroke-width="5" stroke-linejoin="round"/></g>',
   ),
   MonsterKind(
+    isBusy: true,
     top: 38,
     profile: '30 45 50 76 44 108 43 130 49 162 51 230',
     faceY: 80,
@@ -207,6 +212,7 @@ const monsterKinds2 = [
         '<path d="M54 66C70 50 84 62 82 82 78 100 58 104 48 96z" fill="{2}" stroke="{2}" stroke-width="4" stroke-linejoin="round"/><path d="M150 150C136 146 126 160 136 176 148 184 160 176 160 160z" fill="{2}" stroke="{2}" stroke-width="4" stroke-linejoin="round"/><ellipse cx="100" cy="112" rx="33" ry="19" fill="{2}"/><ellipse cx="90" cy="106" rx="2.8" ry="3.6" fill="{3}"/><ellipse cx="110" cy="106" rx="2.8" ry="3.6" fill="{3}"/>',
   ),
   MonsterKind(
+    isBusy: true,
     top: 48,
     profile: '28 52 47 80 48 114 50 162 51 230',
     faceY: 87,
@@ -270,6 +276,7 @@ const monsterKinds2 = [
         '<path d="M44 84C62 68 88 76 100 86 112 76 138 68 156 84 152 104 120 108 100 100 80 108 48 104 44 84z" fill="{3}" stroke="{3}" stroke-width="4" stroke-linejoin="round"/><ellipse cx="100" cy="113" rx="20" ry="13" fill="{2}"/><path d="M100 52V66" fill="none" stroke="{3}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>',
   ),
   MonsterKind(
+    isBusy: true,
     top: 54,
     profile: '26 58 42 84 44 116 48 160 49 230',
     faceY: 91,
@@ -285,6 +292,7 @@ const monsterKinds2 = [
         '<ellipse cx="84" cy="92" rx="24" ry="24" fill="{2}"/><ellipse cx="116" cy="92" rx="24" ry="24" fill="{2}"/><ellipse cx="100" cy="110" rx="26" ry="17" fill="{2}"/>',
   ),
   MonsterKind(
+    isBusy: true,
     top: 44,
     profile: '25 49 40 74 37 104 30 122 34 146 40 170 42 230',
     faceY: 80,
@@ -299,6 +307,7 @@ const monsterKinds2 = [
         '<ellipse cx="95" cy="96" rx="1.8" ry="2.4" fill="{3}"/><ellipse cx="105" cy="96" rx="1.8" ry="2.4" fill="{3}"/>',
   ),
   MonsterKind(
+    isBusy: true,
     top: 72,
     profile: '28 76 44 98 46 126 50 165 52 230',
     faceY: 40,
