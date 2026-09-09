@@ -52,16 +52,12 @@ class SwapWay {
     required this.comes,
     required this.leaves,
     this.isOldInFront = false,
-    this.isWide = false,
   });
 
   final int milliseconds;
   final List<SwapPose> comes;
   final List<SwapPose> leaves;
   final bool isOldInFront;
-
-  // they leave the circle at its sides too, not only above
-  final bool isWide;
 }
 
 const _fall = Cubic(.5, 0, .9, .6);
@@ -89,7 +85,6 @@ const swapWays = [
   SwapWay(
     milliseconds: 1000,
     isOldInFront: true,
-    isWide: true,
     comes: [
       SwapPose(0, x: -1.25, y: -.14, turn: -26, curve: Cubic(.4, 0, .9, .7)),
       SwapPose(.32, x: -.46, y: -.12, turn: 14),
@@ -123,7 +118,6 @@ const swapWays = [
   // peeks in first, then pushes it aside
   SwapWay(
     milliseconds: 1250,
-    isWide: true,
     comes: [
       SwapPose(0, x: 1.15, turn: -6),
       SwapPose(.18, x: .56, turn: -15),
