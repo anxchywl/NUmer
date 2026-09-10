@@ -21,9 +21,7 @@ final _firstMonth = DateTime(2025);
 
 // the sessions of one month as a calendar file, handed on once it is written
 class ExportForm extends StatefulWidget {
-  const ExportForm({super.key, required this.onBack});
-
-  final VoidCallback onBack;
+  const ExportForm({super.key});
 
   @override
   State<ExportForm> createState() => _ExportFormState();
@@ -156,7 +154,7 @@ class _ExportFormState extends State<ExportForm> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SheetBar(title: l10n.exportToCalendar, onBack: widget.onBack),
+        SheetBar(title: l10n.exportToCalendar, hasBack: false),
         const SizedBox(height: NumerSpace.md),
         IgnorePointer(ignoring: isBusy, child: _courses(l10n)),
         const SizedBox(height: NumerSpace.md),

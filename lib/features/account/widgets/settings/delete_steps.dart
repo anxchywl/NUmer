@@ -9,13 +9,7 @@ import 'settings_hold_button.dart';
 import 'settings_step.dart';
 
 class DeleteWarningStep extends StatelessWidget {
-  const DeleteWarningStep({
-    super.key,
-    required this.onBack,
-    required this.onHeld,
-  });
-
-  final VoidCallback onBack;
+  const DeleteWarningStep({super.key, required this.onHeld});
 
   // the hold only opens the next step, which asks for a typed phrase
   final VoidCallback onHeld;
@@ -25,7 +19,6 @@ class DeleteWarningStep extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return SettingsStepBody(
       title: l10n.deleteAccountTitle,
-      onBack: onBack,
       children: [
         Text(
           l10n.deleteAccountBody,

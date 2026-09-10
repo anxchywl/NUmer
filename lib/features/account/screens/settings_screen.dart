@@ -6,18 +6,15 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/rolling_text.dart';
 
-import '../widgets/settings/alerts_step.dart';
-import '../widgets/settings/data_step.dart';
+import '../data/sign_out.dart';
 import '../widgets/settings/look_steps.dart';
+import '../widgets/settings/more_panel.dart';
+import '../widgets/settings/settings_identity.dart';
 import '../widgets/settings/settings_sheet.dart';
 import '../widgets/settings/settings_step.dart';
-import '../widgets/universal_avatar.dart';
 
 const _maxTitleScale = 1.3;
-const _avatarSize = 72.0;
-const _rowHeight = 76.0;
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -28,6 +25,9 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   PackageInfo? _info;
+
+  // the account is on its way out, nothing else can be opened
+  bool _isLeaving = false;
 
   @override
   void initState() {
@@ -40,172 +40,114 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (mounted) setState(() => _info = info);
   }
 
+  Future<void> _signOut() async {
+    final l10n = AppLocalizations.of(context)!;
+    final navigator = Navigator.of(context);
+    final isSure = await showNumerConfirm(
+      context,
+      title: l10n.signOutTitle,
+      body: l10n.signOutBody,
+      confirmLabel: l10n.signOut,
+    );
+    if (!isSure || !mounted) return;
+    setState(() => _isLeaving = true);
+    try {
+      await signOutAndReset(context);
+      navigator.popUntil((route) => route.isFirst);
+    } finally {
+      if (mounted) setState(() => _isLeaving = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final uid = context.watch<AuthController>().currentUser?.uid;
-    return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          // scrolls away with the page
-          SliverAppBar(
-            titleSpacing: 0,
-            title: MediaQuery.withClampedTextScaling(
-              maxScaleFactor: _maxTitleScale,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(l10n.settingsTitle, style: context.text.pageTitle),
-              ),
-            ),
-          ),
-          if (uid == null)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(child: Text(l10n.pleaseSignInToViewAccount)),
-            )
-          else
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(
-                NumerSpace.lg,
-                NumerSpace.lg,
-                NumerSpace.lg,
-                MediaQuery.paddingOf(context).bottom + NumerSpace.xl,
-              ),
-              sliver: SliverList.list(
-                children: [
-                  const _Identity(),
-                  const SizedBox(height: NumerSpace.lg),
-                  ..._rows(l10n, uid),
+    return PopScope(
+      canPop: !_isLeaving,
+      child: Scaffold(
+        body: AbsorbPointer(
+          absorbing: _isLeaving,
+          child: CustomScrollView(
+            slivers: [
+              // scrolls away with the page
+              SliverAppBar(
+                titleSpacing: 0,
+                title: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: _maxTitleScale,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      l10n.settingsTitle,
+                      style: context.text.pageTitle,
+                    ),
+                  ),
+                ),
+                actions: [
+                  if (uid != null)
+                    IconButton(
+                      tooltip: l10n.signOut,
+                      onPressed: _isLeaving ? null : _signOut,
+                      icon: const Icon(Icons.logout_rounded),
+                    ),
+                  const SizedBox(width: NumerSpace.sm),
                 ],
               ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  List<Widget> _rows(AppLocalizations l10n, String uid) {
-    final state = context.watch<AppState>();
-    final isReady =
-        context.watch<AuthController>().isProfileReady && state.isLoaded;
-    VoidCallback open(SettingsStep step) =>
-        () => showSettingsSheet(context, step: step, uid: uid, info: _info);
-    return [
-      _Row(
-        title: l10n.profile,
-        value: state.major ?? '',
-        // what is not here yet would be saved as empty
-        onTap: isReady ? open(SettingsStep.profile) : null,
-      ),
-      _Row(
-        title: l10n.appearance,
-        value: themeLabel(l10n, state.themeMode),
-        onTap: open(SettingsStep.look),
-      ),
-      _Row(
-        title: l10n.notificationsTitle,
-        value: watchAlertsLabel(context, uid),
-        onTap: open(SettingsStep.alerts),
-      ),
-      _Row(
-        title: l10n.data,
-        value: watchSyncLabel(context),
-        onTap: open(SettingsStep.data),
-      ),
-      _Row(
-        title: l10n.aboutTitle,
-        value: _info?.version ?? '',
-        onTap: open(SettingsStep.about),
-      ),
-    ];
-  }
-}
-
-class _Identity extends StatelessWidget {
-  const _Identity();
-
-  @override
-  Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
-    final auth = context.watch<AuthController>();
-    final own = state.profileName?.trim() ?? '';
-    final name = own.isNotEmpty
-        ? own
-        : (auth.profile?['displayName'] as String? ??
-                  auth.currentUser?.displayName ??
-                  '')
-              .trim();
-    final login =
-        auth.profile?['login'] as String? ?? auth.currentUser?.email ?? '';
-    return Row(
-      spacing: NumerSpace.lg,
-      children: [
-        UniversalAvatar(
-          name: name,
-          avatarIndex: state.profileAvatarIndex,
-          avatarColorValue: state.profileAvatarColorValue,
-          avatarImageBytes: state.profileAvatarImage,
-          size: _avatarSize,
-          isLive: true,
-        ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(name, style: context.text.figureSmall),
-              Text(login, style: context.text.label),
+              if (uid == null)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(child: Text(l10n.pleaseSignInToViewAccount)),
+                )
+              else
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    NumerSpace.lg,
+                    NumerSpace.lg,
+                    NumerSpace.lg,
+                    MediaQuery.paddingOf(context).bottom + NumerSpace.xl,
+                  ),
+                  sliver: SliverList.list(children: _content(l10n, uid)),
+                ),
             ],
           ),
         ),
-      ],
-    );
-  }
-}
-
-class _Row extends StatelessWidget {
-  const _Row({required this.title, required this.value, required this.onTap});
-
-  final String title;
-
-  // null while it is on its way
-  final String? value;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
-    final style = context.text.itemStrong.copyWith(color: accent);
-    return NumerPressable(
-      style: NumerPressStyle.tile,
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: _rowHeight),
-        child: Row(
-          spacing: NumerSpace.md,
-          children: [
-            Expanded(
-              flex: 3,
-              child: Text(title, style: context.text.figureSmall),
-            ),
-            Expanded(
-              flex: 2,
-              child: Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: value == null
-                    ? DefaultTextStyle(
-                        style: style,
-                        child: NumerButtonChild(
-                          label: '',
-                          loading: true,
-                          loadingHint: AppLocalizations.of(context)!.syncing,
-                        ),
-                      )
-                    : RollingText(value!, style: style),
-              ),
-            ),
-          ],
-        ),
       ),
     );
+  }
+
+  List<Widget> _content(AppLocalizations l10n, String uid) {
+    final isReady =
+        context.watch<AuthController>().isProfileReady &&
+        context.watch<AppState>().isLoaded;
+    void open(SettingsStep step) =>
+        showSettingsSheet(context, step: step, uid: uid);
+    return [
+      SettingsIdentity(
+        // what is not here yet would be saved as empty
+        onTap: isReady ? () => open(SettingsStep.profile) : null,
+      ),
+      const SizedBox(height: NumerSpace.xl),
+      LookPanel(uid: uid, onOpen: open),
+      const SizedBox(height: NumerSpace.md),
+      MorePanel(onExport: () => open(SettingsStep.export)),
+      const SizedBox(height: NumerSpace.lg),
+      Center(
+        child: TextButton(
+          style: NumerTheme.destructive(Theme.of(context).colorScheme).copyWith(
+            // words alone, the filled one comes with the question
+            backgroundBuilder: (_, _, child) => child!,
+          ),
+          onPressed: _isLeaving ? null : () => open(SettingsStep.delete),
+          child: Text(l10n.deleteAccount),
+        ),
+      ),
+      const SizedBox(height: NumerSpace.sm),
+      if (_info case final info?)
+        Text(
+          '${l10n.appVersion} ${info.version} (${info.buildNumber})',
+          textAlign: TextAlign.center,
+          style: context.text.label,
+        ),
+    ];
   }
 }
