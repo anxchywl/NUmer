@@ -17,7 +17,7 @@ Some modules are switched on only for some users, and Groups, GPA and the other 
 
 This section applies to the NUmer app, operated by <name of the operator responsible for your data, owner fills>.
 
-- In the app: tap your avatar, open Account & settings, choose Delete account, confirm and enter your password.
+- In the app: tap your avatar, open Settings, choose Delete account, confirm and enter your password.
 - Without the app: email numer.app.team@gmail.com from the address of your NUmer account, with the subject "Delete my account". You do not need to install the app again. We handle the request within <how long a deletion request by email takes, owner fills>.
 
 Your account and the data tied to it are deleted. Section 8 lists what is removed, what is kept and for how long.

@@ -298,7 +298,7 @@ descriptors as rows. Adding a module never changes the tab bar.
 | Habit report download | removed with the habit statistics |
 | Groups tab, leaderboard, member sheet, manage screen | Groups tab (section 4.6) |
 | Account tab ("Settings") | Settings screen, opened from the avatar |
-| Calendar export | Settings, inside the Data pop-up |
+| Calendar export | Settings, its own pop-up |
 | Reflection sheet after a session | removed with the notes |
 | Profile setup dialog | unchanged |
 | `/timer` screen, `/alarms` screen | no entry point (none exists today); removed as dead code in the shell task |
@@ -506,28 +506,31 @@ Block
 A pushed screen opened from the avatar. Its title scrolls away with the page.
 
 ```
-Avatar 72, name, email
-Row  Profile         the major
-Row  Appearance      Light, System or Dark
-Row  Notifications   "All on", "2 on" or "Off"
-Row  Data            "Synced", "Offline" or a spinner
-Row  About           the version
+Title                                       actions: sign out, an icon
+Avatar 104, name with an arrow, email       opens the profile
+
+Panel  Appearance, Language, Week starts on, Progress bar, Notifications
+Panel  Export to calendar, Contact support, Privacy policy
+
+Delete account
+Version
 ```
 
-- A row is 76 high: the title in `figureSmall`, its value in `itemStrong` and the accent on the
-  right (`RollingText`: a new value rolls in over the old one). No icons, lines or panels. A press
-  shrinks it.
+- A panel is `surfaceContainerLow` with radius `tile` and no lines inside. A row (`SettingsRow`) is
+  52 high: an outlined icon, the title in `item` and its value in the same style and
+  `onSurfaceVariant` (`RollingText`: a new value rolls in over the old one). A press shrinks it.
 - Each row opens one pop-up. Everything further happens inside it: a step takes the place of the
   one before and has a back arrow, no second pop-up opens over it.
-- **Profile**: the avatar with its name, its line and "Generate" ([5.11](#511-avatar)), then the
-  four fields. The check in the header saves.
-- **Appearance**: the theme as underlined words, the accent colours in one line that ends with any
-  colour (`ColorSwatches`), then language, week start and progress bar as rows that open their own
-  chooser. The accent changes the app at once.
-- **Notifications**: each row flips between "On" and "Off".
-- **Data**: sync, calendar export, sign out, delete account. Signing out asks first. Deleting takes
-  a hold of five seconds, a typed phrase and the password. Nothing closes the pop-up meanwhile.
-- **About**: support, the privacy policy and the version, which is grey because it opens nothing.
+- **Profile**: the avatar with "Generate" ([5.11](#511-avatar)), then the four fields. The check in
+  the header saves.
+- **Appearance**: the theme as underlined words, then the accent colours in one line that ends with
+  any colour (`ColorSwatches`). The accent changes the app at once.
+- **Language, week start, progress bar** (`ChoiceStep`): the choices under each other with a check
+  on the chosen one. A tap chooses and closes.
+- **Notifications**: a `Switch` in each row, and the whole row flips it.
+- Signing out asks first. Deleting takes a hold of five seconds, a typed phrase and the password.
+  Nothing closes the pop-up meanwhile.
+- No row for sync: it runs by itself, and Home says when it could not.
 
 ### 4.6 Groups
 
