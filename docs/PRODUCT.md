@@ -269,7 +269,7 @@ that open pop-ups, and under them delete account and the app version:
 
 - Profile, behind the avatar: name, major, contact, study goal and the avatar. One button generates
   a new character; a new account starts with one. An icon or colour chosen earlier stays until then.
-- Appearance: light, system or dark, and the accent, one of five or any colour. Texts and buttons
+- Appearance: light, system or dark, and the accent, one of twelve or any colour. Texts and buttons
   stay readable with every colour. Accent colours saved by hand in an older version stay in the
   list; new ones are not saved by name.
 - Language, week start and progress bar.

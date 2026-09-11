@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/color_swatches.dart';
 
@@ -51,16 +52,28 @@ class _AccentColorPickerState extends State<AccentColorPicker> {
     unawaited(_state.setAccentColor(color));
   }
 
-  List<(Color, String)> _choices(AppLocalizations l10n, AppState state) => [
-    (const Color(0xFF448AFF), l10n.defaultPreset),
-    (const Color(0xFF10B981), l10n.emeraldPreset),
-    (const Color(0xFF7C3AED), l10n.indigoPreset),
-    (const Color(0xFFFF7F50), l10n.coralPreset),
-    (const Color(0xFFF43F5E), l10n.rosePreset),
-    // saved by hand in an older version
-    for (final preset in state.userColorPresets)
-      (Color(preset.colorValue), preset.name),
-  ];
+  // round the hues, the course palette fills what the presets leave out
+  List<(Color, String)> _choices(AppLocalizations l10n, AppState state) {
+    final [_, orange, yellow, _, _, _, _, lime, _, cyan, brown, magenta, pink] =
+        namedCourseColors(l10n);
+    return [
+      (const Color(0xFF448AFF), l10n.defaultPreset),
+      cyan,
+      (const Color(0xFF10B981), l10n.emeraldPreset),
+      lime,
+      yellow,
+      orange,
+      (const Color(0xFFFF7F50), l10n.coralPreset),
+      (const Color(0xFFF43F5E), l10n.rosePreset),
+      pink,
+      magenta,
+      (const Color(0xFF7C3AED), l10n.indigoPreset),
+      brown,
+      // saved by hand in an older version
+      for (final preset in state.userColorPresets)
+        (Color(preset.colorValue), preset.name),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
