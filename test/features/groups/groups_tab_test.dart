@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart' hide group;
 import 'package:numer_app/core/links/invite_inbox.dart';
 import 'package:numer_app/features/groups/groups.dart';
+import 'package:numer_app/features/groups/widgets/no_group.dart';
 import 'package:numer_app/features/groups/widgets/find_group_sheet.dart';
 import 'package:numer_app/features/groups/widgets/group_section.dart';
 import 'package:numer_app/features/groups/widgets/join_error_text.dart';
@@ -112,11 +113,11 @@ void main() {
   testWidgets('an unknown membership is not shown as no group', (tester) async {
     final groups = FakeGroups()..memberships.value = null;
     await pumpGroups(tester, groups);
-    expect(find.text('No group yet'), findsNothing);
+    expect(find.byType(NoGroup), findsNothing);
 
     groups.memberships.value = [];
     await settle(tester);
-    expect(find.text('No group yet'), findsOneWidget);
+    expect(find.byType(NoGroup), findsOneWidget);
   });
 
   testWidgets('your row before the server lists you has your name', (
@@ -192,7 +193,7 @@ void main() {
     groups.memberships.value = [];
     auth.switchTo('other');
     await settle(tester);
-    expect(find.text('No group yet'), findsOneWidget);
+    expect(find.byType(NoGroup), findsOneWidget);
   });
 
   testWidgets('being removed brings back the way to join', (tester) async {
