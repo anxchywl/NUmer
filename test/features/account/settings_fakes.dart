@@ -13,14 +13,17 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const settingsRows = {
-  'en': ['Profile', 'Appearance', 'Notifications', 'Data', 'About'],
-  'ru': ['Профиль', 'Внешний вид', 'Уведомления', 'Данные', 'О приложении'],
+  'en': [
+    ...['Appearance', 'Language', 'Week starts on', 'Progress bar'],
+    ...['Notifications', 'Export to calendar'],
+  ],
+  'ru': [
+    ...['Внешний вид', 'Язык', 'Начало недели', 'Полоса прогресса'],
+    ...['Уведомления', 'Экспорт в календарь'],
+  ],
   'kk': [
-    'Профиль',
-    'Сыртқы түрі',
-    'Хабарландырулар',
-    'Деректер',
-    'Қолданба туралы',
+    ...['Сыртқы түрі', 'Тіл', 'Апта басталуы', 'Прогресс жолағы'],
+    ...['Хабарландырулар', 'Күнтізбеге экспорттау'],
   ],
 };
 
@@ -173,7 +176,6 @@ class SettingsState extends ChangeNotifier implements AppState {
 class SettingsSync extends ChangeNotifier implements SyncService {
   SettingsSync([this.status = SyncStatus.upToDate]);
 
-  int syncs = 0;
   int pushes = 0;
 
   @override
@@ -187,7 +189,7 @@ class SettingsSync extends ChangeNotifier implements SyncService {
     bool force = false,
     bool full = false,
     bool startup = false,
-  }) async => syncs++;
+  }) async {}
 
   @override
   Future<void> pushNow() async => pushes++;

@@ -16,9 +16,7 @@ void main() {
     await openSheet(
       tester,
       (context) => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => Scaffold(body: ExportForm(onBack: () {})),
-        ),
+        MaterialPageRoute<void>(builder: (_) => Scaffold(body: ExportForm())),
       ),
       providers: [ChangeNotifierProvider<AppState>(create: (_) => FakeState())],
     );

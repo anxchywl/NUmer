@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/shared/widgets/sheet_bar.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../time_zones/session_storage.dart';
 import 'settings_fakes.dart';
 
 const _statusBar = 47.0;
 
 void main() {
+  useSessionStorage();
+
   setUp(
     () => PackageInfo.setMockInitialValues(
       appName: 'Numer',
@@ -20,36 +22,39 @@ void main() {
     ),
   );
 
-  testWidgets('five rows say what they hold', (tester) async {
+  testWidgets('the page says who it is and what is set', (tester) async {
     await pumpSettings(tester, const SettingsScreen());
 
     for (final text in [
       'Aru Bek',
       'student@example.test',
-      'Profile',
-      'Biology',
-      'Appearance',
       'Light',
-      'Notifications',
+      'English',
+      'Monday',
+      'Week goal',
       'All on',
-      'Data',
-      'Synced',
-      'About',
-      '2.0.0',
+      'Contact support',
+      'Delete account',
+      'Version 2.0.0 (20)',
     ]) {
-      expect(find.text(text), findsOneWidget, reason: text);
+      expect(
+        find.text(text, skipOffstage: false),
+        findsOneWidget,
+        reason: text,
+      );
     }
+    expect(find.text('Sync'), findsNothing);
+    expect(find.byTooltip('Sign out'), findsOneWidget);
   });
 
-  testWidgets('a running sync shows a spinner', (tester) async {
-    await pumpSettings(
-      tester,
-      const SettingsScreen(),
-      sync: SettingsSync(SyncStatus.syncing),
-      settles: false,
-    );
+  testWidgets('the avatar opens the profile', (tester) async {
+    await pumpSettings(tester, const SettingsScreen());
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await tester.tap(find.text('Aru Bek'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(SheetBar, 'Profile'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Aru Bek'), findsOneWidget);
   });
 
   testWidgets('the title leaves with the page', (tester) async {
@@ -59,7 +64,7 @@ void main() {
       size: const Size(390, 480),
       padding: const EdgeInsets.only(top: _statusBar),
     );
-    final title = find.text('Account & settings');
+    final title = find.text('Settings');
     expect(tester.getTopLeft(title).dy, greaterThanOrEqualTo(_statusBar));
 
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
@@ -68,16 +73,11 @@ void main() {
     expect(title.hitTestable(), findsNothing);
   });
 
-  for (final row in [
-    'Profile',
-    'Appearance',
-    'Notifications',
-    'Data',
-    'About',
-  ]) {
+  for (final row in settingsRows['en']!) {
     testWidgets('$row opens a pop-up under its name', (tester) async {
       await pumpSettings(tester, const SettingsScreen());
 
+      await tester.ensureVisible(find.text(row));
       await tester.tap(find.text(row));
       await tester.pumpAndSettle();
 
