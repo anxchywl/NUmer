@@ -535,9 +535,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noSearchResults => 'Группы не найдены';
 
   @override
-  String get groupsEmpty => 'Группы пока нет';
-
-  @override
   String get publicGroupsEmpty => 'Публичных групп пока нет';
 
   @override
@@ -855,10 +852,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get nameLabel => 'Имя';
 
   @override
+  String get nameHint => 'Введите имя';
+
+  @override
   String get nameRequired => 'Имя обязательно';
 
   @override
   String get majorLabel => 'Специальность';
+
+  @override
+  String get majorHint => 'Введите специальность';
 
   @override
   String get majorRequired => 'Специальность обязательна';
@@ -867,13 +870,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get contactLabel => 'Как с вами связаться';
 
   @override
-  String get contactHint => 'напр., телефон или ник в tg';
+  String get contactHint => 'Телефон или ник в Telegram';
 
   @override
   String get personalGoalLabel => 'Личная цель';
 
   @override
-  String get personalGoalHint => 'напр., Стать лучше';
+  String get personalGoalHint => 'Чего вы хотите достичь';
 
   @override
   String get photoLibraryUnavailable => 'Библиотека фото недоступна';

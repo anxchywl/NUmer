@@ -531,9 +531,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noSearchResults => 'No groups found';
 
   @override
-  String get groupsEmpty => 'No group yet';
-
-  @override
   String get publicGroupsEmpty => 'No public groups yet';
 
   @override
@@ -851,10 +848,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nameLabel => 'Name';
 
   @override
+  String get nameHint => 'Enter your name';
+
+  @override
   String get nameRequired => 'Name is required';
 
   @override
   String get majorLabel => 'Major';
+
+  @override
+  String get majorHint => 'Enter your major';
 
   @override
   String get majorRequired => 'Major is required';
@@ -863,13 +866,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactLabel => 'How to contact you';
 
   @override
-  String get contactHint => 'Phone number or tg username idk';
+  String get contactHint => 'Phone or Telegram username';
 
   @override
   String get personalGoalLabel => 'Personal goal';
 
   @override
-  String get personalGoalHint => 'Become better';
+  String get personalGoalHint => 'What you want to achieve';
 
   @override
   String get photoLibraryUnavailable => 'Photo library unavailable';

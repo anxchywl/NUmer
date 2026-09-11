@@ -1060,12 +1060,6 @@ abstract class AppLocalizations {
   /// **'No groups found'**
   String get noSearchResults;
 
-  /// No description provided for @groupsEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No group yet'**
-  String get groupsEmpty;
-
   /// No description provided for @publicGroupsEmpty.
   ///
   /// In en, this message translates to:
@@ -1666,6 +1660,12 @@ abstract class AppLocalizations {
   /// **'Name'**
   String get nameLabel;
 
+  /// No description provided for @nameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name'**
+  String get nameHint;
+
   /// No description provided for @nameRequired.
   ///
   /// In en, this message translates to:
@@ -1677,6 +1677,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Major'**
   String get majorLabel;
+
+  /// No description provided for @majorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your major'**
+  String get majorHint;
 
   /// No description provided for @majorRequired.
   ///
@@ -1693,7 +1699,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactHint.
   ///
   /// In en, this message translates to:
-  /// **'Phone number or tg username idk'**
+  /// **'Phone or Telegram username'**
   String get contactHint;
 
   /// No description provided for @personalGoalLabel.
@@ -1705,7 +1711,7 @@ abstract class AppLocalizations {
   /// No description provided for @personalGoalHint.
   ///
   /// In en, this message translates to:
-  /// **'Become better'**
+  /// **'What you want to achieve'**
   String get personalGoalHint;
 
   /// No description provided for @photoLibraryUnavailable.

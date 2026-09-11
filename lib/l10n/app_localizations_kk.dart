@@ -532,9 +532,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get noSearchResults => 'Топтар табылмады';
 
   @override
-  String get groupsEmpty => 'Әзірге топ жоқ';
-
-  @override
   String get publicGroupsEmpty => 'Әзірге ашық топ жоқ';
 
   @override
@@ -852,10 +849,16 @@ class AppLocalizationsKk extends AppLocalizations {
   String get nameLabel => 'Аты';
 
   @override
+  String get nameHint => 'Атыңызды енгізіңіз';
+
+  @override
   String get nameRequired => 'Аты міндетті';
 
   @override
   String get majorLabel => 'Мамандығы';
+
+  @override
+  String get majorHint => 'Мамандығыңызды енгізіңіз';
 
   @override
   String get majorRequired => 'Мамандық міндетті';
@@ -864,13 +867,13 @@ class AppLocalizationsKk extends AppLocalizations {
   String get contactLabel => 'Қалай байланысуға болады';
 
   @override
-  String get contactHint => 'мысалы, телефон не tg никі';
+  String get contactHint => 'Телефон немесе Telegram никі';
 
   @override
   String get personalGoalLabel => 'Жеке мақсат';
 
   @override
-  String get personalGoalHint => 'мысалы, Жақсырақ болу';
+  String get personalGoalHint => 'Неге жеткіңіз келеді';
 
   @override
   String get photoLibraryUnavailable => 'Фотокітапхана қолжетімсіз';
