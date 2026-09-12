@@ -13,11 +13,13 @@ class PublicGroupRow extends StatelessWidget {
     super.key,
     required this.group,
     required this.isJoining,
+    this.isJoined = false,
     required this.onJoin,
   });
 
   final Group group;
   final bool isJoining;
+  final bool isJoined;
   final VoidCallback onJoin;
 
   @override
@@ -48,6 +50,7 @@ class PublicGroupRow extends StatelessWidget {
             label: l10n.join,
             semanticLabel: '${l10n.joinGroup}, ${group.name}',
             isLoading: isJoining,
+            isDone: isJoined,
             onTap: onJoin,
           ),
         ],

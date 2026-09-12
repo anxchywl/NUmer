@@ -53,8 +53,8 @@ void main() {
     await _settle(tester);
     expect(find.byType(JoinInviteSheet), findsNothing);
     expect(_tab(tester), 3);
-    expect(find.text('You joined the group'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 6));
+    // the check of the sheet has said it
+    expect(find.text('You joined the group'), findsNothing);
   });
 
   testWidgets('closing an invite leaves you where you were', (tester) async {

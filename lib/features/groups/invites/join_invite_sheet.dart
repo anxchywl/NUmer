@@ -7,11 +7,12 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/core/links/invite_inbox.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/spring_size.dart';
+import 'package:numer_app/shared/widgets/sheet_morph.dart';
 
 import '../data/group_invites.dart';
 import '../data/join_failure.dart';
 import '../models/group_invite.dart';
+import '../widgets/group_arrival.dart';
 import '../widgets/group_button.dart';
 import '../widgets/groups_page.dart';
 import '../widgets/join_error_text.dart';
@@ -46,6 +47,7 @@ class _JoinInviteSheetState extends State<JoinInviteSheet> {
   InvitedGroup? _group;
   Object? _failure;
   bool _isJoining = false;
+  bool _hasJoined = false;
   String? _joinError;
 
   @override
@@ -99,8 +101,11 @@ class _JoinInviteSheetState extends State<JoinInviteSheet> {
         onLateJoin?.call();
         return;
       }
+      LatestJoin.instance.add();
       unawaited(HapticFeedback.mediumImpact());
-      _close(InviteOutcome.joined);
+      setState(() => _hasJoined = true);
+      await Future<void>.delayed(joinedHold);
+      if (mounted) _close(InviteOutcome.joined);
     } on Exception catch (error) {
       if (!mounted) return;
       setState(() {
@@ -122,8 +127,9 @@ class _JoinInviteSheetState extends State<JoinInviteSheet> {
   @override
   Widget build(BuildContext context) => SafeArea(
     top: false,
-    child: SpringSize(
+    child: SheetMorph(
       child: SingleChildScrollView(
+        key: ValueKey((_token, _group == null, _failure)),
         padding: const EdgeInsets.fromLTRB(
           NumerSpace.xl,
           NumerSpace.sm,
@@ -200,7 +206,8 @@ class _JoinInviteSheetState extends State<JoinInviteSheet> {
         const SizedBox(height: NumerSpace.xxl),
         GroupButton(
           label: group.isMember ? l10n.inviteOpenGroup : l10n.joinGroup,
-          isLoading: _isJoining,
+          isLoading: _isJoining && !_hasJoined,
+          isDone: _hasJoined,
           onTap: group.isMember ? () => _close(InviteOutcome.alreadyIn) : _join,
         ),
         const SizedBox(height: NumerSpace.md),

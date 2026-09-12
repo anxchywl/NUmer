@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -7,6 +9,7 @@ import 'package:numer_app/shared/duration_format.dart';
 
 import '../../models/group_statistics.dart';
 import '../../nudge/member_nudge.dart';
+import '../group_arrival.dart';
 import 'member_avatar.dart';
 import 'place_parts.dart';
 import 'spot_layout.dart';
@@ -15,6 +18,9 @@ import 'studying_now.dart';
 
 const _drawnAvatar = 100.0;
 const _target = 48.0;
+
+// the rest of a long board arrives together
+const _pieces = 6;
 
 // one member, who walks between the podium and the rows when the ranking changes
 class LeaderboardPlace extends StatefulWidget {
@@ -126,32 +132,35 @@ class _LeaderboardPlaceState extends State<LeaderboardPlace>
         final spot = _spot;
         return Positioned.fromRect(
           rect: spot.box,
-          child: Semantics(
-            container: true,
-            explicitChildNodes: true,
-            sortKey: OrdinalSortKey(widget.index.toDouble()),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned.fill(
-                  child: NumerPressable(
-                    style: NumerPressStyle.tile,
-                    semanticLabel: label,
-                    onTap: widget.onTap,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: _figure(
-                        spot,
-                        row: row,
-                        avatar: avatar,
-                        caption: caption,
-                        light: light,
+          child: ArrivalPiece(
+            order: 2 + math.min(widget.index, _pieces),
+            child: Semantics(
+              container: true,
+              explicitChildNodes: true,
+              sortKey: OrdinalSortKey(widget.index.toDouble()),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned.fill(
+                    child: NumerPressable(
+                      style: NumerPressStyle.tile,
+                      semanticLabel: label,
+                      onTap: widget.onTap,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: _figure(
+                          spot,
+                          row: row,
+                          avatar: avatar,
+                          caption: caption,
+                          light: light,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                if (finger != null) _finger(spot, finger),
-              ],
+                  if (finger != null) _finger(spot, finger),
+                ],
+              ),
             ),
           ),
         );

@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/pop_in.dart';
 
 const _target = 48.0;
+const _check = 24.0;
 
 // the button of the groups pages, a spinner takes the place of its words
 class GroupButton extends StatelessWidget {
@@ -13,6 +15,7 @@ class GroupButton extends StatelessWidget {
     required this.onTap,
     this.semanticLabel,
     this.isLoading = false,
+    this.isDone = false,
     this.isTonal = false,
     this.isDestructive = false,
   });
@@ -23,13 +26,16 @@ class GroupButton extends StatelessWidget {
   final VoidCallback? onTap;
   final String? semanticLabel;
   final bool isLoading;
+
+  // a check stands where the spinner was
+  final bool isDone;
   final bool isTonal;
   final bool isDestructive;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final isOff = onTap == null && !isLoading;
+    final isOff = onTap == null && !isLoading && !isDone;
     final ink = isOff
         ? scheme.onSurface.withValues(alpha: 0.38)
         : isDestructive
@@ -42,7 +48,7 @@ class GroupButton extends StatelessWidget {
         : scheme.primaryContainer.withValues(alpha: isOff ? 0.38 : 1);
     final style = isTonal ? context.text.itemStrong : context.text.action;
     return NumerPressable(
-      onTap: isLoading ? null : onTap,
+      onTap: isLoading || isDone ? null : onTap,
       semanticLabel: isLoading ? null : semanticLabel,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: _target),
@@ -64,10 +70,10 @@ class GroupButton extends StatelessWidget {
               data: IconThemeData(color: ink),
               child: DefaultTextStyle(
                 style: style.copyWith(color: ink),
-                child: NumerButtonChild(
+                child: _Words(
                   label: label,
-                  loading: isLoading,
-                  loadingHint: AppLocalizations.of(context)!.loadingHint,
+                  isLoading: isLoading,
+                  isDone: isDone,
                 ),
               ),
             ),
@@ -86,6 +92,7 @@ class GroupTextButton extends StatelessWidget {
     required this.onTap,
     this.semanticLabel,
     this.isLoading = false,
+    this.isDone = false,
   });
 
   final String label;
@@ -93,11 +100,14 @@ class GroupTextButton extends StatelessWidget {
   final String? semanticLabel;
   final bool isLoading;
 
+  // a check stands where the spinner was
+  final bool isDone;
+
   @override
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.primary;
     return NumerPressable(
-      onTap: isLoading ? null : onTap,
+      onTap: isLoading || isDone ? null : onTap,
       semanticLabel: isLoading ? null : semanticLabel,
       child: Container(
         constraints: const BoxConstraints(
@@ -112,15 +122,48 @@ class GroupTextButton extends StatelessWidget {
             data: IconThemeData(color: color),
             child: DefaultTextStyle(
               style: context.text.itemStrong.copyWith(color: color),
-              child: NumerButtonChild(
-                label: label,
-                loading: isLoading,
-                loadingHint: AppLocalizations.of(context)!.loadingHint,
-              ),
+              child: _Words(label: label, isLoading: isLoading, isDone: isDone),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _Words extends StatelessWidget {
+  const _Words({
+    required this.label,
+    required this.isLoading,
+    required this.isDone,
+  });
+
+  final String label;
+  final bool isLoading;
+  final bool isDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final words = NumerButtonChild(
+      label: label,
+      loading: isLoading,
+      loadingHint: l10n.loadingHint,
+    );
+    if (!isDone) return words;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        // the button keeps its size
+        Visibility.maintain(visible: false, child: words),
+        PopIn(
+          child: Icon(
+            Icons.check_rounded,
+            size: _check,
+            semanticLabel: l10n.joinedSuccessfully,
+          ),
+        ),
+      ],
     );
   }
 }

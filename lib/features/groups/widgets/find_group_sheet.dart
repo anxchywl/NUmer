@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -16,6 +17,7 @@ import 'package:numer_app/shared/widgets/sheet_morph.dart';
 
 import '../data/group_service.dart';
 import '../models/group.dart';
+import 'group_arrival.dart';
 import 'groups_page.dart';
 import 'join_error_text.dart';
 import 'public_group_row.dart';
@@ -44,6 +46,7 @@ class _FindGroupSheetState extends State<FindGroupSheet> {
 
   // one at a time, a second group would replace the first on this tab
   String? _joiningId;
+  bool _hasJoined = false;
   String? _joinError;
 
   @override
@@ -91,13 +94,20 @@ class _FindGroupSheetState extends State<FindGroupSheet> {
     });
     try {
       await service.joinGroup(group.id);
+      if (!mounted || !(ModalRoute.of(context)?.isActive ?? false)) {
+        if (page.mounted) showAppMessage(page, l10n.joinedSuccessfully);
+        return;
+      }
+      unawaited(HapticFeedback.mediumImpact());
+      setState(() => _hasJoined = true);
+      await Future<void>.delayed(joinedHold);
       if (mounted) closeGroupsPage(context);
-      if (page.mounted) showAppMessage(page, l10n.joinedSuccessfully);
     } on Exception catch (error) {
       if (!mounted) return;
-      setState(() => _joinError = joinErrorText(l10n, error));
-    } finally {
-      if (mounted) setState(() => _joiningId = null);
+      setState(() {
+        _joiningId = null;
+        _joinError = joinErrorText(l10n, error);
+      });
     }
   }
 
@@ -199,7 +209,8 @@ class _FindGroupSheetState extends State<FindGroupSheet> {
           PublicGroupRow(
             key: ValueKey(group.id),
             group: group,
-            isJoining: _joiningId == group.id,
+            isJoining: _joiningId == group.id && !_hasJoined,
+            isJoined: _joiningId == group.id && _hasJoined,
             onJoin: () => _join(group),
           ),
       ],
