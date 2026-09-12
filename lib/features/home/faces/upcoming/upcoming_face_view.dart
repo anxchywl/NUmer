@@ -6,11 +6,11 @@ import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../../grid/home_widget.dart';
 import '../home_face_frame.dart';
-import '../parts/face_pill.dart';
 import 'upcoming_face_data.dart';
 import 'upcoming_large.dart';
 import 'upcoming_parts.dart';
 import 'upcoming_texts.dart';
+import 'upcoming_week.dart';
 
 class UpcomingFaceView extends StatelessWidget {
   const UpcomingFaceView({
@@ -42,10 +42,10 @@ class UpcomingFaceView extends StatelessWidget {
     return HomeFaceFrame(
       size: size,
       onTap: _open,
-      semanticLabel: size != HomeWidgetSize.small
-          ? null
-          : next != null
-          ? texts.semantics(next)
+      semanticLabel: next != null
+          ? size == HomeWidgetSize.small
+                ? texts.semantics(next)
+                : null
           : [
               texts.l10n.homeUpcomingNone,
               if (onBrowse != null) texts.l10n.homeUpcomingBrowse,
@@ -54,69 +54,38 @@ class UpcomingFaceView extends StatelessWidget {
         HomeWidgetSize.small => Padding(
           padding: const EdgeInsets.all(NumerSpace.lg),
           child: next == null
-              ? _smallEmpty(context, texts)
+              ? _empty(context, texts)
               : UpcomingHero(item: next, texts: texts),
         ),
         HomeWidgetSize.medium => Padding(
           padding: const EdgeInsets.all(NumerSpace.lg),
           child: next == null
-              ? _mediumEmpty(context, texts)
+              ? _empty(context, texts)
               : _medium(context, texts, next),
         ),
-        HomeWidgetSize.large => UpcomingLarge(
-          texts: texts,
-          onOpen: onOpen,
-          onBrowse: onBrowse,
-        ),
+        HomeWidgetSize.large => UpcomingLarge(texts: texts, onOpen: onOpen),
       },
     );
   }
 
-  Widget _smallEmpty(BuildContext context, UpcomingTexts texts) {
-    final text = context.text;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(texts.l10n.upcomingTitle, maxLines: 1, style: text.label),
-        const Spacer(),
-        Text(texts.l10n.homeUpcomingNone, maxLines: 3, style: text.item),
-        if (onBrowse != null) ...[
-          const SizedBox(height: 14),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              texts.l10n.homeUpcomingBrowse,
-              style: text.itemStrong.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-              ),
-            ),
+  // the whole tile leads to the events, there is no button for it
+  Widget _empty(BuildContext context, UpcomingTexts texts) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(texts.l10n.upcomingTitle, maxLines: 1, style: context.text.label),
+      Expanded(
+        child: Center(
+          child: Text(
+            texts.l10n.homeUpcomingNone,
+            maxLines: 3,
+            textAlign: TextAlign.center,
+            style: context.text.heading,
           ),
-        ],
-      ],
-    );
-  }
-
-  Widget _mediumEmpty(BuildContext context, UpcomingTexts texts) {
-    final text = context.text;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(texts.l10n.upcomingTitle, maxLines: 1, style: text.label),
-        const SizedBox(height: NumerSpace.xs),
-        Text(texts.l10n.homeUpcomingNone, maxLines: 1, style: text.item),
-        const SizedBox(height: 2),
-        Text(
-          texts.l10n.homeUpcomingHint,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: text.label.copyWith(fontWeight: FontWeight.w400),
         ),
-        const Spacer(),
-        if (onBrowse != null)
-          FacePill(label: texts.l10n.homeUpcomingBrowse, onTap: onBrowse),
-      ],
-    );
-  }
+      ),
+      if (size == HomeWidgetSize.medium) UpcomingWeek(texts: texts),
+    ],
+  );
 
   Widget _medium(BuildContext context, UpcomingTexts texts, UpcomingItem next) {
     final later = data.items.skip(1);
