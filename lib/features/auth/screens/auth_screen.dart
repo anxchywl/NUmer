@@ -9,20 +9,10 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/mode_switch.dart';
 import 'package:numer_app/features/auth/data/auth_service.dart';
-import 'package:numer_app/shared/widgets/app_toast.dart';
+import 'package:numer_app/shared/widgets/sheet_focus.dart';
 
-import '../widgets/auth_error_text.dart';
-import '../widgets/auth_validators.dart';
-import 'reset_password_sheet.dart';
-
-final _displayNameInputFormatter = FilteringTextInputFormatter.allow(
-  RegExp(r'[A-Za-z0-9 ]'),
-);
-bool _isValidDisplayName(String value) {
-  if (value.length < 2 || value.length > 30) return false;
-  // Allow letters, numbers, spaces, hyphens, and apostrophes
-  return RegExp(r"^[A-Za-z0-9 '\-]+$").hasMatch(value);
-}
+import '../widgets/login_form.dart';
+import '../widgets/register_form.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -34,9 +24,20 @@ class AuthScreen extends StatefulWidget {
 class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
   bool _showLogin = true;
   double _horizontalDragDistance = 0;
+  final _focus = NumerSheetFocusMode();
 
   @override
-  Widget build(BuildContext context) {
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      SheetFocusBuilder(focus: _focus, builder: _page);
+
+  Widget _page(BuildContext context) {
+    final isTyping = _focus.hidesChrome;
     final auth = context.watch<AuthController>();
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
@@ -58,50 +59,61 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const SizedBox(width: 12),
-                            Text(
-                              'NUmer',
-                              style: theme.textTheme.headlineSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
+                        NumerFocusFold(
+                          hidden: isTyping,
+                          child: Column(
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const SizedBox(width: 12),
+                                  Text(
+                                    'NUmer',
+                                    style: theme.textTheme.headlineSmall
+                                        ?.copyWith(fontWeight: FontWeight.w700),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 260),
-                          switchInCurve: Curves.easeOutCubic,
-                          switchOutCurve: Curves.easeInCubic,
-                          transitionBuilder: (child, animation) {
-                            final tween = Tween<Offset>(
-                              begin: const Offset(0, 0.12),
-                              end: Offset.zero,
-                            ).chain(CurveTween(curve: Curves.easeOutCubic));
-                            return FadeTransition(
-                              opacity: animation,
-                              child: SlideTransition(
-                                position: animation.drive(tween),
-                                child: child,
+                              const SizedBox(height: 12),
+                              AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 260),
+                                switchInCurve: Curves.easeOutCubic,
+                                switchOutCurve: Curves.easeInCubic,
+                                transitionBuilder: (child, animation) {
+                                  final tween =
+                                      Tween<Offset>(
+                                        begin: const Offset(0, 0.12),
+                                        end: Offset.zero,
+                                      ).chain(
+                                        CurveTween(curve: Curves.easeOutCubic),
+                                      );
+                                  return FadeTransition(
+                                    opacity: animation,
+                                    child: SlideTransition(
+                                      position: animation.drive(tween),
+                                      child: child,
+                                    ),
+                                  );
+                                },
+                                child: Text(
+                                  _showLogin
+                                      ? AppLocalizations.of(
+                                          context,
+                                        )!.loginSubtitle
+                                      : AppLocalizations.of(
+                                          context,
+                                        )!.registerSubtitle,
+                                  key: ValueKey<bool>(_showLogin),
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                  ),
+                                ),
                               ),
-                            );
-                          },
-                          child: Text(
-                            _showLogin
-                                ? AppLocalizations.of(context)!.loginSubtitle
-                                : AppLocalizations.of(
-                                    context,
-                                  )!.registerSubtitle,
-                            key: ValueKey<bool>(_showLogin),
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: colors.onSurfaceVariant,
-                            ),
+                              const SizedBox(height: 32),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 32),
                         DecoratedBox(
                           decoration: BoxDecoration(
                             color: colors.surface,
@@ -129,19 +141,31 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                                 if (auth.isBusy)
                                   const LinearProgressIndicator(minHeight: 2),
                                 if (auth.isBusy) const SizedBox(height: 16),
-                                ModeSwitch(
-                                  labels: [
-                                    AppLocalizations.of(context)!.signIn,
-                                    AppLocalizations.of(context)!.register,
-                                  ],
-                                  selected: _showLogin ? 0 : 1,
-                                  onSelect: (index) {
-                                    FocusManager.instance.primaryFocus
-                                        ?.unfocus();
-                                    setState(() => _showLogin = index == 0);
-                                  },
+                                NumerFocusFold(
+                                  hidden: isTyping,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      ModeSwitch(
+                                        labels: [
+                                          AppLocalizations.of(context)!.signIn,
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.register,
+                                        ],
+                                        selected: _showLogin ? 0 : 1,
+                                        onSelect: (index) {
+                                          _focus.release();
+                                          setState(
+                                            () => _showLogin = index == 0,
+                                          );
+                                        },
+                                      ),
+                                      const SizedBox(height: 28),
+                                    ],
+                                  ),
                                 ),
-                                const SizedBox(height: 28),
                                 LayoutBuilder(
                                   builder: (context, constraints) {
                                     final swipeThreshold = math.max(
@@ -172,8 +196,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                                           return;
                                         }
 
-                                        FocusManager.instance.primaryFocus
-                                            ?.unfocus();
+                                        _focus.release();
                                         setState(
                                           () => _showLogin = shouldShowLogin,
                                         );
@@ -222,11 +245,13 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                                                 );
                                               },
                                           child: _showLogin
-                                              ? _LoginForm(
+                                              ? LoginForm(
+                                                  focus: _focus,
                                                   key: const ValueKey('login'),
                                                   isBusy: auth.isBusy,
                                                 )
-                                              : _RegisterForm(
+                                              : RegisterForm(
+                                                  focus: _focus,
                                                   key: const ValueKey(
                                                     'register',
                                                   ),
@@ -246,7 +271,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                           duration: const Duration(milliseconds: 220),
                           curve: Curves.easeOutCubic,
                           alignment: Alignment.topCenter,
-                          child: _showLogin
+                          child: _showLogin || isTyping
                               ? const SizedBox.shrink()
                               : Column(
                                   crossAxisAlignment:
@@ -285,339 +310,23 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                 ),
               ),
             ),
-            Positioned(
-              top: 16,
-              left: 16,
-              child: const SafeArea(child: _ThemeToggle()),
-            ),
-            Positioned(
-              top: 16,
-              right: 16,
-              child: const SafeArea(child: _LanguageToggle()),
-            ),
+            if (!isTyping)
+              Positioned(
+                top: 16,
+                left: 16,
+                child: const SafeArea(child: _ThemeToggle()),
+              ),
+            if (!isTyping)
+              Positioned(
+                top: 16,
+                right: 16,
+                child: const SafeArea(child: _LanguageToggle()),
+              ),
           ],
         ),
       ),
     );
   }
-}
-
-class _LoginForm extends StatefulWidget {
-  const _LoginForm({super.key, required this.isBusy});
-
-  final bool isBusy;
-
-  @override
-  State<_LoginForm> createState() => _LoginFormState();
-}
-
-class _LoginFormState extends State<_LoginForm> {
-  final _formKey = GlobalKey<FormState>();
-  final _loginController = TextEditingController();
-  final _passwordController = TextEditingController();
-  bool _obscurePassword = true;
-  bool _autoValidate = false;
-
-  @override
-  void dispose() {
-    _loginController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AutofillGroup(
-      child: Form(
-        key: _formKey,
-        autovalidateMode: _autoValidate
-            ? AutovalidateMode.onUserInteraction
-            : AutovalidateMode.disabled,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextFormField(
-              controller: _loginController,
-              textInputAction: TextInputAction.next,
-              keyboardType: TextInputType.emailAddress,
-              textAlignVertical: TextAlignVertical.center,
-              autofillHints: const [AutofillHints.email],
-              inputFormatters: emailInputFormatters,
-              decoration: _filledFieldDecoration(
-                context,
-                label: AppLocalizations.of(context)!.emailAddress,
-                icon: Icons.alternate_email_outlined,
-              ),
-              validator: (value) {
-                final trimmed = value?.trim() ?? '';
-                if (trimmed.isEmpty) {
-                  return AppLocalizations.of(context)!.enterEmail;
-                }
-                if (!emailRegex.hasMatch(trimmed.toLowerCase())) {
-                  return AppLocalizations.of(context)!.invalidEmail;
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _passwordController,
-              autofillHints: const [AutofillHints.password],
-              obscureText: _obscurePassword,
-              textAlignVertical: TextAlignVertical.center,
-              inputFormatters: passwordInputFormatters,
-              decoration: _filledFieldDecoration(
-                context,
-                label: AppLocalizations.of(context)!.password,
-                icon: Icons.lock_outline,
-                suffix: IconButton(
-                  onPressed: () =>
-                      setState(() => _obscurePassword = !_obscurePassword),
-                  icon: Icon(
-                    _obscurePassword
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
-                  ),
-                ),
-              ),
-              onFieldSubmitted: (_) => _submit(),
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return AppLocalizations.of(context)!.enterPassword;
-                }
-                if (hasInvalidPasswordChars(value)) {
-                  return AppLocalizations.of(context)!.passwordInvalidChars;
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: widget.isBusy ? null : _openResetPasswordSheet,
-                child: Text(AppLocalizations.of(context)!.forgotPassword),
-              ),
-            ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: widget.isBusy ? null : _submit,
-              label: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(AppLocalizations.of(context)!.signIn),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _submit() async {
-    FocusScope.of(context).unfocus();
-    if (!_formKey.currentState!.validate()) {
-      setState(() => _autoValidate = true);
-      return;
-    }
-
-    final auth = context.read<AuthController>();
-    final error = await auth.signIn(
-      email: _loginController.text.trim().toLowerCase(),
-      password: _passwordController.text,
-    );
-
-    if (!mounted) return;
-    if (error == null) {
-      showAppMessage(
-        context,
-        AppLocalizations.of(context)!.signedInSuccessfully,
-      );
-      return;
-    }
-
-    showAuthError(context, error);
-  }
-
-  void _openResetPasswordSheet() {
-    showResetPasswordSheet(context, initialEmail: _loginController.text.trim());
-  }
-}
-
-class _RegisterForm extends StatefulWidget {
-  const _RegisterForm({super.key, required this.isBusy});
-
-  final bool isBusy;
-
-  @override
-  State<_RegisterForm> createState() => _RegisterFormState();
-}
-
-class _RegisterFormState extends State<_RegisterForm> {
-  final _formKey = GlobalKey<FormState>();
-  final _displayNameController = TextEditingController();
-  final _loginController = TextEditingController();
-  final _passwordController = TextEditingController();
-  bool _obscurePassword = true;
-  bool _autoValidate = false;
-
-  @override
-  void dispose() {
-    _displayNameController.dispose();
-    _loginController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AutofillGroup(
-      child: Form(
-        key: _formKey,
-        autovalidateMode: _autoValidate
-            ? AutovalidateMode.onUserInteraction
-            : AutovalidateMode.disabled,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextFormField(
-              controller: _displayNameController,
-              textInputAction: TextInputAction.next,
-              textAlignVertical: TextAlignVertical.center,
-              autofillHints: const [AutofillHints.name],
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(30),
-                _displayNameInputFormatter,
-              ],
-              decoration: _filledFieldDecoration(
-                context,
-                label: AppLocalizations.of(context)!.displayName,
-                icon: Icons.person_outline,
-              ),
-              validator: (value) {
-                final trimmed = value?.trim() ?? '';
-                if (trimmed.length < 2) {
-                  return AppLocalizations.of(context)!.displayNameLength;
-                }
-                if (!_isValidDisplayName(trimmed)) {
-                  return AppLocalizations.of(context)!.displayNameInvalidChars;
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _loginController,
-              textInputAction: TextInputAction.next,
-              keyboardType: TextInputType.emailAddress,
-              textAlignVertical: TextAlignVertical.center,
-              autofillHints: const [AutofillHints.email],
-              inputFormatters: emailInputFormatters,
-              decoration: _filledFieldDecoration(
-                context,
-                label: AppLocalizations.of(context)!.emailAddress,
-                icon: Icons.alternate_email_outlined,
-              ),
-              validator: (value) {
-                final trimmed = value?.trim() ?? '';
-                if (trimmed.isEmpty) {
-                  return AppLocalizations.of(context)!.enterEmail;
-                }
-                if (!emailRegex.hasMatch(trimmed.toLowerCase())) {
-                  return AppLocalizations.of(context)!.invalidEmail;
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _passwordController,
-              autofillHints: const [AutofillHints.newPassword],
-              obscureText: _obscurePassword,
-              textAlignVertical: TextAlignVertical.center,
-              inputFormatters: passwordInputFormatters,
-              decoration: _filledFieldDecoration(
-                context,
-                label: AppLocalizations.of(context)!.password,
-                icon: Icons.lock_outline,
-                helperText: AppLocalizations.of(context)!.min8Chars,
-                suffix: IconButton(
-                  onPressed: () =>
-                      setState(() => _obscurePassword = !_obscurePassword),
-                  icon: Icon(
-                    _obscurePassword
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
-                  ),
-                ),
-              ),
-              onFieldSubmitted: (_) => _submit(),
-              validator: (value) =>
-                  newPasswordError(AppLocalizations.of(context)!, value),
-            ),
-            const SizedBox(height: 28),
-            FilledButton.icon(
-              onPressed: widget.isBusy ? null : _submit,
-              label: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(AppLocalizations.of(context)!.createAccount),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _submit() async {
-    FocusScope.of(context).unfocus();
-    if (!_formKey.currentState!.validate()) {
-      setState(() => _autoValidate = true);
-      return;
-    }
-
-    final auth = context.read<AuthController>();
-    final error = await auth.register(
-      email: _loginController.text.trim().toLowerCase(),
-      displayName: _displayNameController.text.trim(),
-      password: _passwordController.text,
-    );
-
-    if (!mounted) return;
-
-    if (error != null) showAuthError(context, error);
-  }
-}
-
-InputDecoration _filledFieldDecoration(
-  BuildContext context, {
-  required String label,
-  IconData? icon,
-  Widget? suffix,
-  String? helperText,
-}) {
-  final theme = Theme.of(context);
-  final colors = theme.colorScheme;
-  final baseBorder = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(NumerRadius.field),
-    borderSide: BorderSide(color: colors.outlineVariant),
-  );
-
-  return InputDecoration(
-    labelText: label,
-    helperText: helperText,
-    prefixIcon: icon != null ? Icon(icon) : null,
-    suffixIcon: suffix,
-    contentPadding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
-    filled: true,
-    fillColor: colors.surfaceContainerHighest.withAlpha(
-      ((theme.brightness == Brightness.dark ? 0.35 : 0.55) * 255).round(),
-    ),
-    border: baseBorder,
-    enabledBorder: baseBorder,
-    focusedBorder: baseBorder.copyWith(
-      borderSide: BorderSide(color: colors.primary, width: 2),
-    ),
-  );
 }
 
 class _LanguageToggle extends StatelessWidget {
