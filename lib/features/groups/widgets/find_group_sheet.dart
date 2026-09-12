@@ -8,20 +8,22 @@ import 'package:numer_app/core/links/invite_inbox.dart';
 import 'package:numer_app/core/links/invite_link.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
+import 'package:numer_app/shared/widgets/focus_form.dart';
+import 'package:numer_app/shared/widgets/form_field.dart';
 import 'package:numer_app/shared/widgets/sheet_bar.dart';
 import 'package:numer_app/shared/widgets/sheet_frame.dart';
+import 'package:numer_app/shared/widgets/sheet_morph.dart';
 
 import '../data/group_service.dart';
 import '../models/group.dart';
-import 'form/group_field.dart';
 import 'groups_page.dart';
 import 'join_error_text.dart';
 import 'public_group_row.dart';
 
 const _searchDelay = Duration(milliseconds: 300);
 
-// the sheet keeps this much while the search shortens the list
-const _listHeight = 288.0;
+// as high as its groups, at most this much of the screen
+const _maxShare = 0.5;
 
 Future<void> showFindGroupSheet(BuildContext context) =>
     showNumerFormSheet<void>(context, builder: (_) => const FindGroupSheet());
@@ -36,6 +38,7 @@ class FindGroupSheet extends StatefulWidget {
 class _FindGroupSheetState extends State<FindGroupSheet> {
   late Stream<List<Group>> _groups = _watch();
   final _field = TextEditingController();
+  final _focus = NumerSheetFocusMode();
   Timer? _delay;
   String _query = '';
 
@@ -47,6 +50,7 @@ class _FindGroupSheetState extends State<FindGroupSheet> {
   void dispose() {
     _delay?.cancel();
     _field.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -78,7 +82,7 @@ class _FindGroupSheetState extends State<FindGroupSheet> {
     if (_joiningId != null) return;
     final l10n = AppLocalizations.of(context)!;
     final service = context.read<GroupService>();
-    FocusScope.of(context).unfocus();
+    _focus.release();
     // the sheet can be closed before the answer comes
     final page = Navigator.of(context, rootNavigator: true).context;
     setState(() {
@@ -100,49 +104,73 @@ class _FindGroupSheetState extends State<FindGroupSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final error = _joinError;
-    return SheetFrame(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SheetBar(title: l10n.findPublicGroupHint, hasBack: false),
-          const SizedBox(height: NumerSpace.md),
-          TextField(
-            controller: _field,
-            style: context.text.heading.copyWith(fontWeight: FontWeight.w400),
-            textInputAction: TextInputAction.search,
-            decoration: groupFieldDecoration(
-              context,
-              hint: l10n.findGroupHint,
-              icon: Icons.search,
-              isOnSheet: true,
+    final height = MediaQuery.sizeOf(context).height * _maxShare;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight:
+            height -
+            kMinInteractiveDimension +
+            MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: SheetMorph(
+        child: SheetFrame(
+          child: FocusForm(
+            focus: _focus,
+            doneLabel: l10n.focusDone,
+            bar: Padding(
+              padding: const EdgeInsets.only(bottom: NumerSpace.md),
+              child: SheetBar(title: l10n.findPublicGroupHint, hasBack: false),
             ),
-            onChanged: _search,
-          ),
-          if (error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: NumerSpace.md),
-              child: Semantics(
-                liveRegion: true,
-                child: Text(
-                  error,
-                  textAlign: TextAlign.center,
-                  style: context.text.label.copyWith(
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-                ),
-              ),
+            builder: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _searchField(l10n),
+                // kept, so the groups are there once the keyboard leaves
+                Offstage(offstage: _focus.hidesChrome, child: _results()),
+              ],
             ),
-          const SizedBox(height: NumerSpace.sm),
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: _listHeight),
-            child: StreamBuilder<List<Group>>(stream: _groups, builder: _found),
           ),
-        ],
+        ),
       ),
     );
   }
+
+  Widget _searchField(AppLocalizations l10n) => TextField(
+    controller: _field,
+    focusNode: _focus.nodeFor('search'),
+    style: context.text.heading.copyWith(fontWeight: FontWeight.w400),
+    textInputAction: TextInputAction.search,
+    onEditingComplete: _focus.release,
+    decoration: formFieldDecoration(
+      context,
+      hint: l10n.findGroupHint,
+      icon: Icons.search,
+      isOnSheet: true,
+    ),
+    onChanged: _search,
+  );
+
+  Widget _results() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (_joinError case final error?)
+        Padding(
+          padding: const EdgeInsets.only(top: NumerSpace.md),
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              error,
+              textAlign: TextAlign.center,
+              style: context.text.label.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
+            ),
+          ),
+        ),
+      const SizedBox(height: NumerSpace.sm),
+      StreamBuilder<List<Group>>(stream: _groups, builder: _found),
+    ],
+  );
 
   Widget _found(BuildContext context, AsyncSnapshot<List<Group>> snapshot) {
     final l10n = AppLocalizations.of(context)!;
@@ -156,14 +184,12 @@ class _FindGroupSheetState extends State<FindGroupSheet> {
     final found = snapshot.data;
     if (found == null) return const NumerSkeleton();
     if (found.isEmpty) {
-      return SizedBox(
-        height: _listHeight,
-        child: Center(
-          child: Text(
-            _query.isEmpty ? l10n.publicGroupsEmpty : l10n.noSearchResults,
-            textAlign: TextAlign.center,
-            style: context.text.heading,
-          ),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: NumerSpace.xxl),
+        child: Text(
+          _query.isEmpty ? l10n.publicGroupsEmpty : l10n.noSearchResults,
+          textAlign: TextAlign.center,
+          style: context.text.heading,
         ),
       );
     }

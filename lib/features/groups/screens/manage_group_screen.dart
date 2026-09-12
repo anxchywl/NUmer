@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
+import 'package:numer_app/shared/widgets/sheet_focus.dart';
 
 import '../data/group_service.dart';
 import '../invites/invite_sheet.dart';
@@ -43,6 +44,8 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
   // starts over with the account, what somebody else typed is not theirs
   GroupDraft? _draft;
 
+  final _focus = NumerSheetFocusMode();
+
   // what arrived while the group goes away, the page keeps what it showed
   final _held = <VoidCallback>[];
 
@@ -61,6 +64,7 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
     _groups?.cancel();
     _memberships?.cancel();
     _draft?.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -119,7 +123,7 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context)!;
     final service = context.read<GroupService>();
-    FocusScope.of(context).unfocus();
+    _focus.release();
     try {
       await _draft!.save(
         (name, description, visibility) => service.updateGroup(
@@ -217,6 +221,20 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
         !_hasMembership) {
       return _page(l10n, const [SliverToBoxAdapter(child: NumerSkeleton())]);
     }
+    return SheetFocusBuilder(
+      focus: _focus,
+      builder: (_) => _manage(l10n, uid, group, membership, draft),
+    );
+  }
+
+  Widget _manage(
+    AppLocalizations l10n,
+    String uid,
+    Group group,
+    GroupMembership membership,
+    GroupDraft draft,
+  ) {
+    final isTyping = _focus.hidesChrome;
     final isAdmin = membership.isAdmin;
     final isOwner = group.createdBy == uid;
     final isAlone = (_memberCount ?? group.memberCount) <= 1;
@@ -224,9 +242,9 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
     return GroupsPage(
       title: l10n.manageGroup,
       actions: [
-        if (isAdmin)
+        if (isAdmin && !isTyping)
           SaveGroupAction(draft: draft, onSave: _ending == null ? _save : null),
-        if (isOwner && !isAlone)
+        if (isOwner && !isAlone && !isTyping)
           DeleteGroupAction(
             isDeleting: _ending == GroupEnd.delete,
             onDelete: _ending == null ? () => _end(GroupEnd.delete) : null,
@@ -238,22 +256,30 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
             key: ValueKey(uid),
             draft: draft,
             isAdmin: isAdmin,
+            focus: _focus,
           ),
         ),
-        GroupMembers(
-          group: group,
-          uid: uid,
-          isAdmin: isAdmin,
-          onInvite: (isAdmin || group.isPublic) && _ending == null
-              ? () => _invite(group)
-              : null,
-          onCount: (count) => _update(() => _memberCount = count),
+        // kept, so the list does not load again
+        SliverOffstage(
+          offstage: isTyping,
+          sliver: GroupMembers(
+            group: group,
+            uid: uid,
+            isAdmin: isAdmin,
+            onInvite: (isAdmin || group.isPublic) && _ending == null
+                ? () => _invite(group)
+                : null,
+            onCount: (count) => _update(() => _memberCount = count),
+          ),
         ),
-        SliverToBoxAdapter(
-          child: EndGroupAction(
-            end: end,
-            isLoading: _ending == end,
-            onEnd: _ending == null ? () => _end(end) : null,
+        SliverOffstage(
+          offstage: isTyping,
+          sliver: SliverToBoxAdapter(
+            child: EndGroupAction(
+              end: end,
+              isLoading: _ending == end,
+              onEnd: _ending == null ? () => _end(end) : null,
+            ),
           ),
         ),
       ],
