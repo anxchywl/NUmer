@@ -119,6 +119,45 @@ void main() {
     expect(courseGradeToRemote(record)['assignments'], isEmpty);
   });
 
+  test(
+    'the last mark gives the final grade, taking one back opens it',
+    () async {
+      await save(put: [_item('quiz', 40, score: 91), _item('final', 60)]);
+      expect(result().isCompleted, isFalse);
+      await save(put: [_item('final', 60, score: 91)]);
+      expect((result().letter, result().isCompleted), ('A-', true));
+
+      // a corrected mark takes the letter with it
+      await save(put: [_item('final', 60, score: 60)]);
+      expect((result().letter, result().isCompleted), ('C+', true));
+
+      await save(put: [_item('final', 60)]);
+      expect((result().isChosen, result().isCompleted), (false, false));
+    },
+  );
+
+  test('marks below the full weight are not final', () async {
+    await save(put: [_item('quiz', 40, score: 91)]);
+    expect(result().isChosen, isFalse);
+  });
+
+  test('a removed final grade stays away until the marks change', () async {
+    await save(put: [_item('final', 100, score: 91)]);
+    await store.setLetter('u1', 'c1', null, newSemesterName: 'Fall 2026');
+    expect(result().isCompleted, isFalse);
+    await save(put: [_item('final', 100, score: 95)]);
+    expect((result().letter, result().isCompleted), ('A', true));
+  });
+
+  test('a pass is not replaced by marks and an incomplete is', () async {
+    for (final (letter, last) in [('P', 'P'), ('I', 'A-')]) {
+      await store.setLetter('u1', 'c1', letter, newSemesterName: 'Fall 2026');
+      await save(put: [_item('final', 100, score: 91)]);
+      expect(result().letter, last);
+      await save(remove: {'final'});
+    }
+  });
+
   test('thirds add up to the full weight', () {
     final work = [_item('a', 33.33), _item('b', 33.33), _item('c', 33.34)];
     expect((totalWeight(work), freeWeight(work)), (100, 0));

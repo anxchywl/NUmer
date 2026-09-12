@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:gradus_feature/gradus_feature.dart' as gradus;
 import 'package:hive/hive.dart';
 
 import 'package:numer_app/core/data/course_storage.dart';
@@ -9,6 +10,7 @@ import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/features/courses/courses.dart';
 
 import 'course_work.dart';
+import 'grades_overview.dart';
 import 'hive_transcript_reader.dart';
 
 enum GradeSaved { done, stillSyncing, failed }
@@ -63,8 +65,34 @@ class GradeWriter {
     }..removeAll(remove);
     final shown = _shownIds(course, next);
     if (!shown.containsAll(expected)) throw const _Refused();
-    return (letter: record?.gradeLetter, work: next);
+    return (letter: _letterAfter(course, record, next), work: next);
   });
+
+  // the last mark completes the course and taking one back opens it again
+  String? _letterAfter(
+    Course course,
+    LocalCourseGrade? record,
+    List<LocalAssignment> next,
+  ) {
+    final letter = record?.gradeLetter;
+    final marked = _finalLetter(course, next);
+    final isOwnChoice =
+        letter != null &&
+        !openLetters.contains(letter) &&
+        !_reader.scale.byLetter(letter).countsTowardGpa;
+    if (isOwnChoice) return letter;
+    if (marked != null) return marked;
+    final wasMarked =
+        _finalLetter(course, record?.assignments ?? const []) != null;
+    return wasMarked && !openLetters.contains(letter) ? null : letter;
+  }
+
+  // null while something is still to come
+  String? _finalLetter(Course course, List<LocalAssignment> work) {
+    final read = _read(course, work);
+    if (!isFullyMarked(workOf(read))) return null;
+    return gradus.calculateCourseGrade(read, _reader.scale).grade?.letter;
+  }
 
   Future<GradeSaved> _save(
     GradeTarget target,
@@ -116,21 +144,20 @@ class GradeWriter {
   }
 
   Set<String> _shownIds(Course course, List<LocalAssignment> work) => {
-    for (final assignment
-        in _reader
-            .readCourse(
-              course,
-              LocalCourseGrade(
-                id: course.id,
-                uid: '',
-                updatedAtMs: 0,
-                semesterId: _firstSemesterId,
-                assignments: work,
-              ),
-            )
-            .assignments)
-      assignment.id,
+    for (final assignment in _read(course, work).assignments) assignment.id,
   };
+
+  gradus.Course _read(Course course, List<LocalAssignment> work) =>
+      _reader.readCourse(
+        course,
+        LocalCourseGrade(
+          id: course.id,
+          uid: '',
+          updatedAtMs: 0,
+          semesterId: _firstSemesterId,
+          assignments: work,
+        ),
+      );
 
   LocalAssignment _toStored(WorkItem item) => LocalAssignment(
     id: item.id,
