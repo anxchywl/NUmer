@@ -7,6 +7,8 @@ import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/account/monster/monster_index.dart';
 import 'package:numer_app/features/account/widgets/settings/settings_hold_button.dart';
 import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/shared/widgets/color_swatches.dart';
+import 'package:numer_app/shared/widgets/form_field.dart';
 import 'package:numer_app/shared/widgets/mode_switch.dart';
 import 'package:numer_app/shared/widgets/sheet_bar.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -91,6 +93,29 @@ void main() {
       0xFF10B981,
       0xFF006994,
     ]);
+  });
+
+  testWidgets('the profile has the labelled fields of a group', (tester) async {
+    await _open(tester, 'Aru Bek');
+
+    expect(find.byType(LabeledTextField), findsNWidgets(4));
+    expect(find.textContaining('7/30'), findsOneWidget);
+  });
+
+  testWidgets('the accent colours fill the width of the pop-up', (
+    tester,
+  ) async {
+    await _open(tester, 'Appearance');
+
+    final row = tester.getRect(
+      find.descendant(
+        of: find.byType(ColorSwatches),
+        matching: find.byType(Row),
+      ),
+    );
+    final page = tester.getSize(find.byType(MaterialApp));
+
+    expect(row.right, greaterThan(page.width));
   });
 
   testWidgets('a colour picked right before closing is kept', (tester) async {
