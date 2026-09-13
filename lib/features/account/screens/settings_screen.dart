@@ -144,7 +144,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       const SizedBox(height: NumerSpace.sm),
       if (_info case final info?)
         Text(
-          '${l10n.appVersion} ${info.version} (${info.buildNumber})',
+          '${l10n.appVersion} ${info.version}',
           textAlign: TextAlign.center,
           style: context.text.label,
         ),

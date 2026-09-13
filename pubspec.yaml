@@ -2,7 +2,7 @@ name: numer_app
 description: Study Group app with onboarding, courses, timer, and alarms
 publish_to: "none"
 
-version: 1.0.3+32
+version: 2.0.0+33
 
 environment:
   sdk: ^3.10.0

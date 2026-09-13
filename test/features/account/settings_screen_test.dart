@@ -35,7 +35,7 @@ void main() {
       'All on',
       'Contact support',
       'Delete account',
-      'Version 2.0.0 (20)',
+      'Version 2.0.0',
     ]) {
       expect(
         find.text(text, skipOffstage: false),
