@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/group_statistics.dart';
+import '../group_arrival.dart';
 import 'leaderboard_place.dart';
 import 'place_parts.dart';
 import 'spot_layout.dart';
@@ -42,10 +43,13 @@ class LeaderboardBoard extends StatelessWidget {
               Positioned(
                 left: layout.cup.dx - _cup / 2,
                 top: layout.cup.dy - _cup / 2,
-                child: Icon(
-                  Icons.emoji_events,
-                  size: _cup,
-                  color: medalOf(context, 1),
+                child: ArrivalPiece(
+                  order: 3,
+                  child: Icon(
+                    Icons.emoji_events,
+                    size: _cup,
+                    color: medalOf(context, 1),
+                  ),
                 ),
               ),
               // the first place is painted over its neighbours

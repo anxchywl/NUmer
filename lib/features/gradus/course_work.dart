@@ -64,5 +64,11 @@ class WorkItem {
 double totalWeight(Iterable<WorkItem> work) =>
     work.fold(0, (sum, item) => sum + (item.weight * 100).round()) / 100;
 
+// nothing is left to come, so the marks are the final grade
+bool isFullyMarked(Iterable<WorkItem> work) =>
+    work.isNotEmpty &&
+    freeWeight(work) <= 0 &&
+    work.every((item) => item.score != null);
+
 double freeWeight(Iterable<WorkItem> work) =>
     ((fullWeight - totalWeight(work)) * 100).round() / 100;

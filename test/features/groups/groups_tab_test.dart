@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart' hide group;
+import 'package:numer_app/shared/widgets/pop_in.dart';
 import 'package:numer_app/core/links/invite_inbox.dart';
 import 'package:numer_app/features/groups/groups.dart';
+import 'package:numer_app/features/groups/widgets/no_group.dart';
 import 'package:numer_app/features/groups/widgets/find_group_sheet.dart';
 import 'package:numer_app/features/groups/widgets/group_section.dart';
 import 'package:numer_app/features/groups/widgets/join_error_text.dart';
@@ -21,9 +23,6 @@ FakeGroups _outside() => FakeGroups()
     aGroup(id: 'a', name: 'SEDS', visibility: GroupVisibility.public),
     aGroup(id: 'b', name: 'Library', visibility: GroupVisibility.public),
   ];
-
-Future<void> _wait(WidgetTester tester) =>
-    tester.pump(const Duration(seconds: 6));
 
 void main() {
   testWidgets('the name of the group is the title and opens its settings', (
@@ -112,11 +111,11 @@ void main() {
   testWidgets('an unknown membership is not shown as no group', (tester) async {
     final groups = FakeGroups()..memberships.value = null;
     await pumpGroups(tester, groups);
-    expect(find.text('No group yet'), findsNothing);
+    expect(find.byType(NoGroup), findsNothing);
 
     groups.memberships.value = [];
     await settle(tester);
-    expect(find.text('No group yet'), findsOneWidget);
+    expect(find.byType(NoGroup), findsOneWidget);
   });
 
   testWidgets('your row before the server lists you has your name', (
@@ -161,8 +160,46 @@ void main() {
     await settle(tester);
     expect(find.byType(FindGroupSheet), findsNothing);
     expect(find.text('Calc study squad'), findsOneWidget);
-    expect(find.text('You joined the group'), findsOneWidget);
-    await _wait(tester);
+    expect(find.byType(NoGroup), findsNothing);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('a new group is built up once the sheet has left', (
+    tester,
+  ) async {
+    final groups = _outside();
+    await pumpGroups(tester, groups, reduceMotion: false);
+    await tester.tap(find.text('Find a group'));
+    await settle(tester);
+    await tester.tap(find.text('Join').first);
+    groups.memberships.value = [membership(role: GroupRole.member)];
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    double shown() => tester
+        .widget<FadeTransition>(
+          find
+              .descendant(
+                of: find.widgetWithText(PopIn, 'Calc study squad'),
+                matching: find.byType(FadeTransition),
+              )
+              .first,
+        )
+        .opacity
+        .value;
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    expect(shown(), 0);
+    await settle(tester);
+    await settle(tester);
+    expect(find.byType(FindGroupSheet), findsNothing);
+    expect(shown(), 1);
+  });
+
+  testWidgets('a group you were already in stands there at once', (
+    tester,
+  ) async {
+    await pumpGroups(tester, FakeGroups());
+    expect(find.byType(PopIn), findsNothing);
   });
 
   testWidgets('a join that fails says why in the sheet', (tester) async {
@@ -192,7 +229,7 @@ void main() {
     groups.memberships.value = [];
     auth.switchTo('other');
     await settle(tester);
-    expect(find.text('No group yet'), findsOneWidget);
+    expect(find.byType(NoGroup), findsOneWidget);
   });
 
   testWidgets('being removed brings back the way to join', (tester) async {

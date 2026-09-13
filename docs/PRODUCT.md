@@ -264,16 +264,19 @@ Shown when switched on for you.
 
 ### Settings and profile — `account`
 
-The screen shows who is signed in and five rows, each opening a pop-up:
+The screen shows who is signed in, sign out in the upper right corner, two groups of rows
+that open pop-ups, and under them delete account and the app version:
 
-- Profile: name, major, contact, study goal and the avatar. One button generates a new character with
-  its own name and line; a new account starts with one. An icon or colour chosen earlier stays until
-  then.
-- Appearance: light, system or dark, accent colour, language, week start, progress bar. Accent
-  colours saved by hand in an older version stay in the list; new ones are not saved by name.
+- Profile, behind the avatar: name, major, contact, study goal and the avatar. One button generates
+  a new character; a new account starts with one. An icon or colour chosen earlier stays until then.
+- Appearance: light, system or dark, and the accent, one of twelve or any colour. Texts and buttons
+  stay readable with every colour. Accent colours saved by hand in an older version stay in the
+  list; new ones are not saved by name.
+- Language, week start and progress bar.
 - Notifications: study sessions, group nudges and campus reminders.
-- Data: sync now, calendar export, sign out, delete account.
-- About: contact support, privacy policy, app version.
+- Calendar export, contact support and the privacy policy.
+
+Sync has no button here: it runs at the start, after changes and when the network returns.
 
 ### Notifications
 
@@ -353,7 +356,7 @@ for up to 72 hours. A disabled account changes nothing in the modules.
 | Events | saved data, event reminders already set | current data, submitting, moderation, Telegram link | "Offline. Showing saved data." or a connection error |
 | Marketplace | listing drafts and recent searches stay on the device | browsing, publishing, contacts, reports | a connection error |
 | Piano room | Upcoming rows and reminders for bookings already made | schedule, booking, release | an offline message; availability is not shown as verified |
-| Settings | profile and preferences, saved locally and synced later | sync now, privacy policy page | local data |
+| Settings | profile and preferences, saved locally and synced later | privacy policy page | local data |
 | Terms of use | accepting | the linked pages | the same screen |
 | Delete account | no | yes | a network error, nothing is deleted |
 

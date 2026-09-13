@@ -2,21 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
-const maxGroupNameLength = 32;
-const maxGroupDescriptionLength = 64;
-
-final groupNameFormatters = <TextInputFormatter>[
-  FilteringTextInputFormatter.allow(RegExp(r'[\p{L}\p{N} ]', unicode: true)),
-  LengthLimitingTextInputFormatter(maxGroupNameLength),
-];
-
-final groupDescriptionFormatters = <TextInputFormatter>[
-  FilteringTextInputFormatter.allow(RegExp(r'[\p{L}\p{N}\s]', unicode: true)),
-  LengthLimitingTextInputFormatter(maxGroupDescriptionLength),
-];
-
-// the filled field of the groups pages, one shade off the page
-InputDecoration groupFieldDecoration(
+// the filled field of the forms, one shade off the page
+InputDecoration formFieldDecoration(
   BuildContext context, {
   String? label,
   String? hint,
@@ -53,8 +40,8 @@ InputDecoration groupFieldDecoration(
   );
 }
 
-class GroupFormLabel extends StatelessWidget {
-  const GroupFormLabel(this.text, {super.key, this.count});
+class FormLabel extends StatelessWidget {
+  const FormLabel(this.text, {super.key, this.count});
 
   final String text;
 
@@ -83,8 +70,8 @@ class GroupFormLabel extends StatelessWidget {
 }
 
 // over the field its label and how much of the room is used
-class GroupTextField extends StatelessWidget {
-  const GroupTextField({
+class LabeledTextField extends StatelessWidget {
+  const LabeledTextField({
     super.key,
     required this.label,
     required this.controller,
@@ -98,6 +85,8 @@ class GroupTextField extends StatelessWidget {
     this.focusNode,
     this.onSubmitted,
     this.isOnSheet = false,
+    this.validator,
+    this.autofocus = false,
   });
 
   final String label;
@@ -114,6 +103,8 @@ class GroupTextField extends StatelessWidget {
   // the way on to the next field
   final VoidCallback? onSubmitted;
   final bool isOnSheet;
+  final FormFieldValidator<String>? validator;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
@@ -124,7 +115,7 @@ class GroupTextField extends StatelessWidget {
         ExcludeSemantics(
           child: ListenableBuilder(
             listenable: controller,
-            builder: (context, _) => GroupFormLabel(
+            builder: (context, _) => FormLabel(
               label,
               count: '${controller.text.characters.length}/$maxLength',
             ),
@@ -132,11 +123,13 @@ class GroupTextField extends StatelessWidget {
         ),
         Semantics(
           label: label,
-          child: TextField(
+          child: TextFormField(
             controller: controller,
             focusNode: focusNode,
             textInputAction: onSubmitted == null ? null : TextInputAction.next,
             onEditingComplete: onSubmitted,
+            validator: validator,
+            autofocus: autofocus,
             enabled: enabled,
             maxLength: maxLength,
             minLines: maxLines,
@@ -147,7 +140,7 @@ class GroupTextField extends StatelessWidget {
               fontWeight: FontWeight.w400,
               color: enabled ? scheme.onSurface : scheme.onSurfaceVariant,
             ),
-            decoration: groupFieldDecoration(
+            decoration: formFieldDecoration(
               context,
               hint: hint,
               error: error,

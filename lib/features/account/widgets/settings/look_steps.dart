@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/value_row.dart';
+import 'package:numer_app/shared/widgets/mode_switch.dart';
 
 import '../accent_color_picker.dart';
+import 'alerts_step.dart';
+import 'choice_step.dart';
+import 'settings_panel.dart';
 import 'settings_step.dart';
 
 const _languages = [('en', 'English'), ('ru', 'Русский'), ('kk', 'Қазақша')];
@@ -32,117 +34,119 @@ List<(ProgressView, String)> _progressViews(AppLocalizations l10n) => [
 String _labelOf<T>(List<(T, String)> choices, T value) =>
     choices.firstWhere((choice) => choice.$1 == value).$2;
 
-String themeLabel(AppLocalizations l10n, ThemeMode mode) =>
-    _labelOf(_themes(l10n), mode);
+class LookPanel extends StatelessWidget {
+  const LookPanel({super.key, required this.uid, required this.onOpen});
 
-class LookStep extends StatelessWidget {
-  const LookStep({super.key, required this.onOpen});
-
+  final String uid;
   final ValueChanged<SettingsStep> onOpen;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final state = context.watch<AppState>();
-    return SettingsStepBody(
-      title: l10n.appearance,
+    return SettingsPanel(
       children: [
-        SettingsChooser(
-          choices: _themes(l10n),
-          selected: state.themeMode,
-          onSelected: state.setThemeMode,
+        SettingsRow(
+          icon: Icons.dark_mode_outlined,
+          title: l10n.appearance,
+          value: _labelOf(_themes(l10n), state.themeMode),
+          onTap: () => onOpen(SettingsStep.look),
         ),
-        const SizedBox(height: NumerSpace.md),
-        const AccentColorPicker(),
-        const SizedBox(height: NumerSpace.sm),
-        ValueRow(
+        SettingsRow(
+          icon: Icons.language,
           title: l10n.language,
           value: _labelOf(_languages, l10n.localeName),
           onTap: () => onOpen(SettingsStep.language),
         ),
-        ValueRow(
+        SettingsRow(
+          icon: Icons.calendar_today_outlined,
           title: l10n.weekStartsOn,
           value: _labelOf(_weekStarts(l10n), state.weekStart),
           onTap: () => onOpen(SettingsStep.week),
         ),
-        ValueRow(
+        SettingsRow(
+          icon: Icons.linear_scale,
           title: l10n.displayProgressBar,
           value: _labelOf(_progressViews(l10n), state.progressView),
           onTap: () => onOpen(SettingsStep.progress),
         ),
+        SettingsRow(
+          icon: Icons.notifications_outlined,
+          title: l10n.notificationsTitle,
+          value: watchAlertsLabel(context, uid),
+          onTap: () => onOpen(SettingsStep.alerts),
+        ),
+      ],
+    );
+  }
+}
+
+class LookStep extends StatelessWidget {
+  const LookStep({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final state = context.watch<AppState>();
+    final themes = _themes(l10n);
+    return SettingsStepBody(
+      title: l10n.appearance,
+      children: [
+        ModeSwitch(
+          labels: [for (final (_, label) in themes) label],
+          selected: themes.indexWhere((theme) => theme.$1 == state.themeMode),
+          onSelect: (index) => state.setThemeMode(themes[index].$1),
+        ),
+        const SizedBox(height: NumerSpace.md),
+        const AccentColorPicker(),
       ],
     );
   }
 }
 
 class LanguageStep extends StatelessWidget {
-  const LanguageStep({super.key, required this.onBack});
-
-  final VoidCallback onBack;
+  const LanguageStep({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return SettingsStepBody(
+    return ChoiceStep(
       title: l10n.language,
-      onBack: onBack,
-      children: [
-        SettingsChooser(
-          choices: _languages,
-          selected: l10n.localeName,
-          onSelected: (code) =>
-              context.read<AppState>().setLocale(Locale(code)),
-        ),
-      ],
+      choices: _languages,
+      selected: l10n.localeName,
+      onSelected: (code) => context.read<AppState>().setLocale(Locale(code)),
     );
   }
 }
 
 class WeekStartStep extends StatelessWidget {
-  const WeekStartStep({super.key, required this.onBack});
-
-  final VoidCallback onBack;
+  const WeekStartStep({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final state = context.watch<AppState>();
-    return SettingsStepBody(
+    return ChoiceStep(
       title: l10n.weekStartsOn,
-      onBack: onBack,
-      children: [
-        SettingsChooser(
-          choices: _weekStarts(l10n),
-          selected: state.weekStart,
-          onSelected: state.setWeekStart,
-        ),
-      ],
+      choices: _weekStarts(l10n),
+      selected: state.weekStart,
+      onSelected: state.setWeekStart,
     );
   }
 }
 
 class ProgressStep extends StatelessWidget {
-  const ProgressStep({super.key, required this.onBack});
-
-  final VoidCallback onBack;
+  const ProgressStep({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final state = context.watch<AppState>();
-    return SettingsStepBody(
+    return ChoiceStep(
       title: l10n.displayProgressBar,
-      onBack: onBack,
-      children: [
-        SettingsChooser(
-          choices: _progressViews(l10n),
-          selected: state.progressView,
-          onSelected: (view) {
-            HapticFeedback.selectionClick();
-            state.setProgressView(view);
-          },
-        ),
-      ],
+      choices: _progressViews(l10n),
+      selected: state.progressView,
+      onSelected: state.setProgressView,
     );
   }
 }

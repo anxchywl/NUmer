@@ -7,6 +7,8 @@ import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/account/monster/monster_index.dart';
 import 'package:numer_app/features/account/widgets/settings/settings_hold_button.dart';
 import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/shared/widgets/color_swatches.dart';
+import 'package:numer_app/shared/widgets/form_field.dart';
 import 'package:numer_app/shared/widgets/mode_switch.dart';
 import 'package:numer_app/shared/widgets/sheet_bar.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -51,7 +53,6 @@ Future<void> _hold(WidgetTester tester, Duration duration) async {
 }
 
 Future<void> _toPassword(WidgetTester tester) async {
-  await _tap(tester, find.text('Delete account'));
   await _hold(tester, const Duration(seconds: 5));
   await tester.enterText(find.byType(TextField), _phrase);
   await tester.pump();
@@ -69,19 +70,14 @@ void main() {
     ),
   );
 
-  testWidgets('a value of the look opens in place and leads back', (
-    tester,
-  ) async {
-    final state = await _open(tester, 'Appearance');
-    await _tap(tester, find.text('Progress bar'));
-
+  testWidgets('a choice is made with one tap and closes', (tester) async {
+    final state = await _open(tester, 'Progress bar');
     expect(find.widgetWithText(SheetBar, 'Progress bar'), findsOneWidget);
-    expect(find.byType(ModeSwitch), findsOneWidget);
-    await _tap(tester, find.text('Day goal'));
-    expect(state.views, [ProgressView.day]);
 
-    await _tap(tester, find.byTooltip('Back').last);
-    expect(find.widgetWithText(SheetBar, 'Appearance'), findsOneWidget);
+    await _tap(tester, find.text('Day goal'));
+
+    expect(state.views, [ProgressView.day]);
+    expect(find.byType(SheetBar), findsNothing);
     expect(find.text('Day goal'), findsOneWidget);
   });
 
@@ -99,6 +95,29 @@ void main() {
     ]);
   });
 
+  testWidgets('the profile has the labelled fields of a group', (tester) async {
+    await _open(tester, 'Aru Bek');
+
+    expect(find.byType(LabeledTextField), findsNWidgets(4));
+    expect(find.textContaining('7/30'), findsOneWidget);
+  });
+
+  testWidgets('the accent colours fill the width of the pop-up', (
+    tester,
+  ) async {
+    await _open(tester, 'Appearance');
+
+    final row = tester.getRect(
+      find.descendant(
+        of: find.byType(ColorSwatches),
+        matching: find.byType(Row),
+      ),
+    );
+    final page = tester.getSize(find.byType(MaterialApp));
+
+    expect(row.right, greaterThan(page.width));
+  });
+
   testWidgets('a colour picked right before closing is kept', (tester) async {
     final state = await _open(tester, 'Appearance');
     await _tap(tester, find.bySemanticsLabel('Custom color'));
@@ -113,31 +132,27 @@ void main() {
     expect(state.accents, hasLength(1));
   });
 
-  testWidgets('a notification flips where it stands', (tester) async {
+  testWidgets('a notification flips by its row and by its switch', (
+    tester,
+  ) async {
     await _open(tester, 'Notifications');
-    expect(find.text('On'), findsNWidgets(3));
+    List<bool> values() => [
+      for (final view in tester.widgetList<Switch>(find.byType(Switch)))
+        view.value,
+    ];
+    expect(values(), [true, true, true]);
 
     await _tap(tester, find.text('Nudges from groups'));
-    await _tap(tester, find.text('Campus reminders'));
+    await _tap(tester, find.byType(Switch).last);
 
-    expect(find.text('On'), findsOneWidget);
-    expect(find.text('Off'), findsNWidgets(2));
+    expect(values(), [true, false, false]);
     expect(find.text('1 on'), findsOneWidget);
-  });
-
-  testWidgets('sync starts from its row', (tester) async {
-    final sync = SettingsSync();
-    await _open(tester, 'Data', sync: sync);
-
-    await _tap(tester, find.text('Sync'));
-
-    expect(sync.syncs, 1);
   });
 
   testWidgets('the profile is saved from its header', (tester) async {
     stopMotion(tester);
     final auth = SettingsAuth();
-    final state = await _open(tester, 'Profile', auth: auth);
+    final state = await _open(tester, 'Aru Bek', auth: auth);
 
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Aru Bek'),
@@ -160,7 +175,7 @@ void main() {
   testWidgets('typing in the profile leaves one field and done', (
     tester,
   ) async {
-    await _open(tester, 'Profile');
+    await _open(tester, 'Aru Bek');
     final major = find.widgetWithText(TextFormField, 'Biology');
 
     await typeIn(tester, major);
@@ -172,8 +187,7 @@ void main() {
   });
 
   testWidgets('letting go before five seconds deletes nothing', (tester) async {
-    await _open(tester, 'Data');
-    await _tap(tester, find.text('Delete account'));
+    await _open(tester, 'Delete account');
 
     await _hold(tester, const Duration(milliseconds: 4500));
 
@@ -182,8 +196,7 @@ void main() {
   });
 
   testWidgets('only the phrase leads to the password', (tester) async {
-    await _open(tester, 'Data');
-    await _tap(tester, find.text('Delete account'));
+    await _open(tester, 'Delete account');
     await _hold(tester, const Duration(seconds: 5));
     final next = find.widgetWithText(FilledButton, 'Continue');
 
@@ -195,7 +208,7 @@ void main() {
 
   testWidgets('a wrong password stays and can be tried again', (tester) async {
     final auth = SettingsAuth()..failure = DeleteAccountFailure.wrongPassword;
-    final state = await _open(tester, 'Data', auth: auth);
+    final state = await _open(tester, 'Delete account', auth: auth);
     await _toPassword(tester);
 
     await tester.enterText(find.byType(TextField), 'wrong');
@@ -211,7 +224,7 @@ void main() {
     final answer = Completer<void>();
     final auth = SettingsAuth()..answer = answer.future;
     final sync = SettingsSync();
-    final state = await _open(tester, 'Data', auth: auth, sync: sync);
+    final state = await _open(tester, 'Delete account', auth: auth, sync: sync);
     await _toPassword(tester);
     await tester.enterText(find.byType(TextField), 'right');
     await tester.pump();

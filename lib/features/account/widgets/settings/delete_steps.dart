@@ -3,19 +3,14 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/form_field.dart';
 import 'package:numer_app/shared/widgets/sheet_bar.dart';
 
 import 'settings_hold_button.dart';
 import 'settings_step.dart';
 
 class DeleteWarningStep extends StatelessWidget {
-  const DeleteWarningStep({
-    super.key,
-    required this.onBack,
-    required this.onHeld,
-  });
-
-  final VoidCallback onBack;
+  const DeleteWarningStep({super.key, required this.onHeld});
 
   // the hold only opens the next step, which asks for a typed phrase
   final VoidCallback onHeld;
@@ -25,7 +20,6 @@ class DeleteWarningStep extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return SettingsStepBody(
       title: l10n.deleteAccountTitle,
-      onBack: onBack,
       children: [
         Text(
           l10n.deleteAccountBody,
@@ -96,9 +90,12 @@ class _DeletePhraseStepState extends State<DeletePhraseStep> {
           controller: _phrase,
           focusNode: _focus.nodeFor('phrase'),
           onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            hintText: l10n.deleteAccountPhraseHint,
-            errorText: typed.isEmpty || matches
+          style: context.text.heading.copyWith(fontWeight: FontWeight.w400),
+          decoration: formFieldDecoration(
+            context,
+            isOnSheet: true,
+            hint: l10n.deleteAccountPhraseHint,
+            error: typed.isEmpty || matches
                 ? null
                 : l10n.deleteAccountPhraseMismatch,
           ),
@@ -183,9 +180,12 @@ class _DeletePasswordStepState extends State<DeletePasswordStep> {
           textInputAction: TextInputAction.done,
           onChanged: (_) => setState(() {}),
           onSubmitted: (_) => _submit(),
-          decoration: InputDecoration(
-            hintText: l10n.password,
-            errorText: _error(l10n),
+          style: context.text.heading.copyWith(fontWeight: FontWeight.w400),
+          decoration: formFieldDecoration(
+            context,
+            isOnSheet: true,
+            hint: l10n.password,
+            error: _error(l10n),
           ),
         ),
         const SizedBox(height: NumerSpace.lg),

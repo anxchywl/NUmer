@@ -9,7 +9,7 @@ list until then.
 | Control | Path |
 |---|---|
 | Accept the terms of use | Shown after sign-up's email code, and once to an existing account |
-| Complain about a group | Email numer.app.team@gmail.com, linked under Account & settings → About → Contact support |
+| Complain about a group | Email numer.app.team@gmail.com, linked under Settings → Contact support |
 | Accept the community rules | Campus → Marketplace → My listings → New listing → Accept |
 | Read the community rules | Campus → Marketplace → More → Community rules |
 | Report a listing | Campus → Marketplace → Browse → open another student's listing → More → Report |
@@ -17,14 +17,14 @@ list until then.
 | Block a seller from their profile | Campus → Marketplace → Browse → open another student's listing → tap the seller's name → More → Block seller |
 | See or unblock blocked sellers | Campus → Marketplace → My listings → Blocked sellers |
 | Moderate reports | Campus → Marketplace → Reports → choose Hide listing, Suspend seller or Dismiss on a report, with the `muto:admin` role |
-| Contact support | Tap your avatar → Account & settings → About → Contact support |
-| Delete the account | Tap your avatar → Account & settings → Delete account |
+| Contact support | Tap your avatar → Settings → Contact support |
+| Delete the account | Tap your avatar → Settings → Delete account |
 
 ## Review notes
 
 Every account accepts the terms of use, with zero tolerance for objectionable content and abusive users, before it can use the app. They link to the privacy policy. To complain about a group, email numer.app.team@gmail.com.
 
-Marketplace is NUmer's campus marketplace for students to sell, swap or give away items. Only signed-in students with a verified university email can post. They accept the community rules before opening the listing editor for the first time after signing in on a device. To report a listing, open Campus → Marketplace → Browse, select another student's listing, and tap More → Report. To block its seller, use More → Block seller on the listing or on the seller's profile. Students can manage blocks under My listings → Blocked sellers. Marketplace operators review reports in the private Reports tab and can hide listings, suspend sellers or dismiss reports. For support or content complaints, go to Account & settings → About → Contact support or email numer.app.team@gmail.com. To delete your account, go to Account & settings → Delete account. Account deletion is sent to the connected modules.
+Marketplace is NUmer's campus marketplace for students to sell, swap or give away items. Only signed-in students with a verified university email can post. They accept the community rules before opening the listing editor for the first time after signing in on a device. To report a listing, open Campus → Marketplace → Browse, select another student's listing, and tap More → Report. To block its seller, use More → Block seller on the listing or on the seller's profile. Students can manage blocks under My listings → Blocked sellers. Marketplace operators review reports in the private Reports tab and can hide listings, suspend sellers or dismiss reports. For support or content complaints, go to Settings → Contact support or email numer.app.team@gmail.com. To delete your account, go to Settings → Delete account. Account deletion is sent to the connected modules.
 
 Events coordinators approve event requests before publication.
 

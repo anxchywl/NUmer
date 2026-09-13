@@ -95,7 +95,7 @@ Rules:
 - The two splash backgrounds shown before the theme exists (`0xFF121212`, `0xFFFFFFFF`) stay.
 
 Contrast is tested, not assumed: `packages/numer_ui/test/contrast_test.dart` builds the light
-and dark scheme for the five accent presets, and for 192 more over the whole picker, and asserts `onSurface` and `onSurfaceVariant`
+and dark scheme for the twelve accent presets, and for 192 more over the whole picker, and asserts `onSurface` and `onSurfaceVariant`
 on `surface` and on `surfaceContainerHighest` at 4.5:1 or more, `primary` on `surface` at
 3:1 or more, and `success`, `warning`, `error` on both surfaces at 4.5:1 or more.
 
@@ -298,7 +298,7 @@ descriptors as rows. Adding a module never changes the tab bar.
 | Habit report download | removed with the habit statistics |
 | Groups tab, leaderboard, member sheet, manage screen | Groups tab (section 4.6) |
 | Account tab ("Settings") | Settings screen, opened from the avatar |
-| Calendar export | Settings, inside the Data pop-up |
+| Calendar export | Settings, its own pop-up |
 | Reflection sheet after a session | removed with the notes |
 | Profile setup dialog | unchanged |
 | `/timer` screen, `/alarms` screen | no entry point (none exists today); removed as dead code in the shell task |
@@ -506,28 +506,31 @@ Block
 A pushed screen opened from the avatar. Its title scrolls away with the page.
 
 ```
-Avatar 72, name, email
-Row  Profile         the major
-Row  Appearance      Light, System or Dark
-Row  Notifications   "All on", "2 on" or "Off"
-Row  Data            "Synced", "Offline" or a spinner
-Row  About           the version
+Title                                       actions: sign out, an icon
+Avatar 104, name with an arrow, email       opens the profile
+
+Panel  Appearance, Language, Week starts on, Progress bar, Notifications
+Panel  Export to calendar, Contact support, Privacy policy
+
+Delete account
+Version
 ```
 
-- A row is 76 high: the title in `figureSmall`, its value in `itemStrong` and the accent on the
-  right (`RollingText`: a new value rolls in over the old one). No icons, lines or panels. A press
-  shrinks it.
+- A panel is `surfaceContainerLow` with radius `tile` and no lines inside. A row (`SettingsRow`) is
+  52 high: an outlined icon, the title in `item` and its value in the same style and
+  `onSurfaceVariant` (`RollingText`: a new value rolls in over the old one). A press shrinks it.
 - Each row opens one pop-up. Everything further happens inside it: a step takes the place of the
   one before and has a back arrow, no second pop-up opens over it.
-- **Profile**: the avatar with its name, its line and "Generate" ([5.11](#511-avatar)), then the
-  four fields. The check in the header saves.
-- **Appearance**: the theme as underlined words, the accent colours in one line that ends with any
-  colour (`ColorSwatches`), then language, week start and progress bar as rows that open their own
-  chooser. The accent changes the app at once.
-- **Notifications**: each row flips between "On" and "Off".
-- **Data**: sync, calendar export, sign out, delete account. Signing out asks first. Deleting takes
-  a hold of five seconds, a typed phrase and the password. Nothing closes the pop-up meanwhile.
-- **About**: support, the privacy policy and the version, which is grey because it opens nothing.
+- **Profile**: the avatar with "Generate" ([5.11](#511-avatar)), then the four fields
+  (`LabeledTextField`, [5.5](#55-inputs-and-choices)). The check in the header saves.
+- **Appearance**: the theme as underlined words, then twelve accent colours in one line that runs
+  past the edge and ends with any colour (`ColorSwatches`). The accent changes the app at once.
+- **Language, week start, progress bar** (`ChoiceStep`): the choices under each other with a check
+  on the chosen one. A tap chooses and closes.
+- **Notifications**: a `Switch` in each row, and the whole row flips it.
+- Signing out asks first. Deleting takes a hold of five seconds, a typed phrase and the password.
+  Nothing closes the pop-up meanwhile.
+- No row for sync: it runs by itself, and Home says when it could not.
 
 ### 4.6 Groups
 
@@ -553,9 +556,11 @@ Row per member     place, avatar, name, time, finger
 - Your own row is tinted and your name reads "You".
 - The finger pokes while its tab is shown. It rests on members who studied, are studying or
   cannot be nudged, and a tap then says why.
-- Without a group: the three empty places of the leaderboard, "No group yet", "Create group" and
+- Without a group: three random characters on the places of the leaderboard, each doing
+  something and others after each start of the app, no sentence, "Create group" and
   "Find a group" under it, centred in the page. Finding is a sheet with one field for a name or an
-  invite link and the public groups as rows without a background. A join that fails says why there.
+  invite link and the public groups as rows without a background. It is as high as its groups, at
+  most half the screen, and scrolls past that. A join that fails says why there.
 - The member sheet has the avatar, name, major, goal and contact, then the total and a bar per
   course.
 - Manage group is a pushed page with its labels in `primary`. A check in the bar saves and is only there while something changed. The counters of the name
@@ -665,6 +670,10 @@ Two kinds only.
   the floating label inside the fill (never across its top edge). No visible border at rest; a
   2 pt `primary` border only when focused, a 2 pt `error` border in the error state. Helper
   and error text below in `meta` (`error` colour for errors).
+- Text field of a form (Create group, Manage group, Profile): `LabeledTextField` from `lib/shared/`.
+  The label in `primary` over the field with the used and allowed length beside it, a short hint
+  inside, fill `surface` on a sheet. A step with one field (find a group, delete account) takes the
+  same fill and text without the label, its title says what to enter.
 - A choice among 2 to 4 modes: `ModeSwitch`. Words with equal gaps, 48 high, the chosen one in
   `primary` with a short line (24 by 3) that slides under it. No background, border or icon, and
   never Material's `SegmentedButton`.
@@ -717,7 +726,7 @@ back with everything typed still there; a swipe down or a tap outside closes it.
 `closesSheet: true` when a yes also closes the sheet, so its form does not show again.
 `AlertDialog` is reserved for operating-system permission rationales.
 
-**Focus mode (owner rule, every sheet or dialog with a text field).** While the keyboard is up,
+**Focus mode (owner rule, every sheet, dialog and page with a text field).** While the keyboard is up,
 the sheet keeps only the active field: its label and the field. Everything else (title,
 helper text, other fields, gaps, secondary actions) folds away, and the sheet's actions are
 replaced by one compact centred button, "Done" (or the form's own submit when only one field
@@ -730,6 +739,9 @@ it from Muto, so all of the owner's apps behave alike). The form's `State` creat
 in `initState` and disposes it in `dispose`, builds a `NumerSheetBody` with it, and is opened
 with `showNumerFormSheet`. A sheet or dialog that keeps an older layout wraps it in
 `SheetFocusBuilder` and ends with `SheetDoneActions` (`lib/shared/widgets/sheet_focus.dart`).
+Sign in and register keep the folded fields offstage, so a password manager still fills them, and
+Manage group keeps its members offstage, so they do not load again. The score and the maximum of an
+assignment stay together with their title, whose pencil has no other place.
 A form with one field keeps its own submit button, with its loading and disabled states, and
 folds the rest. An error under the active field, and text the user has to copy into it, stay.
 
@@ -780,7 +792,8 @@ Characters (`lib/features/account/monster/`):
 - A hand goes round what it holds, in one of five ways (`gripWays`). Words on a sign or a placard
   shrink until they fit it.
 - A legend is a hairstyle and an outfit on an animal. It never has a real name, photo or lyric.
-- They move only where `isLive` is set: settings, the profile, the podium and the member sheet.
+- They move only where `isLive` is set: settings, the profile, the podium, the places of a tab
+  without a group and the member sheet.
   Everywhere else they are still, and with reduced motion they are still everywhere.
 - Their colours are drawing content, not roles, and are the same in both themes.
 

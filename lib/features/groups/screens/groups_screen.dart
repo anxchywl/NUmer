@@ -9,6 +9,7 @@ import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 
 import '../data/group_service.dart';
 import '../models/group.dart';
+import '../widgets/group_arrival.dart';
 import '../widgets/group_section.dart';
 import '../widgets/groups_status_view.dart';
 import '../widgets/no_group.dart';
@@ -37,11 +38,28 @@ class _GroupsScreenState extends State<GroupsScreen> {
     _watch();
   }
 
+  // of the last answer, null before the first one
+  Set<String>? _known;
+  String? _newId;
+
   void _watch() {
     final uid = _uid;
+    _known = _newId = null;
     _memberships = uid == null
         ? null
-        : context.read<GroupService>().watchKnownMemberships(uid);
+        : context.read<GroupService>().watchKnownMemberships(uid).map(_note);
+  }
+
+  List<GroupMembership>? _note(List<GroupMembership>? memberships) {
+    if (memberships == null) return null;
+    final first = memberships.firstOrNull?.groupId;
+    final known = _known;
+    final isNew = known == null
+        ? LatestJoin.instance.take()
+        : !known.contains(first);
+    if (first != null && isNew) _newId = first;
+    _known = {for (final membership in memberships) membership.groupId};
+    return memberships;
   }
 
   @override
@@ -60,41 +78,62 @@ class _GroupsScreenState extends State<GroupsScreen> {
               // another account starts from nothing
               key: ValueKey(uid),
               stream: _memberships,
-              builder: (_, snapshot) => _content(uid, snapshot),
+              builder: (_, snapshot) =>
+                  GroupsPageSwitch(child: _content(uid, snapshot)),
             ),
     );
   }
 
   Widget _content(String uid, AsyncSnapshot<List<GroupMembership>?> snapshot) {
     if (snapshot.hasError) {
-      return GroupsStatusView.error(onRetry: () => setState(_watch));
+      return GroupsStatusView.error(
+        key: const ValueKey('error'),
+        onRetry: () => setState(_watch),
+      );
     }
     final memberships = snapshot.data;
-    if (memberships == null) return const GroupsStatusView.loading();
+    if (memberships == null) {
+      return const GroupsStatusView.loading(key: ValueKey('loading'));
+    }
     if (memberships.isEmpty) {
-      return _page(const [NoGroup()], hasClearance: false);
+      return _page(
+        const [NoGroup()],
+        key: const ValueKey('none'),
+        hasClearance: false,
+      );
     }
     // the newest group names the tab, any other one names itself below
     final first = memberships.first;
-    return GroupBuilder(
+    return GroupArrival(
       key: ValueKey(first.groupId),
-      groupId: first.groupId,
-      builder: (context, snapshot, retry) {
-        final group = snapshot.data;
-        return _page(
-          [
-            _section(GroupBody(group: snapshot, uid: uid, onRetry: retry)),
-            for (final other in memberships.skip(1)) _other(uid, other),
-          ],
-          title: group == null ? null : GroupTitle(group: group),
-          actions: [
-            if (group != null && GroupInviteAction.isAllowed(first, group))
-              GroupInviteAction(group: group),
-          ],
-        );
-      },
+      isNew: first.groupId == _newId,
+      child: _group(uid, first, memberships),
     );
   }
+
+  Widget _group(
+    String uid,
+    GroupMembership first,
+    List<GroupMembership> memberships,
+  ) => GroupBuilder(
+    groupId: first.groupId,
+    builder: (context, snapshot, retry) {
+      final group = snapshot.data;
+      return _page(
+        [
+          _section(GroupBody(group: snapshot, uid: uid, onRetry: retry)),
+          for (final other in memberships.skip(1)) _other(uid, other),
+        ],
+        title: group == null
+            ? null
+            : ArrivalPiece(order: 0, child: GroupTitle(group: group)),
+        actions: [
+          if (group != null && GroupInviteAction.isAllowed(first, group))
+            GroupInviteAction(group: group),
+        ],
+      );
+    },
+  );
 
   Widget _section(Widget child, {Key? key}) => SliverToBoxAdapter(
     key: key,
@@ -135,11 +174,13 @@ class _GroupsScreenState extends State<GroupsScreen> {
 
   Widget _page(
     List<Widget> slivers, {
+    Key? key,
     Widget? title,
     List<Widget> actions = const [],
     // false for a sliver that brings its own
     bool hasClearance = true,
   }) => CustomScrollView(
+    key: key,
     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
     slivers: [
       ShellHeader(

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/features/account/widgets/settings/about_step.dart';
-import 'package:package_info_plus/package_info_plus.dart';
+import 'package:numer_app/features/account/widgets/settings/more_panel.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'settings_fakes.dart';
@@ -17,13 +16,8 @@ Future<List<(Uri, LaunchMode)>> _pump(
   await pumpSettings(
     tester,
     Scaffold(
-      body: AboutStep(
-        info: PackageInfo(
-          appName: 'Numer',
-          packageName: 'numer',
-          version: '2.0.0',
-          buildNumber: '20',
-        ),
+      body: MorePanel(
+        onExport: () {},
         privacyUrl: privacyUrl,
         launch: (url, {mode = LaunchMode.platformDefault}) async {
           calls.add((url, mode));
@@ -41,7 +35,6 @@ void main() {
 
     expect(find.text('Privacy policy'), findsNothing);
     expect(find.text('Contact support'), findsOneWidget);
-    expect(find.text('2.0.0 (20)'), findsOneWidget);
   });
 
   testWidgets('the rows open the policy outside and the support mail', (

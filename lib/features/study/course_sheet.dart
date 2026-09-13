@@ -18,6 +18,7 @@ import 'package:numer_app/shared/widgets/sheet_steps_scope.dart';
 
 import 'course_body.dart';
 import 'course_grade.dart';
+import 'course_half_shown.dart';
 import 'course_sheet_header.dart';
 import 'course_step.dart';
 import 'marks/course_marks.dart';
@@ -112,17 +113,6 @@ class _CourseSheetState extends State<CourseSheet> {
     // what is remembered is there at once, the write may finish later
     unawaited(context.read<GradesStore>().setHalf(uid, _course.id, half));
     setState(() {});
-  }
-
-  // a course that was never switched opens where it has something
-  CourseHalf _halfOf(AppState state, String uid, CourseResult? result) {
-    final last = context.read<GradesStore>().half(uid, _course.id);
-    if (last != null && (last == CourseHalf.time || _hasCredits)) return last;
-    if (state.minutesFor(_course.id) > 0) return CourseHalf.time;
-    if (result != null && (result.isChosen || result.work.isNotEmpty)) {
-      return CourseHalf.grades;
-    }
-    return CourseHalf.time;
   }
 
   // the way back is the caller's, it stays on the step when nothing was saved
@@ -264,8 +254,11 @@ class _CourseSheetState extends State<CourseSheet> {
           key: key,
           result: result,
           onPick: _setLetter,
-          // a completed course has its own button for it
-          onRemove: result != null && result.isChosen && !result.isCompleted
+          // a course completed without marks has its own button for it
+          onRemove:
+              result != null &&
+                  result.isChosen &&
+                  !(result.isCompleted && result.work.isEmpty)
               ? () => _setLetter(null)
               : null,
           onBack: _isSaving ? null : _back,
@@ -345,7 +338,9 @@ class _CourseSheetState extends State<CourseSheet> {
     final isCompleted = !isRunning && (result?.isCompleted ?? false);
     final half = isRunning || !hasGrades
         ? CourseHalf.time
-        : _halfOf(state, watchGradesUid(context), result);
+        : courseHalfOf(context, _course, result);
+    // its marks stay in sight under the final letter
+    final isBare = isCompleted && result!.work.isEmpty;
     return Column(
       key: const ValueKey('course'),
       mainAxisSize: MainAxisSize.min,
@@ -367,11 +362,11 @@ class _CourseSheetState extends State<CourseSheet> {
         ),
         CourseBody(
           course: _course,
-          isCentred: isCompleted,
+          isCentred: isBare,
           isShort: !isCompleted && (result?.work ?? const []).isEmpty,
-          instead: isCompleted
-              ? _grade(result!)
-              : half == CourseHalf.grades
+          instead: isBare
+              ? _grade(result)
+              : isCompleted || half == CourseHalf.grades
               ? _marks(result)
               : null,
         ),
@@ -394,6 +389,9 @@ class _CourseSheetState extends State<CourseSheet> {
         : null,
     onAdd: () => _go(const WorkStep()),
     onOpen: (item) => _go(MarkStep(item.id)),
-    onLetter: () => _go(const LettersStep()),
+    // everything is marked, so there is only one letter to add
+    onLetter: result != null && !result.isChosen && isFullyMarked(result.work)
+        ? () => _setLetter(result.letter)
+        : () => _go(const LettersStep()),
   );
 }

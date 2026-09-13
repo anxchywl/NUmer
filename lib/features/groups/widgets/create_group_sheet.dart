@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/focus_form.dart';
+import 'package:numer_app/shared/widgets/form_field.dart';
 import 'package:numer_app/shared/widgets/mode_switch.dart';
 import 'package:numer_app/shared/widgets/sheet_bar.dart';
 import 'package:numer_app/shared/widgets/sheet_frame.dart';
@@ -12,7 +13,7 @@ import 'package:numer_app/shared/widgets/sheet_morph.dart';
 import '../data/group_service.dart';
 import '../invites/invite_sheet.dart';
 import '../models/group.dart';
-import 'form/group_field.dart';
+import 'form/group_limits.dart';
 import 'form/visibility_label.dart';
 
 const _nameId = 'name';
@@ -139,7 +140,7 @@ class _CreateGroupSheetState extends State<CreateGroupSheet> {
     child: field,
   );
 
-  Widget _nameField(AppLocalizations l10n) => GroupTextField(
+  Widget _nameField(AppLocalizations l10n) => LabeledTextField(
     label: l10n.groupName,
     controller: _name,
     focusNode: _focus.nodeFor(_nameId),
@@ -152,7 +153,7 @@ class _CreateGroupSheetState extends State<CreateGroupSheet> {
     capitalization: TextCapitalization.words,
   );
 
-  Widget _descriptionField(AppLocalizations l10n) => GroupTextField(
+  Widget _descriptionField(AppLocalizations l10n) => LabeledTextField(
     label: l10n.description,
     controller: _description,
     focusNode: _focus.nodeFor(_descriptionId),
@@ -169,7 +170,7 @@ class _CreateGroupSheetState extends State<CreateGroupSheet> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       const SizedBox(height: NumerSpace.lg),
-      GroupFormLabel(l10n.visibility),
+      FormLabel(l10n.visibility),
       IgnorePointer(
         ignoring: _isSaving,
         child: ModeSwitch(

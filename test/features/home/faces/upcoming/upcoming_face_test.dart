@@ -153,14 +153,18 @@ void main() {
     expect(calls.opened, ['clavis:a']);
   });
 
-  testWidgets('events are offered only while they can be opened', (
+  testWidgets('an empty tile opens the events while there are any', (
     tester,
   ) async {
     for (final size in HomeWidgetSize.values) {
       await pump(tester, size: size, openable: {'clavis'});
-      expect(find.text('Browse events'), findsNothing);
+      await tester.tap(find.textContaining('Nothing planned'));
+      expect(calls.opened, isEmpty);
+    }
+    for (final size in HomeWidgetSize.values) {
       await pump(tester, size: size);
-      await tester.tap(find.text('Browse events'));
+      expect(find.text('Browse events'), findsNothing);
+      await tester.tap(find.textContaining('Nothing planned'));
     }
     expect(calls.opened, ['events:', 'events:', 'events:']);
   });

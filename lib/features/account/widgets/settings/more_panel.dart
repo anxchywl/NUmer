@@ -1,24 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:numer_app/core/config/about_links.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
-import 'package:numer_app/shared/widgets/value_row.dart';
 
-import 'settings_step.dart';
+import 'settings_panel.dart';
 
-class AboutStep extends StatelessWidget {
-  const AboutStep({
+class MorePanel extends StatelessWidget {
+  const MorePanel({
     super.key,
-    required this.info,
+    required this.onExport,
     this.privacyUrl = privacyPolicyUrl,
     this.launch = launchUrl,
   });
 
-  // null until it is read
-  final PackageInfo? info;
+  final VoidCallback onExport;
   final String privacyUrl;
   final Future<bool> Function(Uri url, {LaunchMode mode}) launch;
 
@@ -35,13 +32,16 @@ class AboutStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final info = this.info;
-    return SettingsStepBody(
-      title: l10n.aboutTitle,
+    return SettingsPanel(
       children: [
-        ValueRow(
+        SettingsRow(
+          icon: Icons.ios_share_outlined,
+          title: l10n.exportToCalendar,
+          onTap: onExport,
+        ),
+        SettingsRow(
+          icon: Icons.email_outlined,
           title: l10n.contactSupport,
-          value: l10n.settingsWrite,
           onTap: () => _open(
             context,
             Uri(scheme: 'mailto', path: supportEmail),
@@ -49,20 +49,15 @@ class AboutStep extends StatelessWidget {
           ),
         ),
         if (privacyUrl.isNotEmpty)
-          ValueRow(
+          SettingsRow(
+            icon: Icons.lock_outline,
             title: l10n.privacyPolicy,
-            value: l10n.settingsRead,
             onTap: () => _open(
               context,
               Uri.parse(privacyUrl),
               LaunchMode.externalApplication,
             ),
           ),
-        ValueRow(
-          title: l10n.appVersion,
-          value: info == null ? '' : '${info.version} (${info.buildNumber})',
-          onTap: null,
-        ),
       ],
     );
   }

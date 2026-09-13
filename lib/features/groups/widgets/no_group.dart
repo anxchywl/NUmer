@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
+import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 
@@ -14,7 +16,7 @@ const _first = 100.0;
 const _other = 80.0;
 const _placeGap = 27.0;
 
-// the places of a leaderboard nobody stands on yet
+// strangers stand on the places of the leaderboard until there is a group
 class NoGroup extends StatelessWidget {
   const NoGroup({super.key});
 
@@ -24,62 +26,64 @@ class NoGroup extends StatelessWidget {
     unawaited(show(context));
   }
 
+  // the keyboard of a sheet above shortens the page, this stays where it is
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SliverLayoutBuilder(
+    builder: (context, constraints) {
+      final keyboard = MediaQueryData.fromView(View.of(context)).viewInsets;
+      final room =
+          constraints.viewportMainAxisExtent -
+          constraints.precedingScrollExtent +
+          keyboard.bottom;
+      return SliverToBoxAdapter(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: max(0, room)),
+          child: _content(context),
+        ),
+      );
+    },
+  );
+
+  Widget _content(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return SliverFillRemaining(
-      hasScrollBody: false,
-      child: Padding(
-        padding: EdgeInsets.only(bottom: tabBarClearance(context)),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const FittedBox(
+    final [second, first, third] = companyOfThisStart;
+    return Padding(
+      padding: EdgeInsets.only(bottom: tabBarClearance(context)),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ExcludeSemantics(
+            child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 spacing: _placeGap,
-                children: [_Place(_other), _Place(_first), _Place(_other)],
+                children: [
+                  _place(second, _other),
+                  _place(first, _first),
+                  _place(third, _other),
+                ],
               ),
             ),
-            const SizedBox(height: NumerSpace.xxl),
-            Text(
-              l10n.groupsEmpty,
-              textAlign: TextAlign.center,
-              style: context.text.heading,
+          ),
+          const SizedBox(height: NumerSpace.xxl),
+          GroupButton(
+            label: l10n.createGroup,
+            onTap: () => _open(context, showCreateGroupSheet),
+          ),
+          const SizedBox(height: NumerSpace.sm),
+          Center(
+            child: GroupTextButton(
+              label: l10n.findPublicGroupHint,
+              onTap: () => _open(context, showFindGroupSheet),
             ),
-            const SizedBox(height: NumerSpace.xxl),
-            GroupButton(
-              label: l10n.createGroup,
-              onTap: () => _open(context, showCreateGroupSheet),
-            ),
-            const SizedBox(height: NumerSpace.sm),
-            Center(
-              child: GroupTextButton(
-                label: l10n.findPublicGroupHint,
-                onTap: () => _open(context, showFindGroupSheet),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
-}
 
-class _Place extends StatelessWidget {
-  const _Place(this.size);
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
-      shape: BoxShape.circle,
-    ),
-  );
+  Widget _place(int avatar, double size) =>
+      UniversalAvatar(avatarIndex: avatar, size: size, isLive: true);
 }

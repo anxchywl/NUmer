@@ -4,12 +4,15 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/groups/widgets/group_button.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
+
+import '../../shared/sheet_focus_harness.dart';
 
 class _FakeState extends ChangeNotifier implements AppState {
   @override
@@ -67,6 +70,7 @@ class _FakeGroups implements GroupService {
 }
 
 Future<void> _pump(WidgetTester tester, _FakeGroups groups) async {
+  stopMotion(tester);
   await tester.pumpWidget(
     MultiProvider(
       providers: [
@@ -95,12 +99,13 @@ Future<void> _find(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('no groups shows one sentence and a plain create button', (
+  testWidgets('no groups shows the ways to one without a sentence', (
     tester,
   ) async {
     await _pump(tester, _FakeGroups());
 
-    expect(find.text('No group yet'), findsOneWidget);
+    expect(find.text('No group yet'), findsNothing);
+    expect(find.byType(UniversalAvatar), findsNWidgets(4));
     expect(find.byType(TextField), findsNothing);
     expect(find.byType(GroupButton), findsOneWidget);
     final button = find.widgetWithText(GroupButton, 'Create group');

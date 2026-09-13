@@ -1,15 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/auth/data/auth_service.dart';
 import 'package:numer_app/features/account/widgets/profile_form.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/sheet_focus.dart';
 
-class ProfileSetupScreen extends StatelessWidget {
+class ProfileSetupScreen extends StatefulWidget {
   const ProfileSetupScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  State<ProfileSetupScreen> createState() => _ProfileSetupScreenState();
+}
+
+class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
+  final _focus = NumerSheetFocusMode();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      SheetFocusBuilder(focus: _focus, builder: _page);
+
+  Widget _page(BuildContext context) {
     final auth = context.watch<AuthController>();
 
     if (auth.currentUser == null) {
@@ -33,15 +51,21 @@ class ProfileSetupScreen extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      AppLocalizations.of(context)!.completeProfileTitle,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        color: colorScheme.onSurface,
+                    NumerFocusFold(
+                      hidden: _focus.hidesChrome,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: NumerSpace.xl),
+                        child: Text(
+                          AppLocalizations.of(context)!.completeProfileTitle,
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            color: colorScheme.onSurface,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
                       ),
-                      textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 24),
                     ProfileForm(
+                      focusMode: _focus,
                       initialName:
                           (auth.profile?['profileName'] as String?) ??
                           (auth.profile?['displayName'] as String?) ??

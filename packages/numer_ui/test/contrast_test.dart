@@ -6,10 +6,17 @@ import 'package:numer_ui/numer_ui.dart';
 
 const _accentPresets = [
   0xFF448AFF,
+  0xFF06B6D4,
   0xFF10B981,
-  0xFF7C3AED,
+  0xFF84CC16,
+  0xFFFACC15,
+  0xFFF97316,
   0xFFFF7F50,
   0xFFF43F5E,
+  0xFFEC4899,
+  0xFFD946EF,
+  0xFF7C3AED,
+  0xFF795548,
 ];
 
 double _contrast(Color first, Color second) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/account/monster/monster_index.dart';
+import 'package:numer_app/shared/widgets/form_field.dart';
 
 import '../../shared/sheet_focus_harness.dart';
 
@@ -18,29 +19,33 @@ Future<void> _open(BuildContext context) => showGeneralDialog<void>(
   ),
 );
 
+Finder _field(String label) => find.byWidgetPredicate(
+  (widget) => widget is LabeledTextField && widget.label == label,
+);
+
 void main() {
   testWidgets('profile setup keeps the typed field and done', (tester) async {
     stopMotion(tester);
     await openSheet(tester, _open);
 
-    await typeIn(tester, fieldLabeled('Name'));
+    await typeIn(tester, _field('Name'));
 
     expect(find.textContaining('Welcome'), findsNothing);
-    expect(fieldLabeled('Major'), findsNothing);
+    expect(_field('Major'), findsNothing);
     expect(find.text('Save profile'), findsNothing);
-    expectAboveKeyboard(tester, fieldLabeled('Name'));
+    expectAboveKeyboard(tester, _field('Name'));
     expectAboveKeyboard(tester, find.widgetWithText(FilledButton, 'Done'));
 
     await tester.testTextInput.receiveAction(TextInputAction.next);
     await tester.pumpAndSettle();
 
-    expect(fieldLabeled('Name'), findsNothing);
-    expect(fieldLabeled('Major'), findsOneWidget);
+    expect(_field('Name'), findsNothing);
+    expect(_field('Major'), findsOneWidget);
 
     await tapDone(tester);
 
     expect(find.textContaining('Welcome'), findsOneWidget);
-    expect(fieldLabeled('Name'), findsOneWidget);
+    expect(_field('Name'), findsOneWidget);
     expect(find.text('Save profile'), findsOneWidget);
   });
 
@@ -54,7 +59,7 @@ void main() {
 
     await tester.testTextInput.receiveAction(TextInputAction.next);
     await tester.pumpAndSettle();
-    expect(fieldLabeled('Major'), findsOneWidget);
+    expect(_field('Major'), findsOneWidget);
 
     await tapDone(tester);
 

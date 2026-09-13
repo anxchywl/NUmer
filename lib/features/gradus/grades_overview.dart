@@ -16,7 +16,7 @@ class _Scale extends gradus.FourPointScale {
 }
 
 // an incomplete and a course in progress are still studied
-const _openLetters = {'I', 'IP'};
+const openLetters = {'I', 'IP'};
 
 @immutable
 class CourseResult {
@@ -224,7 +224,7 @@ class GradesOverview {
 }
 
 bool _isCompleted(gradus.Course course) =>
-    course.grade != null && !_openLetters.contains(course.grade!.letter);
+    course.grade != null && !openLetters.contains(course.grade!.letter);
 
 SemesterResult _semester(
   gradus.Semester semester,
@@ -241,6 +241,17 @@ SemesterResult _semester(
   );
 }
 
+List<WorkItem> workOf(gradus.Course course) => [
+  for (final assignment in course.assignments)
+    WorkItem(
+      id: assignment.id,
+      name: assignment.name,
+      weight: assignment.weight,
+      maximum: assignment.maximumScore,
+      score: assignment.earnedScore,
+    ),
+];
+
 CourseResult _course(gradus.Course course, int? colorValue) {
   final result = gradus.calculateCourseGrade(course, gradusScale);
   return CourseResult(
@@ -254,16 +265,7 @@ CourseResult _course(gradus.Course course, int? colorValue) {
     isChosen: course.grade != null,
     percentage: result.currentPercentage,
     markedWeight: result.gradedWeight,
-    work: [
-      for (final assignment in course.assignments)
-        WorkItem(
-          id: assignment.id,
-          name: assignment.name,
-          weight: assignment.weight,
-          maximum: assignment.maximumScore,
-          score: assignment.earnedScore,
-        ),
-    ],
+    work: workOf(course),
     colorValue: colorValue,
   );
 }

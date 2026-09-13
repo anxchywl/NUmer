@@ -4,11 +4,11 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
+import 'package:numer_app/shared/widgets/form_field.dart';
 
 import '../../data/group_invites.dart';
 import '../../data/group_service.dart';
 import '../../models/group.dart';
-import '../form/group_field.dart';
 import '../user_profile_tile.dart';
 import 'member_menu.dart';
 
@@ -162,7 +162,7 @@ class _GroupMembersState extends State<GroupMembers> {
             child: Padding(
               // the label keeps a gap below, the icon beside it is centred
               padding: const EdgeInsets.only(top: NumerSpace.sm),
-              child: GroupFormLabel(l10n.membersTitle, count: '($count)'),
+              child: FormLabel(l10n.membersTitle, count: '($count)'),
             ),
           ),
           if (widget.onInvite case final onInvite?)

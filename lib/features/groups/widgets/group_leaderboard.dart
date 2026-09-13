@@ -17,6 +17,7 @@ import '../data/leaderboard_watch.dart';
 import '../data/member_ranking.dart';
 import '../data/unlisted_member.dart';
 import '../models/group_statistics.dart';
+import 'group_arrival.dart';
 import 'leaderboard/leaderboard_board.dart';
 import 'user_subjects_bottom_sheet.dart';
 
@@ -88,7 +89,7 @@ class _GroupLeaderboardState extends State<GroupLeaderboard> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _periods(l10n),
+          ArrivalPiece(order: 1, child: _periods(l10n)),
           const SizedBox(height: NumerSpace.xl),
           _board(l10n),
         ],
