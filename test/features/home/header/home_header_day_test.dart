@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/account/account.dart';
+import 'package:numer_app/features/home/header/home_header.dart';
 
 import '../home_fakes.dart';
 import '../home_harness.dart';
@@ -52,6 +55,25 @@ void main() {
     home.grid(tester).enterEdit();
     await waitHome(tester);
     expect(home.screen(tester).anchors.plusRect!.top, greaterThanOrEqualTo(0));
+  });
+
+  testWidgets('the avatar stands in the middle of the date and the streak', (
+    tester,
+  ) async {
+    phoneSize(tester);
+    final home = HomeHarness(state: FakeState()..streakCount = 12);
+    await home.pump(tester);
+    final header = find.byType(HomeHeader);
+    final texts = tester.widgetList<Text>(
+      find.descendant(of: header, matching: find.byType(Text)),
+    );
+    final lines = [
+      for (final text in texts) tester.getRect(find.byWidget(text)),
+    ];
+    final top = lines.map((line) => line.top).reduce(math.min);
+    final bottom = lines.map((line) => line.bottom).reduce(math.max);
+    final avatar = tester.getRect(find.byType(ShellAvatarButton)).center.dy;
+    expect(avatar, closeTo((top + bottom) / 2, 3));
   });
 
   testWidgets('the header leaves with the page and is held while editing', (

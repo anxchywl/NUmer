@@ -175,7 +175,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
         right: sideInset - NumerSpace.sm,
         // without a status bar there is no room to rise into
         top:
-            max(0, layout.barCentre - 24 - 15 * (1 - gone * held)) -
+            max(0, mix(layout.restCentre, layout.barCentre, gone * held) - 24) -
             offset * (1 - held),
         child: FadeTransition(
           opacity: AlwaysStoppedAnimation(1 - gone * (1 - held)),
