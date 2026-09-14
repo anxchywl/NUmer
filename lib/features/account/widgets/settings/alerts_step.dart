@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
@@ -8,8 +6,7 @@ import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'settings_step.dart';
-
-const _rowHeight = 56.0;
+import 'settings_switch_row.dart';
 
 typedef _Alert = ({String title, bool isOn, ValueChanged<bool> onChanged});
 
@@ -58,38 +55,13 @@ class AlertsStep extends StatelessWidget {
     return SettingsStepBody(
       title: l10n.notificationsTitle,
       children: [
-        for (final alert in _watchAlerts(context, uid)) _AlertRow(alert),
+        for (final alert in _watchAlerts(context, uid))
+          SettingsSwitchRow(
+            title: alert.title,
+            isOn: alert.isOn,
+            onChanged: alert.onChanged,
+          ),
       ],
     );
   }
-}
-
-class _AlertRow extends StatelessWidget {
-  const _AlertRow(this.alert);
-
-  final _Alert alert;
-
-  void _set(bool isOn) {
-    HapticFeedback.selectionClick();
-    alert.onChanged(isOn);
-  }
-
-  // the whole row flips it, the switch alone is a small target
-  @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _set(!alert.isOn),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: _rowHeight),
-        child: Row(
-          spacing: NumerSpace.md,
-          children: [
-            Expanded(child: Text(alert.title, style: context.text.itemStrong)),
-            Switch(value: alert.isOn, onChanged: _set),
-          ],
-        ),
-      ),
-    ),
-  );
 }

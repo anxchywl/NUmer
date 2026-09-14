@@ -72,7 +72,6 @@ class UpcomingFaceView extends StatelessWidget {
   Widget _empty(BuildContext context, UpcomingTexts texts) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text(texts.l10n.upcomingTitle, maxLines: 1, style: context.text.label),
       Expanded(
         child: Center(
           child: Text(
@@ -83,7 +82,11 @@ class UpcomingFaceView extends StatelessWidget {
           ),
         ),
       ),
-      if (size == HomeWidgetSize.medium) UpcomingWeek(texts: texts),
+      if (size == HomeWidgetSize.medium) ...[
+        // as much as above, so the words stand midway between the edge and the days
+        const SizedBox(height: NumerSpace.lg),
+        UpcomingWeek(texts: texts),
+      ],
     ],
   );
 

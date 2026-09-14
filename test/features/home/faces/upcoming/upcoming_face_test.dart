@@ -5,6 +5,7 @@ import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/home/faces/upcoming/upcoming_face.dart';
 import 'package:numer_app/features/home/faces/upcoming/upcoming_face_data.dart';
 import 'package:numer_app/features/home/faces/upcoming/upcoming_face_view.dart';
+import 'package:numer_app/features/home/faces/upcoming/upcoming_week.dart';
 import 'package:numer_app/features/home/grid/home_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -151,6 +152,23 @@ void main() {
     await pump(tester, size: HomeWidgetSize.small);
     await tester.tap(find.text('a'));
     expect(calls.opened, ['clavis:a']);
+  });
+
+  testWidgets('an empty tile says so in its middle, without a title', (
+    tester,
+  ) async {
+    for (final size in [HomeWidgetSize.small, HomeWidgetSize.medium]) {
+      await pump(tester, size: size);
+      expect(find.text('Upcoming'), findsNothing);
+      final tile = tester.getRect(find.byType(UpcomingFaceView));
+      final text = tester.getCenter(find.text('Nothing planned'));
+      final week = find.byType(UpcomingWeek);
+      final foot = week.evaluate().isEmpty
+          ? tile.bottom
+          : tester.getRect(week).top;
+      expect(text.dx, closeTo(tile.center.dx, 1));
+      expect(text.dy, closeTo((tile.top + foot) / 2, 1));
+    }
   });
 
   testWidgets('an empty tile opens the events while there are any', (

@@ -2,9 +2,11 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/navigation/tab_order.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
+import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
@@ -198,6 +200,16 @@ class SettingsSync extends ChangeNotifier implements SyncService {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+final fiveTabs = [
+  for (final label in ['Home', 'Habits', 'Study', 'Groups', 'Campus'])
+    TabChoice(
+      id: label.toLowerCase(),
+      label: label,
+      icon: Icons.circle_outlined,
+      selectedIcon: Icons.circle,
+    ),
+];
+
 Future<SettingsState> pumpSettings(
   WidgetTester tester,
   Widget home, {
@@ -226,7 +238,12 @@ Future<SettingsState> pumpSettings(
         ChangeNotifierProvider<SyncService>(
           create: (_) => sync ?? SettingsSync(),
         ),
+        Provider<TabCatalog>.value(value: TabCatalog((_) => fiveTabs)),
+        ChangeNotifierProvider<TabOrder>(create: (_) => TabOrder(prefs)),
         ChangeNotifierProvider<UpcomingStore>.value(value: upcoming),
+        ChangeNotifierProvider<AvatarMotion>(
+          create: (_) => AvatarMotion(prefs),
+        ),
         ChangeNotifierProvider<CampusReminderSetting>(
           create: (_) => CampusReminderSetting(prefs, upcoming: upcoming),
         ),

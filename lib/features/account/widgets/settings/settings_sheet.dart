@@ -16,6 +16,7 @@ import 'delete_steps.dart';
 import 'look_steps.dart';
 import 'profile_step.dart';
 import 'settings_step.dart';
+import 'tabs_step.dart';
 
 Future<void> showSettingsSheet(
   BuildContext context, {
@@ -94,6 +95,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
       onSaved: () => Navigator.of(context).pop(),
     ),
     SettingsStep.look => const LookStep(),
+    SettingsStep.tabs => const TabsStep(),
     SettingsStep.language => const LanguageStep(),
     SettingsStep.week => const WeekStartStep(),
     SettingsStep.progress => const ProgressStep(),

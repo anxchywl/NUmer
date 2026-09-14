@@ -45,6 +45,21 @@ class AppLocalizationsKk extends AppLocalizations {
   String get accentColor => 'Акцент түсі';
 
   @override
+  String get tabsTitle => 'Қойындылар';
+
+  @override
+  String get tabsHidden => 'Жасырын';
+
+  @override
+  String get tabHide => 'Жасыру';
+
+  @override
+  String get tabShow => 'Көрсету';
+
+  @override
+  String get avatarAnimations => 'Аватар анимациясы';
+
+  @override
   String get preview => 'Алдын ала қарау';
 
   @override
@@ -2106,10 +2121,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get homeUpcomingNoneElse => 'Басқа жоспар жоқ';
-
-  @override
-  String get homeUpcomingHint =>
-      'Брондар мен іс-шара ескертулері осында көрінеді';
 
   @override
   String get homeUpcomingBrowse => 'Іс-шараларды көру';

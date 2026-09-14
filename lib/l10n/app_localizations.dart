@@ -172,6 +172,36 @@ abstract class AppLocalizations {
   /// **'Accent color'**
   String get accentColor;
 
+  /// No description provided for @tabsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tabs'**
+  String get tabsTitle;
+
+  /// No description provided for @tabsHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get tabsHidden;
+
+  /// No description provided for @tabHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get tabHide;
+
+  /// No description provided for @tabShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get tabShow;
+
+  /// No description provided for @avatarAnimations.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar animations'**
+  String get avatarAnimations;
+
   /// No description provided for @preview.
   ///
   /// In en, this message translates to:
@@ -3735,12 +3765,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing else planned'**
   String get homeUpcomingNoneElse;
-
-  /// No description provided for @homeUpcomingHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Bookings and event reminders will show here'**
-  String get homeUpcomingHint;
 
   /// No description provided for @homeUpcomingBrowse.
   ///

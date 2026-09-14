@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/app/shell/app_shell.dart';
+import 'package:numer_app/app/shell/shell_tabs.dart';
+import 'package:numer_app/core/navigation/tab_order.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/identity/module_session.dart';
@@ -200,6 +202,8 @@ Future<void> pumpShell(
         ChangeNotifierProvider<HomeLayoutStore>(
           create: (_) => HomeLayoutStore(prefs),
         ),
+        Provider<TabCatalog>.value(value: tabCatalog),
+        ChangeNotifierProvider<TabOrder>(create: (_) => TabOrder(prefs)),
         ChangeNotifierProvider<UpcomingStore>(
           create: (_) => UpcomingStore(prefs, cancelNotification: (_) async {}),
         ),

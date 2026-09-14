@@ -105,7 +105,10 @@ class NumerTabBar extends StatelessWidget {
                 semanticLabel: item.label,
                 selected: index == currentIndex,
                 onTap: () => onTap(index),
-                child: _Slot(item: item, selected: index == currentIndex),
+                child: NumerTabSlot(
+                  item: item,
+                  selected: index == currentIndex,
+                ),
               ),
             ),
         ],
@@ -114,8 +117,9 @@ class NumerTabBar extends StatelessWidget {
   }
 }
 
-class _Slot extends StatelessWidget {
-  const _Slot({required this.item, required this.selected});
+// one tab of the bar, also outside it where the bar is arranged
+class NumerTabSlot extends StatelessWidget {
+  const NumerTabSlot({super.key, required this.item, required this.selected});
 
   final NumerTabItem item;
   final bool selected;

@@ -20,6 +20,8 @@ import 'package:numer_app/app/app_theme.dart';
 import 'package:numer_app/app/launch/launch_host.dart';
 import 'package:numer_app/app/launch/launch_scope.dart';
 import 'package:numer_app/app/numer_app.dart';
+import 'package:numer_app/app/shell/shell_tabs.dart';
+import 'package:numer_app/core/navigation/tab_order.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/storage.dart';
@@ -319,6 +321,11 @@ class NumerBootstrapApp extends StatelessWidget {
               await Notifs.cancel(id);
             },
           ),
+        ),
+        Provider<TabCatalog>.value(value: tabCatalog),
+        ChangeNotifierProvider<TabOrder>(create: (_) => TabOrder(prefs)),
+        ChangeNotifierProvider<AvatarMotion>(
+          create: (_) => AvatarMotion(prefs),
         ),
         ChangeNotifierProvider<CampusReminderSetting>(
           create: (context) => CampusReminderSetting(

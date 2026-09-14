@@ -1,4 +1,5 @@
 // Public surface of the account feature (profile, settings).
+export 'data/avatar_motion.dart';
 export 'data/sign_out.dart';
 export 'models/profile_avatar.dart';
 export 'monster/monster_company.dart' show companyOfThisStart;
