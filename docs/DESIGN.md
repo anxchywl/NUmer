@@ -231,6 +231,9 @@ module is visible to the user; otherwise the bar has four items.
 
 Reuse the existing ARB keys for Home, Habits and Groups. Add `navStudy` and `navCampus`.
 
+This is the order until another one is chosen in the settings. A tab without a place in the bar opens
+as a page over the others when something leads to it, with a back arrow in its header.
+
 Both platforms use one floating bar, `NumerTabBar`:
 
 - 64 high, 16 from the sides. From the bottom: 24 over a gesture strip (an inset up to 34),
@@ -527,6 +530,8 @@ Version
   (`LabeledTextField`, [5.5](#55-inputs-and-choices)). The check in the header saves.
 - **Appearance**: the theme as underlined words, then twelve accent colours in one line that runs
   past the edge and ends with any colour (`ColorSwatches`). The accent changes the app at once. Under them a switch stops every avatar.
+- **Tabs** (`TabsStep`): the bar as it will look, then every tab with a switch and a handle to drag
+  it. Three tabs always stay and five are the most, so a switch that would break this is disabled.
 - **Language, week start, progress bar** (`ChoiceStep`): the choices under each other with a check
   on the chosen one. A tap chooses and closes.
 - **Notifications**: a `Switch` in each row, and the whole row flips it.

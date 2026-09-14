@@ -45,6 +45,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accentColor => 'Accent color';
 
   @override
+  String get tabsTitle => 'Tabs';
+
+  @override
   String get avatarAnimations => 'Avatar animations';
 
   @override

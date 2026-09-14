@@ -45,6 +45,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get accentColor => 'Акцент түсі';
 
   @override
+  String get tabsTitle => 'Қойындылар';
+
+  @override
   String get avatarAnimations => 'Аватар анимациясы';
 
   @override

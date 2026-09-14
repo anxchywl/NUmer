@@ -14,11 +14,13 @@ class SettingsSwitchRow extends StatelessWidget {
 
   final String title;
   final bool isOn;
-  final ValueChanged<bool> onChanged;
+
+  // null while it has to stay as it is
+  final ValueChanged<bool>? onChanged;
 
   void _set(bool isOn) {
     HapticFeedback.selectionClick();
-    onChanged(isOn);
+    onChanged?.call(isOn);
   }
 
   // the whole row flips it, the switch alone is a small target
@@ -26,14 +28,14 @@ class SettingsSwitchRow extends StatelessWidget {
   Widget build(BuildContext context) => MergeSemantics(
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => _set(!isOn),
+      onTap: onChanged == null ? null : () => _set(!isOn),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: _height),
         child: Row(
           spacing: NumerSpace.md,
           children: [
             Expanded(child: Text(title, style: context.text.itemStrong)),
-            Switch(value: isOn, onChanged: _set),
+            Switch(value: isOn, onChanged: onChanged == null ? null : _set),
           ],
         ),
       ),

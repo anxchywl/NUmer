@@ -172,6 +172,12 @@ abstract class AppLocalizations {
   /// **'Accent color'**
   String get accentColor;
 
+  /// No description provided for @tabsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tabs'**
+  String get tabsTitle;
+
   /// No description provided for @avatarAnimations.
   ///
   /// In en, this message translates to:

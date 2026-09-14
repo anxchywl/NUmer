@@ -45,6 +45,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get accentColor => 'Акцентный цвет';
 
   @override
+  String get tabsTitle => 'Вкладки';
+
+  @override
   String get avatarAnimations => 'Анимация аватаров';
 
   @override

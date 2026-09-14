@@ -3,6 +3,7 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/navigation/tab_order.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/mode_switch.dart';
 
@@ -46,6 +47,9 @@ class LookPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final state = context.watch<AppState>();
+    final tabs = [
+      for (final tab in context.read<TabCatalog>().of(context)) tab.id,
+    ];
     return SettingsPanel(
       children: [
         SettingsRow(
@@ -53,6 +57,12 @@ class LookPanel extends StatelessWidget {
           title: l10n.appearance,
           value: _labelOf(_themes(l10n), state.themeMode),
           onTap: () => onOpen(SettingsStep.look),
+        ),
+        SettingsRow(
+          icon: Icons.space_dashboard_outlined,
+          title: l10n.tabsTitle,
+          value: '${context.watch<TabOrder>().shown(tabs).length}',
+          onTap: () => onOpen(SettingsStep.tabs),
         ),
         SettingsRow(
           icon: Icons.language,

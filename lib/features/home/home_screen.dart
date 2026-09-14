@@ -11,6 +11,7 @@ import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/news/news.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/launch/entrance_reveal.dart';
+import 'package:numer_app/shared/widgets/tab_place.dart';
 import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 
 import 'faces/home_face.dart';
@@ -72,6 +73,7 @@ class HomeScreenState extends State<HomeScreen>
   late HomeActions _faceActions;
   HomeMenuLink? _menuLink;
   ScrollPosition? _tabs;
+  int _place = 0;
 
   Set<HomeWidgetKind> get _hidden => {
     if (widget.actions.openGpa == null) HomeWidgetKind.gpa,
@@ -102,6 +104,14 @@ class HomeScreenState extends State<HomeScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final place = TabPlace.maybeOf(context) ?? 0;
+    if (place != _place) {
+      _place = place;
+      // the pager follows the new order after this frame
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _onTabsMoved();
+      });
+    }
     final tabs = Scrollable.maybeOf(context, axis: Axis.horizontal)?.position;
     if (tabs == _tabs) return;
     _tabs?.removeListener(_onTabsMoved);
@@ -127,19 +137,25 @@ class HomeScreenState extends State<HomeScreen>
     super.dispose();
   }
 
-  // home is the first page of the tabs and stays alive behind the others
+  // home stays alive behind the other tabs
   void _onTabsMoved() {
     final tabs = _tabs;
     if (tabs == null || !tabs.hasPixels || !tabs.hasViewportDimension) return;
-    _grid.setVisible(tabs.pixels < tabs.viewportDimension);
+    _grid.setVisible(_distance(tabs) < tabs.viewportDimension);
     if (isTabInFront) _streak.settle();
   }
 
   @override
   bool get isTabInFront {
     final tabs = _tabs;
-    return tabs == null || !tabs.hasPixels || tabs.pixels < 1;
+    if (tabs == null || !tabs.hasPixels || !tabs.hasViewportDimension) {
+      return true;
+    }
+    return _distance(tabs) < 1;
   }
+
+  double _distance(ScrollPosition tabs) =>
+      (tabs.pixels - _place * tabs.viewportDimension).abs();
 
   // a new function tells the tiles to build their faces again
   void _renewFaces() {

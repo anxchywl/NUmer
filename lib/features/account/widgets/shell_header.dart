@@ -24,6 +24,8 @@ class ShellHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // a tab without a place in the bar is opened over the others
+    final isPage = ModalRoute.canPopOf(context) ?? false;
     return NumerShellHeader(
       title: title,
       actions: actions,
@@ -31,6 +33,13 @@ class ShellHeader extends StatelessWidget {
       avatarTooltip: AppLocalizations.of(context)!.settingsTooltip,
       onAvatarPressed: () => openSettings(context),
       editing: editing,
+      leading: isPage
+          ? NumerIconAction(
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: () => Navigator.of(context).maybePop(),
+              icon: const BackButtonIcon(),
+            )
+          : null,
     );
   }
 }

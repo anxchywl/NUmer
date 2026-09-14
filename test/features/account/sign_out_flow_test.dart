@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/app/auth_gate.dart';
+import 'package:numer_app/core/navigation/tab_order.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
@@ -18,6 +19,8 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'settings_fakes.dart' show fiveTabs;
 
 class _FakeUser implements User {
   @override
@@ -187,6 +190,8 @@ void main() {
           ChangeNotifierProvider<AppState>.value(value: state),
           ChangeNotifierProvider<SyncService>.value(value: sync),
           ChangeNotifierProvider<UpcomingStore>.value(value: upcoming),
+          Provider<TabCatalog>.value(value: TabCatalog((_) => fiveTabs)),
+          ChangeNotifierProvider<TabOrder>(create: (_) => TabOrder(prefs)),
           ChangeNotifierProvider<CampusReminderSetting>(
             create: (_) => CampusReminderSetting(prefs, upcoming: upcoming),
           ),

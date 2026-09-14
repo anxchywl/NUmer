@@ -8,6 +8,7 @@ import 'package:numer_app/app/modules/open_module.dart';
 import 'package:numer_app/app/modules/open_upcoming.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
+import 'package:numer_app/core/navigation/tab_order.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/campus/campus.dart';
 import 'package:numer_app/features/events/events.dart';
@@ -35,6 +36,25 @@ class ShellTab {
   });
 }
 
+const tabCatalog = TabCatalog(_choices);
+
+List<TabChoice> _choices(BuildContext context) => [
+  for (final tab in buildShellTabs(context, onSelect: (_) {}))
+    TabChoice(
+      id: tab.destination.name,
+      label: tab.label,
+      icon: tab.icon,
+      selectedIcon: tab.selectedIcon,
+    ),
+];
+
+// the tabs of the bar, in the order chosen in the settings
+List<ShellTab> chosenTabs(TabOrder order, List<ShellTab> available) {
+  final byId = {for (final tab in available) tab.destination.name: tab};
+  return [for (final id in order.shown(byId.keys.toList())) byId[id]!];
+}
+
+// every tab the account can have
 List<ShellTab> buildShellTabs(
   BuildContext context, {
   required void Function(ShellDestination) onSelect,

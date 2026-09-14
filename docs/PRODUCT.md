@@ -17,6 +17,9 @@ the server deploys that go with it ([status](numer2/STATUS.md),
 
 - Five tabs: **Home, Habits, Study, Groups, Campus**. Campus appears only while at least one
   campus module is visible to the user, so otherwise there are four.
+- The settings choose which tabs stand in the bar, from three to five, and in what order. The first
+  one opens at the start. The choice is kept on the device. A Home widget, an invite or a notification
+  still opens a tab that is not in the bar.
 - **Settings** is not a tab. It opens from the user's avatar in the header of every tab.
 - A **module** is a row on Study or Campus that opens a screen above the tab bar; GPA is part of Study and of every course. It is shown
   when switched on for you; a module that needs a server also stays hidden until its address
@@ -274,6 +277,7 @@ that open pop-ups, and under them delete account and the app version:
 - Appearance: light, system or dark, and the accent, one of twelve or any colour. Texts and buttons
   stay readable with every colour. Avatar animations can be turned off for the device. Accent colours saved by hand in an older version stay in the
   list; new ones are not saved by name.
+- Tabs: which of them stand in the bar and in what order.
 - Language, week start and progress bar.
 - Notifications: study sessions, group nudges and campus reminders.
 - Calendar export, contact support and the privacy policy.

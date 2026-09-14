@@ -6,6 +6,7 @@ import 'package:numer_app/shared/widgets/sheet_bar.dart';
 enum SettingsStep {
   profile,
   look,
+  tabs,
   language,
   week,
   progress,

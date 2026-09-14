@@ -15,6 +15,8 @@ const int _maxActions = 2;
 const double _sidePadding = 18;
 // the avatar sits in the middle of its 48 target, so its edge lands on the padding
 const double _actionsRight = 10;
+// the arrow sits in the middle of its 48 target
+const double _leadingLeft = 4;
 const double _rowHeight = 48;
 const double _editingHeight = 56;
 const double _height = 68;
@@ -30,6 +32,7 @@ class NumerShellHeader extends StatelessWidget {
     required this.avatarTooltip,
     required this.onAvatarPressed,
     this.editing,
+    this.leading,
   });
 
   final Widget title;
@@ -40,6 +43,9 @@ class NumerShellHeader extends StatelessWidget {
 
   // stands in for the actions and the avatar while the page is edited
   final Widget? editing;
+
+  // a way back, for a tab opened as a page
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +63,7 @@ class NumerShellHeader extends StatelessWidget {
           safeTop: safeTop,
           top: _rowTop(safeTop),
           held: held,
+          leading: leading,
           title: title,
           trailing: AnimatedSwitcher(
             duration: NumerMotion.of(context, NumerMotion.fast),
@@ -92,6 +99,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.safeTop,
     required this.top,
     required this.held,
+    required this.leading,
     required this.title,
     required this.trailing,
   });
@@ -101,6 +109,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
 
   // 0 leaves with the page, 1 stays on screen
   final double held;
+  final Widget? leading;
   final Widget title;
   final Widget trailing;
 
@@ -126,7 +135,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
         child: Stack(
           children: [
             Positioned(
-              left: _sidePadding,
+              left: leading == null ? _sidePadding : _leadingLeft,
               right: _actionsRight,
               top: top - shrinkOffset * (1 - held),
               height: _rowHeight,
@@ -136,6 +145,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
                   maxScaleFactor: _maxTextScale,
                   child: Row(
                     children: [
+                      ?leading,
                       Expanded(child: _Title(child: title)),
                       trailing,
                     ],

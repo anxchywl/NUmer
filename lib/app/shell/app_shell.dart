@@ -8,9 +8,11 @@ import 'package:numer_app/app/modules/module_registry.dart';
 import 'package:numer_app/app/shell/notification_routing.dart';
 import 'package:numer_app/app/shell/shell_hooks.dart';
 import 'package:numer_app/app/shell/shell_tabs.dart';
+import 'package:numer_app/app/shell/tab_page.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/links/invite_inbox.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
+import 'package:numer_app/core/navigation/tab_order.dart';
 import 'package:numer_app/core/notifications/notification_payload.dart';
 import 'package:numer_app/core/notifications/notification_taps.dart';
 import 'package:numer_app/features/auth/auth.dart';
@@ -19,6 +21,7 @@ import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/features/study/study.dart';
 import 'package:numer_app/shared/launch/entrance_reveal.dart';
+import 'package:numer_app/shared/widgets/tab_place.dart';
 
 // main navigation shell that hosts the bottom-tab pages
 class AppShell extends StatefulWidget {
@@ -37,7 +40,7 @@ class AppShell extends StatefulWidget {
 
 // keeps a tab page's state alive when the user switches between tabs
 class _KeepAlivePage extends StatefulWidget {
-  const _KeepAlivePage({required this.child});
+  const _KeepAlivePage({super.key, required this.child});
 
   final Widget child;
 
@@ -97,6 +100,9 @@ class _ShellState extends State<AppShell>
   final _homeMenu = HomeMenuLink();
   List<ShellTab> _tabs = const [];
 
+  // with those the bar does not show
+  List<ShellTab> _available = const [];
+
   @override
   void initState() {
     super.initState();
@@ -109,9 +115,11 @@ class _ShellState extends State<AppShell>
     NotificationTaps.instance.addListener(_openTappedNotification);
     InviteInbox.instance.addListener(_openInvite);
     // a tap that launched the app is waiting before the tabs exist
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _openTappedNotification(),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // only home opens it, and behind another first tab it is not built
+      if (_tabs.first.destination != ShellDestination.home) tourGate.open();
+      _openTappedNotification();
+    });
   }
 
   @override
@@ -139,8 +147,13 @@ class _ShellState extends State<AppShell>
   }
 
   void _selectDestination(ShellDestination destination) {
-    final index = _tabs.indexWhere((tab) => tab.destination == destination);
-    if (index >= 0) _onTabSelected(index);
+    bool isIt(ShellTab tab) => tab.destination == destination;
+    final index = _tabs.indexWhere(isIt);
+    if (index >= 0) return _onTabSelected(index);
+    // whatever falls back on home falls back on the first tab without it
+    if (destination == ShellDestination.home) return _onTabSelected(0);
+    final hidden = _available.where(isIt).firstOrNull;
+    if (hidden != null) openTabPage(context, hidden);
   }
 
   @override
@@ -180,7 +193,7 @@ class _ShellState extends State<AppShell>
     routeNotification(
       context,
       isOwn ? payload : const NotificationPayload(routeTabHome),
-      tabs: _tabs,
+      tabs: _available,
       select: _selectDestination,
       visible: [
         for (final section in ModuleSection.values)
@@ -190,24 +203,29 @@ class _ShellState extends State<AppShell>
     );
   }
 
-  // the campus tab can disappear while it is selected
-  void _leaveRemovedTab(int tabCount) {
-    if (_index < tabCount) return;
-    _index = 0;
+  // the selected tab can move to another place or disappear
+  void _followTabs(List<ShellTab> tabs) {
+    if (_tabs.isEmpty) return;
+    final selected = _tabs[_index].destination;
+    final index = tabs.indexWhere((tab) => tab.destination == selected);
+    if (index == _index) return;
+    _index = index < 0 ? 0 : index;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_pageController.hasClients) return;
-      _pageController.jumpToPage(0);
+      _pageController.jumpToPage(_index);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final tabs = _tabs = buildShellTabs(
+    _available = buildShellTabs(
       context,
       registry: widget.registry,
       onSelect: _selectDestination,
     );
-    _leaveRemovedTab(tabs.length);
+    final tabs = chosenTabs(context.watch<TabOrder>(), _available);
+    _followTabs(tabs);
+    _tabs = tabs;
     return MultiProvider(
       providers: [
         Provider<HomeTourGate>.value(value: tourGate),
@@ -252,7 +270,11 @@ class _ShellState extends State<AppShell>
 
   Widget _pages(BuildContext context, List<ShellTab> tabs) {
     final pages = [
-      for (final tab in tabs) _KeepAlivePage(child: tab.builder(context)),
+      for (final (index, tab) in tabs.indexed)
+        _KeepAlivePage(
+          key: ValueKey(tab.destination),
+          child: TabPlace(index: index, child: tab.builder(context)),
+        ),
     ];
     return FadeTransition(
       opacity: _arrival,
