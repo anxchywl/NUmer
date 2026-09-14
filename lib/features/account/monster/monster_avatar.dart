@@ -1,7 +1,9 @@
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:numer_ui/numer_ui.dart';
+import 'package:provider/provider.dart';
 
+import '../data/avatar_motion.dart';
 import 'monster_traits.dart';
 import 'scene/monster_painter.dart';
 import 'scene/monster_scene.dart';
@@ -21,6 +23,11 @@ MonsterScene _still(int number) {
   if (_stills.length > _kept) _stills.remove(_stills.keys.first);
   return scene;
 }
+
+// off in the settings of the app or of the phone
+bool avatarsMove(BuildContext context) =>
+    !MediaQuery.disableAnimationsOf(context) &&
+    (context.watch<AvatarMotion?>()?.isOn ?? true);
 
 // the character of a number, moving only when it is asked to
 class MonsterView extends StatefulWidget {
@@ -49,10 +56,12 @@ class _MonsterViewState extends State<MonsterView>
   late final Ticker _ticker = createTicker(_tick);
   MonsterDrawing? _drawing;
   Duration _drawnAt = Duration.zero;
+  bool _mayMove = true;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _mayMove = avatarsMove(context);
     _draw();
   }
 
@@ -74,7 +83,7 @@ class _MonsterViewState extends State<MonsterView>
   }
 
   void _draw() {
-    final moves = widget.isLive && !MediaQuery.disableAnimationsOf(context);
+    final moves = widget.isLive && _mayMove;
     final number = widget.number;
     _drawing?.dispose();
     _drawing = MonsterDrawing(

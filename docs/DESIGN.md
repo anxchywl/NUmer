@@ -326,7 +326,7 @@ Widget grid        two columns of small, medium and large tiles
 Streak header (`lib/features/home/header/`):
 
 - The date in `label`, the streak in `figureLarge` and the accent, "day streak" and, in the
-  success colour, "Studied today".
+  success colour, "Studied today". The avatar stands level with the middle of them.
 - Without a streak the header holds only the date and is 56 high instead of 88. The first study
   day grows it in 500 ms, as soon as Home is in front, and a lost streak leaves the same way.
 - It leaves with the page like the header of the other tabs.
@@ -453,7 +453,9 @@ assignment with its weight and score, and "Add assignment" with the weight that 
 opens its score, two round fields with one "Done"; the pencil there changes the name and weight.
 "Final grade" turns the sheet into the letters, one tap saves. The syllabus step says who reads the
 file before one is chosen, then lists what was found; the check stays off while the weights add up
-to more than 100%, shown in red. A course with a final grade is completed. It shows the letter, the points, "Change"
+to more than 100%, shown in red. The last score of assignments that weigh 100% together adds the final
+grade, and taking a score back removes it. The assignments then stay in sight without the way to the
+timer. A course with a final grade is completed. Without assignments it shows the letter, the points, "Change"
 and "Remove grade" in place of the timer, and takes no sessions until the grade is removed. I and IP leave a
 course open. Marked work decides the letter with points, so the other ones are
 dimmed. Edit course holds the name, the colours, a stepper for
@@ -524,7 +526,7 @@ Version
 - **Profile**: the avatar with "Generate" ([5.11](#511-avatar)), then the four fields
   (`LabeledTextField`, [5.5](#55-inputs-and-choices)). The check in the header saves.
 - **Appearance**: the theme as underlined words, then twelve accent colours in one line that runs
-  past the edge and ends with any colour (`ColorSwatches`). The accent changes the app at once.
+  past the edge and ends with any colour (`ColorSwatches`). The accent changes the app at once. Under them a switch stops every avatar.
 - **Language, week start, progress bar** (`ChoiceStep`): the choices under each other with a check
   on the chosen one. A tap chooses and closes.
 - **Notifications**: a `Switch` in each row, and the whole row flips it.
@@ -561,6 +563,9 @@ Row per member     place, avatar, name, time, finger
   "Find a group" under it, centred in the page. Finding is a sheet with one field for a name or an
   invite link and the public groups as rows without a background. It is as high as its groups, at
   most half the screen, and scrolls past that. A join that fails says why there.
+- A join turns the button into a check for 650 ms, then the sheet leaves. The page before fades
+  away, and the name, the periods and the places of the group grow in one after another (`PopIn`).
+  No message appears. With reduced motion everything is there at once.
 - The member sheet has the avatar, name, major, goal and contact, then the total and a bar per
   course.
 - Manage group is a pushed page with its labels in `primary`. A check in the bar saves and is only there while something changed. The counters of the name
@@ -794,7 +799,8 @@ Characters (`lib/features/account/monster/`):
 - A legend is a hairstyle and an outfit on an animal. It never has a real name, photo or lyric.
 - They move only where `isLive` is set: settings, the profile, the podium, the places of a tab
   without a group and the member sheet.
-  Everywhere else they are still, and with reduced motion they are still everywhere.
+  Everywhere else they are still, and with reduced motion or the switch in Appearance off they
+  are still everywhere.
 - Their colours are drawing content, not roles, and are the same in both themes.
 
 ---

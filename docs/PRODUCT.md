@@ -119,7 +119,9 @@ belongs to it. Other visible study modules are rows at the bottom.
 A course opens as a pop-up with its timer and its grades. A new one asks which of the two to start
 with, and the other stays one tap away. A course with a final grade is
 completed: it takes no timer, no added time and no part of the daily goal until the grade is
-removed. Its past sessions stay. A letter of marked work alone does not complete a course. The
+removed. Its past sessions stay. Once every assignment has a score and
+together they weigh 100%, the final grade is added by itself. Until then the letter of marked work
+does not complete a course. The
 pop-up also edits and deletes the course, except while it is running, and closes by itself
 when the course is deleted on another device.
 
@@ -270,7 +272,7 @@ that open pop-ups, and under them delete account and the app version:
 - Profile, behind the avatar: name, major, contact, study goal and the avatar. One button generates
   a new character; a new account starts with one. An icon or colour chosen earlier stays until then.
 - Appearance: light, system or dark, and the accent, one of twelve or any colour. Texts and buttons
-  stay readable with every colour. Accent colours saved by hand in an older version stay in the
+  stay readable with every colour. Avatar animations can be turned off for the device. Accent colours saved by hand in an older version stay in the
   list; new ones are not saved by name.
 - Language, week start and progress bar.
 - Notifications: study sessions, group nudges and campus reminders.

@@ -320,6 +320,9 @@ class NumerBootstrapApp extends StatelessWidget {
             },
           ),
         ),
+        ChangeNotifierProvider<AvatarMotion>(
+          create: (_) => AvatarMotion(prefs),
+        ),
         ChangeNotifierProvider<CampusReminderSetting>(
           create: (context) => CampusReminderSetting(
             prefs,

@@ -172,6 +172,12 @@ abstract class AppLocalizations {
   /// **'Accent color'**
   String get accentColor;
 
+  /// No description provided for @avatarAnimations.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar animations'**
+  String get avatarAnimations;
+
   /// No description provided for @preview.
   ///
   /// In en, this message translates to:
@@ -3735,12 +3741,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing else planned'**
   String get homeUpcomingNoneElse;
-
-  /// No description provided for @homeUpcomingHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Bookings and event reminders will show here'**
-  String get homeUpcomingHint;
 
   /// No description provided for @homeUpcomingBrowse.
   ///

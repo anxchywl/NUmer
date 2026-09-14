@@ -45,6 +45,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accentColor => 'Accent color';
 
   @override
+  String get avatarAnimations => 'Avatar animations';
+
+  @override
   String get preview => 'Preview';
 
   @override
@@ -2151,9 +2154,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeUpcomingNoneElse => 'Nothing else planned';
-
-  @override
-  String get homeUpcomingHint => 'Bookings and event reminders will show here';
 
   @override
   String get homeUpcomingBrowse => 'Browse events';

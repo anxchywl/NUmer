@@ -45,6 +45,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get accentColor => 'Акцентный цвет';
 
   @override
+  String get avatarAnimations => 'Анимация аватаров';
+
+  @override
   String get preview => 'Предпросмотр';
 
   @override
@@ -2190,10 +2193,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homeUpcomingNoneElse => 'Больше ничего не запланировано';
-
-  @override
-  String get homeUpcomingHint =>
-      'Здесь появятся брони и напоминания о событиях';
 
   @override
   String get homeUpcomingBrowse => 'Смотреть события';

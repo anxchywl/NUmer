@@ -49,13 +49,20 @@ class _MonsterStageState extends State<MonsterStage>
   // the first swap is always the landing
   int _way = 0;
   bool _hasSwapped = false;
+  bool _mayMove = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _mayMove = avatarsMove(context);
+  }
 
   @override
   void didUpdateWidget(MonsterStage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.index == widget.index) return;
     _old = oldWidget.index;
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (!_mayMove) {
       _swap.value = 1;
       return;
     }

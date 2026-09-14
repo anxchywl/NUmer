@@ -5,6 +5,7 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
+import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
@@ -227,6 +228,9 @@ Future<SettingsState> pumpSettings(
           create: (_) => sync ?? SettingsSync(),
         ),
         ChangeNotifierProvider<UpcomingStore>.value(value: upcoming),
+        ChangeNotifierProvider<AvatarMotion>(
+          create: (_) => AvatarMotion(prefs),
+        ),
         ChangeNotifierProvider<CampusReminderSetting>(
           create: (_) => CampusReminderSetting(prefs, upcoming: upcoming),
         ),

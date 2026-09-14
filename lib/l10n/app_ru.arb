@@ -11,6 +11,7 @@
   "russian": "Русский",
   "kazakh": "Казахский",
   "accentColor": "Акцентный цвет",
+  "avatarAnimations": "Анимация аватаров",
   "preview": "Предпросмотр",
   "customColor": "Свой цвет",
   "hue": "Оттенок",
@@ -1181,7 +1182,6 @@
   "homeUpcomingNone": "Ничего не запланировано",
   "homeUpcomingNoneWeek": "На этой неделе ничего не запланировано",
   "homeUpcomingNoneElse": "Больше ничего не запланировано",
-  "homeUpcomingHint": "Здесь появятся брони и напоминания о событиях",
   "homeUpcomingBrowse": "Смотреть события",
   "homeUpcomingMore": "Ещё {count}",
   "@homeUpcomingMore": {

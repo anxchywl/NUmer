@@ -11,6 +11,7 @@
   "russian": "Russian",
   "kazakh": "Kazakh",
   "accentColor": "Accent color",
+  "avatarAnimations": "Avatar animations",
   "preview": "Preview",
   "customColor": "Custom color",
   "hue": "Hue",
@@ -1250,7 +1251,6 @@
   "homeUpcomingNone": "Nothing planned",
   "homeUpcomingNoneWeek": "Nothing planned this week",
   "homeUpcomingNoneElse": "Nothing else planned",
-  "homeUpcomingHint": "Bookings and event reminders will show here",
   "homeUpcomingBrowse": "Browse events",
   "homeUpcomingMore": "+{count} more",
   "@homeUpcomingMore": {
