@@ -48,6 +48,15 @@ class AppLocalizationsKk extends AppLocalizations {
   String get tabsTitle => 'Қойындылар';
 
   @override
+  String get tabsHidden => 'Жасырын';
+
+  @override
+  String get tabHide => 'Жасыру';
+
+  @override
+  String get tabShow => 'Көрсету';
+
+  @override
   String get avatarAnimations => 'Аватар анимациясы';
 
   @override

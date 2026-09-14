@@ -21,51 +21,47 @@ void main() {
   });
 
   test('a choice is kept for the next start', () async {
-    await order.move(2, 0, _five);
-    await order.setShown('habits', _five, false);
+    await order.set(['study', 'home', 'groups', 'campus'], ['habits']);
     final next = TabOrder(prefs);
     expect(next.arranged(_five), [
       'study',
       'home',
-      'habits',
       'groups',
       'campus',
+      'habits',
     ]);
     expect(next.shown(_five), ['study', 'home', 'groups', 'campus']);
   });
 
-  test('three tabs always stay', () async {
-    await order.setShown('home', _five, false);
-    await order.setShown('campus', _five, false);
-    expect(order.canChange('study', _five), isFalse);
-    await order.setShown('study', _five, false);
-    expect(order.shown(_five), ['habits', 'study', 'groups']);
-    expect(order.canChange('home', _five), isTrue);
+  test('fewer than three or more than five are not kept', () async {
+    await order.set(['home', 'study'], ['habits', 'groups', 'campus']);
+    await order.set([..._five, 'events'], const []);
+    expect(order.shown(_five), _five);
   });
 
   test('a sixth tab waits until there is room', () async {
     const six = [..._five, 'events'];
     expect(order.shown(six), _five);
-    expect(order.canChange('events', six), isFalse);
-    await order.setShown('home', six, false);
-    expect(order.shown(six), isNot(contains('home')));
-    expect(order.shown(six).length, lessThanOrEqualTo(TabOrder.max));
-    expect(order.shown(six), isNot(contains('events')));
-    await order.setShown('events', six, true);
-    expect(order.shown(six).last, 'events');
+    await order.set(
+      ['habits', 'study', 'groups', 'campus'],
+      ['home', 'events'],
+    );
+    expect(order.shown(six), ['habits', 'study', 'groups', 'campus']);
+    await order.set(
+      ['events', 'habits', 'study', 'groups', 'campus'],
+      ['home'],
+    );
+    expect(order.shown(six).first, 'events');
   });
 
   test(
     'a tab that goes away leaves three and comes back to its place',
     () async {
-      await order.move(4, 0, _five);
-      await order.setShown('home', _five, false);
-      await order.setShown('habits', _five, false);
-      expect(order.shown(_five), ['campus', 'study', 'groups']);
+      await order.set(['campus', 'study', 'groups'], ['home', 'habits']);
       expect(order.shown(_four), ['study', 'groups', 'home']);
 
-      await order.move(3, 2, _four);
-      expect(order.shown(_five).first, 'campus');
+      await order.set(['groups', 'study', 'home'], ['habits']);
+      expect(order.shown(_five), ['campus', 'groups', 'study', 'home']);
     },
   );
 }

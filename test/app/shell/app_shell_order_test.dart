@@ -17,8 +17,6 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import '../../core/notifications/permission_fakes.dart';
 import 'shell_fakes.dart';
 
-const _all = ['home', 'habits', 'study', 'groups'];
-
 class _PromptState extends FakeShellState {
   @override
   bool get sessionNotificationsEnabled => true;
@@ -94,12 +92,12 @@ void main() {
     final screen = tester.state(find.byType(StudyScreen));
 
     final order = tester.element(find.byType(AppShell)).read<TabOrder>();
-    await order.move(2, 0, _all);
+    await order.set(['study', 'home', 'habits', 'groups'], const []);
     await _wait(tester);
     expect(_bar(tester).currentIndex, 0);
     expect(tester.state(find.byType(StudyScreen)), same(screen));
 
-    await order.setShown('study', _all, false);
+    await order.set(['home', 'habits', 'groups'], ['study']);
     await _wait(tester);
     expect(_labels(tester), ['Home', 'Habits', 'Groups']);
     expect(find.byType(HomeScreen), findsOneWidget);

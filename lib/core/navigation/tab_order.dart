@@ -52,25 +52,9 @@ class TabOrder extends ChangeNotifier {
     return [...chosen, ...spare.take((min - chosen.length).clamp(0, min))];
   }
 
-  bool canChange(String id, List<String> available) {
-    final now = shown(available);
-    return now.contains(id) ? now.length > min : now.length < max;
-  }
-
-  Future<void> setShown(String id, List<String> available, bool isShown) {
-    final now = shown(available).toSet();
-    if (now.contains(id) == isShown || !canChange(id, available)) {
-      return Future.value();
-    }
-    isShown ? now.add(id) : now.remove(id);
-    return _save(arranged(available), now);
-  }
-
-  Future<void> move(int from, int to, List<String> available) {
-    final now = shown(available).toSet();
-    final ids = arranged(available);
-    ids.insert(to, ids.removeAt(from));
-    return _save(ids, now);
+  Future<void> set(List<String> shown, List<String> hidden) {
+    if (shown.length < min || shown.length > max) return Future.value();
+    return _save([...shown, ...hidden], shown.toSet());
   }
 
   Future<void> _save(List<String> ids, Set<String> shown) async {

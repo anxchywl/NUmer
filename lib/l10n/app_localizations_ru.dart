@@ -48,6 +48,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tabsTitle => 'Вкладки';
 
   @override
+  String get tabsHidden => 'Скрытые';
+
+  @override
+  String get tabHide => 'Скрыть';
+
+  @override
+  String get tabShow => 'Показать';
+
+  @override
   String get avatarAnimations => 'Анимация аватаров';
 
   @override

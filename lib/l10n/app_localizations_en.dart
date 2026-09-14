@@ -48,6 +48,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabsTitle => 'Tabs';
 
   @override
+  String get tabsHidden => 'Hidden';
+
+  @override
+  String get tabHide => 'Hide';
+
+  @override
+  String get tabShow => 'Show';
+
+  @override
   String get avatarAnimations => 'Avatar animations';
 
   @override

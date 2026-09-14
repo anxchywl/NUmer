@@ -530,8 +530,10 @@ Version
   (`LabeledTextField`, [5.5](#55-inputs-and-choices)). The check in the header saves.
 - **Appearance**: the theme as underlined words, then twelve accent colours in one line that runs
   past the edge and ends with any colour (`ColorSwatches`). The accent changes the app at once. Under them a switch stops every avatar.
-- **Tabs** (`TabsStep`): the bar as it will look, then every tab with a switch and a handle to drag
-  it. Three tabs always stay and five are the most, so a switch that would break this is disabled.
+- **Tabs** (`TabBoard`): the bar itself, its tabs sway like the widgets of an edited Home. A tab is
+  dragged along the bar, or down into the bucket under it, which hides it; dragged back it returns.
+  The others make room at once. Three tabs always stay and five are the most: a tab that would break
+  this goes back to its place. Every drag has a semantics action.
 - **Language, week start, progress bar** (`ChoiceStep`): the choices under each other with a check
   on the chosen one. A tap chooses and closes.
 - **Notifications**: a `Switch` in each row, and the whole row flips it.
