@@ -43,7 +43,7 @@ class MonsterArms {
 
   bool get _hasSleeve => _frame.isDressed;
   bool get _hasHood => _frame.hasHood && _hasSleeve;
-  double get _y => _frame.kind.shoulderY;
+  double get _y => _frame.shoulderY;
   double get _x => _frame.shoulder;
   String get _skin => _hasHood ? '{5}' : '{0}';
 

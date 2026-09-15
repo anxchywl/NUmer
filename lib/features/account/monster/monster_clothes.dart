@@ -98,18 +98,16 @@ String _scarf(MonsterFrame frame) {
 }
 
 String _tie(MonsterFrame frame) {
-  final y = frame.kind.neckY;
-  return line(frame.neckline(-1, 24), '{6}', 9) +
+  final y = frame.necklaceY;
+  return line(frame.necklace(24), '{6}', 9) +
       soft('M95 ${n(y + 11)}h10l-2 10 6 28-9 9-9-9 6-28z', '{8}', 3) +
       soft('M96 ${n(y + 11)}h8l-2 8h-4z', '{5}', 3) +
       fill('M99 ${n(y + 20)}h2l6 28-7 8-7-8z', '{5}');
 }
 
 String _medal(MonsterFrame frame) {
-  final y = frame.kind.neckY, half = frame.neckWidth - 2;
-  final chain =
-      'M${r1(100 - half)} ${r1(y)}Q100 ${r1(y + 36)} '
-      '${r1(100 + half)} ${r1(y)}';
+  final y = frame.necklaceY;
+  final chain = frame.necklace(36);
   return '${line(chain, _gold, 6)}<path d="$chain" fill="none" '
       'stroke="$goldColour" stroke-width="5" stroke-dasharray="5 2.5"/>'
       '${moving('t', 100, y + 16, pill(93, y + 17, 14, 17, _gold, 3) + pill(94, y + 17, 12, 14, goldColour, 3))}';
@@ -125,8 +123,8 @@ String _hood(MonsterFrame frame) {
 }
 
 String _stethoscope(MonsterFrame frame) {
-  final y = frame.kind.neckY;
-  return line(frame.neckline(0, 26), _tube, 6) +
+  final y = frame.necklaceY;
+  return line(frame.necklace(26), _tube, 6) +
       line('M100 ${n(y + 13)}q-2 14 8 22', _tube, 5) +
       dot(110, y + 38, 8, '#C9D2DE') +
       dot(110, y + 38, 4, '#8D98AA');

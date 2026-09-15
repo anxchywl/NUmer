@@ -4,6 +4,8 @@ import 'data/monster_kind.dart';
 import 'monster_frame.dart';
 import 'monster_markup.dart';
 
+const _widestHair = 1.18;
+
 typedef MonsterHeadwear = ({String back, String crown, String shade});
 
 // what sits on the head, and the shade it leaves there
@@ -38,12 +40,16 @@ MonsterHeadwear _hat(MonsterFrame frame) {
   if (hat == null) return (back: kind.back, crown: '', shade: '');
   final brim = hat.brim;
   final y = _brimHeight(frame, hat);
-  final half = math.max(17.0, outline.widthAt(y));
+  final half = [
+    17.0,
+    outline.widthAt(y),
+    if (hat.fall > 0) outline.widestBetween(y, y + hat.fall),
+  ].reduce(math.max);
   final size = hat.isPerched
       ? .9
       : brim != null
       ? ((half + 3) / brim).clamp(.7, 1.3)
-      : math.min(1.0, (half + 2) / 38);
+      : math.min(hat.fall > 0 ? _widestHair : 1.0, (half + 2) / 38);
   if (brim != null && !hat.isPerched) {
     frame.body = outline.pathBelow(y + hat.edge * size - 1);
   }

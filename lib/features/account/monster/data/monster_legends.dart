@@ -66,6 +66,7 @@ const monsterLegends = [
     hair: MonsterHat(
       height: 44,
       dip: 9,
+      fall: 34,
       body:
           '<path d="M-41 34V0C-46-22-34-40-6-46 22-50 48-36 42-14 46-6 42 2 41 34L36 28 35 2C24-10 4-4-12-10-24-14-30-8-35 2L-36 28z" fill="#26222F" stroke="#26222F" stroke-width="4" stroke-linejoin="round"/><path d="M-22-22C-10-38 14-40 30-30M-14-16C0-28 18-28 30-20" fill="none" stroke="#4A4458" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
     ),
@@ -93,6 +94,7 @@ const monsterLegends = [
     hair: MonsterHat(
       height: 22,
       dip: 9,
+      fall: 44,
       body:
           '<path d="M0-20C-30-26-50-6-46 44L-36 42C-38 14-26-6 0-14 26-6 38 14 36 42L46 44C50-6 30-26 0-20z" fill="#8E5F39" stroke="#8E5F39" stroke-width="4" stroke-linejoin="round"/><path d="M0-18V-12" fill="none" stroke="#5B3A22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
     ),

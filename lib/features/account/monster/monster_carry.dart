@@ -119,7 +119,7 @@ MonsterAct? _actOf(int id, MonsterItem item) => item.isBitten
       };
 
 _Spot _restOf(MonsterFrame frame, MonsterItem item) {
-  final y = frame.kind.shoulderY, shoulder = frame.shoulder;
+  final y = frame.shoulderY, shoulder = frame.shoulder;
   final aside = item.grip == MonsterGrip.cup || item.offset != 0
       ? shoulder + 29
       : math.max(
@@ -153,7 +153,7 @@ List<_Spot> _path(MonsterFrame frame, MonsterItem item, _Spot rest, _Spot? at) {
 
 // the arm for every spot, turned inwards the closer it is to the face
 List<String> _poses(MonsterFrame frame, List<_Spot> path, double inward) {
-  final x = 100 + frame.shoulder, y = frame.kind.shoulderY;
+  final x = 100 + frame.shoulder, y = frame.shoulderY;
   final turns = [0, 0, inward * .45, inward, inward, inward, 0];
   return [
     for (final (i, (handX, handY)) in path.indexed)

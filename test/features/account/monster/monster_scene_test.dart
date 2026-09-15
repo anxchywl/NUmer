@@ -7,6 +7,7 @@ import 'package:numer_app/features/account/monster/data/monster_signs.dart';
 import 'package:numer_app/features/account/monster/data/monster_types.dart';
 import 'package:numer_app/features/account/monster/monster_frame.dart';
 import 'package:numer_app/features/account/monster/monster_head.dart';
+import 'package:numer_app/features/account/monster/monster_markup_builder.dart';
 import 'package:numer_app/features/account/monster/monster_traits.dart';
 import 'package:numer_app/features/account/monster/scene/monster_painter.dart';
 import 'package:numer_app/features/account/monster/scene/monster_scene.dart';
@@ -79,6 +80,38 @@ void main() {
       expect(top, greaterThanOrEqualTo(y - 1.2), reason: '${traits.number}');
     }
     expect(worn, greaterThan(100));
+  });
+
+  test('arms leave the body below a scarf', () {
+    final random = Random(3);
+    var worn = 0;
+    for (var i = 0; i < 2000; i++) {
+      final frame = MonsterFrame(
+        MonsterTraits(nextMonster(null, random)),
+        isLive: false,
+      );
+      if (!frame.hasScarf) continue;
+      worn++;
+      expect(frame.shoulderY, greaterThan(frame.kind.neckY + 20));
+    }
+    expect(worn, greaterThan(20));
+  });
+
+  test('a necklace sits above the arms and ends behind the neck', () {
+    final random = Random(5);
+    var worn = 0;
+    for (var i = 0; i < 2000; i++) {
+      final traits = MonsterTraits(nextMonster(null, random));
+      final frame = MonsterFrame(traits, isLive: false);
+      if (!frame.hasNecklace) continue;
+      worn++;
+      expect(frame.shoulderY - 10, greaterThan(frame.necklaceY));
+      expect(
+        buildMonster(traits, isLive: false).figure,
+        contains('</g><g clip-path="url(#b)">'),
+      );
+    }
+    expect(worn, greaterThan(20));
   });
 
   test('signs of their own belong to a type that exists', () {
