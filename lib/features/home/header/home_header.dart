@@ -20,6 +20,9 @@ import 'home_streak_entrance.dart';
 
 const _fadeDistance = 48.0;
 
+// the avatar and the air before it
+const _avatarRoom = 48.0;
+
 class HomeHeader extends StatefulWidget {
   const HomeHeader({
     super.key,
@@ -151,21 +154,14 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
         height: maxExtent,
         child: FadeTransition(
           opacity: AlwaysStoppedAnimation(1 - gone),
-          child: LayoutBuilder(
-            builder: (context, box) => Stack(
-              clipBehavior: Clip.none,
+          child: Padding(
+            padding: EdgeInsets.only(top: layout.statusBar),
+            child: Row(
               children: [
                 _date(context),
-                Positioned.fill(
-                  child: HomeStreakEntrance(
-                    builder: (context, shown) => HomeStreak(
-                      data: data,
-                      layout: layout,
-                      width: box.maxWidth,
-                      shown: shown,
-                    ),
-                  ),
-                ),
+                const SizedBox(width: NumerSpace.md),
+                Expanded(child: _streak()),
+                const SizedBox(width: _avatarRoom),
               ],
             ),
           ),
@@ -191,15 +187,20 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
 
   Widget _date(BuildContext context) {
     final locale = Localizations.localeOf(context).toString();
-    return Positioned(
-      left: 0,
-      top: layout.y(4),
-      child: Text(
-        DateFormat.MMMEd(locale).format(data.today),
-        style: context.text.label,
-      ),
+    return Text(
+      DateFormat.MMMEd(locale).format(data.today),
+      style: context.text.label,
     );
   }
+
+  // plus and done take its place while home is edited
+  Widget _streak() => FadeTransition(
+    opacity: AlwaysStoppedAnimation(1 - held),
+    child: HomeStreakEntrance(
+      builder: (context, shown) =>
+          HomeStreak(data: data, presence: layout.streak, shown: shown),
+    ),
+  );
 
   Widget _hairline(ColorScheme scheme, double alpha) => Align(
     alignment: Alignment.bottomCenter,

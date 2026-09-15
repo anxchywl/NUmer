@@ -328,12 +328,13 @@ Widget grid        two columns of small, medium and large tiles
 
 Streak header (`lib/features/home/header/`):
 
-- The date in `label`, the streak in `figureLarge` and the accent, "day streak" and, in the
-  success colour, "Studied today". The avatar stands level with the middle of them.
-- Without a streak the header holds only the date and is 56 high instead of 88. The first study
-  day grows it in 500 ms, as soon as Home is in front, and a lost streak leaves the same way.
+- One line, 56 high: the date in `label` on the left, the streak right before the avatar. The
+  streak is a count in `figureLarge` and the accent, "day streak" and, in the success colour,
+  "Studied today".
+- Without a streak only the date and the avatar are there. The first study day brings it in
+  500 ms, as soon as Home is in front, and a lost streak leaves the same way.
 - It leaves with the page like the header of the other tabs.
-- While editing, a plus button and "Done" take the place of the avatar and stay on screen.
+- While editing, a plus button and "Done" take the place of the streak and the avatar and stay on screen.
 
 Grid (`lib/features/home/grid/`):
 

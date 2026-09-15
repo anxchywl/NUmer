@@ -2,10 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/widgets.dart';
 
-const _hero = 88.0;
 const _bar = 56.0;
-const _dateCentre = 13.0;
-const _blockCentre = 38.0;
 const _maxTextScale = 1.3;
 
 // places in the header for one text size, all below the status bar
@@ -27,19 +24,17 @@ class HomeHeaderLayout {
   // how much of the streak is there, from 0 to 1
   final double streak;
 
-  double get maxExtent => statusBar + mix(_bar, _hero, streak) * textScale;
+  double get maxExtent => statusBar + _bar * textScale;
 
   // while home is edited, plus and done stay on screen
   double get editingExtent => statusBar + _bar;
   double get barCentre => statusBar + _bar / 2;
 
-  // the middle of the date, or of the date with the streak under it
-  double get restCentre => y(mix(_dateCentre, _blockCentre, streak));
+  // the middle of the date, the streak and the avatar
+  double get restCentre => statusBar + _bar * textScale / 2;
 
   double extentAt(double offset) =>
       (maxExtent - offset).clamp(editingExtent, maxExtent);
-
-  double y(double value) => statusBar + value * textScale;
 
   @override
   bool operator ==(Object other) =>

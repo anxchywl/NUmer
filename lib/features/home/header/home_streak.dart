@@ -21,24 +21,24 @@ class HomeStreakData {
   final DateTime today;
 }
 
-// the big count and its two lines, nothing without a streak
+// the big count and its two lines beside the avatar, nothing without a streak
 class HomeStreak extends StatelessWidget {
   const HomeStreak({
     super.key,
     required this.data,
-    required this.layout,
-    required this.width,
+    required this.presence,
     this.shown = HomeStreakShown.all,
   });
 
   final HomeStreakData data;
-  final HomeHeaderLayout layout;
-  final double width;
+
+  // how much of it is there, from 0 to 1
+  final double presence;
   final HomeStreakShown shown;
 
   @override
   Widget build(BuildContext context) {
-    if (layout.streak == 0) return const SizedBox.shrink();
+    if (presence == 0) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
     final count = '${data.count}';
     final style = context.text.figureLarge.copyWith(
@@ -54,57 +54,52 @@ class HomeStreak extends StatelessWidget {
       excludeSemantics: true,
       label: '$count $title, $sub',
       child: FadeTransition(
-        opacity: AlwaysStoppedAnimation(layout.streak),
+        opacity: AlwaysStoppedAnimation(presence),
         child: Transform.scale(
-          scale: mix(_smallest, 1, layout.streak),
-          alignment: Alignment.bottomLeft,
-          child: Stack(
-            children: [
-              Positioned(
-                left: 0,
-                top: layout.y(24),
-                child: Text(
-                  '${shown.count(data.count)}',
-                  maxLines: 1,
-                  style: style,
+          scale: mix(_smallest, 1, presence),
+          alignment: Alignment.centerRight,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: homeTextWidth(context, count, style),
+                  child: Text(
+                    '${shown.count(data.count)}',
+                    maxLines: 1,
+                    textAlign: TextAlign.end,
+                    style: style,
+                  ),
                 ),
-              ),
-              _lines(context, homeTextWidth(context, count, style), title, sub),
-            ],
+                const SizedBox(width: _numberGap),
+                _lines(context, title, sub),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _lines(
-    BuildContext context,
-    double numberWidth,
-    String title,
-    String sub,
-  ) {
+  Widget _lines(BuildContext context, String title, String sub) {
     final theme = Theme.of(context);
-    final left = numberWidth + _numberGap;
-    return Positioned(
-      left: left,
-      top: layout.y(30),
-      width: width - left,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, maxLines: 1, style: context.text.itemStrong),
-          const SizedBox(height: 2),
-          Text(
-            sub,
-            maxLines: 1,
-            style: context.text.labelStrong.copyWith(
-              color: data.hasToday
-                  ? theme.extension<NumerColors>()!.success
-                  : theme.colorScheme.onSurfaceVariant,
-            ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, maxLines: 1, style: context.text.itemStrong),
+        Text(
+          sub,
+          maxLines: 1,
+          style: context.text.labelStrong.copyWith(
+            color: data.hasToday
+                ? theme.extension<NumerColors>()!.success
+                : theme.colorScheme.onSurfaceVariant,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
