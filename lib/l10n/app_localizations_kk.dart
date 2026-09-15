@@ -2669,6 +2669,11 @@ class AppLocalizationsKk extends AppLocalizations {
   String get courseCompleted => 'Аяқталған';
 
   @override
+  String courseCompletedWith(String percent) {
+    return 'Аяқталған, $percent%';
+  }
+
+  @override
   String get courseInProgress => 'Оқылуда';
 
   @override

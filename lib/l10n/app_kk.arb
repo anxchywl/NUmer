@@ -1616,6 +1616,14 @@
   "leavePrivateGroupMessage": "Қайту үшін шақыру керек болады.",
   "groupDeleted": "Топ жойылды",
   "courseCompleted": "Аяқталған",
+  "courseCompletedWith": "Аяқталған, {percent}%",
+  "@courseCompletedWith": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "courseInProgress": "Оқылуда",
   "courseNoGrade": "Баға жоқ",
   "courseGrade": "Баға",

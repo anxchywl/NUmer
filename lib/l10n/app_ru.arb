@@ -1554,6 +1554,14 @@
   "leavePrivateGroupMessage": "Чтобы вернуться, понадобится приглашение.",
   "groupDeleted": "Группа удалена",
   "courseCompleted": "Завершён",
+  "courseCompletedWith": "Завершён, {percent}%",
+  "@courseCompletedWith": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "courseInProgress": "В процессе",
   "courseNoGrade": "Нет оценки",
   "courseGrade": "Оценка",

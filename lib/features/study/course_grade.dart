@@ -5,7 +5,7 @@ import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/sheet_bar.dart';
 
-import 'study_grades.dart';
+import 'course_letter.dart';
 
 // a completed course shows its letter where its timer was
 class CourseGrade extends StatelessWidget {
@@ -23,30 +23,11 @@ class CourseGrade extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final points = pointsOf(l10n, result);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: NumerSpace.xl),
-        Text(
-          result.letter ?? '',
-          textAlign: TextAlign.center,
-          style: context.text.clock.copyWith(
-            color: Theme.of(context).colorScheme.primary,
-          ),
-        ),
-        if (points.isNotEmpty)
-          Text(
-            points,
-            textAlign: TextAlign.center,
-            style: context.text.figureSmall,
-          ),
-        const SizedBox(height: NumerSpace.xs),
-        Text(
-          l10n.courseCompleted,
-          textAlign: TextAlign.center,
-          style: context.text.label.copyWith(fontWeight: FontWeight.w400),
-        ),
+        CourseLetter(result: result, note: l10n.courseCompleted),
         const SizedBox(height: NumerSpace.xxl),
         Row(
           spacing: NumerSpace.sm,

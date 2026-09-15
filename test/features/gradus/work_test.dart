@@ -141,13 +141,22 @@ void main() {
     expect(result().isChosen, isFalse);
   });
 
-  test('a removed final grade stays away until the marks change', () async {
-    await save(put: [_item('final', 100, score: 91)]);
-    await store.setLetter('u1', 'c1', null, newSemesterName: 'Fall 2026');
-    expect(result().isCompleted, isFalse);
-    await save(put: [_item('final', 100, score: 95)]);
-    expect((result().letter, result().isCompleted), ('A', true));
-  });
+  test(
+    'full marks are the final grade with or without a stored letter',
+    () async {
+      await save(put: [_item('final', 100, score: 91)]);
+      await store.setLetter('u1', 'c1', null, newSemesterName: 'Fall 2026');
+      expect((result().letter, result().isCompleted), ('A-', true));
+      expect(result().canLoseLetter, isFalse);
+      expect(store.overview('u1').completedCourseIds, {'c1'});
+
+      await store.setLetter('u1', 'c1', 'W', newSemesterName: 'Fall 2026');
+      expect((result().letter, result().canLoseLetter), ('W', true));
+      await store.setLetter('u1', 'c1', null, newSemesterName: 'Fall 2026');
+      await save(put: [_item('final', 100)]);
+      expect(result().isCompleted, isFalse);
+    },
+  );
 
   test('a pass is not replaced by marks and an incomplete is', () async {
     for (final (letter, last) in [('P', 'P'), ('I', 'A-')]) {

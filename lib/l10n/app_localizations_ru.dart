@@ -2764,6 +2764,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get courseCompleted => 'Завершён';
 
   @override
+  String courseCompletedWith(String percent) {
+    return 'Завершён, $percent%';
+  }
+
+  @override
   String get courseInProgress => 'В процессе';
 
   @override

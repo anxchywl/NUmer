@@ -456,9 +456,9 @@ assignment with its weight and score, and "Add assignment" with the weight that 
 opens its score, two round fields with one "Done"; the pencil there changes the name and weight.
 "Final grade" turns the sheet into the letters, one tap saves. The syllabus step says who reads the
 file before one is chosen, then lists what was found; the check stays off while the weights add up
-to more than 100%, shown in red. The last score of assignments that weigh 100% together adds the final
-grade, and taking a score back removes it. The assignments then stay in sight without the way to the
-timer. A course with a final grade is completed. Without assignments it shows the letter, the points, "Change"
+to more than 100%, shown in red. Assignments that weigh 100% together and all have a score are the final
+grade by themselves, and taking a score back opens the course again. The letter, its points and "Completed, 85%"
+then stand above "Assignments" with every row, without the way to the timer. A course with a final grade is completed. Without assignments it shows the letter, the points, "Change"
 and "Remove grade" in place of the timer, and takes no sessions until the grade is removed. I and IP leave a
 course open. Marked work decides the letter with points, so the other ones are
 dimmed. Edit course holds the name, the colours, a stepper for

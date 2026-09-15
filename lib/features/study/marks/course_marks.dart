@@ -5,6 +5,7 @@ import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/value_row.dart';
 
+import '../course_letter.dart';
 import 'work_format.dart';
 import 'work_row.dart';
 
@@ -65,8 +66,19 @@ class CourseMarks extends StatelessWidget {
     CourseResult result,
   ) {
     final free = freeWeight(result.work);
+    final percentage = result.percentage;
+    final isFinal = result.isCompleted && isFullyMarked(result.work);
     return [
-      if (result.percentage case final percentage?) ...[
+      if (isFinal && percentage != null) ...[
+        const SizedBox(height: NumerSpace.sm),
+        CourseLetter(
+          result: result,
+          note: l10n.courseCompletedWith(formatPercentage(l10n, percentage)),
+        ),
+        const SizedBox(height: NumerSpace.xl),
+        Text(l10n.workTitle, style: context.text.heading),
+        const SizedBox(height: NumerSpace.xs),
+      ] else if (percentage != null) ...[
         const SizedBox(height: NumerSpace.sm),
         Text(
           result.letter ?? '',
@@ -94,7 +106,11 @@ class CourseMarks extends StatelessWidget {
 
   Widget _letter(AppLocalizations l10n) => ValueRow(
     title: l10n.courseFinalGrade,
-    value: (result?.isChosen ?? false) ? result!.letter ?? '' : l10n.add,
+    value: switch (result) {
+      final result? when result.isChosen || result.isCompleted =>
+        result.letter ?? '',
+      _ => l10n.add,
+    },
     onTap: onLetter,
   );
 }

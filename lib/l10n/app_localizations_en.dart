@@ -2713,6 +2713,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courseCompleted => 'Completed';
 
   @override
+  String courseCompletedWith(String percent) {
+    return 'Completed, $percent%';
+  }
+
+  @override
   String get courseInProgress => 'In progress';
 
   @override

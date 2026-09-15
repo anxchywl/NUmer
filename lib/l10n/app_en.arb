@@ -1630,6 +1630,14 @@
   "leavePrivateGroupMessage": "You will need an invite to come back.",
   "groupDeleted": "Group deleted",
   "courseCompleted": "Completed",
+  "courseCompletedWith": "Completed, {percent}%",
+  "@courseCompletedWith": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "courseInProgress": "In progress",
   "courseNoGrade": "No grade",
   "courseGrade": "Grade",

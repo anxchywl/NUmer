@@ -4630,6 +4630,12 @@ abstract class AppLocalizations {
   /// **'Completed'**
   String get courseCompleted;
 
+  /// No description provided for @courseCompletedWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed, {percent}%'**
+  String courseCompletedWith(String percent);
+
   /// No description provided for @courseInProgress.
   ///
   /// In en, this message translates to:
