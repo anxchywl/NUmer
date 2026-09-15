@@ -63,9 +63,7 @@ String _body(MonsterFrame frame, MonsterHeadwear head, String suit) {
       'stroke="$inkColour" stroke-width="$_lineWidth" '
       'stroke-linejoin="round"/>${fill(d, '{1}')}<g clip-path="url(#b)">'
       '<path d="$d" fill="{0}" transform="translate(-3.5 -2)"/>'
-      '${drawMarks(frame)}${frame.kind.front}${head.shade}'
-      '<path d="${frame.neckline(4, 20)}" fill="none" stroke="#14101F" '
-      'stroke-opacity=".16" stroke-width="13"/>$suit</g>';
+      '${drawMarks(frame)}${frame.kind.front}${head.shade}$suit</g>';
 }
 
 String _face(MonsterFrame frame, MonsterEvent event, String lips) {
