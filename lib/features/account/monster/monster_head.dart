@@ -59,7 +59,9 @@ MonsterHeadwear _hat(MonsterFrame frame) {
   );
   return (
     back:
-        (kind.backUnderHat ?? kind.back) +
+        (hat.fall > 0 && !kind.hasBigEars
+            ? ''
+            : kind.backUnderHat ?? kind.back) +
         place(100, y, frame.traits.legend?.back ?? '', scale: size),
     crown: place(
       100,

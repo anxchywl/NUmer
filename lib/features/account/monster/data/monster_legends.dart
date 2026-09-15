@@ -19,14 +19,17 @@ const monsterLegends = [
   MonsterLegend(
     id: 'stadium',
     hair: MonsterHat(
-      height: 22,
+      height: 27,
       dip: 9,
+      fall: 16,
       body:
-          '<path d="M-40 8C-46-12-28-24-2-23 26-24 46-12 40 8L32 0C20-10-20-10-32 0z" fill="#26222F" stroke="#26222F" stroke-width="4" stroke-linejoin="round"/><path d="M-24-14Q-6-20 14-17" fill="none" stroke="#4A4458" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+          '<path d="M-41 20C-47-12-30-27-2-27 28-28 47-12 41 20L35 15 34 1C18-11-18-11-34 1L-35 15z" fill="#26222F" stroke="#26222F" stroke-width="4" stroke-linejoin="round"/><path d="M-24-14Q-6-20 14-17" fill="none" stroke="#4A4458" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
     ),
     cloth: 'F2C531',
     clothes: 8,
     item: 24,
+    back:
+        '<path d="M-39 12C-47-12-30-26 0-26 30-26 47-12 39 12z" fill="#26222F" stroke="#26222F" stroke-width="4" stroke-linejoin="round"/>',
     lip:
         '<path d="M0-8C-6-14-18-12-22-2-12 0-6 0 0-3 6 0 12 0 22-2 18-12 6-14 0-8z" fill="#26222F" stroke="#26222F" stroke-width="3" stroke-linejoin="round"/>',
     neck:
@@ -72,6 +75,8 @@ const monsterLegends = [
     ),
     cloth: 'F7F3E8',
     clothes: 6,
+    back:
+        '<path d="M-41 30V0C-46-22-34-40-6-46 22-50 48-36 42-14L41 30z" fill="#26222F" stroke="#26222F" stroke-width="4" stroke-linejoin="round"/>',
     neck:
         '<path d="M-48 14L-58-16-30-6-10 26zM48 14L58-16 30-6 10 26z" fill="#FBF7EE" stroke="#FBF7EE" stroke-width="5" stroke-linejoin="round"/>',
   ),
@@ -107,14 +112,17 @@ const monsterLegends = [
   MonsterLegend(
     id: 'chosen',
     hair: MonsterHat(
-      height: 20,
+      height: 27,
       dip: 10,
+      fall: 16,
       body:
-          '<path d="M-40 6C-46-14-26-24 0-22 26-24 46-14 40 6L34-4C16-14-16-14-34-4z" fill="#26222F" stroke="#26222F" stroke-width="4" stroke-linejoin="round"/><path d="M-26-12Q-4-18 22-14" fill="none" stroke="#4A4458" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+          '<path d="M-41 20C-47-14-28-27 0-26 28-27 47-14 41 20L35 15 34-2C16-14-16-14-34-2L-35 15z" fill="#26222F" stroke="#26222F" stroke-width="4" stroke-linejoin="round"/><path d="M-26-12Q-4-18 22-14" fill="none" stroke="#4A4458" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
     ),
     cloth: '23202B',
     clothes: 6,
     item: 19,
+    back:
+        '<path d="M-39 12C-47-12-30-26 0-26 30-26 47-12 39 12z" fill="#26222F" stroke="#26222F" stroke-width="4" stroke-linejoin="round"/>',
     neck:
         '<path d="M-46 6L-60-14-36-12-8 40-14 62H-52zM46 6L60-14 36-12 8 40 14 62H52z" fill="#23202B" stroke="#23202B" stroke-width="5" stroke-linejoin="round"/>',
   ),

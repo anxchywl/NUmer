@@ -111,6 +111,7 @@ const monsterKinds1 = [
     peak: 6,
     hasFixedPeak: true,
     hasMarks: true,
+    hasBigEars: true,
     back:
         '<g class="t u" style="transform-origin:80px 62px"><g transform="translate(80 66) rotate(-14)"><ellipse cx="0" cy="-26" rx="12" ry="34" fill="{0}"/><ellipse cx="0" cy="-24" rx="6" ry="24" fill="{2}"/></g></g><g class="t" style="transform-origin:120px 62px"><g transform="translate(120 66) rotate(14)"><ellipse cx="0" cy="-26" rx="12" ry="34" fill="{0}"/><ellipse cx="0" cy="-24" rx="6" ry="24" fill="{2}"/></g></g>',
   ),

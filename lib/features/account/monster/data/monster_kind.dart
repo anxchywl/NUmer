@@ -26,6 +26,7 @@ class MonsterKind {
     this.isPlain = false,
     this.isBusy = false,
     this.hasMarks = false,
+    this.hasBigEars = false,
     this.tones,
     this.back = '',
     this.backUnderHat,
@@ -58,6 +59,9 @@ class MonsterKind {
   // wings, a mane or a shell are enough to look at
   final bool isBusy;
   final bool hasMarks;
+
+  // big enough to stand out from under a wig
+  final bool hasBigEars;
 
   // skin, shade, belly and dark, when it cannot be any colour
   final String? tones;

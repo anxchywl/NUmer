@@ -114,6 +114,24 @@ void main() {
     expect(worn, greaterThan(20));
   });
 
+  test('a wig is as wide as the head and only big ears show beside it', () {
+    final random = Random(7);
+    var worn = 0;
+    for (var i = 0; i < 4000; i++) {
+      final traits = MonsterTraits(nextMonster(null, random));
+      final hair = traits.legend?.hair;
+      if (hair == null || hair.fall == 0) continue;
+      worn++;
+      final frame = MonsterFrame(traits, isLive: false);
+      final back = drawHead(frame).back;
+      expect(traits.legend!.back, isNotEmpty);
+      if (traits.kind.back.isNotEmpty) {
+        expect(back.contains(traits.kind.back), traits.kind.hasBigEars);
+      }
+    }
+    expect(worn, greaterThan(20));
+  });
+
   test('signs of their own belong to a type that exists', () {
     expect(
       monsterTypes.map((type) => type.id),
