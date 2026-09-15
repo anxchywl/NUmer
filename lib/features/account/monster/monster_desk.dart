@@ -31,12 +31,7 @@ MonsterFront drawDesk(MonsterFrame frame, MonsterArms arms) {
       '${arms.curve(side, const [(16, 12), (14, 26)])} ${100 + side * 30} 178',
     ),
   );
-  final still = place(
-    71,
-    180,
-    drawSideHand(frame.traits.gripOf(-1) == 3 ? 0 : 2),
-    side: -1,
-  );
+  final still = place(71, 180, sideHand, side: -1);
   final writes = frame.isLive
       ? loop('translate', '0 0;-3 1;1 0;-2 2;4 1;0 0', 1.3)
       : '';
@@ -50,7 +45,7 @@ MonsterFront drawDesk(MonsterFrame frame, MonsterArms arms) {
   );
   final writing =
       '<g transform="translate(127 177)"><g>$writes'
-      '${outlined(pencil)}${drawSideHand(0)}</g></g>';
+      '${outlined(pencil)}$sideHand</g></g>';
   final body =
       outlined(_books) +
       outlined(_lampBody) +

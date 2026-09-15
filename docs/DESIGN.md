@@ -802,7 +802,8 @@ Characters (`lib/features/account/monster/`):
   those with nothing on.
 - A hat is as wide as the head at its brim (`MonsterHat.brim`), and the head stops under it, so
   nothing shows above or beside it on any body.
-- A hand goes round what it holds, in one of five ways (`gripWays`). Words on a sign or a placard
+- A hand is one soft round shape with two short lines for the fingers, the same for everything it
+  holds (`monster_hand.dart`). Words on a sign or a placard
   shrink until they fit it.
 - A legend is a hairstyle and an outfit on an animal. It never has a real name, photo or lyric.
 - They move only where `isLive` is set: settings, the profile, the podium, the places of a tab

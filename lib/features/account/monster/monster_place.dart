@@ -97,12 +97,7 @@ MonsterFront drawPlacard(MonsterFrame frame, MonsterArms arms) {
     ),
   );
   final hands = mirrored(
-    (side) => place(
-      100 + side * 48,
-      172,
-      drawSideHand(frame.traits.gripOf(side)),
-      side: side,
-    ),
+    (side) => place(100 + side * 48, 172, sideHand, side: side),
   );
   final board =
       pill(52, 147, 96, 45, '#2F2B3D', 4) +

@@ -57,7 +57,6 @@ bool reachesFace(MonsterFrame frame) => _goalOf(frame) != null;
 
 MonsterFront drawCarry(MonsterFrame frame, MonsterArms arms, MonsterItem item) {
   final id = frame.traits.item, clock = frame.clock, isLive = frame.isLive;
-  final way = frame.traits.gripOf(1);
   final goal = _goalOf(frame);
   final rest = _restOf(frame, item);
   final lean = goal?.lean ?? (id == 4 ? -10 : -14);
@@ -102,7 +101,7 @@ MonsterFront drawCarry(MonsterFrame frame, MonsterArms arms, MonsterItem item) {
       '${arms.hanging(-1)}${arms.limb(1, poses.first, motion)}'
       '<g transform="translate(${spots.first})">$moves'
       '<g transform="rotate(${n(item.tilt)})">$turns'
-      '${drawGrip(item, way)}${outlined(thing)}${drawFist(item, way)}</g></g>';
+      '${outlined(thing)}${drawGrip(item)}</g></g>';
   return (body: body, act: act);
 }
 

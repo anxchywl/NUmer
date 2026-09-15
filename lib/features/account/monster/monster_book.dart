@@ -11,12 +11,7 @@ String drawBook(MonsterFrame frame, MonsterArms arms) {
     ),
   );
   final hands = mirrored(
-    (side) => place(
-      100 + side * 40,
-      176,
-      drawSideHand(frame.traits.gripOf(side)),
-      side: side,
-    ),
+    (side) => place(100 + side * 40, 176, sideHand, side: side),
   );
   final thing = frame.traits.hasLaptop
       ? _laptop(frame.traits.seed.isOdd ? '#F0C95A' : pinkColour)
