@@ -34,7 +34,9 @@ class _ProfileStepState extends State<ProfileStep> {
   @override
   void initState() {
     super.initState();
-    _name.addListener(_onName);
+    for (final field in [_name, _major, _contact, _goal]) {
+      field.addListener(_onTyped);
+    }
   }
 
   @override
@@ -47,7 +49,18 @@ class _ProfileStepState extends State<ProfileStep> {
   }
 
   // the initials and the check follow it
-  void _onName() => setState(() {});
+  void _onTyped() => setState(() {});
+
+  bool get _isChanged =>
+      _avatar != _state.profileAvatarIndex ||
+      _differs(_name, _state.profileName) ||
+      _differs(_major, _state.major) ||
+      _differs(_contact, _state.profileContact) ||
+      _differs(_goal, _state.profileGoal);
+
+  // spaces around it are not saved either
+  bool _differs(TextEditingController field, String? saved) =>
+      field.text.trim() != (saved ?? '').trim();
 
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
@@ -82,6 +95,7 @@ class _ProfileStepState extends State<ProfileStep> {
             SheetBarAction(
               icon: Icons.check_rounded,
               tooltip: l10n.save,
+              isShown: _isChanged && _name.text.trim().isNotEmpty,
               onPressed: canSave ? _save : null,
             ),
           ],

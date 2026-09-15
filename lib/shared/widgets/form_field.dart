@@ -69,11 +69,11 @@ class FormLabel extends StatelessWidget {
   );
 }
 
-// over the field its label and how much of the room is used
+// over the field its label and how much of the room is used, or nothing without a label
 class LabeledTextField extends StatelessWidget {
   const LabeledTextField({
     super.key,
-    required this.label,
+    this.label,
     required this.controller,
     required this.hint,
     required this.formatters,
@@ -89,7 +89,8 @@ class LabeledTextField extends StatelessWidget {
     this.autofocus = false,
   });
 
-  final String label;
+  // without one the hint alone says what to enter
+  final String? label;
   final TextEditingController controller;
   final String hint;
   final List<TextInputFormatter> formatters;
@@ -112,17 +113,18 @@ class LabeledTextField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ExcludeSemantics(
-          child: ListenableBuilder(
-            listenable: controller,
-            builder: (context, _) => FormLabel(
-              label,
-              count: '${controller.text.characters.length}/$maxLength',
+        if (label case final label?)
+          ExcludeSemantics(
+            child: ListenableBuilder(
+              listenable: controller,
+              builder: (context, _) => FormLabel(
+                label,
+                count: '${controller.text.characters.length}/$maxLength',
+              ),
             ),
           ),
-        ),
         Semantics(
-          label: label,
+          label: label ?? hint,
           child: TextFormField(
             controller: controller,
             focusNode: focusNode,

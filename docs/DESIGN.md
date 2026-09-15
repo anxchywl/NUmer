@@ -527,7 +527,8 @@ Version
 - Each row opens one pop-up. Everything further happens inside it: a step takes the place of the
   one before and has a back arrow, no second pop-up opens over it.
 - **Profile**: the avatar with "Generate" ([5.11](#511-avatar)), then the four fields
-  (`LabeledTextField`, [5.5](#55-inputs-and-choices)). The check in the header saves.
+  (`LabeledTextField` without a label, [5.5](#55-inputs-and-choices)). The check in the header saves
+  and is there only while something differs from what is saved.
 - **Appearance**: the theme as underlined words, then twelve accent colours in one line that runs
   past the edge and ends with any colour (`ColorSwatches`). The accent changes the app at once. Under them a switch stops every avatar.
 - **Tabs** (`TabBoard`): the bar itself, its tabs sway like the widgets of an edited Home. A tab is
@@ -684,7 +685,7 @@ Two kinds only.
   and error text below in `meta` (`error` colour for errors).
 - Text field of a form (Create group, Manage group, Profile): `LabeledTextField` from `lib/shared/`.
   The label in `primary` over the field with the used and allowed length beside it, a short hint
-  inside, fill `surface` on a sheet. A step with one field (find a group, delete account) takes the
+  inside, fill `surface` on a sheet. In Profile the hint alone names the field. A step with one field (find a group, delete account) takes the
   same fill and text without the label, its title says what to enter.
 - A choice among 2 to 4 modes: `ModeSwitch`. Words with equal gaps, 48 high, the chosen one in
   `primary` with a short line (24 by 3) that slides under it. No background, border or icon, and

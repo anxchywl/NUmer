@@ -75,6 +75,7 @@ class SheetBarAction extends StatelessWidget {
     required this.onPressed,
     this.isDestructive = false,
     this.isLoading = false,
+    this.isShown = true,
   });
 
   final IconData icon;
@@ -82,6 +83,9 @@ class SheetBarAction extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool isDestructive;
   final bool isLoading;
+
+  // away it keeps its room, so it fades in where it stands
+  final bool isShown;
 
   @override
   Widget build(BuildContext context) {
@@ -100,15 +104,29 @@ class SheetBarAction extends StatelessWidget {
         ),
       );
     }
-    return NumerIconAction(
-      tooltip: tooltip,
-      onPressed: onPressed,
-      icon: Icon(
-        icon,
-        size: _iconSize,
-        color: onPressed == null
-            ? color.withValues(alpha: _disabledAlpha)
-            : color,
+    return AnimatedOpacity(
+      duration: NumerMotion.of(context, NumerMotion.slow),
+      curve: NumerMotion.enter,
+      opacity: isShown ? 1 : 0,
+      child: IgnorePointer(
+        ignoring: !isShown,
+        child: ExcludeFocus(
+          excluding: !isShown,
+          child: ExcludeSemantics(
+            excluding: !isShown,
+            child: NumerIconAction(
+              tooltip: tooltip,
+              onPressed: onPressed,
+              icon: Icon(
+                icon,
+                size: _iconSize,
+                color: onPressed == null
+                    ? color.withValues(alpha: _disabledAlpha)
+                    : color,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

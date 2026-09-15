@@ -87,7 +87,6 @@ class _ProfileFieldsState extends State<ProfileFields> {
   Widget _nameField(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return LabeledTextField(
-      label: l10n.nameLabel,
       hint: l10n.nameHint,
       controller: widget.name,
       focusNode: widget.focus?.nodeFor('name'),
@@ -121,7 +120,6 @@ class _ProfileFieldsState extends State<ProfileFields> {
   Widget _majorField(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return LabeledTextField(
-      label: l10n.majorLabel,
       hint: l10n.majorHint,
       controller: widget.major,
       focusNode: widget.focus?.nodeFor('major'),
@@ -141,7 +139,6 @@ class _ProfileFieldsState extends State<ProfileFields> {
   Widget _contactField(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return LabeledTextField(
-      label: l10n.contactLabel,
       hint: l10n.contactHint,
       controller: widget.contact,
       focusNode: widget.focus?.nodeFor('contact'),
@@ -160,7 +157,6 @@ class _ProfileFieldsState extends State<ProfileFields> {
   Widget _goalField(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return LabeledTextField(
-      label: l10n.personalGoalLabel,
       hint: l10n.personalGoalHint,
       controller: widget.goal,
       focusNode: widget.focus?.nodeFor('goal'),

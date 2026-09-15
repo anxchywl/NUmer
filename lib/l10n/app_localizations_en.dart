@@ -860,34 +860,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotSaveProfile => 'Could not save profile. Please try again.';
 
   @override
-  String get nameLabel => 'Name';
-
-  @override
-  String get nameHint => 'Enter your name';
+  String get nameHint => 'Name';
 
   @override
   String get nameRequired => 'Name is required';
 
   @override
-  String get majorLabel => 'Major';
-
-  @override
-  String get majorHint => 'Enter your major';
+  String get majorHint => 'Major';
 
   @override
   String get majorRequired => 'Major is required';
 
   @override
-  String get contactLabel => 'How to contact you';
+  String get contactHint => 'Phone or Telegram';
 
   @override
-  String get contactHint => 'Phone or Telegram username';
-
-  @override
-  String get personalGoalLabel => 'Personal goal';
-
-  @override
-  String get personalGoalHint => 'What you want to achieve';
+  String get personalGoalHint => 'Personal goal';
 
   @override
   String get photoLibraryUnavailable => 'Photo library unavailable';
