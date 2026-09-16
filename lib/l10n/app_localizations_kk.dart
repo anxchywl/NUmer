@@ -814,6 +814,34 @@ class AppLocalizationsKk extends AppLocalizations {
   String get removeAdmin => 'Әкімшіден алу';
 
   @override
+  String get groupAdminsEdit => 'Админдер топты өзгерте алады';
+
+  @override
+  String get groupMembersInvite => 'Қатысушылар шақыра алады';
+
+  @override
+  String get groupNudges => 'Түртулер';
+
+  @override
+  String get groupNudgesOff => 'Бұл топта түртулер өшірулі.';
+
+  @override
+  String get makeOwner => 'Топ иесі ету';
+
+  @override
+  String get makeOwnerTitle => 'Топ иесі ету керек пе?';
+
+  @override
+  String get makeOwnerMessage => 'Сіз топта админ болып қаласыз.';
+
+  @override
+  String get ownerChanged => 'Топтың жаңа иесі бар';
+
+  @override
+  String get failedToMakeOwner =>
+      'Топ иесін ауыстыру мүмкін болмады. Қайталап көріңіз.';
+
+  @override
   String get leaveOwnGroupMessage =>
       'Топ иесі басқа админ немесе қатысушы болады.';
 
