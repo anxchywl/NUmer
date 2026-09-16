@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -21,7 +19,8 @@ import 'home_streak_entrance.dart';
 const _fadeDistance = 48.0;
 
 // the avatar and the air before it
-const _avatarRoom = 48.0;
+const _avatarRoom = 44.0;
+const _row = 48.0;
 
 class HomeHeader extends StatefulWidget {
   const HomeHeader({
@@ -151,28 +150,33 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
         left: sideInset,
         right: sideInset,
         top: -offset,
-        height: maxExtent,
+        height: layout.statusBar + _row,
         child: FadeTransition(
           opacity: AlwaysStoppedAnimation(1 - gone),
           child: Padding(
-            padding: EdgeInsets.only(top: layout.statusBar),
-            child: Row(
-              children: [
-                _date(context),
-                const SizedBox(width: NumerSpace.md),
-                Expanded(child: _streak()),
-                const SizedBox(width: _avatarRoom),
-              ],
+            padding: EdgeInsets.only(top: layout.statusBar, right: _avatarRoom),
+            child: LayoutBuilder(
+              // both shrink together where they do not fit
+              builder: (context, box) => FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: box.maxWidth),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    spacing: NumerSpace.md,
+                    children: [_date(context), _streak()],
+                  ),
+                ),
+              ),
             ),
           ),
         ),
       ),
       Positioned(
         right: sideInset - NumerSpace.sm,
-        // without a status bar there is no room to rise into
-        top:
-            max(0, mix(layout.restCentre, layout.barCentre, gone * held) - 24) -
-            offset * (1 - held),
+        top: layout.statusBar - offset * (1 - held),
         child: FadeTransition(
           opacity: AlwaysStoppedAnimation(1 - gone * (1 - held)),
           child: HomeHeaderActions(
@@ -189,7 +193,8 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
     final locale = Localizations.localeOf(context).toString();
     return Text(
       DateFormat.MMMEd(locale).format(data.today),
-      style: context.text.label,
+      maxLines: 1,
+      style: context.text.pageTitle,
     );
   }
 

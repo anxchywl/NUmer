@@ -64,7 +64,7 @@ void main() {
     await home.pump(tester);
 
     expect(find.text('12'), findsWidgets);
-    expect(find.text('Studied today'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Studied today')), findsOneWidget);
     expect(find.byType(ShellAvatarButton), findsOneWidget);
   });
 
@@ -73,7 +73,7 @@ void main() {
   ) async {
     await HomeHarness().pump(tester);
 
-    expect(find.text('Studied today'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Studied today')), findsNothing);
     expect(find.byType(HomeStreak), findsOneWidget);
     expect(find.textContaining('streak'), findsNothing);
   });
@@ -97,7 +97,7 @@ void main() {
     expect(presence(tester), inExclusiveRange(0, 1));
     await tester.pumpAndSettle();
     expect(gridTop(tester), before);
-    final streak = tester.getRect(find.text('Not yet today'));
+    final streak = tester.getRect(find.text('day streak'));
     final avatar = tester.getRect(find.byType(ShellAvatarButton));
     expect(avatar.left - streak.right, inInclusiveRange(0, NumerSpace.lg));
 

@@ -328,9 +328,9 @@ Widget grid        two columns of small, medium and large tiles
 
 Streak header (`lib/features/home/header/`):
 
-- One line, 56 high: the date in `label` on the left, the streak right before the avatar. The
-  streak is a count in `figureLarge` and the accent, "day streak" and, in the success colour,
-  "Studied today".
+- One line, as high as the header of the other tabs: the date in `pageTitle` on the left, the
+  streak right before the avatar. The streak is a count in `figureSmall` and "day streak" in
+  `label`. The count takes the accent once today has study, and a screen reader says it in words.
 - Without a streak only the date and the avatar are there. The first study day brings it in
   500 ms, as soon as Home is in front, and a lost streak leaves the same way.
 - It leaves with the page like the header of the other tabs.
