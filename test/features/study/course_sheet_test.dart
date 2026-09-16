@@ -151,25 +151,29 @@ void main() {
     expect(find.text('A-'), findsNWidgets(2));
   });
 
-  testWidgets('a fully marked course adds its letter at once', (tester) async {
+  testWidgets('a fully marked course is completed without a tap', (
+    tester,
+  ) async {
     final marked = grades(
       current: [
-        gradedCourse('a', work: [('Final', 100, 91)]),
+        gradedCourse('a', work: [('Final', 50, 100), ('Mid', 50, 70)]),
       ],
     )..halves['a'] = CourseHalf.time;
     await _open(tester, _state(), grades: marked);
-    await _openLetters(tester, 'Grade, A-');
 
-    // the assignments stay under the final letter, which can be taken back
-    expect(find.byType(GradeLetters), findsNothing);
-    expect(find.text('Final'), findsOneWidget);
-    expect(find.text('A-'), findsNWidgets(2));
     expect(find.byTooltip('Timer'), findsNothing);
+    expect(find.text('Completed, 85%'), findsOneWidget);
+    expect(find.text('Assignments'), findsOneWidget);
+    expect(find.text('Final'), findsOneWidget);
+    expect(find.text('Mid'), findsOneWidget);
+    expect(find.text('B+'), findsNWidgets(2));
+    expect(find.text('Add'), findsNothing);
+
+    // only a score taken back opens it again
     await tester.tap(find.text('Final grade'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Remove grade'));
-    await tester.pumpAndSettle();
-    expect(find.byTooltip('Timer'), findsOneWidget);
+    expect(find.byType(GradeLetters), findsOneWidget);
+    expect(find.text('Remove grade'), findsNothing);
   });
 
   testWidgets('an incomplete keeps the timer and can be removed', (

@@ -123,8 +123,8 @@ A course opens as a pop-up with its timer and its grades. A new one asks which o
 with, and the other stays one tap away. A course with a final grade is
 completed: it takes no timer, no added time and no part of the daily goal until the grade is
 removed. Its past sessions stay. Once every assignment has a score and
-together they weigh 100%, the final grade is added by itself. Until then the letter of marked work
-does not complete a course. The
+together they weigh 100%, that is the final grade, and only taking a score back opens the course again.
+Until then the letter of marked work does not complete a course. The
 pop-up also edits and deletes the course, except while it is running, and closes by itself
 when the course is deleted on another device.
 

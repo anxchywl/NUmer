@@ -15,7 +15,6 @@ import 'data/monster_legends.dart';
 import 'data/monster_signs.dart';
 import 'data/monster_subcultures.dart';
 import 'data/monster_types.dart';
-import 'monster_hand.dart';
 import 'monster_night.dart';
 import 'monster_place.dart';
 
@@ -193,9 +192,6 @@ class MonsterTraits {
         MonsterHead.raised => hat > 11 && hat < 17 ? monsterHats[8] : null,
         _ => null,
       };
-
-  // how a hand holds its thing, the other hand has a way of its own
-  int gripOf(int side) => number ~/ (side > 0 ? 7 : 53) % gripWays;
 
   String get sign {
     final signs = monsterSignsOf[type?.id] ?? monsterSigns;

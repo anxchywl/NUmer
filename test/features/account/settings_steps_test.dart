@@ -95,11 +95,42 @@ void main() {
     ]);
   });
 
-  testWidgets('the profile has the labelled fields of a group', (tester) async {
+  testWidgets('the profile fields say inside what to enter', (tester) async {
     await _open(tester, 'Aru Bek');
 
     expect(find.byType(LabeledTextField), findsNWidgets(4));
-    expect(find.textContaining('7/30'), findsOneWidget);
+    expect(find.byType(FormLabel), findsNothing);
+    expect(find.textContaining('/30'), findsNothing);
+    for (final hint in [
+      'Name',
+      'Major',
+      'Phone or Telegram',
+      'Personal goal',
+    ]) {
+      expect(find.text(hint), findsOneWidget);
+    }
+  });
+
+  testWidgets('the profile has a check only while something changed', (
+    tester,
+  ) async {
+    stopMotion(tester);
+    await _open(tester, 'Aru Bek');
+    bool isShown() =>
+        tester.widget<SheetBarAction>(find.byType(SheetBarAction)).isShown;
+    final name = find.byType(TextFormField).first;
+    expect(isShown(), isFalse);
+
+    await tester.enterText(name, 'Dana');
+    await tester.pump();
+    expect(isShown(), isTrue);
+
+    await tester.enterText(name, 'Aru Bek');
+    await tester.pump();
+    expect(isShown(), isFalse);
+
+    await _tap(tester, find.text('Generate'));
+    expect(isShown(), isTrue);
   });
 
   testWidgets('the accent colours fill the width of the pop-up', (

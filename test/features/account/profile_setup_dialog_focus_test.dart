@@ -20,7 +20,7 @@ Future<void> _open(BuildContext context) => showGeneralDialog<void>(
 );
 
 Finder _field(String label) => find.byWidgetPredicate(
-  (widget) => widget is LabeledTextField && widget.label == label,
+  (widget) => widget is LabeledTextField && widget.hint == label,
 );
 
 void main() {

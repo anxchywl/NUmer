@@ -255,10 +255,7 @@ class _CourseSheetState extends State<CourseSheet> {
           result: result,
           onPick: _setLetter,
           // a course completed without marks has its own button for it
-          onRemove:
-              result != null &&
-                  result.isChosen &&
-                  !(result.isCompleted && result.work.isEmpty)
+          onRemove: result != null && result.canLoseLetter
               ? () => _setLetter(null)
               : null,
           onBack: _isSaving ? null : _back,
@@ -389,9 +386,6 @@ class _CourseSheetState extends State<CourseSheet> {
         : null,
     onAdd: () => _go(const WorkStep()),
     onOpen: (item) => _go(MarkStep(item.id)),
-    // everything is marked, so there is only one letter to add
-    onLetter: result != null && !result.isChosen && isFullyMarked(result.work)
-        ? () => _setLetter(result.letter)
-        : () => _go(const LettersStep()),
+    onLetter: () => _go(const LettersStep()),
   );
 }

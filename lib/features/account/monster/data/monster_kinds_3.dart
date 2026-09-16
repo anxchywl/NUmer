@@ -231,6 +231,7 @@ const monsterKinds3 = [
     peak: 18,
     hasFixedPeak: true,
     isPlain: true,
+    hasBigEars: true,
     back:
         '<g transform="translate(71 58) rotate(-22)"><ellipse cx="0" cy="-14" rx="10" ry="20" fill="{0}"/><ellipse cx="0" cy="-12" rx="5.5" ry="13.6" fill="{2}"/></g><g transform="translate(129 58) rotate(22)"><ellipse cx="0" cy="-14" rx="10" ry="20" fill="{0}"/><ellipse cx="0" cy="-12" rx="5.5" ry="13.6" fill="{2}"/></g><g transform="translate(84 49) rotate(-16)"><path d="M-7 6L0 -14 7 6z" fill="{3}" stroke="{3}" stroke-width="6" stroke-linejoin="round"/></g><g transform="translate(94 49) rotate(-6)"><path d="M-7 6L0 -20 7 6z" fill="{3}" stroke="{3}" stroke-width="6" stroke-linejoin="round"/></g><g transform="translate(106 49) rotate(6)"><path d="M-7 6L0 -20 7 6z" fill="{3}" stroke="{3}" stroke-width="6" stroke-linejoin="round"/></g><g transform="translate(116 49) rotate(16)"><path d="M-7 6L0 -14 7 6z" fill="{3}" stroke="{3}" stroke-width="6" stroke-linejoin="round"/></g>',
     front:

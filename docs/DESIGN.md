@@ -328,12 +328,13 @@ Widget grid        two columns of small, medium and large tiles
 
 Streak header (`lib/features/home/header/`):
 
-- The date in `label`, the streak in `figureLarge` and the accent, "day streak" and, in the
-  success colour, "Studied today". The avatar stands level with the middle of them.
-- Without a streak the header holds only the date and is 56 high instead of 88. The first study
-  day grows it in 500 ms, as soon as Home is in front, and a lost streak leaves the same way.
+- One line, as high as the header of the other tabs: the date in `pageTitle` on the left, the
+  streak right before the avatar. The streak is a count in `figureSmall` and "day streak" in
+  `label`. The count takes the accent once today has study, and a screen reader says it in words.
+- Without a streak only the date and the avatar are there. The first study day brings it in
+  500 ms, as soon as Home is in front, and a lost streak leaves the same way.
 - It leaves with the page like the header of the other tabs.
-- While editing, a plus button and "Done" take the place of the avatar and stay on screen.
+- While editing, a plus button and "Done" take the place of the streak and the avatar and stay on screen.
 
 Grid (`lib/features/home/grid/`):
 
@@ -456,9 +457,9 @@ assignment with its weight and score, and "Add assignment" with the weight that 
 opens its score, two round fields with one "Done"; the pencil there changes the name and weight.
 "Final grade" turns the sheet into the letters, one tap saves. The syllabus step says who reads the
 file before one is chosen, then lists what was found; the check stays off while the weights add up
-to more than 100%, shown in red. The last score of assignments that weigh 100% together adds the final
-grade, and taking a score back removes it. The assignments then stay in sight without the way to the
-timer. A course with a final grade is completed. Without assignments it shows the letter, the points, "Change"
+to more than 100%, shown in red. Assignments that weigh 100% together and all have a score are the final
+grade by themselves, and taking a score back opens the course again. The letter, its points and "Completed, 85%"
+then stand above "Assignments" with every row, without the way to the timer. A course with a final grade is completed. Without assignments it shows the letter, the points, "Change"
 and "Remove grade" in place of the timer, and takes no sessions until the grade is removed. I and IP leave a
 course open. Marked work decides the letter with points, so the other ones are
 dimmed. Edit course holds the name, the colours, a stepper for
@@ -527,7 +528,8 @@ Version
 - Each row opens one pop-up. Everything further happens inside it: a step takes the place of the
   one before and has a back arrow, no second pop-up opens over it.
 - **Profile**: the avatar with "Generate" ([5.11](#511-avatar)), then the four fields
-  (`LabeledTextField`, [5.5](#55-inputs-and-choices)). The check in the header saves.
+  (`LabeledTextField` without a label, [5.5](#55-inputs-and-choices)). The check in the header saves
+  and is there only while something differs from what is saved.
 - **Appearance**: the theme as underlined words, then twelve accent colours in one line that runs
   past the edge and ends with any colour (`ColorSwatches`). The accent changes the app at once. Under them a switch stops every avatar.
 - **Tabs** (`TabBoard`): the bar itself, its tabs sway like the widgets of an edited Home. A tab is
@@ -684,7 +686,7 @@ Two kinds only.
   and error text below in `meta` (`error` colour for errors).
 - Text field of a form (Create group, Manage group, Profile): `LabeledTextField` from `lib/shared/`.
   The label in `primary` over the field with the used and allowed length beside it, a short hint
-  inside, fill `surface` on a sheet. A step with one field (find a group, delete account) takes the
+  inside, fill `surface` on a sheet. In Profile the hint alone names the field. A step with one field (find a group, delete account) takes the
   same fill and text without the label, its title says what to enter.
 - A choice among 2 to 4 modes: `ModeSwitch`. Words with equal gaps, 48 high, the chosen one in
   `primary` with a short line (24 by 3) that slides under it. No background, border or icon, and
@@ -801,7 +803,8 @@ Characters (`lib/features/account/monster/`):
   those with nothing on.
 - A hat is as wide as the head at its brim (`MonsterHat.brim`), and the head stops under it, so
   nothing shows above or beside it on any body.
-- A hand goes round what it holds, in one of five ways (`gripWays`). Words on a sign or a placard
+- A hand is one soft round shape with two short lines for the fingers, the same for everything it
+  holds (`monster_hand.dart`). Words on a sign or a placard
   shrink until they fit it.
 - A legend is a hairstyle and an outfit on an animal. It never has a real name, photo or lyric.
 - They move only where `isLive` is set: settings, the profile, the podium, the places of a tab

@@ -14,14 +14,16 @@ const monsterSubcultures = [
     item: 19,
     lip:
         '<circle cx="11" cy="17" r="4.5" fill="none" stroke="#C9D2DE" stroke-width="3"/>',
+    hasNecklace: true,
     neck:
-        '<path d="M-46 2Q0 34 46 2" fill="none" stroke="#26222F" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M-39 14.9l5 13 5-13z" fill="#C9D2DE" stroke="#C9D2DE" stroke-width="2" stroke-linejoin="round"/><path d="M-22 19.5l5 13 5-13z" fill="#C9D2DE" stroke="#C9D2DE" stroke-width="2" stroke-linejoin="round"/><path d="M-5 21.0l5 13 5-13z" fill="#C9D2DE" stroke="#C9D2DE" stroke-width="2" stroke-linejoin="round"/><path d="M12 19.5l5 13 5-13z" fill="#C9D2DE" stroke="#C9D2DE" stroke-width="2" stroke-linejoin="round"/><path d="M29 14.9l5 13 5-13z" fill="#C9D2DE" stroke="#C9D2DE" stroke-width="2" stroke-linejoin="round"/>',
+        '<path d="M-50 2Q0 34 50 2" fill="none" stroke="#26222F" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M-39 14.9l5 13 5-13z" fill="#C9D2DE" stroke="#C9D2DE" stroke-width="2" stroke-linejoin="round"/><path d="M-22 19.5l5 13 5-13z" fill="#C9D2DE" stroke="#C9D2DE" stroke-width="2" stroke-linejoin="round"/><path d="M-5 21.0l5 13 5-13z" fill="#C9D2DE" stroke="#C9D2DE" stroke-width="2" stroke-linejoin="round"/><path d="M12 19.5l5 13 5-13z" fill="#C9D2DE" stroke="#C9D2DE" stroke-width="2" stroke-linejoin="round"/><path d="M29 14.9l5 13 5-13z" fill="#C9D2DE" stroke="#C9D2DE" stroke-width="2" stroke-linejoin="round"/>',
   ),
   MonsterLegend(
     id: 'emo',
     hair: MonsterHat(
       height: 34,
       dip: 8,
+      fall: 36,
       body:
           '<path d="M-42 30C-54-8-36-36-4-35 32-38 52-12 45 36L38 26 34 46 24 34 14 44C16 22 6 6-12-2-24 4-32 14-34 26z" fill="#26222F" stroke="#26222F" stroke-width="4" stroke-linejoin="round"/><path d="M-6-28C16-22 32-4 32 26M8-30C28-24 40-6 40 14" fill="none" stroke="#E23D7D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
     ),
@@ -37,6 +39,7 @@ const monsterSubcultures = [
     hair: MonsterHat(
       height: 26,
       dip: 8,
+      fall: 40,
       body:
           '<path d="M0-22C-34-28-52-4-46 40L-36 34C-38 12-28-4 0-12 28-4 38 12 36 34L46 40C52-4 34-28 0-22z" fill="#26222F" stroke="#26222F" stroke-width="4" stroke-linejoin="round"/>',
     ),
@@ -49,14 +52,16 @@ const monsterSubcultures = [
         '<ellipse cx="-18" cy="0" rx="19.5" ry="18.5" fill="#6B4A72"/><ellipse cx="18" cy="0" rx="19.5" ry="18.5" fill="#6B4A72"/>',
     underLip:
         '<path d="M-16-1C-8-10-4-8 0-5 4-8 8-10 16-1 9 10-9 10-16-1z" fill="#8E2F55" stroke="#8E2F55" stroke-width="3" stroke-linejoin="round"/>',
+    hasNecklace: true,
     neck:
-        '<path d="M-46 0Q0 26 46 0" fill="none" stroke="#26222F" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 18V40M-7 25H7" fill="none" stroke="#C9D2DE" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+        '<path d="M-50 0Q0 26 50 0" fill="none" stroke="#26222F" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 18V40M-7 25H7" fill="none" stroke="#C9D2DE" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
   ),
   MonsterLegend(
     id: 'hippie',
     hair: MonsterHat(
       height: 24,
       dip: 8,
+      fall: 46,
       body:
           '<path d="M0-20C-34-28-54-4-46 46L-34 42C-38 14-26-6 0-14 26-6 38 14 34 42L46 46C54-4 34-28 0-20z" fill="#A8642F" stroke="#A8642F" stroke-width="4" stroke-linejoin="round"/><path d="M-42 6Q0-12 42 6" fill="none" stroke="#5FC24F" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-5" r="6" fill="#FBF7EE"/><circle cx="0" cy="-5" r="2.5" fill="#F9D94C"/>',
     ),
@@ -66,14 +71,16 @@ const monsterSubcultures = [
         '<path d="M-40-8C-58 14-54 66-52 92L-30 96H30L52 92C54 66 58 14 40-8z" fill="#8E5226" stroke="#8E5226" stroke-width="4" stroke-linejoin="round"/>',
     over:
         '<circle cx="-19" cy="0" r="18" fill="#F08FB4" fill-opacity=".5" stroke="#8E3F66" stroke-width="3.6"/><circle cx="19" cy="0" r="18" fill="#F08FB4" fill-opacity=".5" stroke="#8E3F66" stroke-width="3.6"/><path d="M-1-2Q0-4 1-2" fill="none" stroke="#8E3F66" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    hasNecklace: true,
     neck:
-        '<path d="M-40 4Q0 38 40 4" fill="none" stroke="#7A4F2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="34" r="11" fill="#FBF7EE"/><circle cx="0" cy="34" r="9.5" fill="none" stroke="#3A7F5A" stroke-width="3"/><path d="M0 25V43M0 34l-6 6M0 34l6 6" fill="none" stroke="#3A7F5A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+        '<path d="M-48 0Q0 40 48 0" fill="none" stroke="#7A4F2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="34" r="11" fill="#FBF7EE"/><circle cx="0" cy="34" r="9.5" fill="none" stroke="#3A7F5A" stroke-width="3"/><path d="M0 25V43M0 34l-6 6M0 34l6 6" fill="none" stroke="#3A7F5A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
   ),
   MonsterLegend(
     id: 'metal',
     hair: MonsterHat(
       height: 30,
       dip: 7,
+      fall: 52,
       body:
           '<path d="M-2-28C-38-34-56-4-48 52L-38 46C-42 16-30-2-6-16 24-6 40 14 37 46L48 52C56-4 36-36-2-28z" fill="#6B3F24" stroke="#6B3F24" stroke-width="4" stroke-linejoin="round"/>',
     ),
@@ -129,14 +136,16 @@ const monsterSubcultures = [
     item: 19,
     over:
         '<path d="M-38-13H38Q42 14 22 15 8 15 0 5-8 15-22 15-42 14-38-13z" fill="#5B2FC2" stroke="#5B2FC2" stroke-width="4" stroke-linejoin="round"/><path d="M-28-6L-18 7M-16-6L-10 2M12-6L22 7" fill="none" stroke="#F9A8E4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+    hasNecklace: true,
     neck:
-        '<circle cx="-40" cy="12.389413988657845" r="6" fill="#F9D94C"/><circle cx="-27" cy="19.79867674858223" r="6" fill="#FF5FA2"/><circle cx="-13" cy="24.562381852551987" r="6" fill="#35D6C0"/><circle cx="0" cy="26.0" r="6" fill="#F9D94C"/><circle cx="13" cy="24.562381852551987" r="6" fill="#FF5FA2"/><circle cx="27" cy="19.79867674858223" r="6" fill="#35D6C0"/><circle cx="40" cy="12.389413988657845" r="6" fill="#F9D94C"/>',
+        '<path d="M-48 0Q0 40 48 0" fill="none" stroke="#5B2FC2" stroke-width="3"/><circle cx="-44" cy="3.2" r="5.6" fill="#F9D94C"/><circle cx="-33" cy="10.5" r="5.6" fill="#FF5FA2"/><circle cx="-22" cy="15.8" r="5.6" fill="#35D6C0"/><circle cx="-11" cy="18.9" r="5.6" fill="#F9D94C"/><circle cx="0" cy="20.0" r="5.6" fill="#FF5FA2"/><circle cx="11" cy="18.9" r="5.6" fill="#35D6C0"/><circle cx="22" cy="15.8" r="5.6" fill="#F9D94C"/><circle cx="33" cy="10.5" r="5.6" fill="#FF5FA2"/><circle cx="44" cy="3.2" r="5.6" fill="#35D6C0"/>',
   ),
   MonsterLegend(
     id: 'otaku',
     hair: MonsterHat(
       height: 52,
       dip: 9,
+      fall: 30,
       body:
           '<path d="M-40-8L-38-48-14-26zM40-8L38-48 14-26z" fill="#26222F" stroke="#26222F" stroke-width="4" stroke-linejoin="round"/><path d="M-34-20L-33-38-21-27zM34-20L33-38 21-27z" fill="#FF9FC2" stroke="#FF9FC2" stroke-width="2" stroke-linejoin="round"/><path d="M-42 30C-50-10-32-28 0-28 32-28 50-10 42 30L34 4 24 12 14-4 4 12-6-4-16 12-26-2-34 6z" fill="#FF8AB8" stroke="#FF8AB8" stroke-width="4" stroke-linejoin="round"/><path d="M-26-14Q-12-22 4-20" fill="none" stroke="#FFC2DA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
     ),

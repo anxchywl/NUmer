@@ -7,16 +7,11 @@ String drawBook(MonsterFrame frame, MonsterArms arms) {
   final reach = mirrored(
     (side) => arms.limb(
       side,
-      '${arms.curve(side, const [(20, 18), (12, 38)])} ${100 + side * 34} 180',
+      '${arms.curve(side, const [(22, 16), (20, 36)])} ${100 + side * 47} 181',
     ),
   );
   final hands = mirrored(
-    (side) => place(
-      100 + side * 32,
-      175,
-      drawSideHand(frame.traits.gripOf(side)),
-      side: side,
-    ),
+    (side) => place(100 + side * 40, 176, sideHand, side: side),
   );
   final thing = frame.traits.hasLaptop
       ? _laptop(frame.traits.seed.isOdd ? '#F0C95A' : pinkColour)

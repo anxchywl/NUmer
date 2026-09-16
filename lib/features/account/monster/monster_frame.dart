@@ -1,8 +1,14 @@
+import 'dart:math' as math;
+
 import 'data/monster_kind.dart';
 import 'monster_clock.dart';
 import 'monster_markup.dart';
 import 'monster_outline.dart';
 import 'monster_traits.dart';
+
+const _scarfDepth = 23.0;
+const _necklaceDepth = 15.0;
+const _necklaceRise = 6.0;
 
 // the measures every part of one monster is cut to
 class MonsterFrame {
@@ -63,7 +69,33 @@ class MonsterFrame {
       .toList();
 
   late final double neckWidth = outline.widthAt(kind.neckY);
-  late final double shoulder = outline.widthAt(kind.shoulderY) - 8;
+
+  bool get hasScarf => traits.clothes == 1 && !hasHelmet && !hidesNeck;
+
+  // a chain, a tie or beads go round the neck and end behind it
+  late final bool hasNecklace =
+      !hasHelmet &&
+      (const [2, 3, 9].contains(traits.clothes) && !hidesNeck ||
+          (traits.legend?.hasNecklace ?? false));
+  late final double necklaceY = kind.neckY - _necklaceRise;
+  late final double necklaceWidth = outline.widthAt(necklaceY);
+
+  // the arms leave the body below what is worn round the neck, not out of it
+  late final double shoulderY = math.max(
+    kind.shoulderY,
+    hasScarf
+        ? kind.neckY + _scarfDepth
+        : hasNecklace
+        ? kind.neckY + _necklaceDepth
+        : 0,
+  );
+  late final double shoulder = outline.widthAt(shoulderY) - 8;
+
+  // round the neck, its ends are cut where the body ends
+  String necklace(num hang) =>
+      'M${r1(98 - necklaceWidth)} ${r1(necklaceY)}'
+      'Q100 ${r1(necklaceY + hang)} '
+      '${r1(102 + necklaceWidth)} ${r1(necklaceY)}';
 
   // across the neck, wider by the first and hanging by the second
   String neckline(num wider, num hang) =>

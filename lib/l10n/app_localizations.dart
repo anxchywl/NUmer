@@ -1684,16 +1684,10 @@ abstract class AppLocalizations {
   /// **'Could not save profile. Please try again.'**
   String get couldNotSaveProfile;
 
-  /// No description provided for @nameLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Name'**
-  String get nameLabel;
-
   /// No description provided for @nameHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter your name'**
+  /// **'Name'**
   String get nameHint;
 
   /// No description provided for @nameRequired.
@@ -1702,16 +1696,10 @@ abstract class AppLocalizations {
   /// **'Name is required'**
   String get nameRequired;
 
-  /// No description provided for @majorLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Major'**
-  String get majorLabel;
-
   /// No description provided for @majorHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter your major'**
+  /// **'Major'**
   String get majorHint;
 
   /// No description provided for @majorRequired.
@@ -1720,28 +1708,16 @@ abstract class AppLocalizations {
   /// **'Major is required'**
   String get majorRequired;
 
-  /// No description provided for @contactLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'How to contact you'**
-  String get contactLabel;
-
   /// No description provided for @contactHint.
   ///
   /// In en, this message translates to:
-  /// **'Phone or Telegram username'**
+  /// **'Phone or Telegram'**
   String get contactHint;
-
-  /// No description provided for @personalGoalLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Personal goal'**
-  String get personalGoalLabel;
 
   /// No description provided for @personalGoalHint.
   ///
   /// In en, this message translates to:
-  /// **'What you want to achieve'**
+  /// **'Personal goal'**
   String get personalGoalHint;
 
   /// No description provided for @photoLibraryUnavailable.
@@ -4629,6 +4605,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Completed'**
   String get courseCompleted;
+
+  /// No description provided for @courseCompletedWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed, {percent}%'**
+  String courseCompletedWith(String percent);
 
   /// No description provided for @courseInProgress.
   ///

@@ -31,7 +31,7 @@ const _confetti = [
 
 // how much of the height is left for the figure
 double roomOf(MonsterPlace place) => switch (place) {
-  MonsterPlace.rain => 146,
+  MonsterPlace.rain => 137,
   MonsterPlace.shower => 156,
   _ => 178,
 };
@@ -43,8 +43,8 @@ MonsterSurroundings drawSurroundings(MonsterFrame frame) =>
       MonsterPlace.none => (back: '', front: ''),
       MonsterPlace.police => (back: _heights, front: _flash(frame)),
       MonsterPlace.rain => (
-        back: _rain(const [44, 78, 142]),
-        front: _rain(const [60, 132]) + outlined(cloud(100, 26)),
+        back: _rain(const [84, 98, 112]),
+        front: _rain(const [72, 126]) + outlined(_cloud),
       ),
       MonsterPlace.papers => (back: _papers, front: ''),
       MonsterPlace.snow => (
@@ -97,12 +97,7 @@ MonsterFront drawPlacard(MonsterFrame frame, MonsterArms arms) {
     ),
   );
   final hands = mirrored(
-    (side) => place(
-      100 + side * 48,
-      172,
-      drawSideHand(frame.traits.gripOf(side)),
-      side: side,
-    ),
+    (side) => place(100 + side * 48, 172, sideHand, side: side),
   );
   final board =
       pill(52, 147, 96, 45, '#2F2B3D', 4) +
@@ -113,19 +108,20 @@ MonsterFront drawPlacard(MonsterFrame frame, MonsterArms arms) {
   return (body: '$reach${outlined(board)}$text$hands', act: null);
 }
 
-String cloud(num x, num y) => place(
-  x,
-  y,
+// all of it inside the round picture, with air over the tallest head
+final _cloud = place(
+  100,
+  26,
   dot(-18, 4, 13, '#7C8499') +
       dot(16, 5, 12, '#7C8499') +
       dot(-3, -4, 17, '#8F97AB') +
       pill(-30, 3, 58, 15, '#8F97AB', 7.5),
-  scale: 1.7,
+  scale: 1.02,
 );
 
 String _rain(List<int> places) => [
   for (final (i, x) in places.indexed)
-    '<g>${loop('translate', '$x 46;${x - 10} ${r1(96 + _reach(x - 105))}', .9, (i * 5 + x) % 9 * .1)}'
+    '<g>${loop('translate', '$x 34;${x - 10} ${r1(96 + _reach(x - 105))}', .9, (i * 5 + x) % 9 * .1)}'
         '${line('M0 0l-1.6 12', '#6FB0EA', 4)}</g>',
 ].join();
 

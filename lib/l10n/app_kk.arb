@@ -397,16 +397,12 @@
   "customPhotosUnavailable": "Пайдаланушы фотолары уақытша қолжетімсіз.",
   "unableToPickImage": "Сол суретті таңдау мүмкін болмады.",
   "couldNotSaveProfile": "Профильді сақтау мүмкін болмады. Қайталап көріңіз.",
-  "nameLabel": "Аты",
-  "nameHint": "Атыңызды енгізіңіз",
+  "nameHint": "Аты",
   "nameRequired": "Аты міндетті",
-  "majorLabel": "Мамандығы",
-  "majorHint": "Мамандығыңызды енгізіңіз",
+  "majorHint": "Мамандығы",
   "majorRequired": "Мамандық міндетті",
-  "contactLabel": "Қалай байланысуға болады",
-  "contactHint": "Телефон немесе Telegram никі",
-  "personalGoalLabel": "Жеке мақсат",
-  "personalGoalHint": "Неге жеткіңіз келеді",
+  "contactHint": "Телефон немесе Telegram",
+  "personalGoalHint": "Жеке мақсат",
   "photoLibraryUnavailable": "Фотокітапхана қолжетімсіз",
   "saved": "Сақталды",
   "done": "Дайын",
@@ -1616,6 +1612,14 @@
   "leavePrivateGroupMessage": "Қайту үшін шақыру керек болады.",
   "groupDeleted": "Топ жойылды",
   "courseCompleted": "Аяқталған",
+  "courseCompletedWith": "Аяқталған, {percent}%",
+  "@courseCompletedWith": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "courseInProgress": "Оқылуда",
   "courseNoGrade": "Баға жоқ",
   "courseGrade": "Баға",

@@ -861,34 +861,22 @@ class AppLocalizationsKk extends AppLocalizations {
       'Профильді сақтау мүмкін болмады. Қайталап көріңіз.';
 
   @override
-  String get nameLabel => 'Аты';
-
-  @override
-  String get nameHint => 'Атыңызды енгізіңіз';
+  String get nameHint => 'Аты';
 
   @override
   String get nameRequired => 'Аты міндетті';
 
   @override
-  String get majorLabel => 'Мамандығы';
-
-  @override
-  String get majorHint => 'Мамандығыңызды енгізіңіз';
+  String get majorHint => 'Мамандығы';
 
   @override
   String get majorRequired => 'Мамандық міндетті';
 
   @override
-  String get contactLabel => 'Қалай байланысуға болады';
+  String get contactHint => 'Телефон немесе Telegram';
 
   @override
-  String get contactHint => 'Телефон немесе Telegram никі';
-
-  @override
-  String get personalGoalLabel => 'Жеке мақсат';
-
-  @override
-  String get personalGoalHint => 'Неге жеткіңіз келеді';
+  String get personalGoalHint => 'Жеке мақсат';
 
   @override
   String get photoLibraryUnavailable => 'Фотокітапхана қолжетімсіз';
@@ -2667,6 +2655,11 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get courseCompleted => 'Аяқталған';
+
+  @override
+  String courseCompletedWith(String percent) {
+    return 'Аяқталған, $percent%';
+  }
 
   @override
   String get courseInProgress => 'Оқылуда';

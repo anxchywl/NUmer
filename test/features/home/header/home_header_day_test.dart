@@ -18,7 +18,7 @@ void main() {
       ..clock = () => now;
     await home.pump(tester);
     expect(find.textContaining('3'), findsOneWidget);
-    expect(find.text('Studied today'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Studied today')), findsOneWidget);
 
     now = DateTime(2026, 12, 4);
     home.studiedToday = false;
@@ -26,7 +26,7 @@ void main() {
     await tester.pump();
     expect(find.textContaining('4'), findsOneWidget);
     expect(find.textContaining('3'), findsNothing);
-    expect(find.text('Studied today'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Studied today')), findsNothing);
     expect(state.dayRefreshes, 1);
 
     now = DateTime(2026, 12, 6, 9);
@@ -39,7 +39,7 @@ void main() {
     }
     await tester.pump();
     expect(find.textContaining('6'), findsOneWidget);
-    expect(find.text('Studied today'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Studied today')), findsOneWidget);
   });
 
   testWidgets('the buttons stay on a screen without a status bar', (

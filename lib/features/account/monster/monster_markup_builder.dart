@@ -31,7 +31,7 @@ MonsterMarkup buildMonster(MonsterTraits traits, {required bool isLive}) {
   // headphones push a perched hat off
   final crown = wearsHeadphones(frame) && frame.hat != null ? '' : head.crown;
   final figure =
-      '$body${outlined(worn)}${outlined(_neck(frame))}<g>${mouth.nod}$face</g>${outlined(crown)}'
+      '$body${_worn(frame, worn)}<g>${mouth.nod}$face</g>${outlined(crown)}'
       '${frame.hasHelmet ? _helmet : ''}${front.body}${mouth.overCup}';
   final (:back, front: over) = drawSurroundings(frame);
   final world = event.isLight ? event.world : outlined(event.world);
@@ -63,9 +63,7 @@ String _body(MonsterFrame frame, MonsterHeadwear head, String suit) {
       'stroke="$inkColour" stroke-width="$_lineWidth" '
       'stroke-linejoin="round"/>${fill(d, '{1}')}<g clip-path="url(#b)">'
       '<path d="$d" fill="{0}" transform="translate(-3.5 -2)"/>'
-      '${drawMarks(frame)}${frame.kind.front}${head.shade}'
-      '<path d="${frame.neckline(4, 20)}" fill="none" stroke="#14101F" '
-      'stroke-opacity=".16" stroke-width="13"/>$suit</g>';
+      '${drawMarks(frame)}${frame.kind.front}${head.shade}$suit</g>';
 }
 
 String _face(MonsterFrame frame, MonsterEvent event, String lips) {
@@ -83,12 +81,17 @@ String _face(MonsterFrame frame, MonsterEvent event, String lips) {
       '${outlined(frame.kind.over)}';
 }
 
-String _neck(MonsterFrame frame) => place(
-  100,
-  frame.kind.neckY,
-  frame.traits.legend?.neck ?? '',
-  scale: frame.neckWidth / 46,
-);
+String _worn(MonsterFrame frame, String worn) {
+  final hasNecklace = frame.hasNecklace;
+  final neck = place(
+    100,
+    hasNecklace ? frame.necklaceY : frame.kind.neckY,
+    frame.traits.legend?.neck ?? '',
+    scale: (hasNecklace ? frame.necklaceWidth : frame.neckWidth) / 46,
+  );
+  final all = outlined(worn) + outlined(neck);
+  return hasNecklace ? '<g clip-path="url(#b)">$all</g>' : all;
+}
 
 String _towardsHand(MonsterFrame frame) {
   const away = '0 0';

@@ -44,7 +44,7 @@ class CourseResult {
   // null when the letter carries no weight in the gpa
   final double? points;
 
-  // the final letter was given, so the course takes no more study time
+  // the final letter was given or everything is marked, so it takes no more study time
   final bool isCompleted;
 
   // a letter was picked, one that comes from marked work alone was not
@@ -57,6 +57,11 @@ class CourseResult {
 
   // marked work decides which letter with points it is
   bool get hasMarks => percentage != null;
+
+  // full marks give the letter with points themselves, there is nothing to take away
+  bool get canLoseLetter =>
+      isChosen &&
+      (work.isEmpty ? !isCompleted : points == null || !isFullyMarked(work));
 
   final int? colorValue;
 
@@ -223,8 +228,11 @@ class GradesOverview {
   );
 }
 
-bool _isCompleted(gradus.Course course) =>
-    course.grade != null && !openLetters.contains(course.grade!.letter);
+// marks count as final wherever they came from, a stored letter is not needed
+bool _isCompleted(gradus.Course course) => switch (course.grade) {
+  null => isFullyMarked(workOf(course)),
+  final grade => !openLetters.contains(grade.letter),
+};
 
 SemesterResult _semester(
   gradus.Semester semester,

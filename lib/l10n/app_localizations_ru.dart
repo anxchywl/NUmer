@@ -864,34 +864,22 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось сохранить профиль. Пожалуйста, попробуйте снова.';
 
   @override
-  String get nameLabel => 'Имя';
-
-  @override
-  String get nameHint => 'Введите имя';
+  String get nameHint => 'Имя';
 
   @override
   String get nameRequired => 'Имя обязательно';
 
   @override
-  String get majorLabel => 'Специальность';
-
-  @override
-  String get majorHint => 'Введите специальность';
+  String get majorHint => 'Специальность';
 
   @override
   String get majorRequired => 'Специальность обязательна';
 
   @override
-  String get contactLabel => 'Как с вами связаться';
+  String get contactHint => 'Телефон или Telegram';
 
   @override
-  String get contactHint => 'Телефон или ник в Telegram';
-
-  @override
-  String get personalGoalLabel => 'Личная цель';
-
-  @override
-  String get personalGoalHint => 'Чего вы хотите достичь';
+  String get personalGoalHint => 'Личная цель';
 
   @override
   String get photoLibraryUnavailable => 'Библиотека фото недоступна';
@@ -2762,6 +2750,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get courseCompleted => 'Завершён';
+
+  @override
+  String courseCompletedWith(String percent) {
+    return 'Завершён, $percent%';
+  }
 
   @override
   String get courseInProgress => 'В процессе';

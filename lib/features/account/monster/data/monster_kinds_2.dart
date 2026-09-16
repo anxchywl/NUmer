@@ -92,6 +92,7 @@ const monsterKinds2 = [
     peak: 30,
     hasFixedPeak: true,
     hasMarks: true,
+    hasBigEars: true,
     back:
         '<circle cx="52" cy="66" r="25" fill="{0}"/><circle cx="50" cy="68" r="15" fill="{2}"/><circle cx="148" cy="66" r="25" fill="{0}"/><circle cx="150" cy="68" r="15" fill="{2}"/>',
     over:
@@ -126,6 +127,7 @@ const monsterKinds2 = [
     head: MonsterHead.bare,
     hasNose: true,
     hasMarks: true,
+    hasBigEars: true,
     back:
         '<g transform="translate(87 60) scale(-1 1)"><path d="M0 0C-2-20 4-30 14-46M2-22Q14-22 20-32M6-34Q-2-40-2-48" fill="none" stroke="#E9BE84" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(64 72) rotate(-48)"><ellipse cx="0" cy="-26" rx="12" ry="32" fill="{0}"/><ellipse cx="0" cy="-24" rx="6" ry="22" fill="{2}"/></g><g transform="translate(113 60) scale(1 1)"><path d="M0 0C-2-20 4-30 14-46M2-22Q14-22 20-32M6-34Q-2-40-2-48" fill="none" stroke="#E9BE84" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(136 72) rotate(48)"><ellipse cx="0" cy="-26" rx="12" ry="32" fill="{0}"/><ellipse cx="0" cy="-24" rx="6" ry="22" fill="{2}"/></g>',
   ),
@@ -206,6 +208,7 @@ const monsterKinds2 = [
     peak: 20,
     hasFixedPeak: true,
     hasMarks: true,
+    hasBigEars: true,
     back:
         '<g transform="translate(62 72) rotate(-74)"><ellipse cx="0" cy="-16" rx="11" ry="22" fill="{0}"/><ellipse cx="0" cy="-14" rx="6.1" ry="15" fill="{2}"/></g><g transform="translate(138 72) rotate(74)"><ellipse cx="0" cy="-16" rx="11" ry="22" fill="{0}"/><ellipse cx="0" cy="-14" rx="6.1" ry="15" fill="{2}"/></g><g transform="translate(76 54) scale(-1 1)"><path d="M-7 4C-6-8 2-18 14-22 14-10 10 0 6 6z" fill="#FFE9BF" stroke="#FFE9BF" stroke-width="5" stroke-linejoin="round"/></g><g transform="translate(124 54) scale(1 1)"><path d="M-7 4C-6-8 2-18 14-22 14-10 10 0 6 6z" fill="#FFE9BF" stroke="#FFE9BF" stroke-width="5" stroke-linejoin="round"/></g>',
     front:
@@ -241,6 +244,7 @@ const monsterKinds2 = [
     peak: 26,
     hasFixedPeak: true,
     hasMarks: true,
+    hasBigEars: true,
     back:
         '<circle cx="49" cy="88" r="19" fill="{1}"/><circle cx="50" cy="87" r="18" fill="{0}"/><circle cx="49" cy="87" r="10" fill="{2}"/><circle cx="151" cy="88" r="19" fill="{1}"/><circle cx="150" cy="87" r="18" fill="{0}"/><circle cx="151" cy="87" r="10" fill="{2}"/><g transform="translate(100 50) rotate(8)"><path d="M-7 6L0 -12 7 6z" fill="{0}" stroke="{0}" stroke-width="6" stroke-linejoin="round"/></g>',
     front:
@@ -255,6 +259,7 @@ const monsterKinds2 = [
     peak: 14,
     hasFixedPeak: true,
     hasNose: true,
+    hasBigEars: true,
     back:
         '<circle cx="57" cy="56" r="31" fill="{1}"/><circle cx="58" cy="55" r="30" fill="{0}"/><circle cx="57" cy="56" r="20" fill="#D9707A"/><circle cx="143" cy="56" r="31" fill="{1}"/><circle cx="142" cy="55" r="30" fill="{0}"/><circle cx="143" cy="56" r="20" fill="#D9707A"/>',
     over:

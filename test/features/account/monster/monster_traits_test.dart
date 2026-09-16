@@ -19,10 +19,10 @@ void main() {
   test('a saved number keeps its character', () {
     expect(monsterCount, 129024000000000);
     expect([0, 1234567, 9876543210, monsterCount - 1].map(_printOf), const [
-      699630037,
-      156253164,
-      415372280,
-      994369280,
+      280887033,
+      761770470,
+      883187541,
+      606885386,
     ]);
   });
 

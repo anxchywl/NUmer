@@ -26,6 +26,7 @@ class MonsterKind {
     this.isPlain = false,
     this.isBusy = false,
     this.hasMarks = false,
+    this.hasBigEars = false,
     this.tones,
     this.back = '',
     this.backUnderHat,
@@ -59,6 +60,9 @@ class MonsterKind {
   final bool isBusy;
   final bool hasMarks;
 
+  // big enough to stand out from under a wig
+  final bool hasBigEars;
+
   // skin, shade, belly and dark, when it cannot be any colour
   final String? tones;
   final String back;
@@ -75,6 +79,7 @@ class MonsterHat {
     required this.body,
     this.brim,
     this.edge = 0,
+    this.fall = 0,
     this.isPerched = false,
     this.isSmall = false,
   });
@@ -90,6 +95,9 @@ class MonsterHat {
 
   // how far under the brim line the head may stop
   final double edge;
+
+  // how far long hair hangs under the brim line, it is as wide as the face there
+  final double fall;
   final bool isPerched;
   final bool isSmall;
 }
@@ -109,6 +117,7 @@ class MonsterLegend {
     this.lip = '',
     this.over = '',
     this.neck = '',
+    this.hasNecklace = false,
   });
 
   final String id;
@@ -127,6 +136,9 @@ class MonsterLegend {
   final String lip;
   final String over;
   final String neck;
+
+  // the neck goes round the body and ends behind it
+  final bool hasNecklace;
 }
 
 // round a handle, round a cup from its side, or under something flat
