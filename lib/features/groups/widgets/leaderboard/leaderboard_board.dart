@@ -16,6 +16,7 @@ class LeaderboardBoard extends StatelessWidget {
     required this.groupId,
     required this.members,
     required this.uid,
+    required this.hasNudges,
     required this.onOpen,
   });
 
@@ -24,6 +25,7 @@ class LeaderboardBoard extends StatelessWidget {
   // ranked
   final List<MemberStudyData> members;
   final String uid;
+  final bool hasNudges;
   final ValueChanged<MemberStudyData> onOpen;
 
   @override
@@ -61,6 +63,7 @@ class LeaderboardBoard extends StatelessWidget {
                   index: index,
                   layout: layout,
                   isYou: member.userId == uid,
+                  hasNudges: hasNudges,
                   onTap: () => onOpen(member),
                 ),
             ],

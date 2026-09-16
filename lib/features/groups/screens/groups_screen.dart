@@ -128,8 +128,8 @@ class _GroupsScreenState extends State<GroupsScreen> {
             ? null
             : ArrivalPiece(order: 0, child: GroupTitle(group: group)),
         actions: [
-          if (group != null && GroupInviteAction.isAllowed(first, group))
-            GroupInviteAction(group: group),
+          if (group != null && group.mayInvite(isAdmin: first.isAdmin))
+            GroupInviteAction(group: group, isAdmin: first.isAdmin),
         ],
       );
     },
@@ -162,8 +162,8 @@ class _GroupsScreenState extends State<GroupsScreen> {
                     ),
                   ),
                 ),
-                if (GroupInviteAction.isAllowed(membership, group))
-                  GroupInviteAction(group: group),
+                if (group.mayInvite(isAdmin: membership.isAdmin))
+                  GroupInviteAction(group: group, isAdmin: membership.isAdmin),
               ],
             ),
           GroupBody(group: snapshot, uid: uid, onRetry: retry),

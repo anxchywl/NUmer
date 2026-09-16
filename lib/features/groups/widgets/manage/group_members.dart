@@ -72,22 +72,36 @@ class _GroupMembersState extends State<GroupMembers> {
 
   Future<void> _changeRole(GroupMember member) {
     final l10n = AppLocalizations.of(context)!;
-    final (groupId, memberId) = (widget.group.id, member.userId);
-    return member.role == GroupRole.admin
-        ? _change(
-            memberId,
-            (service) =>
-                service.demoteToMember(groupId: groupId, memberId: memberId),
-            done: l10n.adminDemoted,
-            failed: l10n.failedToDemote,
-          )
-        : _change(
-            memberId,
-            (service) =>
-                service.promoteToAdmin(groupId: groupId, memberId: memberId),
-            done: l10n.memberPromoted,
-            failed: l10n.failedToPromote,
-          );
+    final wasAdmin = member.role == GroupRole.admin;
+    return _change(
+      member.userId,
+      (service) => service.setRole(
+        groupId: widget.group.id,
+        memberId: member.userId,
+        role: wasAdmin ? GroupRole.member : GroupRole.admin,
+      ),
+      done: wasAdmin ? l10n.adminDemoted : l10n.memberPromoted,
+      failed: wasAdmin ? l10n.failedToDemote : l10n.failedToPromote,
+    );
+  }
+
+  Future<void> _makeOwner(GroupMember member) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showNumerConfirm(
+      context,
+      title: l10n.makeOwnerTitle,
+      body: l10n.makeOwnerMessage,
+      confirmLabel: l10n.makeOwner,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    await _change(
+      member.userId,
+      (service) =>
+          service.makeOwner(groupId: widget.group.id, memberId: member.userId),
+      done: l10n.ownerChanged,
+      failed: l10n.failedToMakeOwner,
+    );
   }
 
   Future<void> _remove(GroupMember member) async {
@@ -187,6 +201,7 @@ class _GroupMembersState extends State<GroupMembers> {
     final isMemberAdmin = member.role == GroupRole.admin;
     final isMemberOwner = member.userId == widget.group.createdBy;
     final isYou = member.userId == widget.uid;
+    final actions = _actions(l10n, member);
     return UserProfileTile(
       key: ValueKey(member.userId),
       userId: member.userId,
@@ -196,9 +211,10 @@ class _GroupMembersState extends State<GroupMembers> {
         (true, _, _) => l10n.youMember,
         (_, true, _) => l10n.owner,
         (_, _, true) => l10n.admin,
-        _ => null,
+        // the way to change it has to be seen
+        _ => actions.isEmpty ? null : l10n.member,
       },
-      actions: _actions(l10n, member),
+      actions: actions,
     );
   }
 
@@ -215,6 +231,12 @@ class _GroupMembersState extends State<GroupMembers> {
           label: isMemberAdmin ? l10n.removeAdmin : l10n.makeAdmin,
           isRemoval: false,
           run: () => _changeRole(member),
+        ),
+      if (canChange && _isOwner)
+        (
+          label: l10n.makeOwner,
+          isRemoval: false,
+          run: () => _makeOwner(member),
         ),
       if (canChange)
         (label: l10n.removeMember, isRemoval: true, run: () => _remove(member)),

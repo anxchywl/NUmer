@@ -31,6 +31,7 @@ class LeaderboardPlace extends StatefulWidget {
     required this.index,
     required this.layout,
     required this.isYou,
+    required this.hasNudges,
     required this.onTap,
   });
 
@@ -41,6 +42,7 @@ class LeaderboardPlace extends StatefulWidget {
   final int index;
   final SpotLayout layout;
   final bool isYou;
+  final bool hasNudges;
   final VoidCallback onTap;
 
   @override
@@ -117,7 +119,7 @@ class _LeaderboardPlaceState extends State<LeaderboardPlace>
     );
     final caption = PlaceCaption(name: name, seconds: member.studyTimeSeconds);
     final light = isStudying ? const StudyingLight() : null;
-    final finger = widget.isYou
+    final finger = widget.isYou || !widget.hasNudges
         ? null
         : MemberNudge(
             groupId: widget.groupId,

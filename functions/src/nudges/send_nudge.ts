@@ -64,6 +64,9 @@ export const sendNudge = functions.https.onCall(async (data, context) => {
   if (!senderMembershipSnap.exists || !targetMembershipSnap.exists) {
     throw new functions.https.HttpsError('permission-denied', 'Both users must be members of this group.');
   }
+  if (groupSnap.data()?.nudges === false) {
+    throw new functions.https.HttpsError('failed-precondition', 'Nudges are off in this group.');
+  }
   if (!targetProfileSnap.exists) {
     throw new functions.https.HttpsError('not-found', 'Target profile not found.');
   }

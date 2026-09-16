@@ -6,6 +6,7 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/navigation/tab_order.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/mode_switch.dart';
+import 'package:numer_app/shared/widgets/switch_row.dart';
 
 import '../../data/avatar_motion.dart';
 import '../accent_color_picker.dart';
@@ -13,7 +14,6 @@ import 'alerts_step.dart';
 import 'choice_step.dart';
 import 'settings_panel.dart';
 import 'settings_step.dart';
-import 'settings_switch_row.dart';
 
 const _languages = [('en', 'English'), ('ru', 'Русский'), ('kk', 'Қазақша')];
 
@@ -113,7 +113,7 @@ class LookStep extends StatelessWidget {
         const SizedBox(height: NumerSpace.md),
         const AccentColorPicker(),
         const SizedBox(height: NumerSpace.sm),
-        SettingsSwitchRow(
+        SwitchRow(
           title: l10n.avatarAnimations,
           isOn: motion.isOn,
           onChanged: motion.set,

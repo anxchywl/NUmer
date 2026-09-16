@@ -54,6 +54,7 @@ class GroupWatch extends ChangeNotifier {
   bool _failed = false;
   String? _groupId;
   String _name = '';
+  bool _hasNudges = true;
   GroupStatistics? _stats;
 
   // your time as stored here, only while the server does not list you
@@ -76,6 +77,7 @@ class GroupWatch extends ChangeNotifier {
         uid: uid,
         now: _now(),
         ownSeconds: _ownSeconds,
+        hasNudges: _hasNudges,
       );
     }
     return _failed
@@ -155,6 +157,7 @@ class GroupWatch extends ChangeNotifier {
       _leaveGroup();
       _groupId = groupId;
       _name = '';
+      _hasNudges = true;
       _stats = null;
       _failed = false;
       _retries = 0;
@@ -173,6 +176,8 @@ class GroupWatch extends ChangeNotifier {
     void onError(Object _) => _onError(leave: _leaveGroup);
     _group = _groups.watchGroup(groupId).listen((group) {
       _name = group?.name ?? _name;
+      _hasNudges = group?.rules.nudges ?? _hasNudges;
+      _followNudgeTarget();
       notifyListeners();
     }, onError: onError);
     _statistics = _groups.watchGroupStatistics(groupId, _period).listen((

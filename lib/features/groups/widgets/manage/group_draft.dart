@@ -7,7 +7,8 @@ class GroupDraft extends ChangeNotifier {
   GroupDraft(this._group)
     : name = TextEditingController(text: _group.name),
       description = TextEditingController(text: _group.description),
-      _visibility = _group.visibility {
+      _visibility = _group.visibility,
+      _rules = _group.rules {
     name.addListener(notifyListeners);
     description.addListener(notifyListeners);
   }
@@ -16,6 +17,7 @@ class GroupDraft extends ChangeNotifier {
   final TextEditingController description;
   Group _group;
   GroupVisibility _visibility;
+  GroupRules _rules;
   bool _isSaving = false;
   bool _isDisposed = false;
 
@@ -26,6 +28,17 @@ class GroupDraft extends ChangeNotifier {
     notifyListeners();
   }
 
+  GroupRules get rules => _rules;
+
+  set rules(GroupRules value) {
+    _rules = value;
+    notifyListeners();
+  }
+
+  // the link members know has to go before they may not pass it on any more
+  bool get closesInvite =>
+      !_group.isPublic && _group.rules.membersInvite && !_rules.membersInvite;
+
   bool get isSaving => _isSaving;
 
   bool get isNameMissing => name.text.trim().isEmpty;
@@ -33,7 +46,8 @@ class GroupDraft extends ChangeNotifier {
   bool get isChanged =>
       name.text.trim() != _group.name ||
       description.text.trim() != _group.description ||
-      _visibility != _group.visibility;
+      _visibility != _group.visibility ||
+      _rules != _group.rules;
 
   // what somebody else saved shows up, unless it was edited here
   void follow(Group group) {
@@ -47,17 +61,29 @@ class GroupDraft extends ChangeNotifier {
       description.text = group.description;
     }
     if (_visibility == old.visibility) _visibility = group.visibility;
+    if (_rules == old.rules) _rules = group.rules;
     notifyListeners();
   }
 
   Future<void> save(
-    Future<void> Function(String name, String description, GroupVisibility)
+    Future<void> Function(
+      String name,
+      String description,
+      GroupVisibility visibility,
+      GroupRules? rules,
+    )
     write,
   ) async {
     _isSaving = true;
     notifyListeners();
     try {
-      await write(name.text.trim(), description.text.trim(), _visibility);
+      await write(
+        name.text.trim(),
+        description.text.trim(),
+        _visibility,
+        // only an owner may send them
+        _rules == _group.rules ? null : _rules,
+      );
     } finally {
       _isSaving = false;
       if (!_isDisposed) notifyListeners();

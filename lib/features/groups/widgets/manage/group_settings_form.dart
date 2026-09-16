@@ -5,6 +5,8 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/form_field.dart';
 import 'package:numer_app/shared/widgets/mode_switch.dart';
 import 'package:numer_app/shared/widgets/sheet_focus.dart';
+import 'package:numer_app/shared/widgets/spring_size.dart';
+import 'package:numer_app/shared/widgets/switch_row.dart';
 
 import '../../models/group.dart';
 import '../form/group_limits.dart';
@@ -14,17 +16,21 @@ import 'group_draft.dart';
 const _nameId = 'name';
 const _descriptionId = 'description';
 
-// name, description and visibility, read only for plain members
+// name, description and visibility, and for the owner what the others may do
 class GroupSettingsForm extends StatelessWidget {
   const GroupSettingsForm({
     super.key,
     required this.draft,
-    required this.isAdmin,
+    required this.canEdit,
+    required this.isOwner,
     required this.focus,
   });
 
   final GroupDraft draft;
-  final bool isAdmin;
+
+  // false reads only
+  final bool canEdit;
+  final bool isOwner;
   final NumerSheetFocusMode focus;
 
   @override
@@ -34,7 +40,7 @@ class GroupSettingsForm extends StatelessWidget {
   );
 
   Widget _fields(AppLocalizations l10n) {
-    final isOpen = isAdmin && !draft.isSaving;
+    final isOpen = canEdit && !draft.isSaving;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -58,7 +64,7 @@ class GroupSettingsForm extends StatelessWidget {
     enabled: isOpen,
     maxLength: maxGroupNameLength,
     capitalization: TextCapitalization.words,
-    error: isAdmin && draft.isNameMissing ? l10n.groupNameRequired : null,
+    error: canEdit && draft.isNameMissing ? l10n.groupNameRequired : null,
     focusNode: focus.nodeFor(_nameId),
     onSubmitted: () => focus.moveTo(_descriptionId),
   );
@@ -92,6 +98,44 @@ class GroupSettingsForm extends StatelessWidget {
           onSelect: (index) => draft.visibility = GroupVisibility.values[index],
         ),
       ),
+      if (isOwner)
+        IgnorePointer(
+          ignoring: !isOpen,
+          child: Padding(
+            padding: const EdgeInsets.only(top: NumerSpace.lg),
+            child: _rules(l10n),
+          ),
+        ),
     ],
   );
+
+  Widget _rules(AppLocalizations l10n) {
+    final rules = draft.rules;
+    return Column(
+      children: [
+        SwitchRow(
+          title: l10n.groupAdminsEdit,
+          isOn: rules.adminsEdit,
+          onChanged: (isOn) =>
+              draft.rules = draft.rules.copyWith(adminsEdit: isOn),
+        ),
+        // anybody finds a public group anyway
+        SpringSize(
+          child: draft.visibility == GroupVisibility.private
+              ? SwitchRow(
+                  title: l10n.groupMembersInvite,
+                  isOn: rules.membersInvite,
+                  onChanged: (isOn) =>
+                      draft.rules = draft.rules.copyWith(membersInvite: isOn),
+                )
+              : const SizedBox(width: double.infinity),
+        ),
+        SwitchRow(
+          title: l10n.groupNudges,
+          isOn: rules.nudges,
+          onChanged: (isOn) => draft.rules = draft.rules.copyWith(nudges: isOn),
+        ),
+      ],
+    );
+  }
 }

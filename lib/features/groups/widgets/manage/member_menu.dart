@@ -9,6 +9,10 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/shared/widgets/hold_menu_item.dart';
 
 const _height = 52.0;
+const _line = 44.0;
+
+// more words do not fit in one line of the pill
+const _inOneLine = 2;
 const _gap = 14.0;
 const _lift = 0.02;
 const _dim = 0.2;
@@ -102,6 +106,11 @@ class _MenuRoute extends PopupRoute<MemberAction> {
   final String dismissLabel;
   final Duration duration;
 
+  bool get _isColumn => actions.length > _inOneLine;
+
+  double get _pillHeight =>
+      _isColumn ? _height + _line * (actions.length - 1) : _height;
+
   @override
   Color? get barrierColor => scrim.withValues(alpha: _dim);
 
@@ -134,7 +143,7 @@ class _MenuRoute extends PopupRoute<MemberAction> {
     final screen = MediaQuery.sizeOf(context);
     final bottom = screen.height - MediaQuery.paddingOf(context).bottom;
     final lifted = row.inflate(_halo);
-    final isBelow = lifted.bottom + _gap + _height <= bottom;
+    final isBelow = lifted.bottom + _gap + _pillHeight <= bottom;
     return Stack(
       children: [
         Positioned.fromRect(
@@ -145,9 +154,9 @@ class _MenuRoute extends PopupRoute<MemberAction> {
           left: row.left,
           top: isBelow
               ? lifted.bottom + _gap
-              : max(0, lifted.top - _gap - _height),
+              : max(0, lifted.top - _gap - _pillHeight),
           width: row.width,
-          height: _height,
+          height: _pillHeight,
           child: Align(
             alignment: Alignment.centerLeft,
             child: FadeTransition(
@@ -191,30 +200,44 @@ class _MenuRoute extends PopupRoute<MemberAction> {
       explicitChildNodes: true,
       label: label,
       child: Container(
-        height: _height,
+        height: _pillHeight,
         padding: const EdgeInsets.all(NumerSpace.xs),
         decoration: BoxDecoration(
           color: scheme.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(NumerRadius.full),
+          borderRadius: BorderRadius.circular(
+            _isColumn ? NumerRadius.tile : NumerRadius.full,
+          ),
           boxShadow: NumerShadow.lift(scheme.shadow, 0.8),
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final (index, action) in actions.indexed) ...[
-                if (index > 0) const HoldMenuDivider(),
-                HoldMenuItem(
-                  label: action.label,
-                  color: action.isRemoval ? scheme.error : scheme.onSurface,
-                  onTap: () => Navigator.of(context).pop(action),
+          child: _isColumn
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final action in actions) _item(context, action),
+                  ],
+                )
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final (index, action) in actions.indexed) ...[
+                      if (index > 0) const HoldMenuDivider(),
+                      _item(context, action),
+                    ],
+                  ],
                 ),
-              ],
-            ],
-          ),
         ),
       ),
+    );
+  }
+
+  Widget _item(BuildContext context, MemberAction action) {
+    final scheme = Theme.of(context).colorScheme;
+    return HoldMenuItem(
+      label: action.label,
+      color: action.isRemoval ? scheme.error : scheme.onSurface,
+      onTap: () => Navigator.of(context).pop(action),
     );
   }
 }

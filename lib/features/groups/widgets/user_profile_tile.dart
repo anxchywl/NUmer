@@ -12,6 +12,7 @@ import 'manage/member_menu.dart';
 // a longer label breaks into lines and leaves the name its room
 const _labelRoom = 120.0;
 const _minHeight = 64.0;
+const _arrow = 20.0;
 
 // a tile that follows the public profile of a member
 class UserProfileTile extends StatefulWidget {
@@ -99,6 +100,12 @@ class _UserProfileTileState extends State<UserProfileTile>
                   style: context.text.label,
                 ),
               ),
+              if (widget.actions.isNotEmpty)
+                Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: _arrow,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
             ],
           ],
         ),

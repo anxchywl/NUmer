@@ -3,6 +3,7 @@ export { onGroupMemberDelete } from './groups/triggers';
 export { deleteGroupCallable, joinPrivateGroup } from './groups/callables';
 export { joinPublicGroup } from './groups/join_public';
 export { leaveGroup } from './groups/leave';
+export { makeGroupOwner } from './groups/owner';
 export { getGroupInvite, joinByInvite, previewGroupInvite, updateGroupInvite } from './groups/invites';
 export { onGroupWrite } from './groups/moderation';
 export { deleteAccountCallable } from './account/delete_account';

@@ -9,6 +9,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 import 'package:numer_app/shared/widgets/sheet_focus.dart';
 
+import '../data/group_invites.dart';
 import '../data/group_service.dart';
 import '../invites/invite_sheet.dart';
 import '../models/group.dart';
@@ -123,16 +124,20 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context)!;
     final service = context.read<GroupService>();
+    final invites = context.read<GroupInvites>();
+    final draft = _draft!;
     _focus.release();
     try {
-      await _draft!.save(
-        (name, description, visibility) => service.updateGroup(
+      await draft.save((name, description, visibility, rules) async {
+        if (draft.closesInvite) await invites.replace(widget.groupId);
+        await service.updateGroup(
           groupId: widget.groupId,
           name: name,
           description: description,
           visibility: visibility,
-        ),
-      );
+          rules: rules,
+        );
+      });
       if (mounted) showAppMessage(context, l10n.groupUpdated);
     } on Object {
       if (!mounted) return;
@@ -237,12 +242,13 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
     final isTyping = _focus.hidesChrome;
     final isAdmin = membership.isAdmin;
     final isOwner = group.createdBy == uid;
+    final canEdit = isOwner || isAdmin && group.rules.adminsEdit;
     final isAlone = (_memberCount ?? group.memberCount) <= 1;
     final end = isOwner && isAlone ? GroupEnd.delete : GroupEnd.leave;
     return GroupsPage(
       title: l10n.manageGroup,
       actions: [
-        if (isAdmin && !isTyping)
+        if (canEdit && !isTyping)
           SaveGroupAction(draft: draft, onSave: _ending == null ? _save : null),
         if (isOwner && !isAlone && !isTyping)
           DeleteGroupAction(
@@ -255,7 +261,8 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
           child: GroupSettingsForm(
             key: ValueKey(uid),
             draft: draft,
-            isAdmin: isAdmin,
+            canEdit: canEdit,
+            isOwner: isOwner,
             focus: _focus,
           ),
         ),
@@ -266,8 +273,8 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
             group: group,
             uid: uid,
             isAdmin: isAdmin,
-            onInvite: (isAdmin || group.isPublic) && _ending == null
-                ? () => _invite(group)
+            onInvite: group.mayInvite(isAdmin: isAdmin) && _ending == null
+                ? () => _invite(group, isAdmin: isAdmin)
                 : null,
             onCount: (count) => _update(() => _memberCount = count),
           ),
@@ -286,8 +293,12 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
     );
   }
 
-  void _invite(Group group) => unawaited(
-    showInviteSheet(context, groupId: group.id, isPublic: group.isPublic),
+  void _invite(Group group, {required bool isAdmin}) => unawaited(
+    showInviteSheet(
+      context,
+      groupId: group.id,
+      canChange: isAdmin && !group.isPublic,
+    ),
   );
 
   Widget _page(AppLocalizations l10n, List<Widget> slivers) =>
