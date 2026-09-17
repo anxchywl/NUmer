@@ -566,7 +566,7 @@ Row per member     place, avatar, name, time, finger
 - A second group stands below with its own name and board.
 - Your own row is tinted and your name reads "You".
 - The finger pokes while its tab is shown. It rests on members who studied, are studying or
-  cannot be nudged, and a tap then says why.
+  cannot be nudged, and a tap then says why. A group whose owner switched nudges off has none.
 - Without a group: three random characters on the places of the leaderboard, each doing
   something and others after each start of the app, no sentence, "Create group" and
   "Find a group" under it, centred in the page. Finding is a sheet with one field for a name or an
@@ -579,8 +579,11 @@ Row per member     place, avatar, name, time, finger
   course.
 - Manage group is a pushed page with its labels in `primary`. A check in the bar saves and is only there while something changed. The counters of the name
   and description stand beside their labels, visibility is a `ModeSwitch`, and an icon beside
-  "Members" invites. Members are rows without a background. Holding or tapping one you may change
-  lifts it over a pill: "Make admin" or "Remove admin" for the owner, and "Remove member". The page
+  "Members" invites. The owner has three switches under the visibility: "Admins can edit the group",
+  "Members can invite" while it is private, and "Nudges". Members are rows without a background, with
+  the role and a small down arrow at the end of those you may change. Holding or tapping one lifts it
+  over a pill: "Make admin" or "Remove admin" and "Make owner" for the owner, and "Remove member".
+  More than two actions stand in a column. The page
   ends with "Leave group". An owner deletes the group with the red bin at the right end of the bar;
   one who is alone has no bin, the page ends with "Delete group" instead.
 - Create group is a sheet with the same name, description and visibility fields. The check in its bar

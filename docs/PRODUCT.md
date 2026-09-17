@@ -194,7 +194,11 @@ Part of Study and of every course, shown when switched on for you.
   A group has an owner, admins and members; admins manage it, and leaving or deleting a group
   asks first. An owner can leave too: a random admin, or without one a random member, becomes the
   owner. A group nobody is left in is deleted.
-- **Invite links:** admins share the link of a private group, any member that of a public one.
+- **Owner:** makes members admins and takes it back, gives the group to another member and stays an
+  admin, and decides whether admins can edit the group, whether members can invite into a private
+  one and whether nudges are on. Admins edit and nudges are on until the owner changes it.
+- **Invite links:** admins share the link of a private group, members too once the owner allows it, any
+  member that of a public one. Taking that back replaces the link.
   Opening it shows the group's name, description and member count before joining, and what
   members will see. A private link works for 1, 7 or 30 days or until it is replaced, and
   removing a member replaces it. An invite opened while signed out waits for the sign-in. A link

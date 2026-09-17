@@ -28,7 +28,7 @@ Future<void> _open(
     home: Builder(
       builder: (context) => TextButton(
         onPressed: () =>
-            showInviteSheet(context, groupId: 'g1', isPublic: isPublic),
+            showInviteSheet(context, groupId: 'g1', canChange: !isPublic),
         child: const Text('under'),
       ),
     ),

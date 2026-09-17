@@ -80,6 +80,18 @@ describe('group invites', () => {
     expect(await count('del')).toBe(2);
   });
 
+  it('lets members share a private group once the owner allows it, and change nothing', async () => {
+    await seed('let');
+    await db.doc('groups/let').update({ membersInvite: true });
+    const invite = await get('own', 'let');
+    expect(await get('mem', 'let')).toEqual(invite);
+    await expect(get('out', 'let')).rejects.toMatchObject(denied);
+    await expect(update('mem', 'let', { reset: true })).rejects.toMatchObject(denied);
+
+    await db.doc('groups/let').update({ membersInvite: false });
+    await expect(get('mem', 'let')).rejects.toMatchObject(denied);
+  });
+
   it('lets only admins share a private group and members a public one', async () => {
     await seed('who');
     await seed('who-pub', 'public');
