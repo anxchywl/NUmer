@@ -3,8 +3,10 @@ import 'package:numer_ui/numer_ui.dart';
 
 // one sheet that turns into another in place, the height follows
 class SheetMorph extends StatelessWidget {
-  const SheetMorph({super.key, required this.child});
+  const SheetMorph({super.key, this.hasSize = true, required this.child});
 
+  // false inside another one, which already follows the height
+  final bool hasSize;
   final Widget child;
 
   @override
@@ -36,7 +38,7 @@ class SheetMorph extends StatelessWidget {
       ),
       child: child,
     );
-    if (MediaQuery.disableAnimationsOf(context)) return content;
+    if (!hasSize || MediaQuery.disableAnimationsOf(context)) return content;
     return AnimatedSize(
       duration: NumerMotion.slow,
       curve: NumerMotion.enter,

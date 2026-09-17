@@ -6,6 +6,7 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/navigation/tab_order.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/mode_switch.dart';
+import 'package:numer_app/shared/widgets/sheet_morph.dart';
 import 'package:numer_app/shared/widgets/switch_row.dart';
 
 import '../../data/avatar_motion.dart';
@@ -93,11 +94,28 @@ class LookPanel extends StatelessWidget {
   }
 }
 
-class LookStep extends StatelessWidget {
+class LookStep extends StatefulWidget {
   const LookStep({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  State<LookStep> createState() => _LookStepState();
+}
+
+class _LookStepState extends State<LookStep> {
+  bool _isMixing = false;
+
+  @override
+  Widget build(BuildContext context) => SheetMorph(
+    hasSize: false,
+    child: _isMixing
+        ? AccentMixer(
+            key: const ValueKey('mixer'),
+            onDone: () => setState(() => _isMixing = false),
+          )
+        : KeyedSubtree(key: const ValueKey('look'), child: _look(context)),
+  );
+
+  Widget _look(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final state = context.watch<AppState>();
     final motion = context.watch<AvatarMotion>();
@@ -111,7 +129,7 @@ class LookStep extends StatelessWidget {
           onSelect: (index) => state.setThemeMode(themes[index].$1),
         ),
         const SizedBox(height: NumerSpace.md),
-        const AccentColorPicker(),
+        AccentColorPicker(onMix: () => setState(() => _isMixing = true)),
         const SizedBox(height: NumerSpace.sm),
         SwitchRow(
           title: l10n.avatarAnimations,

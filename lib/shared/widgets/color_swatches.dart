@@ -83,29 +83,32 @@ class ColorSwatches extends StatelessWidget {
   );
 }
 
-// the picker of any colour, under the swatches once it is asked for
-class ColorPickerFold extends StatelessWidget {
-  const ColorPickerFold({
+// any colour, on its own in the sheet until done
+class ColorMixer extends StatelessWidget {
+  const ColorMixer({
     super.key,
-    required this.isOpen,
     required this.color,
     required this.onChanged,
+    required this.onDone,
   });
 
-  final bool isOpen;
   final Color color;
   final ValueChanged<Color> onChanged;
+  final VoidCallback onDone;
 
   @override
-  Widget build(BuildContext context) => AnimatedCrossFade(
-    duration: NumerMotion.of(context, NumerMotion.slow),
-    crossFadeState: isOpen
-        ? CrossFadeState.showSecond
-        : CrossFadeState.showFirst,
-    firstChild: const SizedBox(width: double.infinity),
-    secondChild: Padding(
-      padding: const EdgeInsets.only(top: NumerSpace.lg),
-      child: CustomColorPicker(initial: color, onChanged: onChanged),
-    ),
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: NumerSpace.lg,
+    children: [
+      CustomColorPicker(initial: color, onChanged: onChanged),
+      NumerFocusActions(
+        isTyping: true,
+        doneLabel: AppLocalizations.of(context)!.focusDone,
+        onDone: onDone,
+        actions: const SizedBox.shrink(),
+      ),
+    ],
   );
 }

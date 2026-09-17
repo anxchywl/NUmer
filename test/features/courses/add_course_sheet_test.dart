@@ -105,6 +105,11 @@ void main() {
 
     await _press(tester, find.bySemanticsLabel('Custom color'));
     expect(find.byType(CustomColorPicker).hitTestable(), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+
+    await _press(tester, find.text('Done'));
+    expect(find.byType(CustomColorPicker), findsNothing);
+    expect(find.byType(TextField), findsOneWidget);
   });
 
   testWidgets('credits stay between 1 and 24', (tester) async {

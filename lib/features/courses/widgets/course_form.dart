@@ -7,6 +7,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/color_swatches.dart';
 import 'package:numer_app/shared/widgets/focus_form.dart';
 import 'package:numer_app/shared/widgets/sheet_bar.dart';
+import 'package:numer_app/shared/widgets/sheet_morph.dart';
 import 'package:numer_app/shared/widgets/step_button.dart';
 import 'package:numer_app/shared/widgets/underlined_field.dart';
 
@@ -63,7 +64,7 @@ class _CourseFormState extends State<CourseForm> {
     text: widget.draft?.name ?? widget.name,
   );
   late Color _color = widget.draft?.color ?? widget.color;
-  bool _hasPicker = false;
+  bool _isMixing = false;
   late double? _credits = widget.draft?.credits;
   bool _isSaving = false;
 
@@ -87,7 +88,19 @@ class _CourseFormState extends State<CourseForm> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SheetMorph(
+    hasSize: false,
+    child: _isMixing
+        ? ColorMixer(
+            key: const ValueKey('mixer'),
+            color: _color,
+            onChanged: (color) => _color = color,
+            onDone: () => setState(() => _isMixing = false),
+          )
+        : KeyedSubtree(key: const ValueKey('form'), child: _form(context)),
+  );
+
+  Widget _form(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final canSave = _name.text.trim().isNotEmpty && !_isSaving;
     return FocusForm(
@@ -120,11 +133,6 @@ class _CourseFormState extends State<CourseForm> {
               children: [
                 const SizedBox(height: NumerSpace.lg),
                 _swatches(context),
-                ColorPickerFold(
-                  isOpen: _hasPicker,
-                  color: _color,
-                  onChanged: (color) => setState(() => _color = color),
-                ),
                 const SizedBox(height: NumerSpace.sm),
                 _creditsRow(context),
                 ...?widget.rows?.call((
@@ -163,9 +171,8 @@ class _CourseFormState extends State<CourseForm> {
     color: _color,
     onPick: (color) => setState(() {
       _color = color;
-      _hasPicker = false;
     }),
-    onCustom: () => setState(() => _hasPicker = !_hasPicker),
+    onCustom: () => setState(() => _isMixing = true),
   );
 
   Widget _creditsRow(BuildContext context) {

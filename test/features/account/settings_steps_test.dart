@@ -8,6 +8,7 @@ import 'package:numer_app/features/account/monster/monster_index.dart';
 import 'package:numer_app/features/account/widgets/settings/settings_hold_button.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/shared/widgets/color_swatches.dart';
+import 'package:numer_app/shared/widgets/custom_color_picker.dart';
 import 'package:numer_app/shared/widgets/form_field.dart';
 import 'package:numer_app/shared/widgets/mode_switch.dart';
 import 'package:numer_app/shared/widgets/sheet_bar.dart';
@@ -154,13 +155,25 @@ void main() {
     await _tap(tester, find.bySemanticsLabel('Custom color'));
     expect(state.accents, isEmpty);
 
-    final sheet = tester.getRect(find.byType(ModeSwitch));
-    await tester.tapAt(Offset(sheet.center.dx, sheet.bottom + 160));
+    expect(find.byType(ModeSwitch), findsNothing);
+    await tester.tapAt(tester.getCenter(find.byType(CustomColorPicker)));
     await tester.pump();
     await tester.tapAt(const Offset(195, 5));
     await tester.pumpAndSettle();
 
     expect(state.accents, hasLength(1));
+  });
+
+  testWidgets('done leads from the palette back to the colours', (
+    tester,
+  ) async {
+    await _open(tester, 'Appearance');
+    await _tap(tester, find.bySemanticsLabel('Custom color'));
+    expect(find.byType(ColorSwatches), findsNothing);
+
+    await _tap(tester, find.text('Done'));
+    expect(find.byType(CustomColorPicker), findsNothing);
+    expect(find.byType(ColorSwatches), findsOneWidget);
   });
 
   testWidgets('a notification flips by its row and by its switch', (
