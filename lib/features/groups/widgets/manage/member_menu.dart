@@ -8,7 +8,7 @@ import 'package:numer_app/shared/widgets/hold_menu_item.dart';
 
 const _line = 44.0;
 const _gap = NumerSpace.xs;
-const _from = 0.92;
+const _from = 0.8;
 
 typedef MemberAction = ({String label, bool isRemoval, VoidCallback run});
 
@@ -18,20 +18,22 @@ class MemberMenu extends StatefulWidget {
     super.key,
     required this.name,
     required this.actions,
-    required this.child,
+    required this.builder,
   });
 
   final String name;
 
   // empty while there is nothing to do about this member
   final List<MemberAction> actions;
-  final Widget child;
+  final Widget Function(BuildContext context, bool isOpen) builder;
 
   @override
   State<MemberMenu> createState() => _MemberMenuState();
 }
 
 class _MemberMenuState extends State<MemberMenu> {
+  bool _isOpen = false;
+
   Future<void> _open() async {
     final box = context.findRenderObject()! as RenderBox;
     final navigator = Navigator.of(context);
@@ -46,13 +48,17 @@ class _MemberMenuState extends State<MemberMenu> {
       dismissLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       duration: NumerMotion.of(context, NumerMotion.base),
     );
+    setState(() => _isOpen = true);
     final chosen = await navigator.push(route);
-    if (mounted) chosen?.run();
+    if (!mounted) return;
+    setState(() => _isOpen = false);
+    chosen?.run();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (widget.actions.isEmpty) return widget.child;
+    final row = widget.builder(context, _isOpen);
+    if (widget.actions.isEmpty) return row;
     return GestureDetector(
       excludeFromSemantics: true,
       onLongPress: () {
@@ -62,7 +68,7 @@ class _MemberMenuState extends State<MemberMenu> {
       child: NumerPressable(
         style: NumerPressStyle.tile,
         onTap: _open,
-        child: widget.child,
+        child: row,
       ),
     );
   }

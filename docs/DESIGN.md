@@ -583,7 +583,8 @@ Row per member     place, avatar, name, time, finger
   "Members can invite" while it is private, and "Nudges". Members are rows without a background, with
   the role and a small down arrow at the end of those you may change. Holding or tapping one
   opens a small column under the role: "Make admin" or "Remove admin" and "Make owner" for the
-  owner, and "Remove member". The row and the page behind it stay as they are. The page
+  owner, and "Remove member". The row and the page behind it stay as
+  they are, only the arrow turns up and takes `primary` with the role while the column is open. The page
   ends with "Leave group". An owner deletes the group with the red bin at the right end of the bar;
   one who is alone has no bin, the page ends with "Delete group" instead.
 - Create group is a sheet with the same name, description and visibility fields. The check in its bar

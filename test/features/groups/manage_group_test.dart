@@ -141,9 +141,15 @@ void main() {
     expect(find.text('Member'), findsOneWidget);
     expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsNWidgets(2));
 
+    Iterable<double> turns() => tester
+        .widgetList<AnimatedRotation>(find.byType(AnimatedRotation))
+        .map((arrow) => arrow.turns);
+    expect(turns(), [0, 0]);
     await tester.tap(find.text('Timur'));
     await settle(tester);
+    expect(turns(), [0, 0.5]);
     await _choose(tester, 'Make owner');
+    expect(turns(), [0, 0]);
     expect(find.text('You stay in the group as an admin.'), findsOneWidget);
     expect(groups.calls, isEmpty);
     await tester.tap(find.text('Make owner').last);

@@ -66,10 +66,12 @@ class _UserProfileTileState extends State<UserProfileTile>
         ? AppLocalizations.of(context)!.memberFallbackName
         : known;
     final major = profile?.major ?? '';
+    final scheme = Theme.of(context).colorScheme;
+    final turn = NumerMotion.of(context, NumerMotion.base);
     return MemberMenu(
       name: name,
       actions: widget.actions,
-      child: ConstrainedBox(
+      builder: (context, isOpen) => ConstrainedBox(
         constraints: const BoxConstraints(minHeight: _minHeight),
         child: Row(
           children: [
@@ -94,17 +96,25 @@ class _UserProfileTileState extends State<UserProfileTile>
               const SizedBox(width: NumerSpace.sm),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: _labelRoom),
-                child: Text(
-                  label,
+                child: AnimatedDefaultTextStyle(
+                  duration: turn,
                   textAlign: TextAlign.end,
-                  style: context.text.label,
+                  style: context.text.label.copyWith(
+                    color: isOpen ? scheme.primary : null,
+                  ),
+                  child: Text(label),
                 ),
               ),
               if (widget.actions.isNotEmpty)
-                Icon(
-                  Icons.keyboard_arrow_down_rounded,
-                  size: _arrow,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                AnimatedRotation(
+                  turns: isOpen ? 0.5 : 0,
+                  duration: turn,
+                  curve: NumerMotion.enter,
+                  child: Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: _arrow,
+                    color: isOpen ? scheme.primary : scheme.onSurfaceVariant,
+                  ),
                 ),
             ],
           ],
