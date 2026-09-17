@@ -578,7 +578,7 @@ Row per member     place, avatar, name, time, finger
 - The member sheet has the avatar, name, major, goal and contact, then the total and a bar per
   course.
 - Manage group is a pushed page with its labels in `primary`. A check in the bar saves and is only there while something changed. The counters of the name
-  and description stand beside their labels, visibility is a `ModeSwitch`, and an icon beside
+  and description stand beside their labels, visibility is a `ModeSwitch` under "Settings", and an icon beside
   "Members" invites. The owner has three switches under the visibility: "Admins can edit the group",
   "Members can invite" while it is private, and "Nudges". Members are rows without a background, with
   the role and a small down arrow at the end of those you may change. Holding or tapping one lifts it

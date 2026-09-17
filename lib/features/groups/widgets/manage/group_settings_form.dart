@@ -86,7 +86,7 @@ class GroupSettingsForm extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       const SizedBox(height: NumerSpace.xl),
-      FormLabel(l10n.visibility),
+      FormLabel(l10n.settingsTitle),
       IgnorePointer(
         ignoring: !isOpen,
         child: ModeSwitch(

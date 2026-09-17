@@ -155,6 +155,8 @@ void main() {
   testWidgets('the owner sets what the others may do', (tester) async {
     final groups = _group();
     await _open(tester, groups);
+    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('Visibility'), findsNothing);
     await tester.tap(find.text('Admins can edit the group'));
     await tester.tap(find.text('Members can invite'));
     await tester.tap(find.text('Nudges'));
