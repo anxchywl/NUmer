@@ -581,9 +581,9 @@ Row per member     place, avatar, name, time, finger
   and description stand beside their labels, visibility is a `ModeSwitch` under "Settings", and an icon beside
   "Members" invites. The owner has three switches under the visibility: "Admins can edit the group",
   "Members can invite" while it is private, and "Nudges". Members are rows without a background, with
-  the role and a small down arrow at the end of those you may change. Holding or tapping one lifts it
-  over a pill: "Make admin" or "Remove admin" and "Make owner" for the owner, and "Remove member".
-  More than two actions stand in a column. The page
+  the role and a small down arrow at the end of those you may change. Holding or tapping one
+  opens a small column under the role: "Make admin" or "Remove admin" and "Make owner" for the
+  owner, and "Remove member". The row and the page behind it stay as they are. The page
   ends with "Leave group". An owner deletes the group with the red bin at the right end of the bar;
   one who is alone has no bin, the page ends with "Delete group" instead.
 - Create group is a sheet with the same name, description and visibility fields. The check in its bar
