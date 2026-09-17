@@ -131,6 +131,14 @@ service cloud.firestore {
       ));
     }
 
+    // what the owner lets the others do, absent in groups made before 2.0.0
+    function validGroupRules() {
+      let d = request.resource.data;
+      return d.get('adminsEdit', true) is bool &&
+        d.get('membersInvite', false) is bool &&
+        d.get('nudges', true) is bool;
+    }
+
     function isPublicGroupForSignedIn(groupId) {
       return isSignedIn() && groupExists(groupId) && groupData(groupId).visibility == 'public';
     }
@@ -194,7 +202,15 @@ service cloud.firestore {
         && (
           (isGroupAdmin(groupId)
             && affected().hasOnly(['name', 'description', 'visibility', 'updatedAt', 'memberCount'])
+            && (affected().hasOnly(['updatedAt', 'memberCount'])
+              || resource.data.createdBy == request.auth.uid
+              || resource.data.get('adminsEdit', true) == true)
             && validGroupEdit())
+          || (resource.data.createdBy == request.auth.uid
+            && affected().hasOnly(['name', 'description', 'visibility', 'updatedAt',
+              'adminsEdit', 'membersInvite', 'nudges'])
+            && validGroupEdit()
+            && validGroupRules())
           || isMemberSelfUpdatingCount(groupId)
         );
 
