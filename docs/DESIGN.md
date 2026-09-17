@@ -263,7 +263,8 @@ Every tab root uses `NumerShellHeader`, a sliver on `surface` with 18 side paddi
 
 ### 3.3 Pushed screens and modules
 
-- A pushed screen has a plain `AppBar`: back arrow, `screenTitle`, at most two icon actions.
+- A pushed screen is a `ScrollPage`: back arrow, title, at most two icon actions, and all of it
+  scrolls away with the page. Only a module keeps a fixed bar, over its own sections.
 - Every pushed screen covers the tab bar (it is pushed on the root navigator). There is never
   a second bottom bar.
 - A module opens as a pushed screen wrapped in `NumerModuleScaffold`:
@@ -423,7 +424,8 @@ Row per other study module           bottom of the list, text at 18 like the res
   figure, not a button. A section without data is not there: GPA needs a course with a
   grade record.
 - **Title that opens something** (`TitleButton`): a small accent arrow down beside the words, turned
-  up while open. No line and no background. The semester here and the group in Groups.
+  up while open, or one to the right (`leadsAway`) that moves a little under the finger when the title
+  leads to a page. No line and no background. The semester turns, the group in Groups leads away.
 - **Semester chooser**: a tap on the title dims the page and unfolds a line with the GPA of every
   semester, the oldest first, also when there is only one. A tap picks one, or the finger pulls the
   dot along the line and it lands on the nearest one. More than fit scroll sideways, and a dot held
@@ -459,7 +461,8 @@ opens its score, two round fields with one "Done"; the pencil there changes the 
 file before one is chosen, then lists what was found; the check stays off while the weights add up
 to more than 100%, shown in red. Assignments that weigh 100% together and all have a score are the final
 grade by themselves, and taking a score back opens the course again. The letter, its points and "Completed, 85%"
-then stand above "Assignments" with every row, without the way to the timer. A course with a final grade is completed. Without assignments it shows the letter, the points, "Change"
+then stand above "Assignments" with every row, without the way to the timer: the pencil takes its place
+at the left, only the bin stays at the right. A course with a final grade is completed. Without assignments it shows the letter, the points, "Change"
 and "Remove grade" in place of the timer, and takes no sessions until the grade is removed. I and IP leave a
 course open. Marked work decides the letter with points, so the other ones are
 dimmed. Edit course holds the name, the colours, a stepper for
@@ -509,7 +512,7 @@ Block
 
 ### 4.5 Settings
 
-A pushed screen opened from the avatar. Its title scrolls away with the page.
+A pushed screen opened from the avatar.
 
 ```
 Title                                       actions: sign out, an icon
@@ -531,11 +534,15 @@ Version
   (`LabeledTextField` without a label, [5.5](#55-inputs-and-choices)). The check in the header saves
   and is there only while something differs from what is saved.
 - **Appearance**: the theme as underlined words, then twelve accent colours in one line that runs
-  past the edge and ends with any colour (`ColorSwatches`). The accent changes the app at once. Under them a switch stops every avatar.
+  past the edge and ends with any colour (`ColorSwatches`). The accent changes the app at once. Under them a switch
+  stops every avatar. Any colour opens the palette (`ColorMixer`), here and in a course: only the pad,
+  the hue bar and Done are left.
 - **Tabs** (`TabBoard`): the bar itself, its tabs sway like the widgets of an edited Home. A tab is
   dragged along the bar, or down into the bucket under it, which hides it; dragged back it returns.
   The others make room at once. Three tabs always stay and five are the most: a tab that would break
   this goes back to its place. Every drag has a semantics action.
+- **Contact support** opens a mail to the address. A phone without a mail app shows the address in a
+  pop-up instead, a tap copies it. A link that does not open says nothing.
 - **Language, week start, progress bar** (`ChoiceStep`): the choices under each other with a check
   on the chosen one. A tap chooses and closes.
 - **Notifications**: a `Switch` in each row, and the whole row flips it.

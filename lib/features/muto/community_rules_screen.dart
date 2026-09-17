@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/scroll_page.dart';
 
 class CommunityRulesScreen extends StatelessWidget {
   const CommunityRulesScreen({super.key, required this.askToAccept});
@@ -21,36 +22,38 @@ class CommunityRulesScreen extends StatelessWidget {
       l10n.communityRule5,
     ];
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.communityRulesTitle)),
-      body: SafeArea(
-        top: false,
-        bottom: !askToAccept,
-        child: ListView(
-          padding: const EdgeInsets.all(NumerSpace.lg),
-          children: [
-            for (final (index, rule) in rules.indexed)
-              Padding(
-                padding: const EdgeInsets.only(bottom: NumerSpace.md),
-                child: MergeSemantics(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${material.formatDecimal(index + 1)}.',
-                        style: body,
-                      ),
-                      const SizedBox(width: NumerSpace.sm),
-                      Expanded(child: Text(rule, style: body)),
-                    ],
+    return ScrollPage(
+      title: Text(l10n.communityRulesTitle),
+      slivers: [
+        SliverSafeArea(
+          top: false,
+          bottom: !askToAccept,
+          minimum: const EdgeInsets.all(NumerSpace.lg),
+          sliver: SliverList.list(
+            children: [
+              for (final (index, rule) in rules.indexed)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: NumerSpace.md),
+                  child: MergeSemantics(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${material.formatDecimal(index + 1)}.',
+                          style: body,
+                        ),
+                        const SizedBox(width: NumerSpace.sm),
+                        Expanded(child: Text(rule, style: body)),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            Text(l10n.communityRulesFooter, style: body),
-          ],
+              Text(l10n.communityRulesFooter, style: body),
+            ],
+          ),
         ),
-      ),
-      bottomNavigationBar: askToAccept
+      ],
+      bottomBar: askToAccept
           ? SafeArea(
               top: false,
               minimum: const EdgeInsets.all(NumerSpace.lg),

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
+import 'package:numer_app/shared/widgets/scroll_page.dart';
 
 import '../data/auth_code_api.dart';
 import '../data/auth_service.dart';
@@ -68,22 +69,23 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
     final l10n = AppLocalizations.of(context)!;
     final auth = context.read<AuthController>();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.codeScreenTitle, style: context.text.screenTitle),
-        actions: [
-          TextButton(onPressed: auth.signOut, child: Text(l10n.signOut)),
-        ],
-      ),
-      body: SafeArea(
-        child: CodeEntryBody(
-          subtitle: l10n.codeScreenSubtitle(auth.currentUser?.email ?? ''),
-          initialResult: _firstSend,
-          onSubmit: auth.verifyEmailCode,
-          onResend: _send,
-          onVerified: (_) => _announceVerified(),
+    return ScrollPage(
+      title: Text(l10n.codeScreenTitle, style: context.text.screenTitle),
+      actions: [TextButton(onPressed: auth.signOut, child: Text(l10n.signOut))],
+      slivers: [
+        SliverSafeArea(
+          top: false,
+          sliver: SliverToBoxAdapter(
+            child: CodeEntryBody(
+              subtitle: l10n.codeScreenSubtitle(auth.currentUser?.email ?? ''),
+              initialResult: _firstSend,
+              onSubmit: auth.verifyEmailCode,
+              onResend: _send,
+              onVerified: (_) => _announceVerified(),
+            ),
+          ),
         ),
-      ),
+      ],
     );
   }
 }
