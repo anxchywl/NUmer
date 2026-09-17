@@ -814,6 +814,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removeAdmin => 'Remove admin';
 
   @override
+  String get groupAdminsEdit => 'Admins can edit the group';
+
+  @override
+  String get groupMembersInvite => 'Members can invite';
+
+  @override
+  String get groupNudges => 'Nudges';
+
+  @override
+  String get groupNudgesOff => 'Nudges are off in this group.';
+
+  @override
+  String get makeOwner => 'Make owner';
+
+  @override
+  String get makeOwnerTitle => 'Make owner?';
+
+  @override
+  String get makeOwnerMessage => 'You stay in the group as an admin.';
+
+  @override
+  String get ownerChanged => 'The group has a new owner';
+
+  @override
+  String get failedToMakeOwner => 'Could not change the owner. Try again.';
+
+  @override
   String get leaveOwnGroupMessage =>
       'Another admin or member becomes the owner.';
 

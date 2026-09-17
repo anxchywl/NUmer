@@ -5,6 +5,7 @@ enum NudgeResult {
   tooSoon,
   dailyLimit,
   disabled,
+  groupOff,
   unreachable,
   failed;
 
@@ -13,6 +14,7 @@ enum NudgeResult {
     'You already nudged this person. Try again later.' => tooSoon,
     'Daily nudge limit reached.' => dailyLimit,
     'This member has disabled nudges.' => disabled,
+    'Nudges are off in this group.' => groupOff,
     'This member cannot receive nudges right now.' => unreachable,
     _ => failed,
   };
@@ -23,6 +25,7 @@ enum NudgeResult {
     tooSoon => l10n.groupNudgeTooSoon,
     dailyLimit => l10n.homeNudgeDailyLimit,
     disabled => l10n.userProhibitedNudge,
+    groupOff => l10n.groupNudgesOff,
     unreachable => l10n.memberCannotReceiveNudges,
     failed => l10n.homeNudgeFailed,
   };

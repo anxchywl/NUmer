@@ -101,6 +101,7 @@ Group aGroup({
   GroupVisibility visibility = GroupVisibility.private,
   String createdBy = 'me',
   int memberCount = 6,
+  GroupRules rules = const GroupRules(),
 }) => Group(
   id: id,
   name: name,
@@ -110,6 +111,7 @@ Group aGroup({
   createdAt: DateTime(2026),
   updatedAt: DateTime(2026),
   memberCount: memberCount,
+  rules: rules,
 );
 
 GroupMembership membership({
@@ -269,7 +271,15 @@ class FakeGroups implements GroupService {
     String? name,
     String? description,
     GroupVisibility? visibility,
-  }) => _call('update $name|$description|${visibility?.name}');
+    GroupRules? rules,
+  }) => _call(
+    [
+      'update $name|$description|${visibility?.name}',
+      if (rules != null)
+        for (final MapEntry(:key, :value) in rules.toMap().entries)
+          '$key $value',
+    ].join('|'),
+  );
 
   // nobody else was in the group
   bool leavesNobody = false;
@@ -284,16 +294,15 @@ class FakeGroups implements GroupService {
   Future<void> deleteGroup(String groupId) => _call('delete');
 
   @override
-  Future<void> promoteToAdmin({
+  Future<void> setRole({
     required String groupId,
     required String memberId,
-  }) => _call('promote $memberId');
+    required GroupRole role,
+  }) => _call('${role.name} $memberId');
 
   @override
-  Future<void> demoteToMember({
-    required String groupId,
-    required String memberId,
-  }) => _call('demote $memberId');
+  Future<void> makeOwner({required String groupId, required String memberId}) =>
+      _call('owner $memberId');
 
   @override
   Future<void> removeMember({

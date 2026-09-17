@@ -965,6 +965,7 @@ class GroupService {
     String? name,
     String? description,
     GroupVisibility? visibility,
+    GroupRules? rules,
   }) async {
     final uid = _requireUserId();
 
@@ -998,6 +999,7 @@ class GroupService {
     if (visibility != null) {
       updates['visibility'] = visibility.label;
     }
+    if (rules != null) updates.addAll(rules.toMap());
 
     final batch = _firestore.batch();
     batch.update(_groupsRef.doc(groupId), updates);
@@ -1005,37 +1007,12 @@ class GroupService {
     await batch.commit();
   }
 
-  Future<void> promoteToAdmin({
+  Future<void> setRole({
     required String groupId,
     required String memberId,
+    required GroupRole role,
   }) async {
-    final uid = _requireUserId();
-    await _ensureIsCreator(uid: uid, groupId: groupId);
-    return _changeMemberRole(
-      groupId: groupId,
-      memberId: memberId,
-      newRole: GroupRole.admin,
-    );
-  }
-
-  Future<void> demoteToMember({
-    required String groupId,
-    required String memberId,
-  }) async {
-    final uid = _requireUserId();
-    await _ensureIsCreator(uid: uid, groupId: groupId);
-    return _changeMemberRole(
-      groupId: groupId,
-      memberId: memberId,
-      newRole: GroupRole.member,
-    );
-  }
-
-  Future<void> _changeMemberRole({
-    required String groupId,
-    required String memberId,
-    required GroupRole newRole,
-  }) async {
+    await _ensureIsCreator(uid: _requireUserId(), groupId: groupId);
     final groupRef = _groupsRef.doc(groupId);
     final userMembershipRef = _userMembershipRef(memberId, groupId);
 
@@ -1050,10 +1027,17 @@ class GroupService {
         throw StateError('User is not a member of this group');
       }
 
-      txn.update(memberRef, {'role': newRole.label});
-      txn.update(userMembershipRef, {'role': newRole.label});
+      txn.update(memberRef, {'role': role.label});
+      txn.update(userMembershipRef, {'role': role.label});
     });
   }
+
+  // the server checks that the new owner is still there, you stay an admin
+  Future<void> makeOwner({required String groupId, required String memberId}) =>
+      FirebaseFunctions.instance.httpsCallable('makeGroupOwner').call({
+        'groupId': groupId,
+        'memberId': memberId,
+      });
 
   Future<void> deleteGroup(String groupId) async {
     final uid = _requireUserId();

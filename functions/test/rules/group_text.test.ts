@@ -73,4 +73,32 @@ describe('group name and description rules', () => {
     await assertFails(group.update({ description: { text: 'badword' } }));
     await assertFails(group.update({ name: 'a'.repeat(61) }));
   });
+
+  describe('what the owner lets the others do', () => {
+    const edit = (uid: string, change: object) =>
+      as(uid).doc('groups/G').update({ ...change, updatedAt: FieldValue.serverTimestamp() });
+
+    beforeEach(async () => {
+      await env.withSecurityRulesDisabled(async (context) => {
+        await context.firestore().doc('groups/G/members/adm').set({ role: 'admin' });
+      });
+    });
+
+    it('is set by the owner alone and only as yes or no', async () => {
+      await assertSucceeds(edit('creator', { adminsEdit: false, membersInvite: true, nudges: false, name: 'New' }));
+      await assertFails(edit('creator', { nudges: 'no' }));
+      for (const uid of ['adm', 'mem', 'outsider']) {
+        await assertFails(edit(uid, { membersInvite: false }));
+      }
+    });
+
+    it('keeps admins from editing but not from counting a removed member', async () => {
+      await assertSucceeds(edit('adm', { name: 'By an admin' }));
+      await assertSucceeds(edit('creator', { adminsEdit: false }));
+      await assertFails(edit('adm', { name: 'Again' }));
+      await assertFails(edit('adm', { visibility: 'private' }));
+      await assertSucceeds(edit('adm', { memberCount: 1 }));
+      await assertSucceeds(edit('creator', { name: 'By the owner' }));
+    });
+  });
 });

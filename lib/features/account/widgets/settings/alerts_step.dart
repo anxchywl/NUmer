@@ -4,9 +4,9 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/switch_row.dart';
 
 import 'settings_step.dart';
-import 'settings_switch_row.dart';
 
 typedef _Alert = ({String title, bool isOn, ValueChanged<bool> onChanged});
 
@@ -56,7 +56,7 @@ class AlertsStep extends StatelessWidget {
       title: l10n.notificationsTitle,
       children: [
         for (final alert in _watchAlerts(context, uid))
-          SettingsSwitchRow(
+          SwitchRow(
             title: alert.title,
             isOn: alert.isOn,
             onChanged: alert.onChanged,

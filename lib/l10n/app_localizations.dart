@@ -1600,6 +1600,60 @@ abstract class AppLocalizations {
   /// **'Remove admin'**
   String get removeAdmin;
 
+  /// No description provided for @groupAdminsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Admins can edit the group'**
+  String get groupAdminsEdit;
+
+  /// No description provided for @groupMembersInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Members can invite'**
+  String get groupMembersInvite;
+
+  /// No description provided for @groupNudges.
+  ///
+  /// In en, this message translates to:
+  /// **'Nudges'**
+  String get groupNudges;
+
+  /// No description provided for @groupNudgesOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Nudges are off in this group.'**
+  String get groupNudgesOff;
+
+  /// No description provided for @makeOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Make owner'**
+  String get makeOwner;
+
+  /// No description provided for @makeOwnerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make owner?'**
+  String get makeOwnerTitle;
+
+  /// No description provided for @makeOwnerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You stay in the group as an admin.'**
+  String get makeOwnerMessage;
+
+  /// No description provided for @ownerChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The group has a new owner'**
+  String get ownerChanged;
+
+  /// No description provided for @failedToMakeOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the owner. Try again.'**
+  String get failedToMakeOwner;
+
   /// No description provided for @leaveOwnGroupMessage.
   ///
   /// In en, this message translates to:

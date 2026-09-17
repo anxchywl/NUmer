@@ -39,11 +39,11 @@ function assertToken(value: unknown): string {
   throw new functions.https.HttpsError('invalid-argument', 'token is invalid.');
 }
 
-// admins may share any group, members only one that anybody can find
+// admins may share any group, members one that anybody can find or whose owner lets them
 function assertMayInvite(group: Snapshot, member: Snapshot, uid: string, adminOnly: boolean) {
   if (!group.exists) throw new functions.https.HttpsError('not-found', 'Group not found');
   const isAdmin = group.data()?.createdBy === uid || member.data()?.role === 'admin';
-  if (isAdmin || (!adminOnly && member.exists && isPublic(group))) return;
+  if (isAdmin || (!adminOnly && member.exists && (isPublic(group) || group.data()?.membersInvite === true))) return;
   throw new functions.https.HttpsError('permission-denied', 'You cannot invite to this group.');
 }
 

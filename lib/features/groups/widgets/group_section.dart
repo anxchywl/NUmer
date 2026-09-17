@@ -71,13 +71,14 @@ class GroupTitle extends StatelessWidget {
 }
 
 class GroupInviteAction extends StatelessWidget {
-  const GroupInviteAction({super.key, required this.group});
+  const GroupInviteAction({
+    super.key,
+    required this.group,
+    required this.isAdmin,
+  });
 
   final Group group;
-
-  // a member may only pass on what anybody can find
-  static bool isAllowed(GroupMembership membership, Group group) =>
-      membership.isAdmin || group.isPublic;
+  final bool isAdmin;
 
   @override
   Widget build(BuildContext context) => NumerIconAction(
@@ -86,7 +87,11 @@ class GroupInviteAction extends StatelessWidget {
     onPressed: () {
       if (ModalRoute.of(context)?.isCurrent == false) return;
       unawaited(
-        showInviteSheet(context, groupId: group.id, isPublic: group.isPublic),
+        showInviteSheet(
+          context,
+          groupId: group.id,
+          canChange: isAdmin && !group.isPublic,
+        ),
       );
     },
   );
@@ -119,6 +124,10 @@ class GroupBody extends StatelessWidget {
     }
     final known = group.data;
     if (known == null) return NumerEmptyState(message: l10n.groupNotFound);
-    return GroupLeaderboard(groupId: known.id, currentUserId: uid);
+    return GroupLeaderboard(
+      groupId: known.id,
+      currentUserId: uid,
+      hasNudges: known.rules.nudges,
+    );
   }
 }

@@ -32,6 +32,51 @@ extension GroupRoleX on GroupRole {
   }
 }
 
+// what the owner lets the others do
+class GroupRules {
+  const GroupRules({
+    this.adminsEdit = true,
+    this.membersInvite = false,
+    this.nudges = true,
+  });
+
+  // a group without them works the way all groups did before
+  factory GroupRules.fromMap(Map<String, dynamic> data) => GroupRules(
+    adminsEdit: data['adminsEdit'] != false,
+    membersInvite: data['membersInvite'] == true,
+    nudges: data['nudges'] != false,
+  );
+
+  final bool adminsEdit;
+
+  // into a private group, anybody passes on the link of a public one
+  final bool membersInvite;
+  final bool nudges;
+
+  Map<String, bool> toMap() => {
+    'adminsEdit': adminsEdit,
+    'membersInvite': membersInvite,
+    'nudges': nudges,
+  };
+
+  GroupRules copyWith({bool? adminsEdit, bool? membersInvite, bool? nudges}) =>
+      GroupRules(
+        adminsEdit: adminsEdit ?? this.adminsEdit,
+        membersInvite: membersInvite ?? this.membersInvite,
+        nudges: nudges ?? this.nudges,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      other is GroupRules &&
+      other.adminsEdit == adminsEdit &&
+      other.membersInvite == membersInvite &&
+      other.nudges == nudges;
+
+  @override
+  int get hashCode => Object.hash(adminsEdit, membersInvite, nudges);
+}
+
 class Group {
   const Group({
     required this.id,
@@ -42,6 +87,7 @@ class Group {
     required this.createdAt,
     required this.updatedAt,
     required this.memberCount,
+    this.rules = const GroupRules(),
   });
 
   final String id;
@@ -52,8 +98,12 @@ class Group {
   final DateTime createdAt;
   final DateTime updatedAt;
   final int memberCount;
+  final GroupRules rules;
 
   bool get isPublic => visibility == GroupVisibility.public;
+
+  bool mayInvite({required bool isAdmin}) =>
+      isAdmin || isPublic || rules.membersInvite;
 
   factory Group.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data() ?? const <String, dynamic>{};
@@ -69,6 +119,7 @@ class Group {
       createdAt: createdAt,
       updatedAt: updatedAt,
       memberCount: (data['memberCount'] as num?)?.toInt() ?? 0,
+      rules: GroupRules.fromMap(data),
     );
   }
 }

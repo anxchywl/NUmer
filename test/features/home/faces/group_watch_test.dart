@@ -62,6 +62,14 @@ void main() {
     await tester.pump();
   }
 
+  run('a group without nudges offers nobody to nudge', (tester) async {
+    groups.rules = const GroupRules(nudges: false);
+    await members(tester, ['g1']);
+    await week(tester);
+    expect(watch.data.nudgeable, isNull);
+    expect(groups.cooldownsWatched, isEmpty);
+  });
+
   Future<void> fail(WidgetTester tester) async {
     groups.stats.addError(StateError('denied'));
     await tester.pump();

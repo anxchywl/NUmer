@@ -26,10 +26,12 @@ class GroupLeaderboard extends StatefulWidget {
     super.key,
     required this.groupId,
     required this.currentUserId,
+    this.hasNudges = true,
   });
 
   final String groupId;
   final String currentUserId;
+  final bool hasNudges;
 
   @override
   State<GroupLeaderboard> createState() => _GroupLeaderboardState();
@@ -148,6 +150,7 @@ class _GroupLeaderboardState extends State<GroupLeaderboard> {
             groupId: widget.groupId,
             members: members,
             uid: widget.currentUserId,
+            hasNudges: widget.hasNudges,
             onOpen: _open,
           ),
         ),

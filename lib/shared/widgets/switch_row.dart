@@ -4,8 +4,8 @@ import 'package:numer_ui/numer_ui.dart';
 
 const _height = 56.0;
 
-class SettingsSwitchRow extends StatelessWidget {
-  const SettingsSwitchRow({
+class SwitchRow extends StatelessWidget {
+  const SwitchRow({
     super.key,
     required this.title,
     required this.isOn,

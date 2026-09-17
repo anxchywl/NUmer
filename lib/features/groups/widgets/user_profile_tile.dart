@@ -12,6 +12,7 @@ import 'manage/member_menu.dart';
 // a longer label breaks into lines and leaves the name its room
 const _labelRoom = 120.0;
 const _minHeight = 64.0;
+const _arrow = 20.0;
 
 // a tile that follows the public profile of a member
 class UserProfileTile extends StatefulWidget {
@@ -65,10 +66,12 @@ class _UserProfileTileState extends State<UserProfileTile>
         ? AppLocalizations.of(context)!.memberFallbackName
         : known;
     final major = profile?.major ?? '';
+    final scheme = Theme.of(context).colorScheme;
+    final turn = NumerMotion.of(context, NumerMotion.base);
     return MemberMenu(
       name: name,
       actions: widget.actions,
-      child: ConstrainedBox(
+      builder: (context, isOpen) => ConstrainedBox(
         constraints: const BoxConstraints(minHeight: _minHeight),
         child: Row(
           children: [
@@ -93,12 +96,26 @@ class _UserProfileTileState extends State<UserProfileTile>
               const SizedBox(width: NumerSpace.sm),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: _labelRoom),
-                child: Text(
-                  label,
+                child: AnimatedDefaultTextStyle(
+                  duration: turn,
                   textAlign: TextAlign.end,
-                  style: context.text.label,
+                  style: context.text.label.copyWith(
+                    color: isOpen ? scheme.primary : null,
+                  ),
+                  child: Text(label),
                 ),
               ),
+              if (widget.actions.isNotEmpty)
+                AnimatedRotation(
+                  turns: isOpen ? 0.5 : 0,
+                  duration: turn,
+                  curve: NumerMotion.enter,
+                  child: Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: _arrow,
+                    color: isOpen ? scheme.primary : scheme.onSurfaceVariant,
+                  ),
+                ),
             ],
           ],
         ),

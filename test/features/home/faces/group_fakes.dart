@@ -44,6 +44,7 @@ class FakeGroups implements GroupService {
   final watched = <String>[];
   final cooldownsWatched = <String>[];
   final nudged = <String>[];
+  GroupRules rules = const GroupRules();
   Object? nudgeError;
 
   // the answer of the server, at once without one
@@ -67,6 +68,7 @@ class FakeGroups implements GroupService {
       createdAt: DateTime(2026),
       updatedAt: DateTime(2026),
       memberCount: 1,
+      rules: rules,
     ),
   );
 

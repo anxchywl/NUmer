@@ -62,6 +62,17 @@ describe('sendNudge limits', () => {
     });
   });
 
+  it('refuses a nudge in a group whose owner switched them off', async () => {
+    await seedGroup('off-g', 'off-sender');
+    await seedMember('off-g', 'off-target');
+    await db.doc('groups/off-g').update({ nudges: false });
+
+    await expect(send('off-sender', 'off-g', 'off-target')).rejects.toMatchObject({
+      code: 'failed-precondition',
+      message: 'Nudges are off in this group.',
+    });
+  });
+
   it('does not use up the limit when validation fails', async () => {
     await seedGroup('valid-g', 'valid-sender');
     await seedMember('valid-g', 'valid-target', { allowNudges: false });

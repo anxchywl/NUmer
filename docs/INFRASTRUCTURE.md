@@ -449,7 +449,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 
 | Path | Access | Contents |
 |------|--------|----------|
-| `groups/{groupId}` | signed in reads a public group, otherwise members and admins; the creator creates and deletes; admins edit; the count moves by one; `name` 1 to 60 characters, `description` at most 500, `visibility` `public` or `private`; the server replaces blocked words ([group text filter](#group-text-filter)) | group metadata |
+| `groups/{groupId}` | signed in reads a public group, otherwise members and admins; the creator creates and deletes; admins edit unless `adminsEdit` is false; only the creator changes `adminsEdit`, `membersInvite` and `nudges`; the count moves by one; `name` 1 to 60 characters, `description` at most 500, `visibility` `public` or `private`; the server replaces blocked words ([group text filter](#group-text-filter)) | group metadata |
 | `groups/{groupId}/members` | members and admins read, any signed-in user for a public group; users add themselves (installed versions only, see below); the creator changes roles; nobody removes the creator, who leaves through `leaveGroup` | membership and role |
 | `groups/{groupId}/invites` | no client reads or writes; admins may still delete through the group-wide delete | invites, unused |
 | `groups/{groupId}/secrets` | admins; a new `joinCode` is 8 to 64 letters and digits, an older shorter one may be saved unchanged | join code of versions before 2.0.0 |
@@ -522,7 +522,7 @@ has one working link at a time, kept in `groupInvites`, which only the server re
 
 | | Private group | Public group |
 |---|---|---|
-| Who gets the link | admins | any member |
+| Who gets the link | admins, and members while the group has `membersInvite` | any member |
 | Works for | 1, 7 or 30 days, or until replaced; 7 at first | always |
 | Ends | when its time is over, when an admin replaces it, when a member is removed (2.0.0 replaces it first, older versions do not) | when the group is deleted or becomes private |
 
@@ -553,12 +553,13 @@ user, except the three password reset ones.
 | `onGroupWrite` | write of a group, retried | `groups` | replace a name or description that has a blocked word ([group text filter](#group-text-filter)); close the private links of a group that becomes public | `GROUP_BLOCKED_WORDS` |
 | `deleteGroupCallable` | callable | `groups` | delete a group with its members and aggregates | App Check list |
 | `leaveGroup` | callable | `groups` | remove the caller; an owner's group goes to a random admin, else a random member, whose account is not being deleted, and is deleted when there is none | App Check list |
+| `makeGroupOwner` | callable | `groups` | the owner gives the group to another member whose account is not being deleted, and stays an admin | App Check list |
 | `joinPrivateGroup` | callable | `groups` | join by code, for versions before 2.0.0 | App Check list |
 | `getGroupInvite`, `updateGroupInvite` | callable | `groups` | the [invite link](#group-invite-links) of a group, its lifetime and its replacement | App Check list |
 | `previewGroupInvite`, `joinByInvite` | callable | `groups` | what a link leads to, and joining by it | App Check list |
 | `joinPublicGroup` | callable | `groups` | add the member to a public group, at most 10 joins per account per UTC day | App Check list |
 | `onUserProfileWrite` | write of a user, retried | `profiles` | mirror public fields into `publicProfiles` | none |
-| `sendNudge` | callable | `nudges` | store the nudge and send a localized push to every device token, 500 per request | App Check list |
+| `sendNudge` | callable | `nudges` | refuse when the group has `nudges` off, store the nudge and send a localized push to every device token, 500 per request | App Check list |
 | `onPushTokenWrite` | write of a push token, retried | `nudges` | remove the same token from other users, at most 20 documents looked at per event (collection group index on `fcmTokens.token`) | none |
 | `setUserRoles` | callable | `roles` | an administrator sets module roles ([Roles](#roles)) | App Check list |
 | `deleteAccountCallable` | callable | `account` | disable the auth user and mark it for the purge | App Check list, `DELETE_REQUIRES_RECENT_AUTH` |

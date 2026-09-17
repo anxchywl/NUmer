@@ -817,6 +817,34 @@ class AppLocalizationsRu extends AppLocalizations {
   String get removeAdmin => 'Снять администратора';
 
   @override
+  String get groupAdminsEdit => 'Админы могут менять группу';
+
+  @override
+  String get groupMembersInvite => 'Участники могут приглашать';
+
+  @override
+  String get groupNudges => 'Подталкивания';
+
+  @override
+  String get groupNudgesOff => 'В этой группе подталкивания выключены.';
+
+  @override
+  String get makeOwner => 'Сделать владельцем';
+
+  @override
+  String get makeOwnerTitle => 'Сделать владельцем?';
+
+  @override
+  String get makeOwnerMessage => 'Вы останетесь в группе админом.';
+
+  @override
+  String get ownerChanged => 'У группы новый владелец';
+
+  @override
+  String get failedToMakeOwner =>
+      'Не удалось сменить владельца. Попробуйте ещё раз.';
+
+  @override
   String get leaveOwnGroupMessage =>
       'Владельцем станет другой админ или участник.';
 

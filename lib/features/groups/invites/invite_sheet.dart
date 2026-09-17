@@ -22,19 +22,25 @@ const _lifetimes = [1, 7, 30, 0];
 Future<void> showInviteSheet(
   BuildContext context, {
   required String groupId,
-  required bool isPublic,
+  required bool canChange,
 }) => showNumerSheet<void>(
   context,
   title: AppLocalizations.of(context)!.inviteFriends,
-  builder: (_) => InviteSheet(groupId: groupId, isPublic: isPublic),
+  builder: (_) => InviteSheet(groupId: groupId, canChange: canChange),
 );
 
 // the link of a group, and for a private one how long it works
 class InviteSheet extends StatefulWidget {
-  const InviteSheet({super.key, required this.groupId, required this.isPublic});
+  const InviteSheet({
+    super.key,
+    required this.groupId,
+    required this.canChange,
+  });
 
   final String groupId;
-  final bool isPublic;
+
+  // how long the link works and which one it is, for the admins of a private group
+  final bool canChange;
 
   @override
   State<InviteSheet> createState() => _InviteSheetState();
@@ -162,13 +168,13 @@ class _InviteSheetState extends State<InviteSheet> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 InviteLinkTile(token: _isReplacing ? null : _invite?.token),
-                if (!widget.isPublic) ..._time(l10n),
+                if (widget.canChange) ..._time(l10n),
                 const SizedBox(height: NumerSpace.lg),
                 Row(
                   spacing: NumerSpace.xs,
                   children: [
                     Expanded(child: _shareButton(l10n)),
-                    if (!widget.isPublic) _replaceAction(l10n),
+                    if (widget.canChange) _replaceAction(l10n),
                   ],
                 ),
               ],

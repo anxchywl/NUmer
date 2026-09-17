@@ -39,9 +39,14 @@ FakeGroups _group({
   GroupRole role = GroupRole.admin,
   String owner = 'me',
   GroupVisibility visibility = GroupVisibility.private,
+  GroupRules rules = const GroupRules(),
 }) => FakeGroups()
   ..own.value = membership(role: role)
-  ..theGroup.value = aGroup(createdBy: owner, visibility: visibility)
+  ..theGroup.value = aGroup(
+    createdBy: owner,
+    visibility: visibility,
+    rules: rules,
+  )
   ..people.value = [
     groupMember('me', role),
     groupMember('aru', GroupRole.admin),
@@ -120,12 +125,118 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
     await _hold(tester, 'Timur');
     await _choose(tester, 'Remove member');
-    expect(groups.calls, ['demote aru', 'promote tim']);
+    expect(groups.calls, ['member aru', 'admin tim']);
     await tester.tap(find.text('Remove'));
     await settle(tester);
 
     expect(groups.calls.last, 'remove tim');
     await tester.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('the owner sees who can be changed and gives the group away', (
+    tester,
+  ) async {
+    final groups = _group();
+    await _open(tester, groups);
+    expect(find.text('Member'), findsOneWidget);
+    expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsNWidgets(2));
+
+    Iterable<double> turns() => tester
+        .widgetList<AnimatedRotation>(find.byType(AnimatedRotation))
+        .map((arrow) => arrow.turns);
+    expect(turns(), [0, 0]);
+    await tester.tap(find.text('Timur'));
+    await settle(tester);
+    expect(turns(), [0, 0.5]);
+    await _choose(tester, 'Make owner');
+    expect(turns(), [0, 0]);
+    expect(find.text('You stay in the group as an admin.'), findsOneWidget);
+    expect(groups.calls, isEmpty);
+    await tester.tap(find.text('Make owner').last);
+    await settle(tester);
+    expect(groups.calls, ['owner tim']);
+    await tester.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('the owner sets what the others may do', (tester) async {
+    final groups = _group();
+    await _open(tester, groups);
+    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('Visibility'), findsNothing);
+    await tester.tap(find.text('Admins can edit the group'));
+    await tester.tap(find.text('Members can invite'));
+    await tester.tap(find.text('Nudges'));
+    await settle(tester);
+    await tester.tap(_save);
+    await settle(tester);
+    expect(groups.calls, [
+      'update Calc study squad|Calculus II together|private'
+          '|adminsEdit false|membersInvite true|nudges false',
+    ]);
+    await tester.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('a public group does not ask who may invite', (tester) async {
+    await _open(tester, _group());
+    expect(find.text('Members can invite'), findsOneWidget);
+    await tester.tap(find.text('Public'));
+    await settle(tester);
+    expect(find.text('Members can invite'), findsNothing);
+  });
+
+  testWidgets('members who may not invite any more lose the link first', (
+    tester,
+  ) async {
+    final groups = _group(rules: const GroupRules(membersInvite: true));
+    final invites = FakeInvites()..failure = Exception('offline');
+    await _open(tester, groups, invites: invites);
+    await tester.tap(find.text('Members can invite'));
+    await settle(tester);
+    await tester.tap(_save);
+    await settle(tester);
+    expect(invites.calls, ['replace']);
+    expect(groups.calls, isEmpty);
+    await tester.pump(const Duration(seconds: 6));
+
+    invites.failure = null;
+    await tester.tap(_save);
+    await settle(tester);
+    expect(groups.calls.single, contains('membersInvite false'));
+    await tester.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('an admin reads only once the owner keeps the editing', (
+    tester,
+  ) async {
+    final groups = _group(owner: 'aru');
+    await _open(tester, groups);
+    expect(tester.widget<TextField>(_name).enabled, isTrue);
+    expect(find.byType(Switch), findsNothing);
+
+    groups.theGroup.value = aGroup(
+      createdBy: 'aru',
+      rules: const GroupRules(adminsEdit: false),
+    );
+    await settle(tester);
+    expect(tester.widget<TextField>(_name).enabled, isFalse);
+    expect(find.byTooltip('Invite friends'), findsOneWidget);
+  });
+
+  testWidgets('a member invites to a private group once the owner allows it', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      _group(
+        role: GroupRole.member,
+        owner: 'aru',
+        rules: const GroupRules(membersInvite: true),
+      ),
+    );
+    await tester.tap(find.byTooltip('Invite friends'));
+    await settle(tester);
+    expect(find.text('Share link'), findsOneWidget);
+    expect(find.text('7 days'), findsNothing);
   });
 
   testWidgets('an admin removes plain members only and may leave', (

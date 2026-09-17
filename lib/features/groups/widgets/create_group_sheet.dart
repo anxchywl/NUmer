@@ -93,7 +93,7 @@ class _CreateGroupSheetState extends State<CreateGroupSheet> {
                   const SizedBox(height: NumerSpace.md),
                   InviteSheet(
                     groupId: id,
-                    isPublic: _visibility == GroupVisibility.public,
+                    canChange: _visibility == GroupVisibility.private,
                   ),
                 ],
               ),

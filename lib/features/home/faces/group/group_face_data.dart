@@ -56,6 +56,7 @@ class GroupFaceData {
     required String uid,
     required DateTime now,
     int ownSeconds = 0,
+    bool hasNudges = true,
   }) {
     final members = rankedWithYou(stats.members, _you(uid, ownSeconds));
     return GroupFaceData(
@@ -63,7 +64,7 @@ class GroupFaceData {
       name: name,
       mates: [
         for (final (i, member) in members.indexed)
-          _mate(member, i + 1, uid, now),
+          _mate(member, i + 1, uid, now, hasNudges),
       ],
     );
   }
@@ -124,7 +125,13 @@ MemberStudyData _you(String uid, int seconds) => MemberStudyData(
   dailyBreakdown: const [],
 );
 
-GroupMate _mate(MemberStudyData member, int rank, String uid, DateTime now) {
+GroupMate _mate(
+  MemberStudyData member,
+  int rank,
+  String uid,
+  DateTime now,
+  bool hasNudges,
+) {
   final lastDay = DateTime.tryParse(member.lastStudyDate ?? '');
   final quiet = lastDay == null ? null : now.calendarDaysSince(lastDay);
   return GroupMate(
@@ -133,7 +140,7 @@ GroupMate _mate(MemberStudyData member, int rank, String uid, DateTime now) {
     rank: rank,
     seconds: member.studyTimeSeconds,
     isYou: member.userId == uid,
-    acceptsNudges: member.allowsNudges && member.canReceiveNudges,
+    acceptsNudges: hasNudges && member.allowsNudges && member.canReceiveNudges,
     quietDays: quiet != null && quiet > 0 ? quiet : null,
   );
 }
