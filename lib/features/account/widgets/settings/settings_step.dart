@@ -12,6 +12,7 @@ enum SettingsStep {
   progress,
   alerts,
   export,
+  support,
   delete,
   phrase,
   password,

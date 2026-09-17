@@ -4,7 +4,7 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/app_toast.dart';
+import 'package:numer_app/shared/widgets/scroll_page.dart';
 
 import '../models/feed_item.dart';
 
@@ -13,14 +13,10 @@ class AnnouncementScreen extends StatelessWidget {
 
   final FeedItem item;
 
-  Future<void> _openLink(BuildContext context, String link) async {
+  Future<void> _openLink(String link) async {
     final uri = Uri.tryParse(link);
-    final opened =
-        uri != null &&
-        uri.scheme == 'https' &&
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (opened || !context.mounted) return;
-    showAppMessage(context, AppLocalizations.of(context)!.linkOpenFailed);
+    if (uri == null || uri.scheme != 'https') return;
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   @override
@@ -29,30 +25,35 @@ class AnnouncementScreen extends StatelessWidget {
     final locale = l10n.localeName;
     final body = item.body;
     final link = item.link;
-    return Scaffold(
-      appBar: AppBar(title: Text(item.localized(item.title, locale))),
-      body: ListView(
-        padding: const EdgeInsets.all(NumerSpace.lg),
-        children: [
-          Text(
-            DateFormat.yMMMd(locale).format(item.publishedAt.toLocal()),
-            style: context.text.meta,
-          ),
-          const SizedBox(height: NumerSpace.md),
-          if (body != null)
-            Text(item.localized(body, locale), style: context.text.body),
-          if (link != null) ...[
-            const SizedBox(height: NumerSpace.md),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                onPressed: () => _openLink(context, link),
-                child: Text(l10n.newsOpenLink),
+    return ScrollPage(
+      title: Text(item.localized(item.title, locale)),
+      slivers: [
+        SliverSafeArea(
+          top: false,
+          minimum: const EdgeInsets.all(NumerSpace.lg),
+          sliver: SliverList.list(
+            children: [
+              Text(
+                DateFormat.yMMMd(locale).format(item.publishedAt.toLocal()),
+                style: context.text.meta,
               ),
-            ),
-          ],
-        ],
-      ),
+              const SizedBox(height: NumerSpace.md),
+              if (body != null)
+                Text(item.localized(body, locale), style: context.text.body),
+              if (link != null) ...[
+                const SizedBox(height: NumerSpace.md),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    onPressed: () => _openLink(link),
+                    child: Text(l10n.newsOpenLink),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/scroll_page.dart';
 
 import '../data/sign_out.dart';
 import '../widgets/settings/look_steps.dart';
@@ -13,8 +14,6 @@ import '../widgets/settings/more_panel.dart';
 import '../widgets/settings/settings_identity.dart';
 import '../widgets/settings/settings_sheet.dart';
 import '../widgets/settings/settings_step.dart';
-
-const _maxTitleScale = 1.3;
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -65,51 +64,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final uid = context.watch<AuthController>().currentUser?.uid;
     return PopScope(
       canPop: !_isLeaving,
-      child: Scaffold(
-        body: AbsorbPointer(
-          absorbing: _isLeaving,
-          child: CustomScrollView(
-            slivers: [
-              // scrolls away with the page
-              SliverAppBar(
-                titleSpacing: 0,
-                title: MediaQuery.withClampedTextScaling(
-                  maxScaleFactor: _maxTitleScale,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      l10n.settingsTitle,
-                      style: context.text.pageTitle,
-                    ),
-                  ),
-                ),
-                actions: [
-                  if (uid != null)
-                    IconButton(
-                      tooltip: l10n.signOut,
-                      onPressed: _isLeaving ? null : _signOut,
-                      icon: const Icon(Icons.logout_rounded),
-                    ),
-                  const SizedBox(width: NumerSpace.sm),
-                ],
+      child: AbsorbPointer(
+        absorbing: _isLeaving,
+        child: ScrollPage(
+          title: FittedTitle(l10n.settingsTitle),
+          actions: [
+            if (uid != null)
+              IconButton(
+                tooltip: l10n.signOut,
+                onPressed: _isLeaving ? null : _signOut,
+                icon: const Icon(Icons.logout_rounded),
               ),
-              if (uid == null)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(child: Text(l10n.pleaseSignInToViewAccount)),
-                )
-              else
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    NumerSpace.lg,
-                    NumerSpace.lg,
-                    NumerSpace.lg,
-                    MediaQuery.paddingOf(context).bottom + NumerSpace.xl,
-                  ),
-                  sliver: SliverList.list(children: _content(l10n, uid)),
+          ],
+          slivers: [
+            if (uid == null)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(child: Text(l10n.pleaseSignInToViewAccount)),
+              )
+            else
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  NumerSpace.lg,
+                  NumerSpace.lg,
+                  NumerSpace.lg,
+                  MediaQuery.paddingOf(context).bottom + NumerSpace.xl,
                 ),
-            ],
-          ),
+                sliver: SliverList.list(children: _content(l10n, uid)),
+              ),
+          ],
         ),
       ),
     );
@@ -129,7 +112,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       const SizedBox(height: NumerSpace.xl),
       LookPanel(uid: uid, onOpen: open),
       const SizedBox(height: NumerSpace.md),
-      MorePanel(onExport: () => open(SettingsStep.export)),
+      MorePanel(
+        onExport: () => open(SettingsStep.export),
+        onNoMail: () {
+          if (mounted) open(SettingsStep.support);
+        },
+      ),
       const SizedBox(height: NumerSpace.lg),
       Center(
         child: TextButton(

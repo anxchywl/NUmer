@@ -16,6 +16,7 @@ import 'delete_steps.dart';
 import 'look_steps.dart';
 import 'profile_step.dart';
 import 'settings_step.dart';
+import 'support_step.dart';
 import 'tabs_step.dart';
 
 Future<void> showSettingsSheet(
@@ -101,6 +102,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
     SettingsStep.progress => const ProgressStep(),
     SettingsStep.alerts => AlertsStep(uid: widget.uid),
     SettingsStep.export => const ExportForm(),
+    SettingsStep.support => const SupportStep(),
     SettingsStep.delete => DeleteWarningStep(
       onHeld: () => _go(SettingsStep.phrase),
     ),

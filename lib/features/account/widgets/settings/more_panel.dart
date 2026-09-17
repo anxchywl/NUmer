@@ -3,7 +3,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:numer_app/core/config/about_links.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/app_toast.dart';
 
 import 'settings_panel.dart';
 
@@ -11,22 +10,21 @@ class MorePanel extends StatelessWidget {
   const MorePanel({
     super.key,
     required this.onExport,
+    required this.onNoMail,
     this.privacyUrl = privacyPolicyUrl,
     this.launch = launchUrl,
   });
 
   final VoidCallback onExport;
+
+  // no app on the phone writes the mail
+  final VoidCallback onNoMail;
   final String privacyUrl;
   final Future<bool> Function(Uri url, {LaunchMode mode}) launch;
 
-  Future<void> _open(BuildContext context, Uri uri, LaunchMode mode) async {
-    final opened = await launch(uri, mode: mode);
-    if (opened || !context.mounted) return;
-    showAppMessage(
-      context,
-      AppLocalizations.of(context)!.linkOpenFailed,
-      isError: true,
-    );
+  Future<void> _write() async {
+    final uri = Uri(scheme: 'mailto', path: supportEmail);
+    if (!await launch(uri)) onNoMail();
   }
 
   @override
@@ -42,20 +40,15 @@ class MorePanel extends StatelessWidget {
         SettingsRow(
           icon: Icons.email_outlined,
           title: l10n.contactSupport,
-          onTap: () => _open(
-            context,
-            Uri(scheme: 'mailto', path: supportEmail),
-            LaunchMode.platformDefault,
-          ),
+          onTap: _write,
         ),
         if (privacyUrl.isNotEmpty)
           SettingsRow(
             icon: Icons.lock_outline,
             title: l10n.privacyPolicy,
-            onTap: () => _open(
-              context,
+            onTap: () => launch(
               Uri.parse(privacyUrl),
-              LaunchMode.externalApplication,
+              mode: LaunchMode.externalApplication,
             ),
           ),
       ],

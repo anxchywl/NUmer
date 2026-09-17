@@ -43,14 +43,8 @@ class _TermsScreenState extends State<TermsScreen> {
     }
   }
 
-  Future<void> _open(String url) async {
-    final opened = await widget.launch(
-      Uri.parse(url),
-      mode: LaunchMode.externalApplication,
-    );
-    if (opened || !mounted) return;
-    _showError(AppLocalizations.of(context)!.linkOpenFailed);
-  }
+  Future<void> _open(String url) =>
+      widget.launch(Uri.parse(url), mode: LaunchMode.externalApplication);
 
   void _showError(String message) {
     if (!mounted) return;

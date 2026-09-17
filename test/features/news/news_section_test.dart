@@ -182,7 +182,7 @@ void main() {
   });
 
   for (final link in ['https://[x', 'http://example.com']) {
-    testWidgets('the link $link is refused with a message', (tester) async {
+    testWidgets('the link $link is not opened', (tester) async {
       await _pump(
         tester,
         FakeFeed(
@@ -197,7 +197,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
 
       expect(tester.takeException(), isNull);
-      expect(find.text('Could not open the link.'), findsOneWidget);
     });
   }
 

@@ -11,6 +11,7 @@ Future<List<(Uri, LaunchMode)>> _pump(
   WidgetTester tester,
   String privacyUrl, {
   bool opens = true,
+  VoidCallback? onNoMail,
 }) async {
   final calls = <(Uri, LaunchMode)>[];
   await pumpSettings(
@@ -18,6 +19,7 @@ Future<List<(Uri, LaunchMode)>> _pump(
     Scaffold(
       body: MorePanel(
         onExport: () {},
+        onNoMail: onNoMail ?? () {},
         privacyUrl: privacyUrl,
         launch: (url, {mode = LaunchMode.platformDefault}) async {
           calls.add((url, mode));
@@ -48,17 +50,20 @@ void main() {
 
     expect(calls.first, (Uri.parse(_policy), LaunchMode.externalApplication));
     expect(calls.last.$1.scheme, 'mailto');
-    expect(find.text('Could not open the link.'), findsNothing);
   });
 
-  testWidgets('a link that cannot open shows a message', (tester) async {
-    await _pump(tester, '', opens: false);
+  testWidgets('without a mail app the address is shown instead', (
+    tester,
+  ) async {
+    var asked = 0;
+    await _pump(tester, _policy, opens: false, onNoMail: () => asked++);
+
+    await tester.tap(find.text('Privacy policy'));
+    await tester.pumpAndSettle();
+    expect(asked, 0);
 
     await tester.tap(find.text('Contact support'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-
-    expect(find.text('Could not open the link.'), findsOneWidget);
-    await tester.pumpAndSettle(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(asked, 1);
   });
 }
