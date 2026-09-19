@@ -99,6 +99,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Completed'), findsOneWidget);
     expect(find.text('3.67'), findsOneWidget);
+    final name = tester.getCenter(find.text('Algebra').last).dx;
+    expect(tester.getCenter(find.byTooltip('Edit course')).dx, lessThan(name));
+    expect(tester.getCenter(find.byTooltip('Delete')).dx, greaterThan(name));
     expect(find.text('Stopwatch').hitTestable(), findsNothing);
 
     await tester.tap(find.text('Remove grade'));

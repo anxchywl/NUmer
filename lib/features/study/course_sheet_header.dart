@@ -44,16 +44,17 @@ class CourseSheetHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
+    final swap = _swap(l10n, colors);
+    final hasSwap = swap != null;
     return Row(
       children: [
-        // as wide as the two actions, so the name is centred on the sheet
-        SizedBox(
-          width: 2 * _target,
-          child: Align(
+        // the pencil takes the place of the way to the other half
+        _side(context, isWide: hasSwap, [
+          Align(
             alignment: Alignment.centerLeft,
-            child: _swap(l10n, colors),
+            child: _turning(context, swap ?? _edit(l10n, colors, hasSwap)),
           ),
-        ),
+        ]),
         Expanded(
           child: Semantics(
             header: true,
@@ -66,21 +67,56 @@ class CourseSheetHeader extends StatelessWidget {
             ),
           ),
         ),
-        _action(
-          tooltip: l10n.editCourse,
-          icon: const Icon(Icons.edit_outlined),
-          color: colors.onSurfaceVariant,
-          onPressed: onEdit,
-        ),
-        _action(
-          tooltip: l10n.delete,
-          icon: const Icon(Icons.delete_outline),
-          color: colors.error,
-          onPressed: onDelete,
-        ),
+        _side(context, isWide: hasSwap, [
+          Positioned(
+            right: _target,
+            child: _turning(
+              context,
+              hasSwap ? _edit(l10n, colors, hasSwap) : null,
+            ),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: _action(
+              tooltip: l10n.delete,
+              icon: const Icon(Icons.delete_outline),
+              color: colors.error,
+              onPressed: onDelete,
+            ),
+          ),
+        ]),
       ],
     );
   }
+
+  // both are as wide, so the name is centred on the sheet
+  Widget _side(
+    BuildContext context,
+    List<Widget> children, {
+    required bool isWide,
+  }) => AnimatedContainer(
+    duration: NumerMotion.of(context, NumerMotion.slow),
+    curve: NumerMotion.enter,
+    width: isWide ? 2 * _target : _target,
+    height: _target,
+    child: Stack(clipBehavior: Clip.none, children: children),
+  );
+
+  Widget _turning(BuildContext context, Widget? child) => AnimatedSwitcher(
+    duration: NumerMotion.of(context, NumerMotion.slow),
+    switchInCurve: NumerMotion.enter,
+    switchOutCurve: NumerMotion.exit,
+    child: child,
+  );
+
+  Widget _edit(AppLocalizations l10n, ColorScheme colors, bool hasSwap) =>
+      _action(
+        isStart: !hasSwap,
+        tooltip: l10n.editCourse,
+        icon: const Icon(Icons.edit_outlined),
+        color: colors.onSurfaceVariant,
+        onPressed: onEdit,
+      );
 
   Widget? _swap(AppLocalizations l10n, ColorScheme colors) {
     final onSwap = this.onSwap;
@@ -110,6 +146,7 @@ class CourseSheetHeader extends StatelessWidget {
     required Color color,
     required VoidCallback onPressed,
   }) => Transform.translate(
+    key: ValueKey(tooltip),
     // the outer icons end where the rest of the sheet does
     offset: Offset((isStart ? -1 : 1) * (_target - _iconSize) / 2, 0),
     child: NumerIconAction(
