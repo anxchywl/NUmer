@@ -3436,12 +3436,6 @@ abstract class AppLocalizations {
   /// **'Version'**
   String get appVersion;
 
-  /// No description provided for @linkOpenFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not open the link.'**
-  String get linkOpenFailed;
-
   /// No description provided for @campusSearchHint.
   ///
   /// In en, this message translates to:
@@ -4423,7 +4417,7 @@ abstract class AppLocalizations {
   /// No description provided for @termsAgreement.
   ///
   /// In en, this message translates to:
-  /// **'By accepting, you agree to the terms of use.'**
+  /// **'By accepting, you agree to the terms of use and the privacy policy.'**
   String get termsAgreement;
 
   /// No description provided for @termsReadFull.

@@ -1937,9 +1937,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appVersion => 'Version';
 
   @override
-  String get linkOpenFailed => 'Could not open the link.';
-
-  @override
   String get campusSearchHint => 'Search';
 
   @override
@@ -2575,7 +2572,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Content that breaks the rules is removed, and accounts can be suspended.';
 
   @override
-  String get termsAgreement => 'By accepting, you agree to the terms of use.';
+  String get termsAgreement =>
+      'By accepting, you agree to the terms of use and the privacy policy.';
 
   @override
   String get termsReadFull => 'Full terms of use';

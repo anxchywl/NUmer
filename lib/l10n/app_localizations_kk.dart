@@ -1902,9 +1902,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get appVersion => 'Нұсқа';
 
   @override
-  String get linkOpenFailed => 'Сілтемені ашу мүмкін болмады.';
-
-  @override
   String get campusSearchHint => 'Іздеу';
 
   @override
@@ -2530,7 +2527,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get termsAgreement =>
-      '«Қабылдау» түймесін басу арқылы пайдалану шарттарына келісесіз.';
+      '«Қабылдау» түймесін басу арқылы пайдалану шарттары мен құпиялық саясатына келісесіз.';
 
   @override
   String get termsReadFull => 'Шарттардың толық мәтіні';

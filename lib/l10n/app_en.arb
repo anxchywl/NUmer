@@ -1083,7 +1083,6 @@
   "privacyPolicy": "Privacy policy",
   "contactSupport": "Contact support",
   "appVersion": "Version",
-  "linkOpenFailed": "Could not open the link.",
   "campusSearchHint": "Search",
   "campusNoMatch": "No matches.",
   "campusClearSearch": "Clear",
@@ -1564,7 +1563,7 @@
     }
   },
   "termsRuleEnforcement": "Content that breaks the rules is removed, and accounts can be suspended.",
-  "termsAgreement": "By accepting, you agree to the terms of use.",
+  "termsAgreement": "By accepting, you agree to the terms of use and the privacy policy.",
   "termsReadFull": "Full terms of use",
   "termsAccept": "Accept",
   "termsAcceptFailed": "Could not save your answer. Try again.",

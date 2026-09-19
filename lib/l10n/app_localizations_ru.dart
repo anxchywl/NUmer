@@ -1970,9 +1970,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appVersion => 'Версия';
 
   @override
-  String get linkOpenFailed => 'Не удалось открыть ссылку.';
-
-  @override
   String get campusSearchHint => 'Поиск';
 
   @override
@@ -2623,7 +2620,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get termsAgreement =>
-      'Нажимая «Принять», вы соглашаетесь с условиями использования.';
+      'Нажимая «Принять», вы соглашаетесь с условиями использования и политикой конфиденциальности.';
 
   @override
   String get termsReadFull => 'Полный текст условий';

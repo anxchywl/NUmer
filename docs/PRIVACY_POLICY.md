@@ -1,258 +1,303 @@
-Privacy Policy
-
+# NUmer privacy policy
 
 Effective date: <effective date, owner fills>
 
+This policy says what information the NUmer app collects, why, who can see it, how long it is kept
+and how you get it deleted. It covers the app and the campus modules inside it: GPA, Events,
+Marketplace and Piano room.
 
-This Privacy Policy explains how we collect, use, and share information when you use the NUmer app and the campus modules inside it: GPA, Events, Marketplace and Piano room. If you do not agree with this policy, do not use the App.
+NUmer is operated by <operator name, owner fills> ("we"). It is an independent student app.
+Contact: numer.app.team@gmail.com.
 
-NUmer is operated by <name of the operator responsible for your data, owner fills>.
+**In short**
 
-Some modules are switched on only for some users, and Groups, GPA and the other features collect the information below only when you use them.
-
+- We collect what the app needs to work: your account, your profile, and what you enter or track.
+- There are no ads, no advertising or analytics trackers, and we do not sell your information.
+- People who share a group with you can see your profile and your study records.
+- The NUmer database is in the European Union, and some processing happens in the United States.
+- You can delete your account and its data in the app at any time.
 
 <a id="delete-your-account"></a>
 
 ## Delete your account
 
-This section applies to the NUmer app, operated by <name of the operator responsible for your data, owner fills>.
+This section applies to the NUmer app, operated by <operator name, owner fills>.
+
+- **In the app:** tap your avatar, choose Delete account, confirm and enter your password.
+- **Without the app:** email numer.app.team@gmail.com from the address of your NUmer account with
+  the subject "Delete my account". You do not need to install the app again. We complete the request
+  within 30 days.
+
+Your account and the data tied to it are deleted. [Section 8](#8-deleting-your-account) lists what
+is removed, what is kept and for how long.
+
+## 1. Information we collect
+
+You give us most of it yourself. The rest is created while you use the app. You can use NUmer
+without the optional items, without groups and without the campus modules.
+
+| What | Details | Why |
+|------|---------|-----|
+| Account | email address, password (kept by Firebase Authentication in scrambled form, we cannot read it), name, account identifier, the version of the terms you accepted and when | to create and protect your account |
+| Profile | name, and if you add them: major, contact, personal goal. A generated avatar, or a photo or icon saved by an older version | to show you to people in your groups |
+| Study | courses, credits, colours, weekly goals, study sessions with start, end and type. Notes on sessions written in versions before 2.0 | timers, statistics, your goals |
+| Grades | semesters, assignments, weights, scores and course grades | your GPA |
+| Habits | habits, categories, schedule and history | habit tracking |
+| Groups | groups, their name, description and settings, membership and roles, invite links, study totals, nudges (who, to whom, when) | groups and leaderboards |
+| Studying now | the course, session type, start and expected end, and when you were last active | to show a running session to your groups and on your other devices |
+| Device | a random identifier of the installation, push notification token, platform, time zone and app settings | sync, one active device, notifications |
+| Security | hashed forms of verification codes, email and IP address, numbers of attempts, a log of sign-in actions | to stop abuse and account theft |
+| Crash reports | the error, device model, system and app version, installation identifiers and your account identifier. Never your name or email. Only from the released app | to fix crashes |
+| Server logs | technical records of requests, which can include your account identifier and IP address | to run and secure the service |
+
+Versions before 2.0 could also store reflections, results of the former AI course analysis and a
+record that links your email to your account identifier. They are deleted with your account.
+
+The campus modules store some more, described in [section 4](#4-campus-modules).
+
+**The camera and photos** are used only when you add a picture to an event or a listing. NUmer does
+not read your location, contacts, calendar, microphone or browsing.
+
+**Only on your device:** the Upcoming list and its reminders, listing drafts, recent Marketplace
+searches, event drafts and saved Events pages. Signing out removes your study data, Upcoming items
+and listing drafts from the device. Changes that were not synced yet wait there for your next
+sign-in, and saved Events data can remain. A calendar file you export goes wherever you send it.
+
+## 2. How we use information and on what basis
+
+| Purpose | Basis |
+|---------|-------|
+| Running your account, sync, timers, grades, habits, groups and the modules you use | providing the service you signed up for, and your consent |
+| Optional profile details, push notifications, photos, importing a syllabus, linking Telegram | your consent, which you give by using that feature |
+| Security, preventing abuse, moderation, fixing crashes | our legitimate interest in a safe and working app |
+| Answering lawful requests, keeping records of deletions | legal obligations |
+
+You give consent when you accept the terms and this policy, and when you choose an optional feature.
+You can withdraw it at any time by not using the feature, by removing the information, or by
+deleting your account. What was done before stays lawful.
+
+We do not use your information for advertising, do not build advertising profiles, and take no
+decisions with legal effect about you by automated means alone.
+
+## 3. AI
+
+The only feature that uses AI is **importing a syllabus**, and it runs only when you choose a file.
+
+- The file goes to our GPA server, which takes out the text and sends it to the Gemini API of
+  Google. Everything written in the document is part of that text, including names and contact
+  details of a teacher. Your name, email and account identifier are not sent with it.
+- We do not save the file. The result is held in memory for a short time and is saved to your
+  account only when you confirm the assignments.
+- Google handles the text under its [terms for the Gemini
+  API](https://ai.google.dev/gemini-api/terms) and keeps it for a limited time to detect abuse. On
+  the unpaid tier of that service Google may also use the text to improve its products, and people
+  may read it. Do not import a document with personal or confidential information.
+
+You can always add assignments by hand instead. No study sessions, grades, habits or profile details
+are sent to an AI model.
+
+## 4. Campus modules
+
+Events, Marketplace and Piano room run on their own servers. When you open one, the app signs you in
+with a token that holds your account identifier, email address, whether it is verified, your name
+and any module role. The servers are
+hosted by <hosting provider and country, owner fills>.
+If you never open a module, it receives nothing about you.
+
+### GPA
+
+Your grades are part of your NUmer data, and only you can read them in the app. The server keeps no
+database, only a short-lived count of imports for each account.
+
+### Events
+
+- **Stored:** account identifier, name, email, the events you submit (texts, date, place, organizer,
+  link, equipment notes, cover image), their status and comments of moderators, favourites and
+  requests.
+- **Seen by:** you and the coordinators while a request waits or was rejected. An approved event is
+  public, in NUmer and in Telegram. Requests, events and cover images pass through Telegram, where
+  coordinators review them.
+- **Telegram link, optional:** if you use the Events bot, you can connect it to your NUmer account.
+  Then your Telegram identifier, user name, name, photo and activity there belong to the same Events
+  account. If your verified university address already belongs to exactly one Events account, the
+  two are connected when you first open Events. To undo the link, email us, or delete your NUmer
+  account.
+- **Kept:** until you delete your account. Published events stay, see [section
+  8](#8-deleting-your-account).
+
+### Marketplace
+
+- **Stored:** account identifier, name, email, whether your university address is verified, your
+  listings and photos, saved listings, reports, blocked sellers and actions of moderators. Photos
+  are stored by <image storage provider and its country, owner fills>.
+- **Seen by:** signed-in users see listings, photos and the name of the seller. Students with a
+  verified university address also see your email, and a Telegram name, WhatsApp or phone number if
+  your Marketplace account has one. What you agree with a buyer or seller happens outside NUmer.
+- **Reports:** moderators see the listing, seller, reason and note, and not who sent it. The server
+  does record who did. The seller is not told.
+- **Kept:** a listing is public for 30 days. Reports are kept for 365 days. Listings, also removed
+  ones, are kept until you delete your account.
+
+### Piano room
+
+- **Stored:** account identifier, bookings with time, status and attendance, and your weekly limit.
+- **Seen by:** you and the operators of the room. Others see only that a time is taken.
+- **Kept:** until you delete your account. After that past bookings stay without your identity.
+
+## 5. Who can see your information
+
+### Other people in NUmer
+
+This is what our access rules allow, which can be more than a screen shows.
+
+- **People who share a group with you** can read your public profile and studying-now status, your
+  courses, your study sessions with their notes, and your totals. This includes courses you hid from
+  leaderboards and records you deleted in the app that are not yet erased. Their app can keep a copy
+  on their device.
+- **Members of a group** see its member list, roles and study totals. In a **public** group every
+  signed-in user can see them.
+- **Any signed-in user who has your account identifier** can technically read your account record:
+  name, email, major, goal, contact, avatar and settings.
+- **Anyone signed in with a working invite link** sees the name, description, visibility and number
+  of members of that group.
+- **Only you** can read your grades, semesters, habits and push tokens in the app.
 
-- In the app: tap your avatar, open Settings, choose Delete account, confirm and enter your password.
-- Without the app: email numer.app.team@gmail.com from the address of your NUmer account, with the subject "Delete my account". You do not need to install the app again. We handle the request within <how long a deletion request by email takes, owner fills>.
+If you do not want others to see your study records, do not join a group. You can leave one at any
+time.
 
-Your account and the data tied to it are deleted. Section 8 lists what is removed, what is kept and for how long.
+### Us
+
+The few people who administer NUmer and its servers can technically reach what is stored there. They
+do so only to run the service, to answer your request, to handle abuse or to follow the law.
 
+### Companies that process information for us
 
-1) Information we collect
+| Company | What for | Where |
+|---------|----------|-------|
+| Google (Firebase, Google Cloud) | sign-in, database, functions, notifications, crash reports, checking that requests come from the real app | database in the European Union, sign-in and functions in the United States |
+| Google (Gemini API) | reading an imported syllabus | see Google's terms |
+| Resend | sending verification and password emails, receives your address and the email | United States |
+| Apple, Google | delivering push notifications, confirming that the app is genuine | worldwide |
+| Telegram | reviewing and showing events | worldwide |
+| <hosting provider of the module servers, owner fills> | servers of the campus modules | <country, owner fills> |
+| <provider of image and backup storage, owner fills> | listing photos and encrypted backups of the modules | <country, owner fills> |
 
+They may use the information only to provide their service to us, except where this policy says
+otherwise.
 
-NUmer stores the information in this section in its Firebase project (Google), in <Firebase data location, owner fills>, and a working copy on your device. Each campus module also has information of its own, described in section 4.
+### Legal requests
 
+We disclose information when the law requires it, or when it is needed to protect people from harm
+or to defend our rights. If NUmer passes to another operator, your information passes with it under
+this policy, and we tell you before that happens.
 
-Account information
-- Email address and password. The password is handled by Firebase Authentication.
-- Display name and account identifier.
+**We do not sell your information and do not share it for advertising.**
 
+## 6. Notifications
 
-Profile information (optional apart from your name)
-- Profile name, major, contact information and personal goal.
-- Avatar: the number of the generated character, or the icon, colour or photo saved by an earlier version of the App.
+Push notifications are used for nudges from your groups. Reminders for sessions, bookings and events
+are scheduled on the device itself. You can switch categories off in Settings, and all of them in
+the settings of your phone. A device you signed out of can still receive a nudge until its token
+expires.
 
+## 7. How long we keep information
 
-Study, habit and grade data
-- Courses, including colour, credits, experience level (older courses only), weekly goal and whether a course is hidden from leaderboards.
-- Study sessions: start and end time, duration, course, type (timer, stopwatch or pomodoro) and the notes you wrote in earlier versions of the App, which no longer shows or asks for them.
-- Goals, habits, habit history and habit categories.
-- Grades: semesters, course grades, assignments, weights and scores.
+| What | How long |
+|------|----------|
+| Account, profile, courses, sessions, grades, habits, groups | until you delete them or your account. Courses, sessions, grades and semesters you delete in the app disappear from it at once and are erased from the server with your account |
+| Nudges | until the sender or the receiver deletes the account |
+| Verification codes | valid for 10 minutes, erased about a day later |
+| Counters that limit attempts | a few days |
+| Log of sign-in actions | 90 days |
+| Changes of roles | 1 year |
+| Emails at Resend | [30 days](https://resend.com/security/gdpr) |
+| IP addresses at Firebase Authentication | [a few weeks](https://firebase.google.com/support/privacy) |
+| Crash reports | [90 days](https://firebase.google.com/support/privacy) |
+| Logs of the NUmer server | 30 days, records of administrator access up to 400 days |
+| Logs of the module servers | until newer entries replace them |
+| Backups of the module databases | about 14 days on the server, about 30 days in the encrypted copy elsewhere |
 
+Erasing expired records can take a few days after the period ends.
 
-Group data
-- Group name, description and visibility. The name and description can be checked against a word list, which replaces matching text. Complaints about a group go to our support address, shown in Settings under About.
-- Membership, roles, join times and group study statistics.
-- Invite links of groups, with the group and the time they end, and join codes of older private groups.
-- Nudges: who sent one, who received it, the group, the message (it contains the sender's name) and its time.
+## 8. Deleting your account
 
+In the app tap your avatar and choose Delete account. Your account is closed at once, and our server
+then removes the data, normally within minutes. If something fails, it tries again every day.
 
-Device, app and security data
-- A randomly generated device identifier used to keep one active device per account.
-- Whether you are studying now: course identifier, session type, start and expected end time, device identifier and the time you were last active.
-- Your time zone offset and app settings.
-- The version of the terms of use you accepted and when you accepted it.
-- A push notification token, the device platform and the time the token was saved.
-- Sign-in and verification records: scrambled (hashed) forms of verification codes, email address and network (IP) address, attempt counts, and a log of sign-in related actions with your account identifier.
-- Server logs, which can include your account identifier.
-- Versions of the App up to 1.0.3 also store a record that links your email address to your account identifier.
-- Crash reports from release builds: the error and where in the App it occurred, device model, operating system and App version, identifiers of the App installation, and your account identifier. We do not add your name or email address to them.
+**Removed:** sign-in, profile, courses, sessions and notes, grades, habits, push tokens, nudges you
+sent and received, memberships and your totals in groups, verification codes, and the data on the
+device you used.
 
+**Your groups:** a group you own passes to another member, an administrator first. It is deleted
+only when nobody else is in it.
 
-Information that stays on your device
-- The Upcoming list (piano bookings and event reminders) and the schedules of local notifications. They are not synced between devices.
-- Marketplace listing drafts and recent searches.
-- Events data saved for offline viewing, and an unfinished event request draft. A draft older than 7 days is discarded the next time it is read.
-- Signing out removes your NUmer study data, Upcoming items and Marketplace drafts from the device. Data that has not synced yet stays for your next sign-in. Saved Events data and an event request draft can remain on the device after you sign out or delete your account.
-- Files you export (calendar reports) go wherever you save or send them.
-- Other people's devices: when a group co-member opens your member statistics, the App on their device downloads your study sessions, including your notes, and your courses, and keeps a copy on that device.
+**In the modules,** which receive the deletion from us:
 
+- **Marketplace:** your account, listings, photos, saved listings, reports and blocks are removed. A
+  record of a moderator's action stays, without a link to you.
+- **Events:** your account and unpublished requests are removed. Published events stay with the
+  organizer name that was entered, and show "Removed user" as the creator. An account you also use
+  through Telegram stays, without the link to NUmer; ask us to delete it too.
+- **Piano room:** coming bookings are released. Past ones stay without your identity.
 
-2) How we use information
-We use your information to:
-- Create and manage your account.
-- Provide courses, timers, sessions, goals, habits, grades and the campus modules.
-- Sync your data across devices.
-- Enable groups, leaderboards, study statistics and nudges.
-- Send verification codes, password messages and notifications.
-- Maintain security, prevent abuse, moderate content, fix crashes and improve the App.
+**Kept for a time, because we need proof of what was done and protection from abuse:**
 
-Legal basis for processing: <legal basis for each purpose above, owner fills>.
+- a record of the deletion with your account identifier and a hashed email, for 30 days
+- the message to the modules with your account identifier, for 90 days after all of them received it
+- the log of sign-in actions for 90 days, changes of roles for 1 year
+- your account identifier on announcements you published
+- copies in backups, until these run out
 
+What other people's devices already downloaded, for example your sessions as a member of their
+group, stays there until the app on that device removes it.
 
-3) AI services
+## 9. Your rights
 
+Wherever you live, you can ask us to:
 
-AI course analysis
-Course analysis is paused. The App shows a "coming soon" screen, and no course names, study sessions or notes are sent to any AI model. Records that an earlier version of course analysis may have saved with your account stay until you delete your account.
+- tell you what information we have about you and give you a copy, also in a machine-readable form
+- correct it. Most of it you can change in the app
+- delete it or stop using it
+- withdraw your consent, or object to how we use your information
+- explain who received it
 
+Email numer.app.team@gmail.com from the address of your account, so that we know it is you. It is
+free. We answer within 30 days, or sooner where the law requires it.
 
-Syllabus import in a course
-This is separate from course analysis and happens only when you choose a PDF or Word file to import. The file is sent to the GPA module server. The server extracts its text and sends the text to a third-party model provided by <syllabus model provider and a link to its data terms, owner fills>. Anything written in the document, including names or contact details, is part of that text. The GPA server does not save the file or the result to a database or disk; it holds the result in memory for a short time so that a repeated upload is not processed twice. Nothing is saved to your account until you save the list of assignments. How long the model provider keeps the text, and whether it uses it for training: <model provider retention and training use, owner fills>.
+If you are not satisfied, you can complain to the data protection authority of your country. In
+Kazakhstan this is the Ministry of Artificial Intelligence and Digital Development. You can also go
+to court.
 
+## 10. Security
 
-4) Campus modules
+Connections are encrypted. Access rules on the server decide who can read each record, codes are
+stored only as hashes, attempts are limited, and copies of module databases outside the server are
+encrypted. No system is completely secure. If a breach puts your information at risk, we tell you
+and the authority as the law requires.
 
+## 11. Age
 
-Events, Marketplace and Piano room run on their own servers and work only online. The App signs you in to them with your NUmer account: each request carries a Firebase sign-in token that contains your account identifier and can contain your email address, whether it is verified, your name and any module roles. The module servers are hosted by <module server hosting provider and country, owner fills>. Whoever administers these servers can technically reach what is stored there. The servers can record requests, including your network (IP) address, in logs kept for <module server log retention, owner fills>.
+NUmer is made for university students. You must be at least 18 to use it. We do not knowingly
+collect information from anyone younger. If you think a younger person uses NUmer, email us and we
+delete the account.
 
+## 12. Where information is stored
 
-GPA
-- Stores: your grades and semesters are NUmer data, as listed in section 1. The GPA server has no database. It keeps in memory, for a limited time, a count of syllabus imports per account and recent import results (see section 3).
-- Who sees it: only you can read your grades through the App.
-- How long: as long as your account exists.
+The NUmer database is in the European Union. Sign-in, server functions and emails are processed in
+the United States. The module servers are in the country named in section 5. These countries can
+protect personal data differently from yours. By accepting this policy you agree to your information
+being transferred to and stored in them. We use providers that commit to protect it in their data
+processing terms.
 
+## 13. Changes
 
-Events
-- Stores, on the Events server: your account identifier, name and email address; the event requests you submit (title, description, date, time, place, organizer name, registration link, equipment and materials notes, cover image), their moderation status and moderator comments.
-- Cover images are stored through Telegram, and event requests and published events are passed to Telegram, where coordinators review them and the public can see published events.
-- Who sees it: you and Events coordinators see requests that are waiting or were rejected. Approved events are visible to Events users, appear in News for signed-in NUmer users, and are public in the Telegram app. Coordinators, and the creator of an event, can see statistics about it.
-- Reminders you set in NUmer are kept on your device.
-- How long: <Events data retention period, owner fills>. See section 8 for deletion.
+When this policy changes, we publish the new text here with a new date. If a change is important,
+for example a new purpose or a new kind of recipient, we tell you in the app before it applies and
+ask for your consent again where the law requires it.
 
+## 14. Contact
 
-Events and Telegram
-This applies only if you use Telegram with Events.
-- When you first use Events, if your NUmer email address is a verified university address and exactly one existing Events account (for example one from Telegram) has verified the same address, your NUmer sign-in is connected to it automatically.
-- You can also link Telegram from the Events menu. We create a one-time link, valid for 10 minutes, that holds your account identifier and email address. The Telegram bot shows your email address in masked form and asks you to confirm.
-- The link connects your NUmer account identifier to your Telegram-based Events account, which can hold your Telegram identifier, user name, name and photo and your activity in the Telegram app. Events, favourites and requests from there then show in NUmer.
-- The App has no unlink button. Deleting your NUmer account removes the link; the Telegram account and its data remain. To ask for the link to be removed without deleting your account: <how to request unlinking, owner fills>.
+NUmer, numer.app.team@gmail.com
 
-
-Marketplace
-- Stores, on the Marketplace server and its image storage (<image storage provider and location, owner fills>): your account identifier, name, email address and whether you are a verified student; your listings and their photos (up to six per listing); saved listings; reports you file; sellers you block; and, for moderators' actions, the action and its written reason.
-- Who sees it: listings, photos and the seller's name are visible to signed-in Marketplace users. A listing is public for 30 days and can be relisted. A sold listing still opens from a link. A listing you remove stops being shown.
-- Seller contact: your email address is shown on your listing to students with a verified university email, as are a Telegram user name, WhatsApp number or phone number if your Marketplace account has them. Contact happens outside the App.
-- Reports: Marketplace administrators see the reported listing, seller, reason and note, but not who reported it. The seller is not told. The server does record who filed each report.
-- Community rules apply to listings. Administrators can hide listings and suspend sellers. Listing text can be checked against a word list.
-- How long: reports are deleted after 365 days <production report retention, owner confirms>. Unused photo uploads expire and are cleaned up. Listings, including removed ones, otherwise stay until you delete your account.
-
-
-Piano room
-- Stores, on the Piano room server: your account identifier with your bookings, their time, status and attendance, your weekly booking limit and records that prevent a repeated booking request.
-- Who sees it: you see your bookings. Others see only that a slot is taken. Piano room operators see bookings together with account identifiers.
-- Reminders and Upcoming items are kept on your device.
-- How long: <Piano room booking retention period, owner fills>.
-
-
-5) Sharing and disclosure
-
-
-Who can see your NUmer data
-This describes what the server access rules allow, which in places is more than a screen shows. A co-member is anyone who shares at least one group with you.
-- Account record (name, email address, major, goal, contact, avatar, studying-now status, settings): any signed-in user who has your account identifier can read it, whether or not you share a group.
-- Public profile (name, major, goal, contact, avatar, studying-now course identifier and times, nudge setting): co-members can read it.
-- Study sessions and courses: co-members can read them, including your session notes, courses you hid from leaderboards and their sessions, and courses and sessions you deleted that are still stored (see section 7). The App's member view shows only time per course without hidden courses, but the underlying records are readable, and to build that view the App on a co-member's device downloads your sessions, including notes, and your courses, and keeps a copy there.
-- Daily study totals per course for the last 35 days, without hidden courses: co-members can read them.
-- Group leaderboards, statistics and member lists (name, avatar, time zone and study totals, without hidden courses or course names): members of the group can read them. For a public group, any signed-in user can read them. The name and description of a public group are visible to any signed-in user.
-- Private group invite links and join codes: group administrators only. Anyone signed in who has a working link can see the group's name, description, visibility and number of members.
-- Grades, semesters, habits, habit history, push tokens, your list of groups and nudges you received: only you can read them through the App.
-- News announcements and approved events: any signed-in user.
-- NUmer administrators and editors get no extra access to your personal data through the App. Whoever administers the Firebase project can technically reach what is stored there.
-
-<confirmation that the access rules described here are deployed to production, owner confirms>
-
-
-Service providers
-- Google (Firebase Authentication, Firestore, Cloud Functions, Cloud Messaging, App Check, Crashlytics and Google Cloud) hosts and processes NUmer data.
-- Resend sends our sign-up verification codes, password reset codes and password change notices. It receives your email address and the email itself, including the code. A reset request for an address with no account sends no email. Versions of the App up to 1.0.3 use link emails sent by Firebase instead. How long Resend keeps email records: <Resend retention, owner fills>.
-- Firebase Cloud Messaging delivers nudges to your device, on Apple devices through Apple's push service. It receives your push token and the notification content.
-- App Check uses Apple App Attest on Apple devices and Google Play Integrity on Android to confirm that requests come from the App.
-- Telegram, for Events as described in section 4.
-- The syllabus model provider named in section 3.
-- The hosting, image storage and backup providers of the campus modules: <list of module backup storage providers, owner fills>.
-
-
-Legal and safety
-We may disclose information if required by law or to protect users, the App, or our rights.
-
-
-We do not sell your personal information.
-
-
-6) Notifications
-- Push notifications are used for group nudges. Signing out does not by itself remove your push token from our server, so a signed-out device may still receive a nudge sent to your account.
-- In Settings you can switch off three categories: live study session controls, nudges from groups, and campus notifications for piano room bookings and followed events. Session completion and goal notifications stay on. You can also disable notifications in your device settings.
-
-
-7) Data retention
-We keep your information for as long as your account is active or as needed to provide the App, with the periods below. Automatic expiry of server records depends on settings of our database: <confirmation that automatic expiry is switched on, owner confirms>.
-- Courses, study sessions (with notes), grades and semesters that you delete in the App are marked as deleted and stay on the server until you delete your account.
-- Nudges are kept until the sender or the recipient deletes their account.
-- A queued email is removed after it is sent. A failed one has the address and code removed. Queue records expire after one hour.
-- Verification codes are valid for 10 minutes. Their records expire about a day later.
-- Rate limit counters expire within a few days.
-- The log of sign-in related actions expires after 90 days.
-- Records of role changes keep account identifiers and expire after one year.
-- The deletion message sent to the modules expires 90 days after every connected module has received it. Until then it is kept.
-- Records of published announcements keep account identifiers: <announcement record retention, owner fills>.
-- Server logs: <NUmer server log retention, owner fills>.
-- Crash reports: <crash report retention, owner fills>.
-- Backups of NUmer data: <whether NUmer database backups exist and how long they are kept, owner fills>.
-- Backups of module databases are made daily. Marketplace and Events keep local copies for 14 days, and Piano room keeps the newest 14 copies <production backup retention, owner confirms>. Offsite copies are kept for <offsite backup retention, owner fills>.
-
-
-8) Deleting your account
-You can delete your account in the App: open Settings and choose Delete account, then confirm and enter your password. Your account is disabled at once and our server then removes your data. This needs a connection.
-
-Copies of your sessions, notes and courses that a co-member's device has already downloaded are not removed when you delete your account. They can remain on that device until the App's data there is cleared.
-
-NUmer removes your sign-in, profile, courses, sessions and notes, habits, grades and other personal data, push tokens, nudges you sent and received, group memberships and your group statistics, verification codes, and the Upcoming items and reminders on the device you used. Every group you created is deleted for all its members.
-
-NUmer keeps for a time: a deletion record with your account identifier and a hashed form of your email address, kept until 30 days after the deletion finishes; the sign-in log (90 days) and rate limit counters until they expire; the deletion message sent to the modules, which contains your account identifier, until 90 days after every connected module has received it, and for as long as one has not; role change records, for one year; and your account identifier on announcements you published.
-
-NUmer then sends a signed deletion message to each connected module and retries delivery for up to 72 hours. If a module still has not received it: <what the operator does after failed delivery, owner fills>. Each module keeps a record that it handled the message, which includes your account identifier.
-- GPA: there is nothing separate to delete; your grades are removed with your NUmer data.
-- Piano room: upcoming bookings are released and the slots reopen; your weekly limit and request records are removed. Past bookings and attendance stay without your identity.
-- Events: the link to your NUmer sign-in is removed. If your Events account was created only through NUmer, it is deleted with its favourites, reminders, reviews, friends, privacy settings and requests still in moderation or never approved. Published events stay, with the organizer name that was entered, and show the creator as "Removed user". Moderation, audit and statistics records can remain without your account, some with an internal number that no longer points to it. If your Events account also exists through Telegram or email sign-in, only the link is removed and that account keeps its data.
-- Marketplace: your listings and photos, saved listings, reports you filed, reports about your listings, blocks in both directions and your account are removed. Moderators' action records stay with their written reason, no longer linked to your account, listing or report.
-
-For up to an hour after deletion, a device that is still signed in can hold a valid sign-in token. Our server removes NUmer data written this way in a later daily clean-up. Marketplace or Events can create a new profile from such a token, which is not removed automatically; contact us to have it removed.
-
-Deleted data can remain in backups until they age out, and restoring a backup can bring it back: <how deletions are reapplied after a restore, owner fills>.
-
-If you cannot use the App, ask for deletion at the contact address below.
-
-
-9) Your choices and rights
-- Access and update: you can update your profile information in the App.
-- Hide a course: hiding removes it from leaderboards and statistics shown to others. It does not currently stop co-members' access to the underlying records (see section 5).
-- Notifications: see section 6.
-- Delete account: see section 8.
-- Right of access, including a copy of your data: <whether this right applies and how to use it, owner fills>.
-- Right to data portability: <whether this right applies and how to use it, owner fills>.
-- Right to object to processing: <whether this right applies and how to use it, owner fills>.
-- Right to complain to an authority: <the authority and how to complain, owner fills>.
-- Other requests: <how requests are handled and within what time, owner fills>.
-
-
-10) Security
-We use industry-standard security measures and rely on Firebase security features to protect your data. No method of transmission or storage is 100% secure.
-
-
-11) Children's privacy
-The App is not intended for anyone younger than <minimum age, considering Marketplace user content, owner fills>. We do not knowingly collect personal information from people below that age.
-
-
-12) International transfers
-Your data may be processed and stored in countries where our service providers operate, which may have different data protection laws than your jurisdiction.
-
-Kazakhstan: <whether the Law of the Republic of Kazakhstan on personal data and its protection applies, owner fills>. Data localisation: <whether personal data must be stored in Kazakhstan and how this is met, owner fills>.
-
-
-13) Changes to this policy
-We may update this Privacy Policy from time to time. We will update the effective date and, if changes are material, provide additional notice in the App.
-
-
-14) Contact us
-If you have questions or requests about this Privacy Policy, contact:
-
-
-NUmer team
-numer.app.team@gmail.com
+Write to this address about your information, this policy, content you want to report or anything
+else about the app.

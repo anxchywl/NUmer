@@ -481,10 +481,16 @@ backends of section 4 step 8, which the policy's statements describe.
    grep -nE "owner (fills|confirms)" docs/PRIVACY_POLICY.md
    ```
 
-2. Approve the text and commit it on `main`.
+   The policy is true only once these hold, so check them first:
+   - the TTL policies of [INFRASTRUCTURE.md](../INFRASTRUCTURE.md#deploy-order) are on in production
+   - the rules and functions of 2.0.0 are deployed there, with the group hand-over on deletion
+   - the module servers use the default retention: Marketplace reports 365 days, backups 14 days, copies elsewhere 30 days
+   - billing is on for the Google project of the Gemini API key, otherwise Google may train on syllabuses
+2. Approve the text and commit it on `main`. A lawyer should read section 12: the personal data law of
+   Kazakhstan (94-V, article 12) asks for storage inside the country, and Firebase has none there.
 3. Regenerate the page: on the `gh-pages` branch replace the body of `privacy.md` with the new
    text, keeping its front matter (`title`, `permalink: /privacy/`). Mark the title and the
-   numbered sections as Markdown headings, and keep the `delete-your-account` anchor and its
+   numbered sections as Markdown headings (the policy already has them), and keep the `delete-your-account` anchor and its
    heading as they are. Push the branch.
 4. Open https://anxchywl.github.io/NUmer/privacy/#delete-your-account in a private window. It
    must jump to "Delete your account".
