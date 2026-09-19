@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
-import 'package:provider/provider.dart';
 
-import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../screens/settings_screen.dart';
-import 'universal_avatar.dart';
+import 'own_avatar.dart';
+import 'streak/streak_avatar.dart';
+
+const _size = 32.0;
 
 class ShellHeader extends StatelessWidget {
   const ShellHeader({
@@ -29,7 +30,10 @@ class ShellHeader extends StatelessWidget {
     return NumerShellHeader(
       title: title,
       actions: actions,
-      avatar: const _OwnAvatar(),
+      avatar: const StreakAvatar(
+        size: _size,
+        child: OwnAvatar(size: _size),
+      ),
       avatarTooltip: AppLocalizations.of(context)!.settingsTooltip,
       onAvatarPressed: () => openSettings(context),
       editing: editing,
@@ -46,34 +50,17 @@ class ShellHeader extends StatelessWidget {
 
 // the user's own avatar, for a header that is not a ShellHeader
 class ShellAvatarButton extends StatelessWidget {
-  const ShellAvatarButton({super.key, this.frame});
-
-  // what stands around the avatar and is pressed with it
-  final Widget Function(Widget avatar)? frame;
+  const ShellAvatarButton({super.key});
 
   @override
   Widget build(BuildContext context) {
-    const avatar = _OwnAvatar();
     return NumerIconAction(
       tooltip: AppLocalizations.of(context)!.settingsTooltip,
       onPressed: () => openSettings(context),
-      icon: frame?.call(avatar) ?? avatar,
-    );
-  }
-}
-
-class _OwnAvatar extends StatelessWidget {
-  const _OwnAvatar();
-
-  @override
-  Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
-    return UniversalAvatar(
-      name: state.profileName,
-      avatarIndex: state.profileAvatarIndex,
-      avatarColorValue: state.profileAvatarColorValue,
-      avatarImageBytes: state.profileAvatarImage,
-      size: 32,
+      icon: const StreakAvatar(
+        size: _size,
+        child: OwnAvatar(size: _size),
+      ),
     );
   }
 }
