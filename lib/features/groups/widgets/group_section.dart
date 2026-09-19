@@ -66,6 +66,7 @@ class GroupTitle extends StatelessWidget {
     label: group.name,
     semanticLabel:
         '${group.name}, ${AppLocalizations.of(context)!.groupSettings}',
+    leadsAway: true,
     onTap: () => _manage(context),
   );
 }

@@ -3,28 +3,44 @@ import 'package:numer_ui/numer_ui.dart';
 
 const _height = 48.0;
 const _arrow = 24.0;
+const _nudge = 4.0;
 
 // the title of a tab that opens something, the arrow beside it says so
-class TitleButton extends StatelessWidget {
+class TitleButton extends StatefulWidget {
   const TitleButton({
     super.key,
     required this.label,
     required this.onTap,
     this.isOpen = false,
+    this.leadsAway = false,
     this.semanticLabel,
   });
 
   final String label;
   final VoidCallback onTap;
   final bool isOpen;
+
+  // to another page, the arrow points there instead of down
+  final bool leadsAway;
   final String? semanticLabel;
 
   @override
-  Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.primary;
-    return NumerPressable(
-      onTap: onTap,
-      semanticLabel: semanticLabel,
+  State<TitleButton> createState() => _TitleButtonState();
+}
+
+class _TitleButtonState extends State<TitleButton> {
+  bool _isHeld = false;
+
+  void _hold(bool isHeld) => setState(() => _isHeld = isHeld);
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (_) => _hold(true),
+    onPointerUp: (_) => _hold(false),
+    onPointerCancel: (_) => _hold(false),
+    child: NumerPressable(
+      onTap: widget.onTap,
+      semanticLabel: widget.semanticLabel,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: _height),
         child: Align(
@@ -36,25 +52,33 @@ class TitleButton extends StatelessWidget {
             children: [
               Flexible(
                 child: Text(
-                  label,
+                  widget.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              AnimatedRotation(
-                turns: isOpen ? 0.5 : 0,
-                duration: NumerMotion.of(context, NumerMotion.slow),
-                curve: NumerMotion.enter,
-                child: Icon(
-                  Icons.keyboard_arrow_down_rounded,
-                  size: _arrow,
-                  color: color,
-                ),
-              ),
+              widget.leadsAway ? _forward(context) : _down(context),
             ],
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+
+  Widget _forward(BuildContext context) => AnimatedSlide(
+    offset: Offset(_isHeld ? _nudge / _arrow : 0, 0),
+    duration: NumerMotion.of(context, NumerMotion.fast),
+    curve: NumerMotion.enter,
+    child: _icon(context, Icons.chevron_right_rounded),
+  );
+
+  Widget _down(BuildContext context) => AnimatedRotation(
+    turns: widget.isOpen ? 0.5 : 0,
+    duration: NumerMotion.of(context, NumerMotion.slow),
+    curve: NumerMotion.enter,
+    child: _icon(context, Icons.keyboard_arrow_down_rounded),
+  );
+
+  Widget _icon(BuildContext context, IconData icon) =>
+      Icon(icon, size: _arrow, color: Theme.of(context).colorScheme.primary);
 }
