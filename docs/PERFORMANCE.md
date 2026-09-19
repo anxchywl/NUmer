@@ -7,7 +7,7 @@
 | Cold start to first frame of the shell | at most 10% above the baseline below | `startup_metrics.dart`, profile build, the reference Android device |
 | Effect of enabling a module on cold start | none | the same measurement with the module flag on and off |
 | Frame time while scrolling Home, News, a module list | 99th percentile of build plus raster at most 16 ms | `addTimingsCallback`, profile build |
-| Launch picture | nothing before the first frame; Home delayed by at most 0.85 s when ready at once and 1.6 s otherwise; recording a frame under 8 ms in tests | `test/app/launch/launch_timeline_test.dart`, `test/app/launch/sky_cost_test.dart` |
+| Launch picture | nothing before the first frame; Home delayed by at most 0.9 s when ready at once and 0.8 s otherwise; recording a frame under 8 ms in tests | `test/app/launch/launch_timeline_test.dart`, `test/app/launch/sky_cost_test.dart` |
 | Work at startup per module | zero network calls, zero storage reads, no controller created | a widget test with counting fakes |
 | Download size added by one module | at most 1.0 MB on the arm64 release download | `scripts/measure_size.sh` before and after the mount, in the task report |
 | Arm64 release download size | at most 1,048,576 bytes (1.0 MB) above the recorded baseline | CI runs `scripts/check_size_budget.sh` |
@@ -29,8 +29,7 @@ The reference device is a Samsung Galaxy S23. For cold start, take the median of
 
 The launch picture draws up to about 9,400 stars as one `drawRawAtlas` call from reused
 buffers, plus one small image for the gas and two gradients; no custom shader. The first frame is
-one flat colour. The galaxy is computed in an isolate, and only when the app is not ready within
-150 ms. The Dart part of a frame, compiled ahead of time with the engine calls stubbed, took a
+one flat colour. The galaxy is computed in an isolate at every start. The Dart part of a frame, compiled ahead of time with the engine calls stubbed, took a
 median of at most 0.25 ms on the development Mac (2026-12-23). Its raster time on a phone is not
 measured yet; check it with `addTimingsCallback` in a profile build on the reference device.
 

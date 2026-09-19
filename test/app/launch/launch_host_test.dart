@@ -102,14 +102,14 @@ void main() {
       tester,
       () => launch.entrance.value.phase == EntrancePhase.playing,
     );
-    expect(wait, lessThan(const Duration(milliseconds: 1600)));
+    expect(wait, lessThan(const Duration(milliseconds: 800)));
     await until(tester, () => launch.isOver);
     await tester.pump();
     expect(_picture, findsNothing);
     expect(launch.entrance.takeFirstRun(), isFalse);
   });
 
-  testWidgets('home that is ready at once appears after about 0.8 s', (
+  testWidgets('home that is ready at once appears after about 0.9 s', (
     tester,
   ) async {
     showHome();
@@ -118,7 +118,7 @@ void main() {
       tester,
       () => launch.stage.value == LaunchStage.leaving,
     );
-    expect(wait.inMilliseconds, inInclusiveRange(700, 950));
+    expect(wait.inMilliseconds, inInclusiveRange(800, 1000));
   });
 
   testWidgets('another screen appears at once and takes touches', (
@@ -185,7 +185,7 @@ void main() {
     showHome();
     final launch = await pump(tester, reduceMotion: true);
     await until(tester, () => launch.stage.value == LaunchStage.leaving);
-    expect(launch.t, lessThan(0));
+    expect(launch.t, 0);
     final fade = await until(tester, () => launch.isOver);
     expect(fade, lessThan(const Duration(milliseconds: 300)));
   });
@@ -208,9 +208,7 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('the first run plays long, can be skipped and is taken once', (
-    tester,
-  ) async {
+  testWidgets('the first run plays longer and is taken once', (tester) async {
     page.value = _app(LaunchView.screen, const Text('setup'));
     final launch = await pump(tester);
     await until(tester, () => launch.isOver);
@@ -224,10 +222,9 @@ void main() {
     expect(launch.entrance.takeFirstRun(), isFalse);
     expect(isFinished, isFalse);
 
-    await tester.tapAt(const Offset(200, 400));
     final wait = await until(tester, () => launch.isOver);
     await tester.pump();
-    expect(wait, lessThan(const Duration(milliseconds: 2200)));
+    expect(wait, lessThan(const Duration(milliseconds: 3600)));
     expect(isFinished, isTrue);
     expect(launch.entrance.takeFirstRun(), isTrue);
     expect(launch.entrance.takeFirstRun(), isFalse);

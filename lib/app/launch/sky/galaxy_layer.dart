@@ -8,7 +8,6 @@ import 'package:numer_app/app/launch/sky/sky_math.dart';
 
 const _lens = 620.0;
 const _twinkles = 32;
-const _gone = 3.6;
 
 // where the light of the core and of the flash falls off
 const _falloff = [0.0, 0.04, 0.1, 0.2, 0.32, 0.46, 0.62, 0.8, 1.0];
@@ -25,7 +24,7 @@ class GalaxyLayer {
 
   void paint(SkyFrame frame, double shown) {
     final t = frame.t;
-    if (t >= _gone || shown <= 0) return;
+    if (shown <= 0) return;
     final near = max(8.0, cameraAt(t));
     final tilt = lerp(0.36, 0.86, inOut(seg(t, 0.6, 3)));
     final lean = lerp(-0.6, -0.15, sine(seg(t, 0.4, 3)));
@@ -48,7 +47,6 @@ class GalaxyLayer {
     final gas =
         (palette.dark ? 1.25 : 0.75) *
         sine(seg(t, 0.6, 1.7)) *
-        (1 - seg(t, 2.55, 3)) *
         shown *
         frame.light;
     if (gas <= 0) return;
@@ -85,33 +83,19 @@ class GalaxyLayer {
     final t = frame.t;
     final palette = frame.palette;
     final light = shown * frame.light;
-    final core =
-        (palette.dark ? 0.95 : 0.55) *
-        sine(seg(t, 0.3, 1.3)) *
-        (1 - seg(t, 2.7, 3.1)) *
-        light;
+    final core = (palette.dark ? 0.95 : 0.55) * sine(seg(t, 0.3, 1.3)) * light;
     final canvas = frame.canvas;
-    if (core > 0) {
-      canvas
-        ..save()
-        ..rotate(lean)
-        ..scale(1, lerp(tilt, 1, 0.55));
-      _light(frame, 110 * zoom * frame.unit, palette.core, palette.core, core, (
-        d,
-      ) {
-        return exp(-d * 110 / 9) * 0.95 + exp(-d * 110 / 27) * 0.4;
-      });
-      canvas.restore();
-    }
-    final bright =
-        pow(seg(t, 2.35, 3.05), 2) * (1 - sine(seg(t, 3, 3.38))).toDouble();
-    if (bright <= 0) return;
-    final reach = (20 + 120 * bright) * frame.unit;
-    final flash = (palette.dark ? 0.42 : 0.34) * bright * light;
-    final rim = Color.lerp(palette.mid, palette.core, 0.15)!;
-    _light(frame, reach * 6, palette.core, rim, flash, (d) {
-      return exp(-d * 6) + 0.55 * exp(-d * d * 4);
+    if (core <= 0) return;
+    canvas
+      ..save()
+      ..rotate(lean)
+      ..scale(1, lerp(tilt, 1, 0.55));
+    _light(frame, 110 * zoom * frame.unit, palette.core, palette.core, core, (
+      d,
+    ) {
+      return exp(-d * 110 / 9) * 0.95 + exp(-d * 110 / 27) * 0.4;
     });
+    canvas.restore();
   }
 
   void _light(
@@ -144,7 +128,7 @@ class GalaxyLayer {
     double shown,
   ) {
     final t = frame.t;
-    final show = sine(seg(t, 0.45, 1.6)) * (1 - seg(t, 2.95, 3.2)) * shown;
+    final show = sine(seg(t, 0.45, 1.6)) * shown;
     if (show <= 0) return;
     for (var i = 0; i < _twinkles; i++) {
       _twinkle[i] =

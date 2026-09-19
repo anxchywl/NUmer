@@ -3,8 +3,6 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import 'package:numer_app/app/launch/launch_controller.dart';
-import 'package:numer_app/app/launch/launch_timeline.dart';
-import 'package:numer_app/app/launch/sky/sky_frame.dart';
 import 'package:numer_app/app/launch/sky/sky_palette.dart';
 import 'package:numer_app/app/launch/sky/sky_scene.dart';
 
@@ -21,15 +19,14 @@ class LaunchPainter extends CustomPainter {
   final _page = Paint();
   ColorScheme? _scheme;
   SkyPalette? _palette;
-  List<RRect>? _outlines;
   double _turned = 0;
 
   void dispose() => _scene.dispose();
 
   void prepare(double seconds) {
-    if (controller.isReduced || controller.t < 0) return;
+    if (controller.isReduced) return;
     _turned = min(1, _turned + seconds / _pageTurn);
-    _scene.prepare(controller.t, seconds);
+    _scene.prepare(seconds);
   }
 
   SkyPalette _paletteNow() {
@@ -43,20 +40,9 @@ class LaunchPainter extends CustomPainter {
     );
   }
 
-  // the clock passes this point only once home is laid out
-  List<RRect>? _outlinesNow(Size size) {
-    if (controller.t <= SkyTime.drawn) return null;
-    final centre = SkyFrame.centreOf(size);
-    return _outlines ??= [
-      for (final outline in controller.entrance.outlines())
-        if (outline.top < size.height) outline.shift(-centre),
-    ];
-  }
-
   @override
   void paint(Canvas canvas, Size size) {
-    final plain = controller.isReduced || controller.t < 0;
-    final palette = plain ? null : _paletteNow();
+    final palette = controller.isReduced ? null : _paletteNow();
     final page = palette == null
         ? splash
         : Color.lerp(splash, palette.page, _turned)!;
@@ -72,7 +58,6 @@ class LaunchPainter extends CustomPainter {
       turned: controller.turned,
       light: controller.light,
       palette: palette,
-      outlines: _outlinesNow(size),
     );
   }
 

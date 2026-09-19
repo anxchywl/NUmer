@@ -3,9 +3,9 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/shared/launch/entrance.dart';
 
-const _headerTime = Duration(milliseconds: 280);
-const _quickTime = Duration(milliseconds: 320);
-const _quickStep = Duration(milliseconds: 35);
+const _headerTime = Duration(milliseconds: 420);
+const _quickTime = Duration(milliseconds: 480);
+const _quickStep = Duration(milliseconds: 45);
 const _firstRunTime = Duration(milliseconds: 750);
 const _firstRunStep = Duration(milliseconds: 90);
 const _firstRunBarDelay = Duration(milliseconds: 400);
@@ -17,32 +17,20 @@ enum _Part { header, tile, bar }
 class EntranceReveal extends StatefulWidget {
   const EntranceReveal.header({super.key, required this.child})
     : _part = _Part.header,
-      order = 0,
-      outlineRadius = null,
-      outlineMargin = EdgeInsets.zero;
+      order = 0;
 
   const EntranceReveal.tile({
     super.key,
     required this.order,
-    this.outlineRadius,
     required this.child,
-  }) : _part = _Part.tile,
-       outlineMargin = EdgeInsets.zero;
+  }) : _part = _Part.tile;
 
-  const EntranceReveal.bar({
-    super.key,
-    this.outlineRadius,
-    this.outlineMargin = EdgeInsets.zero,
-    required this.child,
-  }) : _part = _Part.bar,
-       order = 0;
+  const EntranceReveal.bar({super.key, required this.child})
+    : _part = _Part.bar,
+      order = 0;
 
   final _Part _part;
   final int order;
-  // with a radius the lines of the launch picture end on this piece's outline
-  final double? outlineRadius;
-  // room the child keeps around the shape that is seen
-  final EdgeInsets outlineMargin;
   final Widget child;
 
   @override
@@ -62,7 +50,7 @@ class _EntranceRevealState extends State<EntranceReveal>
     final entrance = EntranceScope.maybeOf(context);
     if (entrance != _entrance) {
       _entrance?.removePiece(this);
-      _entrance = entrance?..addPiece(this, _outline);
+      _entrance = entrance?..addPiece(this);
     }
     final next = entrance?.value;
     if (next == null || next.phase == _phase) return;
@@ -83,20 +71,6 @@ class _EntranceRevealState extends State<EntranceReveal>
     _curve?.dispose();
     _shown.dispose();
     super.dispose();
-  }
-
-  RRect? _outline() {
-    final radius = widget.outlineRadius;
-    final box = context.findRenderObject();
-    if (radius == null || box is! RenderBox || !box.hasSize) return null;
-    final toScreen = box.getTransformTo(null);
-    return RRect.fromRectAndRadius(
-      MatrixUtils.transformRect(
-        toScreen,
-        widget.outlineMargin.deflateRect(Offset.zero & box.size),
-      ),
-      Radius.circular(radius * toScreen.getMaxScaleOnAxis()),
-    );
   }
 
   (Duration, Duration) _timing(Entrance entrance) {

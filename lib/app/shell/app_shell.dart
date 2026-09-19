@@ -245,8 +245,6 @@ class _ShellState extends State<AppShell>
           Align(
             alignment: Alignment.bottomCenter,
             child: EntranceReveal.bar(
-              outlineRadius: NumerTabBar.height / 2,
-              outlineMargin: NumerTabBar.marginOf(context),
               child: HomeMenuBarDim(link: _homeMenu, child: _bar(tabs)),
             ),
           ),

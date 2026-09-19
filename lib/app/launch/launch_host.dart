@@ -88,9 +88,7 @@ class _LaunchHostState extends State<LaunchHost>
     return ExcludeSemantics(
       child: IgnorePointer(
         ignoring: stage == LaunchStage.leaving,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: _controller.skip,
+        child: AbsorbPointer(
           child: RepaintBoundary(
             child: CustomPaint(painter: _painter, size: Size.infinite),
           ),

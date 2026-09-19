@@ -887,22 +887,21 @@ At most one haptic per user action.
 ### 7.3 Launch
 
 One picture (`lib/app/launch/`) lies above every page from the first Flutter frame until Home:
-a quiet sky, a dive into a galaxy, ten stars joined by thin lines into an N, then Home. The
-letter is never bold. Colours come from the primary and surface roles in light and dark.
+a galaxy is born in a quiet sky, then Home comes in over it while it drifts closer and fades.
+Colours come from the primary and surface roles in light and dark.
 
 | Case | What plays |
 |---|---|
-| Home is ready within 150 ms | only the N; Home starts to appear about 0.8 s after the first frame |
-| Home needs longer | the galaxy turns until Home is ready, then the dive and the N, at most 1.6 s |
-| The account finished its profile setup just now | the whole picture once, 6.75 s until Home appears; a tap skips ahead |
+| Home is ready at once | the birth; Home starts to appear about 0.85 s after the first frame |
+| Home needs longer | the galaxy turns until Home is ready, which then appears within 0.8 s |
+| The account finished its profile setup just now | the same picture slower, 2.4 s until Home appears |
 | Sign-in, code, terms, profile setup, required update, a load error, a page a notification opened over Home | the picture fades away in 240 ms and takes no touches |
 | Reduce motion | no sky: the splash colour fades to the page in 200 ms; a wait over 1 s shows the plain loading message |
 
 - It starts from the native splash colours and has no text. Screen readers hear the loading
   label of the page under it.
 - Pieces of Home come in with `EntranceReveal` (`lib/shared/launch/entrance_reveal.dart`):
-  the header, each tile in order, the tab bar. A piece with an `outlineRadius` is where a line
-  of the N ends. Nothing else uses it. After a first run the streak counts up.
+  the header, each tile in order, the tab bar. Nothing else uses it.
 - Signing out and loading after a sign-in show the plain message, never the sky.
 
 ---

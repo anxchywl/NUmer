@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/app/launch/launch_timeline.dart';
 import 'package:numer_app/shared/launch/entrance.dart';
@@ -23,9 +22,9 @@ enum LaunchStage {
 const _screenFade = 0.24;
 const _reducedFade = 0.2;
 const _veilIn = 0.25;
-const _warmAt = 5.2;
-const _quickHomeFade = 0.32;
-const _firstRunHomeFade = 0.75;
+const _warmAt = 1.2;
+const _parting = 0.7;
+const _firstRunParting = 1.1;
 
 // a plain page longer than this shows the message under it
 const _reducedWait = 1.0;
@@ -88,8 +87,6 @@ class LaunchController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void skip() => _timeline.skip();
-
   void tick(double seconds) {
     if (isOver) return;
     _age += seconds;
@@ -107,7 +104,7 @@ class LaunchController extends ChangeNotifier {
     if (isFirstRun) veil = min(1, _age / _veilIn);
     if (veil < 1) return;
     // home paints a little early, so its first paint is not on the reveal
-    final warms = !_reduced && t >= _warmAt;
+    final warms = !_reduced && t >= _warmAt && _view == LaunchView.home;
     stage.value = warms ? LaunchStage.warming : LaunchStage.covered;
   }
 
@@ -121,7 +118,7 @@ class LaunchController extends ChangeNotifier {
     if (_view == LaunchView.screen) return _startLeaving();
     _timeline.tick(seconds, ready: _view == LaunchView.home);
     _cover();
-    if (_timeline.revealsHome) _startLeaving();
+    if (_timeline.isBorn && _view == LaunchView.home) _startLeaving();
   }
 
   void _startLeaving() {
@@ -146,11 +143,12 @@ class LaunchController extends ChangeNotifier {
       if (left <= 0) _finish();
       return;
     }
-    _timeline.tick(seconds, ready: true);
-    final time = isFirstRun ? _firstRunHomeFade : _quickHomeFade;
-    final shown = NumerMotion.enter.transform(min(1, _leaving / time));
-    veil = min(veil, 1 - shown);
-    if (_timeline.ended) _finish();
+    _timeline.part(seconds);
+    final passed = _leaving / (isFirstRun ? _firstRunParting : _parting);
+    final left = 1 - Curves.easeInOut.transform(min(1, passed));
+    veil = min(veil, left);
+    light = left;
+    if (passed >= 1) _finish();
   }
 
   void _finish() {

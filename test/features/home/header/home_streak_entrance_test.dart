@@ -65,13 +65,6 @@ void main() {
         .reduce((a, b) => a * b);
     expect(shown('today small'), 0);
     expect(shown('Edit Home'), 0);
-    // the lines of the picture end on the four tiles
-    expect(entrance.outlines(), hasLength(4));
-    expect(
-      entrance.outlines().first.outerRect,
-      rectMoreOrLessEquals(home.tile(tester, 1), epsilon: 0.01),
-    );
-
     entrance.value = const Entrance(EntrancePhase.playing);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));

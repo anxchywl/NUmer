@@ -25,9 +25,8 @@ the server deploys that go with it ([status](numer2/STATUS.md),
   when switched on for you; a module that needs a server also stays hidden until its address
   is configured. Modules never add tabs, and none loads before it is opened.
 - Screens opened from a tab cover the tab bar. All of them close when the account changes.
-- Every start shows a short picture of a galaxy and the letter N while the app loads, then Home.
-  The first start of a new account, right after its profile setup, plays it once in full and a
-  tap skips it. Any other first screen, such as sign-in, appears without waiting for it.
+- Every start shows the birth of a galaxy while the app loads, then Home. The first start of a new
+  account, right after its profile setup, plays it slower. Any other first screen, such as sign-in, appears without waiting for it.
 - A build older than the supported minimum shows only a screen that links to its store page.
 - **Connections** (`connections`), a private log of contacts with classmates and friends, is
   built but has no entry point.
