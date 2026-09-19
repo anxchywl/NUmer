@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/day_watch.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
+import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/launch/entrance_reveal.dart';
 
 import '../grid/home_grid_controller.dart';
@@ -18,8 +19,8 @@ import 'home_streak_entrance.dart';
 
 const _fadeDistance = 48.0;
 
-// the avatar and the air before it
-const _avatarRoom = 44.0;
+// the avatar with its ring and the air before it
+const _avatarRoom = 52.0;
 const _row = 48.0;
 
 class HomeHeader extends StatefulWidget {
@@ -149,61 +150,61 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
       Positioned(
         left: sideInset,
         right: sideInset,
-        top: -offset,
-        height: layout.statusBar + _row,
+        top: layout.top - offset,
+        height: _row,
         child: FadeTransition(
           opacity: AlwaysStoppedAnimation(1 - gone),
           child: Padding(
-            padding: EdgeInsets.only(top: layout.statusBar, right: _avatarRoom),
-            child: LayoutBuilder(
-              // both shrink together where they do not fit
-              builder: (context, box) => FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minWidth: box.maxWidth),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    spacing: NumerSpace.md,
-                    children: [_date(context), _streak()],
-                  ),
-                ),
-              ),
+            padding: const EdgeInsets.only(right: _avatarRoom),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: FittedBox(fit: BoxFit.scaleDown, child: _date(context)),
             ),
           ),
         ),
       ),
       Positioned(
         right: sideInset - NumerSpace.sm,
-        top: layout.statusBar - offset * (1 - held),
+        top: layout.top - offset * (1 - held),
         child: FadeTransition(
           opacity: AlwaysStoppedAnimation(1 - gone * (1 - held)),
           child: HomeHeaderActions(
             controller: controller,
             anchors: anchors,
             onAdd: onAdd,
+            frame: _streak,
           ),
         ),
       ),
     ],
   );
 
+  // the streak is heard with the date, the avatar stays the way to settings
   Widget _date(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).toString();
-    return Text(
-      DateFormat.MMMEd(locale).format(data.today),
-      maxLines: 1,
-      style: context.text.pageTitle,
+    final date = DateFormat.MMMEd(locale).format(data.today);
+    final today = data.hasToday
+        ? l10n.homeStudiedToday
+        : l10n.homeNotStudiedToday;
+    final streak = '${data.count} ${l10n.homeDayStreak(data.count)}, $today';
+    return Semantics(
+      header: true,
+      child: Text(
+        date,
+        maxLines: 1,
+        semanticsLabel: layout.streak > 0 ? '$date, $streak' : null,
+        style: context.text.pageTitle,
+      ),
     );
   }
 
-  // plus and done take its place while home is edited
-  Widget _streak() => FadeTransition(
-    opacity: AlwaysStoppedAnimation(1 - held),
-    child: HomeStreakEntrance(
-      builder: (context, shown) =>
-          HomeStreak(data: data, presence: layout.streak, shown: shown),
+  Widget _streak(Widget avatar) => HomeStreakEntrance(
+    builder: (context, shown) => HomeStreak(
+      data: data,
+      presence: layout.streak,
+      shown: shown,
+      child: avatar,
     ),
   );
 

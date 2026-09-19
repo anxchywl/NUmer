@@ -18,11 +18,15 @@ class HomeHeaderActions extends StatelessWidget {
     required this.controller,
     required this.anchors,
     required this.onAdd,
+    required this.frame,
   });
 
   final HomeGridController controller;
   final HomeAnchors anchors;
   final VoidCallback onAdd;
+
+  // the streak around the avatar
+  final Widget Function(Widget avatar) frame;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -32,7 +36,7 @@ class HomeHeaderActions extends StatelessWidget {
       return Stack(
         alignment: Alignment.centerRight,
         children: [
-          _layer(!isEditing, const ShellAvatarButton()),
+          _layer(!isEditing, ShellAvatarButton(frame: frame)),
           _layer(isEditing, _editing(context)),
         ],
       );

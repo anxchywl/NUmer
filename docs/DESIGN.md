@@ -320,7 +320,7 @@ Vertical order is exact. Paddings follow section 2.3.
 ### 4.1 Home
 
 ```
-Streak header      date, streak                     action: avatar
+Streak header      date                             action: avatar with the streak
 [sync line]        meta text, only when offline or sync failed
 [ActiveSessionBar] only while a session runs
 Widget grid        two columns of small, medium and large tiles
@@ -329,9 +329,10 @@ Widget grid        two columns of small, medium and large tiles
 
 Streak header (`lib/features/home/header/`):
 
-- One line, as high as the header of the other tabs: the date in `pageTitle` on the left, the
-  streak right before the avatar. The streak is a count in `figureSmall` and "day streak" in
-  `label`. The count takes the accent once today has study, and a screen reader says it in words.
+- One line, in the place of the header of the other tabs: the date in `pageTitle` on the left and
+  the avatar on the right. The streak is a thin ring around the avatar with the count in a small
+  badge at its foot. The ring fills and the badge takes the accent once today has study. A screen
+  reader says the streak after the date.
 - Without a streak only the date and the avatar are there. The first study day brings it in
   500 ms, as soon as Home is in front, and a lost streak leaves the same way.
 - It leaves with the page like the header of the other tabs.

@@ -46,14 +46,18 @@ class ShellHeader extends StatelessWidget {
 
 // the user's own avatar, for a header that is not a ShellHeader
 class ShellAvatarButton extends StatelessWidget {
-  const ShellAvatarButton({super.key});
+  const ShellAvatarButton({super.key, this.frame});
+
+  // what stands around the avatar and is pressed with it
+  final Widget Function(Widget avatar)? frame;
 
   @override
   Widget build(BuildContext context) {
+    const avatar = _OwnAvatar();
     return NumerIconAction(
       tooltip: AppLocalizations.of(context)!.settingsTooltip,
       onPressed: () => openSettings(context),
-      icon: const _OwnAvatar(),
+      icon: frame?.call(avatar) ?? avatar,
     );
   }
 }

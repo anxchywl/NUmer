@@ -61,7 +61,7 @@ class NumerShellHeader extends StatelessWidget {
         pinned: true,
         delegate: _HeaderDelegate(
           safeTop: safeTop,
-          top: _rowTop(safeTop),
+          top: rowTop(safeTop),
           held: held,
           leading: leading,
           title: title,
@@ -90,7 +90,7 @@ class NumerShellHeader extends StatelessWidget {
   );
 
   // a tall status bar is empty at its foot, so the row may reach up to 11 into it
-  static double _rowTop(double safeTop) =>
+  static double rowTop(double safeTop) =>
       safeTop - (safeTop - 36).clamp(0.0, 11.0);
 }
 

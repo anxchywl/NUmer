@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/courses/courses.dart';
@@ -84,7 +83,7 @@ void main() {
   double presence(WidgetTester tester) =>
       tester.widget<HomeStreak>(find.byType(HomeStreak)).presence;
 
-  testWidgets('a first streak comes beside the avatar, a lost one leaves', (
+  testWidgets('a first streak comes around the avatar, a lost one leaves', (
     tester,
   ) async {
     final home = HomeHarness();
@@ -97,9 +96,10 @@ void main() {
     expect(presence(tester), inExclusiveRange(0, 1));
     await tester.pumpAndSettle();
     expect(gridTop(tester), before);
-    final streak = tester.getRect(find.text('day streak'));
-    final avatar = tester.getRect(find.byType(ShellAvatarButton));
-    expect(avatar.left - streak.right, inInclusiveRange(0, NumerSpace.lg));
+    final badge = tester.getRect(find.text('1'));
+    final avatar = tester.getRect(find.byType(UniversalAvatar));
+    expect(badge.center.dx, closeTo(avatar.center.dx, 1));
+    expect(badge.bottom, greaterThan(avatar.bottom));
 
     home.state.setStreak(0);
     await tester.pump();
