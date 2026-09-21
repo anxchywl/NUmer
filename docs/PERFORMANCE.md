@@ -36,6 +36,9 @@ measured yet; check it with `addTimingsCallback` in a profile build on the refer
 A character avatar is about 150 paths. The live ones repaint alone, at most 30 times a second; the
 parts are about 27 KB compressed. Its frame time on a phone is not measured yet.
 
+The stars of the streak repaint alone in two layers, at most 30 times a second, and stop on tabs
+and pages that are not in front.
+
 The size check sums the compressed entries of the arm64 APK. While the baseline is the `0`
 sentinel, the `size` job fails after printing `apkDownloadBytes=<n>`. Write that number with the
 date and the `pubspec.yaml` version into `scripts/size_baseline.txt` (the format

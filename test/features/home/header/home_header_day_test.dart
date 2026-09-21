@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/account/account.dart';
+import 'package:numer_app/features/home/header/home_date.dart';
 import 'package:numer_app/features/home/header/home_header.dart';
 
 import '../home_fakes.dart';
@@ -10,16 +11,16 @@ void main() {
   testWidgets('the header moves on to the new day', (tester) async {
     phoneSize(tester);
     var now = DateTime(2026, 12, 3, 23, 59);
-    final state = FakeState()..streakCount = 12;
-    final home = HomeHarness(state: state)
-      ..studiedToday = true
-      ..clock = () => now;
+    final state = FakeState()
+      ..streakCount = 12
+      ..hasStudyToday = true;
+    final home = HomeHarness(state: state)..clock = () => now;
     await home.pump(tester);
     expect(find.textContaining('3'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('Studied today')), findsOneWidget);
 
     now = DateTime(2026, 12, 4);
-    home.studiedToday = false;
+    state.hasStudyToday = false;
     await tester.pump(const Duration(minutes: 1));
     await tester.pump();
     expect(find.textContaining('4'), findsOneWidget);
@@ -28,7 +29,7 @@ void main() {
     expect(state.dayRefreshes, 1);
 
     now = DateTime(2026, 12, 6, 9);
-    home.studiedToday = true;
+    state.hasStudyToday = true;
     for (final phase in [
       AppLifecycleState.inactive,
       AppLifecycleState.resumed,
@@ -62,7 +63,7 @@ void main() {
     final date = tester.getRect(
       find.descendant(
         of: find.byType(HomeHeader),
-        matching: find.textContaining(','),
+        matching: find.byType(HomeDate),
       ),
     );
     final avatar = tester.getRect(find.byType(ShellAvatarButton));

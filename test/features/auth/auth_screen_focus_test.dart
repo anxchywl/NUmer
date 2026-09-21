@@ -9,6 +9,12 @@ import '../../shared/sheet_focus_harness.dart';
 
 class _State extends ChangeNotifier implements AppState {
   @override
+  int get streakCount => 0;
+
+  @override
+  bool get hasStudyToday => false;
+
+  @override
   ThemeMode get themeMode => ThemeMode.light;
 
   @override

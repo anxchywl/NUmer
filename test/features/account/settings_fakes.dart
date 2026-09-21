@@ -88,6 +88,11 @@ class SettingsState extends ChangeNotifier implements AppState {
   int stops = 0;
 
   @override
+  int get streakCount => 0;
+  @override
+  bool get hasStudyToday => false;
+
+  @override
   List<Course> get courses => [];
   @override
   List<({String name, int colorValue})> get userColorPresets => [

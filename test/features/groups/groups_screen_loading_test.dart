@@ -13,6 +13,12 @@ import 'package:provider/provider.dart';
 
 class _FakeState extends ChangeNotifier implements AppState {
   @override
+  int get streakCount => 0;
+
+  @override
+  bool get hasStudyToday => false;
+
+  @override
   String? get profileName => 'Aru';
 
   @override

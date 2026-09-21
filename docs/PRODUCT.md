@@ -35,8 +35,9 @@ the server deploys that go with it ([status](numer2/STATUS.md),
 
 ### Widgets — `home`
 
-- The header shows the study streak and whether today had study, and only the date without a
-  streak. A sync line appears only when offline or after a failed sync. A running session shows
+- The header shows the date, the weekday and the study streak, without the streak when there is
+  none. Stars fly around the avatar on every tab and in Settings and a badge under it carries the
+  number; both get richer at 3, 7, 14, 30, 50, 100, 200 and 365 days. The first start of a day shows the streak large for a moment. A sync line appears only when offline or after a failed sync. A running session shows
   its bar.
 - Below it is a grid of widgets: today's study, habits, upcoming, this week, study group, GPA
   and news, each in three sizes. A new account starts with the first four. GPA is there only

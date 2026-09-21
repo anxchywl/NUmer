@@ -5,6 +5,7 @@ import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/identity/module_session.dart';
 import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
+import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/home/grid/home_grid_controller.dart';
@@ -51,7 +52,6 @@ class HomeHarness {
   final opened = <String>[];
   late final HomeLayoutStore layout;
   late HomeActions actions;
-  bool studiedToday = false;
   DateTime Function() clock = DateTime.now;
 
   Future<void> pump(
@@ -76,7 +76,6 @@ class HomeHarness {
       actions: actions,
       faceBuilder: face ?? fakeFace,
       previewBuilder: preview ?? fakePreview,
-      studiedOn: (_) => studiedToday,
       clock: () => clock(),
     );
     await tester.pumpWidget(
@@ -91,6 +90,10 @@ class HomeHarness {
           Provider<ModuleSession>.value(value: session),
           ChangeNotifierProvider<UpcomingStore>.value(value: upcoming),
           ChangeNotifierProvider<FeedRepository>.value(value: feed),
+          // stars that never rest would never settle
+          ChangeNotifierProvider<AvatarMotion>(
+            create: (_) => AvatarMotion(prefs)..set(false),
+          ),
         ],
         child: MaterialApp(
           theme: NumerTheme.build(

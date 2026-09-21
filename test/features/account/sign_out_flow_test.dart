@@ -78,6 +78,12 @@ class _FakeAuth extends ChangeNotifier implements AuthController {
 }
 
 class _FakeState extends ChangeNotifier implements AppState {
+  @override
+  int get streakCount => 0;
+
+  @override
+  bool get hasStudyToday => false;
+
   final calls = <String>[];
 
   @override

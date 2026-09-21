@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/courses/courses.dart';
-import 'package:numer_app/features/home/header/home_streak.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/features/study/study.dart';
 
@@ -58,11 +57,17 @@ void main() {
   });
 
   testWidgets('the header shows a running streak', (tester) async {
-    final home = HomeHarness(state: FakeState()..streakCount = 12)
-      ..studiedToday = true;
+    final home = HomeHarness(
+      state: FakeState()
+        ..streakCount = 12
+        ..hasStudyToday = true,
+    );
     await home.pump(tester);
 
-    expect(find.text('12'), findsWidgets);
+    expect(
+      find.textContaining('12 day streak', findRichText: true),
+      findsOneWidget,
+    );
     expect(find.bySemanticsLabel(RegExp('Studied today')), findsOneWidget);
     expect(find.byType(ShellAvatarButton), findsOneWidget);
   });
@@ -73,61 +78,31 @@ void main() {
     await HomeHarness().pump(tester);
 
     expect(find.bySemanticsLabel(RegExp('Studied today')), findsNothing);
-    expect(find.byType(HomeStreak), findsOneWidget);
     expect(find.textContaining('streak'), findsNothing);
   });
 
   double gridTop(WidgetTester tester) =>
       tester.getTopLeft(find.text('today small')).dy;
 
-  double presence(WidgetTester tester) =>
-      tester.widget<HomeStreak>(find.byType(HomeStreak)).presence;
-
-  testWidgets('a first streak comes around the avatar, a lost one leaves', (
+  testWidgets('a first streak comes under the date, a lost one leaves', (
     tester,
   ) async {
     final home = HomeHarness();
     await home.pump(tester);
     final before = gridTop(tester);
+    final streak = find.textContaining('1 day streak', findRichText: true);
 
     home.state.setStreak(1);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 60));
-    expect(presence(tester), inExclusiveRange(0, 1));
     await tester.pumpAndSettle();
+    expect(streak, findsOneWidget);
     expect(gridTop(tester), before);
-    final badge = tester.getRect(find.text('1'));
-    final avatar = tester.getRect(find.byType(UniversalAvatar));
-    expect(badge.center.dx, closeTo(avatar.center.dx, 1));
-    expect(badge.bottom, greaterThan(avatar.bottom));
 
     home.state.setStreak(0);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(streak, findsOneWidget);
     await tester.pumpAndSettle();
-    expect(find.text('1'), findsNothing);
-  });
-
-  testWidgets('a streak started under a page waits for home', (tester) async {
-    final home = HomeHarness();
-    await home.pump(tester);
-    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
-    navigator.push(
-      DialogRoute<void>(
-        context: navigator.context,
-        builder: (_) => const Text('over home'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    home.state.setStreak(1);
-    await tester.pumpAndSettle();
-    expect(presence(tester), 0);
-
-    navigator.pop();
-    await tester.pumpAndSettle();
-    expect(presence(tester), 1);
+    expect(streak, findsNothing);
   });
 
   for (final (name, sync, shown) in [
@@ -208,8 +183,11 @@ void main() {
         tester.view.devicePixelRatio = 1;
         tester.view.physicalSize = const Size(320, 568);
         addTearDown(tester.view.reset);
-        final home = HomeHarness(state: FakeState()..streakCount = 123)
-          ..studiedToday = brightness == Brightness.dark;
+        final home = HomeHarness(
+          state: FakeState()
+            ..streakCount = 123
+            ..hasStudyToday = brightness == Brightness.dark,
+        );
         await home.pump(
           tester,
           locale: Locale(locale),
