@@ -25,16 +25,12 @@ class Entrance {
 class EntranceController extends ValueNotifier<Entrance> {
   EntranceController([super.value = const Entrance(EntrancePhase.done)]);
 
-  final _pieces = <Object, RRect? Function()>{};
+  final _pieces = <Object>{};
   bool _firstRunPending = false;
 
   bool get hasPieces => _pieces.isNotEmpty;
 
-  // only outlines already laid out, in the order their pieces were added
-  List<RRect> outlines() => [for (final outline in _pieces.values) ?outline()];
-
-  void addPiece(Object owner, RRect? Function() outline) =>
-      _pieces[owner] = outline;
+  void addPiece(Object owner) => _pieces.add(owner);
 
   void removePiece(Object owner) => _pieces.remove(owner);
 

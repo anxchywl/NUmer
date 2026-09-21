@@ -2,7 +2,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/app/launch/launch_timeline.dart';
 import 'package:numer_app/app/launch/sky/sky_palette.dart';
 import 'package:numer_app/app/launch/sky/sky_scene.dart';
 
@@ -23,10 +22,6 @@ Duration _median(SkyScene scene, SkyPalette palette, double t) {
       turned: i * 0.03,
       light: 1,
       palette: palette,
-      outlines: [
-        if (t > SkyTime.drawn)
-          RRect.fromLTRBR(-177, -257, -7, -87, const Radius.circular(24)),
-      ],
     );
     times.add(watch.elapsed);
     recorder.endRecording().dispose();
@@ -46,13 +41,13 @@ void main() {
         await scene.loadSprites();
         await scene.loadDisc();
       });
-      scene.prepare(1, 1);
+      scene.prepare(1);
       final palette = SkyPalette(
         primary: Colors.indigo,
         page: dark ? Colors.black : Colors.white,
         dark: dark,
       );
-      for (final t in [0.0, 1.5, 2.4, 2.9, 3.1, 3.4, 4.4, 5.3, 6.2, 7.0, 8.2]) {
+      for (final t in [0.0, 0.4, 0.8, 1.2, 1.7, 2.1, 2.6]) {
         final median = _median(scene, palette, t);
         expect(median, lessThan(_slowestMedian), reason: 'at $t');
       }

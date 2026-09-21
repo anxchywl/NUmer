@@ -320,7 +320,7 @@ Vertical order is exact. Paddings follow section 2.3.
 ### 4.1 Home
 
 ```
-Streak header      date, streak                     action: avatar
+Streak header      date, weekday, streak            action: avatar with the stars
 [sync line]        meta text, only when offline or sync failed
 [ActiveSessionBar] only while a session runs
 Widget grid        two columns of small, medium and large tiles
@@ -329,11 +329,11 @@ Widget grid        two columns of small, medium and large tiles
 
 Streak header (`lib/features/home/header/`):
 
-- One line, as high as the header of the other tabs: the date in `pageTitle` on the left, the
-  streak right before the avatar. The streak is a count in `figureSmall` and "day streak" in
-  `label`. The count takes the accent once today has study, and a screen reader says it in words.
-- Without a streak only the date and the avatar are there. The first study day brings it in
-  500 ms, as soon as Home is in front, and a lost streak leaves the same way.
+- In the place of the header of the other tabs: the date in `pageTitle`, below it the weekday in
+  `label` and the streak in words in `labelStrong` and the accent. The avatar on the right has the
+  streak's ring, stars and badge ([5.12](#512-streak)). A screen reader hears the date and the
+  streak as one heading, with whether today had study.
+- Without a streak only the date and the weekday are there. A streak that starts or ends fades.
 - It leaves with the page like the header of the other tabs.
 - While editing, a plus button and "Done" take the place of the streak and the avatar and stay on screen.
 
@@ -516,7 +516,7 @@ A pushed screen opened from the avatar.
 
 ```
 Title                                       actions: sign out, an icon
-Avatar 104, name with an arrow, email       opens the profile
+Avatar 104 with the streak, name, email     opens the profile
 
 Panel  Appearance, Language, Week starts on, Progress bar, Notifications
 Panel  Export to calendar, Contact support, Privacy policy
@@ -824,6 +824,35 @@ Characters (`lib/features/account/monster/`):
   are still everywhere.
 - Their colours are drawing content, not roles, and are the same in both themes.
 
+### 5.12 Streak
+
+`StreakAvatar` (`lib/features/account/widgets/streak/`) stands around the user's own avatar in the
+header of every tab and in Settings: a thin ring, stars that fly and twinkle, and the count on a
+badge (`StreakBadge`) at the ring's foot. Without a streak it is the plain avatar.
+
+- The ring fills and the badge takes the accent once today has study; until then the stars are
+  paler.
+- Each level adds a piece to the stars and one to the badge and keeps the ones before:
+
+| From day | Stars | Badge |
+|---|---|---|
+| 1 | a star with a tail, a few specks | a pill |
+| 3 | a second star | pointed ends |
+| 7 | shooting stars | a light rim |
+| 14 | an orbit that passes behind and in front of the avatar | wings |
+| 30 | a second orbit | a gem at the foot |
+| 50 | star dust | a second pair of wings |
+| 100 | the arms of a galaxy | golden rim, gem and wings |
+| 200 | a golden star | a third pair of wings |
+| 365 | the first star turns to gold | all of it gold |
+
+- The first start of a day, or a new day in an open app, plays the streak over the page: the
+  user's avatar in large, the ring fills and the number turns from the last one shown to today's,
+  then all of it flies to its place in the header. It takes
+  about 2.2 s, and 2.9 s with sparks on a new level. A tap sends it on its way at once.
+- It does not play without a streak, on the first run, with reduce motion or with "Avatar
+  animations" off. The last two also hold the stars still.
+
 ---
 
 ## 6. States
@@ -886,22 +915,22 @@ At most one haptic per user action.
 ### 7.3 Launch
 
 One picture (`lib/app/launch/`) lies above every page from the first Flutter frame until Home:
-a quiet sky, a dive into a galaxy, ten stars joined by thin lines into an N, then Home. The
-letter is never bold. Colours come from the primary and surface roles in light and dark.
+a galaxy is born in a quiet sky, then Home comes in over it while it drifts closer and fades.
+Colours come from the primary and surface roles in light and dark.
 
 | Case | What plays |
 |---|---|
-| Home is ready within 150 ms | only the N; Home starts to appear about 0.8 s after the first frame |
-| Home needs longer | the galaxy turns until Home is ready, then the dive and the N, at most 1.6 s |
-| The account finished its profile setup just now | the whole picture once, 6.75 s until Home appears; a tap skips ahead |
+| Home is ready at once | the birth; Home starts to appear about 0.85 s after the first frame |
+| Home needs longer | the galaxy turns until Home is ready, which then appears within 0.8 s |
+| The account finished its profile setup just now | the same picture slower, 2.4 s until Home appears |
 | Sign-in, code, terms, profile setup, required update, a load error, a page a notification opened over Home | the picture fades away in 240 ms and takes no touches |
 | Reduce motion | no sky: the splash colour fades to the page in 200 ms; a wait over 1 s shows the plain loading message |
 
 - It starts from the native splash colours and has no text. Screen readers hear the loading
   label of the page under it.
 - Pieces of Home come in with `EntranceReveal` (`lib/shared/launch/entrance_reveal.dart`):
-  the header, each tile in order, the tab bar. A piece with an `outlineRadius` is where a line
-  of the N ends. Nothing else uses it. After a first run the streak counts up.
+  the header, each tile in order, the tab bar. Nothing else uses it.
+- The first start of a day goes on with the streak ([5.12](#512-streak)).
 - Signing out and loading after a sign-in show the plain message, never the sky.
 
 ---

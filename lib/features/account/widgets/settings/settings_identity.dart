@@ -6,6 +6,7 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
+import '../streak/streak_avatar.dart';
 import '../universal_avatar.dart';
 
 const _avatarSize = 104.0;
@@ -22,6 +23,8 @@ class SettingsIdentity extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final auth = context.watch<AuthController>();
+    final l10n = AppLocalizations.of(context)!;
+    final streak = state.streakCount;
     final own = state.profileName?.trim() ?? '';
     final name = own.isNotEmpty
         ? own
@@ -33,19 +36,28 @@ class SettingsIdentity extends StatelessWidget {
         auth.profile?['login'] as String? ?? auth.currentUser?.email ?? '';
     return NumerPressable(
       style: NumerPressStyle.tile,
-      semanticLabel: '${AppLocalizations.of(context)!.profile}, $name, $login',
+      semanticLabel: [
+        l10n.profile,
+        name,
+        login,
+        if (streak > 0) '$streak ${l10n.homeDayStreak(streak)}',
+      ].join(', '),
       onTap: onTap,
       child: Column(
         children: [
-          UniversalAvatar(
-            name: name,
-            avatarIndex: state.profileAvatarIndex,
-            avatarColorValue: state.profileAvatarColorValue,
-            avatarImageBytes: state.profileAvatarImage,
+          StreakAvatar(
             size: _avatarSize,
-            isLive: true,
+            child: UniversalAvatar(
+              name: name,
+              avatarIndex: state.profileAvatarIndex,
+              avatarColorValue: state.profileAvatarColorValue,
+              avatarImageBytes: state.profileAvatarImage,
+              size: _avatarSize,
+              isLive: true,
+            ),
           ),
-          const SizedBox(height: NumerSpace.md),
+          // the count hangs below the ring
+          SizedBox(height: streak > 0 ? NumerSpace.xxl : NumerSpace.md),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

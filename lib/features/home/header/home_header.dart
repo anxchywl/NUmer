@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -11,15 +10,14 @@ import 'package:numer_app/shared/launch/entrance_reveal.dart';
 import '../grid/home_grid_controller.dart';
 import '../home_anchors.dart';
 import '../home_dim.dart';
+import 'home_date.dart';
 import 'home_header_actions.dart';
 import 'home_header_layout.dart';
-import 'home_streak.dart';
-import 'home_streak_entrance.dart';
 
 const _fadeDistance = 48.0;
 
-// the avatar and the air before it
-const _avatarRoom = 44.0;
+// the avatar with its ring and the air before it
+const _avatarRoom = 52.0;
 const _row = 48.0;
 
 class HomeHeader extends StatefulWidget {
@@ -29,8 +27,6 @@ class HomeHeader extends StatefulWidget {
     required this.anchors,
     required this.layout,
     required this.sideInset,
-    required this.streakCount,
-    required this.studiedOn,
     required this.onAdd,
     this.clock = DateTime.now,
   });
@@ -39,8 +35,6 @@ class HomeHeader extends StatefulWidget {
   final HomeAnchors anchors;
   final HomeHeaderLayout layout;
   final double sideInset;
-  final int streakCount;
-  final bool Function(DateTime day) studiedOn;
   final VoidCallback onAdd;
   final DateTime Function() clock;
 
@@ -61,14 +55,6 @@ class _HomeHeaderState extends State<HomeHeader> with DayWatch {
   @override
   Widget build(BuildContext context) {
     final today = clock().startOfDay;
-    final hasToday = context.select<AppState, bool>(
-      (_) => widget.studiedOn(today),
-    );
-    final data = HomeStreakData(
-      count: widget.streakCount,
-      hasToday: hasToday,
-      today: today,
-    );
     return ListenableBuilder(
       listenable: widget.controller,
       builder: (context, _) => TweenAnimationBuilder<double>(
@@ -84,7 +70,7 @@ class _HomeHeaderState extends State<HomeHeader> with DayWatch {
             anchors: widget.anchors,
             onAdd: widget.onAdd,
             held: held,
-            data: data,
+            today: today,
           ),
         ),
       ),
@@ -100,7 +86,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.anchors,
     required this.onAdd,
     required this.held,
-    required this.data,
+    required this.today,
   });
 
   final HomeHeaderLayout layout;
@@ -111,7 +97,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
 
   // 0 leaves with the page, 1 keeps plus and done on screen
   final double held;
-  final HomeStreakData data;
+  final DateTime today;
 
   @override
   double get maxExtent => layout.maxExtent;
@@ -149,26 +135,17 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
       Positioned(
         left: sideInset,
         right: sideInset,
-        top: -offset,
-        height: layout.statusBar + _row,
+        top: layout.top - offset,
+        height: _row,
         child: FadeTransition(
           opacity: AlwaysStoppedAnimation(1 - gone),
           child: Padding(
-            padding: EdgeInsets.only(top: layout.statusBar, right: _avatarRoom),
-            child: LayoutBuilder(
-              // both shrink together where they do not fit
-              builder: (context, box) => FittedBox(
+            padding: const EdgeInsets.only(right: _avatarRoom),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: FittedBox(
                 fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minWidth: box.maxWidth),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    spacing: NumerSpace.md,
-                    children: [_date(context), _streak()],
-                  ),
-                ),
+                child: HomeDate(today: today),
               ),
             ),
           ),
@@ -176,7 +153,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
       ),
       Positioned(
         right: sideInset - NumerSpace.sm,
-        top: layout.statusBar - offset * (1 - held),
+        top: layout.top - offset * (1 - held),
         child: FadeTransition(
           opacity: AlwaysStoppedAnimation(1 - gone * (1 - held)),
           child: HomeHeaderActions(
@@ -187,24 +164,6 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
         ),
       ),
     ],
-  );
-
-  Widget _date(BuildContext context) {
-    final locale = Localizations.localeOf(context).toString();
-    return Text(
-      DateFormat.MMMEd(locale).format(data.today),
-      maxLines: 1,
-      style: context.text.pageTitle,
-    );
-  }
-
-  // plus and done take its place while home is edited
-  Widget _streak() => FadeTransition(
-    opacity: AlwaysStoppedAnimation(1 - held),
-    child: HomeStreakEntrance(
-      builder: (context, shown) =>
-          HomeStreak(data: data, presence: layout.streak, shown: shown),
-    ),
   );
 
   Widget _hairline(ColorScheme scheme, double alpha) => Align(

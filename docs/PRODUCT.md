@@ -25,9 +25,8 @@ the server deploys that go with it ([status](numer2/STATUS.md),
   when switched on for you; a module that needs a server also stays hidden until its address
   is configured. Modules never add tabs, and none loads before it is opened.
 - Screens opened from a tab cover the tab bar. All of them close when the account changes.
-- Every start shows a short picture of a galaxy and the letter N while the app loads, then Home.
-  The first start of a new account, right after its profile setup, plays it once in full and a
-  tap skips it. Any other first screen, such as sign-in, appears without waiting for it.
+- Every start shows the birth of a galaxy while the app loads, then Home. The first start of a new
+  account, right after its profile setup, plays it slower. Any other first screen, such as sign-in, appears without waiting for it.
 - A build older than the supported minimum shows only a screen that links to its store page.
 - **Connections** (`connections`), a private log of contacts with classmates and friends, is
   built but has no entry point.
@@ -36,8 +35,9 @@ the server deploys that go with it ([status](numer2/STATUS.md),
 
 ### Widgets — `home`
 
-- The header shows the study streak and whether today had study, and only the date without a
-  streak. A sync line appears only when offline or after a failed sync. A running session shows
+- The header shows the date, the weekday and the study streak, without the streak when there is
+  none. Stars fly around the avatar on every tab and in Settings and a badge under it carries the
+  number; both get richer at 3, 7, 14, 30, 50, 100, 200 and 365 days. The first start of a day shows the streak large for a moment. A sync line appears only when offline or after a failed sync. A running session shows
   its bar.
 - Below it is a grid of widgets: today's study, habits, upcoming, this week, study group, GPA
   and news, each in three sizes. A new account starts with the first four. GPA is there only

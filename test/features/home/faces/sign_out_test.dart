@@ -16,7 +16,6 @@ import 'package:numer_app/features/home/faces/week/week_face_data.dart';
 import 'package:numer_app/features/home/faces/week/week_face_loader.dart';
 import 'package:numer_app/features/home/faces/week/week_face_view.dart';
 import 'package:numer_app/features/home/grid/home_widget.dart';
-import 'package:numer_app/features/home/header/studied_today.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -155,7 +154,6 @@ void main() {
       for (final listener in [...sync.listeners]) {
         unawaited(listener());
       }
-      localStudiedOn(DateTime.now());
       await closing;
     });
     await tester.pump();

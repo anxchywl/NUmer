@@ -6,6 +6,12 @@ import 'package:numer_app/features/auth/auth.dart';
 // what a tab root header reads from the app state
 class FakeAppState extends ChangeNotifier implements AppState {
   @override
+  int get streakCount => 0;
+
+  @override
+  bool get hasStudyToday => false;
+
+  @override
   String? get profileName => null;
 
   @override

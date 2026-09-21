@@ -1,8 +1,7 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/account/account.dart';
+import 'package:numer_app/features/home/header/home_date.dart';
 import 'package:numer_app/features/home/header/home_header.dart';
 
 import '../home_fakes.dart';
@@ -12,16 +11,16 @@ void main() {
   testWidgets('the header moves on to the new day', (tester) async {
     phoneSize(tester);
     var now = DateTime(2026, 12, 3, 23, 59);
-    final state = FakeState()..streakCount = 12;
-    final home = HomeHarness(state: state)
-      ..studiedToday = true
-      ..clock = () => now;
+    final state = FakeState()
+      ..streakCount = 12
+      ..hasStudyToday = true;
+    final home = HomeHarness(state: state)..clock = () => now;
     await home.pump(tester);
     expect(find.textContaining('3'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('Studied today')), findsOneWidget);
 
     now = DateTime(2026, 12, 4);
-    home.studiedToday = false;
+    state.hasStudyToday = false;
     await tester.pump(const Duration(minutes: 1));
     await tester.pump();
     expect(find.textContaining('4'), findsOneWidget);
@@ -30,7 +29,7 @@ void main() {
     expect(state.dayRefreshes, 1);
 
     now = DateTime(2026, 12, 6, 9);
-    home.studiedToday = true;
+    state.hasStudyToday = true;
     for (final phase in [
       AppLifecycleState.inactive,
       AppLifecycleState.resumed,
@@ -57,23 +56,18 @@ void main() {
     expect(home.screen(tester).anchors.plusRect!.top, greaterThanOrEqualTo(0));
   });
 
-  testWidgets('the avatar stands in the middle of the date and the streak', (
-    tester,
-  ) async {
+  testWidgets('the avatar stands on the line of the date', (tester) async {
     phoneSize(tester);
     final home = HomeHarness(state: FakeState()..streakCount = 12);
     await home.pump(tester);
-    final header = find.byType(HomeHeader);
-    final texts = tester.widgetList<Text>(
-      find.descendant(of: header, matching: find.byType(Text)),
+    final date = tester.getRect(
+      find.descendant(
+        of: find.byType(HomeHeader),
+        matching: find.byType(HomeDate),
+      ),
     );
-    final lines = [
-      for (final text in texts) tester.getRect(find.byWidget(text)),
-    ];
-    final top = lines.map((line) => line.top).reduce(math.min);
-    final bottom = lines.map((line) => line.bottom).reduce(math.max);
-    final avatar = tester.getRect(find.byType(ShellAvatarButton)).center.dy;
-    expect(avatar, closeTo((top + bottom) / 2, 3));
+    final avatar = tester.getRect(find.byType(ShellAvatarButton));
+    expect(avatar.center.dy, closeTo(date.center.dy, 1));
   });
 
   testWidgets('the header leaves with the page and is held while editing', (

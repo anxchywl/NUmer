@@ -29,14 +29,10 @@ const _go = 1.55;
 const _inside = 3.15;
 const _travel = 1540.0;
 
-// distance to the galaxy: a slow drift, then faster, then the brakes inside
+// distance to the galaxy: a slow drift, then faster
 double cameraAt(double t) {
-  if (t < _inside) {
-    final drift = exp(lerp(log(2700), log(1500), sine(seg(t, 0, 3.2))));
-    return drift - _travel * pow(seg(t, _go, _inside), 3);
-  }
-  const speed = _travel * 3 / (_inside - _go);
-  return -40 - speed * 0.4 * (1 - exp(-(t - _inside) / 0.4));
+  final drift = exp(lerp(log(2700), log(1500), sine(seg(t, 0, 3.2))));
+  return drift - _travel * divingIn(t);
 }
 
 double divingIn(double t) => pow(seg(t, _go, _inside), 3).toDouble();

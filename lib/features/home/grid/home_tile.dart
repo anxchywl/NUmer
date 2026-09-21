@@ -141,7 +141,6 @@ class _HomeTileState extends State<HomeTile> {
                   padding: const EdgeInsets.all(homeTileMargin),
                   child: EntranceReveal.tile(
                     order: _grid.tiles.indexOf(widget.tile),
-                    outlineRadius: NumerRadius.tile * HomeTileScale.of(context),
                     child: _semantics(
                       context,
                       HomeHop(isOn: _hops, child: _gestures(_surface(context))),

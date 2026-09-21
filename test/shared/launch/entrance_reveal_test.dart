@@ -16,7 +16,6 @@ void main() {
         EntranceReveal.header(child: Text('header')),
         EntranceReveal.tile(
           order: 0,
-          outlineRadius: 24,
           child: SizedBox.square(dimension: 100, child: Text('first')),
         ),
         EntranceReveal.tile(order: 3, child: Text('fourth')),
@@ -44,29 +43,6 @@ void main() {
       .opacity
       .value;
 
-  testWidgets('an outline leaves out the margin of its piece', (tester) async {
-    await tester.pumpWidget(
-      Directionality(
-        textDirection: TextDirection.ltr,
-        child: EntranceScope(
-          controller: entrance,
-          child: const Align(
-            alignment: Alignment.topLeft,
-            child: EntranceReveal.bar(
-              outlineRadius: 8,
-              outlineMargin: EdgeInsets.fromLTRB(10, 0, 20, 30),
-              child: SizedBox.square(dimension: 100),
-            ),
-          ),
-        ),
-      ),
-    );
-    expect(
-      entrance.outlines().single.outerRect,
-      const Rect.fromLTRB(10, 0, 80, 70),
-    );
-  });
-
   testWidgets('without a launch above, everything is there', (tester) async {
     await pump(tester, scoped: false);
     expect(shown(tester, 'header'), 1);
@@ -89,7 +65,7 @@ void main() {
     entrance.value = const Entrance(EntrancePhase.done);
     await tester.pump();
     expect(shown(tester, 'fourth'), lessThan(1));
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 600));
     expect(shown(tester, 'fourth'), 1);
   });
 
@@ -126,12 +102,9 @@ void main() {
     expect(shown(tester, 'fourth'), 1);
   });
 
-  testWidgets('only pieces with a radius give the picture an outline', (
-    tester,
-  ) async {
+  testWidgets('the picture knows whether a page has pieces', (tester) async {
     await pump(tester);
     expect(entrance.hasPieces, isTrue);
-    expect(entrance.outlines().single.width, 100);
     await tester.pumpWidget(const SizedBox());
     expect(entrance.hasPieces, isFalse);
   });

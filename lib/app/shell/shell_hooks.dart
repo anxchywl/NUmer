@@ -30,6 +30,9 @@ mixin ShellHooks on State<AppShell> {
   // home opens it when its tour is over or there is none
   final tourGate = HomeTourGate();
 
+  // the prompts wait until the streak has landed
+  final streakFlight = StreakFlight();
+
   bool get isPromptOpen => _profileDialogActive || _permissionPromptActive;
 
   void onPromptClosed();
@@ -52,6 +55,7 @@ mixin ShellHooks on State<AppShell> {
       // a prompt opened under the launch picture could not be seen
       final launch = LaunchScope.read(context);
       if (launch != null) await launch.finished;
+      await streakFlight.landed;
       await tourGate.opened;
       if (!mounted) return;
       await _maybeShowProfileDialog(appState);
