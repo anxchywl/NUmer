@@ -15,6 +15,7 @@ import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/core/navigation/tab_order.dart';
 import 'package:numer_app/core/notifications/notification_payload.dart';
 import 'package:numer_app/core/notifications/notification_taps.dart';
+import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/groups/groups.dart';
@@ -129,6 +130,7 @@ class _ShellState extends State<AppShell>
     _pageController.dispose();
     _arrival.dispose();
     _homeMenu.dispose();
+    streakFlight.dispose();
     super.dispose();
   }
 
@@ -231,24 +233,30 @@ class _ShellState extends State<AppShell>
         Provider<HomeTourGate>.value(value: tourGate),
         ListenableProvider<HomeMenuLink>.value(value: _homeMenu),
       ],
-      child: Stack(
-        children: [
-          Scaffold(
-            extendBody: true,
-            bottomNavigationBar: const _TabBarSpace(),
-            body: _RawSafeArea(
-              bottom: MediaQuery.viewPaddingOf(context).bottom,
-              child: _pages(context, tabs),
+      child: StreakOpening(
+        flight: streakFlight,
+        uid: context.select<AuthController, String?>(
+          (auth) => auth.currentUser?.uid,
+        ),
+        child: Stack(
+          children: [
+            Scaffold(
+              extendBody: true,
+              bottomNavigationBar: const _TabBarSpace(),
+              body: _RawSafeArea(
+                bottom: MediaQuery.viewPaddingOf(context).bottom,
+                child: _pages(context, tabs),
+              ),
             ),
-          ),
-          // outside the scaffold, so the keyboard covers it instead of lifting it
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: EntranceReveal.bar(
-              child: HomeMenuBarDim(link: _homeMenu, child: _bar(tabs)),
+            // outside the scaffold, so the keyboard covers it instead of lifting it
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: EntranceReveal.bar(
+                child: HomeMenuBarDim(link: _homeMenu, child: _bar(tabs)),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -271,7 +279,11 @@ class _ShellState extends State<AppShell>
       for (final (index, tab) in tabs.indexed)
         _KeepAlivePage(
           key: ValueKey(tab.destination),
-          child: TabPlace(index: index, child: tab.builder(context)),
+          // stars and characters stand still behind the other tabs
+          child: TickerMode(
+            enabled: index == _index,
+            child: TabPlace(index: index, child: tab.builder(context)),
+          ),
         ),
     ];
     return FadeTransition(

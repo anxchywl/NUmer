@@ -324,6 +324,7 @@ class NumerBootstrapApp extends StatelessWidget {
         ),
         Provider<TabCatalog>.value(value: tabCatalog),
         ChangeNotifierProvider<TabOrder>(create: (_) => TabOrder(prefs)),
+        Provider<StreakDays>(create: (_) => StreakDays(prefs)),
         ChangeNotifierProvider<AvatarMotion>(
           create: (_) => AvatarMotion(prefs),
         ),
