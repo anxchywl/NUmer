@@ -34,7 +34,6 @@ void main() {
           actions: actions,
           faceBuilder: home.fakeFace,
           previewBuilder: home.fakePreview,
-          studiedOn: (_) => false,
         ),
       ),
     );
