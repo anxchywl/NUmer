@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/features/account/account.dart';
-import 'package:numer_app/shared/widgets/sheet_bar.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../time_zones/session_storage.dart';
@@ -53,7 +53,7 @@ void main() {
     await tester.tap(find.text('Aru Bek'));
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(SheetBar, 'Profile'), findsOneWidget);
+    expect(find.widgetWithText(NumerSheetBar, 'Profile'), findsOneWidget);
     expect(find.widgetWithText(TextFormField, 'Aru Bek'), findsOneWidget);
   });
 
@@ -81,7 +81,7 @@ void main() {
       await tester.tap(find.text(row));
       await tester.pumpAndSettle();
 
-      expect(find.widgetWithText(SheetBar, row), findsOneWidget);
+      expect(find.widgetWithText(NumerSheetBar, row), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -99,11 +99,11 @@ void main() {
         await tester.ensureVisible(find.text(row));
         await tester.tap(find.text(row));
         await tester.pumpAndSettle();
-        expect(find.widgetWithText(SheetBar, row), findsOneWidget);
+        expect(find.widgetWithText(NumerSheetBar, row), findsOneWidget);
         expect(tester.takeException(), isNull, reason: row);
         await tester.tapAt(const Offset(160, 5));
         await tester.pumpAndSettle();
-        expect(find.byType(SheetBar), findsNothing);
+        expect(find.byType(NumerSheetBar), findsNothing);
       }
     });
   }

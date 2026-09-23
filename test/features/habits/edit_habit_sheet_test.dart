@@ -2,10 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/features/habits/habits.dart';
-import 'package:numer_app/shared/widgets/choice_mark.dart';
-import 'package:numer_app/shared/widgets/value_row.dart';
 
 import 'habits_harness.dart';
 
@@ -125,7 +124,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(EditHabitSheet),
-        matching: find.byType(ChoiceMark),
+        matching: find.byType(NumerChoiceMark),
       ),
       findsNothing,
     );
@@ -196,7 +195,7 @@ void main() {
         locale: Locale(locale),
       );
       for (var row = 0; row < 4; row++) {
-        await tap(tester, find.byType(ValueRow).at(row));
+        await tap(tester, find.byType(NumerValueRow).at(row));
         expect(tester.takeException(), isNull);
         expect(
           tester.getSize(find.byType(BottomSheet)).height,

@@ -26,6 +26,18 @@ void main() {
     expect(find.text('first view'), findsNothing);
   });
 
+  testWidgets('bare leaves the header to the body', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: NumerModuleScaffold.bare(title: 'Market', body: Text('body')),
+      ),
+    );
+
+    expect(find.text('body'), findsOneWidget);
+    expect(find.byType(AppBar), findsNothing);
+    expect(find.text('Market'), findsNothing);
+  });
+
   testWidgets('without tabs shows the body', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/courses/widgets/course_swatches.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/custom_color_picker.dart';
-import 'package:numer_app/shared/widgets/sheet_bar.dart';
 
 import '../../time_zones/session_storage.dart';
 import '../study/study_fakes.dart';
@@ -56,8 +56,9 @@ Future<void> _name(WidgetTester tester, String name) async {
   await tester.pumpAndSettle();
 }
 
-VoidCallback? _save(WidgetTester tester) =>
-    tester.widget<SheetBarAction>(find.byType(SheetBarAction)).onPressed;
+VoidCallback? _save(WidgetTester tester) => tester
+    .widget<NumerSheetBarAction>(find.byType(NumerSheetBarAction))
+    .onPressed;
 
 void main() {
   useSessionStorage();

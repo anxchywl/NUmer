@@ -263,7 +263,7 @@ Every tab root uses `NumerShellHeader`, a sliver on `surface` with 18 side paddi
 
 ### 3.3 Pushed screens and modules
 
-- A pushed screen is a `ScrollPage`: back arrow, title, at most two icon actions, and all of it
+- A pushed screen is a `NumerScrollPage`: back arrow, title, at most two icon actions, and all of it
   scrolls away with the page. Only a module keeps a fixed bar, over its own sections.
 - Every pushed screen covers the tab bar (it is pushed on the root navigator). There is never
   a second bottom bar.
@@ -471,7 +471,7 @@ course with a grade record keeps at least one credit. Add course has the name, t
 colours and the credits, from 6 and at least 1. A check adds it.
 The colours are one row to swipe that ends with the circle of every hue.
 
-**Statistics** (pushed, turns into History and back): week, month or year on the `ModeSwitch`
+**Statistics** (pushed, turns into History and back): week, month or year on the `NumerModeSwitch`
 of the timer card, with its dates ("21 - 27 Dec", "December 2026", "2026") and steps back and forward; the total, one line that compares it with the
 period before and stays empty for the first one, bars and the courses as bars in their colour. Touching a column, or sliding over
 them, shows its day or month in place of the period: its name and time above, its courses below,
@@ -531,7 +531,7 @@ Version
 - Each row opens one pop-up. Everything further happens inside it: a step takes the place of the
   one before and has a back arrow, no second pop-up opens over it.
 - **Profile**: the avatar with "Generate" ([5.11](#511-avatar)), then the four fields
-  (`LabeledTextField` without a label, [5.5](#55-inputs-and-choices)). The check in the header saves
+  (`NumerFormField` without a label, [5.5](#55-inputs-and-choices)). The check in the header saves
   and is there only while something differs from what is saved.
 - **Appearance**: the theme as underlined words, then twelve accent colours in one line that runs
   past the edge and ends with any colour (`ColorSwatches`). The accent changes the app at once. Under them a switch
@@ -585,7 +585,7 @@ Row per member     place, avatar, name, time, finger
 - The member sheet has the avatar, name, major, goal and contact, then the total and a bar per
   course.
 - Manage group is a pushed page with its labels in `primary`. A check in the bar saves and is only there while something changed. The counters of the name
-  and description stand beside their labels, visibility is a `ModeSwitch` under "Settings", and an icon beside
+  and description stand beside their labels, visibility is a `NumerModeSwitch` under "Settings", and an icon beside
   "Members" invites. The owner has three switches under the visibility: "Admins can edit the group",
   "Members can invite" while it is private, and "Nudges". Members are rows without a background, with
   the role and a small down arrow at the end of those you may change. Holding or tapping one
@@ -695,18 +695,18 @@ Two kinds only.
   the floating label inside the fill (never across its top edge). No visible border at rest; a
   2 pt `primary` border only when focused, a 2 pt `error` border in the error state. Helper
   and error text below in `meta` (`error` colour for errors).
-- Text field of a form (Create group, Manage group, Profile): `LabeledTextField` from `lib/shared/`.
+- Text field of a form (Create group, Manage group, Profile): `NumerFormField`.
   The label in `primary` over the field with the used and allowed length beside it, a short hint
   inside, fill `surface` on a sheet. In Profile the hint alone names the field. A step with one field (find a group, delete account) takes the
   same fill and text without the label, its title says what to enter.
-- A choice among 2 to 4 modes: `ModeSwitch`. Words with equal gaps, 48 high, the chosen one in
+- A choice among 2 to 4 modes: `NumerModeSwitch`. Words with equal gaps, 48 high, the chosen one in
   `primary` with a short line (24 by 3) that slides under it. No background, border or icon, and
   never Material's `SegmentedButton`.
 - Choices that wrap or allow several (habit days, courses, categories): `HabitChoice`, the same
   words with a line under each chosen one, for a course in its colour and without a dot. A
   course not chosen yet shows a stub of its line, and the stubs stretch once, one after
   another, when the row appears. Courses sit in one swipable row, right of their title.
-- A second choice under a `ModeSwitch`: one word between two `primary` arrows that turn it
+- A second choice under a `NumerModeSwitch`: one word between two `primary` arrows that turn it
   (`HabitPeriodTurner`), without a background or line. Two rows of underlined modes never stack.
 - A choice among more options: a row showing the current value that opens a sheet with a
   list.
@@ -740,7 +740,7 @@ cap; pass `scrolls: true` when its content is a plain column. Never call
 `showModalBottomSheet` directly.
 
 A sheet or bubble has no close cross. A swipe down or a tap outside closes it, from any
-step (`SheetStepsScope`), while back goes one step back. A cross stays only
+step (`NumerSheetStepsScope`), while back goes one step back. A cross stays only
 where it clears or removes something, such as search text or a photo.
 
 `showNumerConfirm`: a centred one-sentence title, at most one sentence of `body`, a primary or

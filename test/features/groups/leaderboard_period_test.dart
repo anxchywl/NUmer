@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/mode_switch.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -69,7 +68,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(ModeSwitch), findsOneWidget);
+    expect(find.byType(NumerModeSwitch), findsOneWidget);
 
     await tester.tap(find.text('Week'));
     await tester.pumpAndSettle();

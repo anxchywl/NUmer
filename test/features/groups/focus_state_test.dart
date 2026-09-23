@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart' hide group;
+import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/groups/widgets/find_group_sheet.dart';
 import 'package:numer_app/features/groups/widgets/public_group_row.dart';
-import 'package:numer_app/shared/widgets/mode_switch.dart';
-import 'package:numer_app/shared/widgets/sheet_bar.dart';
 
 import '../../shared/sheet_focus_harness.dart';
 import 'groups_harness.dart';
@@ -52,13 +51,13 @@ void main() {
     final create = tester.getRect(find.text('Create group'));
     await _typeIn(tester, field);
     expect(tester.getRect(find.text('Create group')), create);
-    expect(find.byType(SheetBar), findsNothing);
+    expect(find.byType(NumerSheetBar), findsNothing);
     expect(find.byType(PublicGroupRow), findsNothing);
     expectAboveKeyboard(tester, field);
     expectAboveKeyboard(tester, find.widgetWithText(FilledButton, 'Done'));
 
     await tapDone(tester);
-    expect(find.byType(SheetBar), findsOneWidget);
+    expect(find.byType(NumerSheetBar), findsOneWidget);
     expect(find.byType(PublicGroupRow), findsNWidgets(3));
   });
 
@@ -76,13 +75,13 @@ void main() {
 
     await _typeIn(tester, fields.first);
     expect(fields, findsOneWidget);
-    expect(find.byType(ModeSwitch), findsNothing);
+    expect(find.byType(NumerModeSwitch), findsNothing);
     expect(find.text('Timur'), findsNothing);
     expectAboveKeyboard(tester, find.widgetWithText(FilledButton, 'Done'));
 
     await tapDone(tester);
     expect(fields, findsNWidgets(2));
-    expect(find.byType(ModeSwitch), findsOneWidget);
+    expect(find.byType(NumerModeSwitch), findsOneWidget);
     expect(find.text('Timur'), findsOneWidget);
   });
 }
