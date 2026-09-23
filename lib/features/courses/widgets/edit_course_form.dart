@@ -6,7 +6,6 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/grade_storage.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/duration_format.dart';
-import 'package:numer_app/shared/widgets/value_row.dart';
 
 import '../course.dart';
 import '../course_goal.dart';
@@ -99,7 +98,7 @@ class _GoalRow extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final l10n = AppLocalizations.of(context)!;
-    return ValueRow(
+    return NumerValueRow(
       title: l10n.goalWeeklyTitle,
       value: formatDuration(l10n, (hours * 3600).round()),
       onTap: onTap,

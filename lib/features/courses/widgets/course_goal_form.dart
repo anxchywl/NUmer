@@ -9,7 +9,6 @@ import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/duration_format.dart';
 import 'package:numer_app/shared/widgets/figure_text.dart';
-import 'package:numer_app/shared/widgets/sheet_bar.dart';
 
 import '../course.dart';
 import '../course_format.dart';
@@ -74,11 +73,11 @@ class _CourseGoalFormState extends State<CourseGoalForm>
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SheetBar(
+        NumerSheetBar(
           title: l10n.goalWeeklyTitle,
           onBack: widget.onBack,
           actions: [
-            SheetBarAction(
+            NumerSheetBarAction(
               icon: Icons.check_rounded,
               tooltip: l10n.save,
               onPressed: _save,

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/switch_row.dart';
 
 import 'settings_step.dart';
 
@@ -56,7 +56,7 @@ class AlertsStep extends StatelessWidget {
       title: l10n.notificationsTitle,
       children: [
         for (final alert in _watchAlerts(context, uid))
-          SwitchRow(
+          NumerSwitchRow(
             title: alert.title,
             isOn: alert.isOn,
             onChanged: alert.onChanged,

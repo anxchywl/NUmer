@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/value_row.dart';
 
 import '../widgets/habit_text.dart';
 import 'habit_form.dart';
@@ -28,7 +27,7 @@ class HabitScheduleStep extends StatelessWidget {
     final end = form.endDate;
     return Column(
       children: [
-        ValueRow(
+        NumerValueRow(
           title: l10n.habitStartDateLabel,
           value: habitDate(l10n, form.startDate),
           onTap: onStart,
@@ -36,7 +35,7 @@ class HabitScheduleStep extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: ValueRow(
+              child: NumerValueRow(
                 title: l10n.habitEndDateLabel,
                 value: end == null ? l10n.habitNoEndDate : habitDate(l10n, end),
                 onTap: onEnd,

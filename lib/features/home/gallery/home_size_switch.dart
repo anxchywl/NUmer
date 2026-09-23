@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/choice_mark.dart';
 
 import '../grid/home_widget.dart';
 import '../home_widget_labels.dart';
@@ -35,7 +34,7 @@ class HomeSizeSwitch extends StatelessWidget {
         ],
       ),
       Positioned(
-        left: (_segment - ChoiceMark.width) / 2,
+        left: (_segment - NumerChoiceMark.width) / 2,
         bottom: NumerSpace.xs,
         child: IgnorePointer(
           child: AnimatedBuilder(
@@ -44,7 +43,7 @@ class HomeSizeSwitch extends StatelessWidget {
               offset: Offset(page() * _segment, 0),
               child: child,
             ),
-            child: const ChoiceMark(),
+            child: const NumerChoiceMark(),
           ),
         ),
       ),

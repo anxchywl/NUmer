@@ -5,9 +5,6 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/navigation/tab_order.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/mode_switch.dart';
-import 'package:numer_app/shared/widgets/sheet_morph.dart';
-import 'package:numer_app/shared/widgets/switch_row.dart';
 
 import '../../data/avatar_motion.dart';
 import '../accent_color_picker.dart';
@@ -105,7 +102,7 @@ class _LookStepState extends State<LookStep> {
   bool _isMixing = false;
 
   @override
-  Widget build(BuildContext context) => SheetMorph(
+  Widget build(BuildContext context) => NumerStepMorph(
     hasSize: false,
     child: _isMixing
         ? AccentMixer(
@@ -123,7 +120,7 @@ class _LookStepState extends State<LookStep> {
     return SettingsStepBody(
       title: l10n.appearance,
       children: [
-        ModeSwitch(
+        NumerModeSwitch(
           labels: [for (final (_, label) in themes) label],
           selected: themes.indexWhere((theme) => theme.$1 == state.themeMode),
           onSelect: (index) => state.setThemeMode(themes[index].$1),
@@ -131,7 +128,7 @@ class _LookStepState extends State<LookStep> {
         const SizedBox(height: NumerSpace.md),
         AccentColorPicker(onMix: () => setState(() => _isMixing = true)),
         const SizedBox(height: NumerSpace.sm),
-        SwitchRow(
+        NumerSwitchRow(
           title: l10n.avatarAnimations,
           isOn: motion.isOn,
           onChanged: motion.set,

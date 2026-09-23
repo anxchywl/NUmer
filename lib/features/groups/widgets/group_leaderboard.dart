@@ -9,7 +9,6 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/mode_switch.dart';
 import 'package:numer_app/shared/widgets/spring_size.dart';
 
 import '../data/group_service.dart';
@@ -102,7 +101,7 @@ class _GroupLeaderboardState extends State<GroupLeaderboard> {
   Widget _periods(AppLocalizations l10n) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      ModeSwitch(
+      NumerModeSwitch(
         labels: [l10n.today, l10n.week, l10n.month],
         selected: _watch.period.index,
         onSelect: _choose,

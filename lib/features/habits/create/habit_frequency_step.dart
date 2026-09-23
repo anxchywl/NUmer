@@ -5,8 +5,6 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/mode_switch.dart';
-import 'package:numer_app/shared/widgets/word_choice.dart';
 
 import '../models/habit.dart';
 import '../widgets/habit_text.dart';
@@ -41,7 +39,7 @@ class HabitFrequencyStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ModeSwitch(
+        NumerModeSwitch(
           labels: [
             l10n.habitFrequencyEveryDay,
             l10n.habitFrequencySpecificTitle,
@@ -172,13 +170,13 @@ class HabitFrequencyStep extends StatelessWidget {
       for (final code in form.days.toList()..sort())
         Semantics(
           hint: l10n.habitRemoveDate(habitYearDate(l10n, code)),
-          child: WordChoice(
+          child: NumerWordChoice(
             label: habitYearDate(l10n, code),
             isSelected: true,
             onTap: () => form.toggle(form.days, code),
           ),
         ),
-      WordChoice(
+      NumerWordChoice(
         label: l10n.habitAddDateAction,
         isSelected: false,
         leading: const Icon(Icons.add_rounded, size: 18),

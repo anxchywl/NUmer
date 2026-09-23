@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/sheet_steps_scope.dart';
 
 import '../grid/home_grid_controller.dart';
 import '../grid/home_tile_surface.dart';
@@ -179,7 +178,7 @@ class _GallerySheetState extends State<_GallerySheet>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return SheetStepsScope(
+    return NumerSheetStepsScope(
       onBack: _showsSizes ? () => _showSizes(null) : null,
       child: Semantics(
         scopesRoute: true,

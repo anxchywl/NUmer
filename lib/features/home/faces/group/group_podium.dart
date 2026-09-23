@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/duration_format.dart';
-import 'package:numer_app/shared/widgets/spring_value.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import '../face_text.dart';
@@ -131,7 +130,7 @@ class _Place extends StatelessWidget {
           children: [
             Expanded(
               child: LayoutBuilder(
-                builder: (context, box) => SpringValue(
+                builder: (context, box) => NumerSpringValue(
                   value: share,
                   builder: (context, value) =>
                       _bar(context, value.clamp(0, 1) * box.maxHeight),

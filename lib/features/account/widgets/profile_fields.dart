@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/form_field.dart';
 
 const _maxName = 30;
 const _maxMajor = 32;
@@ -86,7 +85,7 @@ class _ProfileFieldsState extends State<ProfileFields> {
 
   Widget _nameField(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return LabeledTextField(
+    return NumerFormField(
       hint: l10n.nameHint,
       controller: widget.name,
       focusNode: widget.focus?.nodeFor('name'),
@@ -119,7 +118,7 @@ class _ProfileFieldsState extends State<ProfileFields> {
 
   Widget _majorField(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return LabeledTextField(
+    return NumerFormField(
       hint: l10n.majorHint,
       controller: widget.major,
       focusNode: widget.focus?.nodeFor('major'),
@@ -138,7 +137,7 @@ class _ProfileFieldsState extends State<ProfileFields> {
 
   Widget _contactField(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return LabeledTextField(
+    return NumerFormField(
       hint: l10n.contactHint,
       controller: widget.contact,
       focusNode: widget.focus?.nodeFor('contact'),
@@ -156,7 +155,7 @@ class _ProfileFieldsState extends State<ProfileFields> {
 
   Widget _goalField(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return LabeledTextField(
+    return NumerFormField(
       hint: l10n.personalGoalHint,
       controller: widget.goal,
       focusNode: widget.focus?.nodeFor('goal'),

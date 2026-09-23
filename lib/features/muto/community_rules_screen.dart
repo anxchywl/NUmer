@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/scroll_page.dart';
 
 class CommunityRulesScreen extends StatelessWidget {
   const CommunityRulesScreen({super.key, required this.askToAccept});
@@ -22,7 +21,7 @@ class CommunityRulesScreen extends StatelessWidget {
       l10n.communityRule5,
     ];
 
-    return ScrollPage(
+    return NumerScrollPage(
       title: Text(l10n.communityRulesTitle),
       slivers: [
         SliverSafeArea(

@@ -5,8 +5,6 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/focus_form.dart';
-import 'package:numer_app/shared/widgets/sheet_bar.dart';
 
 import '../../monster/monster_generator.dart';
 import '../profile_fields.dart';
@@ -83,16 +81,16 @@ class _ProfileStepState extends State<ProfileStep> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final canSave = _name.text.trim().isNotEmpty && !_isSaving;
-    return FocusForm(
+    return NumerFocusForm(
       focus: _focus,
       doneLabel: l10n.focusDone,
       bar: Padding(
         padding: const EdgeInsets.only(bottom: NumerSpace.md),
-        child: SheetBar(
+        child: NumerSheetBar(
           title: l10n.profile,
           hasBack: false,
           actions: [
-            SheetBarAction(
+            NumerSheetBarAction(
               icon: Icons.check_rounded,
               tooltip: l10n.save,
               isShown: _isChanged && _name.text.trim().isNotEmpty,

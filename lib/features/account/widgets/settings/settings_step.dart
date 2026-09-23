@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
-import 'package:numer_app/shared/widgets/sheet_bar.dart';
-
 enum SettingsStep {
   profile,
   look,
@@ -38,7 +36,7 @@ class SettingsStepBody extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      SheetBar(title: title, hasBack: onBack != null, onBack: onBack),
+      NumerSheetBar(title: title, hasBack: onBack != null, onBack: onBack),
       const SizedBox(height: NumerSpace.md),
       ...children,
     ],

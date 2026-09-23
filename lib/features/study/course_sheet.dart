@@ -12,9 +12,6 @@ import 'package:numer_app/features/sessions/sessions.dart'
     show activeSessionInfo;
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
-import 'package:numer_app/shared/widgets/sheet_frame.dart';
-import 'package:numer_app/shared/widgets/sheet_morph.dart';
-import 'package:numer_app/shared/widgets/sheet_steps_scope.dart';
 
 import 'course_body.dart';
 import 'course_grade.dart';
@@ -216,10 +213,10 @@ class _CourseSheetState extends State<CourseSheet> {
             : _step(step, result)) ??
         _main(state, result, isRunning: isRunning, hasGrades: grades != null);
     final isStep = page.key is ValueKey<CourseStep>;
-    return SheetStepsScope(
+    return NumerSheetStepsScope(
       onBack: isStep ? _back : null,
       isBusy: _isSaving,
-      child: SheetFrame(child: SheetMorph(child: page)),
+      child: NumerSheetFrame(child: NumerStepMorph(child: page)),
     );
   }
 

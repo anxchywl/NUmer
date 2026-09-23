@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/mode_switch.dart';
 
 import '../models/stats_models.dart';
 import '../stats_labels.dart';
@@ -21,7 +20,7 @@ class PeriodRangeControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return ModeSwitch(
+    return NumerModeSwitch(
       labels: [
         for (final range in Range.values)
           switch (range) {

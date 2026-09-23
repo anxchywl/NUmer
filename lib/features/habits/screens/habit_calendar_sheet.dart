@@ -11,7 +11,6 @@ import 'package:numer_app/core/day_watch.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/swipe_row.dart';
-import 'package:numer_app/shared/widgets/word_choice.dart';
 
 import '../board/habit_feed.dart';
 import '../calendar/habit_day_cell.dart';
@@ -132,7 +131,7 @@ class _HabitCalendarSheetState extends State<HabitCalendarSheet> with DayWatch {
       spacing: NumerSpace.sm,
       children: [
         for (final habit in _habits)
-          WordChoice(
+          NumerWordChoice(
             label: habit.name,
             isSelected: habit.id == chosen.id,
             color: habitInk(scheme, habit.color),

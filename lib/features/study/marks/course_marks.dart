@@ -3,7 +3,6 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/value_row.dart';
 
 import '../course_letter.dart';
 import 'work_format.dart';
@@ -104,7 +103,7 @@ class CourseMarks extends StatelessWidget {
     ];
   }
 
-  Widget _letter(AppLocalizations l10n) => ValueRow(
+  Widget _letter(AppLocalizations l10n) => NumerValueRow(
     title: l10n.courseFinalGrade,
     value: switch (result) {
       final result? when result.isChosen || result.isCompleted =>

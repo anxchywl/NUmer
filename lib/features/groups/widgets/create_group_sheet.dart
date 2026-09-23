@@ -3,12 +3,6 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/focus_form.dart';
-import 'package:numer_app/shared/widgets/form_field.dart';
-import 'package:numer_app/shared/widgets/mode_switch.dart';
-import 'package:numer_app/shared/widgets/sheet_bar.dart';
-import 'package:numer_app/shared/widgets/sheet_frame.dart';
-import 'package:numer_app/shared/widgets/sheet_morph.dart';
 
 import '../data/group_service.dart';
 import '../invites/invite_sheet.dart';
@@ -80,16 +74,16 @@ class _CreateGroupSheetState extends State<CreateGroupSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final id = _createdId;
-    return SheetMorph(
+    return NumerStepMorph(
       child: id == null
-          ? SheetFrame(key: const ValueKey('form'), child: _form(l10n))
-          : SheetFrame(
+          ? NumerSheetFrame(key: const ValueKey('form'), child: _form(l10n))
+          : NumerSheetFrame(
               key: const ValueKey('invite'),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SheetBar(title: l10n.inviteFriends, hasBack: false),
+                  NumerSheetBar(title: l10n.inviteFriends, hasBack: false),
                   const SizedBox(height: NumerSpace.md),
                   InviteSheet(
                     groupId: id,
@@ -101,19 +95,20 @@ class _CreateGroupSheetState extends State<CreateGroupSheet> {
     );
   }
 
-  Widget _form(AppLocalizations l10n) => FocusForm(
+  Widget _form(AppLocalizations l10n) => NumerFocusForm(
     focus: _focus,
     doneLabel: l10n.focusDone,
     bar: Padding(
       padding: const EdgeInsets.only(bottom: NumerSpace.md),
-      child: SheetBar(
+      child: NumerSheetBar(
         title: l10n.createGroupTitle,
         hasBack: false,
         actions: [
-          SheetBarAction(
+          NumerSheetBarAction(
             icon: Icons.check_rounded,
             tooltip: l10n.createGroup,
             isLoading: _isSaving,
+            loadingHint: l10n.loadingHint,
             onPressed: _name.text.trim().isEmpty ? null : _create,
           ),
         ],
@@ -140,7 +135,7 @@ class _CreateGroupSheetState extends State<CreateGroupSheet> {
     child: field,
   );
 
-  Widget _nameField(AppLocalizations l10n) => LabeledTextField(
+  Widget _nameField(AppLocalizations l10n) => NumerFormField(
     label: l10n.groupName,
     controller: _name,
     focusNode: _focus.nodeFor(_nameId),
@@ -153,7 +148,7 @@ class _CreateGroupSheetState extends State<CreateGroupSheet> {
     capitalization: TextCapitalization.words,
   );
 
-  Widget _descriptionField(AppLocalizations l10n) => LabeledTextField(
+  Widget _descriptionField(AppLocalizations l10n) => NumerFormField(
     label: l10n.description,
     controller: _description,
     focusNode: _focus.nodeFor(_descriptionId),
@@ -170,10 +165,10 @@ class _CreateGroupSheetState extends State<CreateGroupSheet> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       const SizedBox(height: NumerSpace.lg),
-      FormLabel(l10n.visibility),
+      NumerFormLabel(l10n.visibility),
       IgnorePointer(
         ignoring: _isSaving,
-        child: ModeSwitch(
+        child: NumerModeSwitch(
           labels: [
             for (final visibility in GroupVisibility.values)
               visibilityLabel(l10n, visibility),

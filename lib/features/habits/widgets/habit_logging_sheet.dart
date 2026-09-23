@@ -9,7 +9,6 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/mode_switch.dart';
 
 import '../create/habit_form.dart';
 import '../create/habit_form_parts.dart';
@@ -206,7 +205,7 @@ class _HabitLoggingSheetState extends State<HabitLoggingSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (!isTyping && !_isLocked) ...[
-          ModeSwitch(
+          NumerModeSwitch(
             labels: [l10n.habitLogSetTotal, l10n.habitLogAddMore],
             selected: _mode.index,
             onSelect: _setMode,

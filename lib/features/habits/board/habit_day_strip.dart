@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/spring_value.dart';
 
 import '../habit_dates.dart';
 import '../widgets/habit_text.dart';
@@ -97,7 +96,7 @@ class _HabitDayStripState extends State<HabitDayStrip> {
   }
 
   Widget _marker(BuildContext context) => Positioned.fill(
-    child: SpringValue(
+    child: NumerSpringValue(
       value: _index * _item,
       spring: NumerSpring.release,
       builder: (context, left) => Stack(

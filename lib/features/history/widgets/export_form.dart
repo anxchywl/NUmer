@@ -10,10 +10,8 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
-import 'package:numer_app/shared/widgets/sheet_bar.dart';
 import 'package:numer_app/shared/widgets/step_button.dart';
 import 'package:numer_app/shared/widgets/swipe_row.dart';
-import 'package:numer_app/shared/widgets/word_choice.dart';
 
 import '../data/export_service.dart';
 
@@ -154,7 +152,7 @@ class _ExportFormState extends State<ExportForm> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SheetBar(title: l10n.exportToCalendar, hasBack: false),
+        NumerSheetBar(title: l10n.exportToCalendar, hasBack: false),
         const SizedBox(height: NumerSpace.md),
         IgnorePointer(ignoring: isBusy, child: _courses(l10n)),
         const SizedBox(height: NumerSpace.md),
@@ -196,13 +194,13 @@ class _ExportFormState extends State<ExportForm> {
     return SwipeRow(
       selected: courses.indexWhere((course) => course.id == _courseId) + 1,
       children: [
-        WordChoice(
+        NumerWordChoice(
           label: l10n.allCourses,
           isSelected: _courseId == null,
           onTap: () => _change(() => _courseId = null),
         ),
         for (final course in courses)
-          WordChoice(
+          NumerWordChoice(
             label: course.name,
             color: course.color,
             isSelected: course.id == _courseId,

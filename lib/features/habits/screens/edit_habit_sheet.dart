@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/value_row.dart';
 
 import '../create/habit_category_chooser.dart';
 import '../create/habit_course_choices.dart';
@@ -136,12 +135,12 @@ class _EditHabitSheetState extends HabitFormSheetState<EditHabitSheet> {
         courses: context.watch<AppState>().courses,
       ),
       const SizedBox(height: NumerSpace.sm),
-      ValueRow(
+      NumerValueRow(
         title: l10n.habitTrackingTitle,
         value: habitTypeName(l10n, form.type),
         onTap: () => go(HabitStep.tracking),
       ),
-      ValueRow(
+      NumerValueRow(
         title: l10n.habitFrequencySectionTitle,
         value: habitRule(l10n, form.edited()),
         isMissing: !form.hasSchedule,

@@ -4,7 +4,6 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/mode_switch.dart';
 
 import '../models/habit.dart';
 import 'habit_course_choices.dart';
@@ -38,7 +37,7 @@ class HabitTrackingStep extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (!isTyping)
-          ModeSwitch(
+          NumerModeSwitch(
             labels: [
               for (final type in HabitType.values) habitTypeName(l10n, type),
             ],
@@ -158,7 +157,7 @@ class HabitComparators extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return ModeSwitch(
+    return NumerModeSwitch(
       labels: [
         l10n.habitComparatorAtLeast,
         l10n.habitComparatorLessThan,
