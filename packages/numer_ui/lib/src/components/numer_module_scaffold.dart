@@ -13,7 +13,19 @@ class NumerModuleScaffold extends StatelessWidget {
     this.tabViews,
     this.body,
     this.floatingActionButton,
-  });
+  }) : hasBar = true;
+
+  // the body brings a header that scrolls away with it, and the way back
+  const NumerModuleScaffold.bare({
+    super.key,
+    required this.title,
+    required Widget this.body,
+  }) : hasBar = false,
+       actions = const [],
+       toolbarHeight = null,
+       tabLabels = null,
+       tabViews = null,
+       floatingActionButton = null;
 
   final String title;
   final List<Widget> actions;
@@ -22,6 +34,7 @@ class NumerModuleScaffold extends StatelessWidget {
   final List<Widget>? tabViews;
   final Widget? body;
   final Widget? floatingActionButton;
+  final bool hasBar;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +57,7 @@ class NumerModuleScaffold extends StatelessWidget {
   }
 
   Widget _scaffold({required Widget body, TabBar? tabBar}) {
+    if (!hasBar) return Scaffold(body: body);
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
