@@ -2539,13 +2539,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get communityRulesFooter =>
-      'We remove listings that break these rules and may suspend accounts. Report a listing from its menu.';
+      'We remove listings that break these rules and may suspend accounts. Tap the seller to report a listing.';
 
   @override
   String get communityRulesAccept => 'Accept';
 
   @override
-  String get mutoCommunityRules => 'Community rules';
+  String get mutoAddContacts => 'Add contacts';
+
+  @override
+  String get mutoContactCalls => 'Calls';
+
+  @override
+  String get mutoContactEmail => 'Email';
+
+  @override
+  String get mutoBlockedSellers => 'Blocked sellers';
+
+  @override
+  String get mutoContactsLoadFailed => 'Could not load your contacts.';
+
+  @override
+  String get mutoContactsSaveFailed => 'Could not save. Try again.';
 
   @override
   String get termsTitle => 'Terms of use';

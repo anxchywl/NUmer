@@ -2493,13 +2493,28 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get communityRulesFooter =>
-      'Ережені бұзған хабарландыруларды өшіреміз және аккаунтты тоқтата аламыз. Хабарландыру мәзірінен шағымдануға болады.';
+      'Ережені бұзған хабарландыруларды өшіреміз және аккаунтты тоқтата аламыз. Хабарландыруға шағымдану үшін сатушыны басыңыз.';
 
   @override
   String get communityRulesAccept => 'Қабылдау';
 
   @override
-  String get mutoCommunityRules => 'Қауымдастық ережелері';
+  String get mutoAddContacts => 'Контакт қосу';
+
+  @override
+  String get mutoContactCalls => 'Қоңыраулар';
+
+  @override
+  String get mutoContactEmail => 'Пошта';
+
+  @override
+  String get mutoBlockedSellers => 'Бұғатталған сатушылар';
+
+  @override
+  String get mutoContactsLoadFailed => 'Контактілер жүктелмеді.';
+
+  @override
+  String get mutoContactsSaveFailed => 'Сақталмады. Қайталап көріңіз.';
 
   @override
   String get termsTitle => 'Пайдалану шарттары';
