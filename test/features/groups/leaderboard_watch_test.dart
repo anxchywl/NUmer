@@ -25,7 +25,12 @@ void main() {
     final groups = FakeGroups();
     final today = groups.ranking[StatisticsPeriod.today]!
       ..error = StateError('offline');
-    final watch = LeaderboardWatch(groups, 'g1');
+    final watch = LeaderboardWatch(
+      groups,
+      'g1',
+      // a run close to midnight would load once more
+      now: () => DateTime(2026, 11, 30, 12),
+    );
     await tester.pump();
     expect(watch.hasFailed, isTrue);
     expect(groups.watched, hasLength(1));
