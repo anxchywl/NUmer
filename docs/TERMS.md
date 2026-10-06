@@ -23,7 +23,7 @@ Do not post anything offensive, hateful, harassing, threatening, sexual, violent
 
 3) Reporting and blocking
 
-- Marketplace: you can report a listing and block its seller from the listing's menu or the seller's profile.
+- Marketplace: you can report a listing and block its seller: open the listing and tap the seller.
 - Groups: to complain about a group, email numer.app.team@gmail.com with the group name.
 - Anything else: email the same address.
 

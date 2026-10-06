@@ -267,7 +267,9 @@ Every tab root uses `NumerShellHeader`, a sliver on `surface` with 18 side paddi
   scrolls away with the page. Only a module keeps a fixed bar, over its own sections.
 - Every pushed screen covers the tab bar (it is pushed on the root navigator). There is never
   a second bottom bar.
-- A module opens as a pushed screen wrapped in `NumerModuleScaffold`:
+- A module opens as a pushed screen wrapped in `NumerModuleScaffold`. A feature with its own header
+  that scrolls away and its own back arrow uses `NumerModuleScaffold.bare`, which adds no bar
+  (Marketplace). Otherwise:
   - app bar as above, title = the module name;
   - optional sections as a text-only Material `TabBar` under the app bar (at most four tabs,
     indicator `primary`, labels in sentence case). This replaces any bottom bar the module
@@ -518,7 +520,7 @@ A pushed screen opened from the avatar.
 Title                                       actions: sign out, an icon
 Avatar 104 with the streak, name, email     opens the profile
 
-Panel  Appearance, Language, Week starts on, Progress bar, Notifications
+Panel  Appearance, Tabs, Marketplace, Language, Week starts on, Progress bar, Notifications
 Panel  Export to calendar, Contact support, Privacy policy
 
 Delete account
@@ -541,6 +543,11 @@ Version
   dragged along the bar, or down into the bucket under it, which hides it; dragged back it returns.
   The others make room at once. Three tabs always stay and five are the most: a tab that would break
   this goes back to its place. Every drag has a semantics action.
+- **Marketplace** (`MarketplaceStep`), only while the module is shown: the fields of a form
+  ([5.5](#55-inputs-and-choices)) for Telegram and phone, the switches, then rows for blocked sellers
+  and the community rules, each a step with a back arrow that keeps what was typed. The value names
+  the first open contact and counts the rest ("Telegram +1"), or says "Add contacts". It is the last
+  one this device saw; Settings asks the server nothing until the row is opened.
 - **Contact support** opens a mail to the address. A phone without a mail app shows the address in a
   pop-up instead, a tap copies it. A link that does not open says nothing.
 - **Language, week start, progress bar** (`ChoiceStep`): the choices under each other with a check
@@ -722,7 +729,7 @@ Two kinds only.
 ### 5.6 Floating action
 
 At most one per screen: `FloatingActionButton.extended`, elevation 0, fill
-`primaryContainer`, an icon and a verb label ("New listing"). Bottom right. It hides on
+`primaryContainer`, an icon and a verb label ("New event"). Bottom right. It hides on
 scroll down and returns on scroll up. Identical on iOS and Android. It replaces the glass
 action pills.
 
@@ -1126,7 +1133,7 @@ Material equivalent and no call site is deleted.
 | Gradus | only its grade scale and syllabus reader are used; the screens are NUmer's own (section 4) |
 | Clavis | its nested navigator stays inside `NumerModuleScaffold` titled "Piano room"; week switcher uses icon buttons with tooltips; slots are rows, a free slot's action is a text button "Book"; a made booking gives a light haptic and writes an "Upcoming" item |
 | Events | its bottom bar is replaced by tabs "Events", "My requests", and for coordinators "Requests" and "Analytics"; category and sort filters become rows that open sheets; strings move to ARB with key parity; the session-expired text names NUmer and is localised |
-| Muto | its bottom bar is replaced by tabs "Browse", "Favorites", "My listings", and for operators "Reports"; "New listing" is the floating action; listing photos may use the two-column grid; contact channels are rows with a generic icon and the channel name; block and report are rows in the seller and listing menus |
+| Muto | opens in `NumerModuleScaffold.bare` with its own scrolling header; sections "Browse", "Saved", "Mine", and for operators "Reports"; listings are a two-column photo grid; a new listing is one pop-up; the seller's contacts, blocked sellers and the community rules are in Settings (section 4.5); report and block are behind a tap on the seller |
 
 ---
 

@@ -135,8 +135,9 @@ The UI of a module is a package from its own repository, pinned by tag in `pubsp
 Rules for every module host:
 
 - No work at startup: no network call, storage read or controller before the module opens.
-- `builder` returns a `NumerModuleScaffold`. `openModule` pushes it above the tab bar, and the
-  app closes it with every other pushed screen when the account changes. Modules never add tabs.
+- `builder` returns a `NumerModuleScaffold`, or its `.bare` form when the feature brings its own
+  header and way back (Marketplace). `openModule` pushes it above the tab bar, and the app closes
+  it with every other pushed screen when the account changes. Modules never add tabs.
 - Tokens come only from `ModuleSession` (`lib/core/identity/`), bound to the account the module
   opened for: `idTokenFor(uid)` for requests, `renewFor(uid)` when the backend rejects one.
   Both refuse once another account is signed in. Key module state on the uid, never the token.

@@ -244,14 +244,18 @@ Shown when switched on for you.
 
 Shown when switched on for you.
 
-- Listings for sale, swap or free, with up to six photos, in KZT or USD. Browse, search, filter,
-  save favourites and manage your own listings. A listing is public for 30 days and can be
-  relisted.
+- Listings for sale, swap or free, with up to six photos, in KZT or USD, in a grid of photos.
+  Browse, search, filter, save and manage your own listings. A listing is public for 30 days and
+  can be relisted.
+- A new listing is made in one pop-up. It asks for a contact only when the seller has none yet.
+- Contacts live in Settings, Marketplace: a Telegram name, one phone number with switches for
+  WhatsApp and calls, and the university email. A phone or email is shown to buyers only when
+  switched on. The row says which ways are open, as last seen on this device.
 - Publishing and seeing a seller's contact details need a verified university email. Contact
   happens outside the app; there are no payments or in-app messages.
 - The community rules must be accepted before the first listing after signing in on a device.
-- A student can report a listing or block a seller; blocked sellers can be reviewed and
-  unblocked.
+- A student can report a listing or block a seller. Blocked sellers and the community rules are in
+  Settings, Marketplace.
 - Marketplace administrators get a Reports tab where they hide listings, suspend sellers or
   dismiss reports. Listing text is checked against an operator's word list, which filters
   nothing while it is empty.
@@ -282,6 +286,7 @@ that open pop-ups, and under them delete account and the app version:
   stay readable with every colour. Avatar animations can be turned off for the device. Accent colours saved by hand in an older version stay in the
   list; new ones are not saved by name.
 - Tabs: which of them stand in the bar and in what order.
+- Marketplace, while the module is shown: contacts, blocked sellers and the community rules.
 - Language, week start and progress bar.
 - Notifications: study sessions, group nudges and campus reminders.
 - Calendar export, contact support and the privacy policy.
