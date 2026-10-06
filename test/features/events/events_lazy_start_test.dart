@@ -152,9 +152,6 @@ Future<void> _pumpCampus(
   );
 }
 
-List<String?> _tabs(WidgetTester tester) =>
-    tester.widgetList<Tab>(find.byType(Tab)).map((tab) => tab.text).toList();
-
 Future<void> _openEvents(WidgetTester tester) async {
   await tester.tap(find.text('Events'));
   await tester.pump();
@@ -195,7 +192,7 @@ void main() {
     await _openEvents(tester);
     final feature = tester.widget<EventsFeature>(find.byType(EventsFeature));
     expect(feature.baseUrl, _baseUrl);
-    expect(feature.chrome, EventsChrome.host);
+    expect(feature.openLink, isNotNull);
     expect(feature.reminders, isNotNull);
     expect(client.requests.first.url.path, _sessionPath);
     expect(
@@ -204,14 +201,13 @@ void main() {
     );
     expect(sessions, 1);
     expect(tokenCalls, greaterThan(0));
-    expect(_tabs(tester), ['Events', 'My requests']);
     expect(find.byType(NumerSkeleton), findsOneWidget);
 
     response.complete();
     await tester.pumpAndSettle();
-    expect(find.text('Nothing found'), findsOneWidget);
+    expect(find.text('Nothing'), findsOneWidget);
 
-    await tester.pageBack();
+    await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.byType(EventsFeature), findsNothing);
   });
@@ -220,7 +216,17 @@ void main() {
     await _pumpCampus(tester, _EventsClient(role: 'admin'));
     await _openEvents(tester);
 
-    expect(_tabs(tester), ['Events', 'My requests', 'Requests', 'Analytics']);
+    await tester.tap(find.byType(NumerTitleButton));
+    await tester.pumpAndSettle();
+    for (final label in [
+      'Upcoming',
+      'Past',
+      'My events',
+      'Requests',
+      'Analytics',
+    ]) {
+      expect(find.text(label), findsOneWidget);
+    }
     await tester.pumpWidget(const SizedBox());
     await tester.pump();
   });
@@ -237,7 +243,7 @@ void main() {
     await tester.ensureVisible(find.text('Retry'));
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
-    expect(find.text('Nothing found'), findsOneWidget);
+    expect(find.text('Nothing'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump();
   });

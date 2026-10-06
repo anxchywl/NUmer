@@ -413,7 +413,7 @@ Plain rows on the background, no panels and no dividers between them. Side paddi
 Home.
 
 ```
-NumerShellHeader   title: the semester as a TitleButton, "Study" before there is one
+NumerShellHeader   title: the semester as a NumerTitleButton, "Study" before there is one
                    actions: Statistics (Icons.bar_chart_rounded), add course, avatar
 [ActiveSessionBar]                   a tap opens the course sheet
 
@@ -425,7 +425,7 @@ Row per other study module           bottom of the list, text at 18 like the res
 - **Sections** stand on the background without panels and dividers. GPA is a
   figure, not a button. A section without data is not there: GPA needs a course with a
   grade record.
-- **Title that opens something** (`TitleButton`): a small accent arrow down beside the words, turned
+- **Title that opens something** (`NumerTitleButton`): a small accent arrow down beside the words, turned
   up while open, or one to the right (`leadsAway`) that moves a little under the finger when the title
   leads to a page. No line and no background. The semester turns, the group in Groups leads away.
 - **Semester chooser**: a tap on the title dims the page and unfolds a line with the GPA of every
@@ -560,7 +560,7 @@ Version
 ### 4.6 Groups
 
 ```
-NumerShellHeader   title: the group as a TitleButton, opens Manage group
+NumerShellHeader   title: the group as a NumerTitleButton, opens Manage group
                    actions: invite, avatar
 
 Today, Week, Month with the dates under it
@@ -718,7 +718,10 @@ Two kinds only.
 - A choice among more options: a row showing the current value that opens a sheet with a
   list.
 - Never `ChoiceChip`, `FilterChip`, `InputChip`, `ActionChip` or `Chip`.
-- On and off: `Switch` as the trailing of a row.
+- On and off: `Switch` as the trailing of a row. A reminder is a `NumerBell` instead: outlined
+  while off, filled in `primary` while on, and it rings once when turned on.
+- Something was sent or booked: the pop-up turns into one word under a `NumerDrawnCheck`, a check
+  that draws itself, and closes by itself.
 - `NumerOtpField`: six boxes (48 wide, 56 high, radius `md`, fill
   `surfaceContainerHighest`, digit in `sectionTitle`) drawn over one hidden `TextField`
   with `AutofillHints.oneTimeCode`, a digits-only formatter capped at 6, numeric keyboard.
@@ -1122,7 +1125,6 @@ Material equivalent and no call site is deleted.
 | `AppProgressBar`, `AppStepProgress` | `LinearProgressIndicator` with `primary` on `surfaceContainerHighest`, radius `full` |
 | `AppAppBar`, `AppSimpleAppBar`, `AppSliverAppBar` | the app bars of section 3, keeping `toolbarHeight` |
 | `AppMenu` | Material `MenuAnchor` with the sheet background role |
-| `AppCalendar`, `AppCalendarEvent` | stay in the Events package, restyled with tokens |
 | `AppOtpField` | `NumerOtpField` |
 | bank, user and job cards, premium dialog, level ring, reward toasts, password and phone fields | deleted |
 
@@ -1131,8 +1133,8 @@ Material equivalent and no call site is deleted.
 | Module | Specific changes |
 |---|---|
 | Gradus | only its grade scale and syllabus reader are used; the screens are NUmer's own (section 4) |
-| Clavis | opens in `NumerModuleScaffold.bare` with its own scrolling header; "This week" and "Next week" are a mode switch, a sideways swipe turns them too; the whole week is one grid of 13 hours by 7 days with cells 39 high, below the 48 pt target so that it fits one screen: free `primaryContainer`, yours `primary`, picked `primary` with a check, taken a short dash, closed `surfaceContainerLow`; picked hours raise one button at the bottom ("Book Thu, 14:00", "Book 2 hours"); a tap on your hour opens a pop-up with "Release", which turns into "Released" and closes; a bell beside the opening time turns the weekly reminder on; a made booking gives a light haptic and writes an "Upcoming" item |
-| Events | its bottom bar is replaced by tabs "Events", "My requests", and for coordinators "Requests" and "Analytics"; category and sort filters become rows that open sheets; strings move to ARB with key parity; the session-expired text names NUmer and is localised |
+| Clavis | opens in `NumerModuleScaffold.bare` with its own scrolling header; "This week" and "Next week" are a mode switch, a sideways swipe turns them too; the whole week is one grid of 13 hours by 7 days with cells 39 high, below the 48 pt target so that it fits one screen: free `primaryContainer`, yours `primary`, picked `primary` with a check, taken a short dash, closed `surfaceContainerLow`; picked hours raise one button at the bottom ("Book Thu, 14:00", "Book 2 hours"); a tap on your hour opens a pop-up with "Release", which turns into "Released" and closes; a `NumerBell` beside the opening time turns the weekly reminder on; a made booking gives a light haptic and writes an "Upcoming" item |
+| Events | opens in `NumerModuleScaffold.bare` with its own scrolling header; the title opens a menu over the dimmed page: Upcoming, Past, My events, and for coordinators Requests and Analytics; a strip of 14 days filters the list, a second tap shows all; events stand under their day with the time on the left and a bell on the right; search replaces the header and brings the categories as an underline chooser; an event opens as a pop-up; a new event is one pop-up of three steps whose date and time are picked in place; Requests and Analytics keep their earlier screens |
 | Muto | opens in `NumerModuleScaffold.bare` with its own scrolling header; sections "Browse", "Saved", "Mine", and for operators "Reports"; listings are a two-column photo grid; a new listing is one pop-up; the seller's contacts, blocked sellers and the community rules are in Settings (section 4.5); report and block are behind a tap on the seller |
 
 ---

@@ -5,13 +5,13 @@ import 'package:events_feature/events_host.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/core/identity/module_session.dart';
-import 'package:numer_app/features/events/events_telegram_menu.dart';
+import 'package:numer_app/features/events/events_telegram_link.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 final _url = Uri.https('127.0.0.1', '/telegram');
-final _link = find.widgetWithText(MenuItemButton, 'Link Telegram');
+final _link = find.byTooltip('Link Telegram');
 
 Future<void> _pump(
   WidgetTester tester, {
@@ -32,7 +32,7 @@ Future<void> _pump(
       home: NumerModuleScaffold(
         title: 'Events',
         actions: [
-          EventsTelegramMenu(
+          EventsTelegramLink(
             isLinked: isLinked,
             requestLink: requestLink,
             open: open,
@@ -44,41 +44,29 @@ Future<void> _pump(
   ),
 );
 
-Future<void> _tapMore(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('More'));
-  await tester.pumpAndSettle();
-}
-
 void _resume(WidgetTester tester) {
   tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
   tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
 }
 
 void main() {
-  testWidgets(
-    'more reads status lazily and opens only when linking is available',
-    (tester) async {
-      final status = Completer<bool>();
-      var reads = 0;
-      await _pump(
-        tester,
-        isLinked: () {
-          reads++;
-          return status.future;
-        },
-        requestLink: () async => _url,
-        open: (_) async => true,
-      );
+  testWidgets('the icon shows once the account is known to be unlinked', (
+    tester,
+  ) async {
+    final status = Completer<bool>();
+    await _pump(
+      tester,
+      isLinked: () => status.future,
+      requestLink: () async => _url,
+      open: (_) async => true,
+    );
+    await tester.pump();
+    expect(_link, findsNothing);
 
-      expect(reads, 0);
-      await _tapMore(tester);
-      expect(reads, 1);
-      expect(_link, findsNothing);
-      status.complete(false);
-      await tester.pumpAndSettle();
-      expect(tester.widget<MenuItemButton>(_link).onPressed, isNotNull);
-    },
-  );
+    status.complete(false);
+    await tester.pumpAndSettle();
+    expect(_link, findsOneWidget);
+  });
 
   testWidgets('linking launches the URL and checks once when the app resumes', (
     tester,
@@ -99,7 +87,7 @@ void main() {
         return launch.future;
       },
     );
-    await _tapMore(tester);
+    await tester.pumpAndSettle();
     await tester.tap(_link);
     await tester.pumpAndSettle();
     expect(opened, [_url]);
@@ -114,11 +102,10 @@ void main() {
     _resume(tester);
     await tester.pumpAndSettle();
     expect(reads, 2);
-    expect(find.byTooltip('More'), findsNothing);
     expect(_link, findsNothing);
   });
 
-  testWidgets('a failed resume status check shows an error and hides more', (
+  testWidgets('a failed resume status check shows an error and hides it', (
     tester,
   ) async {
     var resumed = false;
@@ -131,7 +118,7 @@ void main() {
       requestLink: () async => _url,
       open: (_) async => true,
     );
-    await _tapMore(tester);
+    await tester.pumpAndSettle();
     await tester.tap(_link);
     await tester.pumpAndSettle();
 
@@ -140,7 +127,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Could not open Telegram. Try again.'), findsOneWidget);
-    expect(find.byTooltip('More'), findsNothing);
+    expect(_link, findsNothing);
   });
 
   testWidgets('a conflict confirms Telegram is linked', (tester) async {
@@ -150,12 +137,11 @@ void main() {
       requestLink: () async => throw const ConflictException('already linked'),
       open: (_) async => throw StateError('unexpected launch'),
     );
-    await _tapMore(tester);
+    await tester.pumpAndSettle();
     await tester.tap(_link);
     await tester.pumpAndSettle();
 
     expect(find.text('Telegram is linked.'), findsOneWidget);
-    expect(find.byTooltip('More'), findsNothing);
     expect(_link, findsNothing);
   });
 
@@ -163,27 +149,14 @@ void main() {
     ('already linked', null),
     ('status is unavailable', StateError('session unavailable')),
   ]) {
-    testWidgets('more hides without opening if $scenario', (tester) async {
-      final status = Completer<bool>();
+    testWidgets('no icon if $scenario', (tester) async {
       await _pump(
         tester,
-        isLinked: () => status.future,
+        isLinked: () async => error == null ? true : throw error,
         requestLink: () async => _url,
         open: (_) async => true,
       );
-      final anchor = tester.widget<MenuAnchor>(find.byType(MenuAnchor));
-      await _tapMore(tester);
-      expect(anchor.controller!.isOpen, isFalse);
-      expect(_link, findsNothing);
-
-      if (error == null) {
-        status.complete(true);
-      } else {
-        status.completeError(error);
-      }
       await tester.pumpAndSettle();
-
-      expect(find.byTooltip('More'), findsNothing);
       expect(_link, findsNothing);
     });
   }
@@ -195,7 +168,7 @@ void main() {
       requestLink: () async => _url,
       open: (_) async => false,
     );
-    await _tapMore(tester);
+    await tester.pumpAndSettle();
     await tester.tap(_link);
     await tester.pumpAndSettle();
 
@@ -218,7 +191,7 @@ void main() {
         return true;
       },
     );
-    await _tapMore(tester);
+    await tester.pumpAndSettle();
     await tester.tap(_link);
     await tester.pumpAndSettle();
     uid = 'u2';

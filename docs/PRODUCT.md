@@ -231,12 +231,15 @@ descriptions appears. There is no search across module content.
 
 Shown when switched on for you.
 
-- Browse, search and filter approved events, open their details, and set a reminder: it appears
-  in Upcoming. With campus reminders on, a local notification is scheduled one hour before the
+- See approved events day by day, pick a day of the next two weeks, search by name, club or
+  place, narrow by category, look at past ones, open the details and the registration page.
+- Set a reminder with the bell on a row or in the details: it appears in Upcoming. With campus reminders on, a local notification is scheduled one hour before the
   start if that time is still ahead.
-- Submit an event request and follow your own requests through moderation.
+- Submit an event in three steps and follow it in My events through moderation. An unfinished
+  form is kept on the device and can be started over. Your event can be edited and sent again,
+  deleted, and an approved one shows its analytics.
 - Holders of the events administrator role also review requests and see analytics.
-- The module menu can optionally link the user's Telegram account, so that events, favourites
+- An icon in My events can link the user's Telegram account while it is not linked, so that events, favourites
   and requests made in the Telegram bot's app show in NUmer. There is no unlink.
 - Favourites, registration, reviews and friends belong to the Telegram app, not to NUmer.
 

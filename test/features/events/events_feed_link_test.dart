@@ -6,7 +6,6 @@ import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/events/events.dart';
 import 'package:numer_app/features/events/events_module_body.dart';
-import 'package:numer_app/features/events/events_telegram_menu.dart';
 import 'package:numer_app/features/news/news.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
@@ -107,7 +106,6 @@ void main() {
           find.byType(EventsModuleBody),
         );
         expect(body.initialEventToken, 'campus_open_day');
-        expect(find.byType(EventsTelegramMenu), findsOneWidget);
       } else {
         expect(root.names, ['/']);
         expect(find.byType(EventsModuleBody), findsNothing);
