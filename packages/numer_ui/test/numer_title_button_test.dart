@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:numer_app/shared/widgets/title_button.dart';
+import 'package:numer_ui/numer_ui.dart';
 
 void main() {
   Future<void> pump(
@@ -13,7 +12,7 @@ void main() {
       home: Center(
         child: SizedBox(
           width: 200,
-          child: TitleButton(
+          child: NumerTitleButton(
             label: label ?? 'Fall 2026',
             isOpen: isOpen,
             onTap: () {},
@@ -40,7 +39,11 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Center(
-          child: TitleButton(label: 'Exam prep', leadsAway: true, onTap: () {}),
+          child: NumerTitleButton(
+            label: 'Exam prep',
+            leadsAway: true,
+            onTap: () {},
+          ),
         ),
       ),
     );
@@ -49,7 +52,7 @@ void main() {
     double shift() =>
         tester.widget<AnimatedSlide>(find.byType(AnimatedSlide)).offset.dx;
     final finger = await tester.startGesture(
-      tester.getCenter(find.byType(TitleButton)),
+      tester.getCenter(find.byType(NumerTitleButton)),
     );
     await tester.pumpAndSettle();
     expect(shift(), greaterThan(0));
@@ -63,7 +66,7 @@ void main() {
     await pump(tester, label: 'A very long group name that never ends');
     expect(tester.takeException(), isNull);
 
-    final button = tester.getRect(find.byType(TitleButton));
+    final button = tester.getRect(find.byType(NumerTitleButton));
     final arrow = tester.getRect(find.byType(Icon));
     expect(arrow.right, lessThanOrEqualTo(button.right));
   });

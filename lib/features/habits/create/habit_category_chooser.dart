@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
-import 'package:numer_app/shared/widgets/swipe_row.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../models/habit_category.dart';
@@ -56,7 +55,7 @@ class HabitCategoryChooser extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SwipeRow(
+        NumerSwipeRow(
           side: habitSheetSide,
           selected: all.indexWhere((each) => each.name == name),
           spacing: NumerSpace.sm,

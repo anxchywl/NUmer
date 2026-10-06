@@ -11,7 +11,6 @@ import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 import 'package:numer_app/shared/widgets/step_button.dart';
-import 'package:numer_app/shared/widgets/swipe_row.dart';
 
 import '../data/export_service.dart';
 
@@ -191,7 +190,7 @@ class _ExportFormState extends State<ExportForm> {
 
   Widget _courses(AppLocalizations l10n) {
     final courses = context.watch<AppState>().courses;
-    return SwipeRow(
+    return NumerSwipeRow(
       selected: courses.indexWhere((course) => course.id == _courseId) + 1,
       children: [
         NumerWordChoice(

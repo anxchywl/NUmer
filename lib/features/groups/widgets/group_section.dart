@@ -5,7 +5,6 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/title_button.dart';
 
 import '../data/group_service.dart';
 import '../invites/invite_sheet.dart';
@@ -62,7 +61,7 @@ class GroupTitle extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => TitleButton(
+  Widget build(BuildContext context) => NumerTitleButton(
     label: group.name,
     semanticLabel:
         '${group.name}, ${AppLocalizations.of(context)!.groupSettings}',

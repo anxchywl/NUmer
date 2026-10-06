@@ -5,7 +5,6 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/title_button.dart';
 
 import 'semester_actions.dart';
 import 'semester_line.dart';
@@ -37,7 +36,7 @@ class SemesterTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return TitleButton(
+    return NumerTitleButton(
       label: switch (semester) {
         null => l10n.navStudy,
         final semester => semesterTitle(l10n, semester),

@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:numer_ui/numer_ui.dart';
+import '../tokens/numer_motion.dart';
+import 'numer_pressable.dart';
 
 const _height = 48.0;
 const _arrow = 24.0;
 const _nudge = 4.0;
 
 // the title of a tab that opens something, the arrow beside it says so
-class TitleButton extends StatefulWidget {
-  const TitleButton({
+class NumerTitleButton extends StatefulWidget {
+  const NumerTitleButton({
     super.key,
     required this.label,
     required this.onTap,
@@ -25,10 +26,10 @@ class TitleButton extends StatefulWidget {
   final String? semanticLabel;
 
   @override
-  State<TitleButton> createState() => _TitleButtonState();
+  State<NumerTitleButton> createState() => _NumerTitleButtonState();
 }
 
-class _TitleButtonState extends State<TitleButton> {
+class _NumerTitleButtonState extends State<NumerTitleButton> {
   bool _isHeld = false;
 
   void _hold(bool isHeld) => setState(() => _isHeld = isHeld);

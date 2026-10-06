@@ -1,11 +1,11 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:numer_ui/numer_ui.dart';
+import '../tokens/numer_motion.dart';
 
 // choices in one line, swiped sideways, that brings the chosen one into view
-class SwipeRow extends StatefulWidget {
-  const SwipeRow({
+class NumerSwipeRow extends StatefulWidget {
+  const NumerSwipeRow({
     super.key,
     required this.selected,
     required this.children,
@@ -25,10 +25,10 @@ class SwipeRow extends StatefulWidget {
   final bool isCentred;
 
   @override
-  State<SwipeRow> createState() => _SwipeRowState();
+  State<NumerSwipeRow> createState() => _NumerSwipeRowState();
 }
 
-class _SwipeRowState extends State<SwipeRow> {
+class _NumerSwipeRowState extends State<NumerSwipeRow> {
   final _scroll = ScrollController();
   final _chosen = GlobalKey();
 
@@ -39,7 +39,7 @@ class _SwipeRowState extends State<SwipeRow> {
   }
 
   @override
-  void didUpdateWidget(SwipeRow old) {
+  void didUpdateWidget(NumerSwipeRow old) {
     super.didUpdateWidget(old);
     if (old.selected != widget.selected) _show(isAnimated: true);
   }

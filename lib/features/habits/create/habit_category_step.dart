@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
-import 'package:numer_app/shared/widgets/swipe_row.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/custom_color_picker.dart';
 
@@ -66,7 +65,7 @@ class HabitCategoryStep extends StatelessWidget {
   Widget _colors(BuildContext context, AppLocalizations l10n) {
     final chosen = habitColors.indexOf(color);
     final isOwn = chosen < 0;
-    return SwipeRow(
+    return NumerSwipeRow(
       side: habitSheetSide,
       selected: isOwn ? habitColors.length : chosen,
       children: [
@@ -114,7 +113,7 @@ class HabitCategoryStep extends StatelessWidget {
 
   Widget _icons(BuildContext context, AppLocalizations l10n) {
     final scheme = Theme.of(context).colorScheme;
-    return SwipeRow(
+    return NumerSwipeRow(
       side: habitSheetSide,
       selected: habitCategoryIcons.indexOf(icon),
       children: [

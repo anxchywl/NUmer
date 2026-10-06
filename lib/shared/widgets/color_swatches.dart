@@ -4,7 +4,6 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'custom_color_picker.dart';
-import 'swipe_row.dart';
 
 const _size = 36.0;
 
@@ -32,7 +31,7 @@ class ColorSwatches extends StatelessWidget {
   Widget build(BuildContext context) {
     final chosen = choices.indexWhere((choice) => _isChosen(choice.$1));
     final isCustom = color != null && chosen < 0;
-    return SwipeRow(
+    return NumerSwipeRow(
       // the circle of every hue is the last one
       selected: isCustom ? choices.length : chosen,
       children: [
