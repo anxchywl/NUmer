@@ -1514,6 +1514,14 @@
   "moduleClavisTitle": "Piano room",
   "moduleClavisSubtitle": "Book the practice room",
   "clavisOpeningBody": "Booking for next week is open.",
+  "clavisReminderBodyTomorrow": "Your piano room booking is tomorrow at {time}.",
+  "@clavisReminderBodyTomorrow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "clavisReminderBody": "Your piano room booking starts at {time}.",
   "@clavisReminderBody": {
     "placeholders": {
@@ -1533,6 +1541,17 @@
   "eventsTelegramFailed": "Could not open Telegram. Try again.",
   "eventsReminderBody": "{title} starts at {time}.",
   "@eventsReminderBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "eventsReminderBodyTomorrow": "{title} starts tomorrow at {time}.",
+  "@eventsReminderBodyTomorrow": {
     "placeholders": {
       "title": {
         "type": "String"

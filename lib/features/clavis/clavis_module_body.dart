@@ -93,6 +93,7 @@ class _ClavisModuleBodyState extends State<ClavisModuleBody> {
       store: _upcoming,
       title: l10n.moduleClavisTitle,
       reminderBody: l10n.clavisReminderBody,
+      eveningBody: l10n.clavisReminderBodyTomorrow,
       localeName: l10n.localeName,
       reportError: context.read<CrashReporter>().recordError,
       now: remote.now,

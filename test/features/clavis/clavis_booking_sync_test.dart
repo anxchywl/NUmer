@@ -65,6 +65,7 @@ void main() {
     store: store,
     title: 'Piano room',
     reminderBody: (time) => 'starts at $time',
+    eveningBody: (time) => 'tomorrow at $time',
     localeName: 'en',
     reportError: (error, _) => errors.add(error),
     scheduleReminder:
@@ -128,6 +129,26 @@ void main() {
     expect(cancelled, isEmpty);
   });
 
+  test('a later booking also reminds the evening before', () async {
+    await sync().booked(booking(const Duration(days: 2)));
+
+    expect(
+      [for (final one in reminders) (one.id, one.whenLocal, one.body)],
+      [
+        (
+          UpcomingStore.notificationIdOf(_itemId),
+          DateTime(2026, 11, 30, 11, 30),
+          'starts at 12:00',
+        ),
+        (
+          UpcomingStore.notificationIdOf(_itemId, 1),
+          DateTime(2026, 11, 29, 18),
+          'tomorrow at 12:00',
+        ),
+      ],
+    );
+  });
+
   test('a booking starting soon gets no reminder', () async {
     await sync().booked(booking(const Duration(minutes: 20)));
 
@@ -153,7 +174,7 @@ void main() {
     await pending;
 
     expect(store.upcoming('u1').single.id, _itemId);
-    expect(cancelled, [reminders.single.id]);
+    expect(cancelled, contains(reminders.single.id));
   });
 
   test('a release removes the item and cancels its reminder', () async {
@@ -162,7 +183,7 @@ void main() {
     await bookings.released('b1');
 
     expect(store.upcoming('u1'), isEmpty);
-    expect(cancelled, [reminders.single.id]);
+    expect(cancelled, contains(reminders.single.id));
   });
 
   test('a failed cancel is reported, not thrown', () async {
@@ -205,7 +226,7 @@ void main() {
     await pending;
 
     expect(store.upcoming('u1'), isEmpty);
-    expect(cancelled, [reminders.single.id]);
+    expect(cancelled, contains(reminders.single.id));
   });
 
   test('a release while the reminder is set takes it down', () async {
@@ -218,6 +239,6 @@ void main() {
     scheduling!.complete();
     await pending;
 
-    expect(cancelled, [reminders.single.id]);
+    expect(cancelled, contains(reminders.single.id));
   });
 }

@@ -265,6 +265,9 @@ Every tab root uses `NumerShellHeader`, a sliver on `surface` with 18 side paddi
 
 - A pushed screen is a `NumerScrollPage`: back arrow, title, at most two icon actions, and all of it
   scrolls away with the page. Only a module keeps a fixed bar, over its own sections.
+- Search in such a header is `NumerSearch`: the field grows out of the search icon over the title
+  and the other actions, the content fades to the results, and the back arrow alone closes it.
+  There is no cross.
 - Every pushed screen covers the tab bar (it is pushed on the root navigator). There is never
   a second bottom bar.
 - A module opens as a pushed screen wrapped in `NumerModuleScaffold`. A feature with its own header
@@ -684,7 +687,8 @@ Two kinds only.
 
 - Soft: the main action is a pill of `primaryContainer` with `onPrimaryContainer`, 52 high; a
   text button is words in `onSurfaceVariant`, 48 high. Disabled fades both to 38%. A press
-  shrinks the whole button and springs back.
+  shrinks the whole button and springs back. An answer that stays given fills with `primary`
+  (`NumerTheme.chosen`).
 - The label is in sentence case and starts with a verb.
 - Full width at the bottom of sheets and forms; intrinsic width inline.
 - Destructive: `NumerTheme.destructive`, `error` words on `error` at 12%, only inside a
@@ -719,7 +723,7 @@ Two kinds only.
   list.
 - Never `ChoiceChip`, `FilterChip`, `InputChip`, `ActionChip` or `Chip`.
 - On and off: `Switch` as the trailing of a row. A reminder is a `NumerBell` instead: outlined
-  while off, filled in `primary` while on, and it rings once when turned on.
+  in `onSurface` while off, filled in `primary` while on, and it rings once when turned on.
 - Something was sent or booked: the pop-up turns into one word under a `NumerDrawnCheck`, a check
   that draws itself, and closes by itself.
 - `NumerOtpField`: six boxes (48 wide, 56 high, radius `md`, fill
@@ -1133,9 +1137,9 @@ Material equivalent and no call site is deleted.
 | Module | Specific changes |
 |---|---|
 | Gradus | only its grade scale and syllabus reader are used; the screens are NUmer's own (section 4) |
-| Clavis | opens in `NumerModuleScaffold.bare` with its own scrolling header; "This week" and "Next week" are a mode switch, a sideways swipe turns them too; the whole week is one grid of 13 hours by 7 days with cells 39 high, below the 48 pt target so that it fits one screen: free `primaryContainer`, yours `primary`, picked `primary` with a check, taken a short dash, closed `surfaceContainerLow`; picked hours raise one button at the bottom ("Book Thu, 14:00", "Book 2 hours"); a tap on your hour opens a pop-up with "Release", which turns into "Released" and closes; a `NumerBell` beside the opening time turns the weekly reminder on; a made booking gives a light haptic and writes an "Upcoming" item |
-| Events | opens in `NumerModuleScaffold.bare` with its own scrolling header; the title opens a menu over the dimmed page: Upcoming, Past, My events, and for coordinators Requests and Analytics; a strip of 14 days filters the list, a second tap shows all; events stand under their day with the time on the left and the picture on the right, nothing in its place without one; search replaces the header and brings the categories as an underline chooser; an event opens as a pop-up, the only place with its reminder; a new event is one pop-up of three steps whose date and time are picked in place; Requests and Analytics keep their earlier screens |
-| Muto | opens in `NumerModuleScaffold.bare` with its own scrolling header; sections "Browse", "Saved", "Mine", and for operators "Reports"; listings are a two-column photo grid; a new listing is one pop-up; the seller's contacts, blocked sellers and the community rules are in Settings (section 4.5); report and block are behind a tap on the seller |
+| Clavis | opens in `NumerModuleScaffold.bare` with its own scrolling header; "This week" and "Next week" are a mode switch, a sideways swipe turns them too; the whole week is one grid of 13 hours by 7 days with cells 39 high, below the 48 pt target so that it fits one screen: free `primaryContainer`, yours `primary`, picked `primary` with a check, taken a short dash, closed `surfaceContainerLow`; what is booked of the weekly limit, or when booking opens, stands in one line under the grid; picked hours raise one button at the bottom ("Book Thu, 14:00", "Book 2 hours"); a tap on your hour opens a pop-up with "Release", which turns into "Released" and closes; a `NumerBell` in the upper right corner turns the weekly reminder on; a made booking gives a light haptic and writes an "Upcoming" item |
+| Events | opens in `NumerModuleScaffold.bare` with its own scrolling header; the title opens a menu over the dimmed page: Upcoming, Past, My events, and for coordinators Requests and Analytics; a strip of 14 days filters the list, a second tap on the chosen day shows all; a calendar with a check leaves only the events you go to, the past ones under "Past"; events stand under their day with the time on the left and the picture on the right, nothing in its place without one; search grows over the header and brings the categories as an underline chooser; an event opens as a pop-up with its month and day on the left and the rest in one column beside it, its button "I'm going" fills with `primary` as "Going" and a second tap takes it back; a new event is one pop-up of three steps whose date and time are picked in place; Requests and Analytics keep their earlier screens |
+| Muto | opens in `NumerModuleScaffold.bare` with its own scrolling header; sections "Browse", "Saved", "Mine", which fade one into the next while search and filter fade out of the header, and for operators "Reports"; listings are a two-column photo grid; a new listing is one pop-up; the seller's contacts, blocked sellers and the community rules are in Settings (section 4.5); report and block are behind a tap on the seller |
 
 ---
 

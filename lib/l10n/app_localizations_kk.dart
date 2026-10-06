@@ -2436,6 +2436,11 @@ class AppLocalizationsKk extends AppLocalizations {
   String get clavisOpeningBody => 'Келесі аптаға брондау ашылды.';
 
   @override
+  String clavisReminderBodyTomorrow(String time) {
+    return 'Фортепиано бөлмесін брондау ертең сағат $time-да.';
+  }
+
+  @override
   String clavisReminderBody(String time) {
     return 'Фортепиано бөлмесін брондау сағат $time-да басталады.';
   }
@@ -2470,6 +2475,11 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String eventsReminderBody(String title, String time) {
     return '$title сағат $time-да басталады.';
+  }
+
+  @override
+  String eventsReminderBodyTomorrow(String title, String time) {
+    return '$title ертең сағат $time-да басталады.';
   }
 
   @override

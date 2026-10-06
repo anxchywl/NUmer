@@ -1,6 +1,14 @@
 import 'package:flutter/foundation.dart';
 
-enum UpcomingKind { pianoBooking, eventReminder }
+enum UpcomingKind {
+  pianoBooking,
+  eventReminder(isKeptWhenPast: true);
+
+  const UpcomingKind({this.isKeptWhenPast = false});
+
+  // events lists the past ones you went to
+  final bool isKeptWhenPast;
+}
 
 @immutable
 class UpcomingItem {

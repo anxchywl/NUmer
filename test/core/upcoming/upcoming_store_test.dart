@@ -28,7 +28,7 @@ UpcomingStore _store(
 );
 
 List<int> _reminders(List<String> ids) => [
-  for (final id in ids) UpcomingStore.notificationIdOf(id),
+  for (final id in ids) ...UpcomingStore.notificationIdsOf(id),
 ];
 
 void main() {
@@ -189,6 +189,28 @@ void main() {
     await store.put('a', _item('2', const Duration(hours: 3)));
 
     expect(cancelled, _reminders(['1']));
+  });
+
+  test('a past event is kept for a year, away from home', () async {
+    UpcomingItem event(String id, Duration after) => UpcomingItem(
+      id: id,
+      moduleId: 'events',
+      kind: UpcomingKind.eventReminder,
+      title: 'Concert',
+      startsAt: _start.add(after),
+      route: '/module/events',
+    );
+    await store.put('a', event('1', const Duration(hours: 1)));
+    now = _start.add(const Duration(days: 300));
+    await store.put('a', event('2', const Duration(days: 301)));
+    expect(ids('a'), ['2']);
+    expect(store.contains('a', '1'), isTrue);
+    expect(store.contains('b', '1'), isFalse);
+
+    now = _start.add(const Duration(days: 367));
+    await store.put('a', event('3', const Duration(days: 368)));
+    expect(store.contains('a', '1'), isFalse);
+    expect(store.contains('a', '2'), isTrue);
   });
 
   test('a notification id is a stable positive 32 bit number', () {

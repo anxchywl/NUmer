@@ -86,7 +86,7 @@ void main() {
     await bell.set(true);
     await bell.set(false);
     expect(bell.value, isFalse);
-    expect(cancelled, [_id]);
+    expect(cancelled, contains(_id));
     expect(reminder().value, isFalse);
   });
 
@@ -98,7 +98,7 @@ void main() {
     scheduling!.complete();
     await Future.wait([on, off]);
     expect(setting.isPianoOpeningOn('u1'), isFalse);
-    expect(cancelled.last, _id);
+    expect(cancelled, contains(_id));
   });
 
   test('a sign out during scheduling leaves no reminder', () async {
@@ -109,7 +109,7 @@ void main() {
     isCurrent = false;
     scheduling!.complete();
     await on;
-    expect(cancelled, [_id]);
+    expect(cancelled, contains(_id));
     expect(setting.isPianoOpeningOn('u1'), isFalse);
   });
 

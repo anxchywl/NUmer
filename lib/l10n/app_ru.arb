@@ -1445,6 +1445,14 @@
   "moduleClavisTitle": "Комната с пианино",
   "moduleClavisSubtitle": "Бронирование комнаты для занятий",
   "clavisOpeningBody": "Запись на следующую неделю открыта.",
+  "clavisReminderBodyTomorrow": "Бронь комнаты с пианино завтра в {time}.",
+  "@clavisReminderBodyTomorrow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "clavisReminderBody": "Бронь комнаты с пианино начинается в {time}.",
   "@clavisReminderBody": {
     "placeholders": {
@@ -1463,6 +1471,7 @@
   "eventsTelegramNotLinked": "Telegram пока не привязан.",
   "eventsTelegramFailed": "Не удалось открыть Telegram. Попробуйте снова.",
   "eventsReminderBody": "{title} начинается в {time}.",
+  "eventsReminderBodyTomorrow": "{title} начинается завтра в {time}.",
   "@eventsReminderBody": {
     "placeholders": {
       "title": {

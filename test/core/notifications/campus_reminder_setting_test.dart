@@ -79,9 +79,9 @@ void main() {
       expect(
         cancelled,
         unorderedEquals([
-          UpcomingStore.notificationIdOf('clavis:1'),
-          UpcomingStore.notificationIdOf('events:1'),
-          UpcomingStore.notificationIdOf(pianoOpeningReminder),
+          ...UpcomingStore.notificationIdsOf('clavis:1'),
+          ...UpcomingStore.notificationIdsOf('events:1'),
+          ...UpcomingStore.notificationIdsOf(pianoOpeningReminder),
         ]),
       );
       expect(prefs.getString('upcoming_v1_u1'), stored);
@@ -103,7 +103,7 @@ void main() {
 
     await setting.set('u1', false);
     expect(setting.isPianoOpeningOn('u1'), isFalse);
-    expect(cancelled, [UpcomingStore.notificationIdOf(pianoOpeningReminder)]);
+    expect(cancelled, UpcomingStore.notificationIdsOf(pianoOpeningReminder));
     await setting.set('u1', true);
     expect(setting.isPianoOpeningOn('u1'), isFalse);
   });

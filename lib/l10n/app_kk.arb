@@ -1507,6 +1507,14 @@
   "moduleClavisTitle": "Фортепиано бөлмесі",
   "moduleClavisSubtitle": "Жаттығу бөлмесін брондау",
   "clavisOpeningBody": "Келесі аптаға брондау ашылды.",
+  "clavisReminderBodyTomorrow": "Фортепиано бөлмесін брондау ертең сағат {time}-да.",
+  "@clavisReminderBodyTomorrow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "clavisReminderBody": "Фортепиано бөлмесін брондау сағат {time}-да басталады.",
   "@clavisReminderBody": {
     "placeholders": {
@@ -1525,6 +1533,7 @@
   "eventsTelegramNotLinked": "Telegram әлі байланыстырылмаған.",
   "eventsTelegramFailed": "Telegram ашылмады. Қайталап көріңіз.",
   "eventsReminderBody": "{title} сағат {time}-да басталады.",
+  "eventsReminderBodyTomorrow": "{title} ертең сағат {time}-да басталады.",
   "@eventsReminderBody": {
     "placeholders": {
       "title": {

@@ -57,9 +57,9 @@ the server deploys that go with it ([status](numer2/STATUS.md),
 
 ### Upcoming
 
-The next three piano bookings and event reminders kept on this device, hidden while there are
+The next three piano bookings and events you go to, kept on this device, hidden while there are
 none. A row opens its module when that module is visible. Times are device-local, while the
-piano room itself shows Almaty time. A booking or reminder made outside this device does not
+piano room itself shows Almaty time. A booking or answer made outside this device does not
 appear.
 
 ### News — `news`
@@ -233,15 +233,18 @@ Shown when switched on for you.
 
 - See approved events day by day, pick a day of the next two weeks, search by name, club or
   place, narrow by category, look at past ones, open the details and the registration page.
-- Set a reminder with the bell on a row or in the details: it appears in Upcoming. With campus reminders on, a local notification is scheduled one hour before the
-  start if that time is still ahead.
+- Answer "I'm going" in the details of an event: it appears in Upcoming and under the Going
+  filter in the header, which keeps past events for a year. While campus reminders are on, such
+  an event reminds three times with a local notification: at 18:00 the evening before, at 9:00 that morning when the start is two hours
+  away or more, and an hour before. Times already past are left out. The answers stay on
+  this device.
 - Submit an event in three steps and follow it in My events through moderation. An unfinished
   form is kept on the device and can be started over. Your event can be edited and sent again,
   deleted, and an approved one shows its analytics.
 - Holders of the events administrator role also review requests and see analytics.
 - An icon in My events can link the user's Telegram account while it is not linked, so that events, favourites
   and requests made in the Telegram bot's app show in NUmer. There is no unlink.
-- Favourites, registration, reviews and friends belong to the Telegram app, not to NUmer.
+- Favourites of the Telegram app, registration, reviews and friends belong to the Telegram app, not to NUmer.
 
 ### Marketplace — `muto`
 
@@ -250,7 +253,8 @@ Shown when switched on for you.
 - Listings for sale, swap or free, with up to six photos, in KZT or USD, in a grid of photos.
   Browse, search, filter, save and manage your own listings. A listing is public for 30 days and
   can be relisted.
-- A new listing is made in one pop-up. It asks for a contact only when the seller has none yet.
+- A new listing is made in one pop-up. It asks for a contact only while buyers have no way
+  to reach the seller, and only for what is not saved yet.
 - Contacts live in Settings, Marketplace: a Telegram name, one phone number with switches for
   WhatsApp and calls, and the university email. A phone or email is shown to buyers only when
   switched on. The row says which ways are open, as last seen on this device.
@@ -272,11 +276,11 @@ Shown when switched on for you.
   (normally two), and booked together within the weekly booking window. When one of two hours was
   just taken by someone else, the other one is still booked. A tap on your own hour releases it
   until ten minutes before the start.
-- A bell beside the opening time reminds you every Sunday at 21:00 Almaty time that booking for
+- A bell in the upper right corner reminds you every Sunday at 21:00 Almaty time that booking for
   the next week is open, until you turn it off. Turning it on also turns campus reminders on.
-- A booking appears in Upcoming. With campus reminders on, a local notification is scheduled
-  30 minutes before the start if that time is still ahead. Releasing the booking removes its
-  Upcoming item and cancels the notification.
+- A booking appears in Upcoming. With campus reminders on, local notifications are scheduled
+  for 18:00 the evening before and 30 minutes before the start, if those times are still ahead. Releasing the booking removes its
+  Upcoming item and cancels them.
 - Attendance and weekly limits are managed by operators on the server; there is no operator
   screen. The room access list is not checked.
 
@@ -375,7 +379,7 @@ for up to 72 hours. A disabled account changes nothing in the modules.
 | Courses, timers, statistics, history, exports | everything | sync | local data |
 | GPA | grades and averages | sync, syllabus import | local data; import reports no connection |
 | Groups | data already cached on the device | current leaderboards and member data, joining, creating, managing, nudges | cached data, loading placeholders or a load error |
-| Events | saved data, event reminders already set | current data, submitting, moderation, Telegram link | "Offline. Showing saved data." or a connection error |
+| Events | saved data, events you go to and their reminders | current data, submitting, moderation, Telegram link | "Offline. Showing saved data." or a connection error |
 | Marketplace | listing drafts and recent searches stay on the device | browsing, publishing, contacts, reports | a connection error |
 | Piano room | Upcoming rows and reminders for bookings already made | schedule, booking, release | an offline message; availability is not shown as verified |
 | Settings | profile and preferences, saved locally and synced later | privacy policy page | local data |

@@ -4264,6 +4264,12 @@ abstract class AppLocalizations {
   /// **'Booking for next week is open.'**
   String get clavisOpeningBody;
 
+  /// No description provided for @clavisReminderBodyTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Your piano room booking is tomorrow at {time}.'**
+  String clavisReminderBodyTomorrow(String time);
+
   /// No description provided for @clavisReminderBody.
   ///
   /// In en, this message translates to:
@@ -4329,6 +4335,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{title} starts at {time}.'**
   String eventsReminderBody(String title, String time);
+
+  /// No description provided for @eventsReminderBodyTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} starts tomorrow at {time}.'**
+  String eventsReminderBodyTomorrow(String title, String time);
 
   /// No description provided for @communityRulesTitle.
   ///

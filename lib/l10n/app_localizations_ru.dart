@@ -2528,6 +2528,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get clavisOpeningBody => 'Запись на следующую неделю открыта.';
 
   @override
+  String clavisReminderBodyTomorrow(String time) {
+    return 'Бронь комнаты с пианино завтра в $time.';
+  }
+
+  @override
   String clavisReminderBody(String time) {
     return 'Бронь комнаты с пианино начинается в $time.';
   }
@@ -2563,6 +2568,11 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String eventsReminderBody(String title, String time) {
     return '$title начинается в $time.';
+  }
+
+  @override
+  String eventsReminderBodyTomorrow(String title, String time) {
+    return '$title начинается завтра в $time.';
   }
 
   @override
