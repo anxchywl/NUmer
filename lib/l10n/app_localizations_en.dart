@@ -2479,6 +2479,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moduleClavisSubtitle => 'Book the practice room';
 
   @override
+  String get clavisOpeningBody => 'Booking for next week is open.';
+
+  @override
   String clavisReminderBody(String time) {
     return 'Your piano room booking starts at $time.';
   }

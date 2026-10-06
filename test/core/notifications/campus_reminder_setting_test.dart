@@ -81,6 +81,7 @@ void main() {
         unorderedEquals([
           UpcomingStore.notificationIdOf('clavis:1'),
           UpcomingStore.notificationIdOf('events:1'),
+          UpcomingStore.notificationIdOf(pianoOpeningReminder),
         ]),
       );
       expect(prefs.getString('upcoming_v1_u1'), stored);
@@ -93,4 +94,24 @@ void main() {
       expect(cancelled, isEmpty);
     },
   );
+
+  test('the piano opening reminder goes with the campus reminders', () async {
+    expect(setting.isPianoOpeningOn('u1'), isFalse);
+    await setting.setPianoOpening('u1', true);
+    expect(setting.isPianoOpeningOn('u1'), isTrue);
+    expect(setting.isPianoOpeningOn('u2'), isFalse);
+
+    await setting.set('u1', false);
+    expect(setting.isPianoOpeningOn('u1'), isFalse);
+    expect(cancelled, [UpcomingStore.notificationIdOf(pianoOpeningReminder)]);
+    await setting.set('u1', true);
+    expect(setting.isPianoOpeningOn('u1'), isFalse);
+  });
+
+  test('asking for the opening switches campus reminders on', () async {
+    await setting.set('u1', false);
+    await setting.setPianoOpening('u1', true);
+    expect(setting.isOn('u1'), isTrue);
+    expect(setting.isPianoOpeningOn('u1'), isTrue);
+  });
 }

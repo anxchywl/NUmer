@@ -21,8 +21,9 @@ String clavisTitle(AppLocalizations l10n) => l10n.moduleClavisTitle;
 
 String clavisSubtitle(AppLocalizations l10n) => l10n.moduleClavisSubtitle;
 
+// the feature brings its header and the way back
 NumerModuleScaffold buildClavisModule(BuildContext context) =>
-    NumerModuleScaffold(
+    NumerModuleScaffold.bare(
       title: AppLocalizations.of(context)!.moduleClavisTitle,
       body: const ClavisModuleBody(),
     );

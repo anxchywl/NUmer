@@ -264,9 +264,13 @@ Shown when switched on for you.
 
 Shown when switched on for you.
 
-- The practice room's weekly schedule in Almaty time, hourly slots from 09:00 to 22:00,
-  booking within the weekly booking window and limit (normally two a week), and release until
-  ten minutes before the start.
+- The practice room's week in Almaty time on one screen, hourly slots from 09:00 to 22:00, for
+  this week and the next. Free hours are picked by a tap, up to what is left of the weekly limit
+  (normally two), and booked together within the weekly booking window. When one of two hours was
+  just taken by someone else, the other one is still booked. A tap on your own hour releases it
+  until ten minutes before the start.
+- A bell beside the opening time reminds you every Sunday at 21:00 Almaty time that booking for
+  the next week is open, until you turn it off. Turning it on also turns campus reminders on.
 - A booking appears in Upcoming. With campus reminders on, a local notification is scheduled
   30 minutes before the start if that time is still ahead. Releasing the booking removes its
   Upcoming item and cancels the notification.
@@ -298,8 +302,8 @@ Sync has no button here: it runs at the start, after changes and when the networ
 - The Notifications pop-up turns three things on and off: live study session controls, nudges from groups,
   and campus notifications for piano room bookings and followed events.
 - Campus reminders default to on for each account on this device, and signing out resets that
-  choice. Turning them off cancels scheduled campus notifications and keeps the items in
-  Upcoming. Turning them on applies to reminders set afterward.
+  choice. Turning them off cancels scheduled campus notifications, the piano bell among them,
+  and keeps the items in Upcoming. Turning them on applies to reminders set afterward.
 - Session completion and goal notifications stay on. Habits and announcements send none.
 - The app never asks for notification permission before sign-in. On the first app screen after
   the terms, a sheet says what notifications are for, and only "Turn on" shows the system prompt.

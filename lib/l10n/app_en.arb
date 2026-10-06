@@ -1513,6 +1513,7 @@
   "homeExampleNewsBody": "Check your final exam dates and rooms",
   "moduleClavisTitle": "Piano room",
   "moduleClavisSubtitle": "Book the practice room",
+  "clavisOpeningBody": "Booking for next week is open.",
   "clavisReminderBody": "Your piano room booking starts at {time}.",
   "@clavisReminderBody": {
     "placeholders": {

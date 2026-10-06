@@ -1444,6 +1444,7 @@
   "homeExampleNewsBody": "Проверьте даты и аудитории экзаменов",
   "moduleClavisTitle": "Комната с пианино",
   "moduleClavisSubtitle": "Бронирование комнаты для занятий",
+  "clavisOpeningBody": "Запись на следующую неделю открыта.",
   "clavisReminderBody": "Бронь комнаты с пианино начинается в {time}.",
   "@clavisReminderBody": {
     "placeholders": {

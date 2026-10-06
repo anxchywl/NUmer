@@ -136,7 +136,7 @@ Rules for every module host:
 
 - No work at startup: no network call, storage read or controller before the module opens.
 - `builder` returns a `NumerModuleScaffold`, or its `.bare` form when the feature brings its own
-  header and way back (Marketplace). `openModule` pushes it above the tab bar, and the app closes
+  header and way back (Marketplace, Piano room). `openModule` pushes it above the tab bar, and the app closes
   it with every other pushed screen when the account changes. Modules never add tabs.
 - Tokens come only from `ModuleSession` (`lib/core/identity/`), bound to the account the module
   opened for: `idTokenFor(uid)` for requests, `renewFor(uid)` when the backend rejects one.
@@ -148,7 +148,8 @@ Rules for every module host:
   visible module whose `id` equals the item's `moduleId`, and is not tappable without one.
 - A campus module that schedules reminders checks `CampusReminderSetting.isOn(uid)` before
   scheduling, and adds its id to the cancel set in
-  `lib/core/notifications/campus_reminder_setting.dart`.
+  `lib/core/notifications/campus_reminder_setting.dart`. That file also keeps the weekly piano
+  opening reminder, which is no Upcoming item.
 - Each reminder carries a `NotificationPayload` with the module route and the account's `uid`
   ([notification taps](docs/INFRASTRUCTURE.md#notification-taps)). Routing is in
   `lib/app/shell/notification_routing.dart`.

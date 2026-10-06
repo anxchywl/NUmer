@@ -4258,6 +4258,12 @@ abstract class AppLocalizations {
   /// **'Book the practice room'**
   String get moduleClavisSubtitle;
 
+  /// No description provided for @clavisOpeningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking for next week is open.'**
+  String get clavisOpeningBody;
+
   /// No description provided for @clavisReminderBody.
   ///
   /// In en, this message translates to:

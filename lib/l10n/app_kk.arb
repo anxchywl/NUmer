@@ -1506,6 +1506,7 @@
   "homeExampleNewsBody": "Емтихан күндері мен аудиторияларын қараңыз",
   "moduleClavisTitle": "Фортепиано бөлмесі",
   "moduleClavisSubtitle": "Жаттығу бөлмесін брондау",
+  "clavisOpeningBody": "Келесі аптаға брондау ашылды.",
   "clavisReminderBody": "Фортепиано бөлмесін брондау сағат {time}-да басталады.",
   "@clavisReminderBody": {
     "placeholders": {

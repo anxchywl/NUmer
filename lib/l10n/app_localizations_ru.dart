@@ -2525,6 +2525,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get moduleClavisSubtitle => 'Бронирование комнаты для занятий';
 
   @override
+  String get clavisOpeningBody => 'Запись на следующую неделю открыта.';
+
+  @override
   String clavisReminderBody(String time) {
     return 'Бронь комнаты с пианино начинается в $time.';
   }
