@@ -5,6 +5,7 @@ enum SettingsStep {
   profile,
   look,
   tabs,
+  marketplace,
   language,
   week,
   progress,

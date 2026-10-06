@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/navigation/tab_order.dart';
+import 'package:numer_app/features/muto/muto.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../../data/avatar_motion.dart';
@@ -62,6 +63,13 @@ class LookPanel extends StatelessWidget {
           value: '${context.watch<TabOrder>().shown(tabs).length}',
           onTap: () => onOpen(SettingsStep.tabs),
         ),
+        if (watchMarketplaceVisible(context, uid))
+          SettingsRow(
+            icon: Icons.storefront_outlined,
+            title: l10n.moduleMutoTitle,
+            value: watchMarketplaceContactsLabel(context, uid),
+            onTap: () => onOpen(SettingsStep.marketplace),
+          ),
         SettingsRow(
           icon: Icons.language,
           title: l10n.language,
