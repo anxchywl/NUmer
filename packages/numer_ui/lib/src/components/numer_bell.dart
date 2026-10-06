@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'numer_pressable.dart';
 
 const double _target = 48;
-const double _size = 22;
+const double _size = 24;
 const Duration _ring = Duration(milliseconds: 620);
 const double _swing = 0.28;
 
@@ -51,6 +51,7 @@ class _NumerBellState extends State<NumerBell>
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final onChanged = widget.onChanged;
     return Tooltip(
       message: widget.label,
@@ -69,7 +70,7 @@ class _NumerBellState extends State<NumerBell>
                   ? Icons.notifications_rounded
                   : Icons.notifications_none_rounded,
               size: _size,
-              color: Theme.of(context).colorScheme.primary,
+              color: widget.isOn ? scheme.primary : scheme.onSurface,
             ),
           ),
         ),

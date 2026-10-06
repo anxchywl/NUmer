@@ -73,6 +73,13 @@ abstract final class NumerTheme {
     return channels.reduce(math.max) - channels.reduce(math.min) > _hueSpread;
   }
 
+  // for a filled button that stays pressed in, like an answer given
+  static ButtonStyle chosen(ColorScheme scheme) => ButtonStyle(
+    foregroundColor: _ink(scheme, scheme.onPrimary),
+    overlayColor: _focus(scheme.onPrimary),
+    backgroundBuilder: _soft(scheme.primary),
+  );
+
   // for a filled or a text button that deletes or ends something
   static ButtonStyle destructive(ColorScheme scheme) => ButtonStyle(
     foregroundColor: _ink(scheme, scheme.error),
