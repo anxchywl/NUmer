@@ -6,8 +6,6 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/sheet_frame.dart';
-import 'package:numer_app/shared/widgets/sheet_morph.dart';
 
 import '../course.dart';
 import '../course_format.dart';
@@ -62,13 +60,13 @@ class _AddCourseSheetState extends State<AddCourseSheet> {
   @override
   Widget build(BuildContext context) {
     final added = _added;
-    return SheetMorph(
+    return NumerStepMorph(
       child: added != null
           ? KeyedSubtree(
               key: const ValueKey('next'),
               child: widget.next!(added),
             )
-          : SheetFrame(
+          : NumerSheetFrame(
               key: const ValueKey('form'),
               child: CourseForm(
                 title: AppLocalizations.of(context)!.addCourse,

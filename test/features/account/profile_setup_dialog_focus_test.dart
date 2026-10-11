@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/account/monster/monster_index.dart';
-import 'package:numer_app/shared/widgets/form_field.dart';
 
 import '../../shared/sheet_focus_harness.dart';
 
@@ -20,7 +20,7 @@ Future<void> _open(BuildContext context) => showGeneralDialog<void>(
 );
 
 Finder _field(String label) => find.byWidgetPredicate(
-  (widget) => widget is LabeledTextField && widget.hint == label,
+  (widget) => widget is NumerFormField && widget.hint == label,
 );
 
 void main() {

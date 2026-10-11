@@ -1,16 +1,21 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:numer_ui/numer_ui.dart';
 
-import 'choice_mark.dart';
-import 'spring_value.dart';
+import '../tokens/numer_motion.dart';
+import '../tokens/numer_space.dart';
+import '../tokens/numer_spring.dart';
+import '../tokens/numer_text.dart';
+import '../tokens/numer_tile_text.dart';
+import 'numer_choice_mark.dart';
+import 'numer_pressable.dart';
+import 'numer_spring_value.dart';
 
 const double _height = 48;
 
 // the line follows the choice, which the owner may refuse to change
-class ModeSwitch extends StatelessWidget {
-  const ModeSwitch({
+class NumerModeSwitch extends StatelessWidget {
+  const NumerModeSwitch({
     super.key,
     required this.labels,
     required this.selected,
@@ -100,15 +105,15 @@ class ModeSwitch extends StatelessWidget {
   double _centre(List<double> slots) =>
       slots.take(selected).fold(slots[selected] / 2, (sum, slot) => sum + slot);
 
-  Widget _mark(double centre) => SpringValue(
+  Widget _mark(double centre) => NumerSpringValue(
     value: centre,
     spring: NumerSpring.pop,
     builder: (context, place) => Align(
       alignment: Alignment.centerLeft,
       heightFactor: 1,
       child: Transform.translate(
-        offset: Offset(place - ChoiceMark.width / 2, 0),
-        child: ChoiceMark(color: color),
+        offset: Offset(place - NumerChoiceMark.width / 2, 0),
+        child: NumerChoiceMark(color: color),
       ),
     ),
   );

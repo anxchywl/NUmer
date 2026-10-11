@@ -4,8 +4,6 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/focus_form.dart';
-import 'package:numer_app/shared/widgets/sheet_bar.dart';
 import 'package:numer_app/shared/widgets/underlined_field.dart';
 
 import 'work_format.dart';
@@ -88,22 +86,22 @@ class _WorkFormState extends State<WorkForm> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isSaving = widget.isSaving;
-    return FocusForm(
+    return NumerFocusForm(
       focus: _focus,
       doneLabel: l10n.focusDone,
       bar: Padding(
         padding: const EdgeInsets.only(bottom: NumerSpace.md),
-        child: SheetBar(
+        child: NumerSheetBar(
           title: l10n.workItem,
           onBack: isSaving ? null : widget.onBack,
           actions: [
-            SheetBarAction(
+            NumerSheetBarAction(
               icon: Icons.check_rounded,
               tooltip: l10n.save,
               onPressed: _item == null || isSaving ? null : _save,
             ),
             if (widget.onDelete case final onDelete?)
-              SheetBarAction(
+              NumerSheetBarAction(
                 icon: Icons.delete_outline_rounded,
                 tooltip: l10n.delete,
                 isDestructive: true,

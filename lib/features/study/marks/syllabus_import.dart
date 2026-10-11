@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/sheet_bar.dart';
 
 // says who reads the file before one is picked, then waits for the answer
 class SyllabusImport extends StatefulWidget {
@@ -58,7 +57,7 @@ class _SyllabusImportState extends State<SyllabusImport> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SheetBar(title: l10n.syllabusTitle, onBack: widget.onBack),
+        NumerSheetBar(title: l10n.syllabusTitle, onBack: widget.onBack),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: NumerSpace.xl),
           child: Semantics(

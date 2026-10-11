@@ -6,7 +6,6 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 import 'package:numer_app/shared/widgets/figure_text.dart';
-import 'package:numer_app/shared/widgets/sheet_frame.dart';
 
 import '../data/study_session.dart';
 import '../session_dates.dart';
@@ -65,7 +64,7 @@ class SessionSheet extends StatelessWidget {
       clockTime(l10n, session.start),
       clockTime(l10n, session.end),
     );
-    return SheetFrame(
+    return NumerSheetFrame(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

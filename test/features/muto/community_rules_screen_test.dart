@@ -13,7 +13,7 @@ void main() {
           locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const CommunityRulesScreen(askToAccept: false),
+          home: const CommunityRulesScreen(),
         ),
       );
       await tester.pumpAndSettle();
@@ -37,8 +37,10 @@ void main() {
         );
       }
       expect(find.text(strings.communityRulesFooter), findsOneWidget);
-      expect(find.byType(FilledButton), findsNothing);
-      expect(find.text(strings.communityRulesAccept), findsNothing);
+      expect(
+        find.widgetWithText(FilledButton, strings.communityRulesAccept),
+        findsOneWidget,
+      );
     });
   }
 }

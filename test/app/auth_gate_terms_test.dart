@@ -250,7 +250,7 @@ void main() {
     expect(auth.signOuts, 1);
     expect(state.resets, 1);
     expect(upcoming.upcoming('declines'), isEmpty);
-    expect(cancelled, [UpcomingStore.notificationIdOf('clavis:declines')]);
+    expect(cancelled, UpcomingStore.notificationIdsOf('clavis:declines'));
     expect(find.byType(AuthScreen), findsOneWidget);
     expect(LocalDatabase.instance.userDocOrNull?.termsVersion, isNull);
 

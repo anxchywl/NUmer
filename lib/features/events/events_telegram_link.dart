@@ -5,24 +5,21 @@ import 'package:events_feature/core/exceptions.dart' show ApiException;
 import 'package:events_feature/events_host.dart';
 import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuthException;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'package:numer_app/core/identity/id_token_provider.dart';
 import 'package:numer_app/core/identity/module_session.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
-Future<bool> _openExternal(Uri url) =>
-    launchUrl(url, mode: LaunchMode.externalApplication);
+import 'open_outside.dart';
 
-class EventsTelegramMenu extends StatefulWidget {
-  const EventsTelegramMenu({
+class EventsTelegramLink extends StatefulWidget {
+  const EventsTelegramLink({
     super.key,
     this.requestLink = requestEventsTelegramLink,
     this.isLinked = eventsTelegramLinked,
-    this.open = _openExternal,
+    this.open = openOutside,
   });
 
   final Future<Uri> Function() requestLink;
@@ -30,16 +27,14 @@ class EventsTelegramMenu extends StatefulWidget {
   final Future<bool> Function(Uri) open;
 
   @override
-  State<EventsTelegramMenu> createState() => _EventsTelegramMenuState();
+  State<EventsTelegramLink> createState() => _EventsTelegramLinkState();
 }
 
-class _EventsTelegramMenuState extends State<EventsTelegramMenu>
+class _EventsTelegramLinkState extends State<EventsTelegramLink>
     with WidgetsBindingObserver {
-  final _menu = MenuController();
   late final ModuleSession _session;
   late final String? _uid;
-  bool _showAction = true;
-  bool _checking = false;
+  bool _isOffered = false;
   bool _linking = false;
   Future<bool>? _pendingLaunch;
   Future<bool?>? _pendingStatus;
@@ -52,6 +47,7 @@ class _EventsTelegramMenuState extends State<EventsTelegramMenu>
     _session = context.read<ModuleSession>();
     _uid = _session.currentUid;
     WidgetsBinding.instance.addObserver(this);
+    unawaited(_offer());
   }
 
   @override
@@ -68,17 +64,9 @@ class _EventsTelegramMenuState extends State<EventsTelegramMenu>
     unawaited(_checkAfterLaunch(launch));
   }
 
-  Future<void> _toggleMenu() async {
-    if (!_isActive || _checking || _linking) return;
-    if (_menu.isOpen) {
-      _menu.close();
-      return;
-    }
-    setState(() => _checking = true);
+  Future<void> _offer() async {
     final linked = await _status();
-    if (!_isActive) return;
-    _updateMenu(linked);
-    if (linked == false) _menu.open();
+    if (_isActive) _update(linked);
   }
 
   Future<bool?> _status() => _pendingStatus ??= _readStatus().whenComplete(
@@ -100,13 +88,7 @@ class _EventsTelegramMenuState extends State<EventsTelegramMenu>
     }
   }
 
-  void _updateMenu(bool? linked) {
-    if (linked != false && _menu.isOpen) _menu.close();
-    setState(() {
-      _showAction = linked == false;
-      _checking = false;
-    });
-  }
+  void _update(bool? linked) => setState(() => _isOffered = linked == false);
 
   Future<void> _link() async {
     if (!_isActive || _linking) return;
@@ -114,7 +96,7 @@ class _EventsTelegramMenuState extends State<EventsTelegramMenu>
     try {
       final url = await widget.requestLink();
       if (!_isActive) return;
-      final launch = _launch(url);
+      final launch = widget.open(url);
       _pendingLaunch = launch;
       if (!await launch && _isActive) {
         if (identical(_pendingLaunch, launch)) _pendingLaunch = null;
@@ -123,23 +105,15 @@ class _EventsTelegramMenuState extends State<EventsTelegramMenu>
     } on ConflictException {
       if (_isActive) _showResult(true);
     } on StateError {
-      if (_isActive) _updateMenu(null);
+      if (_isActive) _update(null);
     } on ApiException {
       if (_isActive) _showFailure();
     } on FirebaseAuthException {
       if (_isActive) _showFailure();
     } on SignedOutException {
-      if (_isActive) _updateMenu(null);
+      if (_isActive) _update(null);
     } finally {
       if (mounted) setState(() => _linking = false);
-    }
-  }
-
-  Future<bool> _launch(Uri url) async {
-    try {
-      return await widget.open(url);
-    } on PlatformException {
-      return false;
     }
   }
 
@@ -148,7 +122,7 @@ class _EventsTelegramMenuState extends State<EventsTelegramMenu>
     final linked = await _status();
     if (!_isActive) return;
     if (linked == null) {
-      _updateMenu(null);
+      _update(null);
       _showFailure();
       return;
     }
@@ -156,7 +130,7 @@ class _EventsTelegramMenuState extends State<EventsTelegramMenu>
   }
 
   void _showResult(bool linked) {
-    _updateMenu(linked);
+    _update(linked);
     final l10n = AppLocalizations.of(context)!;
     showNumerMessage(
       context,
@@ -172,21 +146,11 @@ class _EventsTelegramMenuState extends State<EventsTelegramMenu>
 
   @override
   Widget build(BuildContext context) {
-    if (!_showAction) return const SizedBox.shrink();
-    final l10n = AppLocalizations.of(context)!;
-    return MenuAnchor(
-      controller: _menu,
-      menuChildren: [
-        MenuItemButton(
-          onPressed: _linking ? null : _link,
-          child: Text(l10n.eventsLinkTelegram),
-        ),
-      ],
-      builder: (context, _, _) => IconButton(
-        icon: const Icon(Icons.more_vert),
-        tooltip: l10n.moduleMenu,
-        onPressed: _checking || _linking ? null : _toggleMenu,
-      ),
+    if (!_isOffered) return const SizedBox.shrink();
+    return IconButton(
+      icon: const Icon(Icons.telegram),
+      tooltip: AppLocalizations.of(context)!.eventsLinkTelegram,
+      onPressed: _linking ? null : _link,
     );
   }
 }

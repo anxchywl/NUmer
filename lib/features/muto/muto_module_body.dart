@@ -44,7 +44,6 @@ class _MutoModuleBodyState extends State<MutoModuleBody> {
       session: host,
       dependencies: _dependencies,
       config: _config,
-      chrome: MutoChrome.host,
       beforeFirstListing: () async {
         final session = context.read<ModuleSession>();
         final prefs = await SharedPreferences.getInstance();

@@ -7,7 +7,6 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/core/links/invite_inbox.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/sheet_morph.dart';
 
 import '../data/group_invites.dart';
 import '../data/join_failure.dart';
@@ -127,7 +126,7 @@ class _JoinInviteSheetState extends State<JoinInviteSheet> {
   @override
   Widget build(BuildContext context) => SafeArea(
     top: false,
-    child: SheetMorph(
+    child: NumerStepMorph(
       child: SingleChildScrollView(
         key: ValueKey((_token, _group == null, _failure)),
         padding: const EdgeInsets.fromLTRB(

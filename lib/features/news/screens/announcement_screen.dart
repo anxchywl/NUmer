@@ -4,7 +4,6 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/scroll_page.dart';
 
 import '../models/feed_item.dart';
 
@@ -25,7 +24,7 @@ class AnnouncementScreen extends StatelessWidget {
     final locale = l10n.localeName;
     final body = item.body;
     final link = item.link;
-    return ScrollPage(
+    return NumerScrollPage(
       title: Text(item.localized(item.title, locale)),
       slivers: [
         SliverSafeArea(

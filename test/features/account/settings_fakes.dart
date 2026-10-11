@@ -2,6 +2,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/config/app_config.dart';
+import 'package:numer_app/core/config/app_config_service.dart';
+import 'package:numer_app/core/identity/module_session.dart';
 import 'package:numer_app/core/navigation/tab_order.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
@@ -9,6 +12,7 @@ import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
+import 'package:numer_app/features/muto/muto.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
@@ -225,14 +229,33 @@ Future<SettingsState> pumpSettings(
   SettingsAuth? auth,
   SettingsSync? sync,
   bool settles = true,
+  Uri? marketplace,
+  ModuleSession? session,
+  Map<String, Object> stored = const {},
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues({...stored});
   final prefs = await SharedPreferences.getInstance();
   final upcoming = UpcomingStore(prefs, cancelNotification: (_) async {});
   final state = SettingsState();
+  await prefs.setString(
+    'app_config_v1',
+    AppConfig(
+      minSupportedBuild: 0,
+      modules: {
+        if (marketplace != null)
+          'muto': ModuleFlag(
+            enabled: true,
+            rollout: 100,
+            allow: const [],
+            minBuild: 0,
+            baseUrl: marketplace,
+          ),
+      },
+    ).toJson(),
+  );
   await tester.pumpWidget(
     MultiProvider(
       providers: [
@@ -246,6 +269,22 @@ Future<SettingsState> pumpSettings(
         Provider<TabCatalog>.value(value: TabCatalog((_) => fiveTabs)),
         ChangeNotifierProvider<TabOrder>(create: (_) => TabOrder(prefs)),
         ChangeNotifierProvider<UpcomingStore>.value(value: upcoming),
+        ChangeNotifierProvider<AppConfigService>(
+          create: (_) =>
+              AppConfigService(prefs: prefs, fetch: () async => null, build: 1),
+        ),
+        Provider<ModuleSession>.value(
+          value:
+              session ??
+              ModuleSession(
+                idToken: ({bool forceRefresh = false}) async => 'token',
+                currentUid: () => 'u1',
+                signOut: () async {},
+              ),
+        ),
+        ChangeNotifierProvider<MarketplaceContacts>(
+          create: (_) => MarketplaceContacts(prefs),
+        ),
         ChangeNotifierProvider<AvatarMotion>(
           create: (_) => AvatarMotion(prefs),
         ),

@@ -54,7 +54,7 @@ final _sampled = ModuleDescriptor(
   section: clavisModule.section,
   flagId: clavisModule.flagId,
   needsBaseUrl: clavisModule.needsBaseUrl,
-  builder: (_) => NumerModuleScaffold(
+  builder: (_) => NumerModuleScaffold.bare(
     title: 'Piano room',
     body: ClavisModuleBody(remoteBuilder: (_, _, _) => SampleRemote()),
   ),
@@ -172,6 +172,8 @@ void main() {
 
     expect(find.byType(ClavisModuleBody), findsOneWidget);
     expect(find.byType(PianoRoomFeature), findsOneWidget);
+    // the scaffold brings no header of its own
+    expect(find.text('Piano room'), findsOneWidget);
 
     await tester.pageBack();
     await tester.pumpAndSettle();

@@ -19,15 +19,19 @@ typedef _Notification = ({
   NotificationPayload? payload,
 });
 
-final _now = DateTime.utc(2026, 11, 28, 12);
+final _now = DateTime(2026, 11, 28, 12);
 const _eventId = 41;
 const _itemId = 'events:41';
 
-EventReminder _eventIn(Duration duration) => EventReminder(
+final _ids = UpcomingStore.notificationIdsOf(_itemId);
+
+EventReminder _eventIn(Duration duration) => _eventAt(_now.add(duration));
+
+EventReminder _eventAt(DateTime start) => EventReminder(
   eventId: _eventId,
   publicToken: 'public-token',
   title: 'Campus concert',
-  startsAt: _now.add(duration),
+  startsAt: start.toUtc(),
 );
 
 void main() {
@@ -135,7 +139,7 @@ void main() {
     await pending;
 
     expect(store.upcoming('u1').single.id, _itemId);
-    expect(cancelled, [scheduled.single.id]);
+    expect(cancelled, _ids);
   });
 
   test(
@@ -146,9 +150,44 @@ void main() {
       await reminders.set(moved);
 
       expect(store.upcoming('u1').single.startsAt, moved.startsAt);
-      expect(cancelled, [scheduled.single.id]);
+      expect(cancelled, _ids);
     },
   );
+
+  test('an event reminds the evening before, that morning and an hour '
+      'before', () async {
+    await reminders.set(_eventAt(DateTime(2026, 12, 1, 15)));
+
+    expect(
+      {for (final one in scheduled) one.at},
+      {
+        DateTime(2026, 11, 30, 18),
+        DateTime(2026, 12, 1, 9),
+        DateTime(2026, 12, 1, 14),
+      },
+    );
+    expect([for (final one in scheduled) one.id], _ids);
+    expect(_ids.toSet(), hasLength(3));
+    for (final one in scheduled) {
+      expect(one.body.contains('tomorrow'), one.at.day == 30);
+    }
+  });
+
+  test('a morning event has no reminder that morning at nine', () async {
+    await reminders.set(_eventAt(DateTime(2026, 12, 1, 10)));
+    expect(
+      [for (final one in scheduled) one.at],
+      [DateTime(2026, 12, 1, 9), DateTime(2026, 11, 30, 18)],
+    );
+  });
+
+  test('a moved event drops the reminders of the old start', () async {
+    await reminders.set(_eventAt(DateTime(2026, 12, 1, 15)));
+    scheduled.clear();
+    await reminders.set(_eventAt(DateTime(2026, 11, 28, 15)));
+    expect(cancelled, _ids);
+    expect(scheduled.single.at, DateTime(2026, 11, 28, 14));
+  });
 
   test('clearing removes the item and cancels its notification', () async {
     expect(reminders.isSet(_eventId), isFalse);
@@ -159,7 +198,7 @@ void main() {
 
     expect(reminders.isSet(_eventId), isFalse);
     expect(store.upcoming('u1'), isEmpty);
-    expect(cancelled, [scheduled.single.id]);
+    expect(cancelled, _ids);
   });
 
   test('isSet reflects changes made directly in the store', () async {
@@ -178,7 +217,7 @@ void main() {
     expect(reminders.isSet(_eventId), isFalse);
     expect(
       store.upcoming('u1').single.startsAt,
-      _now.add(const Duration(minutes: 30)),
+      _now.add(const Duration(minutes: 30)).toUtc(),
     );
     expect(scheduled, isEmpty);
     expect(cancelled, isEmpty);
@@ -195,6 +234,6 @@ void main() {
     await setting;
 
     expect(store.upcoming('u1'), isEmpty);
-    expect(cancelled, [scheduled.single.id]);
+    expect(cancelled, _ids);
   });
 }

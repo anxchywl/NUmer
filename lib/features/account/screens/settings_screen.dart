@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/scroll_page.dart';
 
 import '../data/sign_out.dart';
 import '../widgets/settings/look_steps.dart';
@@ -66,8 +65,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       canPop: !_isLeaving,
       child: AbsorbPointer(
         absorbing: _isLeaving,
-        child: ScrollPage(
-          title: FittedTitle(l10n.settingsTitle),
+        child: NumerScrollPage(
+          title: NumerFittedTitle(l10n.settingsTitle),
           actions: [
             if (uid != null)
               IconButton(

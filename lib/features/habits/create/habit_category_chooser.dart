@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
-import 'package:numer_app/shared/widgets/swipe_row.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/word_choice.dart';
 
 import '../models/habit_category.dart';
 import '../widgets/habit_colors.dart';
@@ -57,13 +55,13 @@ class HabitCategoryChooser extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SwipeRow(
+        NumerSwipeRow(
           side: habitSheetSide,
           selected: all.indexWhere((each) => each.name == name),
           spacing: NumerSpace.sm,
           children: [
             for (final category in all)
-              WordChoice(
+              NumerWordChoice(
                 label: habitCategoryName(l10n, category.name),
                 isSelected: category.name == name,
                 color: habitInk(scheme, category.color),

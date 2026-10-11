@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:numer_ui/numer_ui.dart';
+
+import '../tokens/numer_spring.dart';
 
 // follows its value with a spring, or at once with reduce motion on
-class SpringValue extends StatefulWidget {
-  const SpringValue({
+class NumerSpringValue extends StatefulWidget {
+  const NumerSpringValue({
     super.key,
     required this.value,
     required this.builder,
@@ -15,10 +16,10 @@ class SpringValue extends StatefulWidget {
   final NumerSpring spring;
 
   @override
-  State<SpringValue> createState() => _SpringValueState();
+  State<NumerSpringValue> createState() => _SpringValueState();
 }
 
-class _SpringValueState extends State<SpringValue>
+class _SpringValueState extends State<NumerSpringValue>
     with SingleTickerProviderStateMixin {
   late final AnimationController _value = AnimationController.unbounded(
     vsync: this,
@@ -26,7 +27,7 @@ class _SpringValueState extends State<SpringValue>
   );
 
   @override
-  void didUpdateWidget(SpringValue oldWidget) {
+  void didUpdateWidget(NumerSpringValue oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.value == widget.value) return;
     if (MediaQuery.disableAnimationsOf(context)) {

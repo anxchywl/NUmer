@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:numer_ui/numer_ui.dart';
+
+import 'numer_sheet_question.dart';
 
 // inside a sheet with steps, back goes one step back and a tap outside closes
-class SheetStepsScope extends StatefulWidget {
-  const SheetStepsScope({
+class NumerSheetStepsScope extends StatefulWidget {
+  const NumerSheetStepsScope({
     super.key,
     required this.onBack,
     this.isBusy = false,
@@ -18,10 +19,10 @@ class SheetStepsScope extends StatefulWidget {
   final Widget child;
 
   @override
-  State<SheetStepsScope> createState() => _SheetStepsScopeState();
+  State<NumerSheetStepsScope> createState() => _SheetStepsScopeState();
 }
 
-class _SheetStepsScopeState extends State<SheetStepsScope> {
+class _SheetStepsScopeState extends State<NumerSheetStepsScope> {
   // the barrier asks to close the same way the back button does
   bool _isTapOutside = false;
 

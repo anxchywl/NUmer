@@ -1506,6 +1506,15 @@
   "homeExampleNewsBody": "Емтихан күндері мен аудиторияларын қараңыз",
   "moduleClavisTitle": "Фортепиано бөлмесі",
   "moduleClavisSubtitle": "Жаттығу бөлмесін брондау",
+  "clavisOpeningBody": "Келесі аптаға брондау ашылды.",
+  "clavisReminderBodyTomorrow": "Фортепиано бөлмесін брондау ертең сағат {time}-да.",
+  "@clavisReminderBodyTomorrow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "clavisReminderBody": "Фортепиано бөлмесін брондау сағат {time}-да басталады.",
   "@clavisReminderBody": {
     "placeholders": {
@@ -1524,6 +1533,7 @@
   "eventsTelegramNotLinked": "Telegram әлі байланыстырылмаған.",
   "eventsTelegramFailed": "Telegram ашылмады. Қайталап көріңіз.",
   "eventsReminderBody": "{title} сағат {time}-да басталады.",
+  "eventsReminderBodyTomorrow": "{title} ертең сағат {time}-да басталады.",
   "@eventsReminderBody": {
     "placeholders": {
       "title": {
@@ -1540,9 +1550,14 @@
   "communityRule3": "Заттарды шынайы сипаттап, өз суреттеріңізді қолданыңыз.",
   "communityRule4": "Құрметпен қараңыз. Өшпенділік, қуғын-сүргін және ересектерге арналған мазмұнға жол жоқ.",
   "communityRule5": "Кампустың көпшілік орындарында кездесіп, төлемес бұрын затты тексеріңіз.",
-  "communityRulesFooter": "Ережені бұзған хабарландыруларды өшіреміз және аккаунтты тоқтата аламыз. Хабарландыру мәзірінен шағымдануға болады.",
+  "communityRulesFooter": "Ережені бұзған хабарландыруларды өшіреміз және аккаунтты тоқтата аламыз. Хабарландыруға шағымдану үшін сатушыны басыңыз.",
   "communityRulesAccept": "Қабылдау",
-  "mutoCommunityRules": "Қауымдастық ережелері",
+  "mutoAddContacts": "Контакт қосу",
+  "mutoContactCalls": "Қоңыраулар",
+  "mutoContactEmail": "Пошта",
+  "mutoBlockedSellers": "Бұғатталған сатушылар",
+  "mutoContactsLoadFailed": "Контактілер жүктелмеді.",
+  "mutoContactsSaveFailed": "Сақталмады. Қайталап көріңіз.",
   "termsTitle": "Пайдалану шарттары",
   "termsIntro": "NUmer қолданбасында қорлайтын және орынсыз контентке мүлдем жол берілмейді.",
   "termsRuleContent": "Қорлау, өшпенділік, қудалау, жыныстық, зорлық-зомбылық сипатындағы немесе заңсыз контент жарияламаңыз.",

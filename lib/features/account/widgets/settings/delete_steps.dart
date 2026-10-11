@@ -3,8 +3,6 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/form_field.dart';
-import 'package:numer_app/shared/widgets/sheet_bar.dart';
 
 import 'settings_hold_button.dart';
 import 'settings_step.dart';
@@ -91,7 +89,7 @@ class _DeletePhraseStepState extends State<DeletePhraseStep> {
           focusNode: _focus.nodeFor('phrase'),
           onChanged: (_) => setState(() {}),
           style: context.text.heading.copyWith(fontWeight: FontWeight.w400),
-          decoration: formFieldDecoration(
+          decoration: numerFieldDecoration(
             context,
             isOnSheet: true,
             hint: l10n.deleteAccountPhraseHint,
@@ -181,7 +179,7 @@ class _DeletePasswordStepState extends State<DeletePasswordStep> {
           onChanged: (_) => setState(() {}),
           onSubmitted: (_) => _submit(),
           style: context.text.heading.copyWith(fontWeight: FontWeight.w400),
-          decoration: formFieldDecoration(
+          decoration: numerFieldDecoration(
             context,
             isOnSheet: true,
             hint: l10n.password,
@@ -232,7 +230,7 @@ class _OneField extends StatelessWidget {
             animateSize: false,
             child: Padding(
               padding: const EdgeInsets.only(bottom: NumerSpace.md),
-              child: SheetBar(title: title, onBack: onBack),
+              child: NumerSheetBar(title: title, onBack: onBack),
             ),
           ),
           ...children,

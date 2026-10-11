@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:numer_ui/numer_ui.dart';
 
-import 'package:numer_app/l10n/app_localizations.dart';
-
-import 'rolling_text.dart';
+import '../tokens/numer_space.dart';
+import '../tokens/numer_text.dart';
+import '../tokens/numer_tile_text.dart';
+import 'numer_button_child.dart';
+import 'numer_pressable.dart';
+import 'numer_rolling_text.dart';
 
 // the value is in the accent, it is what a tap changes
-class ValueRow extends StatelessWidget {
-  const ValueRow({
+class NumerValueRow extends StatelessWidget {
+  const NumerValueRow({
     super.key,
     required this.title,
     required this.value,
     required this.onTap,
     this.isMissing = false,
     this.isLoading = false,
+    this.loadingHint = '',
   });
 
   final String title;
@@ -27,6 +30,7 @@ class ValueRow extends StatelessWidget {
 
   // a spinner stands where the value was
   final bool isLoading;
+  final String loadingHint;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +58,7 @@ class ValueRow extends StatelessWidget {
           ? scheme.onSurfaceVariant
           : scheme.primary,
     );
-    if (!isLoading) return RollingText(value, style: style);
+    if (!isLoading) return NumerRollingText(value, style: style);
     return Align(
       alignment: AlignmentDirectional.centerEnd,
       child: DefaultTextStyle(
@@ -62,7 +66,7 @@ class ValueRow extends StatelessWidget {
         child: NumerButtonChild(
           label: value,
           loading: true,
-          loadingHint: AppLocalizations.of(context)!.loadingHint,
+          loadingHint: loadingHint,
         ),
       ),
     );

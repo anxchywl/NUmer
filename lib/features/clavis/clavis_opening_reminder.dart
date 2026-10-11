@@ -1,0 +1,102 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
+import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
+import 'package:numer_app/core/notifications/notification_payload.dart';
+import 'package:numer_app/core/notifications/notifications.dart';
+import 'package:numer_app/core/upcoming/upcoming_store.dart';
+
+// the bell on the piano room page, it rings every week until it is turned off
+class ClavisOpeningReminder extends ValueNotifier<bool> {
+  ClavisOpeningReminder({
+    required this.uid,
+    required this.isAccountCurrent,
+    required this.setting,
+    required this.title,
+    required this.body,
+    required this.firstOpening,
+    required this.askPermission,
+    required this.reportError,
+    this.schedule = Notifs.scheduleWeekly,
+  }) : super(setting.isPianoOpeningOn(uid));
+
+  final String uid;
+  final bool Function() isAccountCurrent;
+  final CampusReminderSetting setting;
+  final String title;
+  final String body;
+  final DateTime Function() firstOpening;
+  final Future<void> Function()? askPermission;
+  final void Function(Object error, StackTrace stack) reportError;
+  final Future<void> Function({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime first,
+    NotificationPayload? payload,
+  })
+  schedule;
+
+  Future<void> _last = Future.value();
+  bool _isDisposed = false;
+
+  // one change after the other, so the last tap decides
+  Future<void> set(bool isOn) {
+    if (!isAccountCurrent()) return Future.value();
+    value = isOn;
+    return _last = _last.then((_) => _apply(isOn));
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
+  }
+
+  Future<void> _apply(bool isOn) async {
+    if (!isAccountCurrent()) return;
+    try {
+      await setting.setPianoOpening(uid, isOn);
+      if (isOn) await _ring();
+    } on PlatformException catch (error, stack) {
+      reportError(error, stack);
+      if (isOn) await _silence();
+    }
+  }
+
+  Future<void> _ring() async {
+    await _ask();
+    await schedule(
+      id: UpcomingStore.notificationIdOf(pianoOpeningReminder),
+      title: title,
+      body: body,
+      first: firstOpening(),
+      payload: NotificationPayload(moduleRoute('clavis'), {'uid': uid}),
+    );
+    // a sign out or the campus switch can come before scheduling finishes
+    if (!isAccountCurrent() || !setting.isPianoOpeningOn(uid)) {
+      await setting.setPianoOpening(uid, false);
+    }
+  }
+
+  // a bell that cannot ring does not stay on
+  Future<void> _silence() async {
+    if (!_isDisposed) value = false;
+    try {
+      await setting.setPianoOpening(uid, false);
+    } on PlatformException catch (error, stack) {
+      reportError(error, stack);
+    }
+  }
+
+  Future<void> _ask() async {
+    try {
+      await askPermission?.call();
+    } on FirebaseException catch (error, stack) {
+      reportError(error, stack);
+    } on PlatformException catch (error, stack) {
+      reportError(error, stack);
+    }
+  }
+}

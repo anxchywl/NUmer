@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:numer_ui/numer_ui.dart';
+
+import '../tokens/numer_space.dart';
+import 'numer_focus_actions.dart';
+import 'numer_focus_fold.dart';
+import 'numer_sheet_focus_mode.dart';
 
 // a step with fields, while one is typed in only it and done are left
-class FocusForm extends StatelessWidget {
-  const FocusForm({
+class NumerFocusForm extends StatelessWidget {
+  const NumerFocusForm({
     super.key,
     required this.focus,
     required this.doneLabel,

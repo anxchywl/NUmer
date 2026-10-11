@@ -59,7 +59,7 @@ The campus modules store some more, described in [section 4](#4-campus-modules).
 not read your location, contacts, calendar, microphone or browsing.
 
 **Only on your device:** the Upcoming list and its reminders, listing drafts, recent Marketplace
-searches, event drafts and saved Events pages. Signing out removes your study data, Upcoming items
+searches, which kinds of Marketplace contacts you show (not the contacts), event drafts and saved Events pages. Signing out removes your study data, Upcoming items
 and listing drafts from the device. Changes that were not synced yet wait there for your next
 sign-in, and saved Events data can remain. A calendar file you export goes wherever you send it.
 
@@ -127,12 +127,14 @@ database, only a short-lived count of imports for each account.
 
 ### Marketplace
 
-- **Stored:** account identifier, name, email, whether your university address is verified, your
-  listings and photos, saved listings, reports, blocked sellers and actions of moderators. Photos
+- **Stored:** account identifier, name, email, whether your university address is verified, the
+  Telegram name and phone number you enter, which of your contacts are shown, your listings and photos, saved listings, reports, blocked sellers and actions of moderators. Photos
   are stored by <image storage provider and its country, owner fills>.
 - **Seen by:** signed-in users see listings, photos and the name of the seller. Students with a
-  verified university address also see your email, and a Telegram name, WhatsApp or phone number if
-  your Marketplace account has one. What you agree with a buyer or seller happens outside NUmer.
+  verified university address also see your Telegram name if you entered one, your phone number if you
+  switched on WhatsApp or calls, and your email if you switched it on. What you agree with a buyer or seller happens outside NUmer.
+- **Changing contacts:** in Settings, Marketplace. Clear a field and save to remove it, or turn a
+  switch off to hide it.
 - **Reports:** moderators see the listing, seller, reason and note, and not who sent it. The server
   does record who did. The seller is not told.
 - **Kept:** a listing is public for 30 days. Reports are kept for 365 days. Listings, also removed

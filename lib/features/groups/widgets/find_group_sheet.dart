@@ -9,11 +9,6 @@ import 'package:numer_app/core/links/invite_inbox.dart';
 import 'package:numer_app/core/links/invite_link.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
-import 'package:numer_app/shared/widgets/focus_form.dart';
-import 'package:numer_app/shared/widgets/form_field.dart';
-import 'package:numer_app/shared/widgets/sheet_bar.dart';
-import 'package:numer_app/shared/widgets/sheet_frame.dart';
-import 'package:numer_app/shared/widgets/sheet_morph.dart';
 
 import '../data/group_service.dart';
 import '../models/group.dart';
@@ -122,14 +117,17 @@ class _FindGroupSheetState extends State<FindGroupSheet> {
             kMinInteractiveDimension +
             MediaQuery.viewInsetsOf(context).bottom,
       ),
-      child: SheetMorph(
-        child: SheetFrame(
-          child: FocusForm(
+      child: NumerStepMorph(
+        child: NumerSheetFrame(
+          child: NumerFocusForm(
             focus: _focus,
             doneLabel: l10n.focusDone,
             bar: Padding(
               padding: const EdgeInsets.only(bottom: NumerSpace.md),
-              child: SheetBar(title: l10n.findPublicGroupHint, hasBack: false),
+              child: NumerSheetBar(
+                title: l10n.findPublicGroupHint,
+                hasBack: false,
+              ),
             ),
             builder: (context) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -151,7 +149,7 @@ class _FindGroupSheetState extends State<FindGroupSheet> {
     style: context.text.heading.copyWith(fontWeight: FontWeight.w400),
     textInputAction: TextInputAction.search,
     onEditingComplete: _focus.release,
-    decoration: formFieldDecoration(
+    decoration: numerFieldDecoration(
       context,
       hint: l10n.findGroupHint,
       icon: Icons.search,

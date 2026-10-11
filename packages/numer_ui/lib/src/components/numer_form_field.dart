@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:numer_ui/numer_ui.dart';
+
+import '../tokens/numer_space.dart';
+import '../tokens/numer_text.dart';
+import '../tokens/numer_tile_text.dart';
 
 // the filled field of the forms, one shade off the page
-InputDecoration formFieldDecoration(
+InputDecoration numerFieldDecoration(
   BuildContext context, {
   String? label,
   String? hint,
@@ -40,8 +43,8 @@ InputDecoration formFieldDecoration(
   );
 }
 
-class FormLabel extends StatelessWidget {
-  const FormLabel(this.text, {super.key, this.count});
+class NumerFormLabel extends StatelessWidget {
+  const NumerFormLabel(this.text, {super.key, this.count});
 
   final String text;
 
@@ -70,8 +73,8 @@ class FormLabel extends StatelessWidget {
 }
 
 // over the field its label and how much of the room is used, or nothing without a label
-class LabeledTextField extends StatelessWidget {
-  const LabeledTextField({
+class NumerFormField extends StatelessWidget {
+  const NumerFormField({
     super.key,
     this.label,
     required this.controller,
@@ -87,6 +90,7 @@ class LabeledTextField extends StatelessWidget {
     this.isOnSheet = false,
     this.validator,
     this.autofocus = false,
+    this.keyboardType,
   });
 
   // without one the hint alone says what to enter
@@ -106,6 +110,7 @@ class LabeledTextField extends StatelessWidget {
   final bool isOnSheet;
   final FormFieldValidator<String>? validator;
   final bool autofocus;
+  final TextInputType? keyboardType;
 
   @override
   Widget build(BuildContext context) {
@@ -117,7 +122,7 @@ class LabeledTextField extends StatelessWidget {
           ExcludeSemantics(
             child: ListenableBuilder(
               listenable: controller,
-              builder: (context, _) => FormLabel(
+              builder: (context, _) => NumerFormLabel(
                 label,
                 count: '${controller.text.characters.length}/$maxLength',
               ),
@@ -132,6 +137,7 @@ class LabeledTextField extends StatelessWidget {
             onEditingComplete: onSubmitted,
             validator: validator,
             autofocus: autofocus,
+            keyboardType: keyboardType,
             enabled: enabled,
             maxLength: maxLength,
             minLines: maxLines,
@@ -142,7 +148,7 @@ class LabeledTextField extends StatelessWidget {
               fontWeight: FontWeight.w400,
               color: enabled ? scheme.onSurface : scheme.onSurfaceVariant,
             ),
-            decoration: formFieldDecoration(
+            decoration: numerFieldDecoration(
               context,
               hint: hint,
               error: error,

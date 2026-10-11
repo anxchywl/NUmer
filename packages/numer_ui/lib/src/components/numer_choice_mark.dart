@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:numer_ui/numer_ui.dart';
+
+import '../tokens/numer_radius.dart';
 
 // the short line under a chosen word
-class ChoiceMark extends StatelessWidget {
-  const ChoiceMark({super.key, this.color});
+class NumerChoiceMark extends StatelessWidget {
+  const NumerChoiceMark({super.key, this.color});
 
   // the accent unless what is chosen has its own
   final Color? color;

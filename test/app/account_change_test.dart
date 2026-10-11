@@ -293,7 +293,7 @@ void main() {
     auth.become(null);
     await _settle(tester);
 
-    expect(cancelled, [UpcomingStore.notificationIdOf('clavis:u1')]);
+    expect(cancelled, UpcomingStore.notificationIdsOf('clavis:u1'));
     expect(upcoming.upcoming('u1'), isEmpty);
     expect(upcoming.upcoming('u2'), hasLength(1));
   });

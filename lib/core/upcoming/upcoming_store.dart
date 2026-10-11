@@ -22,8 +22,17 @@ class UpcomingStore extends ChangeNotifier {
 
   static String _key(String uid) => 'upcoming_v1_$uid';
 
-  // a reminder for an item uses this id, so the item can take it down
-  static int notificationIdOf(String itemId) => stableHash(itemId) & 0x7FFFFFFF;
+  static const reminderSlots = 3;
+  static const _history = Duration(days: 365);
+
+  // reminders for an item use these ids, so the item can take them down
+  static int notificationIdOf(String itemId, [int slot = 0]) =>
+      stableHash(slot == 0 ? itemId : '$itemId#$slot') & 0x7FFFFFFF;
+
+  static List<int> notificationIdsOf(String itemId) => [
+    for (var slot = 0; slot < reminderSlots; slot++)
+      notificationIdOf(itemId, slot),
+  ];
 
   List<UpcomingItem> upcoming(String uid) {
     final now = _now();
@@ -31,20 +40,35 @@ class UpcomingStore extends ChangeNotifier {
       ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
   }
 
+  // also finds a past one that is kept
+  bool contains(String uid, String id) =>
+      _read(uid).any((item) => item.id == id);
+
   Future<void> put(String uid, UpcomingItem item) {
-    final now = _now();
     final all = [..._read(uid).where((other) => other.id != item.id), item];
-    final kept = all.where((other) => !other.startsAt.isBefore(now)).toList();
-    final dropped = all.where((other) => other.startsAt.isBefore(now));
-    return _write(uid, kept, dropped: dropped.map((other) => other.id));
+    return _write(
+      uid,
+      all.where(_isKept),
+      dropped: all.where((other) => !_isKept(other)).map((other) => other.id),
+    );
+  }
+
+  bool _isKept(UpcomingItem item) {
+    final now = _now();
+    return !item.startsAt.isBefore(
+      item.kind.isKeptWhenPast ? now.subtract(_history) : now,
+    );
   }
 
   // cancels even when nothing is stored, the reminder may still be pending
   Future<void> remove(String uid, String id) =>
       _write(uid, _read(uid).where((item) => item.id != id), dropped: [id]);
 
-  Future<void> cancelReminder(String id) =>
-      _cancelNotification(notificationIdOf(id));
+  Future<void> cancelReminder(String id) async {
+    for (final notification in notificationIdsOf(id)) {
+      await _cancelNotification(notification);
+    }
+  }
 
   Future<void> cancelRemindersForModules(String uid, Set<String> moduleIds) =>
       _cancelReminders(

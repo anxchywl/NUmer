@@ -7,9 +7,7 @@ import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/history/history.dart';
-import 'package:numer_app/shared/widgets/sheet_frame.dart';
-import 'package:numer_app/shared/widgets/sheet_morph.dart';
-import 'package:numer_app/shared/widgets/sheet_steps_scope.dart';
+import 'package:numer_app/features/muto/muto.dart';
 
 import 'alerts_step.dart';
 import 'delete_steps.dart';
@@ -80,11 +78,11 @@ class _SettingsSheetState extends State<SettingsSheet> {
   @override
   Widget build(BuildContext context) {
     final step = _steps.last;
-    return SheetStepsScope(
+    return NumerSheetStepsScope(
       onBack: _steps.length > 1 ? _back : null,
       isBusy: _isLeaving,
-      child: SheetFrame(
-        child: SheetMorph(
+      child: NumerSheetFrame(
+        child: NumerStepMorph(
           child: KeyedSubtree(key: ValueKey(step), child: _body(step)),
         ),
       ),
@@ -97,6 +95,10 @@ class _SettingsSheetState extends State<SettingsSheet> {
     ),
     SettingsStep.look => const LookStep(),
     SettingsStep.tabs => const TabsStep(),
+    SettingsStep.marketplace => MarketplaceStep(
+      uid: widget.uid,
+      onSaved: () => Navigator.of(context).pop(),
+    ),
     SettingsStep.language => const LanguageStep(),
     SettingsStep.week => const WeekStartStep(),
     SettingsStep.progress => const ProgressStep(),

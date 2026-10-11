@@ -9,7 +9,6 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:numer_app/core/links/invite_link.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/mode_switch.dart';
 import 'package:numer_app/shared/widgets/spring_size.dart';
 
 import '../data/group_invites.dart';
@@ -192,7 +191,7 @@ class _InviteSheetState extends State<InviteSheet> {
           container: true,
           explicitChildNodes: true,
           label: l10n.inviteWorksFor,
-          child: ModeSwitch(
+          child: NumerModeSwitch(
             labels: [
               for (final days in _lifetimes)
                 days == 0 ? l10n.inviteAlways : l10n.inviteDays(days),

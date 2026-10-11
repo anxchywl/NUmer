@@ -974,6 +974,7 @@ that limit, and the screen closes as soon as the build is allowed.
 | Study session and goals | local, `lib/core/notifications/` | Study |
 | Group nudge | push from `sendNudge` | Groups |
 | Piano booking reminder | local, `lib/features/clavis/` | `/module/clavis` |
+| Piano booking opens, weekly | local, `lib/features/clavis/` | `/module/clavis` |
 | Event reminder | local, `lib/features/events/` | `/module/events` with `eventToken` |
 
 The user's switches are described in [PRODUCT.md](PRODUCT.md#notifications).

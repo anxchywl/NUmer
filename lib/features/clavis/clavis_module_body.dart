@@ -9,12 +9,14 @@ import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/identity/id_token_provider.dart';
 import 'package:numer_app/core/identity/module_session.dart';
 import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
+import 'package:numer_app/core/notifications/notification_permission.dart';
 import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'clavis_booking_sync.dart';
+import 'clavis_opening_reminder.dart';
 
 typedef ClavisRemoteBuilder =
     PianoRoomRemote Function(Uri baseUri, String uid, ModuleSession session);
@@ -43,6 +45,7 @@ class _ClavisModuleBodyState extends State<ClavisModuleBody> {
   late final ModuleSession _session;
   late final UpcomingStore _upcoming;
   late ClavisBookingSync _sync;
+  ClavisOpeningReminder? _opening;
 
   // built once, so a rebuild cannot swap what the controller was made from
   @override
@@ -90,10 +93,37 @@ class _ClavisModuleBodyState extends State<ClavisModuleBody> {
       store: _upcoming,
       title: l10n.moduleClavisTitle,
       reminderBody: l10n.clavisReminderBody,
+      eveningBody: l10n.clavisReminderBodyTomorrow,
       localeName: l10n.localeName,
       reportError: context.read<CrashReporter>().recordError,
       now: remote.now,
     );
+    // made once, the words are only read when the bell is turned on
+    _opening ??= ClavisOpeningReminder(
+      uid: uid,
+      isAccountCurrent: () => session.isCurrent(uid),
+      setting: setting,
+      title: l10n.moduleClavisTitle,
+      body: l10n.clavisOpeningBody,
+      firstOpening: () => _nextOpening(remote),
+      askPermission: context
+          .read<NotificationPermission?>()
+          ?.requestIfUndecided,
+      reportError: context.read<CrashReporter>().recordError,
+    );
+  }
+
+  static DateTime _nextOpening(PianoRoomRemote remote) {
+    final policy = remote.policy;
+    final now = remote.now();
+    return policy.nextOpening(now) ??
+        policy.opensAt(policy.shiftDays(policy.mondayOf(now), 14));
+  }
+
+  @override
+  void dispose() {
+    _opening?.dispose();
+    super.dispose();
   }
 
   @override
@@ -104,7 +134,12 @@ class _ClavisModuleBodyState extends State<ClavisModuleBody> {
       future: _clock,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const NumerSkeleton(rows: 6);
+          return NumerScrollPage(
+            title: NumerFittedTitle(
+              AppLocalizations.of(context)!.moduleClavisTitle,
+            ),
+            slivers: const [SliverToBoxAdapter(child: NumerSkeleton(rows: 6))],
+          );
         }
         return PianoRoomFeature(
           session: remote.session,
@@ -113,6 +148,8 @@ class _ClavisModuleBodyState extends State<ClavisModuleBody> {
           now: remote.now,
           onBooked: _sync.booked,
           onReleased: _sync.released,
+          isOpeningReminderOn: _opening,
+          onOpeningReminderChanged: _opening?.set,
         );
       },
     );

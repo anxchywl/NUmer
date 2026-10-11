@@ -9,8 +9,6 @@ import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/day_watch.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/sheet_steps_scope.dart';
-import 'package:numer_app/shared/widgets/sheet_morph.dart';
 
 import '../board/habit_feed.dart';
 import '../create/habit_sheet_frame.dart';
@@ -114,9 +112,9 @@ class _HabitDetailsSheetState extends State<HabitDetailsSheet> with DayWatch {
   double get _shown => _amount ?? _habit.amountOn(widget.day);
 
   @override
-  Widget build(BuildContext context) => SheetStepsScope(
+  Widget build(BuildContext context) => NumerSheetStepsScope(
     onBack: null,
-    child: SheetMorph(
+    child: NumerStepMorph(
       child: _isEditing
           ? EditHabitSheet(
               key: const ValueKey('edit'),

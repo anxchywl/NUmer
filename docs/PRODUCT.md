@@ -57,9 +57,9 @@ the server deploys that go with it ([status](numer2/STATUS.md),
 
 ### Upcoming
 
-The next three piano bookings and event reminders kept on this device, hidden while there are
+The next three piano bookings and events you go to, kept on this device, hidden while there are
 none. A row opens its module when that module is visible. Times are device-local, while the
-piano room itself shows Almaty time. A booking or reminder made outside this device does not
+piano room itself shows Almaty time. A booking or answer made outside this device does not
 appear.
 
 ### News — `news`
@@ -231,27 +231,38 @@ descriptions appears. There is no search across module content.
 
 Shown when switched on for you.
 
-- Browse, search and filter approved events, open their details, and set a reminder: it appears
-  in Upcoming. With campus reminders on, a local notification is scheduled one hour before the
-  start if that time is still ahead.
-- Submit an event request and follow your own requests through moderation.
+- See approved events day by day, pick a day of the next two weeks, search by name, club or
+  place, narrow by category, look at past ones, open the details and the registration page.
+- Answer "I'm going" in the details of an event: it appears in Upcoming and under the Going
+  filter in the header, which keeps past events for a year. While campus reminders are on, such
+  an event reminds three times with a local notification: at 18:00 the evening before, at 9:00 that morning when the start is two hours
+  away or more, and an hour before. Times already past are left out. The answers stay on
+  this device.
+- Submit an event in three steps and follow it in My events through moderation. An unfinished
+  form is kept on the device and can be started over. Your event can be edited and sent again,
+  deleted, and an approved one shows its analytics.
 - Holders of the events administrator role also review requests and see analytics.
-- The module menu can optionally link the user's Telegram account, so that events, favourites
+- An icon in My events can link the user's Telegram account while it is not linked, so that events, favourites
   and requests made in the Telegram bot's app show in NUmer. There is no unlink.
-- Favourites, registration, reviews and friends belong to the Telegram app, not to NUmer.
+- Favourites of the Telegram app, registration, reviews and friends belong to the Telegram app, not to NUmer.
 
 ### Marketplace — `muto`
 
 Shown when switched on for you.
 
-- Listings for sale, swap or free, with up to six photos, in KZT or USD. Browse, search, filter,
-  save favourites and manage your own listings. A listing is public for 30 days and can be
-  relisted.
+- Listings for sale, swap or free, with up to six photos, in KZT or USD, in a grid of photos.
+  Browse, search, filter, save and manage your own listings. A listing is public for 30 days and
+  can be relisted.
+- A new listing is made in one pop-up. It asks for a contact only while buyers have no way
+  to reach the seller, and only for what is not saved yet.
+- Contacts live in Settings, Marketplace: a Telegram name, one phone number with switches for
+  WhatsApp and calls, and the university email. A phone or email is shown to buyers only when
+  switched on. The row says which ways are open, as last seen on this device.
 - Publishing and seeing a seller's contact details need a verified university email. Contact
   happens outside the app; there are no payments or in-app messages.
 - The community rules must be accepted before the first listing after signing in on a device.
-- A student can report a listing or block a seller; blocked sellers can be reviewed and
-  unblocked.
+- A student can report a listing or block a seller. Blocked sellers and the community rules are in
+  Settings, Marketplace.
 - Marketplace administrators get a Reports tab where they hide listings, suspend sellers or
   dismiss reports. Listing text is checked against an operator's word list, which filters
   nothing while it is empty.
@@ -260,12 +271,16 @@ Shown when switched on for you.
 
 Shown when switched on for you.
 
-- The practice room's weekly schedule in Almaty time, hourly slots from 09:00 to 22:00,
-  booking within the weekly booking window and limit (normally two a week), and release until
-  ten minutes before the start.
-- A booking appears in Upcoming. With campus reminders on, a local notification is scheduled
-  30 minutes before the start if that time is still ahead. Releasing the booking removes its
-  Upcoming item and cancels the notification.
+- The practice room's week in Almaty time on one screen, hourly slots from 09:00 to 22:00, for
+  this week and the next. Free hours are picked by a tap, up to what is left of the weekly limit
+  (normally two), and booked together within the weekly booking window. When one of two hours was
+  just taken by someone else, the other one is still booked. A tap on your own hour releases it
+  until ten minutes before the start.
+- A bell in the upper right corner reminds you every Sunday at 21:00 Almaty time that booking for
+  the next week is open, until you turn it off. Turning it on also turns campus reminders on.
+- A booking appears in Upcoming. With campus reminders on, local notifications are scheduled
+  for 18:00 the evening before and 30 minutes before the start, if those times are still ahead. Releasing the booking removes its
+  Upcoming item and cancels them.
 - Attendance and weekly limits are managed by operators on the server; there is no operator
   screen. The room access list is not checked.
 
@@ -282,6 +297,7 @@ that open pop-ups, and under them delete account and the app version:
   stay readable with every colour. Avatar animations can be turned off for the device. Accent colours saved by hand in an older version stay in the
   list; new ones are not saved by name.
 - Tabs: which of them stand in the bar and in what order.
+- Marketplace, while the module is shown: contacts, blocked sellers and the community rules.
 - Language, week start and progress bar.
 - Notifications: study sessions, group nudges and campus reminders.
 - Calendar export, contact support and the privacy policy.
@@ -293,8 +309,8 @@ Sync has no button here: it runs at the start, after changes and when the networ
 - The Notifications pop-up turns three things on and off: live study session controls, nudges from groups,
   and campus notifications for piano room bookings and followed events.
 - Campus reminders default to on for each account on this device, and signing out resets that
-  choice. Turning them off cancels scheduled campus notifications and keeps the items in
-  Upcoming. Turning them on applies to reminders set afterward.
+  choice. Turning them off cancels scheduled campus notifications, the piano bell among them,
+  and keeps the items in Upcoming. Turning them on applies to reminders set afterward.
 - Session completion and goal notifications stay on. Habits and announcements send none.
 - The app never asks for notification permission before sign-in. On the first app screen after
   the terms, a sheet says what notifications are for, and only "Turn on" shows the system prompt.
@@ -363,7 +379,7 @@ for up to 72 hours. A disabled account changes nothing in the modules.
 | Courses, timers, statistics, history, exports | everything | sync | local data |
 | GPA | grades and averages | sync, syllabus import | local data; import reports no connection |
 | Groups | data already cached on the device | current leaderboards and member data, joining, creating, managing, nudges | cached data, loading placeholders or a load error |
-| Events | saved data, event reminders already set | current data, submitting, moderation, Telegram link | "Offline. Showing saved data." or a connection error |
+| Events | saved data, events you go to and their reminders | current data, submitting, moderation, Telegram link | "Offline. Showing saved data." or a connection error |
 | Marketplace | listing drafts and recent searches stay on the device | browsing, publishing, contacts, reports | a connection error |
 | Piano room | Upcoming rows and reminders for bookings already made | schedule, booking, release | an offline message; availability is not shown as verified |
 | Settings | profile and preferences, saved locally and synced later | privacy policy page | local data |

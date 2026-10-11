@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:numer_ui/numer_ui.dart';
+
+import '../tokens/numer_space.dart';
+import '../tokens/numer_text.dart';
+import '../tokens/numer_tile_text.dart';
 
 const _height = 56.0;
 
-class SwitchRow extends StatelessWidget {
-  const SwitchRow({
+class NumerSwitchRow extends StatelessWidget {
+  const NumerSwitchRow({
     super.key,
     required this.title,
     required this.isOn,

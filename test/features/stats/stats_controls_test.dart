@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/stats/models/stats_models.dart';
 import 'package:numer_app/features/stats/widgets/period_range_selector.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/mode_switch.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 Widget _app(Widget body) => MaterialApp(
@@ -20,7 +19,7 @@ void main() {
     await tester.pumpWidget(
       _app(PeriodRangeControl(range: Range.week, onSetRange: chosen.add)),
     );
-    expect(find.byType(ModeSwitch), findsOneWidget);
+    expect(find.byType(NumerModeSwitch), findsOneWidget);
     expect(find.byType(ChoiceChip), findsNothing);
     for (final segment in tester.widgetList(find.byType(NumerPressable))) {
       expect(tester.getSize(find.byWidget(segment)).height, 48);

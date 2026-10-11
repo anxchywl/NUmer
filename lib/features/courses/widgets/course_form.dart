@@ -5,9 +5,6 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/color_swatches.dart';
-import 'package:numer_app/shared/widgets/focus_form.dart';
-import 'package:numer_app/shared/widgets/sheet_bar.dart';
-import 'package:numer_app/shared/widgets/sheet_morph.dart';
 import 'package:numer_app/shared/widgets/step_button.dart';
 import 'package:numer_app/shared/widgets/underlined_field.dart';
 
@@ -88,7 +85,7 @@ class _CourseFormState extends State<CourseForm> {
   }
 
   @override
-  Widget build(BuildContext context) => SheetMorph(
+  Widget build(BuildContext context) => NumerStepMorph(
     hasSize: false,
     child: _isMixing
         ? ColorMixer(
@@ -103,17 +100,17 @@ class _CourseFormState extends State<CourseForm> {
   Widget _form(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final canSave = _name.text.trim().isNotEmpty && !_isSaving;
-    return FocusForm(
+    return NumerFocusForm(
       focus: _focus,
       doneLabel: l10n.focusDone,
       bar: Padding(
         padding: const EdgeInsets.only(bottom: NumerSpace.md),
-        child: SheetBar(
+        child: NumerSheetBar(
           title: widget.title,
           hasBack: widget.onBack != null,
           onBack: _isSaving ? null : widget.onBack,
           actions: [
-            SheetBarAction(
+            NumerSheetBarAction(
               icon: Icons.check_rounded,
               tooltip: l10n.save,
               onPressed: canSave ? _save : null,

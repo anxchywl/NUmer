@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:numer_ui/numer_ui.dart';
 
-import 'choice_mark.dart';
-import 'spring_value.dart';
+import '../tokens/numer_motion.dart';
+import '../tokens/numer_space.dart';
+import '../tokens/numer_spring.dart';
+import '../tokens/numer_text.dart';
+import '../tokens/numer_tile_text.dart';
+import 'numer_choice_mark.dart';
+import 'numer_pressable.dart';
+import 'numer_spring_value.dart';
 
 const _target = 48.0;
 
 // one answer of several, a chosen one has a line under it
-class WordChoice extends StatelessWidget {
-  const WordChoice({
+class NumerWordChoice extends StatelessWidget {
+  const NumerWordChoice({
     super.key,
     required this.label,
     required this.isSelected,
@@ -76,12 +81,12 @@ class WordChoice extends StatelessWidget {
     );
   }
 
-  Widget _mark() => SpringValue(
+  Widget _mark() => NumerSpringValue(
     value: isSelected ? 1 : resting,
     spring: NumerSpring.pop,
     builder: (context, shown) => Transform.scale(
       scaleX: shown.clamp(0, 1.2),
-      child: ChoiceMark(color: color),
+      child: NumerChoiceMark(color: color),
     ),
   );
 }

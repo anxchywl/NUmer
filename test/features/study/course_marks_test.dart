@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gradus_feature/gradus_feature.dart' as gradus;
+import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/study/marks/syllabus_import.dart';
 import 'package:numer_app/features/study/marks/syllabus_review.dart';
 import 'package:numer_app/features/study/marks/work_form.dart';
 import 'package:numer_app/features/study/study.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/sheet_bar.dart';
 
 import '../../time_zones/session_storage.dart';
 import 'study_fakes.dart';
@@ -74,7 +74,7 @@ Finder _scoreField(int index) => find.byType(TextField).at(index);
 
 bool _isOpen(WidgetTester tester, String tooltip) =>
     tester
-        .widgetList<SheetBarAction>(find.byType(SheetBarAction))
+        .widgetList<NumerSheetBarAction>(find.byType(NumerSheetBarAction))
         .singleWhere((action) => action.tooltip == tooltip)
         .onPressed !=
     null;

@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:numer_ui/numer_ui.dart';
+
+import '../tokens/numer_space.dart';
+import '../tokens/numer_text.dart';
+import '../tokens/numer_tile_text.dart';
+import 'numer_search_header.dart';
 
 const _maxTitleScale = 1.3;
 
 // a pushed page whose header scrolls away with it
-class ScrollPage extends StatelessWidget {
-  const ScrollPage({
+class NumerScrollPage extends StatelessWidget {
+  const NumerScrollPage({
     super.key,
     required this.title,
     required this.slivers,
     this.actions = const [],
+    this.search,
     this.scrollKey,
     this.onRefresh,
     this.bottomBar,
@@ -18,12 +23,16 @@ class ScrollPage extends StatelessWidget {
   final Widget title;
   final List<Widget> slivers;
   final List<Widget> actions;
+
+  // its icon stands before the actions and grows into a field
+  final NumerSearch? search;
   final Key? scrollKey;
   final RefreshCallback? onRefresh;
   final Widget? bottomBar;
 
   @override
   Widget build(BuildContext context) {
+    final search = this.search;
     final onRefresh = this.onRefresh;
     final page = CustomScrollView(
       key: scrollKey,
@@ -32,10 +41,18 @@ class ScrollPage extends StatelessWidget {
       slivers: [
         SliverAppBar(
           titleSpacing: 0,
-          title: title,
+          title: search == null
+              ? title
+              : NumerSearchHeader(
+                  search: search,
+                  title: title,
+                  actions: actions,
+                ),
           actions: [
-            ...actions,
-            const SizedBox(width: NumerSpace.xs),
+            if (search == null) ...[
+              ...actions,
+              const SizedBox(width: NumerSpace.xs),
+            ],
           ],
         ),
         ...slivers,
@@ -55,8 +72,8 @@ class ScrollPage extends StatelessWidget {
 }
 
 // gets smaller instead of losing its end
-class FittedTitle extends StatelessWidget {
-  const FittedTitle(this.title, {super.key});
+class NumerFittedTitle extends StatelessWidget {
+  const NumerFittedTitle(this.title, {super.key});
 
   final String title;
 

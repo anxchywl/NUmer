@@ -21,8 +21,7 @@ Future<bool> confirmCommunityRules(
 }
 
 class _CommunityRulesRoute extends MaterialPageRoute<bool> {
-  _CommunityRulesRoute()
-    : super(builder: (_) => const CommunityRulesScreen(askToAccept: true));
+  _CommunityRulesRoute() : super(builder: (_) => const CommunityRulesScreen());
 
   @override
   bool get currentResult => false;

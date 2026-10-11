@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:numer_ui/numer_ui.dart';
+
+import '../tokens/numer_motion.dart';
 
 const _rise = Offset(0, 0.4);
 
 // a value at the end of its row, the next one rolls in over it
-class RollingText extends StatelessWidget {
-  const RollingText(this.text, {super.key, required this.style});
+class NumerRollingText extends StatelessWidget {
+  const NumerRollingText(this.text, {super.key, required this.style});
 
   final String text;
   final TextStyle style;

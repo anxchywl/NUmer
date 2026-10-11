@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart' hide group;
+import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/features/groups/groups.dart';
-import 'package:numer_app/shared/widgets/sheet_bar.dart';
 
 import 'groups_harness.dart';
 
@@ -19,7 +19,9 @@ final _create = find.descendant(
 );
 
 bool _isReady(WidgetTester tester) =>
-    tester.widget<SheetBarAction>(find.byType(SheetBarAction)).onPressed !=
+    tester
+        .widget<NumerSheetBarAction>(find.byType(NumerSheetBarAction))
+        .onPressed !=
     null;
 
 void main() {

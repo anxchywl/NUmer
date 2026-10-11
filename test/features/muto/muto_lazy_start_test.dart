@@ -13,7 +13,6 @@ import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/identity/module_session.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/campus/campus.dart';
-import 'package:numer_app/features/muto/muto.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
@@ -201,7 +200,6 @@ void main() {
     await _openMarketplace(tester);
     final feature = tester.widget<MutoFeature>(find.byType(MutoFeature));
     expect(feature.config.baseUri, _baseUrl);
-    expect(feature.chrome, MutoChrome.host);
     expect(feature.beforeFirstListing, isNotNull);
     expect(sessions, 1);
     expect(tokenCalls, greaterThan(0));
@@ -210,25 +208,17 @@ void main() {
       client.requests.first.headers['Authorization'],
       'Bearer account-token',
     );
-    expect(tester.widgetList<Tab>(find.byType(Tab)).map((tab) => tab.text), [
-      'Browse',
-      'Favorites',
-      'My listings',
-    ]);
-    expect(
-      find.descendant(
-        of: find.byType(ExcludeSemantics),
-        matching: find.byType(ListView),
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('Nothing here yet'), findsNothing);
+    for (final section in ['Browse', 'Saved', 'Mine']) {
+      expect(find.text(section), findsOneWidget);
+    }
+    expect(find.text('Nothing yet'), findsNothing);
 
     response.complete();
     await tester.pumpAndSettle();
-    expect(find.text('Nothing here yet'), findsOneWidget);
+    expect(find.text('Nothing yet'), findsOneWidget);
 
-    await tester.pageBack();
+    // the way back is in the feature's own header
+    Navigator.of(tester.element(find.byType(MutoFeature))).pop();
     await tester.pumpAndSettle();
     expect(find.byType(MutoFeature), findsNothing);
   });
@@ -260,44 +250,30 @@ void main() {
           .map((request) => request.headers['Authorization']),
       ['Bearer token', 'Bearer refreshed-token'],
     );
-    expect(find.text('Nothing here yet'), findsOneWidget);
+    expect(find.text('Nothing yet'), findsOneWidget);
   });
 
-  _testMarketplace(
-    'the menu displays the rules and only accepting lets users list',
-    (tester, client) async {
-      await _pumpCampus(tester);
-      await _openMarketplace(tester);
+  _testMarketplace('only accepting the rules lets a student list', (
+    tester,
+    client,
+  ) async {
+    await _pumpCampus(tester);
+    await _openMarketplace(tester);
 
-      await tester.tap(find.byTooltip('More'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Community rules'));
-      await tester.pumpAndSettle();
-      expect(find.byType(CommunityRulesScreen), findsOneWidget);
-      expect(find.text('Accept'), findsNothing);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
+    final newListing = find.byTooltip('New listing');
+    await tester.tap(newListing);
+    await tester.pumpAndSettle();
+    expect(find.text('Accept'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Description'), findsNothing);
 
-      await tester.tap(find.text('My listings'));
-      await tester.pumpAndSettle();
-      final newListing = find.widgetWithText(
-        FloatingActionButton,
-        'New listing',
-      );
-      await tester.tap(newListing);
-      await tester.pumpAndSettle();
-      expect(find.text('Accept'), findsOneWidget);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(find.text('Basics'), findsNothing);
-
-      await tester.tap(newListing);
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Accept'));
-      await tester.pumpAndSettle();
-      expect(find.text('Basics'), findsOneWidget);
-    },
-  );
+    await tester.tap(newListing);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Accept'));
+    await tester.pumpAndSettle();
+    expect(find.text('Description'), findsOneWidget);
+  });
 
   _testMarketplace('muto retries the first load and retains listings offline', (
     tester,
@@ -308,7 +284,7 @@ void main() {
     await _pumpCampus(tester);
     await _openMarketplace(tester);
 
-    expect(find.text('Could not load listings'), findsOneWidget);
+    expect(find.textContaining('No connection'), findsOneWidget);
     client.offline = false;
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
@@ -320,7 +296,7 @@ void main() {
         .onRefresh();
     await tester.pumpAndSettle();
     expect(find.text('Desk lamp'), findsOneWidget);
-    expect(find.text('Could not load listings'), findsNothing);
+    expect(find.textContaining('No connection'), findsNothing);
   });
 
   _testMarketplace(

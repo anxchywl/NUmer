@@ -10,7 +10,12 @@ import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
-const _reminderLead = Duration(minutes: 60);
+const _eveningHour = 18;
+const _morningHour = 9;
+const _lead = Duration(hours: 1);
+
+// a morning reminder closer to the start would only double the last one
+const _morningGap = Duration(hours: 2);
 
 class UpcomingEventsReminders implements EventsReminders, Listenable {
   UpcomingEventsReminders({
@@ -50,8 +55,7 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
 
   @override
   bool isSet(int eventId) =>
-      isAccountCurrent() &&
-      store.upcoming(uid).any((item) => item.id == _itemId(eventId));
+      isAccountCurrent() && store.contains(uid, _itemId(eventId));
 
   @override
   Future<void> set(EventReminder reminder) =>
@@ -92,29 +96,48 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
     );
     if (!isSet(reminder.eventId) || !remindersOn()) return;
 
-    final remindAt = start.subtract(_reminderLead);
-    if (!remindAt.isAfter(now())) {
-      if (wasSet) await store.cancelReminder(id);
-      return;
-    }
-
-    final time = DateFormat.Hm(l10n.localeName).format(start);
+    // an earlier start may have left some that no longer fit
+    if (wasSet) await store.cancelReminder(id);
     try {
-      await scheduleReminder(
-        id: UpcomingStore.notificationIdOf(id),
-        title: reminder.title,
-        body: l10n.eventsReminderBody(reminder.title, time),
-        whenLocal: remindAt,
-        payload: NotificationPayload(moduleRoute('events'), {
-          'eventToken': reminder.publicToken,
-          'uid': uid,
-        }),
-      );
+      for (final (slot, at) in _times(start).indexed) {
+        if (at.isAfter(now())) await _schedule(reminder, start, slot, at);
+      }
     } finally {
       // sign out or a settings change can cancel before scheduling finishes
       if (!isSet(reminder.eventId) || !remindersOn()) {
         await store.cancelReminder(id);
       }
     }
+  }
+
+  // an hour before, the evening before and that morning, all in local time
+  List<DateTime> _times(DateTime start) {
+    final morning = DateTime(start.year, start.month, start.day, _morningHour);
+    return [
+      start.subtract(_lead),
+      DateTime(start.year, start.month, start.day - 1, _eveningHour),
+      if (start.difference(morning) >= _morningGap) morning,
+    ];
+  }
+
+  Future<void> _schedule(
+    EventReminder reminder,
+    DateTime start,
+    int slot,
+    DateTime at,
+  ) {
+    final time = DateFormat.Hm(l10n.localeName).format(start);
+    return scheduleReminder(
+      id: UpcomingStore.notificationIdOf(_itemId(reminder.eventId), slot),
+      title: reminder.title,
+      body: at.day == start.day
+          ? l10n.eventsReminderBody(reminder.title, time)
+          : l10n.eventsReminderBodyTomorrow(reminder.title, time),
+      whenLocal: at,
+      payload: NotificationPayload(moduleRoute('events'), {
+        'eventToken': reminder.publicToken,
+        'uid': uid,
+      }),
+    );
   }
 }

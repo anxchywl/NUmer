@@ -7,7 +7,6 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/mode_switch.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 import 'package:numer_app/shared/widgets/spring_size.dart';
 
@@ -165,7 +164,7 @@ class _CourseTimerCardState extends State<CourseTimerCard>
 
   Widget _switch(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return ModeSwitch(
+    return NumerModeSwitch(
       labels: [l10n.timerTab, l10n.stopwatchTab, l10n.pomodoroTab],
       selected: _mode.index,
       onSelect: _select,

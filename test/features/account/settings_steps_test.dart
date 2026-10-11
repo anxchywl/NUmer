@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/account/monster/monster_index.dart';
@@ -9,9 +10,6 @@ import 'package:numer_app/features/account/widgets/settings/settings_hold_button
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/shared/widgets/color_swatches.dart';
 import 'package:numer_app/shared/widgets/custom_color_picker.dart';
-import 'package:numer_app/shared/widgets/form_field.dart';
-import 'package:numer_app/shared/widgets/mode_switch.dart';
-import 'package:numer_app/shared/widgets/sheet_bar.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../shared/sheet_focus_harness.dart';
@@ -73,12 +71,12 @@ void main() {
 
   testWidgets('a choice is made with one tap and closes', (tester) async {
     final state = await _open(tester, 'Progress bar');
-    expect(find.widgetWithText(SheetBar, 'Progress bar'), findsOneWidget);
+    expect(find.widgetWithText(NumerSheetBar, 'Progress bar'), findsOneWidget);
 
     await _tap(tester, find.text('Day goal'));
 
     expect(state.views, [ProgressView.day]);
-    expect(find.byType(SheetBar), findsNothing);
+    expect(find.byType(NumerSheetBar), findsNothing);
     expect(find.text('Day goal'), findsOneWidget);
   });
 
@@ -99,8 +97,8 @@ void main() {
   testWidgets('the profile fields say inside what to enter', (tester) async {
     await _open(tester, 'Aru Bek');
 
-    expect(find.byType(LabeledTextField), findsNWidgets(4));
-    expect(find.byType(FormLabel), findsNothing);
+    expect(find.byType(NumerFormField), findsNWidgets(4));
+    expect(find.byType(NumerFormLabel), findsNothing);
     expect(find.textContaining('/30'), findsNothing);
     for (final hint in [
       'Name',
@@ -117,8 +115,9 @@ void main() {
   ) async {
     stopMotion(tester);
     await _open(tester, 'Aru Bek');
-    bool isShown() =>
-        tester.widget<SheetBarAction>(find.byType(SheetBarAction)).isShown;
+    bool isShown() => tester
+        .widget<NumerSheetBarAction>(find.byType(NumerSheetBarAction))
+        .isShown;
     final name = find.byType(TextFormField).first;
     expect(isShown(), isFalse);
 
@@ -155,7 +154,7 @@ void main() {
     await _tap(tester, find.bySemanticsLabel('Custom color'));
     expect(state.accents, isEmpty);
 
-    expect(find.byType(ModeSwitch), findsNothing);
+    expect(find.byType(NumerModeSwitch), findsNothing);
     await tester.tapAt(tester.getCenter(find.byType(CustomColorPicker)));
     await tester.pump();
     await tester.tapAt(const Offset(195, 5));
@@ -213,7 +212,7 @@ void main() {
       state.saved.single,
       containsPair('avatar', greaterThanOrEqualTo(monsterOffset)),
     );
-    expect(find.byType(SheetBar), findsNothing);
+    expect(find.byType(NumerSheetBar), findsNothing);
   });
 
   testWidgets('typing in the profile leaves one field and done', (

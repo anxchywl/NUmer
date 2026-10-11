@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
-import 'package:numer_app/shared/widgets/spring_value.dart';
-
 import 'settings_step.dart';
 
 const _rowHeight = 56.0;
@@ -43,7 +41,7 @@ class ChoiceStep<T> extends StatelessWidget {
               spacing: NumerSpace.md,
               children: [
                 Expanded(child: Text(label, style: context.text.itemStrong)),
-                SpringValue(
+                NumerSpringValue(
                   value: value == selected ? 1 : 0,
                   builder: (context, scale) => Transform.scale(
                     scale: scale,

@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:numer_ui/numer_ui.dart';
 
-import 'package:numer_app/l10n/app_localizations.dart';
+import '../tokens/numer_motion.dart';
+import '../tokens/numer_text.dart';
+import '../tokens/numer_tile_text.dart';
+import 'numer_button_child.dart';
+import 'numer_icon_action.dart';
 
 const _target = 48.0;
 const _iconSize = 28.0;
 const _disabledAlpha = 0.38;
 
 // the top of one step in a sheet, a centred title between its actions
-class SheetBar extends StatelessWidget {
-  const SheetBar({
+class NumerSheetBar extends StatelessWidget {
+  const NumerSheetBar({
     super.key,
     required this.title,
     this.onBack,
@@ -24,7 +27,7 @@ class SheetBar extends StatelessWidget {
 
   // false on the first step of a sheet
   final bool hasBack;
-  final List<SheetBarAction> actions;
+  final List<NumerSheetBarAction> actions;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +54,7 @@ class SheetBar extends StatelessWidget {
           if (hasBack)
             PositionedDirectional(
               start: -(_target - _iconSize) / 2,
-              child: SheetBarAction(
+              child: NumerSheetBarAction(
                 icon: Icons.arrow_back_rounded,
                 tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 onPressed: onBack,
@@ -67,14 +70,15 @@ class SheetBar extends StatelessWidget {
   }
 }
 
-class SheetBarAction extends StatelessWidget {
-  const SheetBarAction({
+class NumerSheetBarAction extends StatelessWidget {
+  const NumerSheetBarAction({
     super.key,
     required this.icon,
     required this.tooltip,
     required this.onPressed,
     this.isDestructive = false,
     this.isLoading = false,
+    this.loadingHint = '',
     this.isShown = true,
   });
 
@@ -83,6 +87,7 @@ class SheetBarAction extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool isDestructive;
   final bool isLoading;
+  final String loadingHint;
 
   // away it keeps its room, so it fades in where it stands
   final bool isShown;
@@ -98,8 +103,7 @@ class SheetBarAction extends StatelessWidget {
           child: NumerButtonChild(
             label: '',
             loading: true,
-            loadingHint:
-                '$tooltip, ${AppLocalizations.of(context)!.loadingHint}',
+            loadingHint: '$tooltip, $loadingHint',
           ),
         ),
       );

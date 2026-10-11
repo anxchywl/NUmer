@@ -4,8 +4,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
-import 'package:numer_app/shared/widgets/spring_value.dart';
-
 import 'habit_colors.dart';
 
 const _finish = Duration(milliseconds: 620);
@@ -73,7 +71,7 @@ class _HabitRingState extends State<HabitRing>
       dimension: widget.size,
       child: widget.isHeld
           ? _paint(context, share)
-          : SpringValue(
+          : NumerSpringValue(
               value: share,
               spring: NumerSpring.reflow,
               builder: _paint,

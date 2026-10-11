@@ -10,8 +10,6 @@ import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/day_watch.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/swipe_row.dart';
-import 'package:numer_app/shared/widgets/word_choice.dart';
 
 import '../board/habit_feed.dart';
 import '../calendar/habit_day_cell.dart';
@@ -125,14 +123,14 @@ class _HabitCalendarSheetState extends State<HabitCalendarSheet> with DayWatch {
 
   Widget _chooser(BuildContext context, Habit chosen) {
     final scheme = Theme.of(context).colorScheme;
-    return SwipeRow(
+    return NumerSwipeRow(
       side: habitSheetSide,
       isCentred: true,
       selected: _habits.indexOf(chosen),
       spacing: NumerSpace.sm,
       children: [
         for (final habit in _habits)
-          WordChoice(
+          NumerWordChoice(
             label: habit.name,
             isSelected: habit.id == chosen.id,
             color: habitInk(scheme, habit.color),

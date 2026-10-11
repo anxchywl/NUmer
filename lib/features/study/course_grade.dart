@@ -3,7 +3,6 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/sheet_bar.dart';
 
 import 'course_letter.dart';
 
@@ -91,7 +90,7 @@ class GradeLetters extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: NumerSpace.lg,
       children: [
-        SheetBar(title: l10n.courseFinalGrade, onBack: onBack),
+        NumerSheetBar(title: l10n.courseFinalGrade, onBack: onBack),
         _grid(context, l10n, [
           for (final grade in grades)
             if (grade.points != null) grade,

@@ -7,7 +7,6 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/mode_switch.dart';
 import 'package:numer_app/features/auth/data/auth_service.dart';
 import 'package:numer_app/shared/widgets/sheet_focus.dart';
 
@@ -147,7 +146,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.stretch,
                                     children: [
-                                      ModeSwitch(
+                                      NumerModeSwitch(
                                         labels: [
                                           AppLocalizations.of(context)!.signIn,
                                           AppLocalizations.of(

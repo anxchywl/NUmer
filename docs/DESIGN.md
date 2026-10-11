@@ -263,11 +263,16 @@ Every tab root uses `NumerShellHeader`, a sliver on `surface` with 18 side paddi
 
 ### 3.3 Pushed screens and modules
 
-- A pushed screen is a `ScrollPage`: back arrow, title, at most two icon actions, and all of it
+- A pushed screen is a `NumerScrollPage`: back arrow, title, at most two icon actions, and all of it
   scrolls away with the page. Only a module keeps a fixed bar, over its own sections.
+- Search in such a header is `NumerSearch`: the field grows out of the search icon over the title
+  and the other actions, the content fades to the results, and the back arrow alone closes it.
+  There is no cross.
 - Every pushed screen covers the tab bar (it is pushed on the root navigator). There is never
   a second bottom bar.
-- A module opens as a pushed screen wrapped in `NumerModuleScaffold`:
+- A module opens as a pushed screen wrapped in `NumerModuleScaffold`. A feature with its own header
+  that scrolls away and its own back arrow uses `NumerModuleScaffold.bare`, which adds no bar
+  (Marketplace). Otherwise:
   - app bar as above, title = the module name;
   - optional sections as a text-only Material `TabBar` under the app bar (at most four tabs,
     indicator `primary`, labels in sentence case). This replaces any bottom bar the module
@@ -411,7 +416,7 @@ Plain rows on the background, no panels and no dividers between them. Side paddi
 Home.
 
 ```
-NumerShellHeader   title: the semester as a TitleButton, "Study" before there is one
+NumerShellHeader   title: the semester as a NumerTitleButton, "Study" before there is one
                    actions: Statistics (Icons.bar_chart_rounded), add course, avatar
 [ActiveSessionBar]                   a tap opens the course sheet
 
@@ -423,7 +428,7 @@ Row per other study module           bottom of the list, text at 18 like the res
 - **Sections** stand on the background without panels and dividers. GPA is a
   figure, not a button. A section without data is not there: GPA needs a course with a
   grade record.
-- **Title that opens something** (`TitleButton`): a small accent arrow down beside the words, turned
+- **Title that opens something** (`NumerTitleButton`): a small accent arrow down beside the words, turned
   up while open, or one to the right (`leadsAway`) that moves a little under the finger when the title
   leads to a page. No line and no background. The semester turns, the group in Groups leads away.
 - **Semester chooser**: a tap on the title dims the page and unfolds a line with the GPA of every
@@ -471,7 +476,7 @@ course with a grade record keeps at least one credit. Add course has the name, t
 colours and the credits, from 6 and at least 1. A check adds it.
 The colours are one row to swipe that ends with the circle of every hue.
 
-**Statistics** (pushed, turns into History and back): week, month or year on the `ModeSwitch`
+**Statistics** (pushed, turns into History and back): week, month or year on the `NumerModeSwitch`
 of the timer card, with its dates ("21 - 27 Dec", "December 2026", "2026") and steps back and forward; the total, one line that compares it with the
 period before and stays empty for the first one, bars and the courses as bars in their colour. Touching a column, or sliding over
 them, shows its day or month in place of the period: its name and time above, its courses below,
@@ -518,7 +523,7 @@ A pushed screen opened from the avatar.
 Title                                       actions: sign out, an icon
 Avatar 104 with the streak, name, email     opens the profile
 
-Panel  Appearance, Language, Week starts on, Progress bar, Notifications
+Panel  Appearance, Tabs, Marketplace, Language, Week starts on, Progress bar, Notifications
 Panel  Export to calendar, Contact support, Privacy policy
 
 Delete account
@@ -531,7 +536,7 @@ Version
 - Each row opens one pop-up. Everything further happens inside it: a step takes the place of the
   one before and has a back arrow, no second pop-up opens over it.
 - **Profile**: the avatar with "Generate" ([5.11](#511-avatar)), then the four fields
-  (`LabeledTextField` without a label, [5.5](#55-inputs-and-choices)). The check in the header saves
+  (`NumerFormField` without a label, [5.5](#55-inputs-and-choices)). The check in the header saves
   and is there only while something differs from what is saved.
 - **Appearance**: the theme as underlined words, then twelve accent colours in one line that runs
   past the edge and ends with any colour (`ColorSwatches`). The accent changes the app at once. Under them a switch
@@ -541,6 +546,11 @@ Version
   dragged along the bar, or down into the bucket under it, which hides it; dragged back it returns.
   The others make room at once. Three tabs always stay and five are the most: a tab that would break
   this goes back to its place. Every drag has a semantics action.
+- **Marketplace** (`MarketplaceStep`), only while the module is shown: the fields of a form
+  ([5.5](#55-inputs-and-choices)) for Telegram and phone, the switches, then rows for blocked sellers
+  and the community rules, each a step with a back arrow that keeps what was typed. The value names
+  the first open contact and counts the rest ("Telegram +1"), or says "Add contacts". It is the last
+  one this device saw; Settings asks the server nothing until the row is opened.
 - **Contact support** opens a mail to the address. A phone without a mail app shows the address in a
   pop-up instead, a tap copies it. A link that does not open says nothing.
 - **Language, week start, progress bar** (`ChoiceStep`): the choices under each other with a check
@@ -553,7 +563,7 @@ Version
 ### 4.6 Groups
 
 ```
-NumerShellHeader   title: the group as a TitleButton, opens Manage group
+NumerShellHeader   title: the group as a NumerTitleButton, opens Manage group
                    actions: invite, avatar
 
 Today, Week, Month with the dates under it
@@ -585,7 +595,7 @@ Row per member     place, avatar, name, time, finger
 - The member sheet has the avatar, name, major, goal and contact, then the total and a bar per
   course.
 - Manage group is a pushed page with its labels in `primary`. A check in the bar saves and is only there while something changed. The counters of the name
-  and description stand beside their labels, visibility is a `ModeSwitch` under "Settings", and an icon beside
+  and description stand beside their labels, visibility is a `NumerModeSwitch` under "Settings", and an icon beside
   "Members" invites. The owner has three switches under the visibility: "Admins can edit the group",
   "Members can invite" while it is private, and "Nudges". Members are rows without a background, with
   the role and a small down arrow at the end of those you may change. Holding or tapping one
@@ -677,7 +687,8 @@ Two kinds only.
 
 - Soft: the main action is a pill of `primaryContainer` with `onPrimaryContainer`, 52 high; a
   text button is words in `onSurfaceVariant`, 48 high. Disabled fades both to 38%. A press
-  shrinks the whole button and springs back.
+  shrinks the whole button and springs back. An answer that stays given fills with `primary`
+  (`NumerTheme.chosen`).
 - The label is in sentence case and starts with a verb.
 - Full width at the bottom of sheets and forms; intrinsic width inline.
 - Destructive: `NumerTheme.destructive`, `error` words on `error` at 12%, only inside a
@@ -695,23 +706,26 @@ Two kinds only.
   the floating label inside the fill (never across its top edge). No visible border at rest; a
   2 pt `primary` border only when focused, a 2 pt `error` border in the error state. Helper
   and error text below in `meta` (`error` colour for errors).
-- Text field of a form (Create group, Manage group, Profile): `LabeledTextField` from `lib/shared/`.
+- Text field of a form (Create group, Manage group, Profile): `NumerFormField`.
   The label in `primary` over the field with the used and allowed length beside it, a short hint
   inside, fill `surface` on a sheet. In Profile the hint alone names the field. A step with one field (find a group, delete account) takes the
   same fill and text without the label, its title says what to enter.
-- A choice among 2 to 4 modes: `ModeSwitch`. Words with equal gaps, 48 high, the chosen one in
+- A choice among 2 to 4 modes: `NumerModeSwitch`. Words with equal gaps, 48 high, the chosen one in
   `primary` with a short line (24 by 3) that slides under it. No background, border or icon, and
   never Material's `SegmentedButton`.
 - Choices that wrap or allow several (habit days, courses, categories): `HabitChoice`, the same
   words with a line under each chosen one, for a course in its colour and without a dot. A
   course not chosen yet shows a stub of its line, and the stubs stretch once, one after
   another, when the row appears. Courses sit in one swipable row, right of their title.
-- A second choice under a `ModeSwitch`: one word between two `primary` arrows that turn it
+- A second choice under a `NumerModeSwitch`: one word between two `primary` arrows that turn it
   (`HabitPeriodTurner`), without a background or line. Two rows of underlined modes never stack.
 - A choice among more options: a row showing the current value that opens a sheet with a
   list.
 - Never `ChoiceChip`, `FilterChip`, `InputChip`, `ActionChip` or `Chip`.
-- On and off: `Switch` as the trailing of a row.
+- On and off: `Switch` as the trailing of a row. A reminder is a `NumerBell` instead: outlined
+  in `onSurface` while off, filled in `primary` while on, and it rings once when turned on.
+- Something was sent or booked: the pop-up turns into one word under a `NumerDrawnCheck`, a check
+  that draws itself, and closes by itself.
 - `NumerOtpField`: six boxes (48 wide, 56 high, radius `md`, fill
   `surfaceContainerHighest`, digit in `sectionTitle`) drawn over one hidden `TextField`
   with `AutofillHints.oneTimeCode`, a digits-only formatter capped at 6, numeric keyboard.
@@ -722,7 +736,7 @@ Two kinds only.
 ### 5.6 Floating action
 
 At most one per screen: `FloatingActionButton.extended`, elevation 0, fill
-`primaryContainer`, an icon and a verb label ("New listing"). Bottom right. It hides on
+`primaryContainer`, an icon and a verb label ("New event"). Bottom right. It hides on
 scroll down and returns on scroll up. Identical on iOS and Android. It replaces the glass
 action pills.
 
@@ -740,7 +754,7 @@ cap; pass `scrolls: true` when its content is a plain column. Never call
 `showModalBottomSheet` directly.
 
 A sheet or bubble has no close cross. A swipe down or a tap outside closes it, from any
-step (`SheetStepsScope`), while back goes one step back. A cross stays only
+step (`NumerSheetStepsScope`), while back goes one step back. A cross stays only
 where it clears or removes something, such as search text or a photo.
 
 `showNumerConfirm`: a centred one-sentence title, at most one sentence of `body`, a primary or
@@ -1115,7 +1129,6 @@ Material equivalent and no call site is deleted.
 | `AppProgressBar`, `AppStepProgress` | `LinearProgressIndicator` with `primary` on `surfaceContainerHighest`, radius `full` |
 | `AppAppBar`, `AppSimpleAppBar`, `AppSliverAppBar` | the app bars of section 3, keeping `toolbarHeight` |
 | `AppMenu` | Material `MenuAnchor` with the sheet background role |
-| `AppCalendar`, `AppCalendarEvent` | stay in the Events package, restyled with tokens |
 | `AppOtpField` | `NumerOtpField` |
 | bank, user and job cards, premium dialog, level ring, reward toasts, password and phone fields | deleted |
 
@@ -1124,9 +1137,9 @@ Material equivalent and no call site is deleted.
 | Module | Specific changes |
 |---|---|
 | Gradus | only its grade scale and syllabus reader are used; the screens are NUmer's own (section 4) |
-| Clavis | its nested navigator stays inside `NumerModuleScaffold` titled "Piano room"; week switcher uses icon buttons with tooltips; slots are rows, a free slot's action is a text button "Book"; a made booking gives a light haptic and writes an "Upcoming" item |
-| Events | its bottom bar is replaced by tabs "Events", "My requests", and for coordinators "Requests" and "Analytics"; category and sort filters become rows that open sheets; strings move to ARB with key parity; the session-expired text names NUmer and is localised |
-| Muto | its bottom bar is replaced by tabs "Browse", "Favorites", "My listings", and for operators "Reports"; "New listing" is the floating action; listing photos may use the two-column grid; contact channels are rows with a generic icon and the channel name; block and report are rows in the seller and listing menus |
+| Clavis | opens in `NumerModuleScaffold.bare` with its own scrolling header; "This week" and "Next week" are a mode switch, a sideways swipe turns them too; the whole week is one grid of 13 hours by 7 days with cells 39 high, below the 48 pt target so that it fits one screen: free `primaryContainer`, yours `primary`, picked `primary` with a check, taken a short dash, closed `surfaceContainerLow`; what is booked of the weekly limit, or when booking opens, stands in one line under the grid; picked hours raise one button at the bottom ("Book Thu, 14:00", "Book 2 hours"); a tap on your hour opens a pop-up with "Release", which turns into "Released" and closes; a `NumerBell` in the upper right corner turns the weekly reminder on; a made booking gives a light haptic and writes an "Upcoming" item |
+| Events | opens in `NumerModuleScaffold.bare` with its own scrolling header; the title opens a menu over the dimmed page: Upcoming, Past, My events, and for coordinators Requests and Analytics; a strip of 14 days filters the list, a second tap on the chosen day shows all; a calendar with a check leaves only the events you go to, the past ones under "Past"; events stand under their day with the time on the left and the picture on the right, nothing in its place without one; search grows over the header and brings the categories as an underline chooser; an event opens as a pop-up with its month and day on the left and the rest in one column beside it, its button "I'm going" fills with `primary` as "Going" and a second tap takes it back; a new event is one pop-up of three steps whose date and time are picked in place; Requests and Analytics keep their earlier screens |
+| Muto | opens in `NumerModuleScaffold.bare` with its own scrolling header; sections "Browse", "Saved", "Mine", which fade one into the next while search and filter fade out of the header, and for operators "Reports"; listings are a two-column photo grid; a new listing is one pop-up; the seller's contacts, blocked sellers and the community rules are in Settings (section 4.5); report and block are behind a tap on the seller |
 
 ---
 

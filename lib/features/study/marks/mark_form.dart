@@ -4,7 +4,6 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/sheet_bar.dart';
 
 import 'work_format.dart';
 
@@ -86,11 +85,11 @@ class _MarkFormState extends State<MarkForm> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SheetBar(
+        NumerSheetBar(
           title: widget.item.name,
           onBack: widget.isSaving ? null : widget.onBack,
           actions: [
-            SheetBarAction(
+            NumerSheetBarAction(
               icon: Icons.edit_outlined,
               tooltip: l10n.edit,
               onPressed: widget.isSaving ? null : widget.onEdit,

@@ -123,4 +123,40 @@ void main() {
     );
     semantics.dispose();
   });
+
+  testWidgets('a given answer fills with the accent', (tester) async {
+    final theme = NumerTheme.build(
+      seed: NumerColors.light.gold,
+      brightness: Brightness.light,
+    );
+    Color? fill() {
+      final box = tester.widget<AnimatedContainer>(
+        find.descendant(
+          of: find.byType(FilledButton),
+          matching: find.byType(AnimatedContainer),
+        ),
+      );
+      return (box.decoration as BoxDecoration?)?.color;
+    }
+
+    for (final isChosen in [false, true]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: FilledButton(
+            style: isChosen ? NumerTheme.chosen(theme.colorScheme) : null,
+            onPressed: () {},
+            child: const Text('Going'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        fill(),
+        isChosen
+            ? theme.colorScheme.primary
+            : theme.colorScheme.primaryContainer,
+      );
+    }
+  });
 }

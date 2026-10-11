@@ -3,7 +3,6 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/sheet_bar.dart';
 
 import 'work_format.dart';
 import 'work_row.dart';
@@ -37,11 +36,11 @@ class SyllabusReview extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SheetBar(
+        NumerSheetBar(
           title: l10n.workTitle,
           onBack: isSaving ? null : onBack,
           actions: [
-            SheetBarAction(
+            NumerSheetBarAction(
               icon: Icons.check_rounded,
               tooltip: l10n.save,
               onPressed: canSave ? onSave : null,

@@ -8,7 +8,6 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/custom_color_picker.dart';
-import 'package:numer_app/shared/widgets/sheet_steps_scope.dart';
 
 import '../data/habit_service.dart';
 import '../models/habit_category.dart';
@@ -141,7 +140,7 @@ abstract class HabitFormSheetState<T extends StatefulWidget> extends State<T> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return SheetStepsScope(
+    return NumerSheetStepsScope(
       onBack: step == HabitStep.main ? onMainBack : () => go(before),
       isBusy: isSaving,
       child: HabitSheetFrame(

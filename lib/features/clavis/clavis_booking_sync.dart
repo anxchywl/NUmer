@@ -8,6 +8,7 @@ import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 
 const _reminderLead = Duration(minutes: 30);
+const _eveningHour = 18;
 
 // callbacks can arrive after the module closed, so each one checks the account
 class ClavisBookingSync {
@@ -18,6 +19,7 @@ class ClavisBookingSync {
     required this.store,
     required this.title,
     required this.reminderBody,
+    required this.eveningBody,
     required this.localeName,
     required this.reportError,
     this.scheduleReminder = Notifs.scheduleOnce,
@@ -30,6 +32,7 @@ class ClavisBookingSync {
   final UpcomingStore store;
   final String title;
   final String Function(String time) reminderBody;
+  final String Function(String time) eveningBody;
   final String localeName;
   final void Function(Object error, StackTrace stack) reportError;
   final Future<void> Function({
@@ -79,21 +82,32 @@ class ClavisBookingSync {
         route: '/module/clavis',
       ),
     );
-    final remindAt = start.subtract(_reminderLead);
-    if (!remindAt.isAfter(now()) || !_isWanted(id) || !remindersOn()) return;
-    await scheduleReminder(
-      id: UpcomingStore.notificationIdOf(id),
-      title: title,
-      body: reminderBody(DateFormat.Hm(localeName).format(start)),
-      whenLocal: remindAt,
-      payload: NotificationPayload(moduleRoute('clavis'), {'uid': uid}),
+    final time = DateFormat.Hm(localeName).format(start);
+    final evening = DateTime(
+      start.year,
+      start.month,
+      start.day - 1,
+      _eveningHour,
     );
+    await _remind(id, 0, start.subtract(_reminderLead), reminderBody(time));
+    await _remind(id, 1, evening, eveningBody(time));
     // a release, sign out or settings change can cancel before scheduling finishes
     if (!_isWanted(id)) {
       await store.remove(uid, id);
     } else if (!remindersOn()) {
       await store.cancelReminder(id);
     }
+  }
+
+  Future<void> _remind(String id, int slot, DateTime at, String body) async {
+    if (!at.isAfter(now()) || !_isWanted(id) || !remindersOn()) return;
+    await scheduleReminder(
+      id: UpcomingStore.notificationIdOf(id, slot),
+      title: title,
+      body: body,
+      whenLocal: at,
+      payload: NotificationPayload(moduleRoute('clavis'), {'uid': uid}),
+    );
   }
 
   bool _isWanted(String id) =>

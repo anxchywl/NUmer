@@ -5,8 +5,6 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/sheet_morph.dart';
-import 'package:numer_app/shared/widgets/title_button.dart';
 
 import 'semester_actions.dart';
 import 'semester_line.dart';
@@ -38,7 +36,7 @@ class SemesterTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return TitleButton(
+    return NumerTitleButton(
       label: switch (semester) {
         null => l10n.navStudy,
         final semester => semesterTitle(l10n, semester),
@@ -213,7 +211,7 @@ class _ChooserState extends State<_Chooser> {
                 child: FadeTransition(
                   opacity: _shown,
                   // the page above gives no height, the panel is as tall as its content
-                  child: SheetMorph(child: _isAdding ? _form() : _line()),
+                  child: NumerStepMorph(child: _isAdding ? _form() : _line()),
                 ),
               ),
             ),

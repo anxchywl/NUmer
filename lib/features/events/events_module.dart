@@ -5,7 +5,6 @@ import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'events_module_body.dart';
-import 'events_telegram_menu.dart';
 
 const ModuleDescriptor eventsModule = ModuleDescriptor(
   id: 'events',
@@ -22,11 +21,11 @@ String eventsTitle(AppLocalizations l10n) => l10n.moduleEventsTitle;
 
 String eventsSubtitle(AppLocalizations l10n) => l10n.moduleEventsSubtitle;
 
+// the feature brings its header and the way back
 NumerModuleScaffold buildEventsModule(
   BuildContext context, {
   String? initialEventToken,
-}) => NumerModuleScaffold(
+}) => NumerModuleScaffold.bare(
   title: eventsTitle(AppLocalizations.of(context)!),
-  actions: const [EventsTelegramMenu()],
   body: EventsModuleBody(initialEventToken: initialEventToken),
 );

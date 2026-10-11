@@ -165,6 +165,41 @@ class Notifs {
     );
   }
 
+  // utc keeps the hour of a fixed zone when the device zone changes its clock
+  static Future<void> scheduleWeekly({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime first,
+    NotificationPayload? payload,
+  }) async {
+    await init();
+    await _plugin.zonedSchedule(
+      id: id & 0x7FFFFFFF,
+      title: title,
+      body: body,
+      scheduledDate: tz.TZDateTime.from(first, tz.UTC),
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channelId,
+          _channelName,
+          channelDescription: _channelDescription,
+          importance: Importance.max,
+          priority: Priority.max,
+          category: AndroidNotificationCategory.reminder,
+        ),
+        iOS: DarwinNotificationDetails(
+          presentAlert: true,
+          presentBadge: true,
+          presentSound: true,
+        ),
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+      payload: payload?.encode(),
+    );
+  }
+
   static Future<void> scheduleDaily({
     required int id,
     required String title,

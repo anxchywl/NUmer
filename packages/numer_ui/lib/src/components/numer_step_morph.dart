@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:numer_ui/numer_ui.dart';
+
+import '../tokens/numer_motion.dart';
 
 // one sheet that turns into another in place, the height follows
-class SheetMorph extends StatelessWidget {
-  const SheetMorph({super.key, this.hasSize = true, required this.child});
+class NumerStepMorph extends StatelessWidget {
+  const NumerStepMorph({super.key, this.hasSize = true, required this.child});
 
   // false inside another one, which already follows the height
   final bool hasSize;

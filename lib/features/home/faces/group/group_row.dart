@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/spring_value.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import '../face_text.dart';
@@ -120,7 +119,7 @@ class _Mate extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              SpringValue(
+              NumerSpringValue(
                 value: share,
                 builder: (_, value) => Align(
                   alignment: Alignment.bottomCenter,

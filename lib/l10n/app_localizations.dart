@@ -4258,6 +4258,18 @@ abstract class AppLocalizations {
   /// **'Book the practice room'**
   String get moduleClavisSubtitle;
 
+  /// No description provided for @clavisOpeningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking for next week is open.'**
+  String get clavisOpeningBody;
+
+  /// No description provided for @clavisReminderBodyTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Your piano room booking is tomorrow at {time}.'**
+  String clavisReminderBodyTomorrow(String time);
+
   /// No description provided for @clavisReminderBody.
   ///
   /// In en, this message translates to:
@@ -4324,6 +4336,12 @@ abstract class AppLocalizations {
   /// **'{title} starts at {time}.'**
   String eventsReminderBody(String title, String time);
 
+  /// No description provided for @eventsReminderBodyTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} starts tomorrow at {time}.'**
+  String eventsReminderBodyTomorrow(String title, String time);
+
   /// No description provided for @communityRulesTitle.
   ///
   /// In en, this message translates to:
@@ -4363,7 +4381,7 @@ abstract class AppLocalizations {
   /// No description provided for @communityRulesFooter.
   ///
   /// In en, this message translates to:
-  /// **'We remove listings that break these rules and may suspend accounts. Report a listing from its menu.'**
+  /// **'We remove listings that break these rules and may suspend accounts. Tap the seller to report a listing.'**
   String get communityRulesFooter;
 
   /// No description provided for @communityRulesAccept.
@@ -4372,11 +4390,41 @@ abstract class AppLocalizations {
   /// **'Accept'**
   String get communityRulesAccept;
 
-  /// No description provided for @mutoCommunityRules.
+  /// No description provided for @mutoAddContacts.
   ///
   /// In en, this message translates to:
-  /// **'Community rules'**
-  String get mutoCommunityRules;
+  /// **'Add contacts'**
+  String get mutoAddContacts;
+
+  /// No description provided for @mutoContactCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls'**
+  String get mutoContactCalls;
+
+  /// No description provided for @mutoContactEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get mutoContactEmail;
+
+  /// No description provided for @mutoBlockedSellers.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked sellers'**
+  String get mutoBlockedSellers;
+
+  /// No description provided for @mutoContactsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your contacts.'**
+  String get mutoContactsLoadFailed;
+
+  /// No description provided for @mutoContactsSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Try again.'**
+  String get mutoContactsSaveFailed;
 
   /// No description provided for @termsTitle.
   ///

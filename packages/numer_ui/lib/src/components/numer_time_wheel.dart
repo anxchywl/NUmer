@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:numer_ui/numer_ui.dart';
+import '../tokens/numer_text.dart';
+import '../tokens/numer_tile_text.dart';
 
 const _row = 44.0;
 const _rows = 3;
 const _width = 76.0;
 
 // a time of day on two wheels, in minutes since midnight
-class TimeWheel extends StatefulWidget {
-  const TimeWheel({
+class NumerTimeWheel extends StatefulWidget {
+  const NumerTimeWheel({
     super.key,
     required this.minutes,
     required this.onChanged,
@@ -22,10 +23,10 @@ class TimeWheel extends StatefulWidget {
   final String minutesLabel;
 
   @override
-  State<TimeWheel> createState() => _TimeWheelState();
+  State<NumerTimeWheel> createState() => _NumerTimeWheelState();
 }
 
-class _TimeWheelState extends State<TimeWheel> {
+class _NumerTimeWheelState extends State<NumerTimeWheel> {
   late int _hour = widget.minutes ~/ 60;
   late int _minute = widget.minutes % 60;
   late final _hours = FixedExtentScrollController(initialItem: _hour);

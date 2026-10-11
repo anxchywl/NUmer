@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:numer_ui/numer_ui.dart';
+
+import '../tokens/numer_space.dart';
+import 'numer_sheet_scroll.dart';
 
 // a sheet that brings its own title, all of it scrolls above the keyboard
-class SheetFrame extends StatelessWidget {
-  const SheetFrame({super.key, required this.child});
+class NumerSheetFrame extends StatelessWidget {
+  const NumerSheetFrame({super.key, required this.child});
 
   final Widget child;
 

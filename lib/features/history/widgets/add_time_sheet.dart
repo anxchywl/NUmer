@@ -14,10 +14,6 @@ import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
-import 'package:numer_app/shared/widgets/time_wheel.dart';
-import 'package:numer_app/shared/widgets/sheet_bar.dart';
-import 'package:numer_app/shared/widgets/sheet_frame.dart';
-import 'package:numer_app/shared/widgets/sheet_steps_scope.dart';
 
 import '../session_dates.dart';
 import 'course_cards.dart';
@@ -155,10 +151,10 @@ class _AddTimeSheetState extends State<AddTimeSheet> {
         courses.where((course) => course.id == _courseId).firstOrNull ??
         courses.firstOrNull;
     final isFocused = _open != null;
-    return SheetStepsScope(
+    return NumerSheetStepsScope(
       onBack: isFocused ? _close : null,
       isBusy: _isSaving,
-      child: SheetFrame(
+      child: NumerSheetFrame(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -167,7 +163,7 @@ class _AddTimeSheetState extends State<AddTimeSheet> {
               hidden: isFocused,
               child: Padding(
                 padding: const EdgeInsets.only(bottom: NumerSpace.sm),
-                child: SheetBar(title: l10n.addTime, hasBack: false),
+                child: NumerSheetBar(title: l10n.addTime, hasBack: false),
               ),
             ),
             for (final part in _Open.values) _part(l10n, part),
@@ -263,10 +259,12 @@ class _AddTimeSheetState extends State<AddTimeSheet> {
     );
   }
 
-  Widget _wheel(AppLocalizations l10n, {required bool isStart}) => TimeWheel(
-    minutes: isStart ? _start : _end,
-    hoursLabel: l10n.sessionHours,
-    minutesLabel: l10n.sessionMinutes,
-    onChanged: (next) => setState(() => isStart ? _start = next : _end = next),
-  );
+  Widget _wheel(AppLocalizations l10n, {required bool isStart}) =>
+      NumerTimeWheel(
+        minutes: isStart ? _start : _end,
+        hoursLabel: l10n.sessionHours,
+        minutesLabel: l10n.sessionMinutes,
+        onChanged: (next) =>
+            setState(() => isStart ? _start = next : _end = next),
+      );
 }

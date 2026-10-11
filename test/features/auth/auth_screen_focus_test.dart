@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/auth/auth.dart';
-import 'package:numer_app/shared/widgets/mode_switch.dart';
 import 'package:provider/provider.dart';
 
 import '../../shared/sheet_focus_harness.dart';
@@ -51,7 +51,7 @@ void main() {
     await typeIn(tester, fieldLabeled('Email address'));
 
     expect(find.byType(TextField), findsOneWidget);
-    expect(find.byType(ModeSwitch), findsNothing);
+    expect(find.byType(NumerModeSwitch), findsNothing);
     expect(find.text('NUmer'), findsNothing);
     expectAboveKeyboard(tester, find.widgetWithText(FilledButton, 'Done'));
     // a password manager fills both at once
@@ -64,7 +64,7 @@ void main() {
 
     await tapDone(tester);
     expect(find.byType(TextField), findsNWidgets(2));
-    expect(find.byType(ModeSwitch), findsOneWidget);
+    expect(find.byType(NumerModeSwitch), findsOneWidget);
   });
 
   testWidgets('registering goes through its fields one by one', (tester) async {

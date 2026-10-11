@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/spring_value.dart';
 
 import '../models/active_session_info.dart';
 import '../models/session_clock.dart';
@@ -72,7 +71,7 @@ class _ActiveSessionBarState extends State<ActiveSessionBar> {
   }
 
   @override
-  Widget build(BuildContext context) => SpringValue(
+  Widget build(BuildContext context) => NumerSpringValue(
     value: _isRunning ? 1 : 0,
     spring: NumerSpring.reflow,
     builder: (context, shown) {

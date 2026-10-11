@@ -2,11 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/form_field.dart';
-import 'package:numer_app/shared/widgets/mode_switch.dart';
 import 'package:numer_app/shared/widgets/sheet_focus.dart';
 import 'package:numer_app/shared/widgets/spring_size.dart';
-import 'package:numer_app/shared/widgets/switch_row.dart';
 
 import '../../models/group.dart';
 import '../form/group_limits.dart';
@@ -56,7 +53,7 @@ class GroupSettingsForm extends StatelessWidget {
   Widget _folded(String id, Widget field) =>
       NumerFocusFold(hidden: focus.hides(id), child: field);
 
-  Widget _nameField(AppLocalizations l10n, bool isOpen) => LabeledTextField(
+  Widget _nameField(AppLocalizations l10n, bool isOpen) => NumerFormField(
     label: l10n.groupName,
     controller: draft.name,
     hint: l10n.groupNameHint,
@@ -70,7 +67,7 @@ class GroupSettingsForm extends StatelessWidget {
   );
 
   Widget _descriptionField(AppLocalizations l10n, bool isOpen) =>
-      LabeledTextField(
+      NumerFormField(
         label: l10n.description,
         controller: draft.description,
         hint: l10n.descriptionHint,
@@ -86,10 +83,10 @@ class GroupSettingsForm extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       const SizedBox(height: NumerSpace.xl),
-      FormLabel(l10n.settingsTitle),
+      NumerFormLabel(l10n.settingsTitle),
       IgnorePointer(
         ignoring: !isOpen,
-        child: ModeSwitch(
+        child: NumerModeSwitch(
           labels: [
             for (final visibility in GroupVisibility.values)
               visibilityLabel(l10n, visibility),
@@ -113,7 +110,7 @@ class GroupSettingsForm extends StatelessWidget {
     final rules = draft.rules;
     return Column(
       children: [
-        SwitchRow(
+        NumerSwitchRow(
           title: l10n.groupAdminsEdit,
           isOn: rules.adminsEdit,
           onChanged: (isOn) =>
@@ -122,7 +119,7 @@ class GroupSettingsForm extends StatelessWidget {
         // anybody finds a public group anyway
         SpringSize(
           child: draft.visibility == GroupVisibility.private
-              ? SwitchRow(
+              ? NumerSwitchRow(
                   title: l10n.groupMembersInvite,
                   isOn: rules.membersInvite,
                   onChanged: (isOn) =>
@@ -130,7 +127,7 @@ class GroupSettingsForm extends StatelessWidget {
                 )
               : const SizedBox(width: double.infinity),
         ),
-        SwitchRow(
+        NumerSwitchRow(
           title: l10n.groupNudges,
           isOn: rules.nudges,
           onChanged: (isOn) => draft.rules = draft.rules.copyWith(nudges: isOn),

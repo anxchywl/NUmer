@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/shared/widgets/custom_color_picker.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/habits/widgets/habit_logging_sheet.dart';
-import 'package:numer_app/shared/widgets/mode_switch.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'habits_harness.dart';
@@ -402,7 +401,7 @@ void main() {
         await tap(tester, next);
         Finder option(int index) => find
             .descendant(
-              of: find.byType(ModeSwitch).first,
+              of: find.byType(NumerModeSwitch).first,
               matching: find.byType(NumerPressable),
             )
             .at(index);

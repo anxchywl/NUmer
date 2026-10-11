@@ -3,7 +3,6 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/word_choice.dart';
 
 const _firstYear = 2010;
 
@@ -53,7 +52,7 @@ class _TermFormState extends State<TermForm> {
             spacing: NumerSpace.sm,
             children: [
               for (final season in Season.values)
-                WordChoice(
+                NumerWordChoice(
                   label: _season(l10n, season),
                   isSelected: season == _term.season,
                   onTap: () => setState(() => _term = Term(_term.year, season)),

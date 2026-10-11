@@ -2433,6 +2433,14 @@ class AppLocalizationsKk extends AppLocalizations {
   String get moduleClavisSubtitle => 'Жаттығу бөлмесін брондау';
 
   @override
+  String get clavisOpeningBody => 'Келесі аптаға брондау ашылды.';
+
+  @override
+  String clavisReminderBodyTomorrow(String time) {
+    return 'Фортепиано бөлмесін брондау ертең сағат $time-да.';
+  }
+
+  @override
   String clavisReminderBody(String time) {
     return 'Фортепиано бөлмесін брондау сағат $time-да басталады.';
   }
@@ -2470,6 +2478,11 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
+  String eventsReminderBodyTomorrow(String title, String time) {
+    return '$title ертең сағат $time-да басталады.';
+  }
+
+  @override
   String get communityRulesTitle => 'Қауымдастық ережелері';
 
   @override
@@ -2493,13 +2506,28 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get communityRulesFooter =>
-      'Ережені бұзған хабарландыруларды өшіреміз және аккаунтты тоқтата аламыз. Хабарландыру мәзірінен шағымдануға болады.';
+      'Ережені бұзған хабарландыруларды өшіреміз және аккаунтты тоқтата аламыз. Хабарландыруға шағымдану үшін сатушыны басыңыз.';
 
   @override
   String get communityRulesAccept => 'Қабылдау';
 
   @override
-  String get mutoCommunityRules => 'Қауымдастық ережелері';
+  String get mutoAddContacts => 'Контакт қосу';
+
+  @override
+  String get mutoContactCalls => 'Қоңыраулар';
+
+  @override
+  String get mutoContactEmail => 'Пошта';
+
+  @override
+  String get mutoBlockedSellers => 'Бұғатталған сатушылар';
+
+  @override
+  String get mutoContactsLoadFailed => 'Контактілер жүктелмеді.';
+
+  @override
+  String get mutoContactsSaveFailed => 'Сақталмады. Қайталап көріңіз.';
 
   @override
   String get termsTitle => 'Пайдалану шарттары';

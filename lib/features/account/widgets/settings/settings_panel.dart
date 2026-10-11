@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
-import 'package:numer_app/shared/widgets/rolling_text.dart';
-
 const _rowHeight = 52.0;
 
 // rows that belong together
@@ -58,7 +56,7 @@ class SettingsRow extends StatelessWidget {
               Icon(icon, color: muted),
               Expanded(flex: 3, child: Text(title, style: context.text.item)),
               if (value.isNotEmpty)
-                Expanded(flex: 2, child: RollingText(value, style: style)),
+                Expanded(flex: 2, child: NumerRollingText(value, style: style)),
             ],
           ),
         ),

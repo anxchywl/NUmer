@@ -1444,6 +1444,15 @@
   "homeExampleNewsBody": "Проверьте даты и аудитории экзаменов",
   "moduleClavisTitle": "Комната с пианино",
   "moduleClavisSubtitle": "Бронирование комнаты для занятий",
+  "clavisOpeningBody": "Запись на следующую неделю открыта.",
+  "clavisReminderBodyTomorrow": "Бронь комнаты с пианино завтра в {time}.",
+  "@clavisReminderBodyTomorrow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "clavisReminderBody": "Бронь комнаты с пианино начинается в {time}.",
   "@clavisReminderBody": {
     "placeholders": {
@@ -1462,6 +1471,7 @@
   "eventsTelegramNotLinked": "Telegram пока не привязан.",
   "eventsTelegramFailed": "Не удалось открыть Telegram. Попробуйте снова.",
   "eventsReminderBody": "{title} начинается в {time}.",
+  "eventsReminderBodyTomorrow": "{title} начинается завтра в {time}.",
   "@eventsReminderBody": {
     "placeholders": {
       "title": {
@@ -1478,9 +1488,14 @@
   "communityRule3": "Описывайте вещи честно и используйте свои фото.",
   "communityRule4": "Будьте уважительны. Без ненависти, травли и контента для взрослых.",
   "communityRule5": "Встречайтесь в людных местах кампуса и проверяйте вещь до оплаты.",
-  "communityRulesFooter": "Мы удаляем объявления, нарушающие правила, и можем приостановить аккаунт. Пожаловаться можно из меню объявления.",
+  "communityRulesFooter": "Мы удаляем объявления, нарушающие правила, и можем приостановить аккаунт. Чтобы пожаловаться на объявление, нажмите на продавца.",
   "communityRulesAccept": "Принять",
-  "mutoCommunityRules": "Правила сообщества",
+  "mutoAddContacts": "Добавить контакты",
+  "mutoContactCalls": "Звонки",
+  "mutoContactEmail": "Почта",
+  "mutoBlockedSellers": "Заблокированные продавцы",
+  "mutoContactsLoadFailed": "Не удалось загрузить контакты.",
+  "mutoContactsSaveFailed": "Не удалось сохранить. Попробуйте ещё раз.",
   "termsTitle": "Условия использования",
   "termsIntro": "В NUmer недопустим оскорбительный и неприемлемый контент.",
   "termsRuleContent": "Не публикуйте оскорбления, разжигание ненависти, травлю, сексуальный, жестокий или незаконный контент.",

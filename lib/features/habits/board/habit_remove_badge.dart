@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/spring_value.dart';
 
 const habitBadgeTarget = 48.0;
 const _circle = 24.0;
@@ -21,7 +20,7 @@ class HabitRemoveBadge extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => SpringValue(
+  Widget build(BuildContext context) => NumerSpringValue(
     value: isShown ? 1 : 0,
     spring: NumerSpring.pop,
     builder: (context, shown) {

@@ -4,9 +4,7 @@ import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/habits/create/habit_course_choices.dart';
 import 'package:numer_app/features/habits/create/habit_form.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/choice_mark.dart';
 import 'package:numer_ui/numer_ui.dart';
-import 'package:numer_app/shared/widgets/word_choice.dart';
 
 void main() {
   testWidgets('the line under a course has its colour', (tester) async {
@@ -17,7 +15,7 @@ void main() {
           brightness: Brightness.light,
         ),
         home: Scaffold(
-          body: WordChoice(
+          body: NumerWordChoice(
             label: 'Algebra',
             isSelected: true,
             color: Colors.orange,
@@ -29,7 +27,7 @@ void main() {
 
     final line = tester.widget<DecoratedBox>(
       find.descendant(
-        of: find.byType(ChoiceMark),
+        of: find.byType(NumerChoiceMark),
         matching: find.byType(DecoratedBox),
       ),
     );
@@ -43,7 +41,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: Center(
-            child: WordChoice(
+            child: NumerWordChoice(
               label: 'Study',
               isSelected: true,
               leading: const Icon(Icons.school_outlined),
@@ -56,7 +54,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      tester.getCenter(find.byType(ChoiceMark)).dx,
+      tester.getCenter(find.byType(NumerChoiceMark)).dx,
       tester.getCenter(find.text('Study')).dx,
     );
   });
@@ -68,7 +66,7 @@ void main() {
         .widget<Transform>(
           find
               .ancestor(
-                of: find.byType(ChoiceMark),
+                of: find.byType(NumerChoiceMark),
                 matching: find.byType(Transform),
               )
               .first,

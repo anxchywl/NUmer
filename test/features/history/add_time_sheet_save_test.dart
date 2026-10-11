@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/history/widgets/add_time_sheet.dart';
 import 'package:numer_app/features/history/widgets/course_cards.dart';
-import 'package:numer_app/shared/widgets/time_wheel.dart';
 
 import '../study/study_fakes.dart';
 
@@ -94,7 +94,7 @@ bool _maySave(WidgetTester tester) =>
 Future<void> _turn(WidgetTester tester, String row, int minutes) async {
   await tester.tap(find.text(row));
   await tester.pumpAndSettle();
-  tester.widget<TimeWheel>(find.byType(TimeWheel)).onChanged(minutes);
+  tester.widget<NumerTimeWheel>(find.byType(NumerTimeWheel)).onChanged(minutes);
   await tester.pumpAndSettle();
   await tester.tap(find.text('Done'));
   await tester.pumpAndSettle();
@@ -150,7 +150,7 @@ void main() {
     await _turn(tester, 'End', 9 * 60);
     expect(_maySave(tester), isFalse);
 
-    expect(find.byType(TimeWheel), findsNothing);
+    expect(find.byType(NumerTimeWheel), findsNothing);
     await _turn(tester, 'End', 15 * 60);
     expect(_maySave(tester), isFalse);
   });

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../components/numer_pressable.dart';
+import '../tokens/numer_motion.dart';
 import '../tokens/numer_radius.dart';
 import '../tokens/numer_spring.dart';
 
@@ -66,7 +67,8 @@ class _ButtonPressState extends State<ButtonPress>
           ),
         );
       },
-      child: DecoratedBox(
+      child: AnimatedContainer(
+        duration: NumerMotion.of(context, NumerMotion.slow),
         decoration: BoxDecoration(
           color: widget.fill,
           borderRadius: BorderRadius.circular(NumerRadius.full),

@@ -2525,6 +2525,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get moduleClavisSubtitle => 'Бронирование комнаты для занятий';
 
   @override
+  String get clavisOpeningBody => 'Запись на следующую неделю открыта.';
+
+  @override
+  String clavisReminderBodyTomorrow(String time) {
+    return 'Бронь комнаты с пианино завтра в $time.';
+  }
+
+  @override
   String clavisReminderBody(String time) {
     return 'Бронь комнаты с пианино начинается в $time.';
   }
@@ -2563,6 +2571,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String eventsReminderBodyTomorrow(String title, String time) {
+    return '$title начинается завтра в $time.';
+  }
+
+  @override
   String get communityRulesTitle => 'Правила сообщества';
 
   @override
@@ -2586,13 +2599,29 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get communityRulesFooter =>
-      'Мы удаляем объявления, нарушающие правила, и можем приостановить аккаунт. Пожаловаться можно из меню объявления.';
+      'Мы удаляем объявления, нарушающие правила, и можем приостановить аккаунт. Чтобы пожаловаться на объявление, нажмите на продавца.';
 
   @override
   String get communityRulesAccept => 'Принять';
 
   @override
-  String get mutoCommunityRules => 'Правила сообщества';
+  String get mutoAddContacts => 'Добавить контакты';
+
+  @override
+  String get mutoContactCalls => 'Звонки';
+
+  @override
+  String get mutoContactEmail => 'Почта';
+
+  @override
+  String get mutoBlockedSellers => 'Заблокированные продавцы';
+
+  @override
+  String get mutoContactsLoadFailed => 'Не удалось загрузить контакты.';
+
+  @override
+  String get mutoContactsSaveFailed =>
+      'Не удалось сохранить. Попробуйте ещё раз.';
 
   @override
   String get termsTitle => 'Условия использования';

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/shared/widgets/scroll_page.dart';
+import 'package:numer_ui/numer_ui.dart';
 
 Widget _page({RefreshCallback? onRefresh, int rows = 40}) => MaterialApp(
-  home: ScrollPage(
+  home: NumerScrollPage(
     title: const Text('Page'),
     onRefresh: onRefresh,
     slivers: [

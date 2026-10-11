@@ -97,8 +97,10 @@ void main() {
     await prefs.setString('themeMode', 'dark');
     await prefs.setString('muto_v1_${uid}_draft', '{}');
     await prefs.setString('muto_v1_${uid}_search_history', '[]');
+    await prefs.setStringList('muto_v1_${uid}_contacts', ['telegram']);
     await prefs.setBool('muto_rules_accepted_v1_$uid', true);
     await prefs.setBool('notifications_campus_v1_$uid', false);
+    await prefs.setBool('clavis_opening_v1_$uid', true);
     await prefs.setBool('notifications_campus_v1_someone', false);
     await prefs.setInt('user_someone_lastTab', 1);
     await prefs.setString('muto_v1_someone_draft', '{}');
