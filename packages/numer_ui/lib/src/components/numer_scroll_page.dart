@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../tokens/numer_space.dart';
 import '../tokens/numer_text.dart';
 import '../tokens/numer_tile_text.dart';
+import 'numer_page_bar.dart';
 import 'numer_search_header.dart';
 
 const _maxTitleScale = 1.3;
@@ -32,29 +32,13 @@ class NumerScrollPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final search = this.search;
     final onRefresh = this.onRefresh;
     final page = CustomScrollView(
       key: scrollKey,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       physics: onRefresh == null ? null : const AlwaysScrollableScrollPhysics(),
       slivers: [
-        SliverAppBar(
-          titleSpacing: 0,
-          title: search == null
-              ? title
-              : NumerSearchHeader(
-                  search: search,
-                  title: title,
-                  actions: actions,
-                ),
-          actions: [
-            if (search == null) ...[
-              ...actions,
-              const SizedBox(width: NumerSpace.xs),
-            ],
-          ],
-        ),
+        NumerPageBar(title: title, actions: actions, search: search),
         ...slivers,
       ],
     );

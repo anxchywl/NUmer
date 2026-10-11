@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../tokens/numer_motion.dart';
 import '../tokens/numer_radius.dart';
 import '../tokens/numer_space.dart';
 import '../tokens/numer_spring.dart';
@@ -51,6 +52,8 @@ class NumerSearchHeader extends StatefulWidget {
     required this.search,
     required this.title,
     required this.actions,
+    this.end = NumerSpace.xs,
+    this.closes = false,
   });
 
   final NumerSearch search;
@@ -58,6 +61,12 @@ class NumerSearchHeader extends StatefulWidget {
 
   // stand after the search icon
   final List<Widget> actions;
+
+  // the room after the last action
+  final double end;
+
+  // a page without an arrow of its own turns the icon into one while the field is open
+  final bool closes;
 
   @override
   State<NumerSearchHeader> createState() => _NumerSearchHeaderState();
@@ -96,7 +105,7 @@ class _NumerSearchHeaderState extends State<NumerSearchHeader> {
   );
 
   Widget _stack(BuildContext context, double width, double open) {
-    final iconEnd = NumerSpace.xs + widget.actions.length * _side;
+    final iconEnd = widget.end + widget.actions.length * _side;
     final fieldWidth = width - NumerSpace.md;
     return Stack(
       alignment: Alignment.center,
@@ -154,12 +163,24 @@ class _NumerSearchHeaderState extends State<NumerSearchHeader> {
 
   Widget _icon() {
     final search = widget.search;
+    final isWayBack = widget.closes && search.isOpen;
     return NumerPresence(
       isShown: search.isAvailable,
       child: NumerIconAction(
-        icon: const Icon(Icons.search_rounded),
-        tooltip: search.tooltip,
-        onPressed: search.isOpen ? search.focus.requestFocus : search.onOpen,
+        icon: AnimatedSwitcher(
+          duration: NumerMotion.of(context, NumerMotion.fast),
+          child: isWayBack
+              ? const BackButtonIcon()
+              : const Icon(Icons.search_rounded),
+        ),
+        tooltip: isWayBack
+            ? MaterialLocalizations.of(context).backButtonTooltip
+            : search.tooltip,
+        onPressed: isWayBack
+            ? () => Navigator.of(context).maybePop()
+            : search.isOpen
+            ? search.focus.requestFocus
+            : search.onOpen,
       ),
     );
   }
@@ -215,7 +236,7 @@ class _NumerSearchHeaderState extends State<NumerSearchHeader> {
               ),
               const SizedBox(width: _side),
               ...widget.actions,
-              const SizedBox(width: NumerSpace.xs),
+              SizedBox(width: widget.end),
             ],
           ),
         ),
