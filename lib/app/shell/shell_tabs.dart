@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'package:numer_app/app/modules/module_registry.dart';
+import 'package:numer_app/app/modules/module_tab.dart';
 import 'package:numer_app/app/modules/open_module.dart';
 import 'package:numer_app/app/modules/open_upcoming.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
@@ -21,19 +22,25 @@ import 'package:numer_app/features/study/study.dart';
 enum ShellDestination { home, habits, study, groups, campus }
 
 class ShellTab {
-  final ShellDestination destination;
+  // null for a module, which has no place of its own in the shell
+  final ShellDestination? destination;
+  final String? moduleId;
   final String label;
   final IconData icon;
   final IconData selectedIcon;
   final WidgetBuilder builder;
 
   const ShellTab({
-    required this.destination,
+    this.destination,
+    this.moduleId,
     required this.label,
     required this.icon,
     required this.selectedIcon,
     required this.builder,
-  });
+  }) : assert((destination == null) != (moduleId == null));
+
+  // the name it is remembered by in the settings
+  String get id => destination?.name ?? '${TabOrder.modulePrefix}$moduleId';
 }
 
 const tabCatalog = TabCatalog(_choices);
@@ -41,7 +48,7 @@ const tabCatalog = TabCatalog(_choices);
 List<TabChoice> _choices(BuildContext context) => [
   for (final tab in buildShellTabs(context, onSelect: (_) {}))
     TabChoice(
-      id: tab.destination.name,
+      id: tab.id,
       label: tab.label,
       icon: tab.icon,
       selectedIcon: tab.selectedIcon,
@@ -50,7 +57,7 @@ List<TabChoice> _choices(BuildContext context) => [
 
 // the tabs of the bar, in the order chosen in the settings
 List<ShellTab> chosenTabs(TabOrder order, List<ShellTab> available) {
-  final byId = {for (final tab in available) tab.destination.name: tab};
+  final byId = {for (final tab in available) tab.id: tab};
   return [for (final id in order.shown(byId.keys.toList())) byId[id]!];
 }
 
@@ -58,6 +65,8 @@ List<ShellTab> chosenTabs(TabOrder order, List<ShellTab> available) {
 List<ShellTab> buildShellTabs(
   BuildContext context, {
   required void Function(ShellDestination) onSelect,
+  ModuleOpener open = openModule,
+  String? eventToken,
   List<ModuleDescriptor> registry = moduleRegistry,
 }) {
   final l10n = AppLocalizations.of(context)!;
@@ -84,9 +93,12 @@ List<ShellTab> buildShellTabs(
               : null,
           openableModules: {for (final module in openable) module.id},
           openUpcoming: (context, item) =>
-              openUpcomingItem(context, item, openable),
-          openInModule: (context, item) =>
-              openEventFromFeed(context, item, campusModules),
+              openUpcomingItem(context, item, openable, open: open),
+          openInModule: (context, item) => openEventFromFeed(
+            item,
+            campusModules,
+            open: (events, token) => open(context, events, eventToken: token),
+          ),
         ),
       ),
     ),
@@ -104,7 +116,7 @@ List<ShellTab> buildShellTabs(
       selectedIcon: Icons.school,
       builder: (context) => StudyScreen(
         modules: studyModules,
-        onOpenModule: (module) => openModule(context, module),
+        onOpenModule: (module) => open(context, module),
       ),
     ),
     // connections is built but intentionally hidden, add its ShellTab here to enable it
@@ -123,7 +135,19 @@ List<ShellTab> buildShellTabs(
         selectedIcon: Icons.apartment,
         builder: (context) => CampusScreen(
           modules: campusModules,
-          onOpen: (module) => openModule(context, module),
+          onOpen: (module) => open(context, module),
+        ),
+      ),
+    for (final module in campusModules)
+      ShellTab(
+        moduleId: module.id,
+        label: (module.tabLabel ?? module.title)(l10n),
+        icon: module.icon,
+        selectedIcon: module.selectedIcon,
+        builder: (_) => ModuleTab(
+          key: ValueKey(uid),
+          module: module,
+          eventToken: module.id == eventsModule.id ? eventToken : null,
         ),
       ),
   ];

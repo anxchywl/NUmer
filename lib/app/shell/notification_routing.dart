@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import 'package:numer_app/app/modules/module_registry.dart';
@@ -26,6 +24,7 @@ bool routeNotification(
   required List<ShellTab> tabs,
   required void Function(ShellDestination) select,
   required List<ModuleDescriptor> visible,
+  ModuleOpener open = openModule,
   List<ModuleDescriptor> registry = moduleRegistry,
 }) {
   final navigator = Navigator.of(context, rootNavigator: true);
@@ -59,7 +58,8 @@ bool routeNotification(
   if (shown) return true;
 
   navigator.popUntil((route) => route.isFirst);
-  _open(context, module, token);
+  final isEvent = module.id == eventsModule.id && (token ?? '').isNotEmpty;
+  open(context, module, eventToken: isEvent ? token : null);
   return true;
 }
 
@@ -92,14 +92,4 @@ RouteSettings? _topRoute(NavigatorState navigator) {
     return true;
   });
   return settings;
-}
-
-void _open(BuildContext context, ModuleDescriptor module, String? eventToken) {
-  if (module.id == eventsModule.id &&
-      eventToken != null &&
-      eventToken.isNotEmpty) {
-    openEventByToken(context, eventToken);
-    return;
-  }
-  unawaited(openModule(context, module));
 }

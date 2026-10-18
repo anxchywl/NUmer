@@ -19,6 +19,7 @@ import 'package:numer_app/core/notifications/notification_taps.dart';
 import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'package:numer_app/core/startup_metrics.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
+import 'package:numer_app/core/modules/module_shots.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 
@@ -115,6 +116,7 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
 
   Future<void> _clearUpcoming(String uid) async {
     final reporter = context.read<CrashReporter>();
+    unawaited(context.read<ModuleShots?>()?.clear(uid));
     try {
       await context.read<UpcomingStore>().clear(uid);
     } on PlatformException catch (error, stack) {

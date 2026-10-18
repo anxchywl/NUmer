@@ -38,6 +38,7 @@ import 'package:numer_app/core/notifications/recording_notification_service.dart
 import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'package:numer_app/core/startup_metrics.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
+import 'package:numer_app/core/modules/module_shots.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
@@ -323,6 +324,7 @@ class NumerBootstrapApp extends StatelessWidget {
             },
           ),
         ),
+        ChangeNotifierProvider<ModuleShots>(create: (_) => ModuleShots()),
         Provider<TabCatalog>.value(value: tabCatalog),
         ChangeNotifierProvider<TabOrder>(create: (_) => TabOrder(prefs)),
         Provider<StreakDays>(create: (_) => StreakDays(prefs)),

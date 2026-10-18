@@ -7,11 +7,12 @@ import 'package:numer_app/core/upcoming/upcoming_item.dart';
 bool openUpcomingItem(
   BuildContext context,
   UpcomingItem item,
-  List<ModuleDescriptor> visible,
-) {
+  List<ModuleDescriptor> visible, {
+  ModuleOpener open = openModule,
+}) {
   for (final module in visible) {
     if (module.id != item.moduleId) continue;
-    openModule(context, module);
+    open(context, module);
     return true;
   }
   return false;
