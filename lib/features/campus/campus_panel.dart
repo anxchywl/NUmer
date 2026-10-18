@@ -1,0 +1,192 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
+import 'package:provider/provider.dart';
+
+import 'package:numer_app/core/identity/module_session.dart';
+import 'package:numer_app/core/modules/module_camera.dart';
+import 'package:numer_app/core/modules/module_descriptor.dart';
+import 'package:numer_app/core/modules/module_look.dart';
+import 'package:numer_app/core/modules/module_shots.dart';
+import 'package:numer_app/l10n/app_localizations.dart';
+
+const campusPanelHeight = 146.0;
+
+const _maxTextScale = 1.15;
+const _tilt = -9 * math.pi / 180;
+
+// the screen starts a little before the middle and runs out of the panel
+const _screenStart = 0.47;
+const _screenWidth = 0.64;
+const _screenTop = 38.0;
+
+// a module as its name and a look at its screen
+class CampusPanel extends StatelessWidget {
+  const CampusPanel({super.key, required this.module, required this.onOpen});
+
+  final ModuleDescriptor module;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = module.title(AppLocalizations.of(context)!);
+    return NumerPressable(
+      style: NumerPressStyle.tile,
+      semanticLabel: title,
+      onTap: onOpen,
+      child: _PanelGround(
+        child: LayoutBuilder(
+          builder: (context, box) => Stack(
+            clipBehavior: Clip.none,
+            children: [
+              PositionedDirectional(
+                start: NumerSpace.xl,
+                width: box.maxWidth * _screenStart - NumerSpace.xxl,
+                top: 0,
+                bottom: 0,
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: _maxTextScale,
+                    child: Text(title, style: context.text.heading),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: box.maxWidth * _screenStart,
+                top: _screenTop,
+                width: box.maxWidth * _screenWidth,
+                child: Transform.rotate(
+                  angle: _tilt,
+                  alignment: Alignment.topLeft,
+                  child: _Screen(module: module),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// keeps the place of what comes next
+class CampusSoonPanel extends StatelessWidget {
+  const CampusSoonPanel({super.key});
+
+  @override
+  Widget build(BuildContext context) => _PanelGround(
+    isFaint: true,
+    child: Center(
+      child: Text(
+        AppLocalizations.of(context)!.campusSoon,
+        style: context.text.itemStrong.copyWith(color: context.text.meta.color),
+      ),
+    ),
+  );
+}
+
+class _PanelGround extends StatelessWidget {
+  const _PanelGround({required this.child, this.isFaint = false});
+
+  final Widget child;
+  final bool isFaint;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.surfaceContainerLow;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(NumerRadius.field),
+      child: ColoredBox(
+        color: isFaint ? color.withValues(alpha: 0.6) : color,
+        child: SizedBox(
+          height: campusPanelHeight,
+          width: double.infinity,
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+class _Screen extends StatelessWidget {
+  const _Screen({required this.module});
+
+  final ModuleDescriptor module;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    const rounding = BorderRadius.vertical(
+      top: Radius.circular(NumerRadius.tile),
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: rounding,
+        boxShadow: NumerShadow.lift(scheme.shadow, 0.4),
+      ),
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: rounding,
+          border: Border.all(color: scheme.outlineVariant),
+        ),
+        child: ClipRRect(
+          borderRadius: rounding,
+          child: _Face(module: module),
+        ),
+      ),
+    );
+  }
+}
+
+// the last look at the module, or its drawing before the first one
+class _Face extends StatelessWidget {
+  const _Face({required this.module});
+
+  final ModuleDescriptor module;
+
+  @override
+  Widget build(BuildContext context) {
+    final shot = _shot(context);
+    return ColoredBox(
+      color: Theme.of(context).colorScheme.surface,
+      child: AspectRatio(
+        aspectRatio: 1 / moduleShotAspect,
+        child: AnimatedSwitcher(
+          duration: NumerMotion.of(context, NumerMotion.slow),
+          child: shot == null
+              ? _drawing(context)
+              : Image.memory(
+                  shot,
+                  key: ValueKey(shot),
+                  fit: BoxFit.fitWidth,
+                  alignment: Alignment.topCenter,
+                  filterQuality: FilterQuality.medium,
+                  gaplessPlayback: true,
+                  excludeFromSemantics: true,
+                ),
+        ),
+      ),
+    );
+  }
+
+  Uint8List? _shot(BuildContext context) {
+    final shots = context.watch<ModuleShots?>();
+    if (shots == null) return null;
+    final uid = context.read<ModuleSession>().currentUid;
+    return uid == null ? null : shots.of(uid, module.id, moduleLookOf(context));
+  }
+
+  Widget _drawing(BuildContext context) => ClipRect(
+    child: OverflowBox(
+      alignment: Alignment.topCenter,
+      maxHeight: double.infinity,
+      child: MediaQuery.withNoTextScaling(
+        child: module.preview?.call(context) ?? const SizedBox.shrink(),
+      ),
+    ),
+  );
+}

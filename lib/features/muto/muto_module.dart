@@ -5,16 +5,19 @@ import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'muto_module_body.dart';
+import 'muto_preview.dart';
 
 const ModuleDescriptor mutoModule = ModuleDescriptor(
   id: 'muto',
   title: mutoTitle,
   subtitle: mutoSubtitle,
   icon: Icons.storefront_outlined,
+  selectedIcon: Icons.storefront,
   section: ModuleSection.campus,
   flagId: 'muto',
   needsBaseUrl: true,
   builder: buildMutoModule,
+  preview: buildMutoPreview,
 );
 
 String mutoTitle(AppLocalizations l10n) => l10n.moduleMutoTitle;
