@@ -1902,6 +1902,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get appVersion => 'Нұсқа';
 
   @override
+  String get clavisTabLabel => 'Фортепиано';
+
+  @override
+  String get campusSoon => 'Жақында';
+
+  @override
   String get campusSearchHint => 'Іздеу';
 
   @override

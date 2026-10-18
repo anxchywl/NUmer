@@ -33,6 +33,9 @@ class TabOrder extends ChangeNotifier {
   static const min = 3;
   static const max = 5;
 
+  // a module only becomes a tab when it is chosen
+  static const modulePrefix = 'module:';
+
   final SharedPreferences _prefs;
 
   List<String> get _order => _prefs.getStringList(_orderKey) ?? const [];
@@ -45,8 +48,11 @@ class TabOrder extends ChangeNotifier {
   }
 
   List<String> shown(List<String> available) {
-    final (all, hidden) = (arranged(available), _hidden);
-    final chosen = all.where((id) => !hidden.contains(id)).take(max).toList();
+    final (all, known, hidden) = (arranged(available), {..._order}, _hidden);
+    bool isChosen(String id) =>
+        !hidden.contains(id) &&
+        (known.contains(id) || !id.startsWith(modulePrefix));
+    final chosen = all.where(isChosen).take(max).toList();
     // a chosen tab can disappear, a hidden one takes its place then
     final spare = all.where((id) => !chosen.contains(id));
     return [...chosen, ...spare.take((min - chosen.length).clamp(0, min))];

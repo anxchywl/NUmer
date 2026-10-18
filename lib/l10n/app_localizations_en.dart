@@ -1937,6 +1937,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appVersion => 'Version';
 
   @override
+  String get clavisTabLabel => 'Piano';
+
+  @override
+  String get campusSoon => 'Coming soon';
+
+  @override
   String get campusSearchHint => 'Search';
 
   @override

@@ -1083,6 +1083,8 @@
   "privacyPolicy": "Privacy policy",
   "contactSupport": "Contact support",
   "appVersion": "Version",
+  "clavisTabLabel": "Piano",
+  "campusSoon": "Coming soon",
   "campusSearchHint": "Search",
   "campusNoMatch": "No matches.",
   "campusClearSearch": "Clear",

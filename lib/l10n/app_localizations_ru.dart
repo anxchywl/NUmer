@@ -1970,6 +1970,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appVersion => 'Версия';
 
   @override
+  String get clavisTabLabel => 'Пианино';
+
+  @override
+  String get campusSoon => 'Скоро';
+
+  @override
   String get campusSearchHint => 'Поиск';
 
   @override

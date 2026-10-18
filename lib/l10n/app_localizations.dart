@@ -3436,6 +3436,18 @@ abstract class AppLocalizations {
   /// **'Version'**
   String get appVersion;
 
+  /// No description provided for @clavisTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Piano'**
+  String get clavisTabLabel;
+
+  /// No description provided for @campusSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get campusSoon;
+
   /// No description provided for @campusSearchHint.
   ///
   /// In en, this message translates to:

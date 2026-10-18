@@ -1014,6 +1014,8 @@
   "privacyPolicy": "Политика конфиденциальности",
   "contactSupport": "Написать в поддержку",
   "appVersion": "Версия",
+  "clavisTabLabel": "Пианино",
+  "campusSoon": "Скоро",
   "campusSearchHint": "Поиск",
   "campusNoMatch": "Ничего не найдено.",
   "campusClearSearch": "Очистить",
