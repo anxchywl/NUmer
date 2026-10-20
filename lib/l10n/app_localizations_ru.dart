@@ -2091,9 +2091,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeWidgetGpaInfo => 'GPA за семестр и ваша цель.';
 
   @override
-  String get homeWidgetNewsInfo => 'Последние новости кампуса.';
-
-  @override
   String get homeSyncFailed =>
       'Не удалось синхронизировать. Изменения сохранены на устройстве.';
 
@@ -2467,44 +2464,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeNudgeDailyLimit => 'На сегодня подталкивания закончились.';
 
   @override
-  String homeNewsNew(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count новой',
-      many: '$count новых',
-      few: '$count новые',
-      one: '$count новая',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String homeNewsMarkRead(String title) {
-    return 'Отметить прочитанным: $title';
-  }
-
-  @override
-  String get homeNewsSeeAll => 'Все новости';
-
-  @override
-  String get homeNewsCaughtUp => 'Всё прочитано';
-
-  @override
-  String homeNewsPosted(String day) {
-    return 'Опубликовано $day';
-  }
-
-  @override
-  String homeNewsPinnedPosted(String day) {
-    return 'Закреплено, $day';
-  }
-
-  @override
-  String get homeNewsToday => 'сегодня';
-
-  @override
-  String get homeNewsYesterday => 'вчера';
+  String get homeMarketCaughtUp => 'Всё прочитано';
 
   @override
   String get homeExampleSemester => 'Осень 2026';
@@ -2517,12 +2477,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homeExampleNames => 'Аружан,Данияр,Мади,Зарина';
-
-  @override
-  String get homeExampleNewsTitle => 'Расписание экзаменов готово';
-
-  @override
-  String get homeExampleNewsBody => 'Проверьте даты и аудитории экзаменов';
 
   @override
   String get moduleClavisTitle => 'Комната с пианино';

@@ -1158,7 +1158,6 @@
   "homeWidgetWeekInfo": "Compare this week with the last one.",
   "homeWidgetGroupInfo": "Follow the group goal and who leads it.",
   "homeWidgetGpaInfo": "Track your semester GPA against your target.",
-  "homeWidgetNewsInfo": "Read the latest from campus.",
   "homeSyncFailed": "Could not sync. Your changes are saved on this device.",
   "homeSyncParked": "Some changes could not sync. They are kept on this device.",
   "homeOf": "of {total}",
@@ -1471,48 +1470,11 @@
   },
   "homeNudgeFailed": "Could not send the nudge.",
   "homeNudgeDailyLimit": "You have used your nudges for today.",
-  "homeNewsNew": "{count} new",
-  "@homeNewsNew": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "homeNewsMarkRead": "Mark {title} as read",
-  "@homeNewsMarkRead": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "homeNewsSeeAll": "See all",
-  "homeNewsCaughtUp": "All caught up",
-  "homeNewsPosted": "Posted {day}",
-  "@homeNewsPosted": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "homeNewsPinnedPosted": "Pinned, posted {day}",
-  "@homeNewsPinnedPosted": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "homeNewsToday": "today",
-  "homeNewsYesterday": "yesterday",
+  "homeMarketCaughtUp": "All caught up",
   "homeExampleSemester": "Fall 2026",
   "homeExampleGrades": "Calculus,Physics,Coding,History,Algebra,Biology",
   "homeExampleGroup": "Study squad",
   "homeExampleNames": "Aruzhan,Daniyar,Madi,Zarina",
-  "homeExampleNewsTitle": "Exam timetable is out",
-  "homeExampleNewsBody": "Check your final exam dates and rooms",
   "moduleClavisTitle": "Piano room",
   "moduleClavisSubtitle": "Book the practice room",
   "clavisOpeningBody": "Booking for next week is open.",
@@ -1803,10 +1765,40 @@
       }
     }
   },
-  "@avatarType": {"placeholders": {"of": {"type": "String"}}},
-  "@avatarTypeLine": {"placeholders": {"of": {"type": "String"}}},
-  "@avatarHappyLine": {"placeholders": {"of": {"type": "String"}}},
-  "@avatarTiredLine": {"placeholders": {"of": {"type": "String"}}},
-  "@avatarThingLine": {"placeholders": {"of": {"type": "String"}}},
+  "@avatarType": {
+    "placeholders": {
+      "of": {
+        "type": "String"
+      }
+    }
+  },
+  "@avatarTypeLine": {
+    "placeholders": {
+      "of": {
+        "type": "String"
+      }
+    }
+  },
+  "@avatarHappyLine": {
+    "placeholders": {
+      "of": {
+        "type": "String"
+      }
+    }
+  },
+  "@avatarTiredLine": {
+    "placeholders": {
+      "of": {
+        "type": "String"
+      }
+    }
+  },
+  "@avatarThingLine": {
+    "placeholders": {
+      "of": {
+        "type": "String"
+      }
+    }
+  },
   "generateAvatar": "Generate"
 }

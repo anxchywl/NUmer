@@ -3640,12 +3640,6 @@ abstract class AppLocalizations {
   /// **'Track your semester GPA against your target.'**
   String get homeWidgetGpaInfo;
 
-  /// No description provided for @homeWidgetNewsInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Read the latest from campus.'**
-  String get homeWidgetNewsInfo;
-
   /// No description provided for @homeSyncFailed.
   ///
   /// In en, this message translates to:
@@ -4174,53 +4168,11 @@ abstract class AppLocalizations {
   /// **'You have used your nudges for today.'**
   String get homeNudgeDailyLimit;
 
-  /// No description provided for @homeNewsNew.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} new'**
-  String homeNewsNew(int count);
-
-  /// No description provided for @homeNewsMarkRead.
-  ///
-  /// In en, this message translates to:
-  /// **'Mark {title} as read'**
-  String homeNewsMarkRead(String title);
-
-  /// No description provided for @homeNewsSeeAll.
-  ///
-  /// In en, this message translates to:
-  /// **'See all'**
-  String get homeNewsSeeAll;
-
-  /// No description provided for @homeNewsCaughtUp.
+  /// No description provided for @homeMarketCaughtUp.
   ///
   /// In en, this message translates to:
   /// **'All caught up'**
-  String get homeNewsCaughtUp;
-
-  /// No description provided for @homeNewsPosted.
-  ///
-  /// In en, this message translates to:
-  /// **'Posted {day}'**
-  String homeNewsPosted(String day);
-
-  /// No description provided for @homeNewsPinnedPosted.
-  ///
-  /// In en, this message translates to:
-  /// **'Pinned, posted {day}'**
-  String homeNewsPinnedPosted(String day);
-
-  /// No description provided for @homeNewsToday.
-  ///
-  /// In en, this message translates to:
-  /// **'today'**
-  String get homeNewsToday;
-
-  /// No description provided for @homeNewsYesterday.
-  ///
-  /// In en, this message translates to:
-  /// **'yesterday'**
-  String get homeNewsYesterday;
+  String get homeMarketCaughtUp;
 
   /// No description provided for @homeExampleSemester.
   ///
@@ -4245,18 +4197,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Aruzhan,Daniyar,Madi,Zarina'**
   String get homeExampleNames;
-
-  /// No description provided for @homeExampleNewsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Exam timetable is out'**
-  String get homeExampleNewsTitle;
-
-  /// No description provided for @homeExampleNewsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Check your final exam dates and rooms'**
-  String get homeExampleNewsBody;
 
   /// No description provided for @moduleClavisTitle.
   ///

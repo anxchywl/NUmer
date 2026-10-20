@@ -2019,9 +2019,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get homeWidgetGpaInfo => 'Семестрдегі GPA және мақсатыңыз.';
 
   @override
-  String get homeWidgetNewsInfo => 'Кампустың соңғы жаңалықтары.';
-
-  @override
   String get homeSyncFailed =>
       'Синхрондау мүмкін болмады. Өзгерістер құрылғыда сақталды.';
 
@@ -2382,36 +2379,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get homeNudgeDailyLimit => 'Бүгінгі түрту саны таусылды.';
 
   @override
-  String homeNewsNew(int count) {
-    return '$count жаңа';
-  }
-
-  @override
-  String homeNewsMarkRead(String title) {
-    return 'Оқылды деп белгілеу: $title';
-  }
-
-  @override
-  String get homeNewsSeeAll => 'Барлығын көру';
-
-  @override
-  String get homeNewsCaughtUp => 'Бәрі оқылды';
-
-  @override
-  String homeNewsPosted(String day) {
-    return 'Жарияланды: $day';
-  }
-
-  @override
-  String homeNewsPinnedPosted(String day) {
-    return 'Бекітілген, $day';
-  }
-
-  @override
-  String get homeNewsToday => 'бүгін';
-
-  @override
-  String get homeNewsYesterday => 'кеше';
+  String get homeMarketCaughtUp => 'Бәрі оқылды';
 
   @override
   String get homeExampleSemester => '2026 күз';
@@ -2424,13 +2392,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get homeExampleNames => 'Аружан,Данияр,Мәди,Зарина';
-
-  @override
-  String get homeExampleNewsTitle => 'Емтихан кестесі шықты';
-
-  @override
-  String get homeExampleNewsBody =>
-      'Емтихан күндері мен аудиторияларын қараңыз';
 
   @override
   String get moduleClavisTitle => 'Фортепиано бөлмесі';

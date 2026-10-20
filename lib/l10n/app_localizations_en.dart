@@ -2059,9 +2059,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Track your semester GPA against your target.';
 
   @override
-  String get homeWidgetNewsInfo => 'Read the latest from campus.';
-
-  @override
   String get homeSyncFailed =>
       'Could not sync. Your changes are saved on this device.';
 
@@ -2428,36 +2425,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNudgeDailyLimit => 'You have used your nudges for today.';
 
   @override
-  String homeNewsNew(int count) {
-    return '$count new';
-  }
-
-  @override
-  String homeNewsMarkRead(String title) {
-    return 'Mark $title as read';
-  }
-
-  @override
-  String get homeNewsSeeAll => 'See all';
-
-  @override
-  String get homeNewsCaughtUp => 'All caught up';
-
-  @override
-  String homeNewsPosted(String day) {
-    return 'Posted $day';
-  }
-
-  @override
-  String homeNewsPinnedPosted(String day) {
-    return 'Pinned, posted $day';
-  }
-
-  @override
-  String get homeNewsToday => 'today';
-
-  @override
-  String get homeNewsYesterday => 'yesterday';
+  String get homeMarketCaughtUp => 'All caught up';
 
   @override
   String get homeExampleSemester => 'Fall 2026';
@@ -2471,12 +2439,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeExampleNames => 'Aruzhan,Daniyar,Madi,Zarina';
-
-  @override
-  String get homeExampleNewsTitle => 'Exam timetable is out';
-
-  @override
-  String get homeExampleNewsBody => 'Check your final exam dates and rooms';
 
   @override
   String get moduleClavisTitle => 'Piano room';
