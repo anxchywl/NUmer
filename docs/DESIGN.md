@@ -231,6 +231,12 @@ module is visible to the user; otherwise the bar has four items.
 
 Reuse the existing ARB keys for Home, Habits and Groups. Add `navStudy` and `navCampus`.
 
+Events, Marketplace and Piano room can be tabs too, once their module is visible. They wait in the
+Hidden bucket of the settings until they are chosen (`ModuleTab`), under a short name where the full
+one is too long (`tabLabel`). In the bar a module starts when its tab is first
+opened, has the avatar at the end of its header instead of a way back (`NumerTabScope`), and
+starts again after ten minutes away.
+
 This is the order until another one is chosen in the settings. A tab without a place in the bar opens
 as a page over the others when something leads to it, with a back arrow in its header.
 
@@ -286,8 +292,9 @@ Every tab root uses `NumerShellHeader`, a sliver on `surface` with 18 side paddi
 
 A module is one `ModuleDescriptor` in `lib/app/modules/module_registry.dart`:
 `id`, `title`, `subtitle` (both read from the localizations), `icon`, `section` (`study` or
-`campus`), `flagId`, and a lazy `builder`. The Study and Campus roots render the visible
-descriptors as rows. Adding a module never changes the tab bar.
+`campus`), `flagId`, a lazy `builder` and a `preview` drawing. The Study root renders the visible
+descriptors as rows, the Campus root as panels. A module never enters the tab bar on its own, only
+when it is chosen in the settings.
 
 ### 3.5 Where everything goes
 
@@ -313,7 +320,7 @@ descriptors as rows. Adding a module never changes the tab bar.
 | `/timer` screen, `/alarms` screen | no entry point (none exists today); removed as dead code in the shell task |
 | Connections feature | stays hidden |
 | GPA (Gradus) | inside the course sheet; its GPA stands on Study and Home |
-| Events, Marketplace (Muto), Piano room (Clavis) | Campus root rows |
+| Events, Marketplace (Muto), Piano room (Clavis) | Campus root panels, or tabs when chosen |
 | News | Home widget, and the "News" screen |
 
 ---
@@ -506,14 +513,19 @@ and under a minute reads "< 1 min", never "0 min".
 ```
 NumerShellHeader   title: "Campus"    actions: avatar
 
-Block
-  Row per visible campus module:  leading icon, title, one-line subtitle, chevron
+Panel per visible campus module:  name at the left, its screen peeking out at the right
+Panel  "Coming soon"
 ```
 
-- Subtitles are plain descriptions of what you do there: "Events on campus", "Buy and sell
-  between students", "Book the practice room".
-- Row order is the registry order: Events, Marketplace, Piano room.
-- When there are more than eight rows, add a search field above the block. Not before.
+- A panel (`CampusPanel`) is 146 high, `surfaceContainerLow` with radius `field`, 12 apart. The
+  screen starts at 47% of the width, 38 from the top, turned by -9 degrees, and runs out of the panel.
+- The screen is the one this account last saw (`ModuleCamera`, `ModuleShots`), without its header, in
+  the current theme, accent and language. It is kept in the cache of the device and goes with the
+  account. Before the first opening the module's `preview` stands there, a drawing without data.
+- The page opens and closes like any other pushed page.
+- Panel order is the registry order: Events, Marketplace, Piano room.
+- When there are more than eight panels, add a search field above them. Not before. "Coming soon" is
+  hidden while something is typed.
 
 ### 4.5 Settings
 

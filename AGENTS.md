@@ -120,7 +120,7 @@ Work in one feature folder where you can, reading its barrel first. New shared U
 
 ## Modules
 
-A module is a row on the Study or Campus root that opens a pushed screen. GPA is no row: its figure
+A module is a row on the Study root or a panel on the Campus root that opens a pushed screen. GPA is no row: its figure
 is on Study and Home and its assignments are in the course sheet, so it has a flag but no
 `ModuleDescriptor`, and NUmer uses only the grade scale and the syllabus importer of its package.
 The UI of a module is a package from its own repository, pinned by tag in `pubspec.yaml`.
@@ -137,7 +137,10 @@ Rules for every module host:
 - No work at startup: no network call, storage read or controller before the module opens.
 - `builder` returns a `NumerModuleScaffold`, or its `.bare` form when the feature brings its own
   header and way back (Events, Marketplace, Piano room). `openModule` pushes it above the tab bar, and the app closes
-  it with every other pushed screen when the account changes. Modules never add tabs.
+  it with every other pushed screen when the account changes. A campus module can be chosen as a tab in
+  the settings; `ModuleTab` then hosts the same `builder`, and `ModuleOpener` selects that tab instead
+  of pushing. Never call `openModule` from inside the shell directly.
+- What stands in for missing content is wrapped in `NumerPending`, `ModuleCamera` takes no picture of it.
 - Tokens come only from `ModuleSession` (`lib/core/identity/`), bound to the account the module
   opened for: `idTokenFor(uid)` for requests, `renewFor(uid)` when the backend rejects one.
   Both refuse once another account is signed in. Key module state on the uid, never the token.
@@ -165,7 +168,7 @@ Rules for every module host:
    module is online only.
 3. Define its `ModuleDescriptor` in `lib/features/<id>/<id>_module.dart` (`id`, `title` and
    `subtitle` from the localizations, `icon`, `section` of `study` or `campus`, `flagId`,
-   `builder`) and add it to `moduleRegistry` in `lib/app/modules/module_registry.dart`.
+   `builder`, and `preview`, a drawing without data for its Campus panel) and add it to `moduleRegistry` in `lib/app/modules/module_registry.dart`.
    Registry order is row order; update `test/app/modules/registry_order_test.dart`.
 4. Gate it with `modules.<flagId>` in `config/app`
    ([flags](docs/INFRASTRUCTURE.md#remote-flags-and-minimum-build)). Set `needsBaseUrl` if it

@@ -986,7 +986,7 @@ being optional. A local notification carries that JSON as its payload. A push ca
 and, when there are arguments, `args` (the object as a string) in `data`; `sendNudge` sends both.
 `uid` in `args` names the account the notification is for (nudges, piano and event reminders):
 with another account signed in the tap opens Home. The routes are
-`/tab/<home, habits, study, groups, campus>` and `/module/<id>`; `/module/events` takes
+`/tab/<home, habits, study, groups, campus>` and `/module/<id>`, which selects the module's tab when it has one; `/module/events` takes
 `eventToken`. Any other payload only opens the app.
 
 `NotificationTaps` (`lib/core/notifications/`) keeps the latest tap until the shell is mounted and

@@ -157,6 +157,8 @@ Future<void> _openEvents(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 350));
   await tester.pumpAndSettle();
+  // the placeholder waits a little before it shows
+  await tester.pump(const Duration(milliseconds: 350));
 }
 
 void main() {
@@ -183,7 +185,7 @@ void main() {
       },
     );
 
-    expect(find.text('Events on campus'), findsOneWidget);
+    expect(find.text('Events'), findsOneWidget);
     expect(find.byType(EventsModuleBody), findsNothing);
     expect(sessions, 0);
     expect(tokenCalls, 0);

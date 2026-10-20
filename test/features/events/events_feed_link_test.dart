@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/app/modules/open_module.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/identity/module_session.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
@@ -97,7 +98,15 @@ void main() {
         ),
       );
 
-      expect(openEventFromFeed(feedContext, item, visible), opened);
+      expect(
+        openEventFromFeed(
+          item,
+          visible,
+          open: (events, token) =>
+              openModule(feedContext, events, eventToken: token),
+        ),
+        opened,
+      );
       await tester.pumpAndSettle();
 
       if (opened) {

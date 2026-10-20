@@ -191,7 +191,7 @@ void main() {
       },
     );
 
-    expect(find.text('Buy and sell between students'), findsOneWidget);
+    expect(find.text('Marketplace'), findsOneWidget);
     expect(find.byType(MutoFeature), findsNothing);
     expect(sessions, 0);
     expect(tokenCalls, 0);

@@ -99,7 +99,7 @@ void main() {
     ]);
   });
 
-  testWidgets('a visible campus module adds the campus tab last', (
+  testWidgets('a visible campus module adds the campus tab and its own', (
     tester,
   ) async {
     final tabs = await _tabs(
@@ -108,10 +108,11 @@ void main() {
       allow: ['u1'],
     );
 
-    expect(tabs, hasLength(5));
-    expect(tabs.last.label, 'Campus');
-    expect(tabs.last.icon, Icons.apartment_outlined);
-    expect(tabs.last.selectedIcon, Icons.apartment);
+    expect(tabs, hasLength(6));
+    expect(tabs[4].label, 'Campus');
+    expect(tabs[4].icon, Icons.apartment_outlined);
+    expect(tabs[4].selectedIcon, Icons.apartment);
+    expect(tabs.last.moduleId, _campusModule().id);
   });
 
   testWidgets('a hidden campus module adds no tab', (tester) async {

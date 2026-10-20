@@ -21,9 +21,10 @@ the server deploys that go with it ([status](numer2/STATUS.md),
   one opens at the start. The choice is kept on the device. A Home widget, an invite or a notification
   still opens a tab that is not in the bar.
 - **Settings** is not a tab. It opens from the user's avatar in the header of every tab.
-- A **module** is a row on Study or Campus that opens a screen above the tab bar; GPA is part of Study and of every course. It is shown
+- A **module** is a row on Study or a panel on Campus that opens a screen above the tab bar. Events,
+  Marketplace and Piano room can also be chosen as tabs in the settings; until then they are hidden there. GPA is part of Study and of every course. It is shown
   when switched on for you; a module that needs a server also stays hidden until its address
-  is configured. Modules never add tabs, and none loads before it is opened.
+  is configured. None loads before it is opened.
 - Screens opened from a tab cover the tab bar. All of them close when the account changes.
 - Every start shows the birth of a galaxy while the app loads, then Home. The first start of a new
   account, right after its profile setup, plays it slower. Any other first screen, such as sign-in, appears without waiting for it.
@@ -224,7 +225,8 @@ Part of Study and of every course, shown when switched on for you.
 
 ### Campus tab — `campus`
 
-Lists the visible campus modules. With more than eight, a search over module names and
+Shows the visible campus modules as panels, each with its screen as you last saw it, and a place for
+what comes next. The pictures stay on the device and are removed when you sign out. With more than eight, a search over module names and
 descriptions appears. There is no search across module content.
 
 ### Events — `events`
