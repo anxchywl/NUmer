@@ -2,12 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:numer_app/core/upcoming/upcoming_item.dart';
-import 'package:numer_app/features/news/news.dart';
 
 import '../grid/home_widget.dart';
 import 'gpa/gpa_face.dart';
 import 'group/group_face.dart';
-import 'news/news_face.dart';
 import 'habits/habits_face.dart';
 import 'today/today_face.dart';
 import 'upcoming/upcoming_face.dart';
@@ -22,7 +20,6 @@ class HomeActions {
     required this.openGpa,
     required this.openableModules,
     required this.openUpcoming,
-    required this.openInModule,
   });
 
   // the same offers, each asked for only when it is used
@@ -33,7 +30,6 @@ class HomeActions {
     openGpa: now().openGpa == null ? null : () => now().openGpa?.call(),
     openableModules: now().openableModules,
     openUpcoming: (context, item) => now().openUpcoming(context, item),
-    openInModule: (context, item) => now().openInModule(context, item),
   );
 
   final VoidCallback openStudy;
@@ -44,7 +40,6 @@ class HomeActions {
   final VoidCallback? openGpa;
   final Set<String> openableModules;
   final bool Function(BuildContext, UpcomingItem) openUpcoming;
-  final bool Function(BuildContext, FeedItem) openInModule;
 
   bool offersTheSame(HomeActions other) =>
       (openGpa == null) == (other.openGpa == null) &&
@@ -68,10 +63,6 @@ class HomeFace extends StatelessWidget {
   Widget build(BuildContext context) => switch (kind) {
     HomeWidgetKind.group => GroupFace(size: size, onOpen: actions.openGroups),
     HomeWidgetKind.gpa => GpaFace(size: size, onOpen: actions.openGpa),
-    HomeWidgetKind.news => NewsFace(
-      size: size,
-      openInModule: actions.openInModule,
-    ),
     HomeWidgetKind.today => TodayFace(size: size, actions: actions),
     HomeWidgetKind.habits => HabitsFace(size: size, actions: actions),
     HomeWidgetKind.upcoming => UpcomingFace(size: size, actions: actions),
@@ -90,7 +81,6 @@ class HomeFacePreview extends StatelessWidget {
   Widget build(BuildContext context) => switch (kind) {
     HomeWidgetKind.group => GroupFaceExample(size: size),
     HomeWidgetKind.gpa => GpaFaceExample(size: size),
-    HomeWidgetKind.news => NewsFaceExample(size: size),
     HomeWidgetKind.today => TodayFaceExample(size: size),
     HomeWidgetKind.habits => HabitsFaceExample(size: size),
     HomeWidgetKind.upcoming => UpcomingFaceExample(size: size),

@@ -94,11 +94,6 @@ List<ShellTab> buildShellTabs(
           openableModules: {for (final module in openable) module.id},
           openUpcoming: (context, item) =>
               openUpcomingItem(context, item, openable, open: open),
-          openInModule: (context, item) => openEventFromFeed(
-            item,
-            campusModules,
-            open: (events, token) => open(context, events, eventToken: token),
-          ),
         ),
       ),
     ),

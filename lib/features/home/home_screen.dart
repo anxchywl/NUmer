@@ -7,7 +7,6 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/features/auth/auth.dart';
-import 'package:numer_app/features/news/news.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/launch/entrance_reveal.dart';
 import 'package:numer_app/shared/widgets/tab_place.dart';
@@ -91,7 +90,6 @@ class HomeScreenState extends State<HomeScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _menuLink?.attach(_grid);
-      context.read<FeedRepository>().refresh();
     });
   }
 
@@ -161,10 +159,7 @@ class HomeScreenState extends State<HomeScreen>
       widget.previewBuilder?.call(kind, size) ??
       HomeFacePreview(kind: kind, size: size);
 
-  Future<void> _pull() => Future.wait([
-    context.read<SyncService>().syncNow(force: true),
-    context.read<FeedRepository>().refresh(force: true),
-  ]);
+  Future<void> _pull() => context.read<SyncService>().syncNow(force: true);
 
   @override
   Future<void> openGallery() {

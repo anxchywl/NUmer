@@ -3,14 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/campus/campus.dart';
-import 'package:numer_app/features/events/events.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../features/news/news_fakes.dart' show event;
 import 'shell_fakes.dart';
 
 final _module = ModuleDescriptor(
@@ -24,41 +22,6 @@ final _module = ModuleDescriptor(
 );
 
 void main() {
-  testWidgets('a home news event opens the visible events module', (
-    tester,
-  ) async {
-    SharedPreferences.setMockInitialValues({});
-    final config = AppConfigService(
-      prefs: await SharedPreferences.getInstance(),
-      fetch: () async => {
-        'modules': {
-          'events': {
-            'enabled': true,
-            'allow': ['u1'],
-            'baseUrl': 'https://127.0.0.1',
-          },
-        },
-      },
-      build: 10,
-    );
-    await config.refresh();
-    await pumpShell(tester, config, registry: [eventsModule]);
-
-    final home = find.byType(HomeScreen);
-    final opened = tester
-        .widget<HomeScreen>(home)
-        .actions
-        .openInModule(
-          tester.element(home),
-          event('event_open_day', title: 'Campus open day'),
-        );
-    expect(opened, isTrue);
-    await tester.pumpAndSettle();
-
-    final module = tester.element(find.byType(NumerModuleScaffold));
-    expect(ModalRoute.settingsOf(module)?.name, '/module/events');
-  });
-
   testWidgets('losing the selected campus tab returns to home', (tester) async {
     var enabled = true;
     SharedPreferences.setMockInitialValues({});

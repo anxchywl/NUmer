@@ -46,7 +46,6 @@ import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/features/muto/muto.dart';
-import 'package:numer_app/features/news/news.dart';
 import 'package:numer_app/shared/widgets/loading_screen.dart';
 
 // the native splash screens use the same two colours
@@ -140,13 +139,6 @@ Future<Map<String, dynamic>?> _fetchAppConfig() async {
   // a firestore cache fallback would count as a fresh read
   final snapshot = await FirebaseFirestore.instance
       .doc('config/app')
-      .get(const GetOptions(source: Source.server));
-  return snapshot.data();
-}
-
-Future<Map<String, dynamic>?> _fetchFeed() async {
-  final snapshot = await FirebaseFirestore.instance
-      .doc('feed/current')
       .get(const GetOptions(source: Source.server));
   return snapshot.data();
 }
@@ -312,9 +304,6 @@ class NumerBootstrapApp extends StatelessWidget {
         ChangeNotifierProvider<HomeLayoutStore>(
           create: (_) => HomeLayoutStore(prefs),
         ),
-        ChangeNotifierProvider<NewsReadStore>(
-          create: (_) => NewsReadStore(prefs),
-        ),
         ChangeNotifierProvider<UpcomingStore>(
           create: (_) => UpcomingStore(
             prefs,
@@ -339,9 +328,6 @@ class NumerBootstrapApp extends StatelessWidget {
             prefs,
             upcoming: context.read<UpcomingStore>(),
           ),
-        ),
-        ChangeNotifierProvider<FeedRepository>(
-          create: (_) => FeedRepository(prefs: prefs, fetch: _fetchFeed),
         ),
         ChangeNotifierProxyProvider2<SyncService, HabitService, AppState>(
           create: (_) => AppState(),
