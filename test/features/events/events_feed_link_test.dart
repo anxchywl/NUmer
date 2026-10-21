@@ -102,8 +102,7 @@ void main() {
         openEventFromFeed(
           item,
           visible,
-          open: (events, token) =>
-              openModule(feedContext, events, eventToken: token),
+          open: (events, token) => openModule(feedContext, events, item: token),
         ),
         opened,
       );

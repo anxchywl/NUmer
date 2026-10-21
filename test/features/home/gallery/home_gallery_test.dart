@@ -28,10 +28,12 @@ void _size(WidgetTester tester, Size size) {
 
 void main() {
   test('without gpa the wall leaves no small widget alone', () {
-    expect(homeWallRows({}), hasLength(4));
+    expect(homeWallRows({}), hasLength(5));
     for (final hidden in [
       <HomeWidgetKind>{},
       {HomeWidgetKind.gpa},
+      {HomeWidgetKind.market},
+      {HomeWidgetKind.gpa, HomeWidgetKind.market},
     ]) {
       for (final row in homeWallRows(hidden)) {
         if (row.length == 1) expect(row.single.$2, HomeWidgetSize.medium);
@@ -179,7 +181,7 @@ void main() {
     await home.pump(tester, hasGpa: false);
     await _open(tester, home);
 
-    expect(find.text('preview group medium'), findsOneWidget);
+    expect(find.text('preview group small'), findsOneWidget);
     expect(find.text('preview gpa small'), findsNothing);
   });
 

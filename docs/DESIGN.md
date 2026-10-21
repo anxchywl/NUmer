@@ -391,9 +391,18 @@ First-run tour (`lib/features/home/tour/`), over Home and the tab bar, once per 
 
 Rules:
 
-- The GPA widget is neither offered nor drawn while its module is hidden, its place is kept.
+- The GPA and Marketplace widgets are neither offered nor drawn while their module is hidden, their
+  place is kept.
+- Marketplace cards (`faces/market/`): the price in `figure`, the first one in the accent, the name
+  under it (beside it in the large one). Up to two more edges lie beneath, moved by up to 4 and
+  tilted by 1.5° to 5°, always the same for one listing. A swipe past 35% of the width or a flick
+  answers: the card tilts by up to 6° over the word of the answer and leaves in 220 ms, the next
+  ones settle in 420 ms. With reduce motion they change places at once. Screen readers get both
+  answers as actions. Without cards there is only "All caught up".
 - Pull to refresh runs a sync pull.
-- Home makes no module network call and creates no module object.
+- Home makes no module network call and creates no module object, except for the Marketplace
+  widget: `MarketDeck` reads offers only while such a widget is on Home, at most every two
+  minutes and when Home is pulled down.
 
 ### 4.2 News row and News screen
 

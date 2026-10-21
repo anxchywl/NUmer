@@ -134,7 +134,8 @@ The UI of a module is a package from its own repository, pinned by tag in `pubsp
 
 Rules for every module host:
 
-- No work at startup: no network call, storage read or controller before the module opens.
+- No work at startup: no network call, storage read or controller before the module opens. The one
+  exception is `MarketDeck` (`lib/features/muto/deck/`), which reads while its widget is on Home.
 - `builder` returns a `NumerModuleScaffold`, or its `.bare` form when the feature brings its own
   header and way back (Events, Marketplace, Piano room). `openModule` pushes it above the tab bar, and the app closes
   it with every other pushed screen when the account changes. A campus module can be chosen as a tab in

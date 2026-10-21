@@ -117,6 +117,7 @@ class HomeHarness {
     openGroups: () => opened.add('groups'),
     openGpa: hasGpa ? () => opened.add('gpa') : null,
     openableModules: const {'clavis'},
+    openMarket: (_, id) => opened.add('market ${id ?? 'all'}'),
     openUpcoming: (_, item) {
       upcomingOpened.add(item);
       return true;

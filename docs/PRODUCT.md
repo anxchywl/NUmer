@@ -40,9 +40,12 @@ the server deploys that go with it ([status](numer2/STATUS.md),
   none. Stars fly around the avatar on every tab and in Settings and a badge under it carries the
   number; both get richer at 3, 7, 14, 30, 50, 100, 200 and 365 days. The first start of a day shows the streak large for a moment. A sync line appears only when offline or after a failed sync. A running session shows
   its bar.
-- Below it is a grid of widgets: today's study, habits, upcoming, this week, study group
-  and GPA, each in three sizes. A new account starts with the first four. GPA is there only
-  while its module is visible.
+- Below it is a grid of widgets: today's study, habits, upcoming, this week, study group,
+  GPA and Marketplace, each in three sizes. A new account starts with the first four. GPA and
+  Marketplace are there only while their module is visible.
+- The Marketplace widget is a loose pile of price tags with the newest listings of others. A swipe
+  to the right saves a listing, one to the left hides it from the widget on this device; a tap
+  opens it. The medium and the large one count both. A listing that could not be saved comes back.
 - Holding a widget changes its size, removes it or moves it. "Edit Home" does the same for all of
   them and adds new ones from a sheet. A widget can be on Home more than once.
 - The layout is kept per account on this device and does not sync.

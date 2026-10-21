@@ -54,7 +54,7 @@ void main() {
     final store = await _store({
       'home_layout_v1_a': 'nope',
       'home_layout_v1_b':
-          '[{"id":1,"kind":"market","size":"small"},'
+          '[{"id":1,"kind":"news","size":"small"},'
           '{"id":2,"kind":"gpa","size":"small"}]',
       'home_layout_v1_c': '[{"id":"x","kind":"gpa","size":"small"}]',
     });
