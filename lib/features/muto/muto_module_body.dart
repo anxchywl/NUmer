@@ -9,7 +9,9 @@ import 'package:numer_app/core/identity/module_session.dart';
 import 'community_rules_gate.dart';
 
 class MutoModuleBody extends StatefulWidget {
-  const MutoModuleBody({super.key});
+  const MutoModuleBody({super.key, this.initialListingId});
+
+  final String? initialListingId;
 
   @override
   State<MutoModuleBody> createState() => _MutoModuleBodyState();
@@ -44,6 +46,7 @@ class _MutoModuleBodyState extends State<MutoModuleBody> {
       session: host,
       dependencies: _dependencies,
       config: _config,
+      initialListingId: widget.initialListingId,
       beforeFirstListing: () async {
         final session = context.read<ModuleSession>();
         final prefs = await SharedPreferences.getInstance();

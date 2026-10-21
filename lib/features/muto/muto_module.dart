@@ -25,8 +25,10 @@ String mutoTitle(AppLocalizations l10n) => l10n.moduleMutoTitle;
 String mutoSubtitle(AppLocalizations l10n) => l10n.moduleMutoSubtitle;
 
 // the feature brings its header and the way back
-NumerModuleScaffold buildMutoModule(BuildContext context) =>
-    NumerModuleScaffold.bare(
-      title: AppLocalizations.of(context)!.moduleMutoTitle,
-      body: const MutoModuleBody(),
-    );
+NumerModuleScaffold buildMutoModule(
+  BuildContext context, {
+  String? initialListingId,
+}) => NumerModuleScaffold.bare(
+  title: AppLocalizations.of(context)!.moduleMutoTitle,
+  body: MutoModuleBody(initialListingId: initialListingId),
+);
