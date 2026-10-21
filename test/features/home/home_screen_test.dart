@@ -124,9 +124,7 @@ void main() {
     });
   }
 
-  testWidgets('pulling forces a sync and a feed read, with no token', (
-    tester,
-  ) async {
+  testWidgets('pulling forces a sync, with no token', (tester) async {
     final home = HomeHarness();
     await home.pump(tester);
 
@@ -138,8 +136,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(home.sync.forced, [true]);
-    // the first read is the unforced one after the first frame
-    expect(home.feed.forced, [false, true]);
     expect(home.session.tokenReads, 0);
   });
 

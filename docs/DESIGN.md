@@ -321,7 +321,7 @@ when it is chosen in the settings.
 | Connections feature | stays hidden |
 | GPA (Gradus) | inside the course sheet; its GPA stands on Study and Home |
 | Events, Marketplace (Muto), Piano room (Clavis) | Campus root panels, or tabs when chosen |
-| News | Home widget, and the "News" screen |
+| News | hidden for now, the "News" screen has no entry point |
 
 ---
 
@@ -392,10 +392,12 @@ First-run tour (`lib/features/home/tour/`), over Home and the tab bar, once per 
 Rules:
 
 - The GPA widget is neither offered nor drawn while its module is hidden, its place is kept.
-- Pull to refresh runs a sync pull and a feed refresh.
+- Pull to refresh runs a sync pull.
 - Home makes no module network call and creates no module object.
 
 ### 4.2 News row and News screen
+
+Hidden for now, kept for when News returns.
 
 A news row:
 
@@ -1161,7 +1163,7 @@ Material equivalent and no call site is deleted.
 |---|---|---|
 | Cold start to first frame of the shell | at most 10% above the baseline recorded in P0-14 | `startup_metrics.dart`, profile build, the reference Android device |
 | Effect of enabling a module on cold start | none | the same measurement with the module flag on and off |
-| Frame time while scrolling Home, News, a module list | 99th percentile of build plus raster at most 16 ms | `addTimingsCallback`, profile build |
+| Frame time while scrolling Home, a module list | 99th percentile of build plus raster at most 16 ms | `addTimingsCallback`, profile build |
 | Work at startup per module | zero network calls, zero storage reads, no controller created | a widget test with counting fakes |
 | Download size per module | at most 1.0 MB added to the arm64 release | `flutter build apk --analyze-size` before and after |
 | Reaction to a tap | visible within 100 ms | review; optimistic update or the button's loading state |

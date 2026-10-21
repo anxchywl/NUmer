@@ -931,10 +931,9 @@ or `-`. An event's `publishedAt` is when the composer first saw it, kept in the 
 previous events stay and `eventsOk` is `false`. The composer reads and writes in one transaction,
 and a run whose fetch is older than the stored one leaves the events as they are.
 
-The app (`lib/features/news/`) reads `feed/current` from the server only, keeps the items in the
-order written and caches them in `SharedPreferences` (`news_feed_v1`). It reads when Home opens
-and the cache is at least 30 minutes old, and on a pull to refresh or the refresh and retry
-buttons.
+News is hidden in the app for now, so no client reads the document. `lib/features/news/` reads
+`feed/current` from the server only, keeps the items in the order written and caches them in
+`SharedPreferences` (`news_feed_v1`), at most every 30 minutes unless asked by hand.
 
 ## Flags and base URLs
 

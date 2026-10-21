@@ -8,13 +8,9 @@ import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/home/faces/gpa/gpa_course_strip.dart';
 import 'package:numer_app/features/home/faces/home_face.dart';
 import 'package:numer_app/features/home/grid/home_widget.dart';
-import 'package:numer_app/features/home/home.dart';
-import 'package:numer_app/features/news/news.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../news/news_fakes.dart';
 import '../home_fakes.dart';
 import '../home_harness.dart';
 import 'group_fakes.dart';
@@ -70,8 +66,6 @@ final _cases = [
   ),
   for (final size in HomeWidgetSize.values)
     _Case(HomeWidgetKind.group, size, () => find.text('Group g1'), 'groups'),
-  for (final size in HomeWidgetSize.values)
-    _Case(HomeWidgetKind.news, size, () => find.text('Exams'), 'news'),
 ];
 
 void main() {
@@ -95,13 +89,7 @@ void main() {
     HomeWidgetSize size, {
     Widget Function(Widget home)? around,
   }) async {
-    home = HomeHarness(
-      state: FakeState(),
-      feed: FakeFeed(
-        items: [announcement('Exams'), announcement('Second')],
-        fetchedAt: DateTime.now(),
-      ),
-    );
+    home = HomeHarness(state: FakeState());
     groups = FakeGroups();
     await home.pump(
       tester,
@@ -116,9 +104,6 @@ void main() {
         providers: [
           Provider<GroupService>.value(value: groups),
           ChangeNotifierProvider<GradesStore>(create: (_) => _Grades()),
-          ChangeNotifierProvider<NewsReadStore>(
-            create: (_) => NewsReadStore(_prefs),
-          ),
         ],
         child: around?.call(screen) ?? screen,
       ),
@@ -162,11 +147,6 @@ void main() {
   Future<void> close(WidgetTester tester) =>
       tester.pumpWidget(const SizedBox());
 
-  setUp(() async {
-    SharedPreferences.setMockInitialValues({});
-    _prefs = await SharedPreferences.getInstance();
-  });
-
   for (final it in _cases) {
     final name = '${it.kind.name} ${it.size.name}';
 
@@ -174,12 +154,7 @@ void main() {
       await pump(tester, it.kind, it.size);
       await tester.tap(it.target());
       await wait(tester);
-      if (it.kind == HomeWidgetKind.news) {
-        expect(find.byType(HomeFace), findsNothing);
-        expect(_prefs.getStringList('home_news_read_v1_u1'), ['Exams']);
-      } else {
-        expect(home.opened, [it.opened]);
-      }
+      expect(home.opened, [it.opened]);
       await close(tester);
     });
 
@@ -204,30 +179,12 @@ void main() {
       await tester.tap(it.target(), warnIfMissed: false);
       await wait(tester);
       expect(home.opened, isEmpty);
-      expect(find.byType(NewsScreen), findsNothing);
       expect(it.target(), findsOneWidget);
       await close(tester);
     });
   }
 
-  testWidgets('done and the finger answer on home, not while editing', (
-    tester,
-  ) async {
-    await pump(tester, HomeWidgetKind.news, HomeWidgetSize.medium);
-    final done = find.descendant(
-      of: find.byType(HomeFace),
-      matching: find.text('Done'),
-    );
-    await tester.tap(done);
-    await wait(tester);
-    expect(find.text('Second'), findsOneWidget);
-    home.grid(tester).enterEdit();
-    await wait(tester);
-    await tester.tap(done, warnIfMissed: false);
-    await wait(tester);
-    expect(find.text('Second'), findsOneWidget);
-    await close(tester);
-
+  testWidgets('the finger answers on home, not while editing', (tester) async {
     await pump(tester, HomeWidgetKind.group, HomeWidgetSize.large);
     home.grid(tester).enterEdit();
     await wait(tester);
@@ -284,5 +241,3 @@ void main() {
     }
   });
 }
-
-late SharedPreferences _prefs;

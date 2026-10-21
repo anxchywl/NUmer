@@ -76,7 +76,7 @@ void main() {
       'habits',
       'week',
     ]);
-    expect(store.add('a', HomeWidgetKind.news, HomeWidgetSize.small).id, 4);
+    expect(store.add('a', HomeWidgetKind.gpa, HomeWidgetSize.small).id, 4);
   });
 
   test('the tour is remembered per account', () async {

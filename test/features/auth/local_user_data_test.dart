@@ -123,11 +123,10 @@ void main() {
       final state = FakeAppState();
       final layout = HomeLayoutStore(prefs);
       final grades = GradesStore(prefs, state);
-      final news = NewsReadStore(prefs);
       for (final account in [uid, 'someone']) {
         layout.add(account, HomeWidgetKind.gpa, HomeWidgetSize.small);
         await layout.finishTour(account);
-        await news.markRead(account, 'a', feedIds: ['a']);
+        await prefs.setStringList('home_news_read_v1_$account', ['a']);
       }
       await grades.setTarget(uid, 3.5);
       await prefs.setString('gpa_semester_v1_$uid', 's1');

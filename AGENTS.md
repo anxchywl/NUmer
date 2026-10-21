@@ -77,10 +77,10 @@ scripts/                 # checks, measurements and environment scripts
 | Kind | Folders under `lib/features/` |
 |------|-------------------------------|
 | Tab roots | `home`, `habits`, `study`, `groups`, `campus` |
-| Domains | `auth`, `terms`, `account` (also `ShellHeader`, whose avatar opens Settings), `courses`, `sessions`, `stats`, `history`, `news` |
+| Domains | `auth`, `terms`, `account` (also `ShellHeader`, whose avatar opens Settings), `courses`, `sessions`, `stats`, `history` |
 | Module hosts | `gradus`, `events`, `muto`, `clavis` |
 | Placeholder | `ai_analysis` (paused, coming-soon screen without an entry point) |
-| Hidden | `connections` (built, not shown, see the marker in `lib/app/shell/shell_tabs.dart`) |
+| Hidden | `connections` (built, not shown, see the marker in `lib/app/shell/shell_tabs.dart`), `news` (built, not shown: it needs a `FeedRepository` in `bootstrap.dart` and an entry point) |
 
 A feature starts flat and has one barrel, `<name>.dart`, its public surface. Add `models/`,
 `data/`, `screens/` or `widgets/` once a category reaches about 3 files. Tests mirror the tree
@@ -157,8 +157,7 @@ Rules for every module host:
 - Each reminder carries a `NotificationPayload` with the module route and the account's `uid`
   ([notification taps](docs/INFRASTRUCTURE.md#notification-taps)). Routing is in
   `lib/app/shell/notification_routing.dart`.
-- A News event opens in Events through the hook in `lib/app/shell/shell_tabs.dart`, when the
-  module is visible.
+- News is hidden. When it returns, its events open in Events through `openEventFromFeed`.
 - No search: `ModuleDescriptor` has no `search` member.
 
 ## How to add a module
