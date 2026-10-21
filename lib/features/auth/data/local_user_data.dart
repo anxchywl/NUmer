@@ -64,6 +64,7 @@ Future<void> _forgetDeviceChoices(String uid) async {
     'home_layout_v1_$uid',
     'home_tour_done_v1_$uid',
     'home_news_read_v1_$uid',
+    'market_hidden_v1_$uid',
     'gpa_target_v1_$uid',
     'gpa_semester_v1_$uid',
     'course_half_v1_$uid',

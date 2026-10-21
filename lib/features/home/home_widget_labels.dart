@@ -10,6 +10,7 @@ String homeWidgetName(AppLocalizations l10n, HomeWidgetKind kind) =>
       HomeWidgetKind.week => l10n.homeWidgetWeek,
       HomeWidgetKind.group => l10n.homeWidgetGroup,
       HomeWidgetKind.gpa => l10n.moduleGradusTitle,
+      HomeWidgetKind.market => l10n.moduleMutoTitle,
     };
 
 String homeWidgetDescription(AppLocalizations l10n, HomeWidgetKind kind) =>
@@ -20,6 +21,7 @@ String homeWidgetDescription(AppLocalizations l10n, HomeWidgetKind kind) =>
       HomeWidgetKind.week => l10n.homeWidgetWeekInfo,
       HomeWidgetKind.group => l10n.homeWidgetGroupInfo,
       HomeWidgetKind.gpa => l10n.homeWidgetGpaInfo,
+      HomeWidgetKind.market => l10n.homeWidgetMarketInfo,
     };
 
 String homeSizeName(AppLocalizations l10n, HomeWidgetSize size) =>
