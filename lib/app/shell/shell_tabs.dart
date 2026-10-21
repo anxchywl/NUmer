@@ -12,12 +12,15 @@ import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/core/navigation/tab_order.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/campus/campus.dart';
-import 'package:numer_app/features/events/events.dart';
+import 'package:numer_app/features/muto/muto.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/features/study/study.dart';
+
+// what a module that stands in the bar was asked to show
+typedef ModuleItem = ({String moduleId, String item});
 
 enum ShellDestination { home, habits, study, groups, campus }
 
@@ -66,7 +69,7 @@ List<ShellTab> buildShellTabs(
   BuildContext context, {
   required void Function(ShellDestination) onSelect,
   ModuleOpener open = openModule,
-  String? eventToken,
+  ModuleItem? moduleItem,
   List<ModuleDescriptor> registry = moduleRegistry,
 }) {
   final l10n = AppLocalizations.of(context)!;
@@ -76,6 +79,9 @@ List<ShellTab> buildShellTabs(
       visibleModules(section, config, uid, registry: registry);
   final studyModules = modulesIn(ModuleSection.study);
   final campusModules = modulesIn(ModuleSection.campus);
+  final market = campusModules
+      .where((module) => module.id == mutoModule.id)
+      .firstOrNull;
   final openable = [...studyModules, ...campusModules];
   return <ShellTab>[
     ShellTab(
@@ -94,6 +100,9 @@ List<ShellTab> buildShellTabs(
           openableModules: {for (final module in openable) module.id},
           openUpcoming: (context, item) =>
               openUpcomingItem(context, item, openable, open: open),
+          openMarket: market == null
+              ? null
+              : (context, listingId) => open(context, market, item: listingId),
         ),
       ),
     ),
@@ -142,7 +151,7 @@ List<ShellTab> buildShellTabs(
         builder: (_) => ModuleTab(
           key: ValueKey(uid),
           module: module,
-          eventToken: module.id == eventsModule.id ? eventToken : null,
+          item: moduleItem?.moduleId == module.id ? moduleItem?.item : null,
         ),
       ),
   ];

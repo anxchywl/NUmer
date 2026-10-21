@@ -358,6 +358,22 @@ class NumerBootstrapApp extends StatelessWidget {
             signOut: () => signOutAndReset(context),
           ),
         ),
+        ChangeNotifierProvider<MarketDeck>(
+          create: (context) {
+            final session = context.read<ModuleSession>();
+            final config = context.read<AppConfigService>();
+            return MarketDeck(
+              prefs,
+              isCurrent: session.isCurrent,
+              connect: (uid) {
+                final baseUrl = config.moduleBaseUrl('muto');
+                return baseUrl == null
+                    ? null
+                    : MutoMarketSource(session, uid, baseUrl);
+              },
+            );
+          },
+        ),
         Provider<SyllabusReader>(
           create: (context) => SyllabusReader(
             address: () =>

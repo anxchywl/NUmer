@@ -59,7 +59,7 @@ bool routeNotification(
 
   navigator.popUntil((route) => route.isFirst);
   final isEvent = module.id == eventsModule.id && (token ?? '').isNotEmpty;
-  open(context, module, eventToken: isEvent ? token : null);
+  open(context, module, item: isEvent ? token : null);
   return true;
 }
 

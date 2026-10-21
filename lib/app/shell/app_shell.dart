@@ -106,7 +106,7 @@ class _ShellState extends State<AppShell>
   List<ShellTab> _available = const [];
 
   // the event the events tab has to show
-  String? _eventToken;
+  ModuleItem? _moduleItem;
 
   @override
   void initState() {
@@ -166,11 +166,11 @@ class _ShellState extends State<AppShell>
   void _openModule(
     BuildContext context,
     ModuleDescriptor module, {
-    String? eventToken,
+    String? item,
   }) {
     final index = _tabs.indexWhere((tab) => tab.moduleId == module.id);
     if (index < 0) {
-      unawaited(openModule(context, module, eventToken: eventToken));
+      unawaited(openModule(context, module, item: item));
       return;
     }
     Navigator.of(
@@ -178,11 +178,13 @@ class _ShellState extends State<AppShell>
       rootNavigator: true,
     ).popUntil((route) => route.isFirst);
     _onTabSelected(index);
-    if (eventToken == null) return;
-    // the same event can be asked for again
-    setState(() => _eventToken = null);
+    if (item == null) return;
+    // the same one can be asked for again
+    setState(() => _moduleItem = null);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() => _eventToken = eventToken);
+      if (mounted) {
+        setState(() => _moduleItem = (moduleId: module.id, item: item));
+      }
     });
   }
 
@@ -254,7 +256,7 @@ class _ShellState extends State<AppShell>
       registry: widget.registry,
       onSelect: _selectDestination,
       open: _openModule,
-      eventToken: _eventToken,
+      moduleItem: _moduleItem,
     );
     final tabs = chosenTabs(context.watch<TabOrder>(), _available);
     _followTabs(tabs);

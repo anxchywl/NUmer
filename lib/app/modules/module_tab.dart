@@ -16,12 +16,12 @@ class ModuleTab extends StatefulWidget {
   const ModuleTab({
     super.key,
     required this.module,
-    this.eventToken,
+    this.item,
     this.now = DateTime.now,
   });
 
   final ModuleDescriptor module;
-  final String? eventToken;
+  final String? item;
   final DateTime Function() now;
 
   @override
@@ -81,11 +81,8 @@ class _ModuleTabState extends State<ModuleTab> {
           key: ValueKey(_start),
           id: widget.module.id,
           child: Builder(
-            builder: (context) => buildModule(
-              context,
-              widget.module,
-              eventToken: widget.eventToken,
-            ),
+            builder: (context) =>
+                buildModule(context, widget.module, item: widget.item),
           ),
         ),
       ),
