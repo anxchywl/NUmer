@@ -2428,6 +2428,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeMarketCaughtUp => 'All caught up';
 
   @override
+  String get homeWidgetMarketInfo => 'Swipe through what others sell.';
+
+  @override
+  String get homeMarketNew => 'New for you';
+
+  @override
+  String homeMarketPassed(int count) {
+    return 'Not interested $count';
+  }
+
+  @override
+  String homeMarketSaved(int count) {
+    return 'Saved $count';
+  }
+
+  @override
+  String get homeMarketSave => 'Save';
+
+  @override
+  String get homeMarketPass => 'Not interested';
+
+  @override
+  String get homeMarketFree => 'Free';
+
+  @override
+  String get homeMarketSwap => 'Swap';
+
+  @override
+  String get homeMarketOffline => 'No connection';
+
+  @override
+  String get homeExampleOffers => 'Desk lamp,Calculus,Bike lock,Desk chair';
+
+  @override
   String get homeExampleSemester => 'Fall 2026';
 
   @override

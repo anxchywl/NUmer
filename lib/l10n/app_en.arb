@@ -1471,6 +1471,30 @@
   "homeNudgeFailed": "Could not send the nudge.",
   "homeNudgeDailyLimit": "You have used your nudges for today.",
   "homeMarketCaughtUp": "All caught up",
+  "homeWidgetMarketInfo": "Swipe through what others sell.",
+  "homeMarketNew": "New for you",
+  "homeMarketPassed": "Not interested {count}",
+  "@homeMarketPassed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeMarketSaved": "Saved {count}",
+  "@homeMarketSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeMarketSave": "Save",
+  "homeMarketPass": "Not interested",
+  "homeMarketFree": "Free",
+  "homeMarketSwap": "Swap",
+  "homeMarketOffline": "No connection",
+  "homeExampleOffers": "Desk lamp,Calculus,Bike lock,Desk chair",
   "homeExampleSemester": "Fall 2026",
   "homeExampleGrades": "Calculus,Physics,Coding,History,Algebra,Biology",
   "homeExampleGroup": "Study squad",

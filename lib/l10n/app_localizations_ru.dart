@@ -2464,7 +2464,41 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeNudgeDailyLimit => 'На сегодня подталкивания закончились.';
 
   @override
-  String get homeMarketCaughtUp => 'Всё прочитано';
+  String get homeMarketCaughtUp => 'Всё просмотрено';
+
+  @override
+  String get homeWidgetMarketInfo => 'Листайте то, что продают другие.';
+
+  @override
+  String get homeMarketNew => 'Новое для вас';
+
+  @override
+  String homeMarketPassed(int count) {
+    return 'Не интересно $count';
+  }
+
+  @override
+  String homeMarketSaved(int count) {
+    return 'Сохранено $count';
+  }
+
+  @override
+  String get homeMarketSave => 'Сохранить';
+
+  @override
+  String get homeMarketPass => 'Не интересно';
+
+  @override
+  String get homeMarketFree => 'Бесплатно';
+
+  @override
+  String get homeMarketSwap => 'Обмен';
+
+  @override
+  String get homeMarketOffline => 'Нет соединения';
+
+  @override
+  String get homeExampleOffers => 'Лампа,Учебник,Велозамок,Стул';
 
   @override
   String get homeExampleSemester => 'Осень 2026';

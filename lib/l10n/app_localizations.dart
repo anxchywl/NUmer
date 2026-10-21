@@ -4174,6 +4174,66 @@ abstract class AppLocalizations {
   /// **'All caught up'**
   String get homeMarketCaughtUp;
 
+  /// No description provided for @homeWidgetMarketInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe through what others sell.'**
+  String get homeWidgetMarketInfo;
+
+  /// No description provided for @homeMarketNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New for you'**
+  String get homeMarketNew;
+
+  /// No description provided for @homeMarketPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not interested {count}'**
+  String homeMarketPassed(int count);
+
+  /// No description provided for @homeMarketSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {count}'**
+  String homeMarketSaved(int count);
+
+  /// No description provided for @homeMarketSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get homeMarketSave;
+
+  /// No description provided for @homeMarketPass.
+  ///
+  /// In en, this message translates to:
+  /// **'Not interested'**
+  String get homeMarketPass;
+
+  /// No description provided for @homeMarketFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get homeMarketFree;
+
+  /// No description provided for @homeMarketSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap'**
+  String get homeMarketSwap;
+
+  /// No description provided for @homeMarketOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection'**
+  String get homeMarketOffline;
+
+  /// No description provided for @homeExampleOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Desk lamp,Calculus,Bike lock,Desk chair'**
+  String get homeExampleOffers;
+
   /// No description provided for @homeExampleSemester.
   ///
   /// In en, this message translates to:

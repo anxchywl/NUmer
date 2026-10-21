@@ -2379,7 +2379,41 @@ class AppLocalizationsKk extends AppLocalizations {
   String get homeNudgeDailyLimit => 'Бүгінгі түрту саны таусылды.';
 
   @override
-  String get homeMarketCaughtUp => 'Бәрі оқылды';
+  String get homeMarketCaughtUp => 'Бәрі қаралды';
+
+  @override
+  String get homeWidgetMarketInfo => 'Басқалар не сатып жатқанын қараңыз.';
+
+  @override
+  String get homeMarketNew => 'Сізге жаңа';
+
+  @override
+  String homeMarketPassed(int count) {
+    return 'Қызық емес $count';
+  }
+
+  @override
+  String homeMarketSaved(int count) {
+    return 'Сақталды $count';
+  }
+
+  @override
+  String get homeMarketSave => 'Сақтау';
+
+  @override
+  String get homeMarketPass => 'Қызық емес';
+
+  @override
+  String get homeMarketFree => 'Тегін';
+
+  @override
+  String get homeMarketSwap => 'Айырбас';
+
+  @override
+  String get homeMarketOffline => 'Байланыс жоқ';
+
+  @override
+  String get homeExampleOffers => 'Шам,Оқулық,Құлып,Орындық';
 
   @override
   String get homeExampleSemester => '2026 күз';
