@@ -18,7 +18,7 @@ const _wall = [
   (HomeWidgetKind.gpa, HomeWidgetSize.small),
   (HomeWidgetKind.group, HomeWidgetSize.small),
   (HomeWidgetKind.week, HomeWidgetSize.medium),
-  (HomeWidgetKind.news, HomeWidgetSize.small),
+  (HomeWidgetKind.market, HomeWidgetSize.small),
 ];
 
 typedef HomeWallItem = (HomeWidgetKind, HomeWidgetSize);

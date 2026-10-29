@@ -12,14 +12,12 @@ import 'package:numer_app/features/home/grid/home_grid_controller.dart';
 import 'package:numer_app/features/home/grid/home_tile_surface.dart';
 import 'package:numer_app/features/home/grid/home_widget.dart';
 import 'package:numer_app/features/home/home.dart';
-import 'package:numer_app/features/news/news.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../gradus/grades_screen_fakes.dart';
-import '../news/news_fakes.dart';
 import 'home_fakes.dart';
 
 void phoneSize(WidgetTester tester, [Size size = const Size(390, 844)]) {
@@ -36,14 +34,12 @@ Future<void> waitHome(WidgetTester tester, [int tenths = 10]) async {
 }
 
 class HomeHarness {
-  HomeHarness({FakeState? state, FakeSync? sync, FakeFeed? feed})
+  HomeHarness({FakeState? state, FakeSync? sync})
     : state = state ?? FakeState(),
-      sync = sync ?? FakeSync(),
-      feed = feed ?? FakeFeed(fetchedAt: DateTime.now());
+      sync = sync ?? FakeSync();
 
   final FakeState state;
   final FakeSync sync;
-  final FakeFeed feed;
   final auth = FakeAuth();
   final habits = FakeHabits();
   final session = CountingSession();
@@ -89,7 +85,6 @@ class HomeHarness {
           Provider<HabitService>.value(value: habits),
           Provider<ModuleSession>.value(value: session),
           ChangeNotifierProvider<UpcomingStore>.value(value: upcoming),
-          ChangeNotifierProvider<FeedRepository>.value(value: feed),
           // stars that never rest would never settle
           ChangeNotifierProvider<AvatarMotion>(
             create: (_) => AvatarMotion(prefs)..set(false),
@@ -122,11 +117,11 @@ class HomeHarness {
     openGroups: () => opened.add('groups'),
     openGpa: hasGpa ? () => opened.add('gpa') : null,
     openableModules: const {'clavis'},
+    openMarket: (_, id) => opened.add('market ${id ?? 'all'}'),
     openUpcoming: (_, item) {
       upcomingOpened.add(item);
       return true;
     },
-    openInModule: (_, _) => false,
   );
 
   // a face that counts how often it is built

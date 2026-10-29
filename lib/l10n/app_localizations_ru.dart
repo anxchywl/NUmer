@@ -1970,6 +1970,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appVersion => 'Версия';
 
   @override
+  String get clavisTabLabel => 'Пианино';
+
+  @override
+  String get campusSoon => 'Скоро';
+
+  @override
   String get campusSearchHint => 'Поиск';
 
   @override
@@ -2083,9 +2089,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homeWidgetGpaInfo => 'GPA за семестр и ваша цель.';
-
-  @override
-  String get homeWidgetNewsInfo => 'Последние новости кампуса.';
 
   @override
   String get homeSyncFailed =>
@@ -2461,44 +2464,41 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeNudgeDailyLimit => 'На сегодня подталкивания закончились.';
 
   @override
-  String homeNewsNew(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count новой',
-      many: '$count новых',
-      few: '$count новые',
-      one: '$count новая',
-    );
-    return '$_temp0';
+  String get homeMarketCaughtUp => 'Всё просмотрено';
+
+  @override
+  String get homeWidgetMarketInfo => 'Листайте то, что продают другие.';
+
+  @override
+  String get homeMarketNew => 'Новое для вас';
+
+  @override
+  String homeMarketPassed(int count) {
+    return 'Не интересно $count';
   }
 
   @override
-  String homeNewsMarkRead(String title) {
-    return 'Отметить прочитанным: $title';
+  String homeMarketSaved(int count) {
+    return 'Сохранено $count';
   }
 
   @override
-  String get homeNewsSeeAll => 'Все новости';
+  String get homeMarketSave => 'Сохранить';
 
   @override
-  String get homeNewsCaughtUp => 'Всё прочитано';
+  String get homeMarketPass => 'Не интересно';
 
   @override
-  String homeNewsPosted(String day) {
-    return 'Опубликовано $day';
-  }
+  String get homeMarketFree => 'Бесплатно';
 
   @override
-  String homeNewsPinnedPosted(String day) {
-    return 'Закреплено, $day';
-  }
+  String get homeMarketSwap => 'Обмен';
 
   @override
-  String get homeNewsToday => 'сегодня';
+  String get homeMarketOffline => 'Нет соединения';
 
   @override
-  String get homeNewsYesterday => 'вчера';
+  String get homeExampleOffers => 'Лампа,Учебник,Велозамок,Стул';
 
   @override
   String get homeExampleSemester => 'Осень 2026';
@@ -2511,12 +2511,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homeExampleNames => 'Аружан,Данияр,Мади,Зарина';
-
-  @override
-  String get homeExampleNewsTitle => 'Расписание экзаменов готово';
-
-  @override
-  String get homeExampleNewsBody => 'Проверьте даты и аудитории экзаменов';
 
   @override
   String get moduleClavisTitle => 'Комната с пианино';

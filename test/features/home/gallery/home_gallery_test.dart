@@ -32,6 +32,8 @@ void main() {
     for (final hidden in [
       <HomeWidgetKind>{},
       {HomeWidgetKind.gpa},
+      {HomeWidgetKind.market},
+      {HomeWidgetKind.gpa, HomeWidgetKind.market},
     ]) {
       for (final row in homeWallRows(hidden)) {
         if (row.length == 1) expect(row.single.$2, HomeWidgetSize.medium);
@@ -179,8 +181,7 @@ void main() {
     await home.pump(tester, hasGpa: false);
     await _open(tester, home);
 
-    expect(find.text('preview news medium'), findsNothing);
-    expect(find.text('preview news small'), findsOneWidget);
+    expect(find.text('preview group small'), findsOneWidget);
     expect(find.text('preview gpa small'), findsNothing);
   });
 

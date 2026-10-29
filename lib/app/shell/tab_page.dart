@@ -6,7 +6,7 @@ import 'package:numer_app/app/shell/shell_tabs.dart';
 void openTabPage(BuildContext context, ShellTab tab) {
   Navigator.of(context, rootNavigator: true).push(
     MaterialPageRoute<void>(
-      settings: RouteSettings(name: '/tab/${tab.destination.name}'),
+      settings: RouteSettings(name: '/tab/${tab.id}'),
       builder: (context) => Scaffold(body: tab.builder(context)),
     ),
   );

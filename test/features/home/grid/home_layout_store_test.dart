@@ -54,7 +54,7 @@ void main() {
     final store = await _store({
       'home_layout_v1_a': 'nope',
       'home_layout_v1_b':
-          '[{"id":1,"kind":"market","size":"small"},'
+          '[{"id":1,"kind":"news","size":"small"},'
           '{"id":2,"kind":"gpa","size":"small"}]',
       'home_layout_v1_c': '[{"id":"x","kind":"gpa","size":"small"}]',
     });
@@ -76,7 +76,7 @@ void main() {
       'habits',
       'week',
     ]);
-    expect(store.add('a', HomeWidgetKind.news, HomeWidgetSize.small).id, 4);
+    expect(store.add('a', HomeWidgetKind.gpa, HomeWidgetSize.small).id, 4);
   });
 
   test('the tour is remembered per account', () async {

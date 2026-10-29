@@ -931,10 +931,9 @@ or `-`. An event's `publishedAt` is when the composer first saw it, kept in the 
 previous events stay and `eventsOk` is `false`. The composer reads and writes in one transaction,
 and a run whose fetch is older than the stored one leaves the events as they are.
 
-The app (`lib/features/news/`) reads `feed/current` from the server only, keeps the items in the
-order written and caches them in `SharedPreferences` (`news_feed_v1`). It reads when Home opens
-and the cache is at least 30 minutes old, and on a pull to refresh or the refresh and retry
-buttons.
+News is hidden in the app for now, so no client reads the document. `lib/features/news/` reads
+`feed/current` from the server only, keeps the items in the order written and caches them in
+`SharedPreferences` (`news_feed_v1`), at most every 30 minutes unless asked by hand.
 
 ## Flags and base URLs
 
@@ -986,7 +985,7 @@ being optional. A local notification carries that JSON as its payload. A push ca
 and, when there are arguments, `args` (the object as a string) in `data`; `sendNudge` sends both.
 `uid` in `args` names the account the notification is for (nudges, piano and event reminders):
 with another account signed in the tap opens Home. The routes are
-`/tab/<home, habits, study, groups, campus>` and `/module/<id>`; `/module/events` takes
+`/tab/<home, habits, study, groups, campus>` and `/module/<id>`, which selects the module's tab when it has one; `/module/events` takes
 `eventToken`. Any other payload only opens the app.
 
 `NotificationTaps` (`lib/core/notifications/`) keeps the latest tap until the shell is mounted and

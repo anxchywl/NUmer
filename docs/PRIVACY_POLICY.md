@@ -58,7 +58,8 @@ The campus modules store some more, described in [section 4](#4-campus-modules).
 **The camera and photos** are used only when you add a picture to an event or a listing. NUmer does
 not read your location, contacts, calendar, microphone or browsing.
 
-**Only on your device:** the Upcoming list and its reminders, listing drafts, recent Marketplace
+**Only on your device:** the Upcoming list and its reminders, listing drafts, listings you marked as
+not interesting, recent Marketplace
 searches, which kinds of Marketplace contacts you show (not the contacts), event drafts and saved Events pages. Signing out removes your study data, Upcoming items
 and listing drafts from the device. Changes that were not synced yet wait there for your next
 sign-in, and saved Events data can remain. A calendar file you export goes wherever you send it.
@@ -98,7 +99,7 @@ are sent to an AI model.
 
 ## 4. Campus modules
 
-Events, Marketplace and Piano room run on their own servers. When you open one, the app signs you in
+Events, Marketplace and Piano room run on their own servers. When you open one, or while the Marketplace widget is on Home, the app signs you in
 with a token that holds your account identifier, email address, whether it is verified, your name
 and any module role. The servers are
 hosted by <hosting provider and country, owner fills>.

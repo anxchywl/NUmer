@@ -1076,6 +1076,8 @@
   "privacyPolicy": "Құпиялық саясаты",
   "contactSupport": "Қолдау қызметіне жазу",
   "appVersion": "Нұсқа",
+  "clavisTabLabel": "Фортепиано",
+  "campusSoon": "Жақында",
   "campusSearchHint": "Іздеу",
   "campusNoMatch": "Ештеңе табылмады.",
   "campusClearSearch": "Тазалау",
@@ -1149,7 +1151,6 @@
   "homeWidgetWeekInfo": "Осы аптаны өткен аптамен салыстырыңыз.",
   "homeWidgetGroupInfo": "Топтың мақсаты және кім алда.",
   "homeWidgetGpaInfo": "Семестрдегі GPA және мақсатыңыз.",
-  "homeWidgetNewsInfo": "Кампустың соңғы жаңалықтары.",
   "homeSyncFailed": "Синхрондау мүмкін болмады. Өзгерістер құрылғыда сақталды.",
   "homeSyncParked": "Кейбір өзгерістер синхрондалмады. Олар құрылғыда сақталды.",
   "homeOf": "/ {total}",
@@ -1462,48 +1463,21 @@
   },
   "homeNudgeFailed": "Түрту мүмкін болмады.",
   "homeNudgeDailyLimit": "Бүгінгі түрту саны таусылды.",
-  "homeNewsNew": "{count} жаңа",
-  "@homeNewsNew": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "homeNewsMarkRead": "Оқылды деп белгілеу: {title}",
-  "@homeNewsMarkRead": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "homeNewsSeeAll": "Барлығын көру",
-  "homeNewsCaughtUp": "Бәрі оқылды",
-  "homeNewsPosted": "Жарияланды: {day}",
-  "@homeNewsPosted": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "homeNewsPinnedPosted": "Бекітілген, {day}",
-  "@homeNewsPinnedPosted": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "homeNewsToday": "бүгін",
-  "homeNewsYesterday": "кеше",
+  "homeMarketCaughtUp": "Бәрі қаралды",
+  "homeWidgetMarketInfo": "Басқалар не сатып жатқанын қараңыз.",
+  "homeMarketNew": "Сізге жаңа",
+  "homeMarketPassed": "Қызық емес {count}",
+  "homeMarketSaved": "Сақталды {count}",
+  "homeMarketSave": "Сақтау",
+  "homeMarketPass": "Қызық емес",
+  "homeMarketFree": "Тегін",
+  "homeMarketSwap": "Айырбас",
+  "homeMarketOffline": "Байланыс жоқ",
+  "homeExampleOffers": "Шам,Оқулық,Құлып,Орындық",
   "homeExampleSemester": "2026 күз",
   "homeExampleGrades": "Анализ,Физика,Код,Тарих,Алгебра,Химия",
   "homeExampleGroup": "Оқу клубы",
   "homeExampleNames": "Аружан,Данияр,Мәди,Зарина",
-  "homeExampleNewsTitle": "Емтихан кестесі шықты",
-  "homeExampleNewsBody": "Емтихан күндері мен аудиторияларын қараңыз",
   "moduleClavisTitle": "Фортепиано бөлмесі",
   "moduleClavisSubtitle": "Жаттығу бөлмесін брондау",
   "clavisOpeningBody": "Келесі аптаға брондау ашылды.",

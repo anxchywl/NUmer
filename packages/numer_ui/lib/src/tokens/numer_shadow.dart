@@ -10,6 +10,15 @@ abstract final class NumerShadow {
     ),
   ];
 
+  // the edge of a card that lies on others like it
+  static List<BoxShadow> card(Color shadow) => [
+    BoxShadow(
+      color: shadow.withValues(alpha: 0.08),
+      offset: const Offset(0, 1),
+      blurRadius: 3,
+    ),
+  ];
+
   // a soft light around somebody who is studying, never under a surface
   static List<BoxShadow> halo(Color light) => [
     BoxShadow(

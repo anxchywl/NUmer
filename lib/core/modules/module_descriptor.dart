@@ -12,18 +12,28 @@ class ModuleDescriptor {
     required this.title,
     required this.subtitle,
     required this.icon,
+    IconData? selectedIcon,
     required this.section,
     required this.flagId,
     required this.builder,
+    this.preview,
+    this.tabLabel,
     this.needsBaseUrl = false,
-  });
+  }) : selectedIcon = selectedIcon ?? icon;
 
   final String id;
   final String Function(AppLocalizations l10n) title;
   final String Function(AppLocalizations l10n) subtitle;
   final IconData icon;
+  final IconData selectedIcon;
   final ModuleSection section;
   final String flagId;
   final NumerModuleScaffold Function(BuildContext context) builder;
+
+  // a drawing of the screen for its panel, until the module was opened once
+  final WidgetBuilder? preview;
+
+  // a shorter name for the tab bar
+  final String Function(AppLocalizations)? tabLabel;
   final bool needsBaseUrl;
 }

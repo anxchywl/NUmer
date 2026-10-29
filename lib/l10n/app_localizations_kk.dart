@@ -1902,6 +1902,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get appVersion => 'Нұсқа';
 
   @override
+  String get clavisTabLabel => 'Фортепиано';
+
+  @override
+  String get campusSoon => 'Жақында';
+
+  @override
   String get campusSearchHint => 'Іздеу';
 
   @override
@@ -2011,9 +2017,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get homeWidgetGpaInfo => 'Семестрдегі GPA және мақсатыңыз.';
-
-  @override
-  String get homeWidgetNewsInfo => 'Кампустың соңғы жаңалықтары.';
 
   @override
   String get homeSyncFailed =>
@@ -2376,36 +2379,41 @@ class AppLocalizationsKk extends AppLocalizations {
   String get homeNudgeDailyLimit => 'Бүгінгі түрту саны таусылды.';
 
   @override
-  String homeNewsNew(int count) {
-    return '$count жаңа';
+  String get homeMarketCaughtUp => 'Бәрі қаралды';
+
+  @override
+  String get homeWidgetMarketInfo => 'Басқалар не сатып жатқанын қараңыз.';
+
+  @override
+  String get homeMarketNew => 'Сізге жаңа';
+
+  @override
+  String homeMarketPassed(int count) {
+    return 'Қызық емес $count';
   }
 
   @override
-  String homeNewsMarkRead(String title) {
-    return 'Оқылды деп белгілеу: $title';
+  String homeMarketSaved(int count) {
+    return 'Сақталды $count';
   }
 
   @override
-  String get homeNewsSeeAll => 'Барлығын көру';
+  String get homeMarketSave => 'Сақтау';
 
   @override
-  String get homeNewsCaughtUp => 'Бәрі оқылды';
+  String get homeMarketPass => 'Қызық емес';
 
   @override
-  String homeNewsPosted(String day) {
-    return 'Жарияланды: $day';
-  }
+  String get homeMarketFree => 'Тегін';
 
   @override
-  String homeNewsPinnedPosted(String day) {
-    return 'Бекітілген, $day';
-  }
+  String get homeMarketSwap => 'Айырбас';
 
   @override
-  String get homeNewsToday => 'бүгін';
+  String get homeMarketOffline => 'Байланыс жоқ';
 
   @override
-  String get homeNewsYesterday => 'кеше';
+  String get homeExampleOffers => 'Шам,Оқулық,Құлып,Орындық';
 
   @override
   String get homeExampleSemester => '2026 күз';
@@ -2418,13 +2426,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get homeExampleNames => 'Аружан,Данияр,Мәди,Зарина';
-
-  @override
-  String get homeExampleNewsTitle => 'Емтихан кестесі шықты';
-
-  @override
-  String get homeExampleNewsBody =>
-      'Емтихан күндері мен аудиторияларын қараңыз';
 
   @override
   String get moduleClavisTitle => 'Фортепиано бөлмесі';

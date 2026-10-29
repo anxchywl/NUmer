@@ -19,14 +19,12 @@ import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/home/home.dart';
-import 'package:numer_app/features/news/news.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/home/home_fakes.dart' show habit;
-import '../../features/news/news_fakes.dart' show FakeFeed;
 import '../../features/gradus/grades_screen_fakes.dart';
 
 class _FakeUser implements User {
@@ -171,7 +169,6 @@ Future<void> pumpShell(
   WidgetTester tester,
   AppConfigService config, {
   List<ModuleDescriptor> registry = const [],
-  List<FeedItem> news = const [],
   AppState? state,
   NotificationPermission? permission,
   GroupInvites invites = const GroupInvites(),
@@ -206,9 +203,6 @@ Future<void> pumpShell(
         ChangeNotifierProvider<TabOrder>(create: (_) => TabOrder(prefs)),
         ChangeNotifierProvider<UpcomingStore>(
           create: (_) => UpcomingStore(prefs, cancelNotification: (_) async {}),
-        ),
-        ChangeNotifierProvider<FeedRepository>(
-          create: (_) => FakeFeed(items: news, fetchedAt: DateTime.now()),
         ),
         if (permission != null)
           Provider<NotificationPermission>.value(value: permission),

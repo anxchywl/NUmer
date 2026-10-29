@@ -6,13 +6,16 @@ import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 
-const int _maxRowsWithoutSearch = 8;
+import 'campus_panel.dart';
+
+const int _maxPanelsWithoutSearch = 8;
+const double _side = 18;
 
 class CampusScreen extends StatefulWidget {
   const CampusScreen({super.key, required this.modules, required this.onOpen});
 
   final List<ModuleDescriptor> modules;
-  final void Function(ModuleDescriptor) onOpen;
+  final void Function(ModuleDescriptor module) onOpen;
 
   @override
   State<CampusScreen> createState() => _CampusScreenState();
@@ -30,7 +33,7 @@ class _CampusScreenState extends State<CampusScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final searchable = widget.modules.length > _maxRowsWithoutSearch;
+    final searchable = widget.modules.length > _maxPanelsWithoutSearch;
     // a hidden field must not keep filtering when modules are switched off
     final shown = searchable ? _matches(l10n) : widget.modules;
     return Scaffold(
@@ -39,14 +42,17 @@ class _CampusScreenState extends State<CampusScreen> {
           ShellHeader(title: Text(l10n.navCampus)),
           if (widget.modules.isNotEmpty)
             SliverPadding(
-              padding: const EdgeInsets.only(top: NumerSpace.sm),
+              padding: EdgeInsets.zero,
               sliver: SliverList.list(
                 children: [
                   if (searchable) _searchField(l10n),
                   if (shown.isEmpty)
                     NumerEmptyState(message: l10n.campusNoMatch)
                   else
-                    _rows(l10n, shown),
+                    _panels(
+                      shown,
+                      hasSoon: !searchable || _search.text.isEmpty,
+                    ),
                 ],
               ),
             ),
@@ -97,19 +103,21 @@ class _CampusScreenState extends State<CampusScreen> {
     );
   }
 
-  Widget _rows(AppLocalizations l10n, List<ModuleDescriptor> modules) {
-    return NumerBlock(
-      children: [
-        for (final module in modules)
-          NumerRow(
-            key: ValueKey(module.id),
-            leading: Icon(module.icon),
-            title: module.title(l10n),
-            subtitle: module.subtitle(l10n),
-            showChevron: true,
-            onTap: () => widget.onOpen(module),
-          ),
-      ],
+  Widget _panels(List<ModuleDescriptor> modules, {required bool hasSoon}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: _side),
+      child: Column(
+        spacing: NumerSpace.md,
+        children: [
+          for (final module in modules)
+            CampusPanel(
+              key: ValueKey(module.id),
+              module: module,
+              onOpen: () => widget.onOpen(module),
+            ),
+          if (hasSoon) const CampusSoonPanel(),
+        ],
+      ),
     );
   }
 }

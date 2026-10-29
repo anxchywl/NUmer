@@ -5,6 +5,7 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/modules/module_registry.dart';
+import 'package:numer_app/app/modules/open_module.dart';
 import 'package:numer_app/app/shell/notification_routing.dart';
 import 'package:numer_app/app/shell/shell_hooks.dart';
 import 'package:numer_app/app/shell/shell_tabs.dart';
@@ -104,6 +105,9 @@ class _ShellState extends State<AppShell>
   // with those the bar does not show
   List<ShellTab> _available = const [];
 
+  // the event the events tab has to show
+  ModuleItem? _moduleItem;
+
   @override
   void initState() {
     super.initState();
@@ -158,6 +162,32 @@ class _ShellState extends State<AppShell>
     if (hidden != null) openTabPage(context, hidden);
   }
 
+  // a module is never open twice, the one in the bar is shown instead
+  void _openModule(
+    BuildContext context,
+    ModuleDescriptor module, {
+    String? item,
+  }) {
+    final index = _tabs.indexWhere((tab) => tab.moduleId == module.id);
+    if (index < 0) {
+      unawaited(openModule(context, module, item: item));
+      return;
+    }
+    Navigator.of(
+      context,
+      rootNavigator: true,
+    ).popUntil((route) => route.isFirst);
+    _onTabSelected(index);
+    if (item == null) return;
+    // the same one can be asked for again
+    setState(() => _moduleItem = null);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        setState(() => _moduleItem = (moduleId: module.id, item: item));
+      }
+    });
+  }
+
   @override
   void onPromptClosed() {
     _openTappedNotification();
@@ -197,6 +227,7 @@ class _ShellState extends State<AppShell>
       isOwn ? payload : const NotificationPayload(routeTabHome),
       tabs: _available,
       select: _selectDestination,
+      open: _openModule,
       visible: [
         for (final section in ModuleSection.values)
           ...visibleModules(section, config, uid, registry: widget.registry),
@@ -208,8 +239,8 @@ class _ShellState extends State<AppShell>
   // the selected tab can move to another place or disappear
   void _followTabs(List<ShellTab> tabs) {
     if (_tabs.isEmpty) return;
-    final selected = _tabs[_index].destination;
-    final index = tabs.indexWhere((tab) => tab.destination == selected);
+    final selected = _tabs[_index].id;
+    final index = tabs.indexWhere((tab) => tab.id == selected);
     if (index == _index) return;
     _index = index < 0 ? 0 : index;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -224,6 +255,8 @@ class _ShellState extends State<AppShell>
       context,
       registry: widget.registry,
       onSelect: _selectDestination,
+      open: _openModule,
+      moduleItem: _moduleItem,
     );
     final tabs = chosenTabs(context.watch<TabOrder>(), _available);
     _followTabs(tabs);
@@ -278,7 +311,7 @@ class _ShellState extends State<AppShell>
     final pages = [
       for (final (index, tab) in tabs.indexed)
         _KeepAlivePage(
-          key: ValueKey(tab.destination),
+          key: ValueKey(tab.id),
           // stars and characters stand still behind the other tabs
           child: TickerMode(
             enabled: index == _index,

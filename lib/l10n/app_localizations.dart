@@ -3436,6 +3436,18 @@ abstract class AppLocalizations {
   /// **'Version'**
   String get appVersion;
 
+  /// No description provided for @clavisTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Piano'**
+  String get clavisTabLabel;
+
+  /// No description provided for @campusSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get campusSoon;
+
   /// No description provided for @campusSearchHint.
   ///
   /// In en, this message translates to:
@@ -3627,12 +3639,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Track your semester GPA against your target.'**
   String get homeWidgetGpaInfo;
-
-  /// No description provided for @homeWidgetNewsInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Read the latest from campus.'**
-  String get homeWidgetNewsInfo;
 
   /// No description provided for @homeSyncFailed.
   ///
@@ -4162,53 +4168,71 @@ abstract class AppLocalizations {
   /// **'You have used your nudges for today.'**
   String get homeNudgeDailyLimit;
 
-  /// No description provided for @homeNewsNew.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} new'**
-  String homeNewsNew(int count);
-
-  /// No description provided for @homeNewsMarkRead.
-  ///
-  /// In en, this message translates to:
-  /// **'Mark {title} as read'**
-  String homeNewsMarkRead(String title);
-
-  /// No description provided for @homeNewsSeeAll.
-  ///
-  /// In en, this message translates to:
-  /// **'See all'**
-  String get homeNewsSeeAll;
-
-  /// No description provided for @homeNewsCaughtUp.
+  /// No description provided for @homeMarketCaughtUp.
   ///
   /// In en, this message translates to:
   /// **'All caught up'**
-  String get homeNewsCaughtUp;
+  String get homeMarketCaughtUp;
 
-  /// No description provided for @homeNewsPosted.
+  /// No description provided for @homeWidgetMarketInfo.
   ///
   /// In en, this message translates to:
-  /// **'Posted {day}'**
-  String homeNewsPosted(String day);
+  /// **'Swipe through what others sell.'**
+  String get homeWidgetMarketInfo;
 
-  /// No description provided for @homeNewsPinnedPosted.
+  /// No description provided for @homeMarketNew.
   ///
   /// In en, this message translates to:
-  /// **'Pinned, posted {day}'**
-  String homeNewsPinnedPosted(String day);
+  /// **'New for you'**
+  String get homeMarketNew;
 
-  /// No description provided for @homeNewsToday.
+  /// No description provided for @homeMarketPassed.
   ///
   /// In en, this message translates to:
-  /// **'today'**
-  String get homeNewsToday;
+  /// **'Not interested {count}'**
+  String homeMarketPassed(int count);
 
-  /// No description provided for @homeNewsYesterday.
+  /// No description provided for @homeMarketSaved.
   ///
   /// In en, this message translates to:
-  /// **'yesterday'**
-  String get homeNewsYesterday;
+  /// **'Saved {count}'**
+  String homeMarketSaved(int count);
+
+  /// No description provided for @homeMarketSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get homeMarketSave;
+
+  /// No description provided for @homeMarketPass.
+  ///
+  /// In en, this message translates to:
+  /// **'Not interested'**
+  String get homeMarketPass;
+
+  /// No description provided for @homeMarketFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get homeMarketFree;
+
+  /// No description provided for @homeMarketSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap'**
+  String get homeMarketSwap;
+
+  /// No description provided for @homeMarketOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection'**
+  String get homeMarketOffline;
+
+  /// No description provided for @homeExampleOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Desk lamp,Calculus,Bike lock,Desk chair'**
+  String get homeExampleOffers;
 
   /// No description provided for @homeExampleSemester.
   ///
@@ -4233,18 +4257,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Aruzhan,Daniyar,Madi,Zarina'**
   String get homeExampleNames;
-
-  /// No description provided for @homeExampleNewsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Exam timetable is out'**
-  String get homeExampleNewsTitle;
-
-  /// No description provided for @homeExampleNewsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Check your final exam dates and rooms'**
-  String get homeExampleNewsBody;
 
   /// No description provided for @moduleClavisTitle.
   ///

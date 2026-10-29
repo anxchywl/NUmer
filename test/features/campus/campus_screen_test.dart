@@ -8,6 +8,7 @@ import 'package:numer_app/core/config/app_config.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/campus/campus.dart';
+import 'package:numer_app/features/campus/campus_panel.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
@@ -98,9 +99,11 @@ Future<void> _pump(
   );
 }
 
-List<String> _rowTitles(WidgetTester tester) => [
-  for (final row in tester.widgetList<NumerRow>(find.byType(NumerRow)))
-    row.title,
+List<String> _shown(WidgetTester tester) => [
+  for (final panel in tester.widgetList<CampusPanel>(
+    find.byType(CampusPanel, skipOffstage: false),
+  ))
+    panel.module.id,
 ];
 
 Future<void> _search(WidgetTester tester, String query) async {
@@ -139,7 +142,7 @@ void main() {
 
     await _pump(tester, visibleModules(ModuleSection.campus, config, 'u1'));
 
-    expect(_rowTitles(tester), ['Events', 'Marketplace', 'Piano room']);
+    expect(_shown(tester), ['events', 'muto', 'clavis']);
   });
 
   testWidgets('no modules shows the header only', (tester) async {
@@ -147,23 +150,20 @@ void main() {
 
     expect(find.text('Campus'), findsOneWidget);
     expect(find.byTooltip('Settings'), findsOneWidget);
-    expect(find.byType(NumerBlock), findsNothing);
+    expect(find.byType(CampusPanel), findsNothing);
     expect(find.byType(TextField), findsNothing);
     expect(find.text('No matches.'), findsNothing);
   });
 
-  testWidgets('a module is a row that opens without being built', (
+  testWidgets('a module is a panel that opens without being built', (
     tester,
   ) async {
     final modules = _modules(1);
     final opened = <ModuleDescriptor>[];
     await _pump(tester, modules, onOpen: opened.add);
 
-    expect(find.byType(NumerRow), findsOneWidget);
-    expect(find.byIcon(Icons.map_outlined), findsOneWidget);
     expect(find.text('Events'), findsOneWidget);
-    expect(find.text('About events'), findsOneWidget);
-    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+    expect(find.text('Coming soon'), findsOneWidget);
 
     await tester.tap(find.text('Events'));
     await tester.pump();
@@ -176,10 +176,10 @@ void main() {
     await _pump(tester, _modules(8));
 
     expect(find.byType(TextField), findsNothing);
-    expect(_rowTitles(tester), _names.take(8));
+    expect(_shown(tester), _names.take(8));
   });
 
-  testWidgets('typing a title filters to its row', (tester) async {
+  testWidgets('typing a title filters to its panel', (tester) async {
     await _pump(tester, _modules(9));
 
     expect(find.byType(TextField), findsOneWidget);
@@ -188,7 +188,7 @@ void main() {
 
     await _search(tester, 'piano ROOM');
 
-    expect(_rowTitles(tester), ['Piano room']);
+    expect(_shown(tester), ['Piano room']);
   });
 
   testWidgets('a subtitle matches and the registry order stays', (
@@ -198,7 +198,7 @@ void main() {
 
     await _search(tester, 'about l');
 
-    expect(_rowTitles(tester), ['Library', 'Laundry']);
+    expect(_shown(tester), ['Library', 'Laundry']);
   });
 
   testWidgets('the search matches the localized text in any case', (
@@ -220,10 +220,10 @@ void main() {
 
     await _search(tester, 'УЧЁ');
 
-    expect(_rowTitles(tester), ['Учёба']);
+    expect(_shown(tester), ['localized']);
   });
 
-  testWidgets('no match replaces the block and clearing restores it', (
+  testWidgets('no match replaces the panels and clearing restores it', (
     tester,
   ) async {
     await _pump(tester, _modules(9));
@@ -231,13 +231,13 @@ void main() {
     await _search(tester, 'zzz');
 
     expect(find.text('No matches.'), findsOneWidget);
-    expect(find.byType(NumerBlock), findsNothing);
+    expect(find.byType(CampusPanel), findsNothing);
     expect(find.byType(TextField), findsOneWidget);
 
     await tester.tap(find.byTooltip('Clear'));
     await tester.pump();
 
-    expect(_rowTitles(tester), _names);
+    expect(_shown(tester), _names);
     expect(find.text('No matches.'), findsNothing);
     expect(find.byTooltip('Clear'), findsNothing);
     expect(
@@ -253,7 +253,7 @@ void main() {
     await _pump(tester, _modules(8));
 
     expect(find.byType(TextField), findsNothing);
-    expect(_rowTitles(tester), _names.take(8));
+    expect(_shown(tester), _names.take(8));
   });
 
   testWidgets('the search field is filled and 56 high', (tester) async {

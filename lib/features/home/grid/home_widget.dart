@@ -1,4 +1,4 @@
-enum HomeWidgetKind { today, habits, upcoming, week, group, gpa, news }
+enum HomeWidgetKind { today, habits, upcoming, week, group, gpa, market }
 
 enum HomeWidgetSize {
   small(1, 1),

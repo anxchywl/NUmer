@@ -16,7 +16,6 @@ HomeActions _actions(
   openGpa: hasGpa ? () => opened.add('gpa $from') : null,
   openableModules: modules,
   openUpcoming: (_, _) => true,
-  openInModule: (_, _) => false,
 );
 
 void main() {

@@ -1,6 +1,8 @@
 export 'community_rules_gate.dart' show confirmCommunityRules;
 export 'community_rules_screen.dart' show CommunityRulesScreen;
-export 'muto_module.dart' show mutoModule;
+export 'deck/market_deck.dart' show MarketDeck;
+export 'deck/market_source.dart' show MarketSource, MutoMarketSource;
+export 'muto_module.dart' show buildMutoModule, mutoModule;
 export 'settings/marketplace_contacts.dart'
     show
         MarketplaceContacts,

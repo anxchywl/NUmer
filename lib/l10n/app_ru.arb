@@ -1014,6 +1014,8 @@
   "privacyPolicy": "Политика конфиденциальности",
   "contactSupport": "Написать в поддержку",
   "appVersion": "Версия",
+  "clavisTabLabel": "Пианино",
+  "campusSoon": "Скоро",
   "campusSearchHint": "Поиск",
   "campusNoMatch": "Ничего не найдено.",
   "campusClearSearch": "Очистить",
@@ -1087,7 +1089,6 @@
   "homeWidgetWeekInfo": "Сравните эту неделю с прошлой.",
   "homeWidgetGroupInfo": "Цель группы и кто впереди.",
   "homeWidgetGpaInfo": "GPA за семестр и ваша цель.",
-  "homeWidgetNewsInfo": "Последние новости кампуса.",
   "homeSyncFailed": "Не удалось синхронизировать. Изменения сохранены на устройстве.",
   "homeSyncParked": "Часть изменений не синхронизировалась. Они сохранены на устройстве.",
   "homeOf": "из {total}",
@@ -1400,48 +1401,21 @@
   },
   "homeNudgeFailed": "Не удалось подтолкнуть.",
   "homeNudgeDailyLimit": "На сегодня подталкивания закончились.",
-  "homeNewsNew": "{count, plural, one{{count} новая} few{{count} новые} many{{count} новых} other{{count} новой}}",
-  "@homeNewsNew": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "homeNewsMarkRead": "Отметить прочитанным: {title}",
-  "@homeNewsMarkRead": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "homeNewsSeeAll": "Все новости",
-  "homeNewsCaughtUp": "Всё прочитано",
-  "homeNewsPosted": "Опубликовано {day}",
-  "@homeNewsPosted": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "homeNewsPinnedPosted": "Закреплено, {day}",
-  "@homeNewsPinnedPosted": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "homeNewsToday": "сегодня",
-  "homeNewsYesterday": "вчера",
+  "homeMarketCaughtUp": "Всё просмотрено",
+  "homeWidgetMarketInfo": "Листайте то, что продают другие.",
+  "homeMarketNew": "Новое для вас",
+  "homeMarketPassed": "Не интересно {count}",
+  "homeMarketSaved": "Сохранено {count}",
+  "homeMarketSave": "Сохранить",
+  "homeMarketPass": "Не интересно",
+  "homeMarketFree": "Бесплатно",
+  "homeMarketSwap": "Обмен",
+  "homeMarketOffline": "Нет соединения",
+  "homeExampleOffers": "Лампа,Учебник,Велозамок,Стул",
   "homeExampleSemester": "Осень 2026",
   "homeExampleGrades": "Анализ,Физика,Код,История,Алгебра,Химия",
   "homeExampleGroup": "Учебный клуб",
   "homeExampleNames": "Аружан,Данияр,Мади,Зарина",
-  "homeExampleNewsTitle": "Расписание экзаменов готово",
-  "homeExampleNewsBody": "Проверьте даты и аудитории экзаменов",
   "moduleClavisTitle": "Комната с пианино",
   "moduleClavisSubtitle": "Бронирование комнаты для занятий",
   "clavisOpeningBody": "Запись на следующую неделю открыта.",

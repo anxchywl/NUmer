@@ -301,7 +301,7 @@ void main() {
     final home = HomeHarness();
     await home.pump(
       tester,
-      stored: {'home_layout_v1_u2': '[{"id":1,"kind":"news","size":"small"}]'},
+      stored: {'home_layout_v1_u2': '[{"id":1,"kind":"gpa","size":"small"}]'},
     );
     final finger = await tester.startGesture(home.tile(tester, 2).center);
     await tester.pump(_hold);
@@ -314,7 +314,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(home.grid(tester).isEditing, isFalse);
-    expect(find.text('news small'), findsOneWidget);
+    expect(find.text('gpa small'), findsOneWidget);
     expect(find.text('today small'), findsNothing);
     // the interrupted drag wrote nothing
     expect(home.kinds.first, 'today');

@@ -22,7 +22,6 @@ class FaceCalls {
       opened.add('${item.moduleId}:${item.id}');
       return true;
     },
-    openInModule: (_, _) => false,
   );
 }
 

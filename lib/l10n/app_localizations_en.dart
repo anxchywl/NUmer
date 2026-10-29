@@ -1937,6 +1937,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appVersion => 'Version';
 
   @override
+  String get clavisTabLabel => 'Piano';
+
+  @override
+  String get campusSoon => 'Coming soon';
+
+  @override
   String get campusSearchHint => 'Search';
 
   @override
@@ -2051,9 +2057,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get homeWidgetGpaInfo =>
       'Track your semester GPA against your target.';
-
-  @override
-  String get homeWidgetNewsInfo => 'Read the latest from campus.';
 
   @override
   String get homeSyncFailed =>
@@ -2422,36 +2425,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNudgeDailyLimit => 'You have used your nudges for today.';
 
   @override
-  String homeNewsNew(int count) {
-    return '$count new';
+  String get homeMarketCaughtUp => 'All caught up';
+
+  @override
+  String get homeWidgetMarketInfo => 'Swipe through what others sell.';
+
+  @override
+  String get homeMarketNew => 'New for you';
+
+  @override
+  String homeMarketPassed(int count) {
+    return 'Not interested $count';
   }
 
   @override
-  String homeNewsMarkRead(String title) {
-    return 'Mark $title as read';
+  String homeMarketSaved(int count) {
+    return 'Saved $count';
   }
 
   @override
-  String get homeNewsSeeAll => 'See all';
+  String get homeMarketSave => 'Save';
 
   @override
-  String get homeNewsCaughtUp => 'All caught up';
+  String get homeMarketPass => 'Not interested';
 
   @override
-  String homeNewsPosted(String day) {
-    return 'Posted $day';
-  }
+  String get homeMarketFree => 'Free';
 
   @override
-  String homeNewsPinnedPosted(String day) {
-    return 'Pinned, posted $day';
-  }
+  String get homeMarketSwap => 'Swap';
 
   @override
-  String get homeNewsToday => 'today';
+  String get homeMarketOffline => 'No connection';
 
   @override
-  String get homeNewsYesterday => 'yesterday';
+  String get homeExampleOffers => 'Desk lamp,Calculus,Bike lock,Desk chair';
 
   @override
   String get homeExampleSemester => 'Fall 2026';
@@ -2465,12 +2473,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeExampleNames => 'Aruzhan,Daniyar,Madi,Zarina';
-
-  @override
-  String get homeExampleNewsTitle => 'Exam timetable is out';
-
-  @override
-  String get homeExampleNewsBody => 'Check your final exam dates and rooms';
 
   @override
   String get moduleClavisTitle => 'Piano room';

@@ -20,6 +20,20 @@ void main() {
     expect(order.shown(_four), _four);
   });
 
+  test('a module waits among the hidden until it is chosen', () async {
+    const available = [..._four, 'module:events', 'module:muto'];
+    expect(order.shown(available), _four);
+
+    await order.set(['study', 'home', 'groups'], ['habits']);
+    expect(order.shown(available), ['study', 'home', 'groups']);
+
+    await order.set(
+      ['study', 'module:events', 'home'],
+      ['habits', 'groups', 'module:muto'],
+    );
+    expect(order.shown(available), ['study', 'module:events', 'home']);
+  });
+
   test('a choice is kept for the next start', () async {
     await order.set(['study', 'home', 'groups', 'campus'], ['habits']);
     final next = TabOrder(prefs);

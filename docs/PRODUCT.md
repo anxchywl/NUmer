@@ -21,9 +21,10 @@ the server deploys that go with it ([status](numer2/STATUS.md),
   one opens at the start. The choice is kept on the device. A Home widget, an invite or a notification
   still opens a tab that is not in the bar.
 - **Settings** is not a tab. It opens from the user's avatar in the header of every tab.
-- A **module** is a row on Study or Campus that opens a screen above the tab bar; GPA is part of Study and of every course. It is shown
+- A **module** is a row on Study or a panel on Campus that opens a screen above the tab bar. Events,
+  Marketplace and Piano room can also be chosen as tabs in the settings; until then they are hidden there. GPA is part of Study and of every course. It is shown
   when switched on for you; a module that needs a server also stays hidden until its address
-  is configured. Modules never add tabs, and none loads before it is opened.
+  is configured. None loads before it is opened.
 - Screens opened from a tab cover the tab bar. All of them close when the account changes.
 - Every start shows the birth of a galaxy while the app loads, then Home. The first start of a new
   account, right after its profile setup, plays it slower. Any other first screen, such as sign-in, appears without waiting for it.
@@ -39,13 +40,16 @@ the server deploys that go with it ([status](numer2/STATUS.md),
   none. Stars fly around the avatar on every tab and in Settings and a badge under it carries the
   number; both get richer at 3, 7, 14, 30, 50, 100, 200 and 365 days. The first start of a day shows the streak large for a moment. A sync line appears only when offline or after a failed sync. A running session shows
   its bar.
-- Below it is a grid of widgets: today's study, habits, upcoming, this week, study group, GPA
-  and news, each in three sizes. A new account starts with the first four. GPA is there only
-  while its module is visible.
+- Below it is a grid of widgets: today's study, habits, upcoming, this week, study group,
+  GPA and Marketplace, each in three sizes. A new account starts with the first four. GPA and
+  Marketplace are there only while their module is visible.
+- The Marketplace widget is a loose pile of price tags with the newest listings of others. A swipe
+  to the right saves a listing, one to the left hides it from the widget on this device; a tap
+  opens it. The medium and the large one count both. A listing that could not be saved comes back.
 - Holding a widget changes its size, removes it or moves it. "Edit Home" does the same for all of
   them and adds new ones from a sheet. A widget can be on Home more than once.
 - The layout is kept per account on this device and does not sync.
-- Pulling down syncs and refreshes the news.
+- Pulling down syncs.
 - After the first start of a new account a short tour shows Home in three steps: the
   widgets, holding and moving one widget, and the plus that adds more. The second step waits for a
   real move, or its screen reader action; the last ends when the plus opens the sheet. Skip, on
@@ -64,9 +68,11 @@ appear.
 
 ### News — `news`
 
+Hidden for now: nothing in the app opens it or loads it. When shown:
+
 - Announcements from editors and approved upcoming events: pinned announcements first (at most
   two), then newest first. Ended events drop out. Everyone signed in sees the same list.
-- Home shows the newest in its News widget; the News screen lists up to 30.
+- The News screen lists up to 30.
 - An announcement opens its text and optional link. An event opens in Events when that module
   is visible, otherwise News shows its date, time and place.
 - Editors publish and retract announcements through the server; the app has no publishing
@@ -224,7 +230,8 @@ Part of Study and of every course, shown when switched on for you.
 
 ### Campus tab — `campus`
 
-Lists the visible campus modules. With more than eight, a search over module names and
+Shows the visible campus modules as panels, each with its screen as you last saw it, and a place for
+what comes next. The pictures stay on the device and are removed when you sign out. With more than eight, a search over module names and
 descriptions appears. There is no search across module content.
 
 ### Events — `events`
@@ -373,8 +380,7 @@ for up to 72 hours. A disabled account changes nothing in the modules.
 | Area | Works offline | Needs a connection | What the user sees offline |
 |---|---|---|---|
 | Sign-in, codes, password reset | an already signed-in device stays signed in | signing in, signing up, codes, reset | an error asking to reconnect |
-| Home | every widget, with cached news and group data | sync, news refresh | the offline sync line |
-| News | the last list read | refresh | cached items with their age; with no cache, an error and retry |
+| Home | every widget, with cached group data | sync | the offline sync line |
 | Habits | everything | sync | local data |
 | Courses, timers, statistics, history, exports | everything | sync | local data |
 | GPA | grades and averages | sync, syllabus import | local data; import reports no connection |
