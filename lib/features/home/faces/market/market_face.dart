@@ -10,6 +10,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../../grid/home_widget.dart';
 import 'market_face_view.dart';
+import 'market_photo.dart';
 
 class MarketFace extends StatefulWidget {
   const MarketFace({super.key, required this.size, required this.onOpen});
@@ -77,6 +78,10 @@ class _MarketFaceState extends State<MarketFace> {
           isLoaded: deck.isLoaded,
           isOffline: deck.hasFailed,
         ),
+        photoOf: (offer) {
+          final photo = deck.photoOf(offer);
+          return photo == null ? null : MarketPhoto(photo);
+        },
         onOpenAll: open == null ? null : () => open(context, null),
         onOpen: open == null ? null : (offer) => open(context, offer.id),
         onAnswer: (offer, {required saves}) =>
@@ -92,14 +97,21 @@ class MarketFaceExample extends StatelessWidget {
   final HomeWidgetSize size;
 
   @override
-  Widget build(BuildContext context) => MarketFaceView(
-    size: size,
-    data: MarketFaceData(
-      offers: marketExample(AppLocalizations.of(context)!),
-      saved: 2,
-      passed: 3,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final tones = [
+      scheme.primaryContainer,
+      scheme.tertiaryContainer,
+      scheme.secondaryContainer,
+    ];
+    final offers = marketExample(AppLocalizations.of(context)!);
+    return MarketFaceView(
+      size: size,
+      data: MarketFaceData(offers: offers, saved: 2, passed: 3),
+      photoOf: (offer) =>
+          ColoredBox(color: tones[offers.indexOf(offer) % tones.length]),
+    );
+  }
 }
 
 const _examplePrices = [2500, 6000, 3000, 12000];

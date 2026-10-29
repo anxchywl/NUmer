@@ -1,8 +1,10 @@
+import 'package:flutter/widgets.dart' show AssetImage;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/home/faces/market/market_card.dart';
 import 'package:numer_app/features/home/faces/market/market_face.dart';
 import 'package:numer_app/features/home/faces/market/market_face_view.dart';
+import 'package:numer_app/features/home/faces/market/market_photo.dart';
 import 'package:numer_app/features/home/grid/home_widget.dart';
 import 'package:numer_app/features/muto/muto.dart';
 import 'package:provider/provider.dart';
@@ -84,6 +86,19 @@ void main() {
     expect(market.kept, ['b']);
     await tester.tap(find.text('Item d'));
     expect(opened, ['d']);
+  });
+
+  testWidgets('only the large one shows photos', (tester) async {
+    market = FakeMarket([
+      ['a', 'b'],
+    ])..photo = const AssetImage('missing.png');
+    await pump(tester);
+    expect(find.byType(MarketPhoto), findsNothing);
+    await pump(tester, size: HomeWidgetSize.large);
+    expect(find.byType(MarketPhoto), findsNWidgets(2));
+    // a photo that cannot be read leaves the card as it is
+    expect(tester.takeException(), isNull);
+    expect(find.text('Item a'), findsOneWidget);
   });
 
   testWidgets('the small one has no counts, offline says so', (tester) async {

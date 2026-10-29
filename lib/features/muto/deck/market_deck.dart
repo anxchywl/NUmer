@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show ChangeNotifier, ImageProvider;
 import 'package:muto_feature/muto_feature.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -55,6 +55,11 @@ class MarketDeck extends ChangeNotifier {
   int get hidden => _hidden.length;
   bool get isLoaded => _isLoaded;
   bool get hasFailed => _hasFailed;
+
+  ImageProvider? photoOf(MutoOffer offer) {
+    if (offer.photo == null || !isCurrent(_uid)) return null;
+    return (_source ??= connect(_uid))?.photoOf(offer);
+  }
 
   // tells nobody about the account, a widget calls it from inside a build
   void watch(String uid) {

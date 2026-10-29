@@ -29,6 +29,7 @@ class MarketFaceView extends StatelessWidget {
     super.key,
     required this.size,
     required this.data,
+    this.photoOf,
     this.onOpenAll,
     this.onOpen,
     this.onAnswer,
@@ -36,6 +37,7 @@ class MarketFaceView extends StatelessWidget {
 
   final HomeWidgetSize size;
   final MarketFaceData data;
+  final MarketPhotoOf? photoOf;
   final VoidCallback? onOpenAll;
   final ValueChanged<MutoOffer>? onOpen;
   final MarketAnswer? onAnswer;
@@ -59,6 +61,7 @@ class MarketFaceView extends StatelessWidget {
                   ? MarketCards(
                       size: size,
                       offers: data.offers,
+                      photoOf: photoOf,
                       onOpen: onOpen,
                       onAnswer: onAnswer,
                     )

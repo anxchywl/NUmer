@@ -22,6 +22,7 @@ class MarketCard extends StatefulWidget {
     required this.isFirst,
     required this.isOpen,
     required this.depth,
+    this.photo,
     this.onOpen,
     this.onLeaving,
     this.onGone,
@@ -32,6 +33,7 @@ class MarketCard extends StatefulWidget {
   final bool isFirst;
   final bool isOpen;
   final int depth;
+  final Widget? photo;
   final VoidCallback? onOpen;
   final VoidCallback? onLeaving;
 
@@ -139,6 +141,7 @@ class _MarketCardState extends State<MarketCard>
       isFirst: widget.isFirst,
       isOpen: widget.isOpen,
       depth: widget.depth,
+      photo: widget.photo,
     );
     if (!widget.isOpen) return ExcludeSemantics(child: tag);
     return MergeSemantics(
@@ -207,6 +210,7 @@ class _Tag extends StatelessWidget {
     required this.isFirst,
     required this.isOpen,
     required this.depth,
+    required this.photo,
   });
 
   final MutoOffer offer;
@@ -214,6 +218,7 @@ class _Tag extends StatelessWidget {
   final bool isFirst;
   final bool isOpen;
   final int depth;
+  final Widget? photo;
 
   @override
   Widget build(BuildContext context) {
@@ -264,23 +269,22 @@ class _Tag extends StatelessWidget {
     );
   }
 
-  Widget _wide(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(left: NumerSpace.xl, right: NumerSpace.lg),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      spacing: NumerSpace.md,
-      children: [
-        Flexible(child: _price(context)),
-        Flexible(
-          child: FaceName(
-            offer.title,
-            context.text.item,
-            maxLines: 2,
-            textAlign: TextAlign.end,
+  Widget _wide(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Padding(
+          padding: const EdgeInsets.only(
+            left: NumerSpace.xl,
+            right: NumerSpace.md,
+          ),
+          child: FaceBlock(
+            alignment: AlignmentDirectional.centerStart,
+            child: _words(context),
           ),
         ),
-      ],
-    ),
+      ),
+      if (photo case final photo?) AspectRatio(aspectRatio: 1, child: photo),
+    ],
   );
 
   Widget _tall(BuildContext context) => Padding(
@@ -290,13 +294,13 @@ class _Tag extends StatelessWidget {
       NumerSpace.md,
       10,
     ),
-    child: FaceBlock(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [_price(context), FaceName(offer.title, context.text.item)],
-      ),
-    ),
+    child: FaceBlock(child: _words(context)),
+  );
+
+  Widget _words(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [_price(context), FaceName(offer.title, context.text.item)],
   );
 
   Widget _price(BuildContext context) {

@@ -394,7 +394,7 @@ Rules:
 - The GPA and Marketplace widgets are neither offered nor drawn while their module is hidden, their
   place is kept.
 - Marketplace cards (`faces/market/`): the price in `figure`, the first one in the accent, the name
-  under it (beside it in the large one). Up to two more edges lie beneath, moved by up to 4 and
+  under it, in the large one the photo of the listing fills the right side. Up to two more edges lie beneath, moved by up to 4 and
   tilted by 1.5° to 5°, always the same for one listing. A swipe past 35% of the width or a flick
   answers: the card tilts by up to 6° over the word of the answer and leaves in 220 ms, the next
   ones settle in 420 ms. With reduce motion they change places at once. Screen readers get both

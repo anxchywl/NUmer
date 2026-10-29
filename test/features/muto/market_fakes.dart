@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart' show ImageProvider;
 import 'package:muto_feature/muto_feature.dart';
 import 'package:numer_app/features/muto/muto.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,6 +11,7 @@ MutoOffer offer(String id, [num amount = 4000]) => MutoOffer(
   kind: ListingKind.sale,
   amount: amount,
   currency: Currency.kzt,
+  photo: const ImageRef(id: 'photo', version: '1'),
 );
 
 class FakeMarket implements MarketSource {
@@ -19,6 +21,7 @@ class FakeMarket implements MarketSource {
   Set<String> saved;
   bool isOffline = false;
   Completer<void>? gate;
+  ImageProvider? photo;
   final asked = <String?>[];
   final kept = <String>[];
 
@@ -45,6 +48,9 @@ class FakeMarket implements MarketSource {
     if (isOffline) throw const NetworkFailure();
     kept.add(id);
   }
+
+  @override
+  ImageProvider? photoOf(MutoOffer offer) => photo;
 
   @override
   void close() {}

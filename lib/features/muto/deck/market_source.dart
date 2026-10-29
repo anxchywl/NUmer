@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show ImageProvider;
 import 'package:muto_feature/muto_feature.dart';
 
 import 'package:numer_app/core/identity/module_session.dart';
@@ -9,6 +10,9 @@ abstract interface class MarketSource {
   Future<Set<String>> savedIds();
 
   Future<void> save(String id);
+
+  // null for a listing without a photo
+  ImageProvider? photoOf(MutoOffer offer);
 
   void close();
 }
@@ -35,6 +39,9 @@ class MutoMarketSource implements MarketSource {
 
   @override
   Future<void> save(String id) => _account.save(id);
+
+  @override
+  ImageProvider? photoOf(MutoOffer offer) => _account.photoOf(offer);
 
   @override
   void close() => _account.dispose();

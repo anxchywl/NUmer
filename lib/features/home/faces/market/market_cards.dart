@@ -8,6 +8,8 @@ import 'market_slot.dart';
 const _moveTime = Duration(milliseconds: 420);
 const _fadeTime = Duration(milliseconds: 220);
 
+// null for a listing without a photo, only the large size asks
+typedef MarketPhotoOf = Widget? Function(MutoOffer offer);
 typedef MarketAnswer = void Function(MutoOffer offer, {required bool saves});
 
 // the cards of one tile, the next ones move up as soon as one is let go
@@ -16,12 +18,14 @@ class MarketCards extends StatefulWidget {
     super.key,
     required this.size,
     required this.offers,
+    this.photoOf,
     this.onOpen,
     this.onAnswer,
   });
 
   final HomeWidgetSize size;
   final List<MutoOffer> offers;
+  final MarketPhotoOf? photoOf;
   final ValueChanged<MutoOffer>? onOpen;
   final MarketAnswer? onAnswer;
 
@@ -80,6 +84,7 @@ class _MarketCardsState extends State<MarketCards> {
     final isStill = MediaQuery.disableAnimationsOf(context);
     final duration = isStill ? Duration.zero : _moveTime;
     final onAnswer = widget.onAnswer;
+    final isWide = widget.size == HomeWidgetSize.large;
     return AnimatedPositioned.fromRect(
       key: ValueKey(offer.id),
       rect: slot.rect,
@@ -96,7 +101,8 @@ class _MarketCardsState extends State<MarketCards> {
             ignoring: !slot.isOpen || isLeaving,
             child: MarketCard(
               offer: offer,
-              isWide: widget.size == HomeWidgetSize.large,
+              isWide: isWide,
+              photo: isWide ? widget.photoOf?.call(offer) : null,
               isFirst: isFirst,
               isOpen: slot.isOpen,
               depth: slot.depth,
