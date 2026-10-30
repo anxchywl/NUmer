@@ -1051,45 +1051,24 @@ class AppState extends ChangeNotifier {
     return true;
   }
 
+  // the plan of a timer, never more than the longest session
+  Future<int> _timerLimit(String id) async {
+    final planned = await TimerPlan.load(id) ?? 0;
+    return planned > 0 ? min(planned, kMaxSecs) : kMaxSecs;
+  }
+
+  // the app may have slept long past the end
+  DateTime _endWithin(DateTime start, DateTime end, int limitSecs) {
+    final last = start.add(Duration(seconds: limitSecs));
+    if (end.isBefore(start)) return start;
+    return end.isAfter(last) ? last : end;
+  }
+
   Future<int> stopTimer(String id, {DateTime? forcedEnd}) async {
     if (timerRunning[id] != true || timerStart[id] == null) return 0;
 
     final start = timerStart[id]!;
-    var now = forcedEnd ?? DateTime.now();
-    if (now.isBefore(start)) {
-      now = start;
-    }
-
-    var totalSecs = now.difference(start).inSeconds;
-    if (totalSecs < 0) totalSecs = 0;
-    if (totalSecs > kMaxSecs) totalSecs = kMaxSecs;
-
-    final cut = DateTime(now.year, now.month, now.day);
-    int secsPrevDay = 0;
-    int secsToday = 0;
-
-    if (start.isBefore(cut) && now.isAfter(cut)) {
-      final realPrev = cut.difference(start).inSeconds;
-      final realToday = now.difference(cut).inSeconds;
-
-      var sum = realPrev + realToday;
-      if (sum <= 0) {
-        secsPrevDay = 0;
-        secsToday = 0;
-      } else if (sum <= totalSecs) {
-        secsPrevDay = realPrev;
-        secsToday = realToday;
-      } else {
-        final diff = sum - totalSecs;
-        final todayAdj = realToday - diff;
-        secsToday = todayAdj < 0 ? 0 : todayAdj;
-        secsPrevDay = totalSecs - secsToday;
-        if (secsPrevDay < 0) secsPrevDay = 0;
-      }
-    } else {
-      secsPrevDay = 0;
-      secsToday = totalSecs;
-    }
+    final asked = forcedEnd ?? DateTime.now();
 
     timerRunning[id] = false;
     timerElapsed[id] = Duration.zero;
@@ -1099,6 +1078,12 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     _triggerSync();
 
+    final now = _endWithin(start, asked, await _timerLimit(id));
+    final totalSecs = now.difference(start).inSeconds;
+    final cut = DateTime(now.year, now.month, now.day);
+    final secsToday = now
+        .difference(start.isBefore(cut) ? cut : start)
+        .inSeconds;
     // a stop repeated after a kill rewrites the same sessions and adds only the time since
     final recorded = recordedRun(LocalDatabase.instance, id, start, cut);
     await _addSessionSplitAcrossMidnight(
@@ -1170,41 +1155,7 @@ class AppState extends ChangeNotifier {
   Future<int> stopStopwatch(String id, {DateTime? forcedEnd}) async {
     if (stopwatchRunning[id] != true || stopwatchStart[id] == null) return 0;
     final start = stopwatchStart[id]!;
-    var now = forcedEnd ?? DateTime.now();
-    if (now.isBefore(start)) {
-      now = start;
-    }
-
-    var totalSecs = now.difference(start).inSeconds;
-    if (totalSecs < 0) totalSecs = 0;
-    if (totalSecs > kMaxSecs) totalSecs = kMaxSecs;
-
-    final cut = DateTime(now.year, now.month, now.day);
-    int secsPrevDay = 0;
-    int secsToday = 0;
-
-    if (start.isBefore(cut) && now.isAfter(cut)) {
-      final realPrev = cut.difference(start).inSeconds;
-      final realToday = now.difference(cut).inSeconds;
-
-      var sum = realPrev + realToday;
-      if (sum <= 0) {
-        secsPrevDay = 0;
-        secsToday = 0;
-      } else if (sum <= totalSecs) {
-        secsPrevDay = realPrev;
-        secsToday = realToday;
-      } else {
-        final diff = sum - totalSecs;
-        final todayAdj = realToday - diff;
-        secsToday = todayAdj < 0 ? 0 : todayAdj;
-        secsPrevDay = totalSecs - secsToday;
-        if (secsPrevDay < 0) secsPrevDay = 0;
-      }
-    } else {
-      secsPrevDay = 0;
-      secsToday = totalSecs;
-    }
+    final asked = forcedEnd ?? DateTime.now();
 
     stopwatchRunning[id] = false;
     stopwatchElapsed[id] = Duration.zero;
@@ -1214,6 +1165,12 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     _triggerSync();
 
+    final now = _endWithin(start, asked, kMaxSecs);
+    final totalSecs = now.difference(start).inSeconds;
+    final cut = DateTime(now.year, now.month, now.day);
+    final secsToday = now
+        .difference(start.isBefore(cut) ? cut : start)
+        .inSeconds;
     // a stop repeated after a kill rewrites the same sessions and adds only the time since
     final recorded = recordedRun(LocalDatabase.instance, id, start, cut);
     await _addSessionSplitAcrossMidnight(
@@ -1278,54 +1235,26 @@ class AppState extends ChangeNotifier {
       return;
     }
 
-    SharedPreferences? prefs;
-    if (runningTimerIds.isNotEmpty) {
-      prefs = await SharedPreferences.getInstance();
-    }
     final now = DateTime.now();
+    bool isOver(DateTime? start, int limitSecs) =>
+        start != null && now.difference(start).inSeconds >= limitSecs;
 
     for (final id in runningTimerIds) {
-      final start = timerStart[id];
-      if (start == null) {
-        continue;
-      }
-
-      final plannedSecs = prefs?.getInt('timer_planned_$id');
-      if (plannedSecs != null && plannedSecs > 0) {
-        final plannedEnd = start.add(Duration(seconds: plannedSecs));
-        if (!now.isBefore(plannedEnd)) {
-          await stopTimer(id, forcedEnd: plannedEnd);
-          await prefs?.remove('timer_planned_$id');
-          continue;
-        }
-      }
-
-      final hardCapEnd = start.add(const Duration(seconds: kMaxSecs));
-      if (!now.isBefore(hardCapEnd)) {
-        await stopTimer(id, forcedEnd: hardCapEnd);
-      }
+      if (!isOver(timerStart[id], await _timerLimit(id))) continue;
+      await stopTimer(id);
+      await TimerPlan.clear(id);
     }
 
     for (final id in runningStopwatchIds) {
-      final start = stopwatchStart[id];
-      if (start == null) {
-        continue;
-      }
-      final hardCapEnd = start.add(const Duration(seconds: kMaxSecs));
-      if (!now.isBefore(hardCapEnd)) {
-        await stopStopwatch(id, forcedEnd: hardCapEnd);
-      }
+      if (isOver(stopwatchStart[id], kMaxSecs)) await stopStopwatch(id);
     }
 
+    await _catchUpPomodoros();
     for (final id in runningPomodoroIds) {
-      final elapsed = currentPomodoroElapsed(id);
-      final duration = _pomodoroPhaseDuration(id);
-      if (elapsed >= duration) {
-        final start = pomodoroPhaseStart[id];
-        final end = pomodoroPaused[id] == true
-            ? _pomodoroWorkEnd(id)
-            : start?.add(duration);
-        await _advancePomodoroPhase(id, phaseEnd: end);
+      final isOverdue =
+          currentPomodoroElapsed(id) >= _pomodoroPhaseDuration(id);
+      if (pomodoroPaused[id] == true && isOverdue) {
+        await _advancePomodoroPhase(id, phaseEnd: _pomodoroWorkEnd(id));
       }
     }
   }
@@ -1431,6 +1360,8 @@ class AppState extends ChangeNotifier {
   }
 
   Future<bool> saveWorkAndQuitPomodoro(String id) async {
+    // rounds that ended while the app slept are saved as they were
+    await _catchUpPomodoros();
     final running = pomodoroRunning[id] == true || pomodoroPaused[id] == true;
     if (!running) return false;
     final phase = pomodoroPhase[id] ?? PomodoroPhase.work;
@@ -1454,21 +1385,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> resetPomodoroAndSave(String id) async {
-    final phase = pomodoroPhase[id] ?? PomodoroPhase.work;
-    var savedWork = false;
-    if (phase == PomodoroPhase.work) {
-      final elapsed = _currentPomodoroElapsedInternal(id);
-      if (elapsed.inSeconds > 0) {
-        await _persistPomodoroWork(id, elapsed, _pomodoroWorkEnd(id));
-        savedWork = true;
-      }
-    }
-    _clearPomodoroState(id);
-    _stopPomodoroTickerIfIdle();
-    RecordingNotifService.instance.cancel();
-    await _saveActiveSession();
-    if (savedWork) _triggerSync();
-    notifyListeners();
+    await saveWorkAndQuitPomodoro(id);
   }
 
   DateTime _pomodoroWorkEnd(String id) => pomodoroPaused[id] == true
@@ -1547,9 +1464,8 @@ class AppState extends ChangeNotifier {
     Duration elapsed,
     DateTime end,
   ) async {
-    var secs = elapsed.inSeconds;
+    final secs = min(elapsed.inSeconds, pomodoroWorkDuration.inSeconds);
     if (secs <= 0) return;
-    if (secs > kMaxSecs) secs = kMaxSecs;
     final start = end.subtract(Duration(seconds: secs));
     final day = DateTime(end.year, end.month, end.day);
     final recorded = recordedRun(LocalDatabase.instance, id, start, day);
@@ -1693,11 +1609,7 @@ class AppState extends ChangeNotifier {
   Future<void> _scheduleTimerNotification(String id) async {
     final start = timerStart[id];
     if (start == null) return;
-    final prefs = await SharedPreferences.getInstance();
-    final planned = prefs.getInt('timer_planned_$id');
-    final secs = (planned != null && planned > 0) ? planned : kMaxSecs;
-    if (secs <= 0) return;
-    final fireAt = start.add(Duration(seconds: secs));
+    final fireAt = start.add(Duration(seconds: await _timerLimit(id)));
     if (!fireAt.isAfter(DateTime.now())) return;
     final name = _courseNameForMessages(id);
     await Notifs.scheduleOnce(
@@ -1893,13 +1805,8 @@ class AppState extends ChangeNotifier {
     if (activeKind == 'timer' &&
         activeStart != null &&
         activeCourseId != null) {
-      final prefs = await SharedPreferences.getInstance();
-      final plannedSeconds = prefs.getInt('timer_planned_$activeCourseId') ?? 0;
-      if (plannedSeconds > 0) {
-        activeExpectedEnd = activeStart.add(Duration(seconds: plannedSeconds));
-      } else {
-        activeExpectedEnd = activeStart.add(const Duration(hours: 3));
-      }
+      final limit = await _timerLimit(activeCourseId);
+      activeExpectedEnd = activeStart.add(Duration(seconds: limit));
     }
 
     await Storage.saveActiveSession({

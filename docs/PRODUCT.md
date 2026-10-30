@@ -150,7 +150,8 @@ leaderboards; see [Who can see what](#who-can-see-what) for what hiding covers.
   from the pop-up of the course. A Pomodoro stops by itself after four rounds and the long break
   of 15 minutes.
 - Sessions save automatically; a stopwatch stops itself after three hours. A session ends by itself
-  whichever tab is first or hidden.
+  whichever tab is first or hidden. None is saved longer than three hours, and a timer or a
+  round not longer than planned, however late it is stopped.
 - A running session shows a bar on Home and Study, plus an iOS Live Activity or a recording
   notification with elapsed time.
 
