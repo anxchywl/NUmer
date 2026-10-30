@@ -99,7 +99,8 @@ can follow courses, so studying them counts for it.
   habit shows, moves by dragging and can be removed, and habits that an older
   version archived are listed below with Restore. Those also show when there is no other. On a day with nothing due, holding
   the empty page edits the list.
-- Time studied in a connected course stays counted, whatever total is set.
+- Time studied in a connected course stays counted, whatever total is set. It counts for the day it
+  was studied on, and a session over midnight gives each day its part.
 - Deleting a habit asks first and cannot be taken back. A new habit that is not due today says its
   first day.
 - A habit is created in steps: name and category, tracking, frequency, dates. A category of one's
@@ -152,6 +153,7 @@ leaderboards; see [Who can see what](#who-can-see-what) for what hiding covers.
 - Sessions save automatically; a stopwatch stops itself after three hours. A session ends by itself
   whichever tab is first or hidden. None is saved longer than three hours, and a timer or a
   round not longer than planned, however late it is stopped.
+- Time counts for the day it was studied on, also when the session is closed on a later day.
 - A running session shows a bar on Home and Study, plus an iOS Live Activity or a recording
   notification with elapsed time.
 

@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/local_database.dart';
+import 'package:numer_app/core/data/study_days.dart';
 import 'package:numer_app/core/data/study_sync.dart';
 
 // co-members can read sessions, so a deleted one keeps nothing but its deletion
@@ -132,25 +133,12 @@ Future<void> applyRemoteGoal(
   }
 }
 
-// seconds already written for the run that started at start, split at cut when it crossed
-// midnight; its session ids come from the start and the course, so no other session matches
-({int total, int today}) recordedRun(
-  LocalDatabase db,
-  String courseId,
-  DateTime start,
-  DateTime cut,
-) {
-  final startMs = start.toUtc().millisecondsSinceEpoch;
-  final cutMs = cut.toUtc().millisecondsSinceEpoch;
-  var total = 0;
-  var fromCut = 0;
-  for (final session in db.sessions()) {
-    if (session.courseId != courseId) continue;
-    final atStart = session.startUtcMs == startMs;
-    final atCut = cutMs > startMs && session.startUtcMs == cutMs;
-    if (!atStart && !atCut) continue;
-    total += session.seconds;
-    if (session.startUtcMs >= cutMs) fromCut += session.seconds;
-  }
-  return (total: total, today: fromCut);
+// seconds already written for this run; its session ids come from the start of each part and
+// the course, so no other session matches
+int recordedSeconds(LocalDatabase db, String courseId, List<DayPart> parts) {
+  final starts = {for (final part in parts) part.start.millisecondsSinceEpoch};
+  return db
+      .sessions()
+      .where((s) => s.courseId == courseId && starts.contains(s.startUtcMs))
+      .fold(0, (total, session) => total + session.seconds);
 }

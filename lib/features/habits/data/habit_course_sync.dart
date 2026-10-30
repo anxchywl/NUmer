@@ -112,7 +112,9 @@ mixin HabitCourseSync on HabitLog {
     final studied = await studiedSeconds(habit.connectedCourseIds, day);
     if (!isOpenFor(uid)) return;
     // older entries do not say how much was typed in, so it is what sessions do not explain
-    final typed = manual ?? max(0.0, amount - (studied - (knownDelta ?? 0)));
+    final typed = amount <= 0
+        ? 0.0
+        : manual ?? max(0.0, amount - (studied - (knownDelta ?? 0)));
     final total = typed + studied;
     if (total <= 0 && amount <= 0) return;
     await writeDay(uid, habit, day, total, manual: typed);

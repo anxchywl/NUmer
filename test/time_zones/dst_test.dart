@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/storage.dart';
+import 'package:numer_app/core/data/study_days.dart';
 import 'package:numer_app/features/habits/models/habit.dart';
 
 import 'session_storage.dart';
@@ -42,6 +43,21 @@ void main() {
         expect(totals, {DateTime(2026, 10, 25): 60});
       },
     );
+
+    test('time over midnight is cut there on both clock changes', () {
+      for (final midnight in [DateTime(2026, 3, 30), DateTime(2026, 10, 26)]) {
+        final start = midnight.subtract(const Duration(hours: 1));
+        final end = midnight.add(const Duration(hours: 1));
+        final cut = [
+          (start: start, end: midnight),
+          (start: midnight, end: end),
+        ];
+
+        expect(splitByDay(start, end), cut);
+        // a server time is cut at the local midnight as well
+        expect(splitByDay(start.toUtc(), end), cut);
+      }
+    });
 
     test('a study streak runs through both clock changes', () {
       for (final today in [DateTime(2026, 3, 30), DateTime(2026, 10, 26)]) {

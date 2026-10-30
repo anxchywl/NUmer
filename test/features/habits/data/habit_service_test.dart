@@ -253,6 +253,23 @@ void main() {
     expect((await current(habit.id)).amountOn(day(0)), 3600);
   });
 
+  test('studied time is never taken for typed time on an empty day', () async {
+    final habit = await add(
+      draft('Study', type: HabitType.time, target: 7200, courses: ['c']),
+    );
+    final now = DateTime.now();
+    final noon = DateTime(now.year, now.month, now.day, 12);
+    await Storage.addSession(
+      courseId: 'c',
+      startLocal: noon,
+      endLocal: noon.add(const Duration(hours: 1)),
+    );
+
+    await service.syncTimeHabitsForCourse(uid(), 'c', day(0), knownDelta: 7200);
+
+    expect((await current(habit.id)).amountOn(day(0)), 3600);
+  });
+
   test('a rename keeps a streak of weeks that start on sunday', () async {
     service.startsOnMonday = () => false;
     final now = DateTime.now();
