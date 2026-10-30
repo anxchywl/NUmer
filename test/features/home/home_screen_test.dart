@@ -28,11 +28,7 @@ void main() {
     ]) {
       expect(find.text(face, skipOffstage: false), findsOneWidget);
     }
-    for (final type in [
-      AutoFinishWatcher,
-      ActiveSessionBar,
-      FirstRunCreditsGate,
-    ]) {
+    for (final type in [ActiveSessionBar, FirstRunCreditsGate]) {
       expect(find.byType(type, skipOffstage: false), findsOneWidget);
     }
   });

@@ -149,7 +149,8 @@ leaderboards; see [Who can see what](#who-can-see-what) for what hiding covers.
 - Three modes: stopwatch, countdown timer, and Pomodoro with work and break pings, started
   from the pop-up of the course. A Pomodoro stops by itself after four rounds and the long break
   of 15 minutes.
-- Sessions save automatically; a stopwatch stops itself after three hours.
+- Sessions save automatically; a stopwatch stops itself after three hours. A session ends by itself
+  whichever tab is first or hidden.
 - A running session shows a bar on Home and Study, plus an iOS Live Activity or a recording
   notification with elapsed time.
 
