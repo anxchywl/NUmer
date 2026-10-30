@@ -54,7 +54,7 @@ scripts/                 # checks, measurements and environment scripts
   `modules/` (registry, `openModule`), `launch/` (the picture above both loaders,
   [design](docs/DESIGN.md#73-launch)) and `app_state.dart`.
 - `lib/core/`: `config/` (remote flags, minimum build, About links), `data/` (Hive and sync),
-  `identity/` (ID tokens, `ModuleSession`), `links/` (invite links and the one waiting to open),
+  `feedback/` (sounds and vibration of a touch), `identity/` (ID tokens, `ModuleSession`), `links/` (invite links and the one waiting to open),
   `modules/` (`ModuleDescriptor`), `navigation/` (which tabs stand in the bar),
   `notifications/`, `observability/` (crash reporting), `upcoming/` (items modules put on
   Home), `firebase_options.dart`, `startup_metrics.dart`.

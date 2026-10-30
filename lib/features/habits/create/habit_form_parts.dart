@@ -193,7 +193,7 @@ class _HabitHoldButtonState extends State<HabitHoldButton> {
 
   void _step() {
     if (widget.onStep == null) return _stop();
-    HapticFeedback.selectionClick();
+    NumerFeedback.play(NumerTouch.pick);
     widget.onStep!();
   }
 

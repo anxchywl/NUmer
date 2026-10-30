@@ -27,6 +27,7 @@ import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/firebase_options.dart';
+import 'package:numer_app/core/feedback/touch_feedback.dart';
 import 'package:numer_app/core/identity/id_token_provider.dart';
 import 'package:numer_app/core/identity/module_session.dart';
 import 'package:numer_app/core/links/link_receiver.dart';
@@ -317,6 +318,11 @@ class NumerBootstrapApp extends StatelessWidget {
         Provider<TabCatalog>.value(value: tabCatalog),
         ChangeNotifierProvider<TabOrder>(create: (_) => TabOrder(prefs)),
         Provider<StreakDays>(create: (_) => StreakDays(prefs)),
+        // it answers the first touch, nothing has to ask for it
+        ChangeNotifierProvider<TouchFeedback>(
+          lazy: false,
+          create: (_) => TouchFeedback(prefs),
+        ),
         ChangeNotifierProvider<AvatarMotion>(
           create: (_) => AvatarMotion(prefs),
         ),

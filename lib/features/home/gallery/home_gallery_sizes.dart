@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
@@ -142,7 +141,7 @@ class _HomeGallerySizesState extends State<HomeGallerySizes> {
   Widget _stage(BuildContext context, BoxConstraints box) => PageView(
     controller: _pages,
     onPageChanged: (index) {
-      HapticFeedback.selectionClick();
+      NumerFeedback.play(NumerTouch.pick);
       setState(() => _size = HomeWidgetSize.values[index]);
     },
     children: [

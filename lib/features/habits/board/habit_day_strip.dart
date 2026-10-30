@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:numer_ui/numer_ui.dart';
 
@@ -142,7 +141,7 @@ class _HabitDayStripState extends State<HabitDayStrip> {
       selected: isSelected,
       onTap: () {
         if (isSelected) return _center();
-        HapticFeedback.selectionClick();
+        NumerFeedback.play(NumerTouch.pick);
         widget.onSelect(day);
       },
       child: Container(

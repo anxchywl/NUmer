@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/features/courses/courses.dart';
@@ -114,7 +113,7 @@ class _HabitCourseChoicesState extends State<HabitCourseChoices>
     color: Color(course.colorValue),
     resting: _resting(index),
     onTap: () {
-      HapticFeedback.selectionClick();
+      NumerFeedback.play(NumerTouch.pick);
       widget.form.toggle(widget.form.courses, course.id);
     },
   );

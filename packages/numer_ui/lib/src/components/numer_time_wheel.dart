@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import '../feedback/numer_feedback.dart';
 import '../tokens/numer_text.dart';
 import '../tokens/numer_tile_text.dart';
 
@@ -40,7 +40,7 @@ class _NumerTimeWheelState extends State<NumerTimeWheel> {
   }
 
   void _turned({int? hour, int? minute}) {
-    HapticFeedback.selectionClick();
+    NumerFeedback.play(NumerTouch.pick);
     setState(() {
       _hour = hour ?? _hour;
       _minute = minute ?? _minute;

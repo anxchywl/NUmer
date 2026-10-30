@@ -43,7 +43,7 @@ class HabitTrackingStep extends StatelessWidget {
             ],
             selected: form.type.index,
             onSelect: (index) {
-              HapticFeedback.selectionClick();
+              NumerFeedback.play(NumerTouch.pick);
               form.change(() => form.type = HabitType.values[index]);
             },
           ),
@@ -165,7 +165,7 @@ class HabitComparators extends StatelessWidget {
       ],
       selected: _comparators.indexOf(form.comparator),
       onSelect: (index) {
-        HapticFeedback.selectionClick();
+        NumerFeedback.play(NumerTouch.pick);
         form.change(() => form.comparator = _comparators[index]);
       },
     );

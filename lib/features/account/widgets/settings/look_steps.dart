@@ -94,6 +94,11 @@ class LookPanel extends StatelessWidget {
           value: watchAlertsLabel(context, uid),
           onTap: () => onOpen(SettingsStep.alerts),
         ),
+        SettingsRow(
+          icon: Icons.touch_app_outlined,
+          title: l10n.touchFeedbackTitle,
+          onTap: () => onOpen(SettingsStep.touch),
+        ),
       ],
     );
   }

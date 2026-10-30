@@ -3,8 +3,8 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:numer_ui/numer_ui.dart';
 
 import 'habit_board_controller.dart';
 
@@ -53,7 +53,7 @@ class HabitRowDrag {
     _startScroll = _scroll.offset;
     _lastTick = Duration.zero;
     if (!_scroller.isActive) _scroller.start();
-    HapticFeedback.mediumImpact();
+    NumerFeedback.play(NumerTouch.lift);
   }
 
   void move(Offset at) {
@@ -77,7 +77,7 @@ class HabitRowDrag {
     _dwelling = Timer(_dwell, () {
       _candidate = null;
       if (!isActive) return;
-      HapticFeedback.selectionClick();
+      NumerFeedback.play(NumerTouch.pick);
       _board.reorderHeld(order);
     });
   }

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
@@ -107,7 +106,7 @@ class _CodeEntryBodyState extends State<CodeEntryBody> {
     if (result == null) return;
     switch (result) {
       case CodeOk():
-        unawaited(HapticFeedback.lightImpact());
+        NumerFeedback.play(NumerTouch.done);
         widget.onVerified(result);
       case CodeFailure():
         setState(() => _applyFailure(result));

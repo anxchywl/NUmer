@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../feedback/numer_feedback.dart';
 import '../tokens/numer_spring.dart';
 
 enum NumerPressStyle {
@@ -76,9 +77,14 @@ class _NumerPressableState extends State<NumerPressable>
     );
   }
 
+  void _tap() {
+    NumerFeedback.play(NumerTouch.tap);
+    widget.onTap?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final onTap = widget.onTap;
+    final onTap = widget.onTap == null ? null : _tap;
     final reduced = MediaQuery.disableAnimationsOf(context);
     final style = widget.style;
     return Semantics(

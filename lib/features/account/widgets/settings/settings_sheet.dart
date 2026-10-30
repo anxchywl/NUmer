@@ -16,6 +16,7 @@ import 'profile_step.dart';
 import 'settings_step.dart';
 import 'support_step.dart';
 import 'tabs_step.dart';
+import 'touch_step.dart';
 
 Future<void> showSettingsSheet(
   BuildContext context, {
@@ -102,6 +103,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
     SettingsStep.language => const LanguageStep(),
     SettingsStep.week => const WeekStartStep(),
     SettingsStep.progress => const ProgressStep(),
+    SettingsStep.touch => const TouchStep(),
     SettingsStep.alerts => AlertsStep(uid: widget.uid),
     SettingsStep.export => const ExportForm(),
     SettingsStep.support => const SupportStep(),

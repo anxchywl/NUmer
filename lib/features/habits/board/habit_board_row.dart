@@ -94,7 +94,7 @@ class _HabitBoardRowState extends State<HabitBoardRow>
   void _onHeld(Offset at) {
     if (_board.isEditing) return widget.drag.begin(widget.id, at);
     final box = _box.currentContext!.findRenderObject()! as RenderBox;
-    HapticFeedback.mediumImpact();
+    NumerFeedback.play(NumerTouch.lift);
     _board.openMenu(widget.id, box.localToGlobal(Offset.zero) & box.size);
     _heldAt = at;
     _holding = Timer(_holdOn, () => _takeOver(_heldAt));
@@ -143,7 +143,7 @@ class _HabitBoardRowState extends State<HabitBoardRow>
   void _slideBy(DragUpdateDetails details) {
     final was = _dx.abs() > _swipeFar;
     setState(() => _dx += details.delta.dx);
-    if (was != _dx.abs() > _swipeFar) HapticFeedback.selectionClick();
+    if (was != _dx.abs() > _swipeFar) NumerFeedback.play(NumerTouch.pick);
     _slide.value = _dx.sign * _slideRoom * (1 - exp(-_dx.abs() / 60));
   }
 

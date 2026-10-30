@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'settings_step.dart';
@@ -22,7 +21,7 @@ class ChoiceStep<T> extends StatelessWidget {
   final ValueChanged<T> onSelected;
 
   void _choose(BuildContext context, T value) {
-    HapticFeedback.selectionClick();
+    NumerFeedback.play(NumerTouch.pick);
     Navigator.of(context).pop();
     if (value != selected) onSelected(value);
   }

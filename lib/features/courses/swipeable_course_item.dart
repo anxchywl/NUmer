@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 const _binSize = 48.0;
@@ -54,7 +53,7 @@ class _SwipeableCourseItemState extends State<SwipeableCourseItem>
 
   Future<void> _ask() async {
     _isAsking = true;
-    HapticFeedback.mediumImpact();
+    NumerFeedback.play(NumerTouch.lift);
     final isConfirmed = await widget.confirmDelete();
     if (!mounted) return;
     // a deleted row stays aside until the list drops it

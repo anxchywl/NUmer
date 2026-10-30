@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -99,7 +98,7 @@ class _StudyStatisticsState extends State<StudyStatistics>
         bar.date.isAfter(widget.clock())) {
       return;
     }
-    HapticFeedback.selectionClick();
+    NumerFeedback.play(NumerTouch.pick);
     // a short day must not pull the page from under the finger
     if (_selected == null) {
       _coursesHeight = _coursesKey.currentContext?.size?.height ?? 0;

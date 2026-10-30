@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import '../feedback/numer_feedback.dart';
 import '../tokens/numer_space.dart';
 import '../tokens/numer_text.dart';
 import '../tokens/numer_tile_text.dart';
@@ -20,7 +20,7 @@ class NumerSwitchRow extends StatelessWidget {
   final ValueChanged<bool> onChanged;
 
   void _set(bool isOn) {
-    HapticFeedback.selectionClick();
+    NumerFeedback.play(isOn ? NumerTouch.on : NumerTouch.off);
     onChanged(isOn);
   }
 

@@ -87,6 +87,8 @@ dependency_overrides:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    - assets/sounds/
 
 flutter_launcher_icons:
   android: true

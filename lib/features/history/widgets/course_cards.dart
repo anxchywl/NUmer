@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/features/courses/courses.dart';
@@ -112,7 +111,7 @@ class _CourseCardsState extends State<CourseCards> {
           // runs on to the edges of the sheet
           clipBehavior: Clip.none,
           onPageChanged: (page) {
-            HapticFeedback.selectionClick();
+            NumerFeedback.play(NumerTouch.pick);
             widget.onChoose(_courseAt(page));
           },
           itemBuilder: (_, page) => AnimatedBuilder(

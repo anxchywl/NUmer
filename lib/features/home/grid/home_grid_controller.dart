@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:numer_ui/numer_ui.dart';
 
@@ -203,7 +202,7 @@ class HomeGridController extends ChangeNotifier {
 
   void enterEdit({bool haptic = false}) {
     if (_isEditing) return;
-    if (haptic) HapticFeedback.mediumImpact();
+    if (haptic) NumerFeedback.play(NumerTouch.lift);
     _isEditing = true;
     _updateJiggle();
     notifyListeners();
@@ -223,7 +222,7 @@ class HomeGridController extends ChangeNotifier {
   void openMenu(int id, {bool haptic = false}) {
     final tile = tileOf(id);
     if (tile == null) return;
-    if (haptic) HapticFeedback.mediumImpact();
+    if (haptic) NumerFeedback.play(NumerTouch.lift);
     if (_menuId != null && _menuId != id) _motions[_menuId]?.rest();
     _menuId = id;
     _isMenuOpen = true;
@@ -253,7 +252,7 @@ class HomeGridController extends ChangeNotifier {
   void lift(int id) {
     final tile = tileOf(id);
     if (tile == null) return;
-    HapticFeedback.lightImpact();
+    NumerFeedback.play(NumerTouch.lift);
     _heldId = id;
     _landingId = null;
     closeMenu();
@@ -285,7 +284,7 @@ class HomeGridController extends ChangeNotifier {
   void _landed(int id) {
     if (_landingId != id) return;
     _landingId = null;
-    HapticFeedback.lightImpact();
+    NumerFeedback.play(NumerTouch.drop);
     notifyListeners();
     _emit(HomeGridChange.dropped, tileOf(id));
   }
@@ -302,7 +301,7 @@ class HomeGridController extends ChangeNotifier {
 
   void moveBy(int id, int by) {
     if (!canMove(id, by) || _heldId != null) return;
-    HapticFeedback.selectionClick();
+    NumerFeedback.play(NumerTouch.pick);
     final from = _tiles.indexWhere((tile) => tile.id == id);
     final next = [..._tiles];
     next.insert(from + by, next.removeAt(from));
@@ -322,7 +321,7 @@ class HomeGridController extends ChangeNotifier {
   void remove(int id) {
     final tile = tileOf(id);
     if (tile == null) return;
-    HapticFeedback.mediumImpact();
+    NumerFeedback.play(NumerTouch.remove);
     closeMenu();
     _leaving[id] = tile;
     _motions[id]!.leave(reduced: _reduced).whenCompleteOrCancel(() {
@@ -358,7 +357,7 @@ class HomeGridController extends ChangeNotifier {
   // the copy of a new tile arrived, the real one takes its place
   void land(int id, {bool fade = false}) {
     show(id, fade: fade);
-    HapticFeedback.lightImpact();
+    NumerFeedback.play(NumerTouch.drop);
     _emit(HomeGridChange.added, tileOf(id));
   }
 

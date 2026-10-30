@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -92,7 +91,7 @@ class _ResetPasswordSheetState extends State<ResetPasswordSheet> {
   }
 
   void _finish({required bool confirmed}) {
-    unawaited(HapticFeedback.lightImpact());
+    NumerFeedback.play(NumerTouch.done);
     final l10n = AppLocalizations.of(context)!;
     showAppMessage(
       context,

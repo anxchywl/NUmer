@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 const double _height = 52;
@@ -55,7 +54,7 @@ class _HoldToConfirmButtonState extends State<HoldToConfirmButton>
 
   Future<void> _confirm() async {
     setState(() => _confirmed = true);
-    HapticFeedback.lightImpact();
+    NumerFeedback.play(NumerTouch.done);
     final done = await widget.onConfirmed();
     if (done || !mounted) return;
     _controller.value = 0;

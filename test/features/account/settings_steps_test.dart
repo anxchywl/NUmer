@@ -13,6 +13,8 @@ import 'package:numer_app/shared/widgets/custom_color_picker.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../shared/sheet_focus_harness.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'settings_fakes.dart';
 
 const _phrase = 'I really want to delete my account';
@@ -35,6 +37,7 @@ Future<SettingsState> _open(
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
+  await tester.pump();
   await tester.tap(finder);
   await tester.pumpAndSettle();
 }
@@ -59,6 +62,18 @@ Future<void> _toPassword(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('sounds and vibration are switched off on their own', (
+    tester,
+  ) async {
+    await _open(tester, 'Sounds and vibration');
+    await _tap(tester, find.text('Sounds'));
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('touch_sounds_v1'), isFalse);
+    expect(prefs.getBool('touch_vibration_v1'), isNull);
+    await _tap(tester, find.text('Vibration'));
+    expect(prefs.getBool('touch_vibration_v1'), isFalse);
+  });
+
   setUp(
     () => PackageInfo.setMockInitialValues(
       appName: 'Numer',

@@ -17,7 +17,7 @@ Sections:
 4. Screen layouts: Home, News, Study, Campus, Settings
 5. Components
 6. States: loading, empty, error, offline
-7. Motion and haptics
+7. Motion, sounds and vibration
 8. Copy
 9. Modules: how `app_ui` maps onto this
 10. Performance budgets
@@ -245,8 +245,8 @@ Both platforms use one floating bar, `NumerTabBar`:
 - 64 high, 16 from the sides. From the bottom: 24 over a gesture strip (an inset up to 34),
   8 above a taller row of system buttons, 16 when there is no inset.
 - An icon (24) over a `micro` label. The current tab is `primary` with the filled icon, the
-  others `onSurfaceVariant`; the change fades over `base`. A press scales the slot, no ripple
-  and no haptic. Labels grow up to 1.15 and shrink rather than being cut.
+  others `onSurfaceVariant`; the change fades over `base`. A press scales the slot, no ripple,
+  and it answers like any press. Labels grow up to 1.15 and shrink rather than being cut.
 - The page scrolls under the bar and ends at `tabBarClearance(context)`
   (`lib/shared/widgets/tab_bar_clearance.dart`), the only source of that number.
 - The keyboard covers the bar. A toast appears above the bar, or above the keyboard.
@@ -546,7 +546,8 @@ A pushed screen opened from the avatar.
 Title                                       actions: sign out, an icon
 Avatar 104 with the streak, name, email     opens the profile
 
-Panel  Appearance, Tabs, Marketplace, Language, Week starts on, Progress bar, Notifications
+Panel  Appearance, Tabs, Marketplace, Language, Week starts on, Progress bar, Notifications,
+       Sounds and vibration
 Panel  Export to calendar, Contact support, Privacy policy
 
 Delete account
@@ -916,7 +917,7 @@ irreversible wait for the server and show the button's loading state.
 
 ---
 
-## 7. Motion and haptics
+## 7. Motion, sounds and vibration
 
 ### 7.1 Motion
 
@@ -939,15 +940,25 @@ From `NumerMotion`:
 - Lists use `ListView.builder` or slivers. An animating element sits in a `RepaintBoundary`.
   No `Opacity` widget around large subtrees; use `AnimatedOpacity` or `FadeTransition`.
 
-### 7.2 Haptics
+### 7.2 Sounds and vibration
 
-| Call | When |
-|---|---|
-| `HapticFeedback.lightImpact()` | a confirmation the user worked for: session saved, habit checked, booking made, code accepted, listing published |
-| `HapticFeedback.selectionClick()` | moving through a picker or a segmented control |
-| none | navigation, tab changes, errors, opening sheets |
+A touch is reported with `NumerFeedback.play(NumerTouch.…)` and never with `HapticFeedback`. The app
+answers with a vibration and a short quiet sound (`assets/sounds/`), each with its own switch in
+Settings.
 
-At most one haptic per user action.
+| Touch | When | Vibration |
+|---|---|---|
+| `tap` | a button, a row or a tab was pressed; `NumerPressable` and the Material buttons play it themselves | light |
+| `pick` | another value, day or place, also while dragging | selection |
+| `on`, `off` | a switch, something taken back | light |
+| `lift`, `drop` | held until it came off, let go in its place | medium, light |
+| `remove` | something was taken away | medium |
+| `done` | what the user worked for: session saved, habit checked, booking made, code accepted, listing published | medium |
+
+- One touch gives one answer: of all that is played in the same moment only the strongest is heard,
+  and the table goes from weak to strong. An answer of the server may follow with its own `done`.
+- Errors, scrolling and pages that open by themselves are silent.
+- The ring switch and the system volume silence the sounds, they never stop music.
 
 ### 7.3 Launch
 

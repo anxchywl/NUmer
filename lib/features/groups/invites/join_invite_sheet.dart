@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -101,7 +100,7 @@ class _JoinInviteSheetState extends State<JoinInviteSheet> {
         return;
       }
       LatestJoin.instance.add();
-      unawaited(HapticFeedback.mediumImpact());
+      NumerFeedback.play(NumerTouch.done);
       setState(() => _hasJoined = true);
       await Future<void>.delayed(joinedHold);
       if (mounted) _close(InviteOutcome.joined);

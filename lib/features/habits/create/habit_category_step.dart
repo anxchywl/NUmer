@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
@@ -154,7 +153,7 @@ class HabitCategoryStep extends StatelessWidget {
     semanticLabel: label,
     selected: isSelected,
     onTap: () {
-      HapticFeedback.selectionClick();
+      NumerFeedback.play(NumerTouch.pick);
       onTap();
     },
     child: SizedBox.square(

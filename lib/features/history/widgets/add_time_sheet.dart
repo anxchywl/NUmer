@@ -2,7 +2,6 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -96,7 +95,7 @@ class _AddTimeSheetState extends State<AddTimeSheet> {
   bool get _isValid => _end > _start && !_at(_end).isAfter(widget.clock());
 
   void _toggle(_Open part) {
-    HapticFeedback.selectionClick();
+    NumerFeedback.play(NumerTouch.pick);
     setState(() => _open = _open == part ? null : part);
   }
 

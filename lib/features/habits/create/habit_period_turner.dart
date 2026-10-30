@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import '../models/habit.dart';
@@ -32,7 +31,7 @@ class _HabitPeriodTurnerState extends State<HabitPeriodTurner> {
   int _next(int by) => (_index + by) % _periods.length;
 
   void _turn(int by) {
-    HapticFeedback.selectionClick();
+    NumerFeedback.play(NumerTouch.pick);
     setState(() => _by = by);
     widget.form.setPeriod(_periods[_next(by)]);
   }

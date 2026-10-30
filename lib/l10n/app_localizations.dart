@@ -202,6 +202,24 @@ abstract class AppLocalizations {
   /// **'Avatar animations'**
   String get avatarAnimations;
 
+  /// No description provided for @touchFeedbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds and vibration'**
+  String get touchFeedbackTitle;
+
+  /// No description provided for @touchSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds'**
+  String get touchSounds;
+
+  /// No description provided for @touchVibration.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration'**
+  String get touchVibration;
+
   /// No description provided for @preview.
   ///
   /// In en, this message translates to:

@@ -60,6 +60,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get avatarAnimations => 'Avatar animations';
 
   @override
+  String get touchFeedbackTitle => 'Sounds and vibration';
+
+  @override
+  String get touchSounds => 'Sounds';
+
+  @override
+  String get touchVibration => 'Vibration';
+
+  @override
   String get preview => 'Preview';
 
   @override

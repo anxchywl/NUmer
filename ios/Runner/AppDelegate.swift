@@ -6,6 +6,7 @@ import UserNotifications
 @main
 @objc class AppDelegate: FlutterAppDelegate {
   private let sessionLiveActivityChannel = "numer/live_activity_session"
+  private var touchSounds: TouchSounds?
 
   override func application(
     _ application: UIApplication,
@@ -15,6 +16,9 @@ import UserNotifications
     // otherwise firebase messaging takes the delegate and local notification taps are lost
     UNUserNotificationCenter.current().delegate = self
     registerSessionLiveActivityChannel()
+    if let registrar = self.registrar(forPlugin: "TouchSounds") {
+      touchSounds = TouchSounds(registrar: registrar)
+    }
     let result = super.application(application, didFinishLaunchingWithOptions: launchOptions)
     applyPersistedTheme()
     return result

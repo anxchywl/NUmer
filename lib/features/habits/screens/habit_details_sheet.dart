@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -103,7 +102,7 @@ class _HabitDetailsSheetState extends State<HabitDetailsSheet> with DayWatch {
       toggleHabit(context, _habit, widget.day);
       return;
     }
-    HapticFeedback.lightImpact();
+    NumerFeedback.play(_shown > 0 ? NumerTouch.off : NumerTouch.done);
     _log(_shown > 0 ? 0 : 1);
   }
 

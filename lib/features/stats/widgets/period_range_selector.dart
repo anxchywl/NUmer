@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
@@ -32,7 +31,7 @@ class PeriodRangeControl extends StatelessWidget {
       selected: range.index,
       onSelect: (index) {
         if (index == range.index) return;
-        HapticFeedback.selectionClick();
+        NumerFeedback.play(NumerTouch.pick);
         onSetRange(Range.values[index]);
       },
     );

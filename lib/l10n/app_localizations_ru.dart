@@ -60,6 +60,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get avatarAnimations => 'Анимация аватаров';
 
   @override
+  String get touchFeedbackTitle => 'Звуки и вибрация';
+
+  @override
+  String get touchSounds => 'Звуки';
+
+  @override
+  String get touchVibration => 'Вибрация';
+
+  @override
   String get preview => 'Предпросмотр';
 
   @override

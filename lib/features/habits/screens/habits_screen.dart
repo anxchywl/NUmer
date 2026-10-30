@@ -159,14 +159,14 @@ class _HabitsScreenState extends State<HabitsScreen>
     // what passed a limit is not finished by taking it back
     final then = habit.asOf(_selected);
     if (then.isMet(amount) || amount > then.targetValue) return;
-    HapticFeedback.lightImpact();
+    NumerFeedback.play(NumerTouch.done);
     _before[_slot(habit)] = amount;
     logHabit(context, habit, _selected, then.targetValue);
   }
 
   void _takeBack(Habit habit) {
     if (habit.amountOn(_selected) <= 0) return;
-    HapticFeedback.lightImpact();
+    NumerFeedback.play(NumerTouch.off);
     logHabit(context, habit, _selected, _takenBack(habit));
   }
 

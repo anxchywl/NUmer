@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/core/navigation/tab_order.dart';
@@ -65,7 +64,7 @@ class _TabBoardState extends State<TabBoard> with TickerProviderStateMixin {
 
   Drag? _lift(String id) {
     if (_held != null) return null;
-    HapticFeedback.mediumImpact();
+    NumerFeedback.play(NumerTouch.lift);
     setState(() {
       _draft = _places;
       _center = _places.of(id).center;
@@ -81,7 +80,7 @@ class _TabBoardState extends State<TabBoard> with TickerProviderStateMixin {
     final next = before.holding(held, _center + delta);
     if (!listEquals(before.shown, next.shown) ||
         !listEquals(before.hidden, next.hidden)) {
-      HapticFeedback.selectionClick();
+      NumerFeedback.play(NumerTouch.pick);
     }
     setState(() {
       _center += delta;

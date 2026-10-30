@@ -10,6 +10,7 @@ enum SettingsStep {
   week,
   progress,
   alerts,
+  touch,
   export,
   support,
   delete,

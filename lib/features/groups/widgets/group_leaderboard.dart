@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
@@ -55,7 +54,7 @@ class _GroupLeaderboardState extends State<GroupLeaderboard> {
   void _choose(int index) {
     final period = StatisticsPeriod.values[index];
     if (period == _watch.period) return;
-    HapticFeedback.selectionClick();
+    NumerFeedback.play(NumerTouch.pick);
     _watch.choose(period);
   }
 

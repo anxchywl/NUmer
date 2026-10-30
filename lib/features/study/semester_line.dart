@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/features/gradus/gradus.dart';
@@ -137,7 +136,7 @@ class _SemesterLineState extends State<SemesterLine>
     _glide(held, NumerSpring.follow);
     final id = _shown[held.round()].id;
     if (id == widget.chosen) return;
-    HapticFeedback.selectionClick();
+    NumerFeedback.play(NumerTouch.pick);
     widget.onPick(id);
   }
 

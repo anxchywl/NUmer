@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:numer_ui/numer_ui.dart';
 
@@ -59,7 +58,7 @@ class _HabitDatePaneState extends State<HabitDatePane> {
       selected: isPicked,
       onTap: isOpen
           ? () {
-              HapticFeedback.selectionClick();
+              NumerFeedback.play(NumerTouch.pick);
               widget.onPick(day);
             }
           : null,

@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
@@ -343,7 +342,7 @@ class _LanguageToggle extends StatelessWidget {
 
     return GestureDetector(
       onTap: () {
-        HapticFeedback.selectionClick();
+        NumerFeedback.play(NumerTouch.pick);
         FocusManager.instance.primaryFocus?.unfocus();
         const languages = ['en', 'ru', 'kk'];
         final currentIndex = languages.indexOf(languageCode);
@@ -413,7 +412,7 @@ class _ThemeToggle extends StatelessWidget {
 
     return GestureDetector(
       onTap: () {
-        HapticFeedback.selectionClick();
+        NumerFeedback.play(NumerTouch.pick);
         FocusManager.instance.primaryFocus?.unfocus();
         ThemeMode next;
         if (mode == ThemeMode.system) {

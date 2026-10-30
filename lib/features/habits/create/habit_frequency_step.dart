@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:numer_ui/numer_ui.dart';
 
@@ -47,7 +46,7 @@ class HabitFrequencyStep extends StatelessWidget {
           ],
           selected: _frequencies.indexOf(form.frequency),
           onSelect: (index) {
-            HapticFeedback.selectionClick();
+            NumerFeedback.play(NumerTouch.pick);
             form.change(() => form.frequency = _frequencies[index]);
           },
         ),
@@ -136,7 +135,7 @@ class HabitFrequencyStep extends StatelessWidget {
       semanticLabel: said,
       selected: isOn,
       onTap: () {
-        HapticFeedback.selectionClick();
+        NumerFeedback.play(NumerTouch.pick);
         form.toggle(form.days, day);
       },
       child: SizedBox(

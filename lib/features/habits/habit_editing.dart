@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -55,7 +54,7 @@ class HabitEditing {
 
   // only habits archived by an older version can come back
   Future<void> restore(Habit habit) async {
-    HapticFeedback.lightImpact();
+    NumerFeedback.play(NumerTouch.done);
     await _service.unarchiveHabit(_uid, habit.id);
   }
 

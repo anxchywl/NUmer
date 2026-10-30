@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -154,7 +153,7 @@ class _HabitLoggingSheetState extends State<HabitLoggingSheet> {
   void _setMode(int index) {
     final mode = LoggingMode.values[index];
     if (mode == _mode) return;
-    HapticFeedback.selectionClick();
+    NumerFeedback.play(NumerTouch.pick);
     setState(() {
       _mode = mode;
       _isTouched = false;

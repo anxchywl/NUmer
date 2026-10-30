@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -129,7 +128,7 @@ class _CourseSheetState extends State<CourseSheet> {
     if (!mounted) return false;
     setState(() => _isSaving = false);
     if (saved == GradeSaved.done) {
-      HapticFeedback.lightImpact();
+      NumerFeedback.play(NumerTouch.done);
       return true;
     }
     showAppMessage(

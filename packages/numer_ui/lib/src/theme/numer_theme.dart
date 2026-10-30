@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../feedback/tap_splash.dart';
 import '../tokens/numer_colors.dart';
 import '../tokens/numer_radius.dart';
 import '../tokens/numer_space.dart';
@@ -33,6 +34,7 @@ abstract final class NumerTheme {
     final text = NumerText.of(base);
 
     return base.copyWith(
+      splashFactory: TapSplash.factory,
       extensions: [
         brightness == Brightness.dark ? NumerColors.dark : NumerColors.light,
       ],
@@ -54,6 +56,10 @@ abstract final class NumerTheme {
           text: text.itemStrong,
           height: 48,
         ),
+      ),
+      // android would add its own click
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(enableFeedback: false),
       ),
       bottomSheetTheme: _bottomSheetTheme(scheme),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
@@ -97,7 +103,8 @@ abstract final class NumerTheme {
     minimumSize: WidgetStatePropertyAll(Size(64, height)),
     shape: const WidgetStatePropertyAll(StadiumBorder()),
     elevation: const WidgetStatePropertyAll(0),
-    splashFactory: NoSplash.splashFactory,
+    splashFactory: TapSplash.factory,
+    enableFeedback: false,
     backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
     foregroundColor: _ink(scheme, ink),
     overlayColor: _focus(ink),

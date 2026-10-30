@@ -4,7 +4,6 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:numer_ui/numer_ui.dart';
 
@@ -153,7 +152,7 @@ class HomeTileDrag {
     _sinceHaptic
       ..reset()
       ..start();
-    HapticFeedback.selectionClick();
+    NumerFeedback.play(NumerTouch.pick);
   }
 
   void _autoScroll(Duration elapsed) {

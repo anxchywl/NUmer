@@ -60,6 +60,15 @@ class AppLocalizationsKk extends AppLocalizations {
   String get avatarAnimations => 'Аватар анимациясы';
 
   @override
+  String get touchFeedbackTitle => 'Дыбыс пен діріл';
+
+  @override
+  String get touchSounds => 'Дыбыстар';
+
+  @override
+  String get touchVibration => 'Діріл';
+
+  @override
   String get preview => 'Алдын ала қарау';
 
   @override

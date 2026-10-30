@@ -49,7 +49,7 @@ class _CopyTileState extends State<CopyTile> {
   }
 
   void _copy() {
-    HapticFeedback.lightImpact();
+    NumerFeedback.play(NumerTouch.done);
     Clipboard.setData(ClipboardData(text: widget.link ?? widget.text));
     _copied?.cancel();
     setState(() => _copied = Timer(_copiedFor, () => setState(_forget)));

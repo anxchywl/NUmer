@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/shared/widgets/hold_menu_item.dart';
@@ -62,7 +61,7 @@ class _MemberMenuState extends State<MemberMenu> {
     return GestureDetector(
       excludeFromSemantics: true,
       onLongPress: () {
-        HapticFeedback.mediumImpact();
+        NumerFeedback.play(NumerTouch.lift);
         _open();
       },
       child: NumerPressable(

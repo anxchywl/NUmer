@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -93,7 +92,7 @@ class _FindGroupSheetState extends State<FindGroupSheet> {
         if (page.mounted) showAppMessage(page, l10n.joinedSuccessfully);
         return;
       }
-      unawaited(HapticFeedback.mediumImpact());
+      NumerFeedback.play(NumerTouch.done);
       setState(() => _hasJoined = true);
       await Future<void>.delayed(joinedHold);
       if (mounted) closeGroupsPage(context);

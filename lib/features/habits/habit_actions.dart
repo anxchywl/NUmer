@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
@@ -24,13 +24,13 @@ Future<void> toggleHabit(
   DateTime date,
 ) async {
   if (isFutureDate(date)) return;
-  HapticFeedback.lightImpact();
   final uid = context.read<AuthController>().currentUser?.uid;
   if (uid == null) return;
 
   final logged = habit.last7[dateKey(date)];
   final then = habit.asOf(date);
   if (then.type == HabitType.yesNo) {
+    NumerFeedback.play(logged == null ? NumerTouch.done : NumerTouch.off);
     return logHabit(context, habit, date, logged == null ? 1 : 0);
   }
   await showHabitSheet<void>(
@@ -55,7 +55,7 @@ Future<void> markHabitDay(
   if (then.type == HabitType.yesNo || then.amountOn(day) > 0 || target <= 0) {
     return toggleHabit(context, habit, day);
   }
-  HapticFeedback.lightImpact();
+  NumerFeedback.play(NumerTouch.done);
   await logHabit(context, habit, day, target);
 }
 

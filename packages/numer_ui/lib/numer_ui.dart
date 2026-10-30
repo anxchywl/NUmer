@@ -46,6 +46,7 @@ export 'src/components/numer_time_wheel.dart';
 export 'src/components/numer_title_button.dart';
 export 'src/components/numer_value_row.dart';
 export 'src/components/numer_word_choice.dart';
+export 'src/feedback/numer_feedback.dart';
 export 'src/theme/numer_theme.dart';
 export 'src/tokens/numer_colors.dart';
 export 'src/tokens/numer_motion.dart';

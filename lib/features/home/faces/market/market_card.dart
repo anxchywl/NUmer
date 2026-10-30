@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
-import 'package:flutter/services.dart';
 import 'package:muto_feature/muto_feature.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -61,7 +60,7 @@ class _MarketCardState extends State<MarketCard>
     if (_isLeaving) return;
     _x.value += details.delta.dx;
     final isFar = _x.value.abs() >= _farEnough * _width;
-    if (isFar != _isFar) HapticFeedback.selectionClick();
+    if (isFar != _isFar) NumerFeedback.play(NumerTouch.pick);
     _isFar = isFar;
   }
 
@@ -87,6 +86,7 @@ class _MarketCardState extends State<MarketCard>
   void _leave({required bool saves}) {
     if (_isLeaving || widget.onGone == null) return;
     _isLeaving = true;
+    NumerFeedback.play(saves ? NumerTouch.done : NumerTouch.remove);
     widget.onLeaving?.call();
     if (MediaQuery.disableAnimationsOf(context)) return widget.onGone!(saves);
     _x

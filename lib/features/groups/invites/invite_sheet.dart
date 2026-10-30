@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
@@ -107,7 +106,7 @@ class _InviteSheetState extends State<InviteSheet> {
 
   void _setLifetime(int days) {
     if (_isBusy || days == _invite!.lifetimeDays) return;
-    HapticFeedback.selectionClick();
+    NumerFeedback.play(NumerTouch.pick);
     setState(() => _wantedLifetime = days);
     unawaited(
       _change(
