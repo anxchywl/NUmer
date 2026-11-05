@@ -97,5 +97,6 @@ void main() {
     );
     expect(read.name, 'Read');
     expect(read.rulesJson, isEmpty);
+    expect(read.syncedJson, isNull);
   });
 }

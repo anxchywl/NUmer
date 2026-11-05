@@ -350,8 +350,9 @@ class SyncService extends ChangeNotifier {
 
       Future<void> pushChunk<T extends SyncEntity>(
         List<T> items,
-        Future<void> Function(WriteBatch batch, T item) writer,
-      ) async {
+        Future<void> Function(WriteBatch batch, T item) writer, {
+        Future<void> Function(T item)? onMissing,
+      }) async {
         if (stale()) return;
         await pushInBatches(
           _firestore,
@@ -362,6 +363,7 @@ class SyncService extends ChangeNotifier {
           skip: _parked.isParked,
           wasParked: _parked.wasParked,
           onRejected: _park,
+          onMissing: onMissing,
           run: run,
         );
         if (stale()) return;
@@ -411,14 +413,11 @@ class SyncService extends ChangeNotifier {
       await pushHabits(_firestore, _db, uid, pushChunk, isStale: stale);
       if (stale()) return;
 
-      final historyState = _db.syncStateForKey(_habitHistoryStateKey);
-      historyState.lastPushMs = _now();
-      await _db.putSyncState(historyState);
-      if (stale()) return;
-
-      final state = _db.syncStateForKey(_coursesStateKey);
-      state.lastPushMs = _now();
-      await _db.putSyncState(state);
+      for (final key in [_habitHistoryStateKey, _coursesStateKey]) {
+        final state = _db.syncStateForKey(key)..lastPushMs = _now();
+        await _db.putSyncState(state);
+        if (stale()) return;
+      }
       lastPush = DateTime.now();
       await run.settle();
 

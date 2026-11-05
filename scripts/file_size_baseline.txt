@@ -1,6 +1,6 @@
 2102 lib/app/app_state.dart
 1183 lib/core/data/storage.dart
-749 lib/core/data/sync_service.dart
+748 lib/core/data/sync_service.dart
 539 lib/core/notifications/recording_notification_service.dart
 708 lib/features/account/models/profile_avatar.dart
 459 lib/features/auth/data/auth_service.dart

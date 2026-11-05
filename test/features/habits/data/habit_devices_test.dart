@@ -1,4 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/core/data/entities.dart';
+import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/features/habits/habits.dart';
@@ -120,6 +124,239 @@ void main() {
       await log(phone, habit, 2, 1);
       await sync(phone);
       expect((remote(habit)['l7'] as Map).keys, [dateKey(day(2))]);
+    });
+  });
+
+  Future<void> edit(
+    String device,
+    Habit habit,
+    Habit Function(Habit now) change,
+  ) async {
+    final now = (await seenOn(device, habit.id))!;
+    await service.editHabit(device, before: now, after: change(now));
+  }
+
+  LocalHabit stored(Habit habit) =>
+      LocalDatabase.instance.getHabitById(habit.id)!;
+
+  group('a mark made offline', () {
+    test('leaves the edit of another device alone', () async {
+      final habit = await shared(
+        draft('Read', type: HabitType.numeric, target: 1),
+      );
+      await edit(
+        tablet,
+        habit,
+        (now) => now.copyWith(
+          name: 'Read more',
+          targetValue: 5,
+          category: 'Health',
+          color: Colors.teal,
+          frequencyType: HabitFrequencyType.specificDays,
+          frequencyPeriod: HabitPeriod.week,
+          weekDays: {1, 2},
+          endDate: day(-20),
+        ),
+      );
+      await log(phone, habit, 0, 7);
+      await sync(tablet);
+      await sync(phone);
+      await sync(tablet);
+
+      for (final device in [phone, tablet]) {
+        final seen = (await seenOn(device, habit.id))!;
+        expect(seen.name, 'Read more');
+        expect(seen.targetValue, 5);
+        expect(seen.category, 'Health');
+        expect(seen.color.toARGB32(), Colors.teal.toARGB32());
+        expect(seen.weekDays, {1, 2});
+        expect(seen.endDate, isNotNull);
+        expect(seen.previousRules, hasLength(1));
+        expect(seen.amountOn(day(0)), 7);
+        expect(seen.isDoneOn(day(1)), isTrue);
+      }
+      expect(server.sent['habits/${habit.id}']!.last, {
+        'st',
+        'updatedAt',
+        'l7.${dateKey(day(0))}',
+      });
+    });
+
+    test('does not bring back a habit deleted elsewhere', () async {
+      final habit = await shared();
+      await on(tablet);
+      await service.deleteHabit(tablet, habit.id);
+      await log(phone, habit, 0, 1);
+      await sync(tablet);
+      await sync(phone);
+      await sync(tablet);
+
+      expect(remote(habit)['deleted'], isTrue);
+      expect(await seenOn(phone, habit.id), isNull);
+      expect(await seenOn(tablet, habit.id), isNull);
+    });
+
+    test('returns a habit that is gone from the server as a whole', () async {
+      final habit = await shared();
+      final other = await shared(draft('Swim'));
+      // 1.0.3 deletes the document itself
+      server.docs.remove('habits/${habit.id}');
+      await log(phone, habit, 0, 1);
+      await log(phone, other, 0, 1);
+      await sync(phone);
+
+      expect((remote(other)['l7'] as Map), hasLength(2));
+      expect(remote(habit)['n'], 'Read');
+      expect((remote(habit)['l7'] as Map), hasLength(2));
+      expect((await seenOn(phone, habit.id))!.startDate, habit.startDate);
+    });
+  });
+
+  group('an edit made offline', () {
+    test('arrives beside one of other fields', () async {
+      final habit = await shared(
+        draft('Read', type: HabitType.numeric, target: 1),
+      );
+      await edit(tablet, habit, (now) => now.copyWith(targetValue: 5));
+      await edit(phone, habit, (now) => now.copyWith(name: 'Books'));
+      await sync(tablet);
+      await sync(phone);
+      await sync(tablet);
+      for (final device in [phone, tablet]) {
+        final seen = (await seenOn(device, habit.id))!;
+        expect((seen.name, seen.targetValue), ('Books', 5));
+        expect(seen.previousRules, hasLength(1));
+      }
+    });
+
+    test('of the same field wins when it reaches the server last', () async {
+      final habit = await shared();
+      await edit(phone, habit, (now) => now.copyWith(name: 'Phone'));
+      await edit(tablet, habit, (now) => now.copyWith(name: 'Tablet'));
+      await sync(tablet);
+      await sync(phone);
+      await sync(tablet);
+      expect((await seenOn(phone, habit.id))!.name, 'Phone');
+      expect((await seenOn(tablet, habit.id))!.name, 'Phone');
+    });
+
+    test('never mixes the parts of two goals', () async {
+      final habit = await shared(
+        draft('Read', type: HabitType.numeric, target: 10),
+      );
+      await edit(
+        tablet,
+        habit,
+        (now) => now.copyWith(type: HabitType.time, targetValue: 1800),
+      );
+      await edit(phone, habit, (now) => now.copyWith(targetValue: 20));
+      await sync(tablet);
+      await sync(phone);
+      final seen = (await seenOn(phone, habit.id))!;
+      expect((seen.type, seen.targetValue), (HabitType.numeric, 20));
+    });
+
+    test('deletes a habit that was edited elsewhere', () async {
+      final habit = await shared();
+      await edit(tablet, habit, (now) => now.copyWith(name: 'Tablet'));
+      await on(phone);
+      await service.deleteHabit(phone, habit.id);
+      await sync(tablet);
+      await sync(phone);
+      await sync(tablet);
+      expect(remote(habit)['deleted'], isTrue);
+      expect(await seenOn(tablet, habit.id), isNull);
+    });
+
+    test('clears an end date everywhere', () async {
+      final habit = await shared(draft('Read', end: day(-9)));
+      await edit(phone, habit, (now) => now.copyWith(endDate: null));
+      await sync(phone);
+      await sync(tablet);
+      expect((await seenOn(tablet, habit.id))!.endDate, isNull);
+    });
+  });
+
+  test('a reset waiting on this device still empties the server', () async {
+    final habit = await shared();
+    await on(phone);
+    final resetAtMs = DateTime.now().millisecondsSinceEpoch;
+    final db = LocalDatabase.instance;
+    await db.habitHistoryBox.clear();
+    await db.putHabit(
+      stored(habit)
+        ..last7Json = '{}'
+        ..resetAtMs = resetAtMs
+        ..resetPending = true
+        ..updatedAtMs = resetAtMs
+        ..dirty = true,
+    );
+    await sync(phone);
+    expect(remote(habit)['l7'], isEmpty);
+    expect(remote(habit)['rs'], isA<Timestamp>());
+    expect(remote(habit)['n'], 'Read');
+    expect(
+      server.docs.keys.where((path) => path.contains('/history/')),
+      isEmpty,
+    );
+  });
+
+  test(
+    'a change undone after a refused push is undone on the server',
+    () async {
+      final habit = await shared();
+      final path = 'habits/${habit.id}';
+      await edit(phone, habit, (now) => now.copyWith(name: 'Books'));
+      server.failing[path] = 'permission-denied';
+      await sync(phone);
+      // the refused write may still have arrived
+      server.failing.clear();
+      server.write(path, {'n': 'Books'});
+      await edit(phone, habit, (now) => now.copyWith(name: 'Read'));
+      await sync(phone);
+      expect(remote(habit)['n'], 'Read');
+    },
+  );
+
+  group('a habit stored by an older build', () {
+    Future<void> forget(Habit habit, {required bool isDirty}) async {
+      await on(phone);
+      await LocalDatabase.instance.putHabit(
+        stored(habit)
+          ..syncedJson = null
+          ..dirty = isDirty,
+      );
+      await on(tablet);
+      await on(phone);
+    }
+
+    test('sends only a change made since', () async {
+      final habit = await shared();
+      await forget(habit, isDirty: false);
+      await edit(tablet, habit, (now) => now.copyWith(name: 'Tablet'));
+      await sync(tablet);
+      await log(phone, habit, 0, 1);
+      await sync(phone);
+      expect(remote(habit)['n'], 'Tablet');
+      expect((remote(habit)['l7'] as Map), hasLength(2));
+    });
+
+    test('sends all it has when it waits already, but no revival', () async {
+      final habit = await shared();
+      await edit(phone, habit, (now) => now.copyWith(name: 'Phone'));
+      await forget(habit, isDirty: true);
+      await sync(phone);
+      expect(remote(habit)['n'], 'Phone');
+
+      await on(tablet);
+      await sync(tablet);
+      await service.deleteHabit(tablet, habit.id);
+      await sync(tablet);
+      await log(phone, habit, 0, 1);
+      await forget(habit, isDirty: true);
+      await sync(phone);
+      expect(remote(habit)['deleted'], isTrue);
+      expect(await seenOn(phone, habit.id), isNull);
     });
   });
 }

@@ -121,7 +121,14 @@ fields until the session is removed locally. A removed habit takes its `history`
 server, and its dirty history entries stay on the device. The habit document also holds its
 days in the map `l7`. A merge keeps every day it is not told to remove, so a day taken back is
 sent as a field delete, and the history entry, which stays as `deleted: true`, wins over the map
-on every device. An edited habit carries the
+on every device. A habit remembers its fields as the server last held them (`syncedJson`), and a
+push updates only the fields and days that differ, so a mark made offline does not touch the name,
+goal, schedule or category another device changed. The goal, the schedule and the look are each
+sent as a whole. When two devices changed the same one, the write that reaches the server last
+wins, as for other records; the rules of earlier days follow the same rule. `deleted` is only ever
+sent as true, so a deletion wins over any mark or edit made elsewhere. A habit without that copy,
+new or changed under a build that did not keep it, is sent whole, and so is one whose document is
+gone from the server. An edited habit carries the
 rules of its earlier days in `ru`, each with the first day it no longer holds for; 1.0.3 ignores
 the field and judges every day by the current goal. A course's `code` travels on the
 course document that peers may read.

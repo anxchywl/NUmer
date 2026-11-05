@@ -8,8 +8,9 @@ import 'package:numer_app/core/data/sync_batches.dart';
 typedef PushChunk =
     Future<void> Function<T extends SyncEntity>(
       List<T> items,
-      Future<void> Function(WriteBatch batch, T item) writer,
-    );
+      Future<void> Function(WriteBatch batch, T item) writer, {
+      Future<void> Function(T item)? onMissing,
+    });
 
 Future<void> pushHabits(
   FirebaseFirestore firestore,
@@ -21,20 +22,34 @@ Future<void> pushHabits(
   final all = firestore.collection('users').doc(uid).collection('habits');
 
   final habits = db.dirtyHabits();
-  await push<LocalHabit>(habits, (batch, habit) async {
-    // a deleted habit stays as deleted for other devices, its history goes with it
-    if (habit.deleted || habit.resetPending) {
-      await deleteRemoteHabitHistory(firestore, uid, habit.id);
-      if (isStale()) return;
-      habit.resetPending = false;
-    }
-    batch.set(
-      all.doc(habit.id),
-      habitToRemote(habit, habitDaysTakenBack(db, habit)),
-      SetOptions(merge: true),
-    );
-  });
+  await push<LocalHabit>(
+    habits,
+    (batch, habit) async {
+      // a deleted habit stays as deleted for other devices, its history goes with it
+      if (habit.deleted || habit.resetPending) {
+        await deleteRemoteHabitHistory(firestore, uid, habit.id);
+        if (isStale()) return;
+        habit.resetPending = false;
+      }
+      final to = all.doc(habit.id);
+      final takenBack = habitDaysTakenBack(db, habit);
+      if (habit.syncedJson == null) {
+        final whole = habitToRemote(habit, takenBack);
+        return batch.set(to, whole, SetOptions(merge: true));
+      }
+      final (:update, :synced) = habitChanges(habit, takenBack);
+      batch.update(to, update);
+      habit.syncedJson = synced;
+      // kept before it is sent, the app may be gone when the server answers
+      await db.putHabit(habit);
+    },
+    // 1.0.3 removes the document of a deleted habit, a part of one would be no habit
+    onMissing: (habit) async => habit.syncedJson = null,
+  );
   if (isStale()) return;
+  for (final habit in habits) {
+    if (!habit.dirty) habit.syncedJson = habitSynced(habit);
+  }
   await Future.wait([for (final habit in habits) db.putHabit(habit)]);
   if (isStale()) return;
 

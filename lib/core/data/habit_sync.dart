@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:numer_app/core/data/entities.dart';
+import 'package:numer_app/core/data/habit_remote.dart';
 import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/study_sync.dart';
 import 'package:numer_app/core/data/sync_parking.dart';
@@ -107,6 +108,7 @@ Future<void> applyRemoteHabit(
       dirty: false,
       deleted: data['deleted'] == true,
     );
+    habit.syncedJson = habitSynced(habit);
     await db.putHabit(habit);
     return;
   }
@@ -154,7 +156,8 @@ Future<void> applyRemoteHabit(
     ..deleted = data['deleted'] == true
     ..resetAtMs = resetAtMs > 0 ? resetAtMs : habit.resetAtMs
     ..updatedAtMs = updatedAt
-    ..dirty = false;
+    ..dirty = false
+    ..syncedJson = habitSynced(habit);
   await habit.save();
 }
 
