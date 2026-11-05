@@ -7,23 +7,6 @@ import 'package:numer_app/core/data/storage.dart';
 class ExportService {
   ExportService._();
 
-  static DateTime? _lastExportTime;
-  static const Duration cooldownDuration = Duration(seconds: 30);
-
-  /// Returns the remaining cooldown time in seconds.
-  /// Returns 0 if no cooldown is active.
-  static int get remainingCooldownSeconds {
-    if (_lastExportTime == null) return 0;
-    final diff = DateTime.now().difference(_lastExportTime!);
-    final remaining = cooldownDuration.inSeconds - diff.inSeconds;
-    return remaining > 0 ? remaining : 0;
-  }
-
-  /// Marks the current time as the last export time to start the cooldown.
-  static void markExportStarted() {
-    _lastExportTime = DateTime.now();
-  }
-
   static Future<Directory> _getTargetDirectory() async {
     if (Platform.isAndroid) {
       // Use External Storage Directory for better user visibility

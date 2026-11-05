@@ -42,14 +42,6 @@
   "yes": "Иә",
   "no": "Жоқ",
   "exportToCalendar": "Күнтізбеге экспорттау",
-  "exportWillStartIn": "Экспорт {seconds} секундтан кейін басталады",
-  "@exportWillStartIn": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
   "allCourses": "Барлық курстар",
   "courseFallback": "Курс",
   "export": "Экспорттау",

@@ -42,14 +42,6 @@
   "yes": "Yes",
   "no": "No",
   "exportToCalendar": "Export to calendar",
-  "exportWillStartIn": "Export will start in {seconds} seconds",
-  "@exportWillStartIn": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
   "allCourses": "All courses",
   "courseFallback": "Course",
   "export": "Export",

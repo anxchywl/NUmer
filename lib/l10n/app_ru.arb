@@ -42,14 +42,6 @@
   "yes": "Да",
   "no": "Нет",
   "exportToCalendar": "Экспорт в календарь",
-  "exportWillStartIn": "Экспорт начнется через {seconds} сек.",
-  "@exportWillStartIn": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
   "allCourses": "Все курсы",
   "courseFallback": "Курс",
   "export": "Экспортировать",

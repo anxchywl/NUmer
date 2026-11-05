@@ -138,11 +138,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get exportToCalendar => 'Күнтізбеге экспорттау';
 
   @override
-  String exportWillStartIn(int seconds) {
-    return 'Экспорт $seconds секундтан кейін басталады';
-  }
-
-  @override
   String get allCourses => 'Барлық курстар';
 
   @override

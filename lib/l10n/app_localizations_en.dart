@@ -138,11 +138,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportToCalendar => 'Export to calendar';
 
   @override
-  String exportWillStartIn(int seconds) {
-    return 'Export will start in $seconds seconds';
-  }
-
-  @override
   String get allCourses => 'All courses';
 
   @override

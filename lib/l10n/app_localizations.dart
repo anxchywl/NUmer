@@ -358,12 +358,6 @@ abstract class AppLocalizations {
   /// **'Export to calendar'**
   String get exportToCalendar;
 
-  /// No description provided for @exportWillStartIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Export will start in {seconds} seconds'**
-  String exportWillStartIn(int seconds);
-
   /// No description provided for @allCourses.
   ///
   /// In en, this message translates to:
