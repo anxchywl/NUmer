@@ -118,7 +118,10 @@ devices see the removal and do not write the record back. A removed session is p
 `uid`, `deleted: true` and `updatedAt` only, a merge that deletes every other session field,
 because co-members can read sessions; a pulled tombstone keeps the device's own copy of the
 fields until the session is removed locally. A removed habit takes its `history` with it on the
-server, and its dirty history entries stay on the device. An edited habit carries the
+server, and its dirty history entries stay on the device. The habit document also holds its
+days in the map `l7`. A merge keeps every day it is not told to remove, so a day taken back is
+sent as a field delete, and the history entry, which stays as `deleted: true`, wins over the map
+on every device. An edited habit carries the
 rules of its earlier days in `ru`, each with the first day it no longer holds for; 1.0.3 ignores
 the field and judges every day by the current goal. A course's `code` travels on the
 course document that peers may read.

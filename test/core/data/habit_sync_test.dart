@@ -7,6 +7,7 @@ import 'package:hive/src/binary/binary_reader_impl.dart';
 import 'package:hive/src/binary/binary_writer_impl.dart';
 // ignore: implementation_imports
 import 'package:hive/src/registry/type_registry_impl.dart';
+import 'package:numer_app/core/data/habit_remote.dart';
 import 'package:numer_app/core/data/habit_sync.dart';
 import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/entities.dart';
@@ -61,7 +62,7 @@ void main() {
   useHabitStorage();
 
   test('a cleared end date and goal reach the server', () {
-    final sent = habitToRemote(_habit());
+    final sent = habitToRemote(_habit(), {});
     for (final key in ['ed', 'fg', 'fp']) {
       expect(sent, containsPair(key, null));
     }
@@ -71,7 +72,7 @@ void main() {
 
   test('another device gets the rules and a cleared end', () async {
     const rules = '[{"until":"2026-01-01","t":0,"tv":1.0,"fq":0}]';
-    final sent = habitToRemote(_habit(rulesJson: rules))
+    final sent = habitToRemote(_habit(rulesJson: rules), {})
       ..['updatedAt'] = Timestamp.fromMillisecondsSinceEpoch(9);
     final db = LocalDatabase.instance;
     await db.putHabit(_habit(endDateMs: 5));

@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import 'package:numer_app/core/data/entities.dart';
-import 'package:numer_app/core/data/storage.dart';
+import 'package:numer_app/core/data/local_database.dart';
 
 import '../models/habit.dart';
 import '../models/habit_rule.dart';
@@ -41,7 +41,12 @@ String encodeHabitRules(List<HabitRule> rules) =>
 Map<String, double> _daysOf(LocalHabit local) {
   final days = decodeHabitDays(local.last7Json);
   final resetAtMs = local.resetAtMs ?? 0;
-  for (final entry in Storage.getHabitHistoryFromCache(local.id)) {
+  // a day taken back may still stand in the summary a pull brought
+  final history = LocalDatabase.instance.habitHistoryForHabit(
+    local.id,
+    includeDeleted: true,
+  );
+  for (final entry in history) {
     if (resetAtMs > 0 && entry.updatedAtMs < resetAtMs) continue;
     final value = entry.value ?? 0;
     if (entry.deleted || value <= 0) {
