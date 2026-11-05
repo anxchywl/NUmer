@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:numer_app/core/data/calendar_days.dart';
 
 import '../habit_dates.dart';
@@ -35,6 +37,13 @@ class HabitRule {
 
   bool get isByPeriod =>
       frequency == HabitFrequencyType.repeatsInPeriod && (goal ?? 0) > 0;
+
+  // a month asks for no more days than it has
+  int? goalOn(DateTime day) {
+    final goal = this.goal;
+    if (goal == null || period != HabitPeriod.month) return goal;
+    return min(goal, DateTime(day.year, day.month + 1, 0).day);
+  }
 
   bool isMet(double amount) => isHabitMet(amount, target, comparator);
 

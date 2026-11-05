@@ -178,7 +178,7 @@ class Habit {
       if (day.isBefore(periodStart) || day.isAfter(periodEnd)) continue;
       if (ruleOn(day).isMet(value)) count++;
     }
-    return count >= asked.goal!;
+    return count >= asked.goalOn(forDate)!;
   }
 
   static (DateTime, DateTime) _weekOf(DateTime day, bool mondayFirst) {

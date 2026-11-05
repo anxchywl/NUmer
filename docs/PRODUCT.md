@@ -86,8 +86,9 @@ Hidden for now: nothing in the app opens it or loads it. When shown:
 The tab is one screen: a strip of days, and under it the habits due on the chosen day. A habit is
 yes or no, a count or a time, with a goal of at least, less than or exactly an amount. It repeats
 every day, on chosen days of a week, month or year, a number of times per period, or in a cycle
-of work and rest days, between a start date and an optional end date. A yes or no or time habit
-can follow courses, so studying them counts for it.
+of work and rest days, between a start date and an optional end date. A month shorter than its
+goal is met by every day of it. A yes or no or time habit can follow courses, so studying them
+counts for it.
 
 - The ring marks a habit or opens its amounts. A swipe to the right finishes it, one to the left
   takes it back. Days to come take no marks.

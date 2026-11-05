@@ -65,7 +65,7 @@ class _Walk {
     for (var at = first; !at.isAfter(day); at = at.addDays(1)) {
       if (_isDone(at)) done++;
     }
-    return done < rule.goal!;
+    return done < rule.goalOn(day)!;
   }
 
   static bool _isAlike(HabitRule a, HabitRule b) =>
@@ -108,7 +108,7 @@ class _Walk {
     DateTime to,
   ) {
     if (habit.previousRules.isEmpty) {
-      return (goal: habit.rule.goal, isMissed: true);
+      return (goal: habit.rule.goalOn(from), isMissed: true);
     }
     int? goal;
     var isWhole = true;
@@ -117,7 +117,8 @@ class _Walk {
       final rule = habit.ruleOn(day);
       if (rule.isByPeriod && rule.period == period) {
         // the easier of two goals, an edit takes nothing away
-        goal = min(goal ?? rule.goal!, rule.goal!);
+        final asked = rule.goalOn(day)!;
+        goal = min(goal ?? asked, asked);
         continue;
       }
       isWhole = false;
