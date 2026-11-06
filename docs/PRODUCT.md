@@ -344,6 +344,9 @@ text field keeps only the field being typed in and one action.
 
 - **Sign-up:** email and password, then a 6-digit code sent to that email, then profile setup.
   An unverified account stays on the code screen.
+- **Profile setup:** the name from sign-up is filled in, one button generates another character, major
+  and contact can stay empty, and an icon in the upper right corner signs out. An account that left it
+  in the middle sees it again at the next start. An account made with an older version never does.
 - **Password reset:** email, 6-digit code, new password, all in the app. A reset signs out the
   account's other sessions once their current token expires (up to an hour).
 - **One device at a time:** signing in on another device signs this one out. A device that

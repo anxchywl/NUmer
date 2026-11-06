@@ -29,6 +29,8 @@ class RecordingFirestore implements FirebaseFirestore {
   final pages = <String, List<QueryDocumentSnapshot<Map<String, dynamic>>>>{};
   // server reads of a document that fail with these codes, one per read, before they answer
   final failingGets = <String, List<String>>{};
+  // documents answered from the device because the server cannot be reached
+  final cached = <String>{};
   var reconnects = 0;
   // how long each collection read takes to answer
   var pageDelay = Duration.zero;
@@ -81,9 +83,13 @@ class RecordedDoc implements QueryDocumentSnapshot<Map<String, dynamic>> {
 
 // ignore: subtype_of_sealed_class
 class _Snapshot implements DocumentSnapshot<Map<String, dynamic>> {
-  _Snapshot(this._data);
+  _Snapshot(this._data, {this.isCached = false});
 
   final Map<String, dynamic>? _data;
+  final bool isCached;
+
+  @override
+  SnapshotMetadata get metadata => _Metadata(isCached);
 
   @override
   bool get exists => _data != null;
@@ -93,6 +99,16 @@ class _Snapshot implements DocumentSnapshot<Map<String, dynamic>> {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Metadata implements SnapshotMetadata {
+  _Metadata(this.isFromCache);
+
+  @override
+  final bool isFromCache;
+
+  @override
+  bool get hasPendingWrites => false;
 }
 
 // ignore: subtype_of_sealed_class
@@ -149,7 +165,7 @@ class _Document implements DocumentReference<Map<String, dynamic>> {
         code: failures.removeAt(0),
       );
     }
-    return _Snapshot(owner.docs[path]);
+    return _Snapshot(owner.docs[path], isCached: owner.cached.contains(path));
   }
 
   @override

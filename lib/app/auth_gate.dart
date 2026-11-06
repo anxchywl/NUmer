@@ -225,17 +225,22 @@ class _AuthGateState extends State<AuthGate> {
         (profileData['profileName'] as String?)?.trim() ??
         (profileData['displayName'] as String?)?.trim() ??
         '';
+    // accounts of 1.0.3 have a name and no finished setup, only the mark sends one there
     final onboardingDone =
         profileData['onboardingCompleted'] == true ||
         profileData['profileComplete'] == true ||
-        remoteName.isNotEmpty;
+        (remoteName.isNotEmpty && profileData['setupPending'] != true);
     if (onboardingDone && remoteName.isEmpty) {
       return _guardedLoader(context, auth);
     }
 
     if (!onboardingDone) {
       _settingUpUid = auth.currentUser?.uid;
-      return _screen(const ProfileSetupScreen());
+      return _screen(
+        ProfileSetupScreen(
+          onSignOut: () => unawaited(signOutAndReset(context)),
+        ),
+      );
     }
     if (_startsIntro(context, auth)) {
       // home waits until the picture covers the page it replaces

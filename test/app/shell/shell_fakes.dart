@@ -22,6 +22,7 @@ import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/home/home_fakes.dart' show habit;
@@ -130,6 +131,9 @@ class _FakeSync extends ChangeNotifier implements SyncService {
   bool get hasParkedRecords => false;
 
   @override
+  Future<void> pushNow() async {}
+
+  @override
   void addAfterPullListener(Future<void> Function() listener) {}
 
   @override
@@ -165,6 +169,30 @@ class _FakeGroups implements GroupService {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+// everything the shell reads besides the config, the account and its state
+List<SingleChildWidget> shellProviders(SharedPreferences prefs) => [
+  ChangeNotifierProvider<SyncService>(create: (_) => _FakeSync()),
+  Provider<GroupService>(create: (_) => _FakeGroups()),
+  ChangeNotifierProvider<GradesStore>(create: (_) => noGrades()),
+  Provider<HabitService>(create: (_) => _FakeHabits()),
+  Provider<ModuleSession>(
+    create: (_) => ModuleSession(
+      idToken: ({bool forceRefresh = false}) async =>
+          throw StateError('no module account'),
+      currentUid: () => null,
+      signOut: () async {},
+    ),
+  ),
+  ChangeNotifierProvider<HomeLayoutStore>(
+    create: (_) => HomeLayoutStore(prefs),
+  ),
+  Provider<TabCatalog>.value(value: tabCatalog),
+  ChangeNotifierProvider<TabOrder>(create: (_) => TabOrder(prefs)),
+  ChangeNotifierProvider<UpcomingStore>(
+    create: (_) => UpcomingStore(prefs, cancelNotification: (_) async {}),
+  ),
+];
+
 Future<void> pumpShell(
   WidgetTester tester,
   AppConfigService config, {
@@ -183,27 +211,8 @@ Future<void> pumpShell(
         ChangeNotifierProvider<AppState>.value(
           value: state ?? FakeShellState(),
         ),
-        ChangeNotifierProvider<SyncService>(create: (_) => _FakeSync()),
-        Provider<GroupService>(create: (_) => _FakeGroups()),
         Provider<GroupInvites>.value(value: invites),
-        ChangeNotifierProvider<GradesStore>(create: (_) => noGrades()),
-        Provider<HabitService>(create: (_) => _FakeHabits()),
-        Provider<ModuleSession>(
-          create: (_) => ModuleSession(
-            idToken: ({bool forceRefresh = false}) async =>
-                throw StateError('no module account'),
-            currentUid: () => null,
-            signOut: () async {},
-          ),
-        ),
-        ChangeNotifierProvider<HomeLayoutStore>(
-          create: (_) => HomeLayoutStore(prefs),
-        ),
-        Provider<TabCatalog>.value(value: tabCatalog),
-        ChangeNotifierProvider<TabOrder>(create: (_) => TabOrder(prefs)),
-        ChangeNotifierProvider<UpcomingStore>(
-          create: (_) => UpcomingStore(prefs, cancelNotification: (_) async {}),
-        ),
+        ...shellProviders(prefs),
         if (permission != null)
           Provider<NotificationPermission>.value(value: permission),
       ],

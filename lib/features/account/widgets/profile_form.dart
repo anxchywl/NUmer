@@ -41,6 +41,7 @@ class ProfileForm extends StatefulWidget {
     required this.primaryButtonLabel,
     required this.onSubmit,
     this.autofocusName = false,
+    this.hasGoal = true,
     this.focusMode,
   });
 
@@ -53,6 +54,9 @@ class ProfileForm extends StatefulWidget {
   final String primaryButtonLabel;
   final Future<void> Function(ProfileFormData data) onSubmit;
   final bool autofocusName;
+
+  // without it the goal is kept as it was
+  final bool hasGoal;
 
   // set when the form sits in a dialog, null on a full screen
   final NumerSheetFocusMode? focusMode;
@@ -214,7 +218,7 @@ class _ProfileFormState extends State<ProfileForm> {
             name: _nameCtrl,
             major: _majorCtrl,
             contact: _contactCtrl,
-            goal: _goalCtrl,
+            goal: widget.hasGoal ? _goalCtrl : null,
             focus: widget.focusMode,
             autofocusName: widget.autofocusName,
           ),

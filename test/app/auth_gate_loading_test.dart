@@ -359,4 +359,51 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     }
   });
+
+  testWidgets('an account of an older version is never sent to the setup', (
+    tester,
+  ) async {
+    // 1.0.3 writes both for every account and leaves them when a name was given
+    for (final profile in <Map<String, dynamic>>[
+      {'profileName': 'Aru', 'profileComplete': false, 'isNewUser': true},
+      {'profileName': 'Aru', 'isNewUser': true},
+      {'displayName': 'Aru'},
+      {..._completeProfile, 'setupPending': true},
+    ]) {
+      final auth = _Auth()
+        ..profile = {...profile, 'termsVersion': currentTermsVersion};
+      await pumpGate(tester, auth);
+      expect(find.byType(ProfileSetupScreen), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a setup left in the middle is shown again and can be left', (
+    tester,
+  ) async {
+    final auth = _Auth()
+      ..profile = {
+        'profileName': 'Aru',
+        'profileComplete': false,
+        'setupPending': true,
+        'termsVersion': currentTermsVersion,
+      };
+    // the character never stands still
+    Future<void> settle() async {
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    await pumpGate(tester, auth);
+    await settle();
+    expect(find.byType(ProfileSetupScreen), findsOneWidget);
+    expect(find.text('Aru'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Sign out'));
+    await settle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+    await settle();
+    expect(find.byType(AuthScreen), findsOneWidget);
+  });
 }

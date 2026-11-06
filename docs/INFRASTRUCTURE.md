@@ -464,7 +464,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `groups/{groupId}/invites` | no client reads or writes; admins may still delete through the group-wide delete | invites, unused |
 | `groups/{groupId}/secrets` | admins; a new `joinCode` is 8 to 64 letters and digits, an older shorter one may be saved unchanged | join code of versions before 2.0.0 |
 | `groups/{groupId}/aggregates` | members read, any signed-in user for a public group; server writes; admins and the member delete | member statistics |
-| `users/{userId}` | any signed-in user gets, nobody lists, owner writes | account and profile |
+| `users/{userId}` | any signed-in user gets, nobody lists, owner writes | account and profile; `setupPending: true` marks an account made with 2.0.0 or later until `profileComplete` is true, `isNewUser` says nothing because 1.0.3 sets it for every account |
 | `users/{userId}/aggregates` | owner and co-members read; server writes; owner deletes | `statistics` and `courseBreakdown` |
 | `users/{userId}/sessions` | owner writes, `seconds` at most 86400, a new or changed `startUtc` a timestamp from 2024-01-01 UTC to an hour ahead (the app offers days from 2025-01-01 local, and migrated daily totals use their own day); a tombstone (`deleted: true`) changes only session fields and never keeps its start for a session that comes back; co-members read | study sessions |
 | `users/{userId}/courses` | owner writes; co-members read | courses |

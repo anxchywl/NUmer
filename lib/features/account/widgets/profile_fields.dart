@@ -24,7 +24,9 @@ class ProfileFields extends StatefulWidget {
   final TextEditingController name;
   final TextEditingController major;
   final TextEditingController contact;
-  final TextEditingController goal;
+
+  // null leaves the field out
+  final TextEditingController? goal;
   final bool autofocusName;
   final NumerSheetFocusMode? focus;
 
@@ -56,8 +58,10 @@ class _ProfileFieldsState extends State<ProfileFields> {
         _folded('major', _majorField(context)),
         _gap(),
         _folded('contact', _contactField(context)),
-        _gap(),
-        _folded('goal', _goalField(context)),
+        if (widget.goal case final goal?) ...[
+          _gap(),
+          _folded('goal', _goalField(context, goal)),
+        ],
       ],
     );
   }
@@ -141,7 +145,7 @@ class _ProfileFieldsState extends State<ProfileFields> {
       hint: l10n.contactHint,
       controller: widget.contact,
       focusNode: widget.focus?.nodeFor('contact'),
-      onSubmitted: _moveTo('goal'),
+      onSubmitted: widget.goal == null ? null : _moveTo('goal'),
       isOnSheet: true,
       maxLength: _maxContact,
       formatters: [
@@ -153,11 +157,11 @@ class _ProfileFieldsState extends State<ProfileFields> {
     );
   }
 
-  Widget _goalField(BuildContext context) {
+  Widget _goalField(BuildContext context, TextEditingController goal) {
     final l10n = AppLocalizations.of(context)!;
     return NumerFormField(
       hint: l10n.personalGoalHint,
-      controller: widget.goal,
+      controller: goal,
       focusNode: widget.focus?.nodeFor('goal'),
       isOnSheet: true,
       maxLength: _maxGoal,

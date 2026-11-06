@@ -8,6 +8,7 @@ import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/core/data/user_sync.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -265,6 +266,32 @@ void main() {
 
     expect(controller.profile?['profileComplete'], isTrue);
   });
+
+  test(
+    'a setup left in the middle is known before the server answers',
+    () async {
+      await Storage.configureForUser('half-set-up');
+      await LocalDatabase.instance.putUser(
+        LocalUserDoc(
+          id: 'half-set-up',
+          uid: 'half-set-up',
+          updatedAtMs: 1,
+          profileName: 'Aru',
+          dirty: false,
+        ),
+      );
+      await seedUserMeta(LocalDatabase.instance, {
+        'setupPending': true,
+      }, overwrite: false);
+      final controller = signIn(
+        'half-set-up',
+        _FlakySyncService(firestore, online: false),
+      );
+      await waitUntil(() => isReady(controller));
+
+      expect(controller.profile?['setupPending'], isTrue);
+    },
+  );
 
   test('a failure with a full cache still lets the user in', () async {
     await cacheCompletedProfile('full-cache');
