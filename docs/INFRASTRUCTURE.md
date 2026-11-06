@@ -100,7 +100,8 @@ since the server last held them (meta `user_synced_fields_v1`), and a field clea
 device is deleted on the server. With a custom avatar image the payload has no `avatarIndex`, so
 the first dirty push deletes `avatarIndex` and `profileAvatarIndex` on the server, as intended;
 older clients that read the index then see none; a pull into a dirty user document takes the server's other
-fields and keeps the local edits for the push. A course's `totalMinutes` from another device
+fields and keeps the local edits for the push. The profile listener follows the same rule:
+name, major, contact and goal of a server copy are taken only where nothing here waits to be sent. A course's `totalMinutes` from another device
 replaces the device's own value instead of being reset to 0, but the total is still the last
 writer's across devices ([known debt](../AGENTS.md#known-debt)). Habit history is pulled with one incremental
 query per habit: its documents carry no owner field, so a collection group query could not be

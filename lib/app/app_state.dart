@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
+import 'package:numer_app/app/account_name.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/features/courses/course.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
@@ -16,9 +17,9 @@ import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/features/habits/data/habit_service.dart';
 import 'package:numer_app/core/startup_metrics.dart';
 import 'package:numer_app/core/data/local_database.dart';
+import 'package:numer_app/core/data/remote_profile.dart';
 import 'package:numer_app/core/data/session_sync.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
@@ -55,10 +56,14 @@ class AppState extends ChangeNotifier {
   AppState({
     @visibleForTesting this.loadOverride,
     @visibleForTesting DateTime Function() now = DateTime.now,
-  }) : _now = now;
+    @visibleForTesting
+    Future<void> Function(String, String?) alignName = alignAccountName,
+  }) : _now = now,
+       _alignName = alignName;
 
   final Future<void> Function({required bool force})? loadOverride;
   final DateTime Function() _now;
+  final Future<void> Function(String, String?) _alignName;
 
   static ThemeMode? _initialThemeMode;
   static void setInitialThemeMode(ThemeMode mode) {
@@ -1761,75 +1766,23 @@ class AppState extends ChangeNotifier {
     final remoteOnboardingCompleted =
         data['onboardingCompleted'] == true || data['profileComplete'] == true;
 
-    Future<void> setString(
-      String? value,
-      String? current,
-      Future<void> Function(String?) setter,
-      void Function(String?) assign,
-    ) async {
-      final normalized = value?.trim();
-      if (normalized != null &&
-          normalized.isNotEmpty &&
-          normalized != (current?.trim())) {
-        assign(normalized);
-        await setter(normalized);
-        changed = true;
-      }
+    final db = LocalDatabase.instance;
+    if (await takeRemoteProfileTexts(db, data)) {
+      final doc = db.ensureUserDoc();
+      profileName = doc.profileName;
+      major = doc.major;
+      profileContact = doc.profileContact;
+      profileGoal = doc.profileGoal;
+      changed = true;
     }
 
-    await setString(
-      data['profileName'] as String?,
-      profileName,
-      Storage.setProfileName,
-      (v) => profileName = v,
-    );
-
-    final syncedProfileName = profileName?.trim() ?? '';
-    if (syncedProfileName.isNotEmpty) {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user != null && user.displayName != syncedProfileName) {
-        try {
-          await user.updateDisplayName(syncedProfileName);
-        } catch (_) {}
-      }
-
-      final remoteDisplayName = (data['displayName'] as String?)?.trim();
-      if (user != null && remoteDisplayName != syncedProfileName) {
-        try {
-          await FirebaseFirestore.instance
-              .collection('users')
-              .doc(user.uid)
-              .set({
-                'displayName': syncedProfileName,
-                'profileName': syncedProfileName,
-                'updatedAt': FieldValue.serverTimestamp(),
-              }, SetOptions(merge: true));
-        } catch (_) {}
-      }
+    // a name that still waits to be sent goes out with the sync
+    final name = profileName?.trim() ?? '';
+    if (name.isNotEmpty && (data['profileName'] as String?)?.trim() == name) {
+      await _alignName(name, data['displayName'] as String?);
     }
 
-    await setString(
-      data['profileGoal'] as String?,
-      profileGoal,
-      Storage.setProfileGoal,
-      (v) => profileGoal = v,
-    );
-
-    await setString(
-      data['major'] as String?,
-      major,
-      Storage.setMajor,
-      (v) => major = v,
-    );
-
-    await setString(
-      data['profileContact'] as String?,
-      profileContact,
-      Storage.setProfileContact,
-      (v) => profileContact = v,
-    );
-
-    final localDirty = LocalDatabase.instance.userDocOrNull?.dirty == true;
+    final localDirty = db.userDocOrNull?.dirty == true;
     final remoteAvatarIndex =
         (data['profileAvatarIndex'] as num?)?.toInt() ??
         (data['avatarIndex'] as num?)?.toInt();
