@@ -4,7 +4,8 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
 
-const _maxName = 30;
+import '../data/profile_name.dart';
+
 const _maxMajor = 32;
 const _maxContact = 32;
 const _maxGoal = 88;
@@ -96,28 +97,10 @@ class _ProfileFieldsState extends State<ProfileFields> {
       onSubmitted: _moveTo('major'),
       autofocus: widget.focus == null && widget.autofocusName,
       isOnSheet: true,
-      maxLength: _maxName,
-      formatters: [
-        LengthLimitingTextInputFormatter(_maxName),
-        FilteringTextInputFormatter.allow(
-          RegExp(r'[\p{L}\p{N} ]', unicode: true),
-        ),
-        TextInputFormatter.withFunction(
-          (old, typed) => typed.text.startsWith(' ') ? old : typed,
-        ),
-      ],
-      validator: (value) => _validateName(l10n, value),
+      maxLength: maxProfileName,
+      formatters: profileNameFormatters,
+      validator: (value) => profileNameError(l10n, value),
     );
-  }
-
-  String? _validateName(AppLocalizations l10n, String? value) {
-    final trimmed = value?.trim() ?? '';
-    if (trimmed.isEmpty) return l10n.nameRequired;
-    if (trimmed.length < 2) return l10n.displayNameLength;
-    if (!RegExp(r'^[\p{L}\p{N} ]+$', unicode: true).hasMatch(trimmed)) {
-      return l10n.displayNameInvalidChars;
-    }
-    return null;
   }
 
   Widget _majorField(BuildContext context) {

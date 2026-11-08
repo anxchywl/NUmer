@@ -436,7 +436,7 @@
   "displayNameLength": "Display name must be at least 2 characters.",
   "passwordLength": "Password must be at least 8 characters.",
   "passwordInvalidChars": "Only A–Z, a–z, 0–9 and allowed symbols are supported.",
-  "displayNameInvalidChars": "Display name can contain only letters and numbers.",
+  "displayNameInvalidChars": "Display name can contain only letters, numbers, hyphens and apostrophes.",
   "min8Chars": "Minimum 8 characters.",
   "loadingProfile": "Loading your profile",
   "loggingOut": "Logging out of account...",

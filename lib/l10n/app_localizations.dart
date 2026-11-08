@@ -1921,7 +1921,7 @@ abstract class AppLocalizations {
   /// No description provided for @displayNameInvalidChars.
   ///
   /// In en, this message translates to:
-  /// **'Display name can contain only letters and numbers.'**
+  /// **'Display name can contain only letters, numbers, hyphens and apostrophes.'**
   String get displayNameInvalidChars;
 
   /// No description provided for @min8Chars.

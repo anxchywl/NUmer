@@ -83,4 +83,13 @@ void main() {
     await tapDone(tester);
     expect(find.byType(TextField), findsNWidgets(3));
   });
+
+  testWidgets('a name in Kazakh letters can be registered', (tester) async {
+    await _open(tester);
+    await tester.tap(find.text('Register'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Әсел-Мария');
+
+    expect(find.text('Әсел-Мария'), findsOneWidget);
+  });
 }

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/sheet_focus.dart';
 
@@ -10,15 +10,6 @@ import '../data/auth_service.dart';
 import 'auth_error_text.dart';
 import 'auth_field.dart';
 import 'auth_validators.dart';
-
-final _displayNameInputFormatter = FilteringTextInputFormatter.allow(
-  RegExp(r'[A-Za-z0-9 ]'),
-);
-bool _isValidDisplayName(String value) {
-  if (value.length < 2 || value.length > 30) return false;
-  // Allow letters, numbers, spaces, hyphens, and apostrophes
-  return RegExp(r"^[A-Za-z0-9 '\-]+$").hasMatch(value);
-}
 
 class RegisterForm extends StatefulWidget {
   const RegisterForm({super.key, required this.isBusy, required this.focus});
@@ -66,27 +57,14 @@ class _RegisterFormState extends State<RegisterForm> {
                 textInputAction: TextInputAction.next,
                 textAlignVertical: TextAlignVertical.center,
                 autofillHints: const [AutofillHints.name],
-                inputFormatters: [
-                  LengthLimitingTextInputFormatter(30),
-                  _displayNameInputFormatter,
-                ],
+                inputFormatters: profileNameFormatters,
                 decoration: authFieldDecoration(
                   context,
                   label: AppLocalizations.of(context)!.displayName,
                   icon: Icons.person_outline,
                 ),
-                validator: (value) {
-                  final trimmed = value?.trim() ?? '';
-                  if (trimmed.length < 2) {
-                    return AppLocalizations.of(context)!.displayNameLength;
-                  }
-                  if (!_isValidDisplayName(trimmed)) {
-                    return AppLocalizations.of(
-                      context,
-                    )!.displayNameInvalidChars;
-                  }
-                  return null;
-                },
+                validator: (value) =>
+                    profileNameError(AppLocalizations.of(context)!, value),
                 onFieldSubmitted: (_) => widget.focus.moveTo('registerEmail'),
               ),
             ),

@@ -984,7 +984,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get displayNameInvalidChars =>
-      'Отображаемое имя может содержать только буквы и цифры.';
+      'Отображаемое имя может содержать только буквы, цифры, дефис и апостроф.';
 
   @override
   String get min8Chars => 'Минимум 8 символов.';

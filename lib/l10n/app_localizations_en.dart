@@ -979,7 +979,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get displayNameInvalidChars =>
-      'Display name can contain only letters and numbers.';
+      'Display name can contain only letters, numbers, hyphens and apostrophes.';
 
   @override
   String get min8Chars => 'Minimum 8 characters.';

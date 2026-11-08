@@ -1,5 +1,6 @@
 // Public surface of the account feature (profile, settings).
 export 'data/avatar_motion.dart';
+export 'data/profile_name.dart';
 export 'data/sign_out.dart';
 export 'data/streak_days.dart';
 export 'models/profile_avatar.dart';

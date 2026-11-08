@@ -982,7 +982,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get displayNameInvalidChars =>
-      'Көрсетілетін ат тек әріптер мен сандардан тұруы мүмкін.';
+      'Көрсетілетін ат тек әріптерден, сандардан, дефис пен апострофтан тұруы мүмкін.';
 
   @override
   String get min8Chars => 'Кемінде 8 таңба.';
