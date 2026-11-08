@@ -3298,6 +3298,12 @@ abstract class AppLocalizations {
   /// **'Could not load your profile.'**
   String get loadingProfileFailed;
 
+  /// No description provided for @authSignedOutElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'You were signed out because your account is now used on another device.'**
+  String get authSignedOutElsewhere;
+
   /// No description provided for @authSessionExpired.
   ///
   /// In en, this message translates to:

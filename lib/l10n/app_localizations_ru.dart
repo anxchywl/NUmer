@@ -1858,6 +1858,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loadingProfileFailed => 'Не удалось загрузить профиль.';
 
   @override
+  String get authSignedOutElsewhere =>
+      'Вы вышли, потому что в аккаунт вошли на другом устройстве.';
+
+  @override
   String get authSessionExpired => 'Срок входа истёк. Войдите снова.';
 
   @override

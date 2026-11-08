@@ -111,7 +111,7 @@ class _AuthGateState extends State<AuthGate> {
         if (!mounted) return;
         showAppMessage(
           context,
-          'You were signed out because your account became active on another device.',
+          AppLocalizations.of(context)!.authSignedOutElsewhere,
           isError: true,
         );
         auth.clearForcedLogoutFlag();

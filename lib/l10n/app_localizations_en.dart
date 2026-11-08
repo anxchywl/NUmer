@@ -1826,6 +1826,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadingProfileFailed => 'Could not load your profile.';
 
   @override
+  String get authSignedOutElsewhere =>
+      'You were signed out because your account is now used on another device.';
+
+  @override
   String get authSessionExpired => 'Your sign-in has expired. Sign in again.';
 
   @override

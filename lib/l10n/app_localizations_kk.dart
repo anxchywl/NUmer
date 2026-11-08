@@ -1790,6 +1790,10 @@ class AppLocalizationsKk extends AppLocalizations {
   String get loadingProfileFailed => 'Профильді жүктеу мүмкін болмады.';
 
   @override
+  String get authSignedOutElsewhere =>
+      'Аккаунтқа басқа құрылғыдан кіргендіктен, бұл құрылғыдан шықтыңыз.';
+
+  @override
   String get authSessionExpired => 'Кіру мерзімі өтті. Қайта кіріңіз.';
 
   @override

@@ -40,6 +40,7 @@ class _Auth extends ChangeNotifier implements AuthController {
   String? uid = 'loader';
   bool syncReady = true;
   bool endsOnCheck = false;
+  bool isForcedOut = false;
   var retries = 0;
   var sessionChecks = 0;
   AuthErrorKind? _ended;
@@ -78,7 +79,13 @@ class _Auth extends ChangeNotifier implements AuthController {
   bool get preparationFailed => false;
 
   @override
-  bool get wasForcedLoggedOut => false;
+  bool get wasForcedLoggedOut => isForcedOut;
+
+  @override
+  void clearForcedLogoutFlag() {
+    isForcedOut = false;
+    notifyListeners();
+  }
 
   @override
   bool consumeAccountDeletedMessage() => false;
@@ -159,6 +166,7 @@ void main() {
     WidgetTester tester,
     _Auth auth, {
     bool launching = false,
+    Locale locale = const Locale('en'),
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -182,6 +190,7 @@ void main() {
       ],
       child: MaterialApp(
         theme: theme,
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const AuthGate(),
@@ -405,5 +414,25 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
     await settle();
     expect(find.byType(AuthScreen), findsOneWidget);
+  });
+
+  testWidgets('a sign-out by another device is explained in the own language', (
+    tester,
+  ) async {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final auth = _Auth();
+      await pumpGate(tester, auth, locale: locale);
+      auth.isForcedOut = true;
+      await auth.signOut();
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      final text = lookupAppLocalizations(locale).authSignedOutElsewhere;
+      expect(find.text(text), findsOneWidget);
+      expect(auth.isForcedOut, isFalse);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 }
