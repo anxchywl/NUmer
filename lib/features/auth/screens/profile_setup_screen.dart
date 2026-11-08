@@ -57,7 +57,10 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   Widget _page(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return NumerScrollPage(
-      title: NumerFittedTitle(l10n.completeProfileTitle),
+      title: Padding(
+        padding: const EdgeInsets.only(left: NumerSpace.lg),
+        child: NumerFittedTitle(l10n.completeProfileTitle),
+      ),
       actions: [
         IconButton(
           tooltip: l10n.signOut,
@@ -77,14 +80,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
-                child: Card(
-                  margin: EdgeInsets.zero,
-                  color: Theme.of(context).colorScheme.surfaceContainerHigh,
-                  child: Padding(
-                    padding: const EdgeInsets.all(NumerSpace.xl),
-                    child: _form(l10n),
-                  ),
-                ),
+                child: _form(l10n),
               ),
             ),
           ),
@@ -108,6 +104,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       initialContact: profile?['profileContact'] as String?,
       initialGoal: profile?['profileGoal'] as String?,
       hasGoal: false,
+      isOnSheet: false,
       // the keyboard would hide the character of a name that is already there
       autofocusName: name.trim().isEmpty,
       primaryButtonLabel: l10n.completeSetupButton,

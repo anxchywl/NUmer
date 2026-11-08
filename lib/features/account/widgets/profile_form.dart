@@ -42,6 +42,7 @@ class ProfileForm extends StatefulWidget {
     required this.onSubmit,
     this.autofocusName = false,
     this.hasGoal = true,
+    this.isOnSheet = true,
     this.focusMode,
   });
 
@@ -57,6 +58,7 @@ class ProfileForm extends StatefulWidget {
 
   // without it the goal is kept as it was
   final bool hasGoal;
+  final bool isOnSheet;
 
   // set when the form sits in a dialog, null on a full screen
   final NumerSheetFocusMode? focusMode;
@@ -221,6 +223,7 @@ class _ProfileFormState extends State<ProfileForm> {
             goal: widget.hasGoal ? _goalCtrl : null,
             focus: widget.focusMode,
             autofocusName: widget.autofocusName,
+            isOnSheet: widget.isOnSheet,
           ),
         ),
         const SizedBox(height: 24),

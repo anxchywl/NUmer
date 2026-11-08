@@ -20,6 +20,7 @@ class ProfileFields extends StatefulWidget {
     required this.autofocusName,
     this.focus,
     this.animateSize = true,
+    this.isOnSheet = true,
   });
 
   final TextEditingController name;
@@ -29,6 +30,7 @@ class ProfileFields extends StatefulWidget {
   // null leaves the field out
   final TextEditingController? goal;
   final bool autofocusName;
+  final bool isOnSheet;
   final NumerSheetFocusMode? focus;
 
   // false in a sheet that animates its own height
@@ -96,7 +98,7 @@ class _ProfileFieldsState extends State<ProfileFields> {
       focusNode: widget.focus?.nodeFor('name'),
       onSubmitted: _moveTo('major'),
       autofocus: widget.focus == null && widget.autofocusName,
-      isOnSheet: true,
+      isOnSheet: widget.isOnSheet,
       maxLength: maxProfileName,
       formatters: profileNameFormatters,
       validator: (value) => profileNameError(l10n, value),
@@ -110,7 +112,7 @@ class _ProfileFieldsState extends State<ProfileFields> {
       controller: widget.major,
       focusNode: widget.focus?.nodeFor('major'),
       onSubmitted: _moveTo('contact'),
-      isOnSheet: true,
+      isOnSheet: widget.isOnSheet,
       maxLength: _maxMajor,
       capitalization: TextCapitalization.words,
       formatters: [
@@ -129,7 +131,7 @@ class _ProfileFieldsState extends State<ProfileFields> {
       controller: widget.contact,
       focusNode: widget.focus?.nodeFor('contact'),
       onSubmitted: widget.goal == null ? null : _moveTo('goal'),
-      isOnSheet: true,
+      isOnSheet: widget.isOnSheet,
       maxLength: _maxContact,
       formatters: [
         LengthLimitingTextInputFormatter(_maxContact),
@@ -146,7 +148,7 @@ class _ProfileFieldsState extends State<ProfileFields> {
       hint: l10n.personalGoalHint,
       controller: goal,
       focusNode: widget.focus?.nodeFor('goal'),
-      isOnSheet: true,
+      isOnSheet: widget.isOnSheet,
       maxLength: _maxGoal,
       capitalization: TextCapitalization.sentences,
       formatters: [
