@@ -967,6 +967,8 @@ Settings.
   `NumerPressable` that looks like another kind names it with `touch`.
 - Errors, scrolling and pages that open by themselves are silent.
 - The ring switch and the system volume silence the sounds, they never stop music.
+- A sound is a dry click, barely heard, like those of iOS. The kinds differ in shade, not in melody, and
+  none is louder than the others.
 
 ### 7.3 Launch
 
