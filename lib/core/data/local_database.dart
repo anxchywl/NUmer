@@ -4,6 +4,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/grade_entities.dart';
+import 'package:numer_app/core/data/habit_remote.dart';
 
 part 'local_database_grades.dart';
 part 'local_database_habits.dart';
@@ -92,6 +93,7 @@ class LocalDatabase {
     _habitHistoryBox = results[10] as Box<LocalHabitHistory>;
     _courseGradesBox = results[11] as Box<LocalCourseGrade>;
     _semestersBox = results[12] as Box<LocalSemester>;
+    await _rememberSynced();
     // set only once every box is open, a failed open leaves no account behind
     _currentUid = uid;
   }

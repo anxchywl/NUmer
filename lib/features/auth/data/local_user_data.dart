@@ -1,6 +1,8 @@
+import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/core/data/user_storage.dart';
+import 'package:numer_app/core/data/user_sync.dart';
 import 'package:numer_app/core/notifications/notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -78,6 +80,15 @@ Future<void> eraseDeletedAccount(String uid) async {
   await _forgetDeviceChoices(uid);
   await Notifs.cancelAll();
 }
+
+// what the gate knows of an account until its document arrives
+Map<String, dynamic> cachedProfile(LocalUserDoc doc) => {
+  'profileName': doc.profileName,
+  'displayName': doc.profileName,
+  'profileComplete': doc.profileComplete,
+  'onboardingCompleted': doc.onboardingCompleted,
+  'setupPending': LocalDatabase.instance.getMeta(setupPendingMetaKey) == true,
+};
 
 Map<String, dynamic> completedProfile(String name) => {
   'profileName': name,

@@ -56,6 +56,39 @@ void main() {
     expect(of(habit, days, monday: false).current, 0);
   });
 
+  test('a month shorter than the goal is met by every day of it', () {
+    List<DateTime> month(int month, {int but = 0}) => [
+      for (var d = 1; d <= DateTime(2026, month + 1, 0).day - but; d++)
+        DateTime(2026, month, d),
+    ];
+    for (final goal in [30, 31]) {
+      final habit = draft(
+        'Read',
+        frequency: HabitFrequencyType.repeatsInPeriod,
+        period: HabitPeriod.month,
+        goal: goal,
+        start: DateTime(2026),
+      );
+      final winter = [...month(1), ...month(2), ...month(3)];
+      expect(of(habit, winter).longest, 3, reason: '$goal days');
+      final gap = [...month(1), ...month(2, but: 1), ...month(3)];
+      expect(of(habit, gap).longest, 1, reason: '$goal days');
+
+      // the same after an edit, which judges each month by its own rule
+      final edited = habit.copyWith(
+        previousRules: [habit.rule.copyWith(until: DateTime(2026, 5))],
+      );
+      expect(of(edited, winter).longest, 3, reason: '$goal days, edited');
+
+      Map<String, double> done(List<DateTime> days) => {
+        for (final day in days) dateKey(day): 1,
+      };
+      final last = DateTime(2026, 2, 28);
+      expect(habit.isGoalMetForPeriod(done(month(2)), last), isTrue);
+      expect(habit.isGoalMetForPeriod(done(month(2, but: 1)), last), isFalse);
+    }
+  });
+
   test('a limit is kept by staying under it, and never by nothing', () {
     final habit = draft(
       'Coffee',

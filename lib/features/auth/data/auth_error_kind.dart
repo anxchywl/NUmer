@@ -8,6 +8,7 @@ enum AuthErrorKind {
   wrongCredentials,
   accountDisabled,
   tooManyAttempts,
+  offline,
   signInFailed,
   accountCreationFailed,
   notSignedIn,
@@ -29,9 +30,14 @@ AuthErrorKind authErrorKindFor(String code) {
       return AuthErrorKind.accountDisabled;
     case 'user-not-found':
     case 'wrong-password':
+    // the answer to both while the server hides which addresses exist
+    case 'invalid-credential':
+    case 'invalid-login-credentials':
       return AuthErrorKind.wrongCredentials;
     case 'too-many-requests':
       return AuthErrorKind.tooManyAttempts;
+    case 'network-request-failed':
+      return AuthErrorKind.offline;
     default:
       return AuthErrorKind.signInFailed;
   }

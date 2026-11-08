@@ -42,14 +42,6 @@
   "yes": "Да",
   "no": "Нет",
   "exportToCalendar": "Экспорт в календарь",
-  "exportWillStartIn": "Экспорт начнется через {seconds} сек.",
-  "@exportWillStartIn": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
   "allCourses": "Все курсы",
   "courseFallback": "Курс",
   "export": "Экспортировать",
@@ -374,7 +366,7 @@
   "displayNameLength": "Имя должно быть не менее 2 символов.",
   "passwordLength": "Пароль должен быть не менее 8 символов.",
   "passwordInvalidChars": "Поддерживаются только A–Z, a–z, 0–9 и разрешенные символы.",
-  "displayNameInvalidChars": "Отображаемое имя может содержать только буквы и цифры.",
+  "displayNameInvalidChars": "Отображаемое имя может содержать только буквы, цифры, дефис и апостроф.",
   "min8Chars": "Минимум 8 символов.",
   "loadingProfile": "Загрузка профиля",
   "loggingOut": "Выход из аккаунта...",
@@ -931,6 +923,7 @@
   "authVerificationCheckFailed": "Не удалось проверить подтверждение. Попробуйте ещё раз.",
   "authDataDownloadFailed": "Не удалось загрузить ваши данные. Проверьте соединение и попробуйте ещё раз.",
   "loadingProfileFailed": "Не удалось загрузить профиль.",
+  "authSignedOutElsewhere": "Вы вышли, потому что в аккаунт вошли на другом устройстве.",
   "authSessionExpired": "Срок входа истёк. Войдите снова.",
   "notificationsAskTitle": "Включить уведомления?",
   "notificationsAskBody": "NUmer покажет идущую учебную сессию, бронирования и события, а также напоминания от групп.",

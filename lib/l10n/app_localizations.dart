@@ -358,12 +358,6 @@ abstract class AppLocalizations {
   /// **'Export to calendar'**
   String get exportToCalendar;
 
-  /// No description provided for @exportWillStartIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Export will start in {seconds} seconds'**
-  String exportWillStartIn(int seconds);
-
   /// No description provided for @allCourses.
   ///
   /// In en, this message translates to:
@@ -1927,7 +1921,7 @@ abstract class AppLocalizations {
   /// No description provided for @displayNameInvalidChars.
   ///
   /// In en, this message translates to:
-  /// **'Display name can contain only letters and numbers.'**
+  /// **'Display name can contain only letters, numbers, hyphens and apostrophes.'**
   String get displayNameInvalidChars;
 
   /// No description provided for @min8Chars.
@@ -3303,6 +3297,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load your profile.'**
   String get loadingProfileFailed;
+
+  /// No description provided for @authSignedOutElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'You were signed out because your account is now used on another device.'**
+  String get authSignedOutElsewhere;
 
   /// No description provided for @authSessionExpired.
   ///

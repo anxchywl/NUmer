@@ -249,12 +249,7 @@ class AuthController extends ChangeNotifier
     if (_currentUser?.uid != user.uid) return;
     final localProfile = LocalDatabase.instance.userDocOrNull;
     if (localProfile != null) {
-      _profileData ??= {
-        'profileName': localProfile.profileName,
-        'displayName': localProfile.profileName,
-        'profileComplete': localProfile.profileComplete,
-        'onboardingCompleted': localProfile.onboardingCompleted,
-      };
+      _profileData ??= cachedProfile(localProfile);
       // a profile completed offline stays complete when the cached server doc lacks it
       final localName = localProfile.profileName?.trim() ?? '';
       if (localProfile.profileComplete && localName.isNotEmpty) {

@@ -21,6 +21,7 @@ import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/home/home.dart';
+import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/features/study/study.dart';
 import 'package:numer_app/shared/launch/entrance_reveal.dart';
 import 'package:numer_app/shared/widgets/tab_place.dart';
@@ -273,6 +274,8 @@ class _ShellState extends State<AppShell>
         ),
         child: Stack(
           children: [
+            // a tab is built only once it is shown, a session ends without any
+            const AutoFinishWatcher(),
             Scaffold(
               extendBody: true,
               bottomNavigationBar: const _TabBarSpace(),

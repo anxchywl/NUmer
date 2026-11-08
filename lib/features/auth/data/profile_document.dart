@@ -1,30 +1,51 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+// isNewUser cannot tell, 1.0.3 sets it for every account and skips the setup of a named one
+const _profileKeys = [
+  'createdAt',
+  'email',
+  'displayName',
+  'profileName',
+  'isNewUser',
+];
+
+// the device claim can be written before the profile, so a document alone means nothing
+bool _isNew(Map<String, dynamic> data) =>
+    _profileKeys.every((key) => data[key] == null) &&
+    data['profileComplete'] != true &&
+    data['onboardingCompleted'] != true;
+
 Future<void> ensureProfileDocument(
   FirebaseFirestore firestore,
   User user,
 ) async {
   final docRef = firestore.collection('users').doc(user.uid);
   final snapshot = await docRef.get();
-  if (!snapshot.exists) {
-    await docRef.set({
+  final data = snapshot.data() ?? {};
+  if (_isNew(data)) {
+    // the device cannot know what the server holds, the next start asks again
+    if (snapshot.metadata.isFromCache) return;
+    final fresh = <String, dynamic>{
       'displayName': user.displayName ?? '',
       'email': user.email,
       'createdAt': FieldValue.serverTimestamp(),
-      'updatedAt': FieldValue.serverTimestamp(),
       'profileName': user.displayName ?? '',
       'profileComplete': false,
+      'setupPending': true,
       'groupIds': <String>[],
       'isNewUser': true,
       'timezoneOffsetMinutes': DateTime.now().timeZoneOffset.inMinutes,
       'allowNudges': true,
       'fcmEnabled': false,
-    });
+    }..removeWhere((key, _) => data[key] != null);
+    await docRef.set({
+      ...fresh,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
     return;
   }
 
-  final data = snapshot.data() ?? {};
   final updates = <String, dynamic>{};
   final existingDisplayName = (data['displayName'] as String?)?.trim();
   final existingProfileName = (data['profileName'] as String?)?.trim();

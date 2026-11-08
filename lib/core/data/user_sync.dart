@@ -12,6 +12,9 @@ const avatarReplacesImageMetaKey = 'avatar_replaces_image_v1';
 // set by a new terms acceptance, cleared once that push is acknowledged
 const termsStampPendingMetaKey = 'terms_stamp_pending_v1';
 
+// a start without the server still knows that the setup was not finished
+const setupPendingMetaKey = 'setup_pending_v1';
+
 // one-off parts of the next user push
 typedef UserPushFlags = ({bool replacesImage, bool stampsTerms});
 
@@ -263,6 +266,7 @@ Future<void> seedUserMeta(
     'quick_notes_enabled_v2': data['quickNotesEnabled'] as bool?,
     'allow_nudges_v2': data['allowNudges'] as bool?,
     'eisenhower_matrix_enabled_v2': data['eisenhowerMatrixEnabled'] as bool?,
+    setupPendingMetaKey: data['setupPending'] as bool?,
   };
   for (final MapEntry(:key, :value) in values.entries) {
     if (value == null) continue;

@@ -138,11 +138,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get exportToCalendar => 'Күнтізбеге экспорттау';
 
   @override
-  String exportWillStartIn(int seconds) {
-    return 'Экспорт $seconds секундтан кейін басталады';
-  }
-
-  @override
   String get allCourses => 'Барлық курстар';
 
   @override
@@ -987,7 +982,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get displayNameInvalidChars =>
-      'Көрсетілетін ат тек әріптер мен сандардан тұруы мүмкін.';
+      'Көрсетілетін ат тек әріптерден, сандардан, дефис пен апострофтан тұруы мүмкін.';
 
   @override
   String get min8Chars => 'Кемінде 8 таңба.';
@@ -1793,6 +1788,10 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get loadingProfileFailed => 'Профильді жүктеу мүмкін болмады.';
+
+  @override
+  String get authSignedOutElsewhere =>
+      'Аккаунтқа басқа құрылғыдан кіргендіктен, бұл құрылғыдан шықтыңыз.';
 
   @override
   String get authSessionExpired => 'Кіру мерзімі өтті. Қайта кіріңіз.';

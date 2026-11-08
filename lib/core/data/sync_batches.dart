@@ -41,6 +41,9 @@ bool isRejection(Object error) =>
     error is FirebaseException &&
     (error.code == 'permission-denied' || error.code == 'invalid-argument');
 
+// an update names a document the server does not have
+bool _isMissing(FirebaseException error) => error.code == 'not-found';
+
 const _transient = {'unavailable', 'deadline-exceeded', 'aborted'};
 
 // a refused account or a failed push still pulls, so copies from other devices arrive
@@ -118,6 +121,8 @@ Future<void> pushInBatches<T extends SyncEntity>(
   bool Function(T item)? skip,
   bool Function(T item)? wasParked,
   Future<void> Function(T item, FirebaseException error, int sent)? onRejected,
+  // makes the writer send the whole record, which is then tried once more
+  Future<void> Function(T item)? onMissing,
   PushRun? run,
 }) async {
   bool stale() => isStale?.call() ?? false;
@@ -129,6 +134,16 @@ Future<void> pushInBatches<T extends SyncEntity>(
   Future<void> send(List<T> slice) async {
     await _commit(firestore, slice, writer, unacked: unacked, isStale: stale);
     await run?.accept();
+  }
+
+  Future<void> sendOne(T item) async {
+    try {
+      await send([item]);
+    } on FirebaseException catch (error) {
+      if (onMissing == null || !_isMissing(error) || stale()) rethrow;
+      await onMissing(item);
+      await send([item]);
+    }
   }
 
   var offset = 0;
@@ -143,14 +158,16 @@ Future<void> pushInBatches<T extends SyncEntity>(
     try {
       await send(slice);
     } on FirebaseException catch (error) {
-      if (onRejected == null || !isRejection(error)) rethrow;
+      final isKnown =
+          isRejection(error) || (onMissing != null && _isMissing(error));
+      if (onRejected == null || !isKnown) rethrow;
       // a batch is refused as a whole, one at a time finds the record the server rejects
       for (final item in slice) {
         if (stale()) return;
         // an edit made while the write was out is not what the server refused
         final sent = item.updatedAtMs;
         try {
-          await send([item]);
+          await sendOne(item);
         } on FirebaseException catch (error) {
           if (!isRejection(error)) rethrow;
           if (stale()) return;

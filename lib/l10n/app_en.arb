@@ -42,14 +42,6 @@
   "yes": "Yes",
   "no": "No",
   "exportToCalendar": "Export to calendar",
-  "exportWillStartIn": "Export will start in {seconds} seconds",
-  "@exportWillStartIn": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
   "allCourses": "All courses",
   "courseFallback": "Course",
   "export": "Export",
@@ -444,7 +436,7 @@
   "displayNameLength": "Display name must be at least 2 characters.",
   "passwordLength": "Password must be at least 8 characters.",
   "passwordInvalidChars": "Only A–Z, a–z, 0–9 and allowed symbols are supported.",
-  "displayNameInvalidChars": "Display name can contain only letters and numbers.",
+  "displayNameInvalidChars": "Display name can contain only letters, numbers, hyphens and apostrophes.",
   "min8Chars": "Minimum 8 characters.",
   "loadingProfile": "Loading your profile",
   "loggingOut": "Logging out of account...",
@@ -1000,6 +992,7 @@
   "authVerificationCheckFailed": "Could not check verification. Try again.",
   "authDataDownloadFailed": "Could not download your data. Check the connection and try again.",
   "loadingProfileFailed": "Could not load your profile.",
+  "authSignedOutElsewhere": "You were signed out because your account is now used on another device.",
   "authSessionExpired": "Your sign-in has expired. Sign in again.",
   "notificationsAskTitle": "Turn on notifications?",
   "notificationsAskBody": "NUmer shows the study session you are recording, your bookings and events, and nudges from your groups.",

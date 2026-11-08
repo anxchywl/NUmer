@@ -100,7 +100,8 @@ since the server last held them (meta `user_synced_fields_v1`), and a field clea
 device is deleted on the server. With a custom avatar image the payload has no `avatarIndex`, so
 the first dirty push deletes `avatarIndex` and `profileAvatarIndex` on the server, as intended;
 older clients that read the index then see none; a pull into a dirty user document takes the server's other
-fields and keeps the local edits for the push. A course's `totalMinutes` from another device
+fields and keeps the local edits for the push. The profile listener follows the same rule:
+name, major, contact and goal of a server copy are taken only where nothing here waits to be sent. A course's `totalMinutes` from another device
 replaces the device's own value instead of being reset to 0, but the total is still the last
 writer's across devices ([known debt](../AGENTS.md#known-debt)). Habit history is pulled with one incremental
 query per habit: its documents carry no owner field, so a collection group query could not be
@@ -118,7 +119,17 @@ devices see the removal and do not write the record back. A removed session is p
 `uid`, `deleted: true` and `updatedAt` only, a merge that deletes every other session field,
 because co-members can read sessions; a pulled tombstone keeps the device's own copy of the
 fields until the session is removed locally. A removed habit takes its `history` with it on the
-server, and its dirty history entries stay on the device. An edited habit carries the
+server, and its dirty history entries stay on the device. The habit document also holds its
+days in the map `l7`. A merge keeps every day it is not told to remove, so a day taken back is
+sent as a field delete, and the history entry, which stays as `deleted: true`, wins over the map
+on every device. A habit remembers its fields as the server last held them (`syncedJson`), and a
+push updates only the fields and days that differ, so a mark made offline does not touch the name,
+goal, schedule or category another device changed. The goal, the schedule and the look are each
+sent as a whole. When two devices changed the same one, the write that reaches the server last
+wins, as for other records; the rules of earlier days follow the same rule. `deleted` is only ever
+sent as true, so a deletion wins over any mark or edit made elsewhere. A habit without that copy,
+new or changed under a build that did not keep it, is sent whole, and so is one whose document is
+gone from the server. An edited habit carries the
 rules of its earlier days in `ru`, each with the first day it no longer holds for; 1.0.3 ignores
 the field and judges every day by the current goal. A course's `code` travels on the
 course document that peers may read.
@@ -454,7 +465,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `groups/{groupId}/invites` | no client reads or writes; admins may still delete through the group-wide delete | invites, unused |
 | `groups/{groupId}/secrets` | admins; a new `joinCode` is 8 to 64 letters and digits, an older shorter one may be saved unchanged | join code of versions before 2.0.0 |
 | `groups/{groupId}/aggregates` | members read, any signed-in user for a public group; server writes; admins and the member delete | member statistics |
-| `users/{userId}` | any signed-in user gets, nobody lists, owner writes | account and profile |
+| `users/{userId}` | any signed-in user gets, nobody lists, owner writes | account and profile; `setupPending: true` marks an account made with 2.0.0 or later until `profileComplete` is true, `isNewUser` says nothing because 1.0.3 sets it for every account |
 | `users/{userId}/aggregates` | owner and co-members read; server writes; owner deletes | `statistics` and `courseBreakdown` |
 | `users/{userId}/sessions` | owner writes, `seconds` at most 86400, a new or changed `startUtc` a timestamp from 2024-01-01 UTC to an hour ahead (the app offers days from 2025-01-01 local, and migrated daily totals use their own day); a tombstone (`deleted: true`) changes only session fields and never keeps its start for a session that comes back; co-members read | study sessions |
 | `users/{userId}/courses` | owner writes; co-members read | courses |

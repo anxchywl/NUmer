@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/courses/courses.dart';
-import 'package:numer_app/features/sessions/models/timer_plan.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_ui/numer_ui.dart';
 

@@ -4,76 +4,10 @@ import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:numer_app/core/data/entities.dart';
+import 'package:numer_app/core/data/habit_remote.dart';
 import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/study_sync.dart';
 import 'package:numer_app/core/data/sync_parking.dart';
-
-Map<String, dynamic> habitToRemote(LocalHabit habit) {
-  final resetAtMs = habit.resetAtMs;
-  final payload = {
-    'n': habit.name,
-    'cl': habit.colorValue,
-    'ic': habit.iconCodePoint,
-    'if': habit.iconFamily,
-    'ip': habit.iconPackage,
-    'ca': habit.category,
-    't': habit.typeIndex,
-    'tv': habit.targetValue,
-    'u': habit.unit,
-    'co': habit.comparatorIndex,
-    'fq': habit.frequencyTypeIndex,
-    'wd': habit.weekDays,
-    'iv': habit.intervalDays,
-    'sd': Timestamp.fromMillisecondsSinceEpoch(habit.startDateMs),
-    'st': {
-      'tc': habit.totalCompletions,
-      'cs': habit.currentStreak,
-      'ls': habit.longestStreak,
-    },
-    'so': habit.sortOrder,
-    'l7': habit.last7Json.isNotEmpty ? _decodeJsonMap(habit.last7Json) : {},
-    'ar': habit.archived,
-    'cr': Timestamp.fromMillisecondsSinceEpoch(habit.createdAtMs),
-    'cc': habit.connectedCourseIds,
-    'ru': _decodeRules(habit.rulesJson),
-    'rs': resetAtMs != null
-        ? Timestamp.fromMillisecondsSinceEpoch(resetAtMs)
-        : null,
-    'deleted': habit.deleted,
-    'updatedAt': FieldValue.serverTimestamp(),
-  };
-  payload.removeWhere((_, value) => value == null);
-  final endDateMs = habit.endDateMs;
-  // sent as null when cleared, a merge would keep the old value
-  return {
-    ...payload,
-    'fp': habit.frequencyPeriodIndex,
-    'fg': habit.frequencyGoal,
-    'ed': endDateMs == null
-        ? null
-        : Timestamp.fromMillisecondsSinceEpoch(endDateMs),
-  };
-}
-
-Map<String, dynamic>? _decodeJsonMap(String json) {
-  if (json.isEmpty) return null;
-  try {
-    final decoded = jsonDecode(json);
-    return decoded is Map ? Map<String, dynamic>.from(decoded) : null;
-  } on FormatException {
-    return null;
-  }
-}
-
-List<dynamic> _decodeRules(String json) {
-  if (json.isEmpty) return const [];
-  try {
-    final decoded = jsonDecode(json);
-    return decoded is List ? decoded : const [];
-  } on FormatException {
-    return const [];
-  }
-}
 
 Future<void> applyRemoteHabit(
   LocalDatabase db, {
@@ -174,6 +108,7 @@ Future<void> applyRemoteHabit(
       dirty: false,
       deleted: data['deleted'] == true,
     );
+    habit.syncedJson = habitSynced(habit);
     await db.putHabit(habit);
     return;
   }
@@ -221,7 +156,8 @@ Future<void> applyRemoteHabit(
     ..deleted = data['deleted'] == true
     ..resetAtMs = resetAtMs > 0 ? resetAtMs : habit.resetAtMs
     ..updatedAtMs = updatedAt
-    ..dirty = false;
+    ..dirty = false
+    ..syncedJson = habitSynced(habit);
   await habit.save();
 }
 
@@ -296,21 +232,6 @@ Future<void> _clearLocalHabitProgressForReset(
     ..updatedAtMs = max(habit.updatedAtMs, resetAtMs)
     ..dirty = false;
   await habit.save();
-}
-
-// entries of a deleted habit went with its history on the server, sending them would bring it back
-Future<List<LocalHabitHistory>> habitHistoryToPush(LocalDatabase db) async {
-  final toPush = <LocalHabitHistory>[];
-  for (final entry in db.dirtyHabitHistory()) {
-    final habit = db.getHabitById(entry.habitId);
-    if (habit == null || !habit.deleted || habit.dirty) {
-      toPush.add(entry);
-      continue;
-    }
-    entry.dirty = false;
-    await db.putHabitHistory(entry);
-  }
-  return toPush;
 }
 
 // one incremental query per habit, history carries no owner field a collection group could filter on

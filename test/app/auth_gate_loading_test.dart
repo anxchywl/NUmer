@@ -40,6 +40,7 @@ class _Auth extends ChangeNotifier implements AuthController {
   String? uid = 'loader';
   bool syncReady = true;
   bool endsOnCheck = false;
+  bool isForcedOut = false;
   var retries = 0;
   var sessionChecks = 0;
   AuthErrorKind? _ended;
@@ -78,7 +79,13 @@ class _Auth extends ChangeNotifier implements AuthController {
   bool get preparationFailed => false;
 
   @override
-  bool get wasForcedLoggedOut => false;
+  bool get wasForcedLoggedOut => isForcedOut;
+
+  @override
+  void clearForcedLogoutFlag() {
+    isForcedOut = false;
+    notifyListeners();
+  }
 
   @override
   bool consumeAccountDeletedMessage() => false;
@@ -159,6 +166,7 @@ void main() {
     WidgetTester tester,
     _Auth auth, {
     bool launching = false,
+    Locale locale = const Locale('en'),
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -182,6 +190,7 @@ void main() {
       ],
       child: MaterialApp(
         theme: theme,
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const AuthGate(),
@@ -356,6 +365,73 @@ void main() {
       if (finishedHere) {
         expect(find.byType(CircularProgressIndicator), findsNothing);
       }
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('an account of an older version is never sent to the setup', (
+    tester,
+  ) async {
+    // 1.0.3 writes both for every account and leaves them when a name was given
+    for (final profile in <Map<String, dynamic>>[
+      {'profileName': 'Aru', 'profileComplete': false, 'isNewUser': true},
+      {'profileName': 'Aru', 'isNewUser': true},
+      {'displayName': 'Aru'},
+      {..._completeProfile, 'setupPending': true},
+    ]) {
+      final auth = _Auth()
+        ..profile = {...profile, 'termsVersion': currentTermsVersion};
+      await pumpGate(tester, auth);
+      expect(find.byType(ProfileSetupScreen), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a setup left in the middle is shown again and can be left', (
+    tester,
+  ) async {
+    final auth = _Auth()
+      ..profile = {
+        'profileName': 'Aru',
+        'profileComplete': false,
+        'setupPending': true,
+        'termsVersion': currentTermsVersion,
+      };
+    // the character never stands still
+    Future<void> settle() async {
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    await pumpGate(tester, auth);
+    await settle();
+    expect(find.byType(ProfileSetupScreen), findsOneWidget);
+    expect(find.text('Aru'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Sign out'));
+    await settle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+    await settle();
+    expect(find.byType(AuthScreen), findsOneWidget);
+  });
+
+  testWidgets('a sign-out by another device is explained in the own language', (
+    tester,
+  ) async {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final auth = _Auth();
+      await pumpGate(tester, auth, locale: locale);
+      auth.isForcedOut = true;
+      await auth.signOut();
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      final text = lookupAppLocalizations(locale).authSignedOutElsewhere;
+      expect(find.text(text), findsOneWidget);
+      expect(auth.isForcedOut, isFalse);
+      await tester.pump(const Duration(seconds: 10));
       await tester.pumpWidget(const SizedBox());
     }
   });

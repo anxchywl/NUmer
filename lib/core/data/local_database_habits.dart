@@ -8,6 +8,16 @@ extension LocalDatabaseHabits on LocalDatabase {
     return values.where((h) => !h.deleted);
   }
 
+  // a clean habit of an older build is what the server holds, its next change is told from this
+  Future<void> _rememberSynced() async {
+    final known = {
+      for (final habit in habits(includeDeleted: true))
+        if (!habit.dirty && habit.syncedJson == null)
+          habit.id: habit..syncedJson = habitSynced(habit),
+    };
+    if (known.isNotEmpty) await habitsBox.putAll(known);
+  }
+
   Stream<void> habitChanges() => habitsBox.watch();
 
   List<LocalHabit> dirtyHabits() =>

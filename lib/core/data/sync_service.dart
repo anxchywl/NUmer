@@ -10,6 +10,7 @@ import 'package:numer_app/core/data/active_session_write.dart';
 import 'package:numer_app/core/data/bootstrap_pull.dart';
 import 'package:numer_app/core/data/device_claim.dart';
 import 'package:numer_app/core/data/entities.dart';
+import 'package:numer_app/core/data/habit_push.dart';
 import 'package:numer_app/core/data/habit_sync.dart';
 import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/pull_collection.dart';
@@ -349,8 +350,9 @@ class SyncService extends ChangeNotifier {
 
       Future<void> pushChunk<T extends SyncEntity>(
         List<T> items,
-        Future<void> Function(WriteBatch batch, T item) writer,
-      ) async {
+        Future<void> Function(WriteBatch batch, T item) writer, {
+        Future<void> Function(T item)? onMissing,
+      }) async {
         if (stale()) return;
         await pushInBatches(
           _firestore,
@@ -361,6 +363,7 @@ class SyncService extends ChangeNotifier {
           skip: _parked.isParked,
           wasParked: _parked.wasParked,
           onRejected: _park,
+          onMissing: onMissing,
           run: run,
         );
         if (stale()) return;
@@ -407,60 +410,14 @@ class SyncService extends ChangeNotifier {
       ]);
       if (stale()) return;
 
-      final dirtyHabits = _db.dirtyHabits();
-      await pushChunk<LocalHabit>(dirtyHabits, (batch, habit) async {
-        final ref = _firestore
-            .collection('users')
-            .doc(uid)
-            .collection('habits')
-            .doc(habit.id);
-        // a deleted habit stays as deleted for other devices, its history goes with it
-        if (habit.deleted || habit.resetPending) {
-          await deleteRemoteHabitHistory(_firestore, uid, habit.id);
-          habit.resetPending = false;
-        }
-        batch.set(ref, habitToRemote(habit), SetOptions(merge: true));
-      });
-
-      if (stale()) return;
-      await Future.wait([for (final h in dirtyHabits) _db.putHabit(h)]);
+      await pushHabits(_firestore, _db, uid, pushChunk, isStale: stale);
       if (stale()) return;
 
-      final dirtyHistory = await habitHistoryToPush(_db);
-      if (stale()) return;
-      await pushChunk<LocalHabitHistory>(dirtyHistory, (batch, history) async {
-        final ref = _firestore
-            .collection('users')
-            .doc(uid)
-            .collection('habits')
-            .doc(history.habitId)
-            .collection('history')
-            .doc(history.dateKey);
-
-        final payload = {
-          'ts': Timestamp.fromMillisecondsSinceEpoch(history.completedAtMs),
-          'updatedAt': FieldValue.serverTimestamp(),
-          'v': history.value,
-          'm': history.manualValue,
-          'ver': history.version, // version for optimistic locking
-          'deleted': history.deleted,
-        };
-
-        batch.set(ref, payload, SetOptions(merge: true));
-      });
-
-      if (stale()) return;
-      await Future.wait([for (final h in dirtyHistory) _db.putHabitHistory(h)]);
-      if (stale()) return;
-
-      final historyState = _db.syncStateForKey(_habitHistoryStateKey);
-      historyState.lastPushMs = _now();
-      await _db.putSyncState(historyState);
-      if (stale()) return;
-
-      final state = _db.syncStateForKey(_coursesStateKey);
-      state.lastPushMs = _now();
-      await _db.putSyncState(state);
+      for (final key in [_habitHistoryStateKey, _coursesStateKey]) {
+        final state = _db.syncStateForKey(key)..lastPushMs = _now();
+        await _db.putSyncState(state);
+        if (stale()) return;
+      }
       lastPush = DateTime.now();
       await run.settle();
 

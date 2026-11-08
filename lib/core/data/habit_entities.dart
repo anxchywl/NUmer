@@ -36,6 +36,7 @@ class LocalHabit extends HiveObject with SyncEntity {
     this.resetAtMs,
     this.resetPending = false,
     this.rulesJson = '',
+    this.syncedJson,
     this.dirty = true,
     this.deleted = false,
   });
@@ -144,6 +145,10 @@ class LocalHabit extends HiveObject with SyncEntity {
   // what earlier days were asked before the habit was edited, a json list
   @HiveField(32)
   String rulesJson;
+
+  // the fields as the server last held them, null while that is not known
+  @HiveField(33)
+  String? syncedJson;
 }
 
 @HiveType(typeId: 17)
@@ -245,6 +250,7 @@ class LocalHabitAdapter extends TypeAdapter<LocalHabit> {
       resetAtMs: reader.availableBytes > 0 ? reader.read() as int? : null,
       resetPending: reader.availableBytes > 0 ? reader.read() as bool : false,
       rulesJson: reader.availableBytes > 0 ? reader.read() as String : '',
+      syncedJson: reader.availableBytes > 0 ? reader.read() as String? : null,
     );
   }
 
@@ -283,7 +289,8 @@ class LocalHabitAdapter extends TypeAdapter<LocalHabit> {
       ..write(obj.connectedCourseIds)
       ..write(obj.resetAtMs)
       ..write(obj.resetPending)
-      ..write(obj.rulesJson);
+      ..write(obj.rulesJson)
+      ..write(obj.syncedJson);
   }
 }
 

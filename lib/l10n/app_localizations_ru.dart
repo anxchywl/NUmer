@@ -138,11 +138,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get exportToCalendar => 'Экспорт в календарь';
 
   @override
-  String exportWillStartIn(int seconds) {
-    return 'Экспорт начнется через $seconds сек.';
-  }
-
-  @override
   String get allCourses => 'Все курсы';
 
   @override
@@ -989,7 +984,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get displayNameInvalidChars =>
-      'Отображаемое имя может содержать только буквы и цифры.';
+      'Отображаемое имя может содержать только буквы, цифры, дефис и апостроф.';
 
   @override
   String get min8Chars => 'Минимум 8 символов.';
@@ -1861,6 +1856,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get loadingProfileFailed => 'Не удалось загрузить профиль.';
+
+  @override
+  String get authSignedOutElsewhere =>
+      'Вы вышли, потому что в аккаунт вошли на другом устройстве.';
 
   @override
   String get authSessionExpired => 'Срок входа истёк. Войдите снова.';

@@ -4,7 +4,8 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
 
-const _maxName = 30;
+import '../data/profile_name.dart';
+
 const _maxMajor = 32;
 const _maxContact = 32;
 const _maxGoal = 88;
@@ -19,13 +20,17 @@ class ProfileFields extends StatefulWidget {
     required this.autofocusName,
     this.focus,
     this.animateSize = true,
+    this.isOnSheet = true,
   });
 
   final TextEditingController name;
   final TextEditingController major;
   final TextEditingController contact;
-  final TextEditingController goal;
+
+  // null leaves the field out
+  final TextEditingController? goal;
   final bool autofocusName;
+  final bool isOnSheet;
   final NumerSheetFocusMode? focus;
 
   // false in a sheet that animates its own height
@@ -56,8 +61,10 @@ class _ProfileFieldsState extends State<ProfileFields> {
         _folded('major', _majorField(context)),
         _gap(),
         _folded('contact', _contactField(context)),
-        _gap(),
-        _folded('goal', _goalField(context)),
+        if (widget.goal case final goal?) ...[
+          _gap(),
+          _folded('goal', _goalField(context, goal)),
+        ],
       ],
     );
   }
@@ -91,29 +98,11 @@ class _ProfileFieldsState extends State<ProfileFields> {
       focusNode: widget.focus?.nodeFor('name'),
       onSubmitted: _moveTo('major'),
       autofocus: widget.focus == null && widget.autofocusName,
-      isOnSheet: true,
-      maxLength: _maxName,
-      formatters: [
-        LengthLimitingTextInputFormatter(_maxName),
-        FilteringTextInputFormatter.allow(
-          RegExp(r'[\p{L}\p{N} ]', unicode: true),
-        ),
-        TextInputFormatter.withFunction(
-          (old, typed) => typed.text.startsWith(' ') ? old : typed,
-        ),
-      ],
-      validator: (value) => _validateName(l10n, value),
+      isOnSheet: widget.isOnSheet,
+      maxLength: maxProfileName,
+      formatters: profileNameFormatters,
+      validator: (value) => profileNameError(l10n, value),
     );
-  }
-
-  String? _validateName(AppLocalizations l10n, String? value) {
-    final trimmed = value?.trim() ?? '';
-    if (trimmed.isEmpty) return l10n.nameRequired;
-    if (trimmed.length < 2) return l10n.displayNameLength;
-    if (!RegExp(r'^[\p{L}\p{N} ]+$', unicode: true).hasMatch(trimmed)) {
-      return l10n.displayNameInvalidChars;
-    }
-    return null;
   }
 
   Widget _majorField(BuildContext context) {
@@ -123,7 +112,7 @@ class _ProfileFieldsState extends State<ProfileFields> {
       controller: widget.major,
       focusNode: widget.focus?.nodeFor('major'),
       onSubmitted: _moveTo('contact'),
-      isOnSheet: true,
+      isOnSheet: widget.isOnSheet,
       maxLength: _maxMajor,
       capitalization: TextCapitalization.words,
       formatters: [
@@ -141,8 +130,8 @@ class _ProfileFieldsState extends State<ProfileFields> {
       hint: l10n.contactHint,
       controller: widget.contact,
       focusNode: widget.focus?.nodeFor('contact'),
-      onSubmitted: _moveTo('goal'),
-      isOnSheet: true,
+      onSubmitted: widget.goal == null ? null : _moveTo('goal'),
+      isOnSheet: widget.isOnSheet,
       maxLength: _maxContact,
       formatters: [
         LengthLimitingTextInputFormatter(_maxContact),
@@ -153,13 +142,13 @@ class _ProfileFieldsState extends State<ProfileFields> {
     );
   }
 
-  Widget _goalField(BuildContext context) {
+  Widget _goalField(BuildContext context, TextEditingController goal) {
     final l10n = AppLocalizations.of(context)!;
     return NumerFormField(
       hint: l10n.personalGoalHint,
-      controller: widget.goal,
+      controller: goal,
       focusNode: widget.focus?.nodeFor('goal'),
-      isOnSheet: true,
+      isOnSheet: widget.isOnSheet,
       maxLength: _maxGoal,
       capitalization: TextCapitalization.sentences,
       formatters: [

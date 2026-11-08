@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
-import 'package:numer_app/features/sessions/models/timer_plan.dart';
 
 import 'session_harness.dart';
 

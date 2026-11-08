@@ -2,10 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
+import 'package:numer_app/app/account_name.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/features/courses/course.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/storage.dart';
+import 'package:numer_app/core/data/study_days.dart';
 import 'package:numer_app/core/notifications/notification_payload.dart';
 import 'package:numer_app/core/notifications/notifications.dart';
 import 'package:numer_app/core/notifications/session_notification_ids.dart';
@@ -15,9 +17,9 @@ import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/features/habits/data/habit_service.dart';
 import 'package:numer_app/core/startup_metrics.dart';
 import 'package:numer_app/core/data/local_database.dart';
+import 'package:numer_app/core/data/remote_profile.dart';
 import 'package:numer_app/core/data/session_sync.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
@@ -54,10 +56,14 @@ class AppState extends ChangeNotifier {
   AppState({
     @visibleForTesting this.loadOverride,
     @visibleForTesting DateTime Function() now = DateTime.now,
-  }) : _now = now;
+    @visibleForTesting
+    Future<void> Function(String, String?) alignName = alignAccountName,
+  }) : _now = now,
+       _alignName = alignName;
 
   final Future<void> Function({required bool force})? loadOverride;
   final DateTime Function() _now;
+  final Future<void> Function(String, String?) _alignName;
 
   static ThemeMode? _initialThemeMode;
   static void setInitialThemeMode(ThemeMode mode) {
@@ -676,7 +682,7 @@ class AppState extends ChangeNotifier {
     }
 
     final paused = pomodoroPaused[id] == true;
-    final now = DateTime.now();
+    final now = _now();
     final phaseEndsAt = paused ? null : now.add(currentPomodoroRemaining(id));
     RecordingNotifService.instance.showPomodoro(
       courseId: id,
@@ -768,27 +774,6 @@ class AppState extends ChangeNotifier {
   Future<void> _saveDailyState() async =>
       Storage.saveDailyState(_todayKey, _todayByCourseSeconds);
 
-  DateTime _todayStartDateTime() {
-    final parts = _todayKey.split('-');
-    if (parts.length != 3) {
-      final now = DateTime.now();
-      return DateTime(now.year, now.month, now.day);
-    }
-    final year = int.tryParse(parts[0]) ?? DateTime.now().year;
-    final month = int.tryParse(parts[1]) ?? DateTime.now().month;
-    final day = int.tryParse(parts[2]) ?? DateTime.now().day;
-    return DateTime(year, month, day);
-  }
-
-  int _secondsOverlapToday(DateTime start, DateTime end) {
-    final dayStart = _todayStartDateTime();
-    final dayEnd = dayStart.addDays(1);
-    final from = start.isAfter(dayStart) ? start : dayStart;
-    final to = end.isBefore(dayEnd) ? end : dayEnd;
-    final secs = to.difference(from).inSeconds;
-    return secs > 0 ? secs : 0;
-  }
-
   void _scheduleMidnightReset() {
     _midnightTimer?.cancel();
     final now = _now();
@@ -802,35 +787,6 @@ class AppState extends ChangeNotifier {
 
   int todayTotalSeconds() =>
       _todayByCourseSeconds.values.fold(0, (a, b) => a + b);
-
-  // records study time for a course today, updates the streak and feeds linked habits
-  Future<void> addStudySeconds(String courseId, int seconds) async {
-    if (seconds <= 0) return;
-    _todayByCourseSeconds[courseId] =
-        (_todayByCourseSeconds[courseId] ?? 0) + seconds;
-    await _saveDailyState();
-    _updateStreak();
-    notifyListeners();
-    await _saveDailyState();
-    _updateStreak();
-    notifyListeners();
-    unawaited(_maybeCelebrateProgress(courseId));
-
-    // sync to habits
-    if (_habitService != null) {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user != null) {
-        unawaited(
-          _habitService!.updateHabitProgressFromCourse(
-            userId: user.uid,
-            courseId: courseId,
-            date: DateTime.now(),
-            deltaSeconds: seconds,
-          ),
-        );
-      }
-    }
-  }
 
   bool get hasProfile => profileName != null && profileName!.trim().isNotEmpty;
 
@@ -994,43 +950,65 @@ class AppState extends ChangeNotifier {
     unawaited(Storage.saveStreakSnapshot(_streakCount, _hasStudyToday));
   }
 
-  Future<String?> _addSessionSplitAcrossMidnight({
-    required String courseId,
-    required DateTime startLocal,
-    required DateTime endLocal,
-    required String kind,
-  }) async {
-    if (!endLocal.isAfter(startLocal)) return null;
-
-    final cut = DateTime(endLocal.year, endLocal.month, endLocal.day);
-
-    final crossesMidnight = startLocal.isBefore(cut) && endLocal.isAfter(cut);
-
-    if (crossesMidnight) {
+  // a run saved again after a kill rewrites the same sessions and adds only the time since
+  Future<void> _saveRun(
+    String courseId,
+    DateTime start,
+    DateTime end,
+    String kind,
+  ) async {
+    final parts = splitByDay(start, end);
+    final recorded = recordedSeconds(LocalDatabase.instance, courseId, parts);
+    for (final part in parts) {
       await Storage.addSession(
         courseId: courseId,
-        startLocal: startLocal,
-        endLocal: cut,
+        startLocal: part.start,
+        endLocal: part.end,
         kind: kind,
       );
+    }
+    final seconds = end.difference(start).inSeconds;
+    await addMinutesToCourse(courseId, seconds ~/ 60 - recorded ~/ 60);
+    await _countDays(courseId, parts);
+  }
 
-      final res = await Storage.addSession(
-        courseId: courseId,
-        startLocal: cut,
-        endLocal: endLocal,
-        kind: kind,
+  // today and the habits of each day follow the stored sessions
+  Future<void> _countDays(
+    String courseId,
+    List<DayPart> parts, {
+    bool isRemoved = false,
+  }) async {
+    await _recomputeTodayFromSessions();
+    _updateStreak();
+    notifyListeners();
+    final today = _now().startOfDay;
+    if (!isRemoved && parts.any((part) => part.start.startOfDay == today)) {
+      unawaited(_maybeCelebrateProgress(courseId));
+    }
+
+    final habits = _habitService;
+    final uid = LocalDatabase.instance.currentUid;
+    if (habits == null || uid == null) return;
+    for (final (:start, :end) in parts) {
+      final seconds = end.difference(start).inSeconds;
+      unawaited(
+        habits.syncTimeHabitsForCourse(
+          uid,
+          courseId,
+          start,
+          knownDelta: (isRemoved ? -seconds : seconds).toDouble(),
+        ),
       );
-      _updateStreak();
-      return res;
-    } else {
-      final res = await Storage.addSession(
-        courseId: courseId,
-        startLocal: startLocal,
-        endLocal: endLocal,
-        kind: kind,
+      unawaited(
+        isRemoved
+            ? habits.checkAndRevertHabitCompletion(uid, courseId, start)
+            : habits.updateHabitProgressFromCourse(
+                userId: uid,
+                courseId: courseId,
+                date: start,
+                deltaSeconds: seconds,
+              ),
       );
-      _updateStreak();
-      return res;
     }
   }
 
@@ -1038,7 +1016,7 @@ class AppState extends ChangeNotifier {
     if (hasAnyActiveSession) return false;
 
     timerRunning[id] = true;
-    timerStart[id] = DateTime.now();
+    timerStart[id] = _now();
     timerElapsed[id] ??= Duration.zero;
     unawaited(_scheduleTimerNotification(id));
     _saveActiveSession();
@@ -1051,45 +1029,24 @@ class AppState extends ChangeNotifier {
     return true;
   }
 
+  // the plan of a timer, never more than the longest session
+  Future<int> _timerLimit(String id) async {
+    final planned = await TimerPlan.load(id) ?? 0;
+    return planned > 0 ? min(planned, kMaxSecs) : kMaxSecs;
+  }
+
+  // the app may have slept long past the end
+  DateTime _endWithin(DateTime start, DateTime end, int limitSecs) {
+    final last = start.add(Duration(seconds: limitSecs));
+    if (end.isBefore(start)) return start;
+    return end.isAfter(last) ? last : end;
+  }
+
   Future<int> stopTimer(String id, {DateTime? forcedEnd}) async {
     if (timerRunning[id] != true || timerStart[id] == null) return 0;
 
     final start = timerStart[id]!;
-    var now = forcedEnd ?? DateTime.now();
-    if (now.isBefore(start)) {
-      now = start;
-    }
-
-    var totalSecs = now.difference(start).inSeconds;
-    if (totalSecs < 0) totalSecs = 0;
-    if (totalSecs > kMaxSecs) totalSecs = kMaxSecs;
-
-    final cut = DateTime(now.year, now.month, now.day);
-    int secsPrevDay = 0;
-    int secsToday = 0;
-
-    if (start.isBefore(cut) && now.isAfter(cut)) {
-      final realPrev = cut.difference(start).inSeconds;
-      final realToday = now.difference(cut).inSeconds;
-
-      var sum = realPrev + realToday;
-      if (sum <= 0) {
-        secsPrevDay = 0;
-        secsToday = 0;
-      } else if (sum <= totalSecs) {
-        secsPrevDay = realPrev;
-        secsToday = realToday;
-      } else {
-        final diff = sum - totalSecs;
-        final todayAdj = realToday - diff;
-        secsToday = todayAdj < 0 ? 0 : todayAdj;
-        secsPrevDay = totalSecs - secsToday;
-        if (secsPrevDay < 0) secsPrevDay = 0;
-      }
-    } else {
-      secsPrevDay = 0;
-      secsToday = totalSecs;
-    }
+    final asked = forcedEnd ?? _now();
 
     timerRunning[id] = false;
     timerElapsed[id] = Duration.zero;
@@ -1099,53 +1056,21 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     _triggerSync();
 
-    // a stop repeated after a kill rewrites the same sessions and adds only the time since
-    final recorded = recordedRun(LocalDatabase.instance, id, start, cut);
-    await _addSessionSplitAcrossMidnight(
-      courseId: id,
-      startLocal: start,
-      endLocal: now,
-      kind: 'timer',
-    );
-    await addStudySeconds(id, secsToday - recorded.today);
-    await addMinutesToCourse(id, totalSecs ~/ 60 - recorded.total ~/ 60);
-    // cleared only now, so a kill before this point stops the timer again on the next start
+    final end = _endWithin(start, asked, await _timerLimit(id));
+    await _saveRun(id, start, end, 'timer');
+    // cleared only now, so a kill before this point stops it again on the next start
     await _saveActiveSession();
 
     unawaited(_cancelTimerNotification(id));
 
     notifyListeners();
-
-    // sync time habits, mirrors the stopwatch logic
-    if (_habitService != null) {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user != null) {
-        unawaited(
-          _habitService!.syncTimeHabitsForCourse(
-            user.uid,
-            id,
-            start,
-            knownDelta: totalSecs.toDouble(),
-          ),
-        );
-        unawaited(
-          _habitService!.updateHabitProgressFromCourse(
-            userId: user.uid,
-            courseId: id,
-            date: start,
-            deltaSeconds: totalSecs,
-          ),
-        );
-      }
-    }
-
-    return totalSecs;
+    return end.difference(start).inSeconds;
   }
 
   Duration currentElapsedTimer(String id) {
     if (timerRunning[id] == true && timerStart[id] != null) {
       return (timerElapsed[id] ?? Duration.zero) +
-          DateTime.now().difference(timerStart[id]!);
+          _now().difference(timerStart[id]!);
     }
     return timerElapsed[id] ?? Duration.zero;
   }
@@ -1154,7 +1079,7 @@ class AppState extends ChangeNotifier {
     if (hasAnyActiveSession) return false;
 
     stopwatchRunning[id] = true;
-    stopwatchStart[id] = DateTime.now();
+    stopwatchStart[id] = _now();
     stopwatchElapsed[id] ??= Duration.zero;
     unawaited(_scheduleStopwatchNotification(id));
     _saveActiveSession();
@@ -1170,41 +1095,7 @@ class AppState extends ChangeNotifier {
   Future<int> stopStopwatch(String id, {DateTime? forcedEnd}) async {
     if (stopwatchRunning[id] != true || stopwatchStart[id] == null) return 0;
     final start = stopwatchStart[id]!;
-    var now = forcedEnd ?? DateTime.now();
-    if (now.isBefore(start)) {
-      now = start;
-    }
-
-    var totalSecs = now.difference(start).inSeconds;
-    if (totalSecs < 0) totalSecs = 0;
-    if (totalSecs > kMaxSecs) totalSecs = kMaxSecs;
-
-    final cut = DateTime(now.year, now.month, now.day);
-    int secsPrevDay = 0;
-    int secsToday = 0;
-
-    if (start.isBefore(cut) && now.isAfter(cut)) {
-      final realPrev = cut.difference(start).inSeconds;
-      final realToday = now.difference(cut).inSeconds;
-
-      var sum = realPrev + realToday;
-      if (sum <= 0) {
-        secsPrevDay = 0;
-        secsToday = 0;
-      } else if (sum <= totalSecs) {
-        secsPrevDay = realPrev;
-        secsToday = realToday;
-      } else {
-        final diff = sum - totalSecs;
-        final todayAdj = realToday - diff;
-        secsToday = todayAdj < 0 ? 0 : todayAdj;
-        secsPrevDay = totalSecs - secsToday;
-        if (secsPrevDay < 0) secsPrevDay = 0;
-      }
-    } else {
-      secsPrevDay = 0;
-      secsToday = totalSecs;
-    }
+    final asked = forcedEnd ?? _now();
 
     stopwatchRunning[id] = false;
     stopwatchElapsed[id] = Duration.zero;
@@ -1214,48 +1105,15 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     _triggerSync();
 
-    // a stop repeated after a kill rewrites the same sessions and adds only the time since
-    final recorded = recordedRun(LocalDatabase.instance, id, start, cut);
-    await _addSessionSplitAcrossMidnight(
-      courseId: id,
-      startLocal: start,
-      endLocal: now,
-      kind: 'stopwatch',
-    );
-    await addStudySeconds(id, secsToday - recorded.today);
-    await addMinutesToCourse(id, totalSecs ~/ 60 - recorded.total ~/ 60);
-    // cleared only now, so a kill before this point stops the stopwatch again on the next start
+    final end = _endWithin(start, asked, kMaxSecs);
+    await _saveRun(id, start, end, 'stopwatch');
+    // cleared only now, so a kill before this point stops it again on the next start
     await _saveActiveSession();
 
     unawaited(_cancelStopwatchNotification(id));
 
     notifyListeners();
-
-    // sync time habits
-    if (_habitService != null) {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user != null) {
-        unawaited(
-          _habitService!.syncTimeHabitsForCourse(
-            user.uid,
-            id,
-            start,
-            knownDelta: totalSecs.toDouble(),
-          ),
-        );
-        // also push a yes/no habit completion update
-        unawaited(
-          _habitService!.updateHabitProgressFromCourse(
-            userId: user.uid,
-            courseId: id,
-            date: start,
-            deltaSeconds: totalSecs,
-          ),
-        );
-      }
-    }
-
-    return totalSecs;
+    return end.difference(start).inSeconds;
   }
 
   Future<void> enforceActiveSessionBounds() async {
@@ -1278,61 +1136,33 @@ class AppState extends ChangeNotifier {
       return;
     }
 
-    SharedPreferences? prefs;
-    if (runningTimerIds.isNotEmpty) {
-      prefs = await SharedPreferences.getInstance();
-    }
-    final now = DateTime.now();
+    final now = _now();
+    bool isOver(DateTime? start, int limitSecs) =>
+        start != null && now.difference(start).inSeconds >= limitSecs;
 
     for (final id in runningTimerIds) {
-      final start = timerStart[id];
-      if (start == null) {
-        continue;
-      }
-
-      final plannedSecs = prefs?.getInt('timer_planned_$id');
-      if (plannedSecs != null && plannedSecs > 0) {
-        final plannedEnd = start.add(Duration(seconds: plannedSecs));
-        if (!now.isBefore(plannedEnd)) {
-          await stopTimer(id, forcedEnd: plannedEnd);
-          await prefs?.remove('timer_planned_$id');
-          continue;
-        }
-      }
-
-      final hardCapEnd = start.add(const Duration(seconds: kMaxSecs));
-      if (!now.isBefore(hardCapEnd)) {
-        await stopTimer(id, forcedEnd: hardCapEnd);
-      }
+      if (!isOver(timerStart[id], await _timerLimit(id))) continue;
+      await stopTimer(id);
+      await TimerPlan.clear(id);
     }
 
     for (final id in runningStopwatchIds) {
-      final start = stopwatchStart[id];
-      if (start == null) {
-        continue;
-      }
-      final hardCapEnd = start.add(const Duration(seconds: kMaxSecs));
-      if (!now.isBefore(hardCapEnd)) {
-        await stopStopwatch(id, forcedEnd: hardCapEnd);
-      }
+      if (isOver(stopwatchStart[id], kMaxSecs)) await stopStopwatch(id);
     }
 
+    await _catchUpPomodoros();
     for (final id in runningPomodoroIds) {
-      final elapsed = currentPomodoroElapsed(id);
-      final duration = _pomodoroPhaseDuration(id);
-      if (elapsed >= duration) {
-        final start = pomodoroPhaseStart[id];
-        final end = pomodoroPaused[id] == true
-            ? _pomodoroWorkEnd(id)
-            : start?.add(duration);
-        await _advancePomodoroPhase(id, phaseEnd: end);
+      final isOverdue =
+          currentPomodoroElapsed(id) >= _pomodoroPhaseDuration(id);
+      if (pomodoroPaused[id] == true && isOverdue) {
+        await _advancePomodoroPhase(id, phaseEnd: _pomodoroWorkEnd(id));
       }
     }
   }
 
   Duration currentElapsedStopwatch(String id) {
     if (stopwatchRunning[id] == true && stopwatchStart[id] != null) {
-      final now = DateTime.now();
+      final now = _now();
       final base = stopwatchElapsed[id] ?? Duration.zero;
       final sinceStart = now.isAfter(stopwatchStart[id]!)
           ? now.difference(stopwatchStart[id]!)
@@ -1343,7 +1173,7 @@ class AppState extends ChangeNotifier {
   }
 
   Duration currentPomodoroElapsed(String id) =>
-      _currentPomodoroElapsedInternal(id, now: DateTime.now());
+      _currentPomodoroElapsedInternal(id, now: _now());
 
   Duration currentPomodoroRemaining(String id) {
     final total = _pomodoroPhaseDuration(id);
@@ -1367,7 +1197,7 @@ class AppState extends ChangeNotifier {
     pomodoroRunning[id] = true;
     pomodoroPhase[id] = PomodoroPhase.work;
     pomodoroPhaseElapsed[id] = Duration.zero;
-    pomodoroPhaseStart[id] = DateTime.now();
+    pomodoroPhaseStart[id] = _now();
     pomodoroPaused[id] = false;
     _ensurePomodoroTicker();
     _saveActiveSession();
@@ -1384,7 +1214,7 @@ class AppState extends ChangeNotifier {
     if (pomodoroRunning[id] != true || pomodoroPaused[id] == true) return;
     pomodoroPhaseElapsed[id] = _currentPomodoroElapsedInternal(id);
     // while paused it holds the pause, so a work phase saved twice ends at the same time
-    pomodoroPhaseStart[id] = DateTime.now();
+    pomodoroPhaseStart[id] = _now();
     pomodoroPaused[id] = true;
     RecordingNotifService.instance.pause();
     notifyListeners();
@@ -1395,7 +1225,7 @@ class AppState extends ChangeNotifier {
   Future<void> resumePomodoro(String id) async {
     if (pomodoroRunning[id] != true || pomodoroPaused[id] != true) return;
     pomodoroPaused[id] = false;
-    pomodoroPhaseStart[id] = DateTime.now();
+    pomodoroPhaseStart[id] = _now();
     _ensurePomodoroTicker();
     RecordingNotifService.instance.resume();
     notifyListeners();
@@ -1431,6 +1261,8 @@ class AppState extends ChangeNotifier {
   }
 
   Future<bool> saveWorkAndQuitPomodoro(String id) async {
+    // rounds that ended while the app slept are saved as they were
+    await _catchUpPomodoros();
     final running = pomodoroRunning[id] == true || pomodoroPaused[id] == true;
     if (!running) return false;
     final phase = pomodoroPhase[id] ?? PomodoroPhase.work;
@@ -1454,26 +1286,11 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> resetPomodoroAndSave(String id) async {
-    final phase = pomodoroPhase[id] ?? PomodoroPhase.work;
-    var savedWork = false;
-    if (phase == PomodoroPhase.work) {
-      final elapsed = _currentPomodoroElapsedInternal(id);
-      if (elapsed.inSeconds > 0) {
-        await _persistPomodoroWork(id, elapsed, _pomodoroWorkEnd(id));
-        savedWork = true;
-      }
-    }
-    _clearPomodoroState(id);
-    _stopPomodoroTickerIfIdle();
-    RecordingNotifService.instance.cancel();
-    await _saveActiveSession();
-    if (savedWork) _triggerSync();
-    notifyListeners();
+    await saveWorkAndQuitPomodoro(id);
   }
 
-  DateTime _pomodoroWorkEnd(String id) => pomodoroPaused[id] == true
-      ? pomodoroPhaseStart[id] ?? DateTime.now()
-      : DateTime.now();
+  DateTime _pomodoroWorkEnd(String id) =>
+      pomodoroPaused[id] == true ? pomodoroPhaseStart[id] ?? _now() : _now();
 
   Duration _pomodoroPhaseDuration(String id) {
     final phase = pomodoroPhase[id] ?? PomodoroPhase.work;
@@ -1493,7 +1310,7 @@ class AppState extends ChangeNotifier {
     final paused = pomodoroPaused[id] ?? false;
     final start = pomodoroPhaseStart[id];
     if (running && !paused && start != null) {
-      final delta = (now ?? DateTime.now()).difference(start);
+      final delta = (now ?? _now()).difference(start);
       if (delta.isNegative) return base;
       return base + delta;
     }
@@ -1502,7 +1319,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> _advancePomodoroPhase(String id, {DateTime? phaseEnd}) async {
     if (pomodoroRunning[id] != true) return;
-    final end = phaseEnd ?? DateTime.now();
+    final end = phaseEnd ?? _now();
     final phase = pomodoroPhase[id] ?? PomodoroPhase.work;
     final elapsed = _currentPomodoroElapsedInternal(id, now: end);
 
@@ -1536,7 +1353,7 @@ class AppState extends ChangeNotifier {
   }) {
     pomodoroPhase[id] = phase;
     pomodoroPhaseElapsed[id] = Duration.zero;
-    pomodoroPhaseStart[id] = startAt ?? DateTime.now();
+    pomodoroPhaseStart[id] = startAt ?? _now();
     pomodoroPaused[id] = false;
     pomodoroRunning[id] = true;
     _ensurePomodoroTicker();
@@ -1547,48 +1364,15 @@ class AppState extends ChangeNotifier {
     Duration elapsed,
     DateTime end,
   ) async {
-    var secs = elapsed.inSeconds;
+    final secs = min(elapsed.inSeconds, pomodoroWorkDuration.inSeconds);
     if (secs <= 0) return;
-    if (secs > kMaxSecs) secs = kMaxSecs;
     final start = end.subtract(Duration(seconds: secs));
-    final day = DateTime(end.year, end.month, end.day);
-    final recorded = recordedRun(LocalDatabase.instance, id, start, day);
-    await _addSessionSplitAcrossMidnight(
-      courseId: id,
-      startLocal: start,
-      endLocal: end,
-      kind: 'pomodoro',
-    );
-    await addStudySeconds(id, secs - recorded.total);
-    await addMinutesToCourse(id, secs ~/ 60 - recorded.total ~/ 60);
-
-    // sync time habits
-    if (_habitService != null) {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user != null) {
-        unawaited(
-          _habitService!.syncTimeHabitsForCourse(
-            user.uid,
-            id,
-            start,
-            knownDelta: secs.toDouble(),
-          ),
-        );
-        unawaited(
-          _habitService!.updateHabitProgressFromCourse(
-            userId: user.uid,
-            courseId: id,
-            date: start,
-            deltaSeconds: secs,
-          ),
-        );
-      }
-    }
+    await _saveRun(id, start, end, 'pomodoro');
   }
 
   DateTime _pomodoroPhaseFinishAt(String id) {
     final start = pomodoroPhaseStart[id];
-    if (start == null) return DateTime.now();
+    if (start == null) return _now();
     final elapsed = pomodoroPhaseElapsed[id] ?? Duration.zero;
     final total = _pomodoroPhaseDuration(id);
     final remaining = total - elapsed;
@@ -1611,7 +1395,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _tickPomodoros() async {
-    final now = DateTime.now();
+    final now = _now();
     final ids = pomodoroRunning.entries
         .where((e) => e.value == true)
         .map((e) => e.key)
@@ -1635,7 +1419,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _catchUpPomodoros() async {
-    final now = DateTime.now();
+    final now = _now();
     for (final id in pomodoroRunning.keys.toList()) {
       while (pomodoroRunning[id] == true && pomodoroPaused[id] != true) {
         final finishAt = _pomodoroPhaseFinishAt(id);
@@ -1693,12 +1477,8 @@ class AppState extends ChangeNotifier {
   Future<void> _scheduleTimerNotification(String id) async {
     final start = timerStart[id];
     if (start == null) return;
-    final prefs = await SharedPreferences.getInstance();
-    final planned = prefs.getInt('timer_planned_$id');
-    final secs = (planned != null && planned > 0) ? planned : kMaxSecs;
-    if (secs <= 0) return;
-    final fireAt = start.add(Duration(seconds: secs));
-    if (!fireAt.isAfter(DateTime.now())) return;
+    final fireAt = start.add(Duration(seconds: await _timerLimit(id)));
+    if (!fireAt.isAfter(_now())) return;
     final name = _courseNameForMessages(id);
     await Notifs.scheduleOnce(
       id: sessionNotificationId('timer', id),
@@ -1717,7 +1497,7 @@ class AppState extends ChangeNotifier {
     final start = stopwatchStart[id];
     if (start == null) return;
     final fireAt = start.add(const Duration(seconds: kMaxSecs));
-    if (!fireAt.isAfter(DateTime.now())) return;
+    if (!fireAt.isAfter(_now())) return;
     final name = _courseNameForMessages(id);
     await Notifs.scheduleOnce(
       id: sessionNotificationId('stopwatch', id),
@@ -1760,7 +1540,7 @@ class AppState extends ChangeNotifier {
       final dailyGoal = (weeklyGoalSecs / 7).round().clamp(1, 1 << 31);
       final elapsed = todaySecondsFor(courseId);
       if (elapsed < dailyGoal) return;
-      final token = _dateKey(DateTime.now());
+      final token = _dateKey(_now());
       if (!await _markProgressCelebrated('day', courseId, token)) return;
       await Notifs.showImmediate(
         id: sessionNotificationId('progress_day', courseId),
@@ -1797,7 +1577,7 @@ class AppState extends ChangeNotifier {
   }
 
   (DateTime, DateTime) _currentWeekBounds() {
-    final now = DateTime.now();
+    final now = _now();
     final midnight = DateTime(now.year, now.month, now.day);
     final offset = (_progressWeekOffset(midnight));
     final start = midnight.addDays(-offset);
@@ -1893,13 +1673,8 @@ class AppState extends ChangeNotifier {
     if (activeKind == 'timer' &&
         activeStart != null &&
         activeCourseId != null) {
-      final prefs = await SharedPreferences.getInstance();
-      final plannedSeconds = prefs.getInt('timer_planned_$activeCourseId') ?? 0;
-      if (plannedSeconds > 0) {
-        activeExpectedEnd = activeStart.add(Duration(seconds: plannedSeconds));
-      } else {
-        activeExpectedEnd = activeStart.add(const Duration(hours: 3));
-      }
+      final limit = await _timerLimit(activeCourseId);
+      activeExpectedEnd = activeStart.add(Duration(seconds: limit));
     }
 
     await Storage.saveActiveSession({
@@ -1991,75 +1766,23 @@ class AppState extends ChangeNotifier {
     final remoteOnboardingCompleted =
         data['onboardingCompleted'] == true || data['profileComplete'] == true;
 
-    Future<void> setString(
-      String? value,
-      String? current,
-      Future<void> Function(String?) setter,
-      void Function(String?) assign,
-    ) async {
-      final normalized = value?.trim();
-      if (normalized != null &&
-          normalized.isNotEmpty &&
-          normalized != (current?.trim())) {
-        assign(normalized);
-        await setter(normalized);
-        changed = true;
-      }
+    final db = LocalDatabase.instance;
+    if (await takeRemoteProfileTexts(db, data)) {
+      final doc = db.ensureUserDoc();
+      profileName = doc.profileName;
+      major = doc.major;
+      profileContact = doc.profileContact;
+      profileGoal = doc.profileGoal;
+      changed = true;
     }
 
-    await setString(
-      data['profileName'] as String?,
-      profileName,
-      Storage.setProfileName,
-      (v) => profileName = v,
-    );
-
-    final syncedProfileName = profileName?.trim() ?? '';
-    if (syncedProfileName.isNotEmpty) {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user != null && user.displayName != syncedProfileName) {
-        try {
-          await user.updateDisplayName(syncedProfileName);
-        } catch (_) {}
-      }
-
-      final remoteDisplayName = (data['displayName'] as String?)?.trim();
-      if (user != null && remoteDisplayName != syncedProfileName) {
-        try {
-          await FirebaseFirestore.instance
-              .collection('users')
-              .doc(user.uid)
-              .set({
-                'displayName': syncedProfileName,
-                'profileName': syncedProfileName,
-                'updatedAt': FieldValue.serverTimestamp(),
-              }, SetOptions(merge: true));
-        } catch (_) {}
-      }
+    // a name that still waits to be sent goes out with the sync
+    final name = profileName?.trim() ?? '';
+    if (name.isNotEmpty && (data['profileName'] as String?)?.trim() == name) {
+      await _alignName(name, data['displayName'] as String?);
     }
 
-    await setString(
-      data['profileGoal'] as String?,
-      profileGoal,
-      Storage.setProfileGoal,
-      (v) => profileGoal = v,
-    );
-
-    await setString(
-      data['major'] as String?,
-      major,
-      Storage.setMajor,
-      (v) => major = v,
-    );
-
-    await setString(
-      data['profileContact'] as String?,
-      profileContact,
-      Storage.setProfileContact,
-      (v) => profileContact = v,
-    );
-
-    final localDirty = LocalDatabase.instance.userDocOrNull?.dirty == true;
+    final localDirty = db.userDocOrNull?.dirty == true;
     final remoteAvatarIndex =
         (data['profileAvatarIndex'] as num?)?.toInt() ??
         (data['avatarIndex'] as num?)?.toInt();
@@ -2293,59 +2016,9 @@ class AppState extends ChangeNotifier {
       );
     }
     if (!end.isAfter(start)) return;
-    await _addSessionSplitAcrossMidnight(
-      courseId: courseId,
-      startLocal: start,
-      endLocal: end,
-      kind: 'manual recording',
-    );
-
-    final totalSecs = end.difference(start).inSeconds;
-    if (totalSecs > 0) {
-      final minutes = totalSecs ~/ 60;
-      if (minutes > 0) {
-        courseMinutes[courseId] = (courseMinutes[courseId] ?? 0) + minutes;
-        await Storage.saveCourseMinutes(courseMinutes);
-      }
-
-      refreshDay();
-      final todayOverlap = _secondsOverlapToday(start, end);
-      if (todayOverlap > 0) {
-        _todayByCourseSeconds[courseId] =
-            (_todayByCourseSeconds[courseId] ?? 0) + todayOverlap;
-        await _saveDailyState();
-      }
-    }
-
+    await _saveRun(courseId, start, end, 'manual recording');
     _triggerSync();
     notifyListeners();
-    unawaited(_maybeCelebrateProgress(courseId));
-
-    // sync to habits
-    if (_habitService != null) {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user != null) {
-        // recalculate time habits
-        unawaited(
-          _habitService!.syncTimeHabitsForCourse(
-            user.uid,
-            courseId,
-            start,
-            knownDelta: totalSecs.toDouble(),
-          ),
-        );
-
-        // legacy update for yes/no completion
-        unawaited(
-          _habitService!.updateHabitProgressFromCourse(
-            userId: user.uid,
-            courseId: courseId,
-            date: start,
-            deltaSeconds: totalSecs,
-          ),
-        );
-      }
-    }
   }
 
   Future<void> deleteSession({
@@ -2369,39 +2042,13 @@ class AppState extends ChangeNotifier {
         courseMinutes[courseId] = updated <= 0 ? 0 : updated;
         await Storage.saveCourseMinutes(courseMinutes);
       }
-
-      final todayOverlap = _secondsOverlapToday(startLocal, endLocal);
-      if (todayOverlap > 0) {
-        final updated = (_todayByCourseSeconds[courseId] ?? 0) - todayOverlap;
-        _todayByCourseSeconds[courseId] = updated <= 0 ? 0 : updated;
-        await _saveDailyState();
-      }
     }
 
-    final user = _habitService == null
-        ? null
-        : FirebaseAuth.instance.currentUser;
-    if (user != null && _habitService != null) {
-      // time habits, recalculate from remaining sessions
-      unawaited(
-        _habitService!.syncTimeHabitsForCourse(
-          user.uid,
-          courseId,
-          startLocal,
-          knownDelta: -duration.toDouble(),
-        ),
-      );
-      // yes/no habits, revert auto-completion if needed
-      unawaited(
-        _habitService!.checkAndRevertHabitCompletion(
-          user.uid,
-          courseId,
-          startLocal,
-        ),
-      );
-    }
-
-    _updateStreak();
+    await _countDays(
+      courseId,
+      splitByDay(startLocal, endLocal),
+      isRemoved: true,
+    );
     _triggerSync();
     notifyListeners();
   }

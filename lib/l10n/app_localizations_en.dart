@@ -138,11 +138,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportToCalendar => 'Export to calendar';
 
   @override
-  String exportWillStartIn(int seconds) {
-    return 'Export will start in $seconds seconds';
-  }
-
-  @override
   String get allCourses => 'All courses';
 
   @override
@@ -984,7 +979,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get displayNameInvalidChars =>
-      'Display name can contain only letters and numbers.';
+      'Display name can contain only letters, numbers, hyphens and apostrophes.';
 
   @override
   String get min8Chars => 'Minimum 8 characters.';
@@ -1829,6 +1824,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadingProfileFailed => 'Could not load your profile.';
+
+  @override
+  String get authSignedOutElsewhere =>
+      'You were signed out because your account is now used on another device.';
 
   @override
   String get authSessionExpired => 'Your sign-in has expired. Sign in again.';

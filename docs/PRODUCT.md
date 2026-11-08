@@ -86,8 +86,9 @@ Hidden for now: nothing in the app opens it or loads it. When shown:
 The tab is one screen: a strip of days, and under it the habits due on the chosen day. A habit is
 yes or no, a count or a time, with a goal of at least, less than or exactly an amount. It repeats
 every day, on chosen days of a week, month or year, a number of times per period, or in a cycle
-of work and rest days, between a start date and an optional end date. A yes or no or time habit
-can follow courses, so studying them counts for it.
+of work and rest days, between a start date and an optional end date. A month shorter than its
+goal is met by every day of it. A yes or no or time habit can follow courses, so studying them
+counts for it.
 
 - The ring marks a habit or opens its amounts. A swipe to the right finishes it, one to the left
   takes it back. Days to come take no marks.
@@ -99,7 +100,8 @@ can follow courses, so studying them counts for it.
   habit shows, moves by dragging and can be removed, and habits that an older
   version archived are listed below with Restore. Those also show when there is no other. On a day with nothing due, holding
   the empty page edits the list.
-- Time studied in a connected course stays counted, whatever total is set.
+- Time studied in a connected course stays counted, whatever total is set. It counts for the day it
+  was studied on, and a session over midnight gives each day its part.
 - Deleting a habit asks first and cannot be taken back. A new habit that is not due today says its
   first day.
 - A habit is created in steps: name and category, tracking, frequency, dates. A category of one's
@@ -149,7 +151,10 @@ leaderboards; see [Who can see what](#who-can-see-what) for what hiding covers.
 - Three modes: stopwatch, countdown timer, and Pomodoro with work and break pings, started
   from the pop-up of the course. A Pomodoro stops by itself after four rounds and the long break
   of 15 minutes.
-- Sessions save automatically; a stopwatch stops itself after three hours.
+- Sessions save automatically; a stopwatch stops itself after three hours. A session ends by itself
+  whichever tab is first or hidden. None is saved longer than three hours, and a timer or a
+  round not longer than planned, however late it is stopped.
+- Time counts for the day it was studied on, also when the session is closed on a later day.
 - A running session shows a bar on Home and Study, plus an iOS Live Activity or a recording
   notification with elapsed time.
 
@@ -339,6 +344,9 @@ text field keeps only the field being typed in and one action.
 
 - **Sign-up:** email and password, then a 6-digit code sent to that email, then profile setup.
   An unverified account stays on the code screen.
+- **Profile setup:** the name from sign-up is filled in, one button generates another character, major
+  and contact can stay empty, and an icon in the upper right corner signs out. An account that left it
+  in the middle sees it again at the next start. An account made with an older version never does.
 - **Password reset:** email, 6-digit code, new password, all in the app. A reset signs out the
   account's other sessions once their current token expires (up to an hour).
 - **One device at a time:** signing in on another device signs this one out. A device that

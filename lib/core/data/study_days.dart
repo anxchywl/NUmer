@@ -6,6 +6,21 @@ import 'entities.dart';
 DateTime _localTime(int utcMs) =>
     DateTime.fromMillisecondsSinceEpoch(utcMs, isUtc: true).toLocal();
 
+typedef DayPart = ({DateTime start, DateTime end});
+
+// the time cut at each local midnight it crosses
+List<DayPart> splitByDay(DateTime start, DateTime end) {
+  final parts = <DayPart>[];
+  var from = start.toLocal();
+  while (from.isBefore(end)) {
+    final midnight = from.addDays(1);
+    final to = end.isBefore(midnight) ? end : midnight;
+    parts.add((start: from, end: to));
+    from = to;
+  }
+  return parts;
+}
+
 // a session counts whole for the local day it started on
 Map<DateTime, int> dailyMinuteTotals(
   Iterable<LocalSession> sessions,

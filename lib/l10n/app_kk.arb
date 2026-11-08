@@ -42,14 +42,6 @@
   "yes": "Иә",
   "no": "Жоқ",
   "exportToCalendar": "Күнтізбеге экспорттау",
-  "exportWillStartIn": "Экспорт {seconds} секундтан кейін басталады",
-  "@exportWillStartIn": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
   "allCourses": "Барлық курстар",
   "courseFallback": "Курс",
   "export": "Экспорттау",
@@ -437,7 +429,7 @@
   "displayNameLength": "Көрсетілетін ат кемінде 2 таңба болуы керек.",
   "passwordLength": "Құпиясөз кемінде 8 таңба болуы керек.",
   "passwordInvalidChars": "Тек A–Z, a–z, 0–9 және рұқсат етілген белгілерге қолдау көрсетіледі.",
-  "displayNameInvalidChars": "Көрсетілетін ат тек әріптер мен сандардан тұруы мүмкін.",
+  "displayNameInvalidChars": "Көрсетілетін ат тек әріптерден, сандардан, дефис пен апострофтан тұруы мүмкін.",
   "min8Chars": "Кемінде 8 таңба.",
   "loadingProfile": "Профиль жүктелуде",
   "loggingOut": "Аккаунттан шығу...",
@@ -993,6 +985,7 @@
   "authVerificationCheckFailed": "Растауды тексеру мүмкін болмады. Қайталап көріңіз.",
   "authDataDownloadFailed": "Деректеріңізді жүктеу мүмкін болмады. Байланысты тексеріп, қайталап көріңіз.",
   "loadingProfileFailed": "Профильді жүктеу мүмкін болмады.",
+  "authSignedOutElsewhere": "Аккаунтқа басқа құрылғыдан кіргендіктен, бұл құрылғыдан шықтыңыз.",
   "authSessionExpired": "Кіру мерзімі өтті. Қайта кіріңіз.",
   "notificationsAskTitle": "Хабарландыруларды қосу керек пе?",
   "notificationsAskBody": "NUmer жазылып жатқан оқу сессиясын, брондаулар мен іс-шараларды және топтардан еске салуларды көрсетеді.",

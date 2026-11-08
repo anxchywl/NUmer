@@ -38,19 +38,11 @@ class _ExportFormState extends State<ExportForm> {
   // written for what is chosen now
   String? _file;
   bool _isWriting = false;
-  int _wait = 0;
-  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
     _load();
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
   }
 
   Future<void> _load() async {
@@ -84,34 +76,13 @@ class _ExportFormState extends State<ExportForm> {
     Storage.setLastExportMonth(_month);
   }
 
-  void _start() {
-    final wait = ExportService.remainingCooldownSeconds;
-    if (wait == 0) {
-      unawaited(_export());
-      return;
-    }
-    setState(() => _wait = wait);
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      setState(() => _wait--);
-      if (_wait > 0) return;
-      timer.cancel();
-      unawaited(_export());
-    });
-  }
-
-  void _stop() {
-    _timer?.cancel();
-    setState(() => _wait = 0);
-  }
-
-  Future<void> _export() async {
+  Future<void> _export(BuildContext button) async {
     final l10n = AppLocalizations.of(context)!;
     final names = {
       for (final course in context.read<AppState>().courses)
         course.id: course.name,
     };
     final id = _courseId;
-    ExportService.markExportStarted();
     setState(() => _isWriting = true);
     try {
       final file = await ExportService.exportSessionsToCalendar(
@@ -124,9 +95,9 @@ class _ExportFormState extends State<ExportForm> {
         courseNames: names,
         studiedLabel: l10n.studiedLabel,
       );
-      if (!mounted) return;
+      if (!mounted || !button.mounted) return;
       setState(() => _file = file);
-      await _share();
+      await _share(button);
     } on Exception catch (error) {
       if (!mounted) return;
       showAppMessage(
@@ -139,49 +110,48 @@ class _ExportFormState extends State<ExportForm> {
     }
   }
 
-  Future<void> _share() =>
-      SharePlus.instance.share(ShareParams(files: [XFile(_file!)]));
+  Future<void> _share(BuildContext button) {
+    final box = button.findRenderObject()! as RenderBox;
+    return SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(_file!)],
+        // an ipad points the share menu at the button
+        sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final count = _count;
-    final isBusy = _isWriting || _wait > 0;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         NumerSheetBar(title: l10n.exportToCalendar, hasBack: false),
         const SizedBox(height: NumerSpace.md),
-        IgnorePointer(ignoring: isBusy, child: _courses(l10n)),
+        IgnorePointer(ignoring: _isWriting, child: _courses(l10n)),
         const SizedBox(height: NumerSpace.md),
-        _months(l10n, isBusy: isBusy),
+        _months(l10n),
         Text(
-          _wait > 0
-              ? l10n.exportWillStartIn(_wait)
-              : count == null
-              ? ''
-              : l10n.sessionsFound(count),
+          count == null ? '' : l10n.sessionsFound(count),
           textAlign: TextAlign.center,
           style: context.text.label,
         ),
         const SizedBox(height: NumerSpace.lg),
-        FilledButton(
-          onPressed: _wait > 0
-              ? _stop
-              : _isWriting || (count ?? 0) == 0
-              ? null
-              : _file == null
-              ? _start
-              : _share,
-          child: NumerButtonChild(
-            label: _wait > 0
-                ? l10n.cancel
-                : _file == null
-                ? l10n.export
-                : l10n.shareFile,
-            loading: _isWriting,
-            loadingHint: l10n.loadingHint,
+        Builder(
+          builder: (button) => FilledButton(
+            onPressed: _isWriting || (count ?? 0) == 0
+                ? null
+                : () => unawaited(
+                    _file == null ? _export(button) : _share(button),
+                  ),
+            child: NumerButtonChild(
+              label: _file == null ? l10n.export : l10n.shareFile,
+              loading: _isWriting,
+              loadingHint: l10n.loadingHint,
+            ),
           ),
         ),
       ],
@@ -209,12 +179,14 @@ class _ExportFormState extends State<ExportForm> {
     );
   }
 
-  Widget _months(AppLocalizations l10n, {required bool isBusy}) => Row(
+  Widget _months(AppLocalizations l10n) => Row(
     children: [
       StepButton(
         icon: Icons.chevron_left_rounded,
         label: l10n.previousMonth,
-        onTap: isBusy || !_month.isAfter(_firstMonth) ? null : () => _turn(-1),
+        onTap: _isWriting || !_month.isAfter(_firstMonth)
+            ? null
+            : () => _turn(-1),
       ),
       Expanded(
         child: Text(
@@ -226,7 +198,9 @@ class _ExportFormState extends State<ExportForm> {
       StepButton(
         icon: Icons.chevron_right_rounded,
         label: l10n.nextMonth,
-        onTap: isBusy || !_month.isBefore(_lastMonth) ? null : () => _turn(1),
+        onTap: _isWriting || !_month.isBefore(_lastMonth)
+            ? null
+            : () => _turn(1),
       ),
     ],
   );
