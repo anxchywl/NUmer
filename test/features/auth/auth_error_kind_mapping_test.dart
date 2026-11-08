@@ -23,10 +23,23 @@ void main() {
     expect(authErrorText(l10n, kind), l10n.emailInUseHint);
   });
 
+  test('a refused password and a missing connection say so', () {
+    for (final code in [
+      'invalid-credential',
+      'invalid-login-credentials',
+      'wrong-password',
+      'user-not-found',
+    ]) {
+      expect(authErrorKindFor(code), AuthErrorKind.wrongCredentials);
+    }
+    for (final locale in AppLocalizations.supportedLocales) {
+      final l10n = lookupAppLocalizations(locale);
+      final kind = authErrorKindFor('network-request-failed');
+      expect(authErrorText(l10n, kind), l10n.codeOffline);
+    }
+  });
+
   test('an unlisted code maps to the general failure', () {
-    expect(
-      authErrorKindFor('network-request-failed'),
-      AuthErrorKind.signInFailed,
-    );
+    expect(authErrorKindFor('internal-error'), AuthErrorKind.signInFailed);
   });
 }
