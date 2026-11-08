@@ -948,7 +948,13 @@ Settings.
 
 | Touch | When | Vibration |
 |---|---|---|
-| `tap` | a button, a row or a tab was pressed; `NumerPressable` and the Material buttons play it themselves | light |
+| `tap` | a word or a plain row was pressed | light |
+| `icon` | an icon button | light |
+| `button` | a filled button | light |
+| `card` | a widget, a panel or a card, `NumerPressStyle.tile` | light |
+| `tab` | a tab of the bar | light |
+| `nudge` | the nudge finger | light |
+| `close`, `open` | a pop-up was swiped or tapped away, a pop-up came | selection, light |
 | `pick` | another value, day or place, also while dragging | selection |
 | `on`, `off` | a switch, something taken back | light |
 | `lift`, `drop` | held until it came off, let go in its place | medium, light |
@@ -957,6 +963,8 @@ Settings.
 
 - One touch gives one answer: of all that is played in the same moment only the strongest is heard,
   and the table goes from weak to strong. An answer of the server may follow with its own `done`.
+- `NumerPressable`, the Material buttons and the pop-ups play the first seven kinds themselves. A
+  `NumerPressable` that looks like another kind names it with `touch`.
 - Errors, scrolling and pages that open by themselves are silent.
 - The ring switch and the system volume silence the sounds, they never stop music.
 

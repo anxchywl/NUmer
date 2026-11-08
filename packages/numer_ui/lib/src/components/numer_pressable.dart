@@ -4,13 +4,14 @@ import '../feedback/numer_feedback.dart';
 import '../tokens/numer_spring.dart';
 
 enum NumerPressStyle {
-  tile(0.98, 1),
-  control(0.96, 0.82);
+  tile(0.98, 1, NumerTouch.card),
+  control(0.96, 0.82, NumerTouch.tap);
 
-  const NumerPressStyle(this.scale, this.opacity);
+  const NumerPressStyle(this.scale, this.opacity, this.touch);
 
   final double scale;
   final double opacity;
+  final NumerTouch touch;
 }
 
 // shrinks a little under the finger and springs back, never tints the background
@@ -20,6 +21,7 @@ class NumerPressable extends StatefulWidget {
     required this.onTap,
     required this.child,
     this.style = NumerPressStyle.control,
+    this.touch,
     this.semanticLabel,
     this.selected,
     this.behavior = HitTestBehavior.opaque,
@@ -28,6 +30,9 @@ class NumerPressable extends StatefulWidget {
   final VoidCallback? onTap;
   final Widget child;
   final NumerPressStyle style;
+
+  // what it answers with, null for that of its style
+  final NumerTouch? touch;
 
   // replaces the labels of the child
   final String? semanticLabel;
@@ -78,7 +83,7 @@ class _NumerPressableState extends State<NumerPressable>
   }
 
   void _tap() {
-    NumerFeedback.play(NumerTouch.tap);
+    NumerFeedback.play(widget.touch ?? widget.style.touch);
     widget.onTap?.call();
   }
 

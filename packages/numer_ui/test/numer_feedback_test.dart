@@ -21,12 +21,17 @@ void main() {
     ),
   );
 
-  testWidgets('every kind of button plays one tap', (tester) async {
+  testWidgets('every kind of control plays its own touch once', (tester) async {
     await pump(
       tester,
       Column(
         children: [
           NumerPressable(onTap: () {}, child: const Text('own')),
+          NumerPressable(
+            onTap: () {},
+            style: NumerPressStyle.tile,
+            child: const Text('card'),
+          ),
           FilledButton(onPressed: () {}, child: const Text('filled')),
           TextButton(onPressed: () {}, child: const Text('text')),
           IconButton(onPressed: () {}, icon: const Text('icon')),
@@ -34,11 +39,18 @@ void main() {
         ],
       ),
     );
-    for (final label in ['own', 'filled', 'text', 'icon']) {
+    const touches = {
+      'own': NumerTouch.tap,
+      'card': NumerTouch.card,
+      'filled': NumerTouch.button,
+      'text': NumerTouch.tap,
+      'icon': NumerTouch.icon,
+    };
+    for (final MapEntry(key: label, value: touch) in touches.entries) {
       played.clear();
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
-      expect(played, [NumerTouch.tap], reason: label);
+      expect(played, [touch], reason: label);
     }
     played.clear();
     await tester.tap(find.text('disabled'));
@@ -57,6 +69,44 @@ void main() {
     await tester.tap(find.text('check'));
     await tester.pumpAndSettle();
     expect(played, [NumerTouch.done]);
+  });
+
+  testWidgets('a pop-up answers when it comes and when it is sent away', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      Builder(
+        builder: (context) => FilledButton(
+          onPressed: () => showNumerSheet<void>(
+            context,
+            title: 'Sheet',
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('leave'),
+            ),
+          ),
+          child: const Text('show'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('show'));
+    await tester.pumpAndSettle();
+    expect(played, [NumerTouch.open]);
+    played.clear();
+    await tester.tap(find.text('leave'));
+    await tester.pumpAndSettle();
+    expect(played, [NumerTouch.tap]);
+
+    await tester.tap(find.text('show'));
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 450)),
+    );
+    played.clear();
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+    expect(played, [NumerTouch.close]);
   });
 
   testWidgets('a scroll that starts on a button plays nothing', (tester) async {

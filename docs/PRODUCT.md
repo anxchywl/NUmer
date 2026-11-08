@@ -305,8 +305,9 @@ that open pop-ups, and under them delete account and the app version:
 
 - Profile, behind the avatar: name, major, contact, study goal and the avatar. One button generates
   a new character; a new account starts with one. An icon or colour chosen earlier stays until then.
-- Sounds and vibration: buttons, choosers, switches, dragging and finished actions answer with a short
-  quiet sound and a vibration, each can be turned off for the device.
+- Sounds and vibration: buttons, icons, cards, tabs, pop-ups, choosers, switches, dragging and
+  finished actions each answer with a short quiet sound of their own and a vibration, both can be turned
+  off for the device.
 - Appearance: light, system or dark, and the accent, one of twelve or any colour. Texts and buttons
   stay readable with every colour. Avatar animations can be turned off for the device. Accent colours saved by hand in an older version stay in the
   list; new ones are not saved by name.

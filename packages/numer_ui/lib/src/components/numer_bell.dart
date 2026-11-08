@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../feedback/numer_feedback.dart';
 import 'numer_pressable.dart';
 
 const double _target = 48;
@@ -57,6 +58,7 @@ class _NumerBellState extends State<NumerBell>
       message: widget.label,
       excludeFromSemantics: true,
       child: NumerPressable(
+        touch: NumerTouch.icon,
         onTap: onChanged == null ? null : () => onChanged(!widget.isOn),
         semanticLabel: widget.label,
         selected: widget.isOn,

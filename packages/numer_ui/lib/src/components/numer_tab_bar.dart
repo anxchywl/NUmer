@@ -2,6 +2,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
+import '../feedback/numer_feedback.dart';
 import '../tokens/numer_motion.dart';
 import '../tokens/numer_space.dart';
 import '../tokens/numer_text.dart';
@@ -102,6 +103,7 @@ class NumerTabBar extends StatelessWidget {
           for (final (index, item) in items.indexed)
             Expanded(
               child: NumerPressable(
+                touch: NumerTouch.tab,
                 semanticLabel: item.label,
                 selected: index == currentIndex,
                 onTap: () => onTap(index),

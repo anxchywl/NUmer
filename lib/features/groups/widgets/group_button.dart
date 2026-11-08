@@ -48,6 +48,7 @@ class GroupButton extends StatelessWidget {
         : scheme.primaryContainer.withValues(alpha: isOff ? 0.38 : 1);
     final style = isTonal ? context.text.itemStrong : context.text.action;
     return NumerPressable(
+      touch: NumerTouch.button,
       onTap: isLoading || isDone ? null : onTap,
       semanticLabel: isLoading ? null : semanticLabel,
       child: ConstrainedBox(

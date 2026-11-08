@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../feedback/numer_feedback.dart';
 import '../tokens/numer_radius.dart';
 import '../tokens/numer_space.dart';
 import '../tokens/numer_text.dart';
@@ -61,7 +63,8 @@ Future<T?> showNumerCappedSheet<T>({
   ShapeBorder? shape,
 }) {
   assert(!isPageColoured || (backgroundColor == null && !showDragHandle));
-  return showModalBottomSheet<T>(
+  NumerFeedback.play(NumerTouch.open);
+  final sheet = showModalBottomSheet<T>(
     context: context,
     useRootNavigator: useRootNavigator,
     isScrollControlled: true,
@@ -84,6 +87,8 @@ Future<T?> showNumerCappedSheet<T>({
       );
     },
   );
+  unawaited(sheet.whenComplete(NumerFeedback.playClose));
+  return sheet;
 }
 
 class _SheetCap extends StatelessWidget {

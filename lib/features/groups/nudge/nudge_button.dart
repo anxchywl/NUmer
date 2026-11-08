@@ -112,6 +112,7 @@ class _NudgeButtonState extends State<NudgeButton>
     final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
     return NumerPressable(
+      touch: NumerTouch.nudge,
       onTap: widget.onTap == null ? null : _tap,
       semanticLabel: widget.nudged
           ? l10n.homeNudged(widget.name)

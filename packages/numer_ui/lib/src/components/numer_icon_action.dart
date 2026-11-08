@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../feedback/numer_feedback.dart';
 import 'numer_pressable.dart';
 
 const double _target = 48;
@@ -23,6 +24,7 @@ class NumerIconAction extends StatelessWidget {
       message: tooltip,
       excludeFromSemantics: true,
       child: NumerPressable(
+        touch: NumerTouch.icon,
         onTap: onPressed,
         semanticLabel: tooltip,
         child: SizedBox.square(

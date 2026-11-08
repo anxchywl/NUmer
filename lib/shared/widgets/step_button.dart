@@ -23,6 +23,7 @@ class StepButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return NumerPressable(
+      touch: NumerTouch.icon,
       onTap: onTap,
       semanticLabel: label,
       child: SizedBox.square(

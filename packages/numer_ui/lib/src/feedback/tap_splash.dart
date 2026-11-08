@@ -8,10 +8,15 @@ class TapSplash extends InteractiveInkFeature {
     required super.controller,
     required super.referenceBox,
     required super.color,
+    required this.touch,
     super.onRemoved,
   });
 
-  static const InteractiveInkFeatureFactory factory = _TapSplashFactory();
+  static const InteractiveInkFeatureFactory factory = TapSplashFactory(
+    NumerTouch.tap,
+  );
+
+  final NumerTouch touch;
 
   @override
   void paintFeature(Canvas canvas, Matrix4 transform) {}
@@ -19,12 +24,14 @@ class TapSplash extends InteractiveInkFeature {
   @override
   void confirm() {
     super.confirm();
-    NumerFeedback.play(NumerTouch.tap);
+    NumerFeedback.play(touch);
   }
 }
 
-class _TapSplashFactory extends InteractiveInkFeatureFactory {
-  const _TapSplashFactory();
+class TapSplashFactory extends InteractiveInkFeatureFactory {
+  const TapSplashFactory(this.touch);
+
+  final NumerTouch touch;
 
   @override
   InteractiveInkFeature create({
@@ -43,6 +50,7 @@ class _TapSplashFactory extends InteractiveInkFeatureFactory {
     controller: controller,
     referenceBox: referenceBox,
     color: color,
+    touch: touch,
     onRemoved: onRemoved,
   );
 }

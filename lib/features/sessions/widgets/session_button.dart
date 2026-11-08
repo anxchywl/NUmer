@@ -26,6 +26,7 @@ class SessionButton extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final color = solid ? scheme.onPrimaryContainer : scheme.onSurface;
     return NumerPressable(
+      touch: NumerTouch.button,
       onTap: onTap,
       child: AnimatedOpacity(
         duration: NumerMotion.fast,
