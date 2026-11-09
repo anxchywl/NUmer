@@ -256,6 +256,86 @@ void main() {
     expect(reminders.kept, isEmpty);
   });
 
+  group('campus reminders on again', () {
+    final event = _eventAt(DateTime(2026, 12, 1, 15));
+
+    setUp(() async {
+      await reminders.set(event);
+      remindersOn = false;
+      await store.cancelRemindersForModules('u1', {'events'});
+      scheduled.clear();
+      cancelled.clear();
+      remindersOn = true;
+    });
+
+    test('bring back the reminders of an event ahead', () async {
+      final before = store.upcoming('u1').single.toJson();
+      await reminders.remindAgain();
+
+      expect(
+        {for (final one in scheduled) one.at},
+        {
+          DateTime(2026, 11, 30, 18),
+          DateTime(2026, 12, 1, 9),
+          DateTime(2026, 12, 1, 14),
+        },
+      );
+      expect(scheduled.first.title, event.title);
+      expect(scheduled.first.payload!.args, {
+        'eventToken': 'public-token',
+        'uid': 'u1',
+      });
+      expect(store.upcoming('u1').single.toJson(), before);
+    });
+
+    test('leave out a cancelled event', () async {
+      await reminders.markCancelled(_eventId);
+      await reminders.remindAgain();
+      expect(scheduled, isEmpty);
+    });
+
+    test('leave out an event that has passed', () async {
+      await reminders.clear(_eventId);
+      await reminders.set(_eventAt(DateTime(2026, 11, 27, 15)));
+      await reminders.remindAgain();
+      expect(scheduled, isEmpty);
+    });
+
+    test('remind of an event kept without a token', () async {
+      final item = store.upcoming('u1').single;
+      await store.put(
+        'u1',
+        UpcomingItem(
+          id: item.id,
+          moduleId: item.moduleId,
+          kind: item.kind,
+          title: item.title,
+          startsAt: item.startsAt,
+          route: item.route,
+        ),
+      );
+      await reminders.remindAgain();
+      expect(scheduled, hasLength(3));
+      expect(scheduled.first.payload!.args, {'uid': 'u1'});
+    });
+
+    test('leave none behind when switched off meanwhile', () async {
+      scheduling = Completer<void>();
+      final pending = reminders.remindAgain();
+      await pumpEventQueue();
+      remindersOn = false;
+      scheduling!.complete();
+      await pending;
+      expect(cancelled, _ids);
+    });
+
+    test('do nothing for another account', () async {
+      current = false;
+      await reminders.remindAgain();
+      expect(scheduled, isEmpty);
+    });
+  });
+
   test('isSet reflects changes made directly in the store', () async {
     await reminders.set(_eventIn(const Duration(minutes: 30)));
     await store.clear('u1');

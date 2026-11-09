@@ -44,7 +44,8 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
   })
   scheduleReminder;
 
-  final _pending = <int, Future<void>>{};
+  // shared, the settings remind again while events stands open
+  static final _pending = <int, Future<void>>{};
 
   static String _itemId(int eventId) => '$_moduleId:$eventId';
 
@@ -75,7 +76,7 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
 
   @override
   Future<void> markCancelled(int eventId) =>
-      _change(eventId, () => _cancel(_itemId(eventId)));
+      _change(eventId, () => _cancel(eventId));
 
   @override
   Future<void> set(EventReminder reminder) =>
@@ -84,6 +85,16 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
   @override
   Future<void> clear(int eventId) =>
       _change(eventId, () => store.remove(uid, _itemId(eventId)));
+
+  // for events set earlier, whose reminders were switched off since
+  Future<void> remindAgain() async {
+    for (final eventId in kept.keys) {
+      await _change(eventId, () async {
+        final item = _stored(eventId);
+        if (item != null && !item.isCancelled) await _remind(item);
+      });
+    }
+  }
 
   // an event refresh and a tap can change the same platform notification
   Future<void> _change(int eventId, Future<void> Function() change) async {
@@ -99,44 +110,50 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
     }
   }
 
-  Future<void> _cancel(String id) async {
-    final item = store
-        .itemsOf(uid, _moduleId)
-        .where((item) => item.id == id)
-        .firstOrNull;
+  UpcomingItem? _stored(int eventId) => store
+      .itemsOf(uid, _moduleId)
+      .where((item) => item.id == _itemId(eventId))
+      .firstOrNull;
+
+  Future<void> _cancel(int eventId) async {
+    final item = _stored(eventId);
     if (item == null) return;
     await store.put(uid, item.cancelled());
-    await store.cancelReminder(id);
+    await store.cancelReminder(item.id);
   }
 
   Future<void> _keep(EventReminder reminder) async {
-    final id = _itemId(reminder.eventId);
-    final start = reminder.startsAt.toLocal();
     final wasSet = isSet(reminder.eventId);
-    await store.put(
-      uid,
-      UpcomingItem(
-        id: id,
-        moduleId: _moduleId,
-        kind: UpcomingKind.eventReminder,
-        title: reminder.title,
-        startsAt: start,
-        route: '/module/events',
-        moduleItem: reminder.publicToken,
-      ),
+    final item = UpcomingItem(
+      id: _itemId(reminder.eventId),
+      moduleId: _moduleId,
+      kind: UpcomingKind.eventReminder,
+      title: reminder.title,
+      startsAt: reminder.startsAt.toLocal(),
+      route: '/module/events',
+      moduleItem: reminder.publicToken,
     );
-    if (!isSet(reminder.eventId) || !remindersOn()) return;
+    await store.put(uid, item);
+    if (!_isWanted(item) || !remindersOn()) return;
 
     // an earlier start may have left some that no longer fit
-    if (wasSet) await store.cancelReminder(id);
+    if (wasSet) await store.cancelReminder(item.id);
+    await _remind(item);
+  }
+
+  bool _isWanted(UpcomingItem item) =>
+      isAccountCurrent() && store.contains(uid, item.id);
+
+  Future<void> _remind(UpcomingItem item) async {
+    final start = item.startsAt.toLocal();
     try {
       for (final (slot, at) in _times(start).indexed) {
-        if (at.isAfter(now())) await _schedule(reminder, start, slot, at);
+        if (at.isAfter(now())) await _schedule(item, start, slot, at);
       }
     } finally {
       // sign out or a settings change can cancel before scheduling finishes
-      if (!isSet(reminder.eventId) || !remindersOn()) {
-        await store.cancelReminder(id);
+      if (!_isWanted(item) || !remindersOn()) {
+        await store.cancelReminder(item.id);
       }
     }
   }
@@ -152,21 +169,21 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
   }
 
   Future<void> _schedule(
-    EventReminder reminder,
+    UpcomingItem item,
     DateTime start,
     int slot,
     DateTime at,
   ) {
     final time = DateFormat.Hm(l10n.localeName).format(start);
     return scheduleReminder(
-      id: UpcomingStore.notificationIdOf(_itemId(reminder.eventId), slot),
-      title: reminder.title,
+      id: UpcomingStore.notificationIdOf(item.id, slot),
+      title: item.title,
       body: at.day == start.day
-          ? l10n.eventsReminderBody(reminder.title, time)
-          : l10n.eventsReminderBodyTomorrow(reminder.title, time),
+          ? l10n.eventsReminderBody(item.title, time)
+          : l10n.eventsReminderBodyTomorrow(item.title, time),
       whenLocal: at,
       payload: NotificationPayload(moduleRoute(_moduleId), {
-        'eventToken': reminder.publicToken,
+        'eventToken': ?item.moduleItem,
         'uid': uid,
       }),
     );

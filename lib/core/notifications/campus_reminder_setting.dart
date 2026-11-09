@@ -6,12 +6,20 @@ import 'package:numer_app/core/upcoming/upcoming_store.dart';
 // the weekly reminder that piano room booking opens, it is no item on home
 const pianoOpeningReminder = 'clavis:opening';
 
+// schedules again what the modules keep, isOn turns false when it is switched off meanwhile
+typedef RemindAgain = Future<void> Function(String uid, bool Function() isOn);
+
 class CampusReminderSetting extends ChangeNotifier {
-  CampusReminderSetting(this._prefs, {required UpcomingStore upcoming})
-    : _upcoming = upcoming;
+  CampusReminderSetting(
+    this._prefs, {
+    required UpcomingStore upcoming,
+    RemindAgain? remindAgain,
+  }) : _upcoming = upcoming,
+       _remindAgain = remindAgain;
 
   final SharedPreferences _prefs;
   final UpcomingStore _upcoming;
+  final RemindAgain? _remindAgain;
 
   static String _key(String uid) => 'notifications_campus_v1_$uid';
 
@@ -22,13 +30,12 @@ class CampusReminderSetting extends ChangeNotifier {
   Future<void> set(String uid, bool on) async {
     await _prefs.setBool(_key(uid), on);
     notifyListeners();
-    if (!on) {
-      await _upcoming.cancelRemindersForModules(uid, const {
-        'clavis',
-        'events',
-      });
-      await setPianoOpening(uid, false);
+    if (on) {
+      await _remindAgain?.call(uid, () => isOn(uid));
+      return;
     }
+    await _upcoming.cancelRemindersForModules(uid, const {'clavis', 'events'});
+    await setPianoOpening(uid, false);
   }
 
   bool isPianoOpeningOn(String uid) =>
