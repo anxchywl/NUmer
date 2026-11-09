@@ -201,6 +201,58 @@ void main() {
     expect(cancelled, _ids);
   });
 
+  test('a cancelled event keeps its row and loses its reminders', () async {
+    final event = _eventIn(const Duration(hours: 3));
+    await reminders.set(event);
+    await reminders.markCancelled(_eventId);
+
+    final item = store.upcoming('u1').single;
+    expect(item.isCancelled, isTrue);
+    expect(item.startsAt, event.startsAt);
+    expect(cancelled, _ids);
+    expect(reminders.kept[_eventId]!.isCancelled, isTrue);
+  });
+
+  test('an event that comes back is reminded of again', () async {
+    await reminders.set(_eventIn(const Duration(hours: 3)));
+    await reminders.markCancelled(_eventId);
+    scheduled.clear();
+    await reminders.set(_eventIn(const Duration(hours: 4)));
+
+    expect(store.upcoming('u1').single.isCancelled, isFalse);
+    expect(scheduled, hasLength(1));
+  });
+
+  test('an answer taken back meanwhile is not cancelled', () async {
+    await reminders.set(_eventIn(const Duration(hours: 3)));
+    unawaited(reminders.clear(_eventId));
+    await reminders.markCancelled(_eventId);
+
+    expect(store.upcoming('u1'), isEmpty);
+  });
+
+  test('kept lists the events of this account only', () async {
+    final event = _eventIn(const Duration(hours: 3));
+    await reminders.set(event);
+    await store.put(
+      'u1',
+      UpcomingItem(
+        id: 'clavis:7',
+        moduleId: 'clavis',
+        kind: UpcomingKind.pianoBooking,
+        title: 'Piano room',
+        startsAt: event.startsAt,
+        route: '/module/clavis',
+      ),
+    );
+    expect(reminders.kept.keys, [_eventId]);
+    expect(reminders.kept[_eventId]!.title, event.title);
+    expect(reminders.kept[_eventId]!.startsAt, event.startsAt);
+
+    current = false;
+    expect(reminders.kept, isEmpty);
+  });
+
   test('isSet reflects changes made directly in the store', () async {
     await reminders.set(_eventIn(const Duration(minutes: 30)));
     await store.clear('u1');

@@ -3844,6 +3844,12 @@ abstract class AppLocalizations {
   /// **'Event'**
   String get homeUpcomingEvent;
 
+  /// No description provided for @homeUpcomingCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get homeUpcomingCancelled;
+
   /// No description provided for @homeWeekTitle.
   ///
   /// In en, this message translates to:

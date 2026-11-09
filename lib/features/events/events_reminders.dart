@@ -10,6 +10,7 @@ import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
+const _moduleId = 'events';
 const _eveningHour = 18;
 const _morningHour = 9;
 const _lead = Duration(hours: 1);
@@ -45,7 +46,10 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
 
   final _pending = <int, Future<void>>{};
 
-  static String _itemId(int eventId) => 'events:$eventId';
+  static String _itemId(int eventId) => '$_moduleId:$eventId';
+
+  static int? _eventId(UpcomingItem item) =>
+      int.tryParse(item.id.split(':').last);
 
   @override
   void addListener(VoidCallback listener) => store.addListener(listener);
@@ -56,6 +60,21 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
   @override
   bool isSet(int eventId) =>
       isAccountCurrent() && store.contains(uid, _itemId(eventId));
+
+  @override
+  Map<int, KeptEvent> get kept => {
+    if (isAccountCurrent())
+      for (final item in store.itemsOf(uid, _moduleId))
+        ?_eventId(item): KeptEvent(
+          title: item.title,
+          startsAt: item.startsAt,
+          isCancelled: item.isCancelled,
+        ),
+  };
+
+  @override
+  Future<void> markCancelled(int eventId) =>
+      _change(eventId, () => _cancel(_itemId(eventId)));
 
   @override
   Future<void> set(EventReminder reminder) =>
@@ -79,6 +98,16 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
     }
   }
 
+  Future<void> _cancel(String id) async {
+    final item = store
+        .itemsOf(uid, _moduleId)
+        .where((item) => item.id == id)
+        .firstOrNull;
+    if (item == null) return;
+    await store.put(uid, item.cancelled());
+    await store.cancelReminder(id);
+  }
+
   Future<void> _keep(EventReminder reminder) async {
     final id = _itemId(reminder.eventId);
     final start = reminder.startsAt.toLocal();
@@ -87,7 +116,7 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
       uid,
       UpcomingItem(
         id: id,
-        moduleId: 'events',
+        moduleId: _moduleId,
         kind: UpcomingKind.eventReminder,
         title: reminder.title,
         startsAt: start,
@@ -134,7 +163,7 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
           ? l10n.eventsReminderBody(reminder.title, time)
           : l10n.eventsReminderBodyTomorrow(reminder.title, time),
       whenLocal: at,
-      payload: NotificationPayload(moduleRoute('events'), {
+      payload: NotificationPayload(moduleRoute(_moduleId), {
         'eventToken': reminder.publicToken,
         'uid': uid,
       }),

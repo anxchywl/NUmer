@@ -106,6 +106,26 @@ void main() {
     expect(find.text('Nothing planned this week'), findsOneWidget);
   });
 
+  testWidgets('a cancelled event says so until its start', (tester) async {
+    final event = _item(
+      'Jazz',
+      _now.add(const Duration(hours: 2)),
+      isEvent: true,
+    );
+    await store.put('u1', event);
+    for (final size in HomeWidgetSize.values) {
+      await store.put('u1', event);
+      await pump(tester, size: size);
+      expect(find.text('Event'), findsOneWidget);
+
+      await store.put('u1', event.cancelled());
+      await tester.pump();
+      expect(find.text('Jazz'), findsOneWidget);
+      expect(find.text('Event'), findsNothing);
+      expect(find.text('Cancelled'), findsOneWidget);
+    }
+  });
+
   testWidgets('names a day once and counts the rest', (tester) async {
     for (final (id, day, hour) in [
       ('a', 1, 9),

@@ -1199,6 +1199,7 @@
   "homeUpcomingSoon": "Скоро начнётся",
   "homeUpcomingBooking": "Бронь",
   "homeUpcomingEvent": "Событие",
+  "homeUpcomingCancelled": "Отменено",
   "homeWeekTitle": "Эта неделя",
   "homeWeekUp": "На {time} больше, чем неделю назад",
   "@homeWeekUp": {

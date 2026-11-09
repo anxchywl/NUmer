@@ -2164,6 +2164,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get homeUpcomingEvent => 'Іс-шара';
 
   @override
+  String get homeUpcomingCancelled => 'Болдырылмады';
+
+  @override
   String get homeWeekTitle => 'Осы апта';
 
   @override

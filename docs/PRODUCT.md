@@ -64,7 +64,8 @@ the server deploys that go with it ([status](numer2/STATUS.md),
 The next three piano bookings and events you go to, kept on this device, hidden while there are
 none. A row opens its module when that module is visible. Times are device-local, while the
 piano room itself shows Almaty time. A booking or answer made outside this device does not
-appear.
+appear. While Events is open, an event that moved gets its new time and title, and one that was
+cancelled or taken down says "Cancelled" until its start and reminds no more.
 
 ### News — `news`
 

@@ -40,6 +40,10 @@ class UpcomingStore extends ChangeNotifier {
       ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
   }
 
+  // past ones that are kept too
+  List<UpcomingItem> itemsOf(String uid, String moduleId) =>
+      _read(uid).where((item) => item.moduleId == moduleId).toList();
+
   // also finds a past one that is kept
   bool contains(String uid, String id) =>
       _read(uid).any((item) => item.id == id);
@@ -56,7 +60,9 @@ class UpcomingStore extends ChangeNotifier {
   bool _isKept(UpcomingItem item) {
     final now = _now();
     return !item.startsAt.isBefore(
-      item.kind.isKeptWhenPast ? now.subtract(_history) : now,
+      item.kind.isKeptWhenPast && !item.isCancelled
+          ? now.subtract(_history)
+          : now,
     );
   }
 

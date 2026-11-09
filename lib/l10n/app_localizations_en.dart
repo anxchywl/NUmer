@@ -2208,6 +2208,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeUpcomingEvent => 'Event';
 
   @override
+  String get homeUpcomingCancelled => 'Cancelled';
+
+  @override
   String get homeWeekTitle => 'This week';
 
   @override

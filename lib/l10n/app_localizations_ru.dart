@@ -2248,6 +2248,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeUpcomingEvent => 'Событие';
 
   @override
+  String get homeUpcomingCancelled => 'Отменено';
+
+  @override
   String get homeWeekTitle => 'Эта неделя';
 
   @override

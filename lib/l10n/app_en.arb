@@ -1268,6 +1268,7 @@
   "homeUpcomingSoon": "Starting soon",
   "homeUpcomingBooking": "Booking",
   "homeUpcomingEvent": "Event",
+  "homeUpcomingCancelled": "Cancelled",
   "homeWeekTitle": "This week",
   "homeWeekUp": "Up {time} on this time last week",
   "@homeWeekUp": {

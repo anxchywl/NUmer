@@ -1261,6 +1261,7 @@
   "homeUpcomingSoon": "Жақында басталады",
   "homeUpcomingBooking": "Бронь",
   "homeUpcomingEvent": "Іс-шара",
+  "homeUpcomingCancelled": "Болдырылмады",
   "homeWeekTitle": "Осы апта",
   "homeWeekUp": "Бір апта бұрынғыдан {time} артық",
   "@homeWeekUp": {
