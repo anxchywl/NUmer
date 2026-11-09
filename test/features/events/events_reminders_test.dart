@@ -94,6 +94,7 @@ void main() {
     expect(item.kind, UpcomingKind.eventReminder);
     expect(item.route, '/module/events');
     expect(item.title, event.title);
+    expect(item.moduleItem, 'public-token');
     expect(item.startsAt, event.startsAt);
     final notification = scheduled.single;
     expect(notification.id, UpcomingStore.notificationIdOf(_itemId));
@@ -208,6 +209,7 @@ void main() {
 
     final item = store.upcoming('u1').single;
     expect(item.isCancelled, isTrue);
+    expect(item.moduleItem, 'public-token');
     expect(item.startsAt, event.startsAt);
     expect(cancelled, _ids);
     expect(reminders.kept[_eventId]!.isCancelled, isTrue);
@@ -247,6 +249,7 @@ void main() {
     );
     expect(reminders.kept.keys, [_eventId]);
     expect(reminders.kept[_eventId]!.title, event.title);
+    expect(reminders.kept[_eventId]!.publicToken, 'public-token');
     expect(reminders.kept[_eventId]!.startsAt, event.startsAt);
 
     current = false;

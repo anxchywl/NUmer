@@ -19,6 +19,7 @@ class UpcomingItem {
     required this.title,
     required this.startsAt,
     required this.route,
+    this.moduleItem,
     this.isCancelled = false,
   });
 
@@ -28,6 +29,9 @@ class UpcomingItem {
   final String title;
   final DateTime startsAt;
   final String route;
+
+  // what the module shows for it, null for one stored before it was known
+  final String? moduleItem;
 
   // stays in its place until the start, without reminders
   final bool isCancelled;
@@ -39,6 +43,7 @@ class UpcomingItem {
     title: title,
     startsAt: startsAt,
     route: route,
+    moduleItem: moduleItem,
     isCancelled: true,
   );
 
@@ -61,6 +66,10 @@ class UpcomingItem {
         title: title,
         startsAt: DateTime.fromMillisecondsSinceEpoch(startsAt, isUtc: true),
         route: route,
+        moduleItem: switch (json['moduleItem']) {
+          final String item => item,
+          _ => null,
+        },
         isCancelled: json['isCancelled'] == true,
       );
     }
@@ -74,6 +83,7 @@ class UpcomingItem {
     'title': title,
     'startsAt': startsAt.millisecondsSinceEpoch,
     'route': route,
+    'moduleItem': ?moduleItem,
     if (isCancelled) 'isCancelled': true,
   };
 }

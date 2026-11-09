@@ -149,8 +149,8 @@ Rules for every module host:
   arrive after the module closed.
 - Home "Upcoming": write items to `UpcomingStore` and schedule each reminder under
   `UpcomingStore.notificationIdOf(item.id, slot)`, up to `reminderSlots` of them, which `remove`
-  and `clear` cancel. A row opens the visible module whose `id` equals the item's `moduleId`, and
-  is not tappable without one.
+  and `clear` cancel. A row opens the visible module whose `id` equals the item's `moduleId`, on
+  its `moduleItem` when it has one, and is not tappable without the module.
 - A campus module that schedules reminders checks `CampusReminderSetting.isOn(uid)` before
   scheduling, and adds its id to the cancel set in
   `lib/core/notifications/campus_reminder_setting.dart`. That file also keeps the weekly piano

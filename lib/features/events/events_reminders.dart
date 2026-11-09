@@ -68,6 +68,7 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
         ?_eventId(item): KeptEvent(
           title: item.title,
           startsAt: item.startsAt,
+          publicToken: item.moduleItem,
           isCancelled: item.isCancelled,
         ),
   };
@@ -121,6 +122,7 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
         title: reminder.title,
         startsAt: start,
         route: '/module/events',
+        moduleItem: reminder.publicToken,
       ),
     );
     if (!isSet(reminder.eventId) || !remindersOn()) return;

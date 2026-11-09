@@ -213,6 +213,22 @@ void main() {
     expect(store.contains('a', '2'), isTrue);
   });
 
+  test('an item stored before it knew its event is still read', () {
+    final json = <String, Object>{
+      'id': 'events:1',
+      'moduleId': 'events',
+      'kind': 'eventReminder',
+      'title': 'Concert',
+      'startsAt': _start.millisecondsSinceEpoch,
+      'route': '/module/events',
+    };
+    expect(UpcomingItem.fromJson(json)!.moduleItem, isNull);
+    expect(UpcomingItem.fromJson(json)!.toJson(), json);
+    final known = {...json, 'moduleItem': 'token-1'};
+    expect(UpcomingItem.fromJson(known)!.moduleItem, 'token-1');
+    expect(UpcomingItem.fromJson(known)!.toJson(), known);
+  });
+
   test('a cancelled event stays until its start and is not kept', () async {
     final event = UpcomingItem(
       id: '1',

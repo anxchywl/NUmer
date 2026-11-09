@@ -69,4 +69,32 @@ void main() {
     expect(opened, isFalse);
     expect(pushed, isEmpty);
   });
+
+  testWidgets('an item that knows its event opens that event', (tester) async {
+    for (final token in ['token-1', null]) {
+      String? opened = 'nothing';
+      await tester.pumpWidget(
+        Builder(
+          builder: (context) {
+            openUpcomingItem(
+              context,
+              UpcomingItem(
+                id: 'clavis:b1',
+                moduleId: 'clavis',
+                kind: UpcomingKind.eventReminder,
+                title: 'Concert',
+                startsAt: DateTime.utc(2100),
+                route: '/module/clavis',
+                moduleItem: token,
+              ),
+              [_module],
+              open: (_, _, {item}) => opened = item,
+            );
+            return const SizedBox();
+          },
+        ),
+      );
+      expect(opened, token);
+    }
+  });
 }
