@@ -1415,7 +1415,7 @@
   "homeExampleNames": "Аружан,Данияр,Мади,Зарина",
   "moduleClavisTitle": "Комната с пианино",
   "moduleClavisSubtitle": "Бронирование комнаты для занятий",
-  "clavisOpeningBody": "Запись на следующую неделю открыта.",
+  "clavisOpeningBody": "Запись на следующую неделю откроется через 5 минут.",
   "clavisReminderBodyTomorrow": "Бронь комнаты с пианино завтра в {time}.",
   "@clavisReminderBodyTomorrow": {
     "placeholders": {

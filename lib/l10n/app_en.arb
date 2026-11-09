@@ -1498,7 +1498,7 @@
   "homeExampleNames": "Aruzhan,Daniyar,Madi,Zarina",
   "moduleClavisTitle": "Piano room",
   "moduleClavisSubtitle": "Book the practice room",
-  "clavisOpeningBody": "Booking for next week is open.",
+  "clavisOpeningBody": "Booking for next week opens in 5 minutes.",
   "clavisReminderBodyTomorrow": "Your piano room booking is tomorrow at {time}.",
   "@clavisReminderBodyTomorrow": {
     "placeholders": {

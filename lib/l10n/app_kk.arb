@@ -1477,7 +1477,7 @@
   "homeExampleNames": "Аружан,Данияр,Мәди,Зарина",
   "moduleClavisTitle": "Фортепиано бөлмесі",
   "moduleClavisSubtitle": "Жаттығу бөлмесін брондау",
-  "clavisOpeningBody": "Келесі аптаға брондау ашылды.",
+  "clavisOpeningBody": "Келесі аптаға брондау 5 минуттан кейін ашылады.",
   "clavisReminderBodyTomorrow": "Фортепиано бөлмесін брондау ертең сағат {time}-да.",
   "@clavisReminderBodyTomorrow": {
     "placeholders": {

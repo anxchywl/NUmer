@@ -290,8 +290,8 @@ Shown when switched on for you.
   (normally two), and booked together within the weekly booking window. When one of two hours was
   just taken by someone else, the other one is still booked. A tap on your own hour releases it
   until ten minutes before the start.
-- A bell in the upper right corner reminds you every Sunday at 21:00 Almaty time that booking for
-  the next week is open, until you turn it off. Turning it on also turns campus reminders on.
+- A bell in the upper right corner reminds you every Sunday at 20:55 Almaty time that booking for
+  the next week opens in five minutes, until you turn it off. Turning it on also turns campus reminders on.
 - A booking appears in Upcoming. With campus reminders on, local notifications are scheduled
   for 18:00 the evening before and 30 minutes before the start, if those times are still ahead. Releasing the booking removes its
   Upcoming item and cancels them. Every loaded week puts right the bookings of that week: a missing

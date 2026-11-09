@@ -1,11 +1,23 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:piano_room_feature/piano_room_feature.dart';
 
 import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/core/notifications/notification_payload.dart';
 import 'package:numer_app/core/notifications/notifications.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
+
+const _lead = Duration(minutes: 5);
+
+// early enough to open the page before the booking starts
+DateTime nextOpeningRing(PianoRoomPolicy policy, DateTime now) {
+  DateTime ringOf(int days) => policy
+      .opensAt(policy.shiftDays(policy.mondayOf(now), days))
+      .subtract(_lead);
+  final ring = ringOf(7);
+  return ring.isAfter(now) ? ring : ringOf(14);
+}
 
 // the bell on the piano room page, it rings every week until it is turned off
 class ClavisOpeningReminder extends ValueNotifier<bool> {
@@ -15,7 +27,7 @@ class ClavisOpeningReminder extends ValueNotifier<bool> {
     required this.setting,
     required this.title,
     required this.body,
-    required this.firstOpening,
+    required this.firstRing,
     required this.askPermission,
     required this.reportError,
     this.schedule = Notifs.scheduleWeekly,
@@ -26,7 +38,7 @@ class ClavisOpeningReminder extends ValueNotifier<bool> {
   final CampusReminderSetting setting;
   final String title;
   final String body;
-  final DateTime Function() firstOpening;
+  final DateTime Function() firstRing;
   final Future<void> Function()? askPermission;
   final void Function(Object error, StackTrace stack) reportError;
   final Future<void> Function({
@@ -71,7 +83,7 @@ class ClavisOpeningReminder extends ValueNotifier<bool> {
       id: UpcomingStore.notificationIdOf(pianoOpeningReminder),
       title: title,
       body: body,
-      first: firstOpening(),
+      first: firstRing(),
       payload: NotificationPayload(moduleRoute('clavis'), {'uid': uid}),
     );
     // a sign out or the campus switch can come before scheduling finishes

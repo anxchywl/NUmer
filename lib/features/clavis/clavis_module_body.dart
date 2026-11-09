@@ -105,19 +105,12 @@ class _ClavisModuleBodyState extends State<ClavisModuleBody> {
       setting: setting,
       title: l10n.moduleClavisTitle,
       body: l10n.clavisOpeningBody,
-      firstOpening: () => _nextOpening(remote),
+      firstRing: () => nextOpeningRing(remote.policy, remote.now()),
       askPermission: context
           .read<NotificationPermission?>()
           ?.requestIfUndecided,
       reportError: context.read<CrashReporter>().recordError,
     );
-  }
-
-  static DateTime _nextOpening(PianoRoomRemote remote) {
-    final policy = remote.policy;
-    final now = remote.now();
-    return policy.nextOpening(now) ??
-        policy.opensAt(policy.shiftDays(policy.mondayOf(now), 14));
   }
 
   @override

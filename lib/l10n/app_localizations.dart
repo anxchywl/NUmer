@@ -4297,7 +4297,7 @@ abstract class AppLocalizations {
   /// No description provided for @clavisOpeningBody.
   ///
   /// In en, this message translates to:
-  /// **'Booking for next week is open.'**
+  /// **'Booking for next week opens in 5 minutes.'**
   String get clavisOpeningBody;
 
   /// No description provided for @clavisReminderBodyTomorrow.

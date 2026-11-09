@@ -2530,7 +2530,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get moduleClavisSubtitle => 'Бронирование комнаты для занятий';
 
   @override
-  String get clavisOpeningBody => 'Запись на следующую неделю открыта.';
+  String get clavisOpeningBody =>
+      'Запись на следующую неделю откроется через 5 минут.';
 
   @override
   String clavisReminderBodyTomorrow(String time) {

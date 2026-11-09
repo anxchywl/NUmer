@@ -2445,7 +2445,8 @@ class AppLocalizationsKk extends AppLocalizations {
   String get moduleClavisSubtitle => 'Жаттығу бөлмесін брондау';
 
   @override
-  String get clavisOpeningBody => 'Келесі аптаға брондау ашылды.';
+  String get clavisOpeningBody =>
+      'Келесі аптаға брондау 5 минуттан кейін ашылады.';
 
   @override
   String clavisReminderBodyTomorrow(String time) {
