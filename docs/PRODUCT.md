@@ -62,10 +62,11 @@ the server deploys that go with it ([status](numer2/STATUS.md),
 ### Upcoming
 
 The next three piano bookings and events you go to, kept on this device, hidden while there are
-none. A row opens its module when that module is visible, and an event opens itself. Times are device-local, while the
-piano room itself shows Almaty time. A booking or answer made outside this device does not
-appear. While Events is open, an event that moved gets its new time and title, and one that was
-cancelled or taken down says "Cancelled" until its start and reminds no more.
+none. A row opens its module when that module is visible, and an event opens itself. Times are
+device-local, while the piano room itself shows Almaty time. A booking made outside this device
+appears once the piano room has loaded its week here. An answer to an event made outside this
+device does not appear. While Events is open, an event that moved gets its new time and title, and
+one that was cancelled or taken down says "Cancelled" until its start and reminds no more.
 
 ### News — `news`
 
@@ -293,7 +294,9 @@ Shown when switched on for you.
   the next week is open, until you turn it off. Turning it on also turns campus reminders on.
 - A booking appears in Upcoming. With campus reminders on, local notifications are scheduled
   for 18:00 the evening before and 30 minutes before the start, if those times are still ahead. Releasing the booking removes its
-  Upcoming item and cancels them.
+  Upcoming item and cancels them. Every loaded week puts right the bookings of that week: a missing
+  one is added with its reminders, a freed one goes. This covers a lost answer, a new phone and a
+  new sign-in.
 - Attendance and weekly limits are managed by operators on the server; there is no operator
   screen. The room access list is not checked.
 
@@ -326,8 +329,8 @@ Sync has no button here: it runs at the start, after changes and when the networ
   and campus notifications for piano room bookings and followed events.
 - Campus reminders default to on for each account on this device, and signing out resets that
   choice. Turning them off cancels scheduled campus notifications, the piano bell among them,
-  and keeps the items in Upcoming. Turning them on brings back the
-  reminders of events still ahead; for piano bookings it applies to those made afterward.
+  and keeps the items in Upcoming. Turning them on brings back the reminders of events still ahead,
+  and those of piano bookings once the piano room has loaded their week.
 - Session completion and goal notifications stay on. Habits and announcements send none.
 - The app never asks for notification permission before sign-in. On the first app screen after
   the terms, a sheet says what notifications are for, and only "Turn on" shows the system prompt.

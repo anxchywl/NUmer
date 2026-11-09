@@ -23,6 +23,7 @@ class ClavisBookingSync {
     required this.localeName,
     required this.reportError,
     this.scheduleReminder = Notifs.scheduleOnce,
+    this.scheduledIds = Notifs.scheduledIds,
     this.now = DateTime.now,
   });
 
@@ -43,7 +44,11 @@ class ClavisBookingSync {
     NotificationPayload? payload,
   })
   scheduleReminder;
+  final Future<Set<int>> Function() scheduledIds;
   final DateTime Function() now;
+
+  final Set<String> _keeping = {};
+  final Set<String> _released = {};
 
   static String _itemId(String bookingId) => 'clavis:$bookingId';
 
@@ -52,8 +57,13 @@ class ClavisBookingSync {
 
   Future<void> released(String bookingId) => _reportingFailures(() async {
     if (!isAccountCurrent()) return;
+    _released.add(_itemId(bookingId));
     await store.remove(uid, _itemId(bookingId));
   });
+
+  // a lost answer, another phone or a new sign in leaves upcoming behind the server
+  Future<void> weekLoaded(PianoRoomWeek week) =>
+      _reportingFailures(() => _match(week));
 
   // the feature drops these futures, so a platform failure ends here
   Future<void> _reportingFailures(Future<void> Function() change) async {
@@ -67,21 +77,77 @@ class ClavisBookingSync {
   Future<void> _keep(PianoRoomBooking booking) async {
     if (!isAccountCurrent()) return;
     final id = _itemId(booking.id);
-    // booking times are in the room's zone, the user reads the device's
-    final start = DateTime.fromMillisecondsSinceEpoch(
-      booking.start.millisecondsSinceEpoch,
-    );
-    await store.put(
-      uid,
-      UpcomingItem(
-        id: id,
-        moduleId: 'clavis',
-        kind: UpcomingKind.pianoBooking,
-        title: title,
-        startsAt: start,
-        route: '/module/clavis',
-      ),
-    );
+    _keeping.add(id);
+    try {
+      await _list(booking);
+      await _schedule(booking);
+    } finally {
+      _keeping.remove(id);
+    }
+  }
+
+  Future<void> _match(PianoRoomWeek week) async {
+    if (!isAccountCurrent()) return;
+    final held = [
+      for (final booking in week.bookings)
+        if (booking.status == BookingStatus.confirmed &&
+            booking.start.isAfter(now()))
+          booking,
+    ];
+    final heldIds = {for (final booking in held) _itemId(booking.id)};
+    final freed = store
+        .upcoming(uid)
+        .where((item) => _isIn(week, item) && !heldIds.contains(item.id));
+    for (final item in freed.toList()) {
+      if (!isAccountCurrent()) return;
+      await store.remove(uid, item.id);
+    }
+    for (final booking in held) {
+      final id = _itemId(booking.id);
+      if (!isAccountCurrent()) return;
+      if (!_isWanted(id) && !_released.contains(id)) await _list(booking);
+    }
+    await _scheduleMissing(held);
+  }
+
+  bool _isIn(PianoRoomWeek week, UpcomingItem item) =>
+      item.kind == UpcomingKind.pianoBooking &&
+      !item.startsAt.isBefore(week.monday) &&
+      item.startsAt.isBefore(week.monday.add(const Duration(days: 7)));
+
+  Future<void> _scheduleMissing(List<PianoRoomBooking> held) async {
+    final listed = held.where((booking) => _isWanted(_itemId(booking.id)));
+    if (listed.isEmpty || !remindersOn()) return;
+    final scheduled = await scheduledIds();
+    for (final booking in held) {
+      final id = _itemId(booking.id);
+      if (_keeping.contains(id) || !_isWanted(id) || !remindersOn()) continue;
+      await _schedule(booking, scheduled: scheduled);
+    }
+  }
+
+  // booking times are in the room's zone, the user reads the device's
+  static DateTime _startOf(PianoRoomBooking booking) =>
+      DateTime.fromMillisecondsSinceEpoch(booking.start.millisecondsSinceEpoch);
+
+  Future<void> _list(PianoRoomBooking booking) => store.put(
+    uid,
+    UpcomingItem(
+      id: _itemId(booking.id),
+      moduleId: 'clavis',
+      kind: UpcomingKind.pianoBooking,
+      title: title,
+      startsAt: _startOf(booking),
+      route: '/module/clavis',
+    ),
+  );
+
+  Future<void> _schedule(
+    PianoRoomBooking booking, {
+    Set<int> scheduled = const {},
+  }) async {
+    final id = _itemId(booking.id);
+    final start = _startOf(booking);
     final time = DateFormat.Hm(localeName).format(start);
     final evening = DateTime(
       start.year,
@@ -89,8 +155,16 @@ class ClavisBookingSync {
       start.day - 1,
       _eveningHour,
     );
-    await _remind(id, 0, start.subtract(_reminderLead), reminderBody(time));
-    await _remind(id, 1, evening, eveningBody(time));
+    final reminders = [
+      (at: start.subtract(_reminderLead), body: reminderBody(time)),
+      (at: evening, body: eveningBody(time)),
+    ];
+    for (final (slot, reminder) in reminders.indexed) {
+      final isSet = scheduled.contains(
+        UpcomingStore.notificationIdOf(id, slot),
+      );
+      if (!isSet) await _remind(id, slot, reminder.at, reminder.body);
+    }
     // a release, sign out or settings change can cancel before scheduling finishes
     if (!_isWanted(id)) {
       await store.remove(uid, id);

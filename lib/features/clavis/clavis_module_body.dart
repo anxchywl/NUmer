@@ -148,6 +148,7 @@ class _ClavisModuleBodyState extends State<ClavisModuleBody> {
           now: remote.now,
           onBooked: _sync.booked,
           onReleased: _sync.released,
+          onWeekLoaded: _sync.weekLoaded,
           isOpeningReminderOn: _opening,
           onOpeningReminderChanged: _opening?.set,
         );
