@@ -126,6 +126,18 @@ void main() {
     }
   });
 
+  testWidgets('a cancelled event does not count down', (tester) async {
+    final event = _item(
+      'Jazz',
+      _now.add(const Duration(minutes: 30)),
+      isEvent: true,
+    );
+    await store.put('u1', event.cancelled());
+    await pump(tester, size: HomeWidgetSize.large);
+    expect(find.text('Cancelled'), findsOneWidget);
+    expect(find.text('Starting soon'), findsNothing);
+  });
+
   testWidgets('names a day once and counts the rest', (tester) async {
     for (final (id, day, hour) in [
       ('a', 1, 9),

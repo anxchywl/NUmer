@@ -154,8 +154,9 @@ Rules for every module host:
 - A campus module that schedules reminders checks `CampusReminderSetting.isOn(uid)` before
   scheduling, and adds its id to the cancel set in
   `lib/core/notifications/campus_reminder_setting.dart`. What it schedules again when they are
-  switched back on is wired in `lib/app/campus_reminders.dart` for events, while piano bookings follow the next loaded week. The setting
-  also keeps the weekly piano opening reminder, which is no Upcoming item.
+  switched back on is wired in `lib/app/campus_reminders.dart` for events, while piano bookings
+  follow the next loaded week. The setting also keeps the weekly piano opening reminder, which is
+  no Upcoming item.
 - Each reminder carries a `NotificationPayload` with the module route and the account's `uid`
   ([notification taps](docs/INFRASTRUCTURE.md#notification-taps)). Routing is in
   `lib/app/shell/notification_routing.dart`.
