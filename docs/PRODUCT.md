@@ -196,7 +196,7 @@ Part of Study and of every course, shown when switched on for you.
 - **Syllabus import** appears once a module server is configured. The chosen PDF or Word file
   goes to that server, which extracts its text and has a third-party model read it. A notice says so
   before a file is chosen. The assignments found are shown for correction and nothing is saved until
-  the user saves. Scans without text cannot be read.
+  the user saves. Scans without text cannot be read. One account can import 10 files a day.
 
 ## Groups
 

@@ -4915,7 +4915,7 @@ abstract class AppLocalizations {
   /// No description provided for @syllabusNoText.
   ///
   /// In en, this message translates to:
-  /// **'This file has no text'**
+  /// **'No readable text in this file'**
   String get syllabusNoText;
 
   /// No description provided for @syllabusNothingFound.
@@ -4929,6 +4929,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Too many files, try again later'**
   String get syllabusLimit;
+
+  /// No description provided for @syllabusDailyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily limit reached, try again tomorrow'**
+  String get syllabusDailyLimit;
+
+  /// No description provided for @syllabusCampusOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for university accounts'**
+  String get syllabusCampusOnly;
 
   /// No description provided for @syllabusUnavailable.
   ///

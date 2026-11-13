@@ -2828,13 +2828,19 @@ class AppLocalizationsKk extends AppLocalizations {
   String get syllabusLocked => 'Файл құпиясөзбен қорғалған';
 
   @override
-  String get syllabusNoText => 'Бұл файлда мәтін жоқ';
+  String get syllabusNoText => 'Файлда оқылатын мәтін жоқ';
 
   @override
   String get syllabusNothingFound => 'Тапсырмалар табылмады';
 
   @override
   String get syllabusLimit => 'Файл тым көп, кейінірек қайталаңыз';
+
+  @override
+  String get syllabusDailyLimit => 'Бүгінгі шек бітті, ертең қайталаңыз';
+
+  @override
+  String get syllabusCampusOnly => 'Тек университет аккаунттары үшін';
 
   @override
   String get syllabusUnavailable => 'Қазір қолжетімсіз';

@@ -2872,13 +2872,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syllabusLocked => 'The file has a password';
 
   @override
-  String get syllabusNoText => 'This file has no text';
+  String get syllabusNoText => 'No readable text in this file';
 
   @override
   String get syllabusNothingFound => 'No assignments found';
 
   @override
   String get syllabusLimit => 'Too many files, try again later';
+
+  @override
+  String get syllabusDailyLimit => 'Daily limit reached, try again tomorrow';
+
+  @override
+  String get syllabusCampusOnly => 'Only for university accounts';
 
   @override
   String get syllabusUnavailable => 'Not available right now';

@@ -52,7 +52,10 @@ class _SyllabusImportState extends State<SyllabusImport> {
     final l10n = AppLocalizations.of(context)!;
     final problem = _problem;
     // another file would be refused as well
-    final isOver = problem == SyllabusImportProblem.rateLimited;
+    final isOver =
+        problem == SyllabusImportProblem.rateLimited ||
+        problem == SyllabusImportProblem.dailyLimit ||
+        problem == SyllabusImportProblem.campusAccountRequired;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -114,6 +117,8 @@ class _SyllabusImportState extends State<SyllabusImport> {
         SyllabusImportProblem.noText => l10n.syllabusNoText,
         SyllabusImportProblem.nothingFound => l10n.syllabusNothingFound,
         SyllabusImportProblem.rateLimited => l10n.syllabusLimit,
+        SyllabusImportProblem.dailyLimit => l10n.syllabusDailyLimit,
+        SyllabusImportProblem.campusAccountRequired => l10n.syllabusCampusOnly,
         SyllabusImportProblem.unavailable => l10n.syllabusUnavailable,
         SyllabusImportProblem.network => l10n.syllabusOffline,
       };
