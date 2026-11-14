@@ -34,6 +34,12 @@ void useSessions() {
 List<LocalSession> get savedSessions =>
     LocalDatabase.instance.sessions().toList();
 
+// midnight cuts a session in two, and the second part starts right on it
+List<LocalSession> get savedRuns => savedSessions.where((session) {
+  final start = DateTime.fromMillisecondsSinceEpoch(session.startUtcMs);
+  return start != DateUtils.dateOnly(start);
+}).toList();
+
 void sessionTest(
   String name,
   Future<void> Function(WidgetTester tester, SessionHarness h) body,
@@ -133,8 +139,14 @@ class SessionHarness {
     await tester.pump(const Duration(seconds: 10));
     state.dispose();
     // closed here, what the test wrote ends only in its own zone
-    final closing = Storage.closeForSignOut();
-    await settle();
+    var isClosed = false;
+    final closing = Storage.closeForSignOut().whenComplete(
+      () => isClosed = true,
+    );
+    // a busy machine needs more than one round for the last writes
+    while (!isClosed) {
+      await settle();
+    }
     await closing;
   }
 }

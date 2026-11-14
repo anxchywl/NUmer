@@ -34,7 +34,7 @@ void main() {
     await h.tap(find.text('Stop'));
     await tester.pump(const Duration(seconds: 2));
     expect(_height(tester), 0);
-    expect(savedSessions.single.kind, 'stopwatch');
+    expect(savedRuns.single.kind, 'stopwatch');
   });
 
   sessionTest('shows what is left of a planned timer', (tester, h) async {
@@ -47,7 +47,7 @@ void main() {
       findsOneWidget,
     );
     await h.tap(find.text('Done'));
-    expect(savedSessions.single.kind, 'timer');
+    expect(savedRuns.single.kind, 'timer');
     expect(await tester.runAsync(() => TimerPlan.load('math')), isNull);
   });
 
@@ -62,7 +62,7 @@ void main() {
     expect(find.text('Work 20:00 left, paused'), findsOneWidget);
     await h.tap(find.text('Reset'));
     expect(h.state.hasAnyActiveSession, isFalse);
-    expect(savedSessions, hasLength(1));
+    expect(savedRuns, hasLength(1));
   });
 
   sessionTest('a tap opens the course, the button only stops', (

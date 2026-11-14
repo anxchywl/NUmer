@@ -56,7 +56,7 @@ void main() {
 
     await h.tap(_button('Done'));
     expect(h.state.hasAnyActiveSession, isFalse);
-    expect(savedSessions.single.kind, 'timer');
+    expect(savedRuns.single.kind, 'timer');
     expect(find.text('Up to 3 h'), findsOneWidget);
   });
 
@@ -102,7 +102,7 @@ void main() {
     h.state.pomodoroPhaseStart['math'] = ago(minutes(3));
     await h.tap(_button('Reset'));
     expect(h.state.hasAnyActiveSession, isFalse);
-    expect(savedSessions, hasLength(2));
+    expect(savedRuns, hasLength(2));
   });
 
   sessionTest('a second tap on done saves once', (tester, h) async {
@@ -114,7 +114,7 @@ void main() {
     await tester.tap(_button('Reset'));
     await tester.tap(_button('Reset'));
     await h.settle();
-    expect(savedSessions, hasLength(1));
+    expect(savedRuns, hasLength(1));
   });
 
   sessionTest('start right after done keeps the plan of the new timer', (
@@ -131,7 +131,7 @@ void main() {
     await tester.tap(_button('Start'));
     await h.settle();
     expect(h.state.timerRunning['math'], isTrue);
-    expect(savedSessions, hasLength(1));
+    expect(savedRuns, hasLength(1));
     expect(await tester.runAsync(() => TimerPlan.load('math')), 45 * 60);
   });
 
@@ -146,7 +146,7 @@ void main() {
     await h.settle();
     expect(h.state.pomodoroPhase['math'], PomodoroPhase.shortBreak);
     expect(h.state.pomodoroCompletedWorkFor('math'), 1);
-    expect(savedSessions, hasLength(1));
+    expect(savedRuns, hasLength(1));
     expect(h.state.todaySecondsFor('math'), lessThanOrEqualTo(25 * 60));
     h.state.resetPomodoro('math').ignore();
   });
@@ -203,7 +203,7 @@ void main() {
     h.state.resetPomodoroAndSave('math').ignore();
     await h.settle();
     expect(h.state.hasAnyActiveSession, isFalse);
-    expect(savedSessions, hasLength(1));
+    expect(savedRuns, hasLength(1));
   });
 
   sessionTest('skip break takes taps on 48 points', (tester, h) async {
@@ -273,7 +273,7 @@ void main() {
     await h.tap(find.text('Timer'));
     await h.tap(find.text('Reset').last);
     expect(h.state.hasAnyActiveSession, isFalse);
-    expect(savedSessions, hasLength(1));
+    expect(savedRuns, hasLength(1));
     expect(find.byType(TextField), findsNWidgets(3));
   });
 
@@ -287,7 +287,7 @@ void main() {
     h.state.pomodoroPhaseStart['math'] = ago(minutes(26));
     await h.tick();
     expect(h.state.pomodoroPhase['math'], PomodoroPhase.shortBreak);
-    expect(savedSessions, hasLength(1));
+    expect(savedRuns, hasLength(1));
     // its notification keeps a timer of its own
     h.state.resetPomodoro('math').ignore();
   });
