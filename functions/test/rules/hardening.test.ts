@@ -120,6 +120,30 @@ describe('firestore rules hardening', () => {
     });
   });
 
+  describe('member count of a private group', () => {
+    const leave = (extra: Record<string, unknown>) => {
+      const db = as('mem');
+      const batch = db.batch();
+      batch.delete(db.doc('groups/PRIV/members/mem'));
+      batch.update(db.doc('groups/PRIV'), {
+        memberCount: 1,
+        updatedAt: FieldValue.serverTimestamp(),
+        ...extra,
+      });
+      return batch.commit();
+    };
+
+    it('lets a leaving member change the count alone', async () => {
+      await assertSucceeds(leave({}));
+    });
+
+    it('denies a leaving member opening the group or adding fields', async () => {
+      await assertFails(leave({ visibility: FieldValue.delete() }));
+      await assertFails(leave({ adminsEdit: true }));
+      await assertFails(leave({ visibility: 'public' }));
+    });
+  });
+
   describe('group memberships', () => {
     it('lets the creator change the role of a member', async () => {
       await assertSucceeds(as('creator').doc('users/mem/groupMemberships/PUB').update({ role: 'admin' }));

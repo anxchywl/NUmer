@@ -163,7 +163,7 @@ service cloud.firestore {
     function isMemberSelfUpdatingCount(groupId) {
       return isSignedIn() &&
              request.resource.data.updatedAt == request.time &&
-             request.resource.data.diff(resource.data).changedKeys().hasOnly(['memberCount', 'updatedAt']) &&
+             affected().hasOnly(['memberCount', 'updatedAt']) &&
              (
                // Leaving: membership existed before and is deleted in this request
                (
