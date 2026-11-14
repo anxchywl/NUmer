@@ -1261,6 +1261,7 @@
   "homeUpcomingSoon": "Жақында басталады",
   "homeUpcomingBooking": "Бронь",
   "homeUpcomingEvent": "Іс-шара",
+  "homeUpcomingCancelled": "Болдырылмады",
   "homeWeekTitle": "Осы апта",
   "homeWeekUp": "Бір апта бұрынғыдан {time} артық",
   "@homeWeekUp": {
@@ -1476,7 +1477,7 @@
   "homeExampleNames": "Аружан,Данияр,Мәди,Зарина",
   "moduleClavisTitle": "Фортепиано бөлмесі",
   "moduleClavisSubtitle": "Жаттығу бөлмесін брондау",
-  "clavisOpeningBody": "Келесі аптаға брондау ашылды.",
+  "clavisOpeningBody": "Келесі аптаға брондау 5 минуттан кейін ашылады.",
   "clavisReminderBodyTomorrow": "Фортепиано бөлмесін брондау ертең сағат {time}-да.",
   "@clavisReminderBodyTomorrow": {
     "placeholders": {
@@ -1669,9 +1670,11 @@
   "syllabusWrongType": "Тек PDF және Word файлдары",
   "syllabusTooLarge": "Файл 4 МБ-тан үлкен",
   "syllabusLocked": "Файл құпиясөзбен қорғалған",
-  "syllabusNoText": "Бұл файлда мәтін жоқ",
+  "syllabusNoText": "Файлда оқылатын мәтін жоқ",
   "syllabusNothingFound": "Тапсырмалар табылмады",
   "syllabusLimit": "Файл тым көп, кейінірек қайталаңыз",
+  "syllabusDailyLimit": "Бүгінгі шек бітті, ертең қайталаңыз",
+  "syllabusCampusOnly": "Тек университет аккаунттары үшін",
   "syllabusUnavailable": "Қазір қолжетімсіз",
   "syllabusOffline": "Байланыс жоқ",
   "workTitle": "Тапсырмалар",

@@ -199,18 +199,34 @@ void main() {
     final feature = tester.widget<PianoRoomFeature>(
       find.byType(PianoRoomFeature),
     );
-    feature.onBooked!(
-      PianoRoomBooking(
-        id: 'b1',
-        slotId: 's1',
-        studentId: 'u1',
-        start: start,
-        end: start.add(const Duration(hours: 1)),
-      ),
+    final booking = PianoRoomBooking(
+      id: 'b1',
+      slotId: 's1',
+      studentId: 'u1',
+      start: start,
+      end: start.add(const Duration(hours: 1)),
     );
+    feature.onBooked!(booking);
     await tester.pump();
 
     expect(store.upcoming('u1').single.title, 'Piano room');
+
+    // the server no longer has it, as after a release whose answer got lost
+    feature.onWeekLoaded!(
+      remote.policy.schedule(
+        monday: remote.policy.mondayOf(start),
+        now: remote.now(),
+        studentId: 'u1',
+        bookings: const [],
+        effectiveLimit: 2,
+      ),
+    );
+    await tester.pump();
+    expect(store.upcoming('u1'), isEmpty);
+
+    feature.onBooked!(booking);
+    await tester.pump();
+    expect(store.upcoming('u1'), hasLength(1));
 
     // the module is gone, the callback of a request still running is delivered
     await tester.pumpWidget(const SizedBox());

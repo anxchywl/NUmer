@@ -24,10 +24,12 @@ class UpcomingTexts {
       DateFormat.Hm(l10n.localeName).format(item.startsAt.toLocal());
 
   // modules store no place, so the kind of the item stands in for it
-  String kind(UpcomingItem item) => switch (item.kind) {
-    UpcomingKind.pianoBooking => l10n.homeUpcomingBooking,
-    UpcomingKind.eventReminder => l10n.homeUpcomingEvent,
-  };
+  String kind(UpcomingItem item) => item.isCancelled
+      ? l10n.homeUpcomingCancelled
+      : switch (item.kind) {
+          UpcomingKind.pianoBooking => l10n.homeUpcomingBooking,
+          UpcomingKind.eventReminder => l10n.homeUpcomingEvent,
+        };
 
   String semantics(UpcomingItem item) {
     final minutes = item == data.next ? data.minutesLeft : null;

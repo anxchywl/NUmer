@@ -2164,6 +2164,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get homeUpcomingEvent => 'Іс-шара';
 
   @override
+  String get homeUpcomingCancelled => 'Болдырылмады';
+
+  @override
   String get homeWeekTitle => 'Осы апта';
 
   @override
@@ -2442,7 +2445,8 @@ class AppLocalizationsKk extends AppLocalizations {
   String get moduleClavisSubtitle => 'Жаттығу бөлмесін брондау';
 
   @override
-  String get clavisOpeningBody => 'Келесі аптаға брондау ашылды.';
+  String get clavisOpeningBody =>
+      'Келесі аптаға брондау 5 минуттан кейін ашылады.';
 
   @override
   String clavisReminderBodyTomorrow(String time) {
@@ -2824,13 +2828,19 @@ class AppLocalizationsKk extends AppLocalizations {
   String get syllabusLocked => 'Файл құпиясөзбен қорғалған';
 
   @override
-  String get syllabusNoText => 'Бұл файлда мәтін жоқ';
+  String get syllabusNoText => 'Файлда оқылатын мәтін жоқ';
 
   @override
   String get syllabusNothingFound => 'Тапсырмалар табылмады';
 
   @override
   String get syllabusLimit => 'Файл тым көп, кейінірек қайталаңыз';
+
+  @override
+  String get syllabusDailyLimit => 'Бүгінгі шек бітті, ертең қайталаңыз';
+
+  @override
+  String get syllabusCampusOnly => 'Тек университет аккаунттары үшін';
 
   @override
   String get syllabusUnavailable => 'Қазір қолжетімсіз';

@@ -330,7 +330,7 @@ void main() {
       await _open(tester, syllabus: syllabus);
       await _tap(tester, find.text('Choose syllabus'));
       await _tap(tester, find.text('Choose file'));
-      expect(find.text('This file has no text'), findsOneWidget);
+      expect(find.text('No readable text in this file'), findsOneWidget);
       expect(find.text('Another file'), findsOneWidget);
 
       syllabus.answer = () async =>
@@ -341,6 +341,21 @@ void main() {
       expect(find.byType(WorkForm), findsOneWidget);
       await _tap(tester, find.byTooltip('Back'));
       expect(find.byType(SyllabusImport), findsNothing);
+    });
+
+    testWidgets('a limit of the day offers no other file', (tester) async {
+      final syllabus = FakeSyllabus()
+        ..answer = () async =>
+            throw const SyllabusImportFailure(SyllabusImportProblem.dailyLimit);
+      await _open(tester, syllabus: syllabus);
+      await _tap(tester, find.text('Choose syllabus'));
+      await _tap(tester, find.text('Choose file'));
+      expect(
+        find.text('Daily limit reached, try again tomorrow'),
+        findsOneWidget,
+      );
+      expect(find.text('Another file'), findsNothing);
+      expect(find.text('By hand'), findsOneWidget);
     });
 
     testWidgets('a cancelled picker changes nothing', (tester) async {

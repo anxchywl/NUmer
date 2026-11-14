@@ -32,6 +32,7 @@ void main() {
   late List<Object> errors;
   PlatformException? cancelFailure;
   Completer<void>? scheduling;
+  Completer<void>? listing;
 
   setUpAll(() async {
     tzdata.initializeTimeZones();
@@ -45,6 +46,7 @@ void main() {
     current = true;
     remindersOn = true;
     scheduling = null;
+    listing = null;
     errors = [];
     cancelFailure = null;
     store = UpcomingStore(
@@ -85,21 +87,31 @@ void main() {
             payload: payload,
           ));
         },
+    scheduledIds: () async {
+      final ids = {for (final one in reminders) one.id};
+      await listing?.future;
+      return ids..removeAll(cancelled);
+    },
     now: () => _now,
   );
 
   // the package reports times in the room's zone, not the device's
-  PianoRoomBooking booking(Duration after) {
+  PianoRoomBooking booking(
+    Duration after, {
+    String id = 'b1',
+    BookingStatus status = BookingStatus.confirmed,
+  }) {
     final start = tz.TZDateTime.from(
       _now.add(after),
       tz.getLocation('Asia/Almaty'),
     );
     return PianoRoomBooking(
-      id: 'b1',
-      slotId: 's1',
+      id: id,
+      slotId: 's-$id',
       studentId: 'u1',
       start: start,
       end: start.add(const Duration(hours: 1)),
+      status: status,
     );
   }
 
@@ -240,5 +252,148 @@ void main() {
     await pending;
 
     expect(cancelled, contains(reminders.single.id));
+  });
+
+  // the week of saturday november 28
+  PianoRoomWeek week(List<PianoRoomBooking> bookings) => PianoRoomWeek(
+    monday: tz.TZDateTime(tz.getLocation('Asia/Almaty'), 2026, 11, 23),
+    days: const [],
+    bookings: bookings,
+    quota: const WeeklyQuota(booked: 0, limit: 2, defaultLimit: 2),
+    window: BookingWindowStatus.closed,
+  );
+
+  List<String> listed() => [for (final one in store.upcoming('u1')) one.id];
+
+  test('a loaded week adds a booking that was never reported', () async {
+    await sync().weekLoaded(week([booking(const Duration(hours: 3))]));
+
+    expect(listed(), [_itemId]);
+    expect(reminders.single.id, UpcomingStore.notificationIdOf(_itemId));
+    expect(reminders.single.whenLocal, DateTime(2026, 11, 28, 14, 30));
+  });
+
+  test('a loaded week removes what is no longer held', () async {
+    for (final bookings in [
+      <PianoRoomBooking>[],
+      [booking(const Duration(hours: 3), status: BookingStatus.released)],
+      [booking(const Duration(hours: 3), status: BookingStatus.dropped)],
+    ]) {
+      final bookingSync = sync();
+      await bookingSync.booked(booking(const Duration(hours: 3)));
+      expect(listed(), [_itemId]);
+      await bookingSync.weekLoaded(week(bookings));
+
+      expect(listed(), isEmpty);
+      expect(cancelled, contains(UpcomingStore.notificationIdOf(_itemId)));
+    }
+  });
+
+  test('a loaded week leaves other weeks and modules alone', () async {
+    final bookings = sync();
+    await bookings.booked(booking(const Duration(days: 3), id: 'later'));
+    await store.put(
+      'u1',
+      UpcomingItem(
+        id: 'events:1',
+        moduleId: 'events',
+        kind: UpcomingKind.eventReminder,
+        title: 'Concert',
+        startsAt: _now.add(const Duration(hours: 2)),
+        route: '/module/events',
+      ),
+    );
+    await bookings.weekLoaded(week([]));
+
+    expect(listed(), ['events:1', 'clavis:later']);
+    expect(cancelled, isEmpty);
+  });
+
+  test('what is right already is neither written nor set again', () async {
+    final bookings = sync();
+    final held = booking(const Duration(hours: 3));
+    await bookings.booked(held);
+    var writes = 0;
+    store.addListener(() => writes++);
+    await bookings.weekLoaded(week([held]));
+
+    expect(reminders, hasLength(1));
+    expect(writes, 0);
+    expect(cancelled, isEmpty);
+  });
+
+  test('a booking still being set is not set twice', () async {
+    scheduling = Completer<void>();
+    final bookings = sync();
+    final held = booking(const Duration(hours: 3));
+    final pending = bookings.booked(held);
+    await pumpEventQueue();
+    final match = bookings.weekLoaded(week([held]));
+    await pumpEventQueue();
+    scheduling!.complete();
+    await Future.wait([pending, match]);
+
+    expect(reminders, hasLength(1));
+  });
+
+  test('only a lost reminder of a listed booking is set again', () async {
+    final bookings = sync();
+    final held = booking(const Duration(hours: 31));
+    await bookings.booked(held);
+    expect(reminders, hasLength(2));
+    final evening = UpcomingStore.notificationIdOf(_itemId, 1);
+    reminders.removeWhere((one) => one.id == evening);
+    await bookings.weekLoaded(week([held]));
+
+    expect(reminders.last.id, evening);
+    expect(reminders, hasLength(2));
+  });
+
+  test('a loaded week sets no reminder while they are off', () async {
+    remindersOn = false;
+    await sync().weekLoaded(week([booking(const Duration(hours: 3))]));
+
+    expect(listed(), [_itemId]);
+    expect(reminders, isEmpty);
+  });
+
+  test('a loaded week sets no reminder in the past', () async {
+    await sync().weekLoaded(
+      week([
+        booking(const Duration(minutes: 20), id: 'soon'),
+        booking(const Duration(hours: -2), id: 'gone'),
+      ]),
+    );
+
+    expect(listed(), ['clavis:soon']);
+    expect(reminders, isEmpty);
+  });
+
+  test('a week loaded for another account changes nothing', () async {
+    final bookings = sync();
+    await bookings.booked(booking(const Duration(hours: 3)));
+    current = false;
+    await bookings.weekLoaded(
+      week([booking(const Duration(hours: 5), id: 'b2')]),
+    );
+
+    expect(listed(), [_itemId]);
+    expect(reminders, hasLength(1));
+    expect(cancelled, isEmpty);
+  });
+
+  test('a release while the week is matched stays released', () async {
+    listing = Completer<void>();
+    final bookings = sync();
+    final match = bookings.weekLoaded(
+      week([booking(const Duration(hours: 3))]),
+    );
+    await pumpEventQueue();
+    await bookings.released('b1');
+    listing!.complete();
+    await match;
+
+    expect(listed(), isEmpty);
+    expect(reminders, isEmpty);
   });
 }

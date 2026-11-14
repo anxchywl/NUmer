@@ -95,6 +95,23 @@ void main() {
     },
   );
 
+  test('turning on asks for the reminders of what is kept', () async {
+    final asked = <(String, bool)>[];
+    setting = CampusReminderSetting(
+      prefs,
+      upcoming: upcoming,
+      remindAgain: (uid, isOn) async => asked.add((uid, isOn())),
+    );
+    await setting.set('u1', false);
+    expect(asked, isEmpty);
+    await setting.set('u1', true);
+    expect(asked, [('u1', true)]);
+
+    await setting.set('u1', false);
+    await setting.setPianoOpening('u1', true);
+    expect(asked, hasLength(2));
+  });
+
   test('the piano opening reminder goes with the campus reminders', () async {
     expect(setting.isPianoOpeningOn('u1'), isFalse);
     await setting.setPianoOpening('u1', true);

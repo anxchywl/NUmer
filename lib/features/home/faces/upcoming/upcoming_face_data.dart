@@ -24,8 +24,9 @@ class UpcomingFaceData {
 
   bool canOpen(UpcomingItem item) => openable.contains(item.moduleId);
 
-  // minutes to the next one within its last hour, null before that
+  // minutes to the next one within its last hour, null before that or when it is cancelled
   int? get minutesLeft {
+    if (next?.isCancelled ?? true) return null;
     final left = next?.startsAt.difference(now);
     if (left == null || left > _soon) return null;
     return (left.inSeconds / 60).ceil().clamp(1, 60);

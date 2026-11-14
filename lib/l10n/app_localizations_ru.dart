@@ -2248,6 +2248,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeUpcomingEvent => 'Событие';
 
   @override
+  String get homeUpcomingCancelled => 'Отменено';
+
+  @override
   String get homeWeekTitle => 'Эта неделя';
 
   @override
@@ -2527,7 +2530,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get moduleClavisSubtitle => 'Бронирование комнаты для занятий';
 
   @override
-  String get clavisOpeningBody => 'Запись на следующую неделю открыта.';
+  String get clavisOpeningBody =>
+      'Запись на следующую неделю откроется через 5 минут.';
 
   @override
   String clavisReminderBodyTomorrow(String time) {
@@ -2916,13 +2920,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get syllabusLocked => 'Файл защищён паролем';
 
   @override
-  String get syllabusNoText => 'В этом файле нет текста';
+  String get syllabusNoText => 'В файле нет читаемого текста';
 
   @override
   String get syllabusNothingFound => 'Задания не найдены';
 
   @override
   String get syllabusLimit => 'Слишком много файлов, попробуйте позже';
+
+  @override
+  String get syllabusDailyLimit =>
+      'Лимит на сегодня исчерпан, попробуйте завтра';
+
+  @override
+  String get syllabusCampusOnly => 'Только для университетских аккаунтов';
 
   @override
   String get syllabusUnavailable => 'Сейчас недоступно';

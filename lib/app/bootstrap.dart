@@ -12,6 +12,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:numer_app/app/campus_reminders.dart';
 import 'package:numer_app/app/crash_hooks.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
@@ -329,12 +330,6 @@ class NumerBootstrapApp extends StatelessWidget {
         ChangeNotifierProvider<MarketplaceContacts>(
           create: (_) => MarketplaceContacts(prefs),
         ),
-        ChangeNotifierProvider<CampusReminderSetting>(
-          create: (context) => CampusReminderSetting(
-            prefs,
-            upcoming: context.read<UpcomingStore>(),
-          ),
-        ),
         ChangeNotifierProxyProvider2<SyncService, HabitService, AppState>(
           create: (_) => AppState(),
           update: (_, syncService, habitService, appState) {
@@ -363,6 +358,9 @@ class NumerBootstrapApp extends StatelessWidget {
             currentUid: () => FirebaseAuth.instance.currentUser?.uid,
             signOut: () => signOutAndReset(context),
           ),
+        ),
+        ChangeNotifierProvider<CampusReminderSetting>(
+          create: (context) => campusReminderSetting(context, prefs),
         ),
         ChangeNotifierProvider<MarketDeck>(
           create: (context) {

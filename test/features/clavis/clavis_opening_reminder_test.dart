@@ -6,9 +6,12 @@ import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/core/notifications/notification_payload.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/clavis/clavis_opening_reminder.dart';
+import 'package:piano_room_feature/piano_room_feature.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
 
-final _opening = DateTime.utc(2026, 12, 27, 16);
+final _ring = DateTime.utc(2026, 12, 27, 15, 55);
 final _id = UpcomingStore.notificationIdOf(pianoOpeningReminder);
 
 void main() {
@@ -47,7 +50,7 @@ void main() {
       setting: setting,
       title: 'Piano room',
       body: 'Open',
-      firstOpening: () => _opening,
+      firstRing: () => _ring,
       askPermission: () async => asked++,
       reportError: (error, _) => errors.add(error),
       schedule:
@@ -75,7 +78,7 @@ void main() {
     expect(bell.value, isTrue);
     expect(asked, 1);
     expect(scheduled.single.id, _id);
-    expect(scheduled.single.first, _opening);
+    expect(scheduled.single.first, _ring);
     expect(scheduled.single.payload?.route, '/module/clavis');
     expect(scheduled.single.payload?.args, {'uid': 'u1'});
     expect(reminder().value, isTrue);
@@ -128,5 +131,21 @@ void main() {
     await bell.set(true);
     expect(bell.value, isFalse);
     expect(scheduled, isEmpty);
+  });
+
+  test('the bell rings five minutes before the next opening', () {
+    tzdata.initializeTimeZones();
+    final policy = PianoRoomPolicy(location: tz.getLocation('Asia/Almaty'));
+    final first = policy.date(2026, 12, 27, 20, 55);
+    final second = policy.date(2027, 1, 3, 20, 55);
+    for (final (now, ring) in [
+      (policy.date(2026, 12, 23, 12), first),
+      (policy.date(2026, 12, 27, 20, 54), first),
+      (policy.date(2026, 12, 27, 20, 55), second),
+      (policy.date(2026, 12, 27, 21, 30), second),
+      (policy.date(2026, 12, 28), second),
+    ]) {
+      expect(nextOpeningRing(policy, now), ring, reason: '$now');
+    }
   });
 }

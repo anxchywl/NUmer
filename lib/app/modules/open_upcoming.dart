@@ -12,7 +12,7 @@ bool openUpcomingItem(
 }) {
   for (final module in visible) {
     if (module.id != item.moduleId) continue;
-    open(context, module);
+    open(context, module, item: item.moduleItem);
     return true;
   }
   return false;

@@ -260,6 +260,13 @@ class Notifs {
     );
   }
 
+  // what still waits to ring
+  static Future<Set<int>> scheduledIds() async {
+    await init();
+    final requests = await _plugin.pendingNotificationRequests();
+    return {for (final request in requests) request.id};
+  }
+
   static Future<void> cancel(int id) async {
     // ensure the id matches the schedule logic, 32-bit positive int
     id = id & 0x7FFFFFFF;

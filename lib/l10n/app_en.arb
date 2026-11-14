@@ -1268,6 +1268,7 @@
   "homeUpcomingSoon": "Starting soon",
   "homeUpcomingBooking": "Booking",
   "homeUpcomingEvent": "Event",
+  "homeUpcomingCancelled": "Cancelled",
   "homeWeekTitle": "This week",
   "homeWeekUp": "Up {time} on this time last week",
   "@homeWeekUp": {
@@ -1497,7 +1498,7 @@
   "homeExampleNames": "Aruzhan,Daniyar,Madi,Zarina",
   "moduleClavisTitle": "Piano room",
   "moduleClavisSubtitle": "Book the practice room",
-  "clavisOpeningBody": "Booking for next week is open.",
+  "clavisOpeningBody": "Booking for next week opens in 5 minutes.",
   "clavisReminderBodyTomorrow": "Your piano room booking is tomorrow at {time}.",
   "@clavisReminderBodyTomorrow": {
     "placeholders": {
@@ -1707,9 +1708,11 @@
   "syllabusWrongType": "Only PDF and Word files",
   "syllabusTooLarge": "The file is larger than 4 MB",
   "syllabusLocked": "The file has a password",
-  "syllabusNoText": "This file has no text",
+  "syllabusNoText": "No readable text in this file",
   "syllabusNothingFound": "No assignments found",
   "syllabusLimit": "Too many files, try again later",
+  "syllabusDailyLimit": "Daily limit reached, try again tomorrow",
+  "syllabusCampusOnly": "Only for university accounts",
   "syllabusUnavailable": "Not available right now",
   "syllabusOffline": "No connection",
   "workTitle": "Assignments",

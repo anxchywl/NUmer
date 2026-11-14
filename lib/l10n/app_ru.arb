@@ -1199,6 +1199,7 @@
   "homeUpcomingSoon": "Скоро начнётся",
   "homeUpcomingBooking": "Бронь",
   "homeUpcomingEvent": "Событие",
+  "homeUpcomingCancelled": "Отменено",
   "homeWeekTitle": "Эта неделя",
   "homeWeekUp": "На {time} больше, чем неделю назад",
   "@homeWeekUp": {
@@ -1414,7 +1415,7 @@
   "homeExampleNames": "Аружан,Данияр,Мади,Зарина",
   "moduleClavisTitle": "Комната с пианино",
   "moduleClavisSubtitle": "Бронирование комнаты для занятий",
-  "clavisOpeningBody": "Запись на следующую неделю открыта.",
+  "clavisOpeningBody": "Запись на следующую неделю откроется через 5 минут.",
   "clavisReminderBodyTomorrow": "Бронь комнаты с пианино завтра в {time}.",
   "@clavisReminderBodyTomorrow": {
     "placeholders": {
@@ -1607,9 +1608,11 @@
   "syllabusWrongType": "Только файлы PDF и Word",
   "syllabusTooLarge": "Файл больше 4 МБ",
   "syllabusLocked": "Файл защищён паролем",
-  "syllabusNoText": "В этом файле нет текста",
+  "syllabusNoText": "В файле нет читаемого текста",
   "syllabusNothingFound": "Задания не найдены",
   "syllabusLimit": "Слишком много файлов, попробуйте позже",
+  "syllabusDailyLimit": "Лимит на сегодня исчерпан, попробуйте завтра",
+  "syllabusCampusOnly": "Только для университетских аккаунтов",
   "syllabusUnavailable": "Сейчас недоступно",
   "syllabusOffline": "Нет соединения",
   "workTitle": "Задания",

@@ -10,6 +10,7 @@ import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
+const _moduleId = 'events';
 const _eveningHour = 18;
 const _morningHour = 9;
 const _lead = Duration(hours: 1);
@@ -43,9 +44,13 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
   })
   scheduleReminder;
 
-  final _pending = <int, Future<void>>{};
+  // shared, the settings remind again while events stands open
+  static final _pending = <int, Future<void>>{};
 
-  static String _itemId(int eventId) => 'events:$eventId';
+  static String _itemId(int eventId) => '$_moduleId:$eventId';
+
+  static int? _eventId(UpcomingItem item) =>
+      int.tryParse(item.id.split(':').last);
 
   @override
   void addListener(VoidCallback listener) => store.addListener(listener);
@@ -58,12 +63,38 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
       isAccountCurrent() && store.contains(uid, _itemId(eventId));
 
   @override
+  Map<int, KeptEvent> get kept => {
+    if (isAccountCurrent())
+      for (final item in store.itemsOf(uid, _moduleId))
+        ?_eventId(item): KeptEvent(
+          title: item.title,
+          startsAt: item.startsAt,
+          publicToken: item.moduleItem,
+          isCancelled: item.isCancelled,
+        ),
+  };
+
+  @override
+  Future<void> markCancelled(int eventId) =>
+      _change(eventId, () => _cancel(eventId));
+
+  @override
   Future<void> set(EventReminder reminder) =>
       _change(reminder.eventId, () => _keep(reminder));
 
   @override
   Future<void> clear(int eventId) =>
       _change(eventId, () => store.remove(uid, _itemId(eventId)));
+
+  // for events set earlier, whose reminders were switched off since
+  Future<void> remindAgain() async {
+    for (final eventId in kept.keys) {
+      await _change(eventId, () async {
+        final item = _stored(eventId);
+        if (item != null && !item.isCancelled) await _remind(item);
+      });
+    }
+  }
 
   // an event refresh and a tap can change the same platform notification
   Future<void> _change(int eventId, Future<void> Function() change) async {
@@ -79,33 +110,50 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
     }
   }
 
+  UpcomingItem? _stored(int eventId) => store
+      .itemsOf(uid, _moduleId)
+      .where((item) => item.id == _itemId(eventId))
+      .firstOrNull;
+
+  Future<void> _cancel(int eventId) async {
+    final item = _stored(eventId);
+    if (item == null) return;
+    await store.put(uid, item.cancelled());
+    await store.cancelReminder(item.id);
+  }
+
   Future<void> _keep(EventReminder reminder) async {
-    final id = _itemId(reminder.eventId);
-    final start = reminder.startsAt.toLocal();
     final wasSet = isSet(reminder.eventId);
-    await store.put(
-      uid,
-      UpcomingItem(
-        id: id,
-        moduleId: 'events',
-        kind: UpcomingKind.eventReminder,
-        title: reminder.title,
-        startsAt: start,
-        route: '/module/events',
-      ),
+    final item = UpcomingItem(
+      id: _itemId(reminder.eventId),
+      moduleId: _moduleId,
+      kind: UpcomingKind.eventReminder,
+      title: reminder.title,
+      startsAt: reminder.startsAt.toLocal(),
+      route: '/module/events',
+      moduleItem: reminder.publicToken,
     );
-    if (!isSet(reminder.eventId) || !remindersOn()) return;
+    await store.put(uid, item);
+    if (!_isWanted(item) || !remindersOn()) return;
 
     // an earlier start may have left some that no longer fit
-    if (wasSet) await store.cancelReminder(id);
+    if (wasSet) await store.cancelReminder(item.id);
+    await _remind(item);
+  }
+
+  bool _isWanted(UpcomingItem item) =>
+      isAccountCurrent() && store.contains(uid, item.id);
+
+  Future<void> _remind(UpcomingItem item) async {
+    final start = item.startsAt.toLocal();
     try {
       for (final (slot, at) in _times(start).indexed) {
-        if (at.isAfter(now())) await _schedule(reminder, start, slot, at);
+        if (at.isAfter(now())) await _schedule(item, start, slot, at);
       }
     } finally {
       // sign out or a settings change can cancel before scheduling finishes
-      if (!isSet(reminder.eventId) || !remindersOn()) {
-        await store.cancelReminder(id);
+      if (!_isWanted(item) || !remindersOn()) {
+        await store.cancelReminder(item.id);
       }
     }
   }
@@ -121,21 +169,21 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
   }
 
   Future<void> _schedule(
-    EventReminder reminder,
+    UpcomingItem item,
     DateTime start,
     int slot,
     DateTime at,
   ) {
     final time = DateFormat.Hm(l10n.localeName).format(start);
     return scheduleReminder(
-      id: UpcomingStore.notificationIdOf(_itemId(reminder.eventId), slot),
-      title: reminder.title,
+      id: UpcomingStore.notificationIdOf(item.id, slot),
+      title: item.title,
       body: at.day == start.day
-          ? l10n.eventsReminderBody(reminder.title, time)
-          : l10n.eventsReminderBodyTomorrow(reminder.title, time),
+          ? l10n.eventsReminderBody(item.title, time)
+          : l10n.eventsReminderBodyTomorrow(item.title, time),
       whenLocal: at,
-      payload: NotificationPayload(moduleRoute('events'), {
-        'eventToken': reminder.publicToken,
+      payload: NotificationPayload(moduleRoute(_moduleId), {
+        'eventToken': ?item.moduleItem,
         'uid': uid,
       }),
     );

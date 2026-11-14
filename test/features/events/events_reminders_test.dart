@@ -94,6 +94,7 @@ void main() {
     expect(item.kind, UpcomingKind.eventReminder);
     expect(item.route, '/module/events');
     expect(item.title, event.title);
+    expect(item.moduleItem, 'public-token');
     expect(item.startsAt, event.startsAt);
     final notification = scheduled.single;
     expect(notification.id, UpcomingStore.notificationIdOf(_itemId));
@@ -199,6 +200,140 @@ void main() {
     expect(reminders.isSet(_eventId), isFalse);
     expect(store.upcoming('u1'), isEmpty);
     expect(cancelled, _ids);
+  });
+
+  test('a cancelled event keeps its row and loses its reminders', () async {
+    final event = _eventIn(const Duration(hours: 3));
+    await reminders.set(event);
+    await reminders.markCancelled(_eventId);
+
+    final item = store.upcoming('u1').single;
+    expect(item.isCancelled, isTrue);
+    expect(item.moduleItem, 'public-token');
+    expect(item.startsAt, event.startsAt);
+    expect(cancelled, _ids);
+    expect(reminders.kept[_eventId]!.isCancelled, isTrue);
+  });
+
+  test('an event that comes back is reminded of again', () async {
+    await reminders.set(_eventIn(const Duration(hours: 3)));
+    await reminders.markCancelled(_eventId);
+    scheduled.clear();
+    await reminders.set(_eventIn(const Duration(hours: 4)));
+
+    expect(store.upcoming('u1').single.isCancelled, isFalse);
+    expect(scheduled, hasLength(1));
+  });
+
+  test('an answer taken back meanwhile is not cancelled', () async {
+    await reminders.set(_eventIn(const Duration(hours: 3)));
+    unawaited(reminders.clear(_eventId));
+    await reminders.markCancelled(_eventId);
+
+    expect(store.upcoming('u1'), isEmpty);
+  });
+
+  test('kept lists the events of this account only', () async {
+    final event = _eventIn(const Duration(hours: 3));
+    await reminders.set(event);
+    await store.put(
+      'u1',
+      UpcomingItem(
+        id: 'clavis:7',
+        moduleId: 'clavis',
+        kind: UpcomingKind.pianoBooking,
+        title: 'Piano room',
+        startsAt: event.startsAt,
+        route: '/module/clavis',
+      ),
+    );
+    expect(reminders.kept.keys, [_eventId]);
+    expect(reminders.kept[_eventId]!.title, event.title);
+    expect(reminders.kept[_eventId]!.publicToken, 'public-token');
+    expect(reminders.kept[_eventId]!.startsAt, event.startsAt);
+
+    current = false;
+    expect(reminders.kept, isEmpty);
+  });
+
+  group('campus reminders on again', () {
+    final event = _eventAt(DateTime(2026, 12, 1, 15));
+
+    setUp(() async {
+      await reminders.set(event);
+      remindersOn = false;
+      await store.cancelRemindersForModules('u1', {'events'});
+      scheduled.clear();
+      cancelled.clear();
+      remindersOn = true;
+    });
+
+    test('bring back the reminders of an event ahead', () async {
+      final before = store.upcoming('u1').single.toJson();
+      await reminders.remindAgain();
+
+      expect(
+        {for (final one in scheduled) one.at},
+        {
+          DateTime(2026, 11, 30, 18),
+          DateTime(2026, 12, 1, 9),
+          DateTime(2026, 12, 1, 14),
+        },
+      );
+      expect(scheduled.first.title, event.title);
+      expect(scheduled.first.payload!.args, {
+        'eventToken': 'public-token',
+        'uid': 'u1',
+      });
+      expect(store.upcoming('u1').single.toJson(), before);
+    });
+
+    test('leave out a cancelled event', () async {
+      await reminders.markCancelled(_eventId);
+      await reminders.remindAgain();
+      expect(scheduled, isEmpty);
+    });
+
+    test('leave out an event that has passed', () async {
+      await reminders.clear(_eventId);
+      await reminders.set(_eventAt(DateTime(2026, 11, 27, 15)));
+      await reminders.remindAgain();
+      expect(scheduled, isEmpty);
+    });
+
+    test('remind of an event kept without a token', () async {
+      final item = store.upcoming('u1').single;
+      await store.put(
+        'u1',
+        UpcomingItem(
+          id: item.id,
+          moduleId: item.moduleId,
+          kind: item.kind,
+          title: item.title,
+          startsAt: item.startsAt,
+          route: item.route,
+        ),
+      );
+      await reminders.remindAgain();
+      expect(scheduled, hasLength(3));
+      expect(scheduled.first.payload!.args, {'uid': 'u1'});
+    });
+
+    test('leave none behind when switched off meanwhile', () async {
+      scheduling = Completer<void>();
+      final pending = reminders.remindAgain();
+      await pumpEventQueue();
+      remindersOn = false;
+      scheduling!.complete();
+      await pending;
+      expect(cancelled, _ids);
+    });
+
+    test('do nothing for another account', () async {
+      current = false;
+      await reminders.remindAgain();
+      expect(scheduled, isEmpty);
+    });
   });
 
   test('isSet reflects changes made directly in the store', () async {

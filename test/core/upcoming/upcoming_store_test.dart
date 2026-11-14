@@ -213,6 +213,52 @@ void main() {
     expect(store.contains('a', '2'), isTrue);
   });
 
+  test('an item stored before it knew its event is still read', () {
+    final json = <String, Object>{
+      'id': 'events:1',
+      'moduleId': 'events',
+      'kind': 'eventReminder',
+      'title': 'Concert',
+      'startsAt': _start.millisecondsSinceEpoch,
+      'route': '/module/events',
+    };
+    expect(UpcomingItem.fromJson(json)!.moduleItem, isNull);
+    expect(UpcomingItem.fromJson(json)!.toJson(), json);
+    final known = {...json, 'moduleItem': 'token-1'};
+    expect(UpcomingItem.fromJson(known)!.moduleItem, 'token-1');
+    expect(UpcomingItem.fromJson(known)!.toJson(), known);
+  });
+
+  test('a cancelled event stays until its start and is not kept', () async {
+    final event = UpcomingItem(
+      id: '1',
+      moduleId: 'events',
+      kind: UpcomingKind.eventReminder,
+      title: 'Concert',
+      startsAt: _start.add(const Duration(hours: 1)),
+      route: '/module/events',
+    );
+    await store.put('a', event);
+    expect(store.upcoming('a').single.isCancelled, isFalse);
+    await store.put('a', event.cancelled());
+    expect(store.upcoming('a').single.isCancelled, isTrue);
+
+    now = _start.add(const Duration(hours: 2));
+    expect(ids('a'), isEmpty);
+    await store.put(
+      'a',
+      UpcomingItem(
+        id: '2',
+        moduleId: 'events',
+        kind: UpcomingKind.eventReminder,
+        title: 'Chess',
+        startsAt: _start.add(const Duration(hours: 5)),
+        route: '/module/events',
+      ),
+    );
+    expect(store.contains('a', '1'), isFalse);
+  });
+
   test('a notification id is a stable positive 32 bit number', () {
     final id = UpcomingStore.notificationIdOf('clavis:b1');
 
