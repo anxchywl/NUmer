@@ -91,10 +91,29 @@ void main() {
     await state.stopTimer('c1');
   });
 
+  // midnight cuts a session in two, so the parts are counted together
+  int studied(String kind) => LocalDatabase.instance
+      .sessions()
+      .where((s) => s.kind == kind)
+      .fold(0, (sum, s) => sum + s.seconds);
+
+  // whole seconds, or a cut at midnight would drop the parts of two
+  DateTime ago(int minutes) {
+    final time = DateTime.now().subtract(Duration(minutes: minutes));
+    return DateTime.fromMillisecondsSinceEpoch(
+      time.millisecondsSinceEpoch ~/ 1000 * 1000,
+    );
+  }
+
+  Iterable<LocalSession> startingAt(DateTime start) => LocalDatabase.instance
+      .sessions()
+      .where((s) => s.startUtcMs == start.toUtc().millisecondsSinceEpoch);
+
   test('a stop repeated after a kill adds only the time since', () async {
     final state = AppState();
     await state.load();
-    final start = DateTime.now().subtract(const Duration(minutes: 30));
+    final start = ago(30);
+    final studiedBefore = studied('timer');
     final before = state.minutesFor('c1');
     // what a start after a kill finds: the saved active session still running
     void running() {
@@ -113,23 +132,18 @@ void main() {
       forcedEnd: start.add(const Duration(minutes: 12)),
     );
 
-    final sessions = LocalDatabase.instance.sessions().where(
-      (s) => s.startUtcMs == start.toUtc().millisecondsSinceEpoch,
-    );
-    expect(sessions.single.seconds, 12 * 60);
+    expect(startingAt(start), hasLength(1));
+    expect(studied('timer') - studiedBefore, 12 * 60);
     expect(state.minutesFor('c1') - before, 12);
   });
-
-  Iterable<LocalSession> startingAt(DateTime start) => LocalDatabase.instance
-      .sessions()
-      .where((s) => s.startUtcMs == start.toUtc().millisecondsSinceEpoch);
 
   test(
     'a stopwatch stop repeated after a kill adds only the time since',
     () async {
       final state = AppState();
       await state.load();
-      final start = DateTime.now().subtract(const Duration(minutes: 40));
+      final start = ago(40);
+      final studiedBefore = studied('stopwatch');
       final before = state.minutesFor('c1');
       void running() {
         state.stopwatchRunning['c1'] = true;
@@ -149,7 +163,7 @@ void main() {
         forcedEnd: start.add(const Duration(minutes: 15)),
       );
 
-      expect(startingAt(start).single.seconds, 15 * 60);
+      expect(studied('stopwatch') - studiedBefore, 15 * 60);
       expect(startingAt(start).single.notes, 'kept');
       expect(state.minutesFor('c1') - before, 15);
     },
