@@ -61,7 +61,12 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
     if (!mounted) return;
     final uid = _auth.currentUser?.uid;
     if (uid == _uid) return;
-    if (_uid == null) _refreshConfig();
+    if (_uid == null) {
+      _refreshConfig();
+    } else {
+      // a screen opened for one account must not outlive it
+      rootNavigatorKey.currentState?.popUntil((route) => route.isFirst);
+    }
     _uid = uid;
     context.read<CrashReporter>().setUser(uid);
   }

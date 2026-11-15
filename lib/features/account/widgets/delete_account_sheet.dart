@@ -56,7 +56,8 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
     final failure = await widget.onDelete(_password.text);
     if (!mounted) return;
     if (failure == null) {
-      Navigator.pop(context, true);
+      // the sign out may already have closed this sheet along with every screen
+      if (ModalRoute.of(context)!.isCurrent) Navigator.pop(context, true);
       return;
     }
     setState(() {

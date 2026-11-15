@@ -2432,4 +2432,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get newsOpenLink => 'Открыть ссылку';
+
+  @override
+  String get moduleGradusTitle => 'GPA';
+
+  @override
+  String get moduleGradusSubtitle => 'Оценки и GPA по семестрам';
 }

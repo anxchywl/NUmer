@@ -2408,4 +2408,10 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get newsOpenLink => 'Сілтемені ашу';
+
+  @override
+  String get moduleGradusTitle => 'GPA';
+
+  @override
+  String get moduleGradusSubtitle => 'Семестр бойынша бағалар мен GPA';
 }

@@ -1209,5 +1209,7 @@
   },
   "newsSourceNumer": "NUmer",
   "newsKindEvent": "Іс-шара",
-  "newsOpenLink": "Сілтемені ашу"
+  "newsOpenLink": "Сілтемені ашу",
+  "moduleGradusTitle": "GPA",
+  "moduleGradusSubtitle": "Семестр бойынша бағалар мен GPA"
 }
