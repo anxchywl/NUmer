@@ -4467,6 +4467,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Grades and GPA by semester'**
   String get moduleGradusSubtitle;
+
+  /// No description provided for @moduleClavisTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Piano room'**
+  String get moduleClavisTitle;
+
+  /// No description provided for @moduleClavisSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Book the practice room'**
+  String get moduleClavisSubtitle;
+
+  /// No description provided for @clavisReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your piano room booking starts at {time}.'**
+  String clavisReminderBody(String time);
 }
 
 class _AppLocalizationsDelegate

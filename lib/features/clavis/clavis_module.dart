@@ -1,0 +1,28 @@
+import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
+
+import 'package:numer_app/core/modules/module_descriptor.dart';
+import 'package:numer_app/l10n/app_localizations.dart';
+
+import 'clavis_module_body.dart';
+
+const ModuleDescriptor clavisModule = ModuleDescriptor(
+  id: 'clavis',
+  title: clavisTitle,
+  subtitle: clavisSubtitle,
+  icon: Icons.piano_outlined,
+  section: ModuleSection.campus,
+  flagId: 'clavis',
+  needsBaseUrl: true,
+  builder: buildClavisModule,
+);
+
+String clavisTitle(AppLocalizations l10n) => l10n.moduleClavisTitle;
+
+String clavisSubtitle(AppLocalizations l10n) => l10n.moduleClavisSubtitle;
+
+NumerModuleScaffold buildClavisModule(BuildContext context) =>
+    NumerModuleScaffold(
+      title: AppLocalizations.of(context)!.moduleClavisTitle,
+      body: const ClavisModuleBody(),
+    );

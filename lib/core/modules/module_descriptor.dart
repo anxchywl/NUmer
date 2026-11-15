@@ -15,6 +15,7 @@ class ModuleDescriptor {
     required this.section,
     required this.flagId,
     required this.builder,
+    this.needsBaseUrl = false,
   });
 
   final String id;
@@ -24,4 +25,5 @@ class ModuleDescriptor {
   final ModuleSection section;
   final String flagId;
   final NumerModuleScaffold Function(BuildContext context) builder;
+  final bool needsBaseUrl;
 }

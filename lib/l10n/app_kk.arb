@@ -1211,5 +1211,15 @@
   "newsKindEvent": "Іс-шара",
   "newsOpenLink": "Сілтемені ашу",
   "moduleGradusTitle": "GPA",
-  "moduleGradusSubtitle": "Семестр бойынша бағалар мен GPA"
+  "moduleGradusSubtitle": "Семестр бойынша бағалар мен GPA",
+  "moduleClavisTitle": "Фортепиано бөлмесі",
+  "moduleClavisSubtitle": "Жаттығу бөлмесін брондау",
+  "clavisReminderBody": "Фортепиано бөлмесін брондау сағат {time}-да басталады.",
+  "@clavisReminderBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

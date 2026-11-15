@@ -10,19 +10,23 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 final _builds = <String, int>{};
 
-ModuleDescriptor _descriptor(String id, ModuleSection section) =>
-    ModuleDescriptor(
-      id: id,
-      title: (_) => id,
-      subtitle: (_) => id,
-      icon: Icons.apps,
-      section: section,
-      flagId: id,
-      builder: (_) {
-        _builds[id] = (_builds[id] ?? 0) + 1;
-        return const NumerModuleScaffold(title: 'x', body: SizedBox());
-      },
-    );
+ModuleDescriptor _descriptor(
+  String id,
+  ModuleSection section, {
+  bool needsBaseUrl = false,
+}) => ModuleDescriptor(
+  id: id,
+  needsBaseUrl: needsBaseUrl,
+  title: (_) => id,
+  subtitle: (_) => id,
+  icon: Icons.apps,
+  section: section,
+  flagId: id,
+  builder: (_) {
+    _builds[id] = (_builds[id] ?? 0) + 1;
+    return const NumerModuleScaffold(title: 'x', body: SizedBox());
+  },
+);
 
 final _registry = [
   _descriptor('b', ModuleSection.campus),
@@ -30,18 +34,24 @@ final _registry = [
   _descriptor('s', ModuleSection.study),
 ];
 
-Future<AppConfigService> _config() async {
-  const flag = ModuleFlag(
+Future<AppConfigService> _config({Map<String, Uri> baseUrls = const {}}) async {
+  ModuleFlag allowed(String id) => ModuleFlag(
     enabled: true,
     rollout: 0,
-    allow: ['u1'],
+    allow: const ['u1'],
     minBuild: 0,
+    baseUrl: baseUrls[id],
   );
   const off = ModuleFlag(enabled: false, rollout: 0, allow: [], minBuild: 0);
   SharedPreferences.setMockInitialValues({
-    'app_config_v1': const AppConfig(
+    'app_config_v1': AppConfig(
       minSupportedBuild: 0,
-      modules: {'a': flag, 'b': off, 's': flag, 'c': flag},
+      modules: {
+        'a': allowed('a'),
+        'b': off,
+        's': allowed('s'),
+        'c': allowed('c'),
+      },
     ).toJson(),
   });
   return AppConfigService(
@@ -98,6 +108,23 @@ void main() {
         registry: registry,
       ).map((d) => d.id),
       ['s'],
+    );
+  });
+
+  test('a module that needs a backend is hidden without an address', () async {
+    final registry = [
+      _descriptor('a', ModuleSection.campus, needsBaseUrl: true),
+      _descriptor('c', ModuleSection.campus, needsBaseUrl: true),
+    ];
+    final config = await _config(baseUrls: {'c': Uri.parse('https://c.test')});
+    expect(
+      visibleModules(
+        ModuleSection.campus,
+        config,
+        'u1',
+        registry: registry,
+      ).map((d) => d.id),
+      ['c'],
     );
   });
 

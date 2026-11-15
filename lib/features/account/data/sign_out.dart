@@ -15,7 +15,8 @@ Future<void> signOutAndReset(BuildContext context) async {
   await appState.stopAndSaveAllActiveSessions();
   await appState.waitForPendingReflections();
   await sync.pushNow();
-  if (uid != null) await upcoming.clear(uid);
   await auth.signOut();
   appState.reset();
+  // cleared last, a module callback that was still running cannot write it back
+  if (uid != null) await upcoming.clear(uid);
 }
