@@ -189,7 +189,7 @@ class CountingSession implements ModuleSession {
   int tokenReads = 0;
 
   @override
-  IdTokenProvider get idToken {
+  IdTokenProvider idTokenFor(String accountId) {
     tokenReads++;
     return ({bool forceRefresh = false}) async => 'token';
   }
