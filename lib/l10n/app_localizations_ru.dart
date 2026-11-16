@@ -2457,6 +2457,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get moduleEventsSubtitle => 'События в кампусе';
 
   @override
+  String get moduleMutoTitle => 'Маркетплейс';
+
+  @override
+  String get moduleMutoSubtitle => 'Покупка и продажа между студентами';
+
+  @override
   String get moduleMenu => 'Ещё';
 
   @override

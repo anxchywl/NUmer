@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/app/modules/module_registry.dart';
+import 'package:numer_app/core/config/app_config.dart';
+import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/campus/campus.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeState extends ChangeNotifier implements AppState {
   @override
@@ -95,6 +99,37 @@ Future<void> _search(WidgetTester tester, String query) async {
 
 void main() {
   setUp(() => _builds = 0);
+
+  testWidgets('configured campus modules appear in registry order', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final flag = ModuleFlag(
+      enabled: true,
+      rollout: 0,
+      allow: const ['u1'],
+      minBuild: 0,
+      baseUrl: Uri.https('127.0.0.1'),
+    );
+    await prefs.setString(
+      'app_config_v1',
+      AppConfig(
+        minSupportedBuild: 0,
+        modules: {'events': flag, 'clavis': flag, 'muto': flag},
+      ).toJson(),
+    );
+    final config = AppConfigService(
+      prefs: prefs,
+      fetch: () async => null,
+      build: 1,
+    );
+    addTearDown(config.dispose);
+
+    await _pump(tester, visibleModules(ModuleSection.campus, config, 'u1'));
+
+    expect(_rowTitles(tester), ['Events', 'Marketplace', 'Piano room']);
+  });
 
   testWidgets('no modules shows the header only', (tester) async {
     await _pump(tester, const []);

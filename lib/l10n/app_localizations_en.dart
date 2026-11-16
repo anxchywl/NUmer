@@ -2450,6 +2450,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moduleEventsSubtitle => 'Events on campus';
 
   @override
+  String get moduleMutoTitle => 'Marketplace';
+
+  @override
+  String get moduleMutoSubtitle => 'Buy and sell between students';
+
+  @override
   String get moduleMenu => 'More';
 
   @override

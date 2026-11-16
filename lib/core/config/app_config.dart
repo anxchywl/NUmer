@@ -41,6 +41,7 @@ class ModuleFlag {
     if (raw is! String) return null;
     final uri = Uri.tryParse(raw);
     if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) return null;
+    if (uri.userInfo.isNotEmpty || uri.hasQuery || uri.hasFragment) return null;
     return uri;
   }
 

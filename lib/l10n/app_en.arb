@@ -1231,6 +1231,8 @@
   },
   "moduleEventsTitle": "Events",
   "moduleEventsSubtitle": "Events on campus",
+  "moduleMutoTitle": "Marketplace",
+  "moduleMutoSubtitle": "Buy and sell between students",
   "moduleMenu": "More",
   "eventsLinkTelegram": "Link Telegram",
   "eventsTelegramLinked": "Telegram is linked.",

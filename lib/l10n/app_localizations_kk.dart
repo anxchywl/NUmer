@@ -2433,6 +2433,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get moduleEventsSubtitle => 'Кампустағы іс-шаралар';
 
   @override
+  String get moduleMutoTitle => 'Маркетплейс';
+
+  @override
+  String get moduleMutoSubtitle => 'Студенттер арасында сату және сатып алу';
+
+  @override
   String get moduleMenu => 'Тағы';
 
   @override
