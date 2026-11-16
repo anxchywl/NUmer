@@ -17,18 +17,34 @@ UpcomingItem _item(String id, Duration after, {String title = 'Practice'}) =>
       route: '/module/clavis',
     );
 
+UpcomingStore _store(
+  SharedPreferences prefs,
+  DateTime Function() now,
+  List<int> cancelled,
+) => UpcomingStore(
+  prefs,
+  now: now,
+  cancelNotification: (id) async => cancelled.add(id),
+);
+
+List<int> _reminders(List<String> ids) => [
+  for (final id in ids) UpcomingStore.notificationIdOf(id),
+];
+
 void main() {
   late SharedPreferences prefs;
   late DateTime now;
   late UpcomingStore store;
   late int notified;
+  late List<int> cancelled;
 
   Future<void> setUpStore([Map<String, Object> values = const {}]) async {
     SharedPreferences.setMockInitialValues(values);
     prefs = await SharedPreferences.getInstance();
     now = _start;
     notified = 0;
-    store = UpcomingStore(prefs, now: () => now)..addListener(() => notified++);
+    cancelled = [];
+    store = _store(prefs, () => now, cancelled)..addListener(() => notified++);
   }
 
   List<String> ids(String uid) => [
@@ -130,7 +146,7 @@ void main() {
 
   test('a stored list survives a new store', () async {
     await store.put('a', _item('1', const Duration(hours: 1)));
-    store = UpcomingStore(prefs, now: () => now);
+    store = _store(prefs, () => now, cancelled);
 
     expect(ids('a'), ['1']);
   });
@@ -148,5 +164,38 @@ void main() {
     });
 
     expect(ids('a'), ['good']);
+  });
+
+  test('remove cancels the reminder of the item', () async {
+    await store.put('a', _item('1', const Duration(hours: 1)));
+    await store.put('a', _item('2', const Duration(hours: 2)));
+    await store.remove('a', '1');
+
+    expect(cancelled, _reminders(['1']));
+  });
+
+  test('clear cancels the reminder of every item of that user', () async {
+    await store.put('a', _item('1', const Duration(hours: 1)));
+    await store.put('a', _item('2', const Duration(hours: 2)));
+    await store.put('b', _item('3', const Duration(hours: 1)));
+    await store.clear('a');
+
+    expect(cancelled, _reminders(['1', '2']));
+  });
+
+  test('put cancels the reminder of an item it drops as past', () async {
+    await store.put('a', _item('1', const Duration(hours: 1)));
+    now = _start.add(const Duration(hours: 2));
+    await store.put('a', _item('2', const Duration(hours: 3)));
+
+    expect(cancelled, _reminders(['1']));
+  });
+
+  test('a notification id is a stable positive 32 bit number', () {
+    final id = UpcomingStore.notificationIdOf('clavis:b1');
+
+    expect(id, UpcomingStore.notificationIdOf('clavis:b1'));
+    expect(id, isNot(UpcomingStore.notificationIdOf('clavis:b2')));
+    expect(id, inInclusiveRange(0, 0x7FFFFFFF));
   });
 }
