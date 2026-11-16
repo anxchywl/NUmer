@@ -21,6 +21,11 @@ dependencies:
       url: https://github.com/anxchywl/Gradus.git
       path: gradus_feature
       ref: v0.2.1
+  events_feature:
+    git:
+      url: https://github.com/anxchywl/EventsBot.git
+      path: flutter_events
+      ref: v1.1.0
   piano_room_feature:
     git:
       url: https://github.com/anxchywl/Clavis.git
@@ -68,6 +73,7 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
+  http: ^1.2.0
 
 dependency_overrides:
   numer_ui:

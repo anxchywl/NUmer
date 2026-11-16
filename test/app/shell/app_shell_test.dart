@@ -6,11 +6,13 @@ import 'package:numer_app/app/shell/android_tab_bar.dart';
 import 'package:numer_app/app/shell/app_shell.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/core/identity/module_session.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/campus/campus.dart';
 import 'package:numer_app/features/courses/course.dart';
+import 'package:numer_app/features/events/events.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/home/home.dart';
@@ -22,7 +24,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/home/home_fakes.dart' show habit;
-import '../../features/news/news_fakes.dart' show FakeFeed;
+import '../../features/news/news_fakes.dart' show FakeFeed, event;
 
 class _FakeUser implements User {
   @override
@@ -153,6 +155,7 @@ Future<void> _pumpShell(
   WidgetTester tester,
   AppConfigService config, {
   List<ModuleDescriptor> registry = const [],
+  List<FeedItem> news = const [],
 }) async {
   final prefs = await SharedPreferences.getInstance();
   final lastCourse = LastCourseStore(prefs);
@@ -165,12 +168,20 @@ Future<void> _pumpShell(
         ChangeNotifierProvider<SyncService>(create: (_) => _FakeSync()),
         Provider<GroupService>(create: (_) => _FakeGroups()),
         Provider<HabitService>(create: (_) => _FakeHabits()),
+        Provider<ModuleSession>(
+          create: (_) => ModuleSession(
+            idToken: ({bool forceRefresh = false}) async =>
+                throw StateError('no module account'),
+            currentUid: () => null,
+            signOut: () async {},
+          ),
+        ),
         ChangeNotifierProvider<LastCourseStore>.value(value: lastCourse),
         ChangeNotifierProvider<UpcomingStore>(
           create: (_) => UpcomingStore(prefs, cancelNotification: (_) async {}),
         ),
         ChangeNotifierProvider<FeedRepository>(
-          create: (_) => FakeFeed(fetchedAt: DateTime.now()),
+          create: (_) => FakeFeed(items: news, fetchedAt: DateTime.now()),
         ),
       ],
       child: MaterialApp(
@@ -187,6 +198,40 @@ Future<void> _pumpShell(
 }
 
 void main() {
+  testWidgets('a home news event opens the visible events module', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final config = AppConfigService(
+      prefs: await SharedPreferences.getInstance(),
+      fetch: () async => {
+        'modules': {
+          'events': {
+            'enabled': true,
+            'allow': ['u1'],
+            'baseUrl': 'https://127.0.0.1',
+          },
+        },
+      },
+      build: 10,
+    );
+    await config.refresh();
+    await _pumpShell(
+      tester,
+      config,
+      registry: [eventsModule],
+      news: [event('event_open_day', title: 'Campus open day')],
+    );
+
+    final newsRow = find.text('Campus open day');
+    await tester.ensureVisible(newsRow);
+    await tester.tap(newsRow);
+    await tester.pumpAndSettle();
+
+    final module = tester.element(find.byType(NumerModuleScaffold));
+    expect(ModalRoute.settingsOf(module)?.name, '/module/events');
+  });
+
   testWidgets('losing the selected campus tab returns to home', (tester) async {
     var enabled = true;
     SharedPreferences.setMockInitialValues({});
