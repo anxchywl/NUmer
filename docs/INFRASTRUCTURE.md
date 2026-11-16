@@ -433,6 +433,8 @@ flutter build macos
 
 Emulators and deploys are covered in [Environments](#environments).
 
+For Marketplace releases, follow [App review](APP_REVIEW.md) before widening access.
+
 ### CI
 - `.github/workflows/ci.yml` runs on pull requests and pushes to `main`: `./scripts/verify.sh`
   and the `numer_ui` checks, the functions emulator tests, and shellcheck with the host, backup
