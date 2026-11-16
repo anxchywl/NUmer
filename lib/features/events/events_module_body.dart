@@ -4,13 +4,13 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/identity/module_session.dart';
+import 'package:numer_app/core/links/open_outside.dart';
 import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'events_reminders.dart';
 import 'events_telegram_link.dart';
-import 'open_outside.dart';
 
 class EventsModuleBody extends StatefulWidget {
   const EventsModuleBody({super.key, this.initialEventToken});

@@ -10,9 +10,8 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/core/identity/id_token_provider.dart';
 import 'package:numer_app/core/identity/module_session.dart';
+import 'package:numer_app/core/links/open_outside.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-
-import 'open_outside.dart';
 
 class EventsTelegramLink extends StatefulWidget {
   const EventsTelegramLink({
