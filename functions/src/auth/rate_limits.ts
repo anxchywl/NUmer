@@ -96,8 +96,10 @@ export function sendLimits(
     ...check(!!emailHash && `send:email:${emailHash}`, 3, 900),
     ...check(!!emailHash && `send:email:${emailHash}`, 10, 86400),
     ...check(!!uid && `send:uid:${uid}`, 5, 3600),
-    // a campus shares a few addresses behind its NAT
-    ...check(!!ipHash && `send:ip:${ipHash}`, 30, 3600),
+    // a campus shares a few addresses behind its NAT, so an hour fits a sign-up day; the day
+    // cap keeps one address from using up the global one
+    ...check(!!ipHash && `send:ip:${ipHash}`, 400, 3600),
+    ...check(!!ipHash && `send:ip:${ipHash}`, 1000, 86400),
     {
       key: `send:global:${flow}`,
       limit: globalSendsPerDay / globalSendShards,
@@ -112,6 +114,6 @@ export function verifyLimits({ emailHash, uid, ipHash }: Subjects): LimitCheck[]
   return [
     ...check(!!uid && `verify:uid:${uid}`, 20, 900),
     ...check(!!emailHash && `verify:email:${emailHash}`, 20, 900),
-    ...check(!!ipHash && `verify:ip:${ipHash}`, 30, 3600),
+    ...check(!!ipHash && `verify:ip:${ipHash}`, 600, 3600),
   ];
 }

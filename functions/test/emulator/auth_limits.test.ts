@@ -77,15 +77,22 @@ describe('auth rate limits', () => {
     expect((await db.doc(`authCodes/verify_${uid}`).get()).exists).toBe(false);
   });
 
-  it('refuses sends per ip after 30 an hour and skips the ip limit without an ip', async () => {
+  it('refuses sends per ip after 400 an hour and skips the ip limit without an ip', async () => {
     const { deps } = fakeDeps();
-    await fill(`send:ip:${testIpHash}`, 3600, 30);
-    await fill(`send:ip:${ipHash(secret, '')}`, 3600, 30);
+    await fill(`send:ip:${testIpHash}`, 3600, 400);
+    await fill(`send:ip:${ipHash(secret, '')}`, 3600, 400);
 
     await expect(handleRequestPasswordResetCode({ email }, anonymous(), deps)).rejects.toMatchObject(rateLimited);
     await expect(handleRequestPasswordResetCode({ email }, anonymous(''), deps)).resolves.toMatchObject({
       status: 'accepted',
     });
+  });
+
+  it('refuses sends per ip after 1000 a day', async () => {
+    const { deps } = fakeDeps();
+    await fill(`send:ip:${testIpHash}`, 86400, 1000);
+
+    await expect(handleRequestPasswordResetCode({ email }, anonymous(), deps)).rejects.toMatchObject(rateLimited);
   });
 
   it('refuses email code checks per uid after 20 in 15 minutes', async () => {
@@ -106,9 +113,9 @@ describe('auth rate limits', () => {
     );
   });
 
-  it('refuses code checks per ip after 30 an hour', async () => {
+  it('refuses code checks per ip after 600 an hour', async () => {
     const { deps } = fakeDeps();
-    await fill(`verify:ip:${testIpHash}`, 3600, 30);
+    await fill(`verify:ip:${testIpHash}`, 3600, 600);
 
     await expect(handleVerifyPasswordResetCode({ email, code: '123456' }, anonymous(), deps)).rejects.toMatchObject(
       rateLimited,
@@ -140,9 +147,9 @@ describe('auth rate limits', () => {
     expect(sender.sent).toHaveLength(1);
   });
 
-  it('refuses verification sends per ip after 30 an hour', async () => {
+  it('refuses verification sends per ip after 400 an hour', async () => {
     const { sender, deps } = fakeDeps();
-    await fill(`send:ip:${testIpHash}`, 3600, 30);
+    await fill(`send:ip:${testIpHash}`, 3600, 400);
 
     await expect(handleSendEmailVerificationCode({}, signedIn(uid, email), deps)).rejects.toMatchObject(rateLimited);
     await expect(handleSendEmailVerificationCode({}, signedIn(uid, email, false, ''), deps)).resolves.toMatchObject({

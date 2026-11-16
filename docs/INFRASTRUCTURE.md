@@ -642,7 +642,8 @@ Each instance logs `forwarded_for_shape` once, with no addresses: `hops` (entrie
 header), `skippedTail` (entries skipped) and `keyedPublic` (whether the keyed entry is a public
 address). After a deploy, check in the logs that `keyedPublic` is `true` and that a request sent
 with a forged header shows one more hop; if not, the keyed entry is not the client. A send is
-limited to 30 an hour per IP, because a campus shares a few addresses behind its NAT. Verification and reset each have their own cap of 2,000
+limited to 400 an hour and 1,000 a day per IP, a check to 600 an hour, because a campus shares a few
+addresses behind its NAT. Verification and reset each have their own cap of 2,000
 sends a day, which a caller who gets past App Check can use up for that flow only. The cap
 is split over 10 counter documents of 200 so a burst does not contend on one document. A send
 starts at a random one and moves to the next when it is full, so only a full set refuses. The three reset callables also consume the App
