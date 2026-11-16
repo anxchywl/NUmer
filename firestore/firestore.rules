@@ -428,6 +428,11 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
+    match /roomSchedule/{docId} {
+      allow get: if isSignedIn();
+      allow list, write: if false;
+    }
+
     match /users/{userId}/aggState/{docId} {
       allow read, write: if false;
     }
