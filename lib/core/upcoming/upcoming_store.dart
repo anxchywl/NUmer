@@ -43,6 +43,9 @@ class UpcomingStore extends ChangeNotifier {
   Future<void> remove(String uid, String id) =>
       _write(uid, _read(uid).where((item) => item.id != id), dropped: [id]);
 
+  Future<void> cancelReminder(String id) =>
+      _cancelNotification(notificationIdOf(id));
+
   Future<void> clear(String uid) async {
     final dropped = _read(uid);
     await _prefs.remove(_key(uid));
@@ -71,7 +74,7 @@ class UpcomingStore extends ChangeNotifier {
 
   Future<void> _cancelReminders(Iterable<String> itemIds) async {
     for (final id in itemIds) {
-      await _cancelNotification(notificationIdOf(id));
+      await cancelReminder(id);
     }
   }
 }

@@ -1,10 +1,15 @@
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/clavis/clavis.dart';
+import 'package:numer_app/features/events/events.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
 
 // order is the row order of the study and campus roots
-const List<ModuleDescriptor> moduleRegistry = [gradusModule, clavisModule];
+const List<ModuleDescriptor> moduleRegistry = [
+  gradusModule,
+  eventsModule,
+  clavisModule,
+];
 
 List<ModuleDescriptor> visibleModules(
   ModuleSection section,
