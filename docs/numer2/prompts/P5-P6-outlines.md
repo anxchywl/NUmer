@@ -1,6 +1,7 @@
 # Phase 5 and 6 outlines
 
-Outlines, not prompts. Expand each with `TEMPLATE.md` when its phase starts.
+Expanded into prompts on 2026-11-28 (see `../PLAN.md` "Prompt files" and D-43). Kept as the
+original outlines; the prompts are the source for executors.
 
 ## Phase 5: cross-module polish
 
