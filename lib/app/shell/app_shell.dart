@@ -1,12 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/modules/module_registry.dart';
 import 'package:numer_app/app/shell/android_tab_bar.dart';
 import 'package:numer_app/app/shell/ios_tab_bar.dart';
+import 'package:numer_app/app/shell/notification_routing.dart';
 import 'package:numer_app/app/shell/shell_hooks.dart';
 import 'package:numer_app/app/shell/shell_tabs.dart';
+import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
+import 'package:numer_app/core/notifications/notification_payload.dart';
+import 'package:numer_app/core/notifications/notification_taps.dart';
+import 'package:numer_app/features/auth/auth.dart';
 
 // main navigation shell that hosts the bottom-tab pages
 class AppShell extends StatefulWidget {
@@ -49,10 +55,16 @@ class _ShellState extends State<AppShell> with ShellHooks {
   void initState() {
     super.initState();
     _pageController = PageController(initialPage: _index);
+    NotificationTaps.instance.addListener(_openTappedNotification);
+    // a tap that launched the app is waiting before the tabs exist
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _openTappedNotification(),
+    );
   }
 
   @override
   void dispose() {
+    NotificationTaps.instance.removeListener(_openTappedNotification);
     _pageController.dispose();
     super.dispose();
   }
@@ -84,6 +96,31 @@ class _ShellState extends State<AppShell> with ShellHooks {
   void _selectDestination(ShellDestination destination) {
     final index = _tabs.indexWhere((tab) => tab.destination == destination);
     if (index >= 0) _onTabSelected(index);
+  }
+
+  @override
+  void onPromptClosed() => _openTappedNotification();
+
+  void _openTappedNotification() {
+    // a prompt keeps the tap queued, routing would close it unanswered
+    if (!mounted || _tabs.isEmpty || isPromptOpen) return;
+    final payload = NotificationTaps.instance.take();
+    if (payload == null) return;
+    final config = context.read<AppConfigService>();
+    final uid = context.read<AuthController>().currentUser?.uid ?? '';
+    final owner = payload.args['uid'];
+    final isOwn = owner == null || owner == uid;
+    routeNotification(
+      context,
+      isOwn ? payload : const NotificationPayload(routeTabHome),
+      tabs: _tabs,
+      select: _selectDestination,
+      visible: [
+        for (final section in ModuleSection.values)
+          ...visibleModules(section, config, uid, registry: widget.registry),
+      ],
+      registry: widget.registry,
+    );
   }
 
   // the campus tab can disappear while it is selected

@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:piano_room_feature/piano_room_feature.dart';
 
+import 'package:numer_app/core/notifications/notification_payload.dart';
 import 'package:numer_app/core/notifications/notifications.dart';
 import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
@@ -34,6 +35,7 @@ class ClavisBookingSync {
     required String title,
     required String body,
     required DateTime whenLocal,
+    NotificationPayload? payload,
   })
   scheduleReminder;
   final DateTime Function() now;
@@ -82,6 +84,7 @@ class ClavisBookingSync {
       title: title,
       body: reminderBody(DateFormat.Hm(localeName).format(start)),
       whenLocal: remindAt,
+      payload: NotificationPayload(moduleRoute('clavis'), {'uid': uid}),
     );
     // a release or sign out may have dropped the item while it was being set
     if (!_isWanted(id)) await store.remove(uid, id);

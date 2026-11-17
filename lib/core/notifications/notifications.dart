@@ -5,6 +5,9 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:flutter_timezone/flutter_timezone.dart';
 
+import 'notification_payload.dart';
+import 'notification_taps.dart';
+
 // wraps flutter_local_notifications for reminders, alarms and session notifications
 class Notifs {
   static final _plugin = FlutterLocalNotificationsPlugin();
@@ -18,7 +21,14 @@ class Notifs {
   static Future<void> init({bool isBackground = false}) async {
     if (_inited) return;
 
-    // 1. timezone setup
+    await _initTimezone(isBackground: isBackground);
+    await _initPlugin();
+    await _createChannel();
+
+    _inited = true;
+  }
+
+  static Future<void> _initTimezone({required bool isBackground}) async {
     try {
       tzdata.initializeTimeZones();
 
@@ -62,8 +72,10 @@ class Notifs {
         tz.setLocalLocation(tz.UTC);
       } catch (_) {}
     }
+  }
 
-    // 2. plugin initialization
+  // the only initialize call, a second one would drop the tap callback
+  static Future<void> _initPlugin() async {
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
     const ios = DarwinInitializationSettings(
       requestAlertPermission: false,
@@ -72,15 +84,18 @@ class Notifs {
     );
     const initSetting = InitializationSettings(android: android, iOS: ios);
 
-    final success = await _plugin.initialize(
+    await _plugin.initialize(
       settings: initSetting,
-      onDidReceiveNotificationResponse: (response) {
-        debugPrint("Notifs: Notification tapped payload: ${response.payload}");
-      },
+      onDidReceiveNotificationResponse:
+          NotificationTaps.instance.onLocalResponse,
     );
-    debugPrint("Notifs: Plugin initialized: $success");
+    final launch = await _plugin.getNotificationAppLaunchDetails();
+    if (launch == null || !launch.didNotificationLaunchApp) return;
+    final response = launch.notificationResponse;
+    if (response != null) NotificationTaps.instance.onLocalResponse(response);
+  }
 
-    // 3. create the android notification channel explicitly
+  static Future<void> _createChannel() async {
     if (Platform.isAndroid) {
       final androidPlugin = _plugin
           .resolvePlatformSpecificImplementation<
@@ -97,8 +112,6 @@ class Notifs {
         ),
       );
     }
-
-    _inited = true;
   }
 
   static Future<void> scheduleOnce({
@@ -106,6 +119,7 @@ class Notifs {
     required String title,
     required String body,
     required DateTime whenLocal,
+    NotificationPayload? payload,
   }) async {
     // ensure the id is a valid 32-bit int
     id = id & 0x7FFFFFFF;
@@ -147,6 +161,7 @@ class Notifs {
         notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         matchDateTimeComponents: null,
+        payload: payload?.encode(),
       );
       debugPrint("Notifs: Scheduled inexact for $id");
     } catch (e, stack) {
@@ -158,6 +173,7 @@ class Notifs {
     required int id,
     required String title,
     required String body,
+    NotificationPayload? payload,
   }) async {
     // background-safe init
     await init(isBackground: true);
@@ -167,6 +183,7 @@ class Notifs {
       id: id,
       title: title,
       body: body,
+      payload: payload?.encode(),
       notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           _channelId,

@@ -4,6 +4,7 @@ import 'package:events_feature/events_host.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 
+import 'package:numer_app/core/notifications/notification_payload.dart';
 import 'package:numer_app/core/notifications/notifications.dart';
 import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
@@ -31,6 +32,7 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
     required String title,
     required String body,
     required DateTime whenLocal,
+    NotificationPayload? payload,
   })
   scheduleReminder;
 
@@ -101,6 +103,10 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
         title: reminder.title,
         body: l10n.eventsReminderBody(reminder.title, time),
         whenLocal: remindAt,
+        payload: NotificationPayload(moduleRoute('events'), {
+          'eventToken': reminder.publicToken,
+          'uid': uid,
+        }),
       );
     } finally {
       // sign out may cancel before the platform finishes scheduling
