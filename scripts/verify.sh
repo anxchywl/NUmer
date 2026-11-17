@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # proves a change is acceptable, run before reporting and in ci
-# not run here: device builds, emulator tests (run: cd functions && npm run test:emulator), deploys
+# not run here: device builds, the size check, emulator tests (run: cd functions && npm run test:emulator), deploys
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
