@@ -180,7 +180,9 @@ A module is a row on the Study or Campus root that opens a pushed screen. The co
    `UpcomingStore.notificationIdOf(item.id)`, which `remove` and `clear` cancel. It writes
    nothing once another account is signed in (`ModuleSession.isCurrent`), including from
    callbacks that arrive after the module closed. The News hook in `shell_tabs.dart` opens
-   event details in Events when the module is visible.
+   event details in Events when the module is visible. Each reminder carries a
+   `NotificationPayload` naming the module's route
+   ([format](file:///Users/anx/numer_app/docs/INFRASTRUCTURE.md#notification-taps)).
 
 ---
 

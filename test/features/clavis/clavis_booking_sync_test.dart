@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:numer_app/core/notifications/notification_payload.dart';
 import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/clavis/clavis_booking_sync.dart';
@@ -11,7 +12,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
-typedef _Reminder = ({int id, String title, String body, DateTime whenLocal});
+typedef _Reminder = ({
+  int id,
+  String title,
+  String body,
+  DateTime whenLocal,
+  NotificationPayload? payload,
+});
 
 final _now = DateTime(2026, 11, 28, 12);
 final _itemId = 'clavis:b1';
@@ -63,6 +70,7 @@ void main() {
           required String title,
           required String body,
           required DateTime whenLocal,
+          NotificationPayload? payload,
         }) async {
           await scheduling?.future;
           reminders.add((
@@ -70,6 +78,7 @@ void main() {
             title: title,
             body: body,
             whenLocal: whenLocal,
+            payload: payload,
           ));
         },
     now: () => _now,
@@ -109,6 +118,10 @@ void main() {
     expect(reminder.body, 'starts at 15:00');
     expect(reminder.whenLocal, DateTime(2026, 11, 28, 14, 30));
     expect(reminder.whenLocal.isUtc, isFalse);
+    expect(
+      reminder.payload,
+      const NotificationPayload('/module/clavis', {'uid': 'u1'}),
+    );
     expect(cancelled, isEmpty);
   });
 
