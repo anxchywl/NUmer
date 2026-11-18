@@ -133,7 +133,7 @@ the `gradus`, `clavis`, `events` and `muto` modules.
 | Type | Name | Purpose |
 |------|------|---------|
 | Firestore trigger | `onStudySessionWrite` | Recompute user/group aggregates on session change |
-| Firestore trigger | `onCourseWrite` | Recompute aggregates when course visibility changes |
+| Firestore trigger | `onCourseWrite` | Recompute aggregates when a course's visibility, name, colour or deletion changes |
 | Firestore trigger | `onGroupMemberDelete` | Clean up membership associations |
 | Firestore trigger | `onMailQueued` | Render and send a queued email |
 | Firestore trigger | `onGroupMemberWrite` | Maintain `groupIndex` from member create and delete, retried on failure |
@@ -182,6 +182,34 @@ full recompute to a per-user ledger in the private `users/{uid}/aggState/v1`, wh
 default 0) also runs that share of users through the ledger without publishing and logs
 `aggregate_shadow_mismatch` when its payload differs; both are set in `functions/.env`
 (see `functions/.env.example`).
+
+The stats document (`groups/{gid}/aggregates/{uid}` for each of the user's groups and
+`users/{uid}/aggregates/statistics`) holds the profile fields, `totals` (today, the week since
+Monday, the calendar month), `dailyBreakdown` (35 local days, all visible courses together) and
+`lastStudyDate`. A public group's aggregates are readable by anyone, so course names never go
+there: `users/{uid}/aggregates/courseBreakdown`, which only the owner and co-members may read,
+holds `timezoneOffsetMinutes`, `courses` (`id`, `name` cut to 100 characters, `colorValue` of
+each visible course with seconds in the window, sorted by id) and `courseDaily` (`date`,
+`courseId`, `seconds` per course and day with seconds, sorted by date then course, only the 35
+days ending today). A course is visible when it exists and is neither `deleted` nor
+`hiddenFromLeaderboard`; days are the owner's local days by session start. A reader treats a
+missing document or a missing `courseDaily` as empty and filters `courseDaily` by date itself.
+At 30 courses studied every day the breakdown is about 70 KB; the stats document stays under
+4 KB. Both are written in the same transaction; the ledger path writes each one only when its
+own hash changes, so a rename rewrites only the breakdown.
+
+Rollout and rollback of the course breakdown: the state stays at version 1 and gains optional
+`labels` (the visible courses' names and colours) and `breakdownHash`. A state without them
+costs one read per course on its next event, not a full rebuild, and the stats hash keeps its
+old form, so the group documents are not rewritten. During a rollout an old instance rewrites
+the state without these fields and the next new instance reads the courses again, so deploy
+`onStudySessionWrite` and `onCourseWrite` together. After a rollback the old code leaves every
+`courseBreakdown` document frozen; delete them at once by iterating the `users` documents and
+deleting `users/{uid}/aggregates/courseBreakdown` directly, so readers fall back to the empty
+case and a course hidden after the rollback does not stay visible to co-members. A full rebuild,
+which happens on a timezone change or after 7 days, reads the memberships, the profile, every
+course and every session of the 35-day window: about 111 documents for a user with a few
+courses and three sessions a day.
 
 Account deletion: the client re-authenticates with the password, then `deleteAccountCallable`
 disables the Auth user, revokes its refresh tokens and creates `deletedUsers/{uid}` (`pending`,

@@ -390,8 +390,10 @@ after F-3, and fill the table in `docs/APP_REVIEW.md`.
 Fill the placeholders, approve, regenerate the `gh-pages` page, update the stores' privacy
 answers if the data types changed.
 ### G-4 Peer stats (P5-04a to P5-04c)
-1. Deploy functions with P5-04a to staging, check that a group's aggregate documents have
-   `courses` and `courseDaily`, then production.
+1. Deploy `onStudySessionWrite` and `onCourseWrite` together with P5-04a to staging, check
+   that a member's `users/<uid>/aggregates/courseBreakdown` has `courses` and `courseDaily` and
+   that `groups/<gid>/aggregates/<uid>` has neither, then production. On a rollback, delete the
+   `courseBreakdown` documents (`docs/INFRASTRUCTURE.md`).
 2. Release the app with P5-04b.
 3. When at least 90% of weekly active devices run that release, merge P5-04c and
    `firebase deploy --only firestore:rules`, staging first.
