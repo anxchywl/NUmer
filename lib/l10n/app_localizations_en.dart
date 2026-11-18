@@ -2988,4 +2988,156 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get generateAvatar => 'Generate';
+
+  @override
+  String get moduleRoomsTitle => 'Classrooms';
+
+  @override
+  String get moduleRoomsSubtitle => 'Where there are no classes now';
+
+  @override
+  String get roomsNow => 'No classes now';
+
+  @override
+  String get roomsAlsoQuiet => 'Also without classes';
+
+  @override
+  String get roomsSoon => 'Classes end soon';
+
+  @override
+  String get roomsAllBusy => 'Every room here has a class now';
+
+  @override
+  String roomsUntil(String time) {
+    return 'until $time';
+  }
+
+  @override
+  String get roomsUntilEvening => 'until the evening';
+
+  @override
+  String roomsFrom(String time) {
+    return 'from $time';
+  }
+
+  @override
+  String roomsSpan(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String roomsSeats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seats',
+      one: '$count seat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String roomsBlock(String name) {
+    return 'Block $name';
+  }
+
+  @override
+  String get roomsHalls => 'Halls';
+
+  @override
+  String get roomsLibrary => 'Library';
+
+  @override
+  String get roomsLibraryOne => 'For one person';
+
+  @override
+  String get roomsLibraryGroup => 'For a group';
+
+  @override
+  String get roomsLibraryOnePlace => 'Block 5E, floor 4';
+
+  @override
+  String get roomsLibraryGroupPlace => 'Block 5E, up to 6 people';
+
+  @override
+  String get roomsLibraryNote =>
+      'The library site shows free times and books at once.';
+
+  @override
+  String roomsSource(String date) {
+    return 'From the timetable of $date. A room may be booked.';
+  }
+
+  @override
+  String roomsSourceOld(String date) {
+    return 'The timetable is from $date and may have changed. A room may be booked.';
+  }
+
+  @override
+  String roomsNoClassesUntil(String date) {
+    return 'No classes until $date';
+  }
+
+  @override
+  String get roomsNoClasses => 'No classes now';
+
+  @override
+  String get roomsExams =>
+      'Exams are on, so the timetable does not show which rooms are taken';
+
+  @override
+  String get roomsShowDay => 'Whole day';
+
+  @override
+  String get roomsShowNow => 'Now';
+
+  @override
+  String get roomsDayBefore => 'Day before';
+
+  @override
+  String get roomsDayAfter => 'Next day';
+
+  @override
+  String get roomsLegend => 'Filled time has no classes.';
+
+  @override
+  String get roomsQuiet => 'No classes';
+
+  @override
+  String get roomsBusy => 'Classes';
+
+  @override
+  String get roomsPickTime => 'Tap a time without classes to book it.';
+
+  @override
+  String get roomsNotOnPortal =>
+      'Students cannot book this room on the portal.';
+
+  @override
+  String get roomsRequest => 'Request on the portal';
+
+  @override
+  String get roomsRequestRoom => 'Room';
+
+  @override
+  String get roomsRequestDate => 'Date';
+
+  @override
+  String get roomsRequestTime => 'Time';
+
+  @override
+  String get roomsRequestNote =>
+      'Enter these on the portal, it opens in the browser. Up to 4 hours a day.';
+
+  @override
+  String get roomsOpenPortal => 'Open portal';
+
+  @override
+  String get roomsOpenFailed => 'Could not open the site. Try again.';
+
+  @override
+  String get roomsQuietOnly => 'No classes, but not for booking';
+
+  @override
+  String get roomsPortalOnly => 'Only the portal shows when these are free';
 }
