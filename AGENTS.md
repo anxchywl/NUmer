@@ -44,7 +44,7 @@ backend/
   numer_identity/        # python Firebase ID-token verifier for module backends
 functions/               # Cloud Functions (TypeScript)
 firestore/               # security rules and indexes
-infra/                   # host hardening, backup restore test and monitor scripts
+infra/                   # host hardening, backup restore test, monitor and deletion drill scripts
 ```
 
 - **`app/`** — composition root: `bootstrap.dart` (startup and providers), `numer_app.dart`

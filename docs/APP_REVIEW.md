@@ -36,6 +36,28 @@ Events coordinators approve event requests before publication.
 - In-app listing reports appear in the operator's Reports tab under Campus → Marketplace.
 - The published contact for content complaints is numer.app.team@gmail.com. The owner confirms it is monitored before sign-off.
 
+## Deletion drill
+
+Run the [deletion drill checklist](../infra/deletion-drill/README.md#checklist) with a test
+account and record each run here. Do not record the uid or the address.
+
+| Field | Value |
+|---|---|
+| Date | `<owner fills>` |
+| Environment | `<owner fills>` |
+| App version | `<owner fills>` |
+
+| Place | Result |
+|---|---|
+| Firebase Auth | `<ok or what is left>` |
+| Firestore | `<ok or what is left>` |
+| Gradus (no server data, covered by Firestore) | `<ok or what is left>` |
+| Clavis | `<ok or what is left>` |
+| Events | `<ok or what is left>` |
+| Muto | `<ok or what is left>` |
+| Telegram linked (throwaway / skipped) | `<throwaway or skipped>` |
+| Account event delivery (`clavis`, `events`, `muto`) | `<delivered or status>` |
+
 ## Sign-off
 
 - [ ] Reviewed the paths on iOS.

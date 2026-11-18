@@ -4,7 +4,7 @@ Updated 2026-11-28. "Done" means written, independently reviewed, fixed and merg
 `main`. Nothing is live for users until it is deployed (functions, rules, module backends) or
 released (app). Task details are in `PLAN.md`; your own steps are in `USER_ACTIONS.md`.
 
-**Total: 74 done, 3 in progress, 15 to do (97 tasks; P4-05, P5-05, P5-03a to P5-03c and P5-07a to P5-07b dropped or deferred). Staging deployed 2026-11-27.**
+**Total: 76 done, 1 in progress, 15 to do (97 tasks; P4-05, P5-05, P5-03a to P5-03c and P5-07a to P5-07b dropped or deferred). Staging deployed 2026-11-27.**
 
 Status: ✅ done, 🔄 in progress, ⏳ to do, ➖ dropped
 
@@ -122,15 +122,15 @@ Gradus, Clavis, Events and Muto appear inside NUmer, each behind a feature flag.
 | ✅ | P4-14 Mount Muto | Marketplace in Campus |
 | ✅ | P4-15 App Review readiness | Review notes and contact details for user content |
 
-## Phase 5: Polish (1 of 7; all prompts written; campus search dropped for now)
+## Phase 5: Polish (3 of 7; all prompts written; campus search dropped for now)
 
 Four tasks were split when the prompts were written (D-43). O-9 and O-10 are answered: campus search waits until Campus is bigger, and course analysis stays "coming soon".
 
 | | Task | In plain words |
 |---|---|---|
-| 🔄 | P5-01a Notification taps | Tapping a notification opens the right screen, even from a cold start |
+| ✅ | P5-01a Notification taps | Tapping a notification opens the right screen, even from a cold start |
 | ⏳ | P5-01b Notification settings | One switch each for study sessions, group nudges and campus reminders |
-| 🔄 | P5-02 Deletion drill | Read-only checks and a checklist proving a deleted account is gone everywhere |
+| ✅ | P5-02 Deletion drill | Read-only checks and a checklist proving a deleted account is gone everywhere |
 | ➖ | P5-03a Events search (package) | Dropped for now: you chose to wait until Campus is bigger (O-9) |
 | ➖ | P5-03b Muto search (package) | Dropped for now (O-9) |
 | ➖ | P5-03c Campus search | Dropped for now (O-9) |
