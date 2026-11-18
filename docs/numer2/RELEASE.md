@@ -6,6 +6,9 @@ release branches. This plan ships one app release, 2.0.0, and keeps the server s
 order `USER_ACTIONS.md` gives them. The step numbers there are the source of truth for the
 commands; this file only fixes the order.
 
+Nothing here starts until the owner has reviewed the finished app and the fixes from that
+review are merged.
+
 Every module stays hidden until its flag is opened (F-2), so 2.0.0 reaches users as the new
 shell with sign-in by code, and the campus modules arrive later without an app update.
 
