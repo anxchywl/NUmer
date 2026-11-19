@@ -12,6 +12,7 @@ import '../widgets/settings/settings_delete_section.dart';
 import '../widgets/settings/settings_display_section.dart';
 import '../widgets/settings/settings_identity_card.dart';
 import '../widgets/settings/settings_language_section.dart';
+import '../widgets/settings/settings_notifications_section.dart';
 import '../widgets/settings/settings_profile_section.dart';
 import '../widgets/settings/settings_switches_section.dart';
 
@@ -60,7 +61,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  List<Widget> _sections() {
+  List<Widget> _sections(String uid) {
     final divider = Divider(color: Colors.grey.shade300, thickness: 1);
     return [
       SettingsIdentityCard(onSignOut: _signOut),
@@ -77,6 +78,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       const SizedBox(height: 24),
       divider,
       const SizedBox(height: 24),
+      SettingsNotificationsSection(uid: uid),
       const SettingsSwitchesSection(),
       const SizedBox(height: 24),
       const SettingsAboutSection(),
@@ -87,7 +89,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (context.watch<AuthController>().currentUser == null) {
+    final uid = context.watch<AuthController>().currentUser?.uid;
+    if (uid == null) {
       return _signedOut(context);
     }
 
@@ -97,7 +100,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _appBar(context),
           SliverPadding(
             padding: const EdgeInsets.all(16),
-            sliver: SliverList(delegate: SliverChildListDelegate(_sections())),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate(_sections(uid)),
+            ),
           ),
           SliverPadding(
             padding: EdgeInsets.only(

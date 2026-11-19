@@ -362,9 +362,14 @@ Block
 
 ### 4.5 Settings
 
-The existing Settings content and order (identity, profile, appearance, accent colour,
-language, week start, display options, switches, export, delete account), reached from the
-avatar as a pushed screen. One section is added at the end, before "Delete account":
+Settings is a pushed screen reached from the avatar. In order, it shows identity,
+profile, appearance, accent colour, language, week start, display options, Notifications,
+feature switches, export, About and account deletion.
+
+Notifications groups three switch rows in a single block: study sessions, nudges from
+groups and campus reminders. Each row has a title and a short description.
+
+The About section appears before "Delete account":
 
 ```
 Section "About"

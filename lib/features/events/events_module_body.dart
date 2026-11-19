@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/identity/module_session.dart';
+import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
@@ -49,9 +50,11 @@ class _EventsModuleBodyState extends State<EventsModuleBody> {
     if (uid == null) return;
     final l10n = AppLocalizations.of(context)!;
     final session = _session;
+    final setting = context.read<CampusReminderSetting>();
     final reminders = _reminders ??= UpcomingEventsReminders(
       uid: uid,
       isAccountCurrent: () => session.isCurrent(uid),
+      remindersOn: () => setting.isOn(uid),
       store: _store,
       l10n: l10n,
     );

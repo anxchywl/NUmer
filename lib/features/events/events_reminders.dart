@@ -16,6 +16,7 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
   UpcomingEventsReminders({
     required this.uid,
     required this.isAccountCurrent,
+    required this.remindersOn,
     required this.store,
     required this.l10n,
     this.scheduleReminder = Notifs.scheduleOnce,
@@ -24,6 +25,7 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
 
   final String uid;
   final bool Function() isAccountCurrent;
+  final bool Function() remindersOn;
   final UpcomingStore store;
   AppLocalizations l10n;
   final DateTime Function() now;
@@ -88,7 +90,7 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
         route: '/module/events',
       ),
     );
-    if (!isSet(reminder.eventId)) return;
+    if (!isSet(reminder.eventId) || !remindersOn()) return;
 
     final remindAt = start.subtract(_reminderLead);
     if (!remindAt.isAfter(now())) {
@@ -109,8 +111,10 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
         }),
       );
     } finally {
-      // sign out may cancel before the platform finishes scheduling
-      if (!isSet(reminder.eventId)) await store.cancelReminder(id);
+      // sign out or a settings change can cancel before scheduling finishes
+      if (!isSet(reminder.eventId) || !remindersOn()) {
+        await store.cancelReminder(id);
+      }
     }
   }
 }

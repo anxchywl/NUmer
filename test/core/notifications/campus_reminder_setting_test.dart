@@ -1,0 +1,96 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
+import 'package:numer_app/core/upcoming/upcoming_item.dart';
+import 'package:numer_app/core/upcoming/upcoming_store.dart';
+
+void main() {
+  late SharedPreferences prefs;
+  late UpcomingStore upcoming;
+  late CampusReminderSetting setting;
+  late List<int> cancelled;
+  late DateTime now;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
+    cancelled = [];
+    now = DateTime.utc(2026, 11, 28);
+    upcoming = UpcomingStore(
+      prefs,
+      now: () => now,
+      cancelNotification: (id) async => cancelled.add(id),
+    );
+    setting = CampusReminderSetting(prefs, upcoming: upcoming);
+  });
+
+  UpcomingItem item(String id, String moduleId, Duration after) => UpcomingItem(
+    id: id,
+    moduleId: moduleId,
+    kind: moduleId == 'clavis'
+        ? UpcomingKind.pianoBooking
+        : UpcomingKind.eventReminder,
+    title: id,
+    startsAt: now.add(after),
+    route: '/module/$moduleId',
+  );
+
+  test('campus reminders default to on', () {
+    expect(setting.isOn('u1'), isTrue);
+  });
+
+  test('campus reminders persist per account and notify listeners', () async {
+    final changes = <bool>[];
+    setting.addListener(() => changes.add(setting.isOn('u1')));
+
+    await setting.set('u1', false);
+    expect(prefs.getBool('notifications_campus_v1_u1'), isFalse);
+    final restored = CampusReminderSetting(prefs, upcoming: upcoming);
+    expect(restored.isOn('u1'), isFalse);
+    expect(restored.isOn('u2'), isTrue);
+    expect(changes, [false]);
+  });
+
+  test(
+    'turning off cancels every stored campus item for that account',
+    () async {
+      await upcoming.put(
+        'u1',
+        item('clavis:1', 'clavis', const Duration(hours: 1)),
+      );
+      await upcoming.put(
+        'u1',
+        item('events:1', 'events', const Duration(hours: 3)),
+      );
+      await upcoming.put(
+        'u1',
+        item('other:1', 'other', const Duration(hours: 3)),
+      );
+      await upcoming.put(
+        'u2',
+        item('events:2', 'events', const Duration(hours: 3)),
+      );
+      final stored = prefs.getString('upcoming_v1_u1');
+      now = now.add(const Duration(hours: 2));
+
+      await setting.set('u1', false);
+
+      expect(
+        cancelled,
+        unorderedEquals([
+          UpcomingStore.notificationIdOf('clavis:1'),
+          UpcomingStore.notificationIdOf('events:1'),
+        ]),
+      );
+      expect(prefs.getString('upcoming_v1_u1'), stored);
+      expect(upcoming.upcoming('u2').single.id, 'events:2');
+
+      cancelled.clear();
+      await setting.set('u1', true);
+
+      expect(setting.isOn('u1'), isTrue);
+      expect(cancelled, isEmpty);
+    },
+  );
+}

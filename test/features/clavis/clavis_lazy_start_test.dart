@@ -8,6 +8,7 @@ import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/identity/id_token_provider.dart';
 import 'package:numer_app/core/identity/module_session.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
+import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/auth/auth.dart';
@@ -76,6 +77,9 @@ Future<UpcomingStore> _pumpBody(
         Provider<CrashReporter>(create: (_) => NoopCrashReporter()),
         ChangeNotifierProvider<AppConfigService>.value(value: config),
         ChangeNotifierProvider<UpcomingStore>.value(value: store),
+        ChangeNotifierProvider<CampusReminderSetting>(
+          create: (_) => CampusReminderSetting(prefs, upcoming: store),
+        ),
         Provider<ModuleSession>(
           create: (_) => ModuleSession(
             idToken: ({bool forceRefresh = false}) async => 'token',
@@ -129,6 +133,12 @@ void main() {
           ChangeNotifierProvider<UpcomingStore>(
             create: (_) =>
                 UpcomingStore(prefs, cancelNotification: (_) async {}),
+          ),
+          ChangeNotifierProvider<CampusReminderSetting>(
+            create: (context) => CampusReminderSetting(
+              prefs,
+              upcoming: context.read<UpcomingStore>(),
+            ),
           ),
           Provider<ModuleSession>.value(value: session),
         ],

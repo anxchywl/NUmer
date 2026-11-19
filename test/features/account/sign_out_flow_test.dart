@@ -5,6 +5,7 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/app/auth_gate.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/account/account.dart';
@@ -176,6 +177,9 @@ void main() {
           ChangeNotifierProvider<AppState>.value(value: state),
           ChangeNotifierProvider<SyncService>.value(value: sync),
           ChangeNotifierProvider<UpcomingStore>.value(value: upcoming),
+          ChangeNotifierProvider<CampusReminderSetting>(
+            create: (_) => CampusReminderSetting(prefs, upcoming: upcoming),
+          ),
         ],
         child: MaterialApp(
           navigatorKey: navigator,

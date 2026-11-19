@@ -36,6 +36,7 @@ void main() {
   late List<_Notification> scheduled;
   late List<int> cancelled;
   late bool current;
+  late bool remindersOn;
   Completer<void>? scheduling;
 
   setUpAll(() => initializeDateFormatting('en'));
@@ -45,6 +46,7 @@ void main() {
     scheduled = [];
     cancelled = [];
     current = true;
+    remindersOn = true;
     scheduling = null;
     store = UpcomingStore(
       await SharedPreferences.getInstance(),
@@ -54,6 +56,7 @@ void main() {
     reminders = UpcomingEventsReminders(
       uid: 'u1',
       isAccountCurrent: () => current,
+      remindersOn: () => remindersOn,
       store: store,
       l10n: AppLocalizationsEn(),
       now: () => _now,
@@ -111,6 +114,28 @@ void main() {
 
     expect(store.upcoming('u1').single.id, _itemId);
     expect(scheduled, isEmpty);
+  });
+
+  test('an event is kept without scheduling when reminders are off', () async {
+    remindersOn = false;
+    await reminders.set(_eventIn(const Duration(hours: 3)));
+
+    expect(store.upcoming('u1').single.id, _itemId);
+    expect(reminders.isSet(_eventId), isTrue);
+    expect(scheduled, isEmpty);
+  });
+
+  test('turning reminders off during scheduling keeps the event', () async {
+    scheduling = Completer<void>();
+    final pending = reminders.set(_eventIn(const Duration(hours: 3)));
+    await pumpEventQueue();
+
+    remindersOn = false;
+    scheduling!.complete();
+    await pending;
+
+    expect(store.upcoming('u1').single.id, _itemId);
+    expect(cancelled, [scheduled.single.id]);
   });
 
   test(

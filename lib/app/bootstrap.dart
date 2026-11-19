@@ -24,6 +24,7 @@ import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/firebase_options.dart';
 import 'package:numer_app/core/identity/id_token_provider.dart';
 import 'package:numer_app/core/identity/module_session.dart';
+import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/core/notifications/notifications.dart';
 import 'package:numer_app/core/notifications/push_taps.dart';
 import 'package:numer_app/core/notifications/recording_notification_service.dart';
@@ -276,6 +277,12 @@ class NumerBootstrapApp extends StatelessWidget {
                     await Notifs.init();
                     await Notifs.cancel(id);
                   },
+                ),
+              ),
+              ChangeNotifierProvider<CampusReminderSetting>(
+                create: (context) => CampusReminderSetting(
+                  prefs,
+                  upcoming: context.read<UpcomingStore>(),
                 ),
               ),
               ChangeNotifierProvider<FeedRepository>(
