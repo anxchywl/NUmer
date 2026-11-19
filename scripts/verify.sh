@@ -12,6 +12,8 @@ dart run scripts/check_arb.dart
 bash scripts/check_copy.sh
 bash scripts/check_design.sh
 bash scripts/check_file_size.sh
+bash scripts/check_doc_paths_test.sh
+bash scripts/check_doc_paths.sh
 flutter test --coverage
 bash scripts/coverage_floor.sh coverage/lcov.info "$(cat scripts/coverage_floor.txt)"
 (cd functions && npm ci && npm run build && npm test)
