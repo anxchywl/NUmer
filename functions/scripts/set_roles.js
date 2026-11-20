@@ -17,7 +17,15 @@ const { mergeRoles, normalizeRoles, rolesOf } = require('../lib/roles/roles');
   }
   const roles = normalizeRoles(values.roles === '' ? [] : values.roles.split(','));
 
-  admin.initializeApp();
+  const projectId = process.env.GCLOUD_PROJECT;
+  if (!projectId) {
+    console.error('Set GCLOUD_PROJECT to the target project id.');
+    process.exit(1);
+  }
+  const emulator = process.env.FIREBASE_AUTH_EMULATOR_HOST;
+  console.log(emulator ? `target=emulator ${emulator}` : `target=project ${projectId}`);
+
+  admin.initializeApp({ projectId });
   const auth = admin.auth();
   const { customClaims } = await auth.getUser(values.uid);
   const before = rolesOf(customClaims);

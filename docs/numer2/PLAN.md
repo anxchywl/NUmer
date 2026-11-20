@@ -20,12 +20,12 @@ owner can do), `RESEARCH.md` (evidence).
 
 | Phase | Outcome | Release it ends in |
 |---|---|---|
-| 0 Foundation | AI analysis paused behind a coming-soon screen; the critical security holes are closed; the trigger cost is fixed; verify script, CI, flags, staging | 1.1.0. No visible change except fixes |
-| 1 Auth rework | sign-up and password reset by 6-digit code in branded email; account deletion complete | 1.2.0 |
+| 0 Foundation | AI analysis paused behind a coming-soon screen; the critical security holes are closed; the trigger cost is fixed; verify script, CI, flags, staging | 2.0.0 (build 33). No visible change except fixes |
+| 1 Auth rework | sign-up and password reset by 6-digit code in branded email; account deletion complete | 2.0.0 (build 33) |
 | 2 Identity and infrastructure | module backends accept Firebase ID tokens; backups proven by restore tests; one monitor; hardening runbook | no app release; backends redeployed with approval |
-| 3 Superapp shell | new tabs, Home with news, Study, Settings behind the avatar, `numer_ui` | 2.0.0. Campus tab hidden until a module is on |
-| 4 Modules | Gradus, Clavis, Events, Muto, each behind its flag | 2.1.0 to 2.4.0, one module per release |
-| 5 Cross-module polish | notifications, deletion drill, search, privacy of peer stats | 2.5.0 |
+| 3 Superapp shell | new tabs, Home with news, Study, Settings behind the avatar, `numer_ui` | 2.0.0 (build 33). Campus tab hidden until a module is on |
+| 4 Modules | Gradus, Clavis, Events, Muto, each behind its flag | 2.0.0 (build 33). Each module is opened by its flag, with no app release per module |
+| 5 Cross-module polish | notifications, deletion drill, search, privacy of peer stats | 2.0.0 (build 33); P5-04b in the next app release |
 | 6 Developer docs | docs describe the superapp | no app release |
 
 Each phase leaves `main` releasable for current users. A doc task closes each phase so the
@@ -359,8 +359,8 @@ Phase 2 does not wait for phase 1 except P2-07.
   `firestore/firestore.rules`, `functions/test/rules/`, `functions/scripts/`.
 - **Risk:** high. **Executor:** opus, medium.
 - **Acceptance:** rules tests: another user's `users/{uid}` is unreadable; an unverified
-  token cannot write; `email_index` is closed; legitimate 1.2.0 flows pass.
-- **Owner:** confirm at least 90% of weekly active users are on 1.2.0 or later; send the
+  token cannot write; `email_index` is closed; legitimate 2.0.0 (build 33) flows pass.
+- **Owner:** confirm at least 90% of weekly active users are on 2.0.0 (build 33) or later; send the
   update reminder; deploy; run the `email_index` deletion script.
 
 ### P1-09 App Check switchable per callable

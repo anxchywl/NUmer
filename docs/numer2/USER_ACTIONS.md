@@ -30,8 +30,9 @@ Executors never deploy, never push and never connect to the server. Wherever a s
 **Answers (2026-11-27):** O-1 yes, the D-20 layout. O-4 yes, the Events bot runs in production.
 O-5 no: Gradus, Clavis and the Events bot hold no real user data yet. O-7 yes, add crash
 reporting. Sign-in stays email and password with 6-digit codes for verification and reset
-(Microsoft sign-in was considered and dropped: NU IT approval is uncertain). Still open: O-2,
-O-3, O-6, O-8.
+(Microsoft sign-in was considered and dropped: NU IT approval is uncertain). Answered since:
+O-2 (Resend, with the sender in `functions/.env.example`), O-6 (keep the glyphs) and O-8 (the
+reference device in `docs/PERFORMANCE.md`). Still open: O-3.
 
 ### A-2 See the real Firebase numbers
 **Why:** the cost model rests on an assumed usage pattern. **Waits:** nothing blocks, but it
@@ -45,8 +46,6 @@ tells you whether P0-08 worked.
 
 **A-3 done (2026-11-27):** an existing $5 monthly budget with alerts at 50% and 100% covers it.
 
-**B-0 done (2026-11-27):** `analyzeCourseAi` deleted from `numer-60744`.
-
 ### A-3 Set a billing alert
 **Why:** an unmetered callable was open (`RESEARCH.md` 3.2, H3). **Waits:** P0-14 lists it.
 1. Google Cloud console, Billing, Budgets and alerts.
@@ -56,13 +55,13 @@ tells you whether P0-08 worked.
 
 ## Phase 0: Foundation
 
-### B-0 Remove the broken AI callable (P0-01). Do this first.
+### B-0 Remove the broken AI callable (P0-01). **Done** 2026-11-27
 **Why:** the AI analysis feature has been calling a shut-down model since 2026-06-01. It is
 paused behind a coming-soon screen until P5-07.
-1. After P0-01 is merged: `firebase functions:delete analyzeCourseAi --project numer-60744`.
+1. Done: `firebase functions:delete analyzeCourseAi --project numer-60744`.
 2. Optional: `firebase functions:secrets:destroy GEMINI_API_KEY --project numer-60744`, then
    revoke the key in Google AI Studio.
-3. Ship the coming-soon screen with the next release (1.1.0).
+3. The coming-soon screen ships with release 2.0.0+33.
 
 ### B-1 Review added translations (P0-02)
 **Why:** RU was 15 keys short of EN and KK one short; the task adds them.
@@ -71,7 +70,8 @@ paused behind a coming-soon screen until P5-07.
 
 ### B-2 Device smoke test (P0-03, P0-12, later P3-04)
 **Why:** nothing in the repo exercises Hive, Firebase or the Android toolchain.
-1. `flutter run --release` on one Android and one iOS device.
+1. `flutter run --release --dart-define=FIREBASE_ANDROID_API_KEY=<key> --dart-define=FIREBASE_IOS_API_KEY=<key>`
+   on one Android and one iOS device (a release build without its key refuses to start).
 2. Go through the smoke list at the end of `PLAN.md`.
 3. Report any step that fails before the next task starts.
 
@@ -107,11 +107,12 @@ The scripts need a service account key on your machine
 ### B-6 Roll out incremental aggregates (P0-08)
 **Why:** the new path must be proven equal to the old one on real data.
 1. Deploy with `AGG_INCREMENTAL=off` and `AGG_SHADOW_PERCENT=5` (set in
-   `functions/.env.numer-60744`).
+   `functions/.env.numer-60744`): `firebase deploy --only functions --project numer-60744`.
 2. For 3 days, search the function logs for `aggregate_shadow_mismatch`. There should be
    none.
-3. Set `AGG_INCREMENTAL=on`, deploy again.
-4. Rollback: set it back to `off` and deploy.
+3. Set `AGG_INCREMENTAL=on`, deploy again:
+   `firebase deploy --only functions:onStudySessionWrite,functions:onCourseWrite --project numer-60744`.
+4. Rollback: set it back to `off` and run the same command.
 
 ### B-7 Two-device sync check (P0-09)
 1. Sign in to the same account on two devices.
@@ -133,7 +134,8 @@ The scripts need a service account key on your machine
 
 ### B-10 Create the staging Firebase project (P0-15)
 **Why:** auth, rules and email work must be tested somewhere that is not production.
-Done 2026-11-27 except step 4, the debug token in step 5 and the billing part of step 1. The project id is
+Done 2026-11-27 except step 4 and the debug token in step 5. The project is on the Blaze plan
+(staging functions were deployed that day); confirm that a budget alert covers it. The project id is
 `lendings-killer` (display name "NUmer Staging"): the account was at its project limit, so an
 unused project was reused, and an id cannot be renamed.
 1. Firebase project `lendings-killer`. Upgrade it to the Blaze plan (functions need it); set a
@@ -154,8 +156,9 @@ unused project was reused, and an id cannot be renamed.
    `*.staging.*`.
 7. Create `env/staging.json` from `env/staging.example.json` and `functions/.env.lendings-killer`
    from `functions/.env.example`.
-8. Set the `MAIL_API_KEY` and `AUTH_CODE_SECRET` secrets in the staging project, then run
-   `./scripts/deploy_staging.sh` yourself.
+8. Set the secrets in the staging project
+   (`firebase functions:secrets:set MAIL_API_KEY --project lendings-killer`, and the same for
+   `AUTH_CODE_SECRET`), then run `./scripts/deploy_staging.sh` yourself.
 9. Run the app once against staging on a device and confirm that sign-up works.
 
 ### B-11 Console checks that need no task
@@ -173,7 +176,7 @@ unused project was reused, and an id cannot be renamed.
    DeviceCheck). Open the metrics for Cloud Functions and note the share of verified
    requests. You will need it for D-1.
 5. Check the iOS bundle id in the Firebase project against the real one; the repo has a
-   placeholder in `lib/core/firebase_options.dart:54`.
+   placeholder in `lib/core/firebase_options.dart`.
 
 ---
 
@@ -195,8 +198,9 @@ unused project was reused, and an id cannot be renamed.
 6. Decide the From name and address, for example `NUmer <no-reply@mail.<your domain>>`.
 
 ### C-2 Delivery test to the university (P1-01)
-1. `node functions/scripts/send_test_email.js --to <you>@nu.edu.kz --locale ru --template verify`
-2. Repeat for a Gmail address and for `--locale kk` and `en`.
+1. With `MAIL_API_KEY`, `MAIL_FROM` and `MAIL_PROVIDER` exported in the shell:
+   `(cd functions && npm run build && npm run mail:test -- --to <address> --template verify --locale en)`
+2. Send it to your `nu.edu.kz` address and a Gmail address, with `--locale en`, `ru` and `kk`.
 3. Check: inbox, not junk; Cyrillic and Kazakh letters render; the code is readable in dark
    mode on a phone, including the iOS Mail app.
 4. If the university mail puts it in junk, ask its IT desk to allow the sending domain, and
@@ -205,9 +209,9 @@ unused project was reused, and an id cannot be renamed.
 ### C-3 Secrets and TTL policies (P1-02)
 1. `openssl rand -base64 32 | firebase functions:secrets:set AUTH_CODE_SECRET --project lendings-killer`
    and again for `numer-60744` with a different value.
-2. Firestore console, TTL: add policies on `authCodes.ttlAt` (not `expiresAt`: a code's
-   reset ticket outlives its code), `authRateLimits.expiresAt`, `mailQueue.expiresAt`,
-   `authAudit.expiresAt`.
+2. Firestore console of each project, TTL: add policies on `authCodes.ttlAt` (not
+   `expiresAt`: a code's reset ticket outlives its code), `authRateLimits.expiresAt`,
+   `mailQueue.expiresAt`, `authAudit.expiresAt`.
 3. Deploy to staging first:
    `./scripts/deploy_staging.sh`.
 
@@ -216,10 +220,10 @@ unused project was reused, and an id cannot be renamed.
 2. Enter a wrong code five times; request a new one.
 3. Reset the password; confirm other signed-in devices are signed out within an hour.
 
-### C-5 Release 1.2.0 and keep Firebase's link emails on
+### C-5 Release 2.0.0+33 and keep Firebase's link emails on
 **Why:** installed versions still use the link emails.
 1. Do not edit or disable the email templates in Authentication, Templates.
-2. Release 1.2.0 to both stores.
+2. Release 2.0.0+33 to both stores (`RELEASE.md` section 4).
 
 ### C-6 Delete a test account (P1-07)
 1. On staging: create an account, join a group, add sessions and habits, send a nudge.
@@ -227,24 +231,33 @@ unused project was reused, and an id cannot be renamed.
 3. In the console search for the uid: there must be no document under `users`,
    `publicProfiles`, `groupIndex`, `email_index`, `nudges`, or any group.
 4. Firestore console, TTL: add a policy on `deletedUsers.expiresAt`.
-5. Deploy `firestore/firestore.indexes.json` before the functions: `sweepDeletedUsers` needs the
-   `deletedUsers` index on `status`, `sweptAt`, `completedAt`.
+5. On production, deploy the indexes before the functions:
+   `firebase deploy --only firestore:indexes --project numer-60744`. `sweepDeletedUsers` needs
+   the `deletedUsers` index on `status`, `sweptAt`, `completedAt`.
 
 ### C-7 Adoption check, reminder, then rules stage 2 (P1-08)
-**Why:** stage 2 degrades versions older than 1.2.0.
-1. App Store Connect and Play Console: share of active devices on 1.2.0 or later.
-2. Below 90%: send an update reminder. The task ships
-   `functions/scripts/send_update_reminder.js`, which sends one push to users whose last
-   seen build is older. Run it once with `--dry-run`, then for real. Wait a week.
-3. At 90% or more: `firebase deploy --only firestore:rules`.
-4. `node functions/scripts/delete_email_index.js --dry-run`, then for real.
-5. Set `DELETE_REQUIRES_RECENT_AUTH=on`, deploy functions.
-6. Set `minSupportedBuild` in `config/app` to the 1.2.0 build number.
+**Why:** stage 2 degrades versions older than 2.0.0 (build 33). **Waits:** P1-08 and H-20,
+which ship the stage 2 rules and the two scripts below.
+1. App Store Connect and Play Console: share of active devices on 2.0.0 or later.
+2. Below 90%: send an update reminder with `functions/scripts/send_update_reminder.js`, which
+   sends one push to users whose last seen build is older than 33. Run it once with
+   `--dry-run`, then for real, with `GCLOUD_PROJECT=numer-60744`. Wait a week.
+3. At 90% or more, save the live rules from the console, then
+   `firebase deploy --only firestore:rules --project numer-60744`.
+4. `(cd functions && GCLOUD_PROJECT=numer-60744 node scripts/delete_email_index.js --dry-run)`,
+   then without `--dry-run`. To rebuild the index:
+   `(cd functions && GCLOUD_PROJECT=numer-60744 FORCE_BACKFILL=1 npm run backfill:email)`,
+   which also rewrites `emailVerified` on every user document.
+5. Set `DELETE_REQUIRES_RECENT_AUTH=on`, then
+   `firebase deploy --only functions --project numer-60744`.
+6. Set `minSupportedBuild` in `config/app` to `33`. To undo, set it back to `0`.
 
 ### C-8 App Check enforcement, one callable at a time (P1-09)
 1. App Check metrics for Cloud Functions: verified share at least 95% for 7 days.
-2. Add the callable's name to `APPCHECK_ENFORCED`, deploy, watch errors for a day.
+2. Add the callable's name to `APPCHECK_ENFORCED`, then
+   `firebase deploy --only functions --project numer-60744`, and watch errors for a day.
 3. Repeat for the next callable.
+4. Rollback: remove the name and run the same command.
 
 ### C-9 Privacy policy (P1-10)
 Read the draft. It must name the email provider, push tokens and, if O-7 is
@@ -262,7 +275,7 @@ run the commands.
 2. `git tag identity-v0.1.0 && git push origin identity-v0.1.0`
 
 ### D-2 First admin (P2-02)
-1. `cd functions && npm run roles:set -- --uid <your uid> --roles numer:admin,numer:editor`
+1. `(cd functions && GCLOUD_PROJECT=numer-60744 npm run roles:set -- --uid <your uid> --roles numer:admin,numer:editor)`
    (needs `GOOGLE_APPLICATION_CREDENTIALS`, as in B-3).
 2. Sign out and in again in the app so the token carries the claim.
 
@@ -280,14 +293,16 @@ Before Events: answer O-4. Before Clavis: answer O-5 (run the read-only count th
 provides).
 
 ### D-4 One secret per module for account events (P2-07)
-1. For each of clavis, events, muto: `openssl rand -hex 32`.
-2. Put it in the module's env file as `ACCOUNT_EVENTS_SECRET` and in Firebase as
-   `firebase functions:secrets:set ACCOUNT_EVENTS_SECRET_<MODULE>`.
+1. For each of clavis, muto, events: `openssl rand -hex 32`.
+2. Put it in the module's env file as `ACCOUNT_EVENTS_SECRET` and in Firebase with
+   `firebase functions:secrets:set ACCOUNT_EVENTS_SECRET_<MODULE> --project numer-60744`,
+   pasting the value at the prompt (a piped value keeps its newline and does not match).
 3. After review, push the library tag `identity-v0.2.0` (it adds the signature check the
    module handlers use).
 4. When the first module handler is deployed, set `ACCOUNT_EVENT_TARGETS` in
    `functions/.env.numer-60744` to a JSON list with that module's name and its
-   `/internal/v1/account-events` URL, and deploy functions. The file is not committed.
+   `/internal/v1/account-events` URL, and
+   `firebase deploy --only functions --project numer-60744`. The file is not committed.
 
 ### D-5 Install the restore test (P2-08). Approval needed.
 1. Copy `infra/backup/` to the server.
@@ -350,7 +365,7 @@ New screenshots and a description that mentions the new layout.
 4. If the NUmer repository is private, give each module repository's CI (and the machine
    that runs the package tasks) read access to it first, for example with a deploy key.
 ### F-1 Tag each module package when its last package task is reviewed.
-Gradus `v0.2.0` (P4-01), Clavis `v0.2.0` (P4-06), EventsBot `v1.1.0` (P4-17), Muto `v0.2.0`
+Gradus `v0.2.1` (P4-01), Clavis `v0.2.0` (P4-06), EventsBot `v1.1.0` (P4-17), Muto `v0.2.0`
 (P4-20): `git tag <tag> && git push origin <tag>` in that repository. If a module repository
 is private, give NUmer's CI read access before merging its mount task.
 ### F-2 Open each flag in three steps
@@ -358,11 +373,13 @@ is private, give NUmer's CI read access before merging its mount task.
 2. `rollout: 10`, then 50, then 100, a few days apart, watching crash reports and the
    server's memory (`free -h`, `docker stats --no-stream`) at each step.
 3. If memory triggers fire (private capacity file), stop and decide before going on.
-### F-3 Redeploy Clavis, Events and Muto with their account events handlers. Approval needed.
-For P4-07, P4-18 and P4-19, and for the Events link (P4-09) and Muto moderation (P4-12):
+### F-3 Redeploy Clavis, Muto and Events with their account events handlers. Approval needed.
+In the order Clavis, Muto, Events, for P4-07, P4-19 and P4-18, and for Muto moderation
+(P4-12) and the Events link (P4-09):
 back up the database, set `ACCOUNT_EVENTS_SECRET` (from D-4) and, for Muto,
 `LISTING_BLOCKED_WORDS`, redeploy, then add the module's `/internal/v1/account-events` URL
-to `ACCOUNT_EVENT_TARGETS` and deploy functions.
+to `ACCOUNT_EVENT_TARGETS` and
+`firebase deploy --only functions --project numer-60744`.
 ### F-4 Events: link your own Telegram account in the app and confirm your events appear.
 ### F-5 Muto storage
 Confirm the S3-compatible bucket, its credentials and its CORS are in Muto's env file;
@@ -375,8 +392,8 @@ production refuses to start without them.
 
 ### F-7 Module base URLs (P4-04, P4-08, P4-11, P4-14)
 In `config/app`, staging first, then production, set `modules.<id>.baseUrl` to the module's
-`https` API address: `gradus`, `clavis`, `events`, `muto`. A module that needs a backend
-stays hidden until its address is set.
+`https` API address: `gradus`, `clavis`, `muto`, `events`. A module that needs a backend
+stays hidden until its address is set, and staging has none for the last three.
 
 ---
 
@@ -384,7 +401,8 @@ stays hidden until its address is set.
 
 ### G-1 Deletion drill (P5-02)
 Run the checklist in `infra/deletion-drill/README.md` on production with a test account,
-after F-3, and fill the table in `docs/APP_REVIEW.md`.
+after F-3, and fill the table in `docs/APP_REVIEW.md`. Its Firebase check is
+`(cd functions && GCLOUD_PROJECT=numer-60744 node scripts/deletion_drill.js --uid <uid>)`.
 ### G-2 Decide O-6 (avatar glyphs). **Done**: keep the glyphs; P5-05 dropped.
 ### G-3 Approve the final privacy policy (P6-06).
 Fill the placeholders, approve, regenerate the `gh-pages` page, update the stores' privacy
@@ -392,17 +410,23 @@ answers if the data types changed.
 ### G-4 Peer stats (P5-04a to P5-04c)
 1. Deploy `onStudySessionWrite` and `onCourseWrite` together with P5-04a to staging, check
    that a member's `users/<uid>/aggregates/courseBreakdown` has `courses` and `courseDaily` and
-   that `groups/<gid>/aggregates/<uid>` has neither, then production. On a rollback, delete the
-   `courseBreakdown` documents (`docs/INFRASTRUCTURE.md`).
+   that `groups/<gid>/aggregates/<uid>` has neither, then production. The command is
+   `firebase deploy --only functions:onStudySessionWrite,functions:onCourseWrite --project <project id>`.
+   On a rollback, delete the
+   `courseBreakdown` documents with `functions/scripts/delete_course_breakdowns.js`
+   (`docs/INFRASTRUCTURE.md`).
 2. Release the app with P5-04b.
 3. When at least 90% of weekly active devices run that release, merge P5-04c and
-   `firebase deploy --only firestore:rules`, staging first.
+   `firebase deploy --only firestore:rules --project lendings-killer`, then the same with
+   `--project numer-60744` after saving the live rules from the console.
 ### G-5 Course analysis (P5-07a, P5-07b)
 1. Answer O-10: provider and model.
-2. Create the key; set it as the secret `AI_API_KEY` and the model as `AI_MODEL` in the
-   functions env file, staging and production.
+2. Create the key; set it with
+   `firebase functions:secrets:set AI_API_KEY --project <project id>` and the model as
+   `AI_MODEL` in the functions env file, staging and production.
 3. Add a TTL policy on `aiUsage.expiresAt`.
-4. Deploy rules, then functions, to staging; try it; then production. Release P5-07b only
+4. Deploy rules, then functions, to staging (`--project lendings-killer`); try it; then
+   production (`--project numer-60744`). Release P5-07b only
    after the privacy policy names the provider (G-3).
 ### G-6 Campus search (P5-03a to P5-03c)
 Answer O-9. If yes: after review tag EventsBot `v1.2.0` (P5-03a) and Muto `v0.3.0` (P5-03b).

@@ -6,7 +6,7 @@
  * credentials provide a service account or run in a safe context.
  *
  * Usage:
- *   FORCE_BACKFILL=1 node scripts/backfill.js
+ *   GCLOUD_PROJECT=<project id> FORCE_BACKFILL=1 node scripts/backfill.js
  */
 
 const admin = require('firebase-admin');
@@ -16,7 +16,16 @@ if (!process.env.FORCE_BACKFILL) {
   process.exit(1);
 }
 
-admin.initializeApp();
+const projectId = process.env.GCLOUD_PROJECT;
+if (!projectId) {
+  console.error('Set GCLOUD_PROJECT to the target project id.');
+  process.exit(1);
+}
+
+const emulator = process.env.FIRESTORE_EMULATOR_HOST;
+console.log(emulator ? `target=emulator ${emulator}` : `target=project ${projectId}`);
+
+admin.initializeApp({ projectId });
 const db = admin.firestore();
 
 function startOfDay(d) {
