@@ -4,7 +4,7 @@ Updated 2026-11-28. "Done" means written, independently reviewed, fixed and merg
 `main`. Nothing is live for users until it is deployed (functions, rules, module backends) or
 released (app). Task details are in `PLAN.md`; your own steps are in `USER_ACTIONS.md`.
 
-**Total: 83 done, 4 in progress, 11 to do (97 tasks; P4-05, P5-05, P5-03a to P5-03c and P5-07a to P5-07b dropped or deferred). Staging deployed 2026-11-27.**
+**Total: 87 done, 0 in progress, 7 to do (97 tasks; P4-05, P5-05, P5-03a to P5-03c and P5-07a to P5-07b dropped or deferred). Staging deployed 2026-11-27.**
 
 Status: ✅ done, 🔄 in progress, ⏳ to do, ➖ dropped
 
@@ -142,7 +142,7 @@ Four tasks were split when the prompts were written (D-43). O-9 and O-10 are ans
 | ➖ | P5-07a Course analysis (server) | Deferred: you chose to keep "coming soon" for now (O-10) |
 | ➖ | P5-07b Course analysis (app) | Deferred with P5-07a (O-10) |
 
-## Phase 6: Developer docs (5 of 9; all prompts written)
+## Phase 6: Developer docs (9 of 9; all prompts written)
 
 | | Task | In plain words |
 |---|---|---|
@@ -150,10 +150,10 @@ Four tasks were split when the prompts were written (D-43). O-9 and O-10 are ans
 | ✅ | P6-02 `README.md` | Project readme |
 | ✅ | P6-03 `docs/PRODUCT.md` | What the app does, what works offline, who sees what |
 | ✅ | P6-04 `docs/INFRASTRUCTURE.md` | How it runs and deploys |
-| 🔄 | P6-05a Gradus `AGENTS.md` | Align Gradus's agent rules with NUmer |
-| 🔄 | P6-05b Clavis `AGENTS.md` | Align Clavis's agent rules with NUmer |
-| 🔄 | P6-05c EventsBot `AGENTS.md` | Align EventsBot's agent rules with NUmer |
-| 🔄 | P6-05d Muto `AGENTS.md` | Align Muto's agent rules with NUmer |
+| ✅ | P6-05a Gradus `AGENTS.md` | Align Gradus's agent rules with NUmer |
+| ✅ | P6-05b Clavis `AGENTS.md` | Align Clavis's agent rules with NUmer |
+| ✅ | P6-05c EventsBot `AGENTS.md` | Align EventsBot's agent rules with NUmer |
+| ✅ | P6-05d Muto `AGENTS.md` | Align Muto's agent rules with NUmer |
 | ✅ | P6-06 Privacy policy | A draft covering every module and provider (you approve) |
 
 ## Hardening (0 of 25)
