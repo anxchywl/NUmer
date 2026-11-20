@@ -6,12 +6,16 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 
+import 'package:numer_app/core/data/active_session_write.dart';
 import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/grade_entities.dart';
+import 'package:numer_app/core/data/habit_sync.dart';
 import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/study_sync.dart';
 import 'package:numer_app/core/data/sync_batches.dart';
 import 'package:numer_app/core/data/sync_schedule.dart';
+import 'package:numer_app/core/data/user_sync.dart';
+import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'package:numer_app/core/startup_metrics.dart';
 
 enum SyncStatus { offline, syncing, upToDate }
@@ -23,7 +27,9 @@ class SyncService extends ChangeNotifier {
     Connectivity? connectivity,
     LocalDatabase? database,
     int? appBuild,
+    CrashReporter? crashReporter,
   }) : _appBuild = appBuild,
+       _crash = crashReporter ?? NoopCrashReporter(),
        _firestore = firestore ?? FirebaseFirestore.instance,
        _connectivity = connectivity ?? Connectivity(),
        _db = database ?? LocalDatabase.instance;
@@ -32,11 +38,14 @@ class SyncService extends ChangeNotifier {
   final Connectivity _connectivity;
   final LocalDatabase _db;
   final int? _appBuild;
+  final CrashReporter _crash;
+  final _unacked = UnackedWrites();
   final SyncSchedule _schedule = const SyncSchedule();
 
   SyncStatus _status = SyncStatus.offline;
   SyncStatus get status => _status;
   bool get hasPulledUser => _hasPulledUser;
+  String? get uid => _uid;
 
   String? _uid;
   String? _deviceId;
@@ -45,6 +54,7 @@ class SyncService extends ChangeNotifier {
   bool _hasPulledUser = false;
   bool _isRunning = false;
   bool _isSyncing = false;
+  bool _claimed = false;
   _FollowUp? _followUp;
   int _generation = 0;
 
@@ -65,13 +75,7 @@ class SyncService extends ChangeNotifier {
   static const _sessionsStateKey = 'sessions';
   static const _goalsStateKey = 'goals';
   static const _habitsStateKey = 'habits';
-  static const _metaThemeModeKey = 'theme_mode_v2';
-  static const _metaWeekStartKey = 'week_start_v2';
-  static const _metaHomeSummaryRangeKey = 'home_summary_range_v2';
-  static const _metaProgressViewKey = 'progress_view_v2';
-  static const _metaQuickNotesKey = 'quick_notes_enabled_v2';
-  static const _metaAllowNudgesKey = 'allow_nudges_v2';
-  static const _metaEisenhowerKey = 'eisenhower_matrix_enabled_v2';
+  static const _beforeStopTimeout = Duration(seconds: 5);
 
   Future<void> start({
     required String uid,
@@ -110,29 +114,25 @@ class SyncService extends ChangeNotifier {
       final nowOnline = _computeOnlineStatus(results);
       final becameOnline = !_online && nowOnline;
       _online = nowOnline;
-      if (_online) {
-        if (becameOnline &&
-            (_bootstrapping || !_hasPulledUser) &&
-            !_isSyncing) {
-          unawaited(
-            syncNow(full: true, startup: _bootstrapping || !_hasPulledUser),
-          );
-        } else if (_status == SyncStatus.offline && !_isSyncing) {
-          _setStatus(SyncStatus.upToDate);
-        }
-      } else {
+      if (!_online) {
         _setStatus(SyncStatus.offline);
+        return;
+      }
+      if (becameOnline) {
+        _claimOnce();
+        // only a first login pulls everything, edits made offline go out first
+        unawaited(
+          syncNow(
+            full: _bootstrapping,
+            startup: _bootstrapping || !_hasPulledUser,
+          ),
+        );
+      } else if (_status == SyncStatus.offline && !_isSyncing) {
+        _setStatus(SyncStatus.upToDate);
       }
     });
 
-    if (_online) {
-      // fire-and-forget, the heartbeat runs in the background and must not block startup
-      unawaited(_claimSession());
-    }
-    // start the session-conflict listener unless bootstrapping, then it starts after _pulluser
-    if (!bootstrap) {
-      _listenActiveSession();
-    }
+    if (_online) _claimOnce();
 
     if (_online) {
       if (bootstrap) {
@@ -148,14 +148,25 @@ class SyncService extends ChangeNotifier {
   }
 
   Future<void> stop() async {
-    if (onBeforeStop != null) {
-      await onBeforeStop!();
+    final generation = _generation;
+    final beforeStop = onBeforeStop;
+    if (_isRunning && beforeStop != null) {
+      // local saves come first, a server that never answers must not hold up sign-out
+      try {
+        await beforeStop().timeout(_beforeStopTimeout);
+      } on TimeoutException catch (error, stack) {
+        _crash.recordError(error, stack);
+      }
     }
+    // a start or stop that ran meanwhile owns the service now
+    if (generation != _generation) return;
     _status = SyncStatus.offline;
     _bootstrapping = false;
     _hasPulledUser = false;
     _isRunning = false;
     _isSyncing = false;
+    _claimed = false;
+    _unacked.clear();
     _generation++;
     _followUp?.done.complete();
     _followUp = null;
@@ -181,10 +192,12 @@ class SyncService extends ChangeNotifier {
     }
     return _runGuarded(
       () async {
+        final generation = _generation;
         if (startup) {
           StartupMetrics.markSyncStart(bootstrap: full);
         }
         await pushDirty();
+        _ensureCurrent(generation);
         final shouldPull = _schedule.shouldPull(
           nowMs: _now(),
           lastPullMs: lastPull?.millisecondsSinceEpoch,
@@ -250,8 +263,12 @@ class SyncService extends ChangeNotifier {
     lastError = null;
     try {
       await body();
+      if (generation != _generation) return;
       _setStatus(SyncStatus.upToDate);
+    } on _StaleRun {
+      return;
     } catch (err, stack) {
+      if (generation != _generation) return;
       onError?.call();
       if (kDebugMode) {
         print('Sync failed: $err\n$stack');
@@ -265,13 +282,14 @@ class SyncService extends ChangeNotifier {
   }
 
   Future<void> pushDirty() async {
-    if (!_isRunning || !_online || _uid == null) {
-      if (_uid == null) return;
-    }
+    final uid = _uid;
+    if (uid == null) return;
 
     // only set status when not already inside a larger sync
     final rootCall = !_isSyncing;
     final generation = _generation;
+    // a run that outlived stop must not touch the boxes or the status of the next run
+    bool stale() => generation != _generation || _db.currentUid != uid;
     if (rootCall) {
       _isSyncing = true;
       _setStatus(SyncStatus.syncing);
@@ -283,20 +301,31 @@ class SyncService extends ChangeNotifier {
       if (userDoc != null && userDoc.dirty) {
         // on a fresh device with no cached profile, dont overwrite remote fields with local defaults until the remote user is pulled
         if (!(_bootstrapping && !_hasPulledUser)) {
-          await _pushUser(userDoc);
+          await _pushUser(uid, userDoc, generation);
+          if (stale()) return;
         }
       }
 
       Future<void> pushChunk<T extends SyncEntity>(
         List<T> items,
         Future<void> Function(WriteBatch batch, T item) writer,
-      ) => pushInBatches(_firestore, items, writer);
+      ) async {
+        if (stale()) return;
+        await pushInBatches(
+          _firestore,
+          items,
+          writer,
+          unacked: _unacked,
+          isStale: stale,
+        );
+      }
 
+      if (stale()) return;
       final dirtyCourses = _db.dirtyCourses();
       await pushChunk<LocalCourse>(dirtyCourses, (batch, course) async {
         final ref = _firestore
             .collection('users')
-            .doc(_uid)
+            .doc(uid)
             .collection('courses')
             .doc(course.id);
         batch.set(ref, courseToRemote(course), SetOptions(merge: true));
@@ -304,11 +333,12 @@ class SyncService extends ChangeNotifier {
         course.updatedAtMs = _now();
       });
 
+      if (stale()) return;
       final dirtySessions = _db.dirtySessions();
       await pushChunk<LocalSession>(dirtySessions, (batch, session) async {
         final ref = _firestore
             .collection('users')
-            .doc(_uid)
+            .doc(uid)
             .collection('sessions')
             .doc(session.id);
         batch.set(ref, _sessionToRemote(session), SetOptions(merge: true));
@@ -316,11 +346,12 @@ class SyncService extends ChangeNotifier {
         session.updatedAtMs = _now();
       });
 
+      if (stale()) return;
       final dirtyGoals = _db.dirtyGoals();
       await pushChunk<LocalGoal>(dirtyGoals, (batch, goal) async {
         final ref = _firestore
             .collection('users')
-            .doc(_uid)
+            .doc(uid)
             .collection('goals')
             .doc(goal.id);
         if (goal.deleted) {
@@ -332,11 +363,12 @@ class SyncService extends ChangeNotifier {
         goal.updatedAtMs = _now();
       });
 
+      if (stale()) return;
       final dirtyGrades = _db.dirtyCourseGrades();
       await pushChunk<LocalCourseGrade>(dirtyGrades, (batch, grade) async {
         final ref = _firestore
             .collection('users')
-            .doc(_uid)
+            .doc(uid)
             .collection('courseGrades')
             .doc(grade.id);
         batch.set(ref, courseGradeToRemote(grade), SetOptions(merge: true));
@@ -344,11 +376,12 @@ class SyncService extends ChangeNotifier {
         grade.updatedAtMs = _now();
       });
 
+      if (stale()) return;
       final dirtySemesters = _db.dirtySemesters();
       await pushChunk<LocalSemester>(dirtySemesters, (batch, semester) async {
         final ref = _firestore
             .collection('users')
-            .doc(_uid)
+            .doc(uid)
             .collection('semesters')
             .doc(semester.id);
         batch.set(ref, semesterToRemote(semester), SetOptions(merge: true));
@@ -356,44 +389,48 @@ class SyncService extends ChangeNotifier {
         semester.updatedAtMs = _now();
       });
 
+      if (stale()) return;
       await Future.wait([
         for (final c in dirtyCourses) c.save(),
         for (final g in dirtyGrades) g.save(),
         for (final s in dirtySemesters) s.save(),
-        for (final s in dirtySessions) s.deleted ? s.delete() : s.save(),
+        // a deletion still waiting for the server stays as a dirty tombstone
+        for (final s in dirtySessions)
+          s.deleted && !s.dirty ? s.delete() : s.save(),
         for (final g in dirtyGoals) g.save(),
         if (userDoc != null && userDoc.dirty == false) userDoc.save(),
       ]);
+      if (stale()) return;
 
-      // push dirty habits
       final dirtyHabits = _db.dirtyHabits();
       await pushChunk<LocalHabit>(dirtyHabits, (batch, habit) async {
         final ref = _firestore
             .collection('users')
-            .doc(_uid)
+            .doc(uid)
             .collection('habits')
             .doc(habit.id);
         if (habit.deleted) {
           batch.delete(ref);
         } else {
           if (habit.resetPending) {
-            await _deleteRemoteHabitHistory(habit.id);
+            await deleteRemoteHabitHistory(_firestore, uid, habit.id);
             habit.resetPending = false;
           }
-          batch.set(ref, _habitToRemote(habit), SetOptions(merge: true));
+          batch.set(ref, habitToRemote(habit), SetOptions(merge: true));
         }
         habit.dirty = false;
         habit.updatedAtMs = _now();
       });
 
+      if (stale()) return;
       await Future.wait([for (final h in dirtyHabits) _db.putHabit(h)]);
+      if (stale()) return;
 
-      // push dirty habit history entries
       final dirtyHistory = _db.dirtyHabitHistory();
       await pushChunk<LocalHabitHistory>(dirtyHistory, (batch, history) async {
         final ref = _firestore
             .collection('users')
-            .doc(_uid)
+            .doc(uid)
             .collection('habits')
             .doc(history.habitId)
             .collection('history')
@@ -413,11 +450,14 @@ class SyncService extends ChangeNotifier {
         history.updatedAtMs = _now();
       });
 
+      if (stale()) return;
       await Future.wait([for (final h in dirtyHistory) _db.putHabitHistory(h)]);
+      if (stale()) return;
 
       final historyState = _db.syncStateForKey(_habitHistoryStateKey);
       historyState.lastPushMs = _now();
       await _db.putSyncState(historyState);
+      if (stale()) return;
 
       final state = _db.syncStateForKey(_coursesStateKey);
       state.lastPushMs = _now();
@@ -427,8 +467,10 @@ class SyncService extends ChangeNotifier {
       if (rootCall) {
         _setStatus(SyncStatus.upToDate);
       }
+    } on _StaleRun {
+      return;
     } catch (err) {
-      if (rootCall) {
+      if (rootCall && !stale()) {
         lastError = err.toString();
         _setStatus(SyncStatus.offline);
       }
@@ -439,58 +481,74 @@ class SyncService extends ChangeNotifier {
   }
 
   Future<int> pullSince({bool full = false}) async {
-    if (_uid == null) return 0;
+    final uid = _uid;
+    if (uid == null) return 0;
+    final generation = _generation;
     var readCount = 0;
-    readCount += await _pullUser(full: full);
+    readCount += await _pullUser(generation, full: full);
     readCount += await _pullCollection(
+      generation,
       collection: 'courses',
       stateKey: _coursesStateKey,
       mapper: (doc) =>
-          applyRemoteCourse(_db, uid: _uid!, id: doc.id, data: doc.data()),
+          applyRemoteCourse(_db, uid: uid, id: doc.id, data: doc.data()),
       full: full,
       limit: 250,
     );
     readCount += await _pullCollection(
+      generation,
       collection: 'courseGrades',
       stateKey: _courseGradesStateKey,
       mapper: (doc) =>
-          applyRemoteCourseGrade(_db, uid: _uid!, id: doc.id, data: doc.data()),
+          applyRemoteCourseGrade(_db, uid: uid, id: doc.id, data: doc.data()),
       full: full,
       limit: 250,
     );
     readCount += await _pullCollection(
+      generation,
       collection: 'semesters',
       stateKey: _semestersStateKey,
       mapper: (doc) =>
-          applyRemoteSemester(_db, uid: _uid!, id: doc.id, data: doc.data()),
+          applyRemoteSemester(_db, uid: uid, id: doc.id, data: doc.data()),
       full: full,
       limit: 200,
     );
     readCount += await _pullCollection(
+      generation,
       collection: 'sessions',
       stateKey: _sessionsStateKey,
-      mapper: _applyRemoteSession,
+      mapper: (doc) => _applyRemoteSession(uid, doc),
       full: full,
       limit: 200,
     );
     readCount += await _pullCollection(
+      generation,
       collection: 'goals',
       stateKey: _goalsStateKey,
-      mapper: _applyRemoteGoal,
+      mapper: (doc) => _applyRemoteGoal(uid, doc),
       full: full,
       limit: 200,
     );
     readCount += await _pullCollection(
+      generation,
       collection: 'habits',
       stateKey: _habitsStateKey,
-      mapper: _applyRemoteHabit,
+      mapper: (doc) => _applyRemoteHabit(uid, doc),
       full: full,
       limit: 200,
     );
-    readCount += await _pullHabitHistory(full: full);
+    readCount += await _pullHabitHistory(generation, uid, full: full);
+    _ensureCurrent(generation);
     lastPull = DateTime.now();
     await _notifyAfterPullListeners();
     return readCount;
+  }
+
+  // stale once sync restarted, or once another account's boxes were opened under it
+  void _ensureCurrent(int generation) {
+    if (generation != _generation || _db.currentUid != _uid) {
+      throw const _StaleRun();
+    }
   }
 
   Future<void> _checkConnectivity() async {
@@ -512,40 +570,15 @@ class SyncService extends ChangeNotifier {
     DateTime? expectedEnd,
   }) async {
     if (_uid == null || _deviceId == null) return false;
-    final docRef = _firestore.collection('users').doc(_uid);
-
-    if (!isStudying) {
-      // keep the device claim but clear study data
-      await docRef.set({
-        'activeSession': {
-          'deviceId': _deviceId,
-          'updatedAt': FieldValue.serverTimestamp(),
-          // explicitly clear study fields since we replaced the map
-          'courseId': null,
-          'kind': null,
-          'startUtc': null,
-          'expectedEndUtc': null,
-        },
-        'isStudying': false,
-        'lastActive': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-    } else {
-      await docRef.set({
-        'activeSession': {
-          'deviceId': _deviceId,
-          'updatedAt': FieldValue.serverTimestamp(),
-          'courseId': courseId,
-          'kind': kind,
-          'startUtc': start != null ? Timestamp.fromDate(start.toUtc()) : null,
-          'expectedEndUtc': expectedEnd != null
-              ? Timestamp.fromDate(expectedEnd.toUtc())
-              : null,
-        },
-        'isStudying': true,
-        'lastActive': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-    }
-    return true;
+    return writeActiveSession(
+      _firestore.collection('users').doc(_uid),
+      deviceId: _deviceId!,
+      isStudying: isStudying,
+      courseId: courseId,
+      kind: kind,
+      start: start,
+      expectedEnd: expectedEnd,
+    );
   }
 
   Future<void> _sendHeartbeat() async {
@@ -566,8 +599,18 @@ class SyncService extends ChangeNotifier {
     await _sendHeartbeat();
   }
 
+  // listening before the claim would read the old claim and sign this device out
+  void _claimOnce() {
+    if (_claimed) return;
+    _claimed = true;
+    // fire-and-forget, the heartbeat must not block startup
+    unawaited(_claimSession());
+    // a bootstrap starts the listener after it pulls the user
+    if (!_bootstrapping) _listenActiveSession();
+  }
+
   void _listenActiveSession() {
-    if (_uid == null || _deviceId == null) return;
+    if (_uid == null || _deviceId == null || _activeSessionSub != null) return;
     _activeSessionSub = _firestore
         .collection('users')
         .doc(_uid)
@@ -587,10 +630,23 @@ class SyncService extends ChangeNotifier {
         });
   }
 
-  Future<void> _pushUser(LocalUserDoc doc) async {
-    if (_uid == null) return;
-    final ref = _firestore.collection('users').doc(_uid);
-    await ref.set(_userToRemote(doc), SetOptions(merge: true));
+  Future<void> _pushUser(String uid, LocalUserDoc doc, int generation) async {
+    // an unanswered write of this same version would only wait 30 s again
+    final key = 'user:$uid';
+    if (_unacked.isKeyPending(key, doc.updatedAtMs)) return;
+    final ref = _firestore.collection('users').doc(uid);
+    final replacesImage = _db.getMeta(avatarReplacesImageMetaKey) == true;
+    final sent = doc.updatedAtMs;
+    final write = ref.set(
+      userToRemote(doc, replacesImage: replacesImage),
+      SetOptions(merge: true),
+    );
+    _unacked.track({key: doc.updatedAtMs}, write);
+    await write.timeout(syncAckTimeout);
+    _ensureCurrent(generation);
+    // an edit made while the write was in flight is newer and stays dirty for the next push
+    if (doc.updatedAtMs != sent) return;
+    if (replacesImage) await _db.clearMetaKey(avatarReplacesImageMetaKey);
     doc.dirty = false;
     doc.updatedAtMs = _now();
     await doc.save();
@@ -599,11 +655,12 @@ class SyncService extends ChangeNotifier {
     await _db.putSyncState(state);
   }
 
-  Future<int> _pullUser({bool full = false}) async {
+  Future<int> _pullUser(int generation, {bool full = false}) async {
     if (_uid == null) return 0;
     var reads = 0;
     final ref = _firestore.collection('users').doc(_uid);
     final snapshot = await ref.get(GetOptions(source: Source.server));
+    _ensureCurrent(generation);
     _hasPulledUser = true;
     if (snapshot.exists) reads++;
     final data = snapshot.data();
@@ -636,102 +693,8 @@ class SyncService extends ChangeNotifier {
       }
     }
 
-    Future<void> seedMeta(String key, dynamic value) async {
-      if (value == null) return;
-      if (!_bootstrapping && _db.getMeta(key) != null) return;
-      await _db.putMeta(key, value);
-    }
-
-    String? normalizeThemeMode(String? value) {
-      switch (value) {
-        case 'light':
-        case 'dark':
-        case 'system':
-          return value;
-        default:
-          return null;
-      }
-    }
-
-    String? normalizeWeekStart(String? value) {
-      if (value == 'sunday') return 'sunday';
-      if (value == 'monday') return 'monday';
-      return null;
-    }
-
-    String? normalizeProgressView(String? value) {
-      if (value == 'week' || value == 'day' || value == 'off') return value;
-      return null;
-    }
-
-    String? normalizeHomeSummaryRange(String? value) {
-      const allowed = {'today', 'week', 'month', 'year', 'allTime', 'off'};
-      if (value != null && allowed.contains(value)) {
-        return value;
-      }
-      return null;
-    }
-
-    await seedMeta(
-      _metaThemeModeKey,
-      normalizeThemeMode(data['themeMode'] as String?),
-    );
-    await seedMeta(
-      _metaWeekStartKey,
-      normalizeWeekStart(data['weekStart'] as String?),
-    );
-    await seedMeta(
-      _metaProgressViewKey,
-      normalizeProgressView(data['progressView'] as String?),
-    );
-    await seedMeta(
-      _metaHomeSummaryRangeKey,
-      normalizeHomeSummaryRange(data['homeSummaryRange'] as String?),
-    );
-    await seedMeta(_metaQuickNotesKey, data['quickNotesEnabled'] as bool?);
-    await seedMeta(_metaAllowNudgesKey, data['allowNudges'] as bool?);
-    await seedMeta(
-      _metaEisenhowerKey,
-      data['eisenhowerMatrixEnabled'] as bool?,
-    );
-
-    final remoteAvatarIndex =
-        (data['avatarIndex'] as num?)?.toInt() ??
-        (data['profileAvatarIndex'] as num?)?.toInt();
-    final remoteAvatarBase64 =
-        data['avatarImageBase64'] as String? ??
-        data['profileAvatarImageBase64'] as String?;
-    local
-      ..profileName = data['profileName'] as String?
-      ..profileGoal = data['profileGoal'] as String?
-      ..major = data['major'] as String?
-      ..profileContact = data['profileContact'] as String?
-      ..avatarIndex = remoteAvatarIndex
-      ..avatarImage = _decodeAvatar(remoteAvatarBase64)
-      ..themeMode = data['themeMode'] as String?
-      ..weekStart = (data['weekStart'] as String?) ?? local.weekStart
-      ..progressView = (data['progressView'] as String?) ?? local.progressView
-      ..homeSummaryRange =
-          (data['homeSummaryRange'] as String?) ?? local.homeSummaryRange
-      ..pendingCoursePrompt =
-          (data['pendingCoursePrompt'] as bool?) ?? local.pendingCoursePrompt
-      ..avatarColorValue =
-          (data['avatarColorValue'] as num?)?.toInt() ??
-          (data['profileAvatarColorValue'] as num?)?.toInt()
-      ..profileComplete =
-          (data['profileComplete'] as bool?) ?? local.profileComplete
-      ..onboardingCompleted =
-          data['onboardingCompleted'] == true ||
-          data['profileComplete'] == true ||
-          local.onboardingCompleted
-      ..allowNudges = (data['allowNudges'] as bool?) ?? local.allowNudges
-      ..quickNotesEnabled =
-          (data['quickNotesEnabled'] as bool?) ?? local.quickNotesEnabled
-      ..eisenhowerMatrixEnabled =
-          (data['eisenhowerMatrixEnabled'] as bool?) ??
-          local.eisenhowerMatrixEnabled
-      ..dirty = false
-      ..updatedAtMs = resolvedUpdatedAt;
+    await seedUserMeta(_db, data, overwrite: _bootstrapping);
+    applyRemoteUserFields(local, data, updatedAtMs: resolvedUpdatedAt);
     final remoteBootstrapVersion = (data['bootstrapVersion'] as num?)?.toInt();
     if (remoteBootstrapVersion != null) {
       local.bootstrapVersion = remoteBootstrapVersion;
@@ -747,7 +710,8 @@ class SyncService extends ChangeNotifier {
     return reads;
   }
 
-  Future<int> _pullCollection({
+  Future<int> _pullCollection(
+    int generation, {
     required String collection,
     required String stateKey,
     required Future<void> Function(
@@ -782,12 +746,15 @@ class SyncService extends ChangeNotifier {
       final snapshot = await pageQuery
           .limit(limit)
           .get(GetOptions(source: Source.server));
+      // a page that lands after an account switch belongs to the old account
+      _ensureCurrent(generation);
       if (snapshot.docs.isEmpty) {
         break;
       }
       readCount += snapshot.docs.length;
       for (final doc in snapshot.docs) {
         await mapper(doc);
+        _ensureCurrent(generation);
         maxSeen = max(maxSeen, timestampToMs(doc.data()['updatedAt']));
       }
       if (snapshot.docs.length < limit) {
@@ -803,6 +770,7 @@ class SyncService extends ChangeNotifier {
   }
 
   Future<void> _applyRemoteSession(
+    String uid,
     QueryDocumentSnapshot<Map<String, dynamic>> snapshot,
   ) async {
     final data = snapshot.data();
@@ -824,7 +792,7 @@ class SyncService extends ChangeNotifier {
     if (session == null) {
       session = LocalSession(
         id: snapshot.id,
-        uid: _uid!,
+        uid: uid,
         courseId: data['courseId'] as String? ?? '',
         startUtcMs: startUtc,
         endUtcMs: endUtc,
@@ -868,6 +836,7 @@ class SyncService extends ChangeNotifier {
   }
 
   Future<void> _applyRemoteGoal(
+    String uid,
     QueryDocumentSnapshot<Map<String, dynamic>> snapshot,
   ) async {
     final data = snapshot.data();
@@ -876,7 +845,7 @@ class SyncService extends ChangeNotifier {
     if (goal == null) {
       goal = LocalGoal(
         id: snapshot.id,
-        uid: _uid!,
+        uid: uid,
         hours: (data['hours'] as num?)?.toDouble(),
         updatedAtMs: updatedAt,
         dirty: false,
@@ -912,6 +881,7 @@ class SyncService extends ChangeNotifier {
   }
 
   Future<void> _applyRemoteHabit(
+    String uid,
     QueryDocumentSnapshot<Map<String, dynamic>> snapshot,
   ) async {
     final data = snapshot.data();
@@ -920,7 +890,6 @@ class SyncService extends ChangeNotifier {
     final resetAtMs = timestampToMs(data['rs'] ?? data['latestResetAt']);
     final localResetAtMs = habit?.resetAtMs ?? 0;
 
-    // parse stats map
     final statsMap =
         (data['st'] ?? data['stats'] ?? {}) as Map<String, dynamic>;
     final totalCompletions =
@@ -935,7 +904,6 @@ class SyncService extends ChangeNotifier {
     final last7Raw = data['l7'] ?? data['last7'] ?? {};
     final last7Json = last7Raw is Map ? jsonEncode(last7Raw) : '{}';
 
-    // parse dates
     int startDateMs = DateTime.now().millisecondsSinceEpoch;
     if (data['sd'] is Timestamp) {
       startDateMs = (data['sd'] as Timestamp).toDate().millisecondsSinceEpoch;
@@ -963,7 +931,6 @@ class SyncService extends ChangeNotifier {
           .millisecondsSinceEpoch;
     }
 
-    // parse week days
     final weekDaysRaw = data['wd'] ?? data['weekDays'] ?? [];
     final weekDays = (weekDaysRaw as List)
         .map((e) => (e as num).toInt())
@@ -978,7 +945,7 @@ class SyncService extends ChangeNotifier {
     if (habit == null) {
       habit = LocalHabit(
         id: snapshot.id,
-        uid: _uid!,
+        uid: uid,
         updatedAtMs: updatedAt,
         name: (data['n'] ?? data['name'] ?? 'Unnamed') as String,
         colorValue:
@@ -1063,14 +1030,17 @@ class SyncService extends ChangeNotifier {
 
   static const _habitHistoryStateKey = 'habit_history';
 
-  Future<int> _pullHabitHistory({bool full = false}) async {
+  Future<int> _pullHabitHistory(
+    int generation,
+    String uid, {
+    bool full = false,
+  }) async {
     if (_uid == null) return 0;
     final state = _db.syncStateForKey(_habitHistoryStateKey);
     final cursor = full ? 0 : state.lastPullMs;
     var maxSeen = cursor;
     var readCount = 0;
 
-    // pull history for all non-deleted habits
     final habits = _db.habits(includeDeleted: false).toList();
     if (habits.isEmpty) return 0;
 
@@ -1090,9 +1060,11 @@ class SyncService extends ChangeNotifier {
       }
 
       final snapshot = await query.get(GetOptions(source: Source.server));
+      _ensureCurrent(generation);
       readCount += snapshot.docs.length;
       for (final doc in snapshot.docs) {
-        await _applyRemoteHabitHistory(habit.id, doc);
+        await _applyRemoteHabitHistory(uid, habit.id, doc);
+        _ensureCurrent(generation);
         maxSeen = max(maxSeen, timestampToMs(doc.data()['updatedAt']));
       }
     }
@@ -1103,6 +1075,7 @@ class SyncService extends ChangeNotifier {
   }
 
   Future<void> _applyRemoteHabitHistory(
+    String uid,
     String habitId,
     QueryDocumentSnapshot<Map<String, dynamic>> snapshot,
   ) async {
@@ -1121,7 +1094,7 @@ class SyncService extends ChangeNotifier {
     if (history == null) {
       history = LocalHabitHistory(
         id: id,
-        uid: _uid!,
+        uid: uid,
         habitId: habitId,
         dateKey: dateKey,
         completedAtMs: timestampToMs(data['ts'] ?? data['timestamp']),
@@ -1172,61 +1145,6 @@ class SyncService extends ChangeNotifier {
     await habit.save();
   }
 
-  Future<void> _deleteRemoteHabitHistory(String habitId) async {
-    if (_uid == null) return;
-    final historyRef = _firestore
-        .collection('users')
-        .doc(_uid)
-        .collection('habits')
-        .doc(habitId)
-        .collection('history');
-
-    const batchSize = 400;
-    while (true) {
-      final snapshot = await historyRef.limit(batchSize).get();
-      if (snapshot.docs.isEmpty) break;
-      final batch = _firestore.batch();
-      for (final doc in snapshot.docs) {
-        batch.delete(doc.reference);
-      }
-      await batch.commit();
-      if (snapshot.docs.length < batchSize) break;
-    }
-  }
-
-  Map<String, dynamic> _userToRemote(LocalUserDoc doc) {
-    final avatarBase64 =
-        (doc.avatarImage != null && doc.avatarImage!.isNotEmpty)
-        ? base64Encode(doc.avatarImage!)
-        : null;
-    final hasCustomAvatar = avatarBase64 != null;
-    final avatarIndex = hasCustomAvatar ? null : doc.avatarIndex;
-    final payload = <String, dynamic>{
-      'uid': doc.uid,
-      'displayName': doc.profileName,
-      'profileName': doc.profileName,
-      'profileGoal': doc.profileGoal,
-      'major': doc.major,
-      'profileContact': doc.profileContact,
-      'avatarIndex': avatarIndex,
-      'profileAvatarIndex': avatarIndex,
-      'avatarImageBase64': hasCustomAvatar ? avatarBase64 : null,
-      'profileAvatarImageBase64': hasCustomAvatar ? avatarBase64 : null,
-      'pendingCoursePrompt': doc.pendingCoursePrompt,
-      'avatarColorValue': doc.avatarColorValue,
-      'profileAvatarColorValue': doc.avatarColorValue,
-      'profileComplete': doc.profileComplete,
-      'onboardingCompleted': doc.onboardingCompleted,
-      'bootstrapVersion': doc.bootstrapVersion,
-      'allowNudges': doc.allowNudges,
-      'updatedAt': FieldValue.serverTimestamp(),
-    };
-
-    // dont overwrite remote fields with nulls when the local cache is empty
-    payload.removeWhere((_, value) => value == null);
-    return payload;
-  }
-
   Map<String, dynamic> _sessionToRemote(LocalSession session) {
     return {
       'uid': session.uid,
@@ -1249,66 +1167,6 @@ class SyncService extends ChangeNotifier {
       'deleted': goal.deleted,
       'updatedAt': FieldValue.serverTimestamp(),
     };
-  }
-
-  Map<String, dynamic> _habitToRemote(LocalHabit habit) {
-    final resetAtMs = habit.resetAtMs;
-    final payload = {
-      'n': habit.name,
-      'cl': habit.colorValue,
-      'ic': habit.iconCodePoint,
-      'if': habit.iconFamily,
-      'ip': habit.iconPackage,
-      'ca': habit.category,
-      't': habit.typeIndex,
-      'tv': habit.targetValue,
-      'u': habit.unit,
-      'co': habit.comparatorIndex,
-      'fq': habit.frequencyTypeIndex,
-      'wd': habit.weekDays,
-      'iv': habit.intervalDays,
-      'fp': habit.frequencyPeriodIndex,
-      'fg': habit.frequencyGoal,
-      'sd': Timestamp.fromMillisecondsSinceEpoch(habit.startDateMs),
-      'ed': habit.endDateMs != null
-          ? Timestamp.fromMillisecondsSinceEpoch(habit.endDateMs!)
-          : null,
-      'st': {
-        'tc': habit.totalCompletions,
-        'cs': habit.currentStreak,
-        'ls': habit.longestStreak,
-      },
-      'so': habit.sortOrder,
-      'l7': habit.last7Json.isNotEmpty ? _decodeJsonMap(habit.last7Json) : {},
-      'ar': habit.archived,
-      'cr': Timestamp.fromMillisecondsSinceEpoch(habit.createdAtMs),
-      'cc': habit.connectedCourseIds,
-      'rs': resetAtMs != null
-          ? Timestamp.fromMillisecondsSinceEpoch(resetAtMs)
-          : null,
-      'deleted': habit.deleted,
-      'updatedAt': FieldValue.serverTimestamp(),
-    };
-    payload.removeWhere((_, value) => value == null);
-    return payload;
-  }
-
-  Map<String, dynamic>? _decodeJsonMap(String json) {
-    if (json.isEmpty) return null;
-    try {
-      return Map<String, dynamic>.from(jsonDecode(json) as Map);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  Uint8List? _decodeAvatar(String? base64Str) {
-    if (base64Str == null || base64Str.isEmpty) return null;
-    try {
-      return Uint8List.fromList(base64Decode(base64Str));
-    } catch (_) {
-      return null;
-    }
   }
 
   int _now() => DateTime.now().toUtc().millisecondsSinceEpoch;
@@ -1340,6 +1198,11 @@ class SyncService extends ChangeNotifier {
       } catch (_) {}
     }
   }
+}
+
+// thrown inside a run that outlived stop, so it ends without touching the next account
+class _StaleRun implements Exception {
+  const _StaleRun();
 }
 
 class _FollowUp {
