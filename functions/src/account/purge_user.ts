@@ -4,13 +4,19 @@ import { db } from '../shared/admin';
 import { normalizeEmail, sha256Hex } from '../auth/codes';
 import { deleteGroupCascade, deleteQueryBatch, removeUserMemberships } from '../groups/cleanup';
 import { deletionMarkerRef } from '../shared/user_writes';
+import { isStaleEvent } from '../shared/event_age';
 
 const alreadyExistsCode = 6;
 const nudgeBatchSize = 300;
 const sweepDelayMs = 2 * 3600 * 1000;
 const sweepLimit = 100;
+const sweepBudgetMs = 420 * 1000;
+const markerTtlMs = 30 * 24 * 3600 * 1000;
 
 const userRef = (uid: string) => db.collection('users').doc(uid);
+
+type Marker = admin.firestore.QueryDocumentSnapshot;
+type MarkerRun = (marker: Marker) => Promise<void>;
 
 function hasCode(err: unknown, code: unknown): boolean {
   return (err as { code?: unknown } | null)?.code === code;
@@ -30,6 +36,7 @@ async function removeGroups(uid: string) {
   }
 }
 
+// an invite id is the invitee's uid; one in a group the user never joined is not reachable without a scan
 async function removeGroupLeftovers(uid: string) {
   const groupIds: string[] = (await deletionMarkerRef(uid).get()).get('groupIds') ?? [];
   const chunkSize = 200;
@@ -39,6 +46,7 @@ async function removeGroupLeftovers(uid: string) {
       const group = db.collection('groups').doc(groupId);
       batch.delete(group.collection('aggregates').doc(uid));
       batch.delete(group.collection('members').doc(uid));
+      batch.delete(group.collection('invites').doc(uid));
     }
     await batch.commit();
   }
@@ -99,12 +107,13 @@ async function recordEvent(uid: string) {
   }
 }
 
-// sweptAt starts as null so the sweep can query for it
+// sweptAt starts as null so the sweep can query for it, and the ttl starts only once nothing is left
 async function markDone(uid: string) {
   await deletionMarkerRef(uid).update({
     status: 'done',
     completedAt: admin.firestore.FieldValue.serverTimestamp(),
     sweptAt: null,
+    expiresAt: admin.firestore.Timestamp.fromMillis(Date.now() + markerTtlMs),
   });
 }
 
@@ -148,27 +157,64 @@ export const onUserDeletionRequested = functions
   .onWrite(async (change, context) => {
     if (!change.after.exists || change.after.get('status') !== 'pending') return;
     if (!retryRequested(change)) return;
+    // the daily sweep runs a purge again once it has been pending for 2 hours
+    if (isStaleEvent(context, 'onUserDeletionRequested')) return;
     await purgeUser(context.params.uid);
   });
 
-export async function sweepPurgedUsers(now = Date.now()): Promise<void> {
-  const cutoff = admin.firestore.Timestamp.fromMillis(now - sweepDelayMs);
-  const done = await db
-    .collection('deletedUsers')
-    .where('status', '==', 'done')
-    .where('sweptAt', '==', null)
-    .where('completedAt', '<', cutoff)
-    .limit(sweepLimit)
-    .get();
-  for (const marker of done.docs) {
-    await db.recursiveDelete(userRef(marker.id));
-    await deleteMirrors(marker.id);
-    await removeGroupLeftovers(marker.id);
-    await marker.ref.update({ sweptAt: admin.firestore.FieldValue.serverTimestamp() });
-  }
+async function resweep(marker: Marker) {
+  await db.recursiveDelete(userRef(marker.id));
+  await deleteMirrors(marker.id);
+  await removeGroupLeftovers(marker.id);
+  await marker.ref.update({ sweptAt: admin.firestore.FieldValue.serverTimestamp() });
 }
 
-// another signed-in device can keep writing until its id token expires, up to an hour after the purge
-export const sweepDeletedUsers = functions.pubsub
-  .schedule('every 24 hours')
+// markers written before the ttl moved to markDone still carry an expiresAt that would drop them
+async function retryPurge(marker: Marker) {
+  if (marker.get('expiresAt') !== undefined) {
+    await marker.ref.update({ expiresAt: admin.firestore.FieldValue.delete() });
+  }
+  await purgeUser(marker.id);
+}
+
+// one marker that keeps failing must not stop the others, so the first failure is thrown at the end
+export async function sweepPurgedUsers(now = Date.now(), budgetMs = sweepBudgetMs): Promise<void> {
+  const started = Date.now();
+  const cutoff = admin.firestore.Timestamp.fromMillis(now - sweepDelayMs);
+  const markers = db.collection('deletedUsers');
+  const [done, stuck] = await Promise.all([
+    markers
+      .where('status', '==', 'done')
+      .where('sweptAt', '==', null)
+      .where('completedAt', '<', cutoff)
+      .limit(sweepLimit)
+      .get(),
+    markers
+      .where('status', '==', 'pending')
+      .where('requestedAt', '<', cutoff)
+      .orderBy('requestedAt')
+      .limit(sweepLimit)
+      .get(),
+  ]);
+  const runs: [Marker, MarkerRun][] = [
+    ...done.docs.map((doc): [Marker, MarkerRun] => [doc, resweep]),
+    ...stuck.docs.map((doc): [Marker, MarkerRun] => [doc, retryPurge]),
+  ];
+  let firstFailure: unknown;
+  // the rest waits for the next run instead of being cut off by the timeout
+  for (const [marker, run] of runs) {
+    if (Date.now() - started > budgetMs) break;
+    try {
+      await run(marker);
+    } catch (err) {
+      firstFailure ??= err;
+    }
+  }
+  if (firstFailure !== undefined) throw firstFailure;
+}
+
+// late writes from another device's still valid token, and purges that kept failing in their trigger
+export const sweepDeletedUsers = functions
+  .runWith({ timeoutSeconds: 540, memory: '512MB' })
+  .pubsub.schedule('every 24 hours')
   .onRun(() => sweepPurgedUsers());

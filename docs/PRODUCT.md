@@ -90,6 +90,9 @@ leaderboards; see [Who can see what](#who-can-see-what) for what hiding covers.
 Charts, calendars and heatmaps of study time and habit progress. Habit reports export as
 `.csv` or `.xlsx`.
 
+Shared statistics count a session only from its own day, at most 24 hours a day and the newest
+2,000 sessions of the last 35 days.
+
 ### History and export — `history`
 
 Past sessions, opened from Study or from a day in Statistics. Notes can be edited, sessions
@@ -226,7 +229,7 @@ account is disabled at once and its data purged by the server.
 
 | Where | Removed | Kept |
 |---|---|---|
-| NUmer | sign-in, profile, courses, sessions and notes, habits, grades and other personal data, push tokens, nudges sent and received, memberships and the user's group statistics, every group the user created (for all its members), verification codes, this device's Upcoming items and reminders | a deletion record (account id and a hash of the email) set to expire after 30 days; sign-in audit entries (90 days) and rate-limit counters until they expire; the deletion event sent to modules; role change log entries; the author id on announcements the user published |
+| NUmer | sign-in, profile, courses, sessions and notes, habits, grades and other personal data, push tokens, nudges sent and received, memberships, invites in the user's groups and the user's group statistics, every group the user created (for all its members), verification codes, this device's Upcoming items and reminders | a deletion record (account id and a hash of the email) until 30 days after the purge finishes; sign-in audit entries (90 days) and rate-limit counters until they expire; the deletion event sent to modules; role change log entries; the author id on announcements the user published |
 | GPA | nothing separate: grades are NUmer data and the module server stores none | |
 | Piano room | upcoming bookings (the slots reopen), weekly limit, remembered requests | past bookings and attendance, without identity |
 | Events | the NUmer sign-in; for a NUmer-only account its favourites, reminders, reviews, friends, privacy settings and submissions still in moderation | published events with the organizer name, creator shown as "Removed user"; a linked Telegram or email account only loses the link and keeps its data |
@@ -289,6 +292,7 @@ then production runs older, wider rules.
 | Approved events | read | read | read | read | module users and, in News, any signed-in user; also public in the Telegram app |
 | Event analytics | for events you created | no | events administrators: all, including reviews with reviewer names | no | no |
 | Syllabus file (import) | yours | no | no | no | the module server and its model provider process it |
+| Kept after account deletion: the deletion record, sign-in audit entries (90 days), role change log entries, the deletion event for modules, the author id on announcements | no | no | no | no | no |
 
 Notes on the wider rows, all tracked in [status](numer2/STATUS.md):
 

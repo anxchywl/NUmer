@@ -107,8 +107,10 @@ function mergeAttempt(stored: Delivery | undefined, httpStatus: number, expired:
   };
 }
 
+// a requeued event gets a new window, while occurredAt stays as sent
 function eventUpdate(event: DocumentData, targets: EventTarget[], attempts: Attempt[], now: Date) {
-  const expired = now.getTime() - (event.occurredAt as Timestamp).toMillis() >= retryWindowMs;
+  const windowStart = (event.requeuedAt ?? event.occurredAt) as Timestamp;
+  const expired = now.getTime() - windowStart.toMillis() >= retryWindowMs;
   const deliveries: Partial<Record<ModuleName, Delivery>> = { ...event.deliveries };
   const newlyFailed: ModuleName[] = [];
   for (const { module, httpStatus } of attempts) {
