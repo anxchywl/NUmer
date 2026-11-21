@@ -122,4 +122,40 @@ void main() {
     }
     expect(hasUnsyncedChanges(LocalDatabase.instance), isFalse);
   });
+
+  test('a late sign-out cleanup leaves the next account open', () async {
+    final previous = await signedIn();
+    await Storage.closeForSignOut();
+    final next = await signedIn();
+    var stopped = false;
+
+    final closed = await closeSignedOutUser(
+      previous,
+      stopSync: () async => stopped = true,
+    );
+
+    expect(closed, isFalse);
+    expect(stopped, isFalse);
+    expect(LocalDatabase.instance.currentUid, next);
+    expect(await boxesOf(previous), everyElement(isTrue));
+  });
+
+  test('a sign-out cleanup keeps what is still unsynced', () async {
+    final uid = await signedIn();
+    await Storage.saveCourses([
+      Course(
+        id: 'c1',
+        name: 'name',
+        day: 'monday',
+        start: '09:00',
+        end: '10:00',
+        colorValue: 0,
+      ),
+    ]);
+
+    expect(await closeSignedOutUser(uid), isTrue);
+
+    expect(await boxesOf(uid), everyElement(isTrue));
+    expect(LocalDatabase.instance.currentUid, isNull);
+  });
 }
