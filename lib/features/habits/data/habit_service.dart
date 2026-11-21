@@ -108,52 +108,6 @@ class HabitService {
     return active;
   }
 
-  // Legacy remote fetch (renamed or kept for reference?)
-  // keeping original getHabits replacement above.
-
-  // Cache for archived habits to avoid repeated fetches
-
-  // Cache for archived habits to avoid repeated fetches
-  List<Habit>? _archivedHabitsCache;
-  DateTime? _archivedHabitsCacheTime;
-
-  /// Fetches archived habits with caching (one-time read, not a live stream)
-  Future<List<Habit>> getArchivedHabits(
-    String userId, {
-    bool forceRefresh = false,
-  }) async {
-    // Return cache if less than 5 minutes old
-    if (!forceRefresh &&
-        _archivedHabitsCache != null &&
-        _archivedHabitsCacheTime != null &&
-        DateTime.now().difference(_archivedHabitsCacheTime!).inMinutes < 5) {
-      return _archivedHabitsCache!;
-    }
-
-    final snapshot = await _db
-        .collection('users')
-        .doc(userId)
-        .collection('habits')
-        .where('ar', isEqualTo: true) // Server-side filter
-        .get();
-
-    final habits = snapshot.docs
-        .map((doc) => Habit.fromFirestore(doc))
-        .toList();
-    habits.sort((a, b) => a.createdAt.compareTo(b.createdAt));
-
-    _archivedHabitsCache = habits;
-    _archivedHabitsCacheTime = DateTime.now();
-
-    return habits;
-  }
-
-  /// Invalidate archived cache (call after archive/unarchive actions)
-  void invalidateArchivedHabitsCache() {
-    _archivedHabitsCache = null;
-    _archivedHabitsCacheTime = null;
-  }
-
   Stream<List<Habit>> archivedHabitsStream(String userId) {
     return _db
         .collection('users')

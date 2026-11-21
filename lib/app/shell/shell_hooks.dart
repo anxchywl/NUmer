@@ -107,9 +107,7 @@ mixin ShellHooks on State<AppShell> {
               autofocusName: true,
               onSubmit: (data) async {
                 final state = rootContext.read<AppState>();
-                final authController = rootContext.read<AuthController>();
-                final uid = authController.currentUser?.uid;
-
+                rootContext.read<AuthController>().updateDisplayName(data.name);
                 await state.saveProfile(
                   name: data.name,
                   goal: data.goal,
@@ -117,7 +115,6 @@ mixin ShellHooks on State<AppShell> {
                   contact: data.contact,
                   avatarIndex: data.avatarIndex,
                   avatarColorValue: data.avatarColorValue,
-                  uid: uid,
                 );
 
                 if (dialogContext.mounted) {

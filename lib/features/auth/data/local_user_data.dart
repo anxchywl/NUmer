@@ -54,3 +54,23 @@ Future<void> closeLocalUserData(String uid, {required bool erase}) async {
   if (erase) await Storage.eraseUser(uid);
   await _clearUserPreferences(uid);
 }
+
+Map<String, dynamic> completedProfile(String name) => {
+  'profileName': name,
+  'displayName': name,
+  'profileComplete': true,
+  'onboardingCompleted': true,
+};
+
+// firebase reports a sign-out late, by then the next account may be open
+Future<bool> closeSignedOutUser(
+  String uid, {
+  Future<void> Function()? stopSync,
+}) async {
+  final db = LocalDatabase.instance;
+  if (db.currentUid != uid) return false;
+  await stopSync?.call();
+  if (db.currentUid != uid) return false;
+  await closeLocalUserData(uid, erase: !hasUnsyncedChanges(db));
+  return true;
+}
