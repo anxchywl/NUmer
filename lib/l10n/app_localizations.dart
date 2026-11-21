@@ -1462,6 +1462,18 @@ abstract class AppLocalizations {
   /// **'Public groups'**
   String get publicGroups;
 
+  /// No description provided for @joinLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You can join up to 10 groups a day. Try again tomorrow.'**
+  String get joinLimitReached;
+
+  /// No description provided for @joinTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many join attempts for this group. Try again later.'**
+  String get joinTooManyAttempts;
+
   /// No description provided for @joinError.
   ///
   /// In en, this message translates to:

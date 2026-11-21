@@ -63,9 +63,76 @@ service cloud.firestore {
       return after == before || after == before + 1 || after == before - 1 || (before <= 1 && after == 0);
     }
 
+    function sessionKeys() {
+      return ['uid', 'courseId', 'startUtc', 'endUtc', 'seconds', 'kind', 'notes', 'createdAt', 'deleted', 'updatedAt'];
+    }
+
+    // a tombstone's start is not checked, so it cannot carry one past the bounds
+    function sessionStartKept(d) {
+      return resource != null && 'startUtc' in resource.data &&
+        resource.data.get('deleted', false) != true &&
+        d.startUtc == resource.data.startUtc;
+    }
+
+    // the floor sits before the first day the app offers (2025-01-01 local) in every time zone,
+    // so manual entries for old days and migrated daily totals still sync
+    function validSessionStart(d) {
+      return 'startUtc' in d && d.startUtc is timestamp && (
+        sessionStartKept(d) || (
+          d.startUtc >= timestamp.date(2024, 1, 1) &&
+          d.startUtc <= request.time + duration.value(1, 'h')
+        )
+      );
+    }
+
+    // only the written fields are checked, so a stored stray field does not block a soft delete;
+    // installed versions push the whole session as a tombstone, and once they write only uid,
+    // deleted and updatedAt (H-04) the list becomes ['uid', 'deleted', 'updatedAt']
+    function validSessionTombstone(d) {
+      return resource == null ? d.keys().hasOnly(sessionKeys()) : affected().hasOnly(sessionKeys());
+    }
+
     function validSessionWrite() {
       let d = request.resource.data;
-      return !('seconds' in d) || (d.seconds is number && d.seconds >= 0 && d.seconds <= 604800);
+      return ('deleted' in d && d.deleted == true) ? validSessionTombstone(d) : (
+        validSessionStart(d) &&
+        (!('seconds' in d) || (d.seconds is number && d.seconds >= 0 && d.seconds <= 86400))
+      );
+    }
+
+    function validGroupName(name) {
+      return name is string && name.size() >= 1 && name.size() <= 60;
+    }
+
+    function validGroupDescription(description) {
+      return description is string && description.size() <= 500;
+    }
+
+    function validGroupCreate() {
+      let d = request.resource.data;
+      return validGroupName(d.name) &&
+        (!('description' in d) || validGroupDescription(d.description)) &&
+        d.visibility in ['public', 'private'];
+    }
+
+    function validGroupEdit() {
+      let d = request.resource.data;
+      return (!affected().hasAny(['name']) || validGroupName(d.name)) &&
+        (!affected().hasAny(['description']) || validGroupDescription(d.description)) &&
+        (!affected().hasAny(['visibility']) || d.visibility in ['public', 'private']);
+    }
+
+    // older groups keep a shorter code until an admin changes it
+    function validJoinCodeWrite() {
+      let d = request.resource.data;
+      return !('joinCode' in d) || (d.joinCode is string && (
+        d.joinCode.matches('^[A-Za-z0-9]{8,64}$') ||
+        (resource != null && 'joinCode' in resource.data && d.joinCode == resource.data.joinCode)
+      ));
+    }
+
+    function isPublicGroupForSignedIn(groupId) {
+      return isSignedIn() && groupExists(groupId) && groupData(groupId).visibility == 'public';
     }
 
     function isGroupAdmin(groupId) {
@@ -116,14 +183,16 @@ service cloud.firestore {
         && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.keys().hasOnly(
              ['name', 'description', 'visibility', 'createdBy', 'createdAt', 'updatedAt', 'memberCount'])
-        && request.resource.data.memberCount == 1;
+        && request.resource.data.memberCount == 1
+        && validGroupCreate();
 
       allow update: if isSignedIn()
         && request.resource.data.createdBy == resource.data.createdBy
         && memberCountStep()
         && (
           (isGroupAdmin(groupId)
-            && affected().hasOnly(['name', 'description', 'visibility', 'updatedAt', 'memberCount']))
+            && affected().hasOnly(['name', 'description', 'visibility', 'updatedAt', 'memberCount'])
+            && validGroupEdit())
           || isMemberSelfUpdatingCount(groupId)
         );
 
@@ -131,10 +200,9 @@ service cloud.firestore {
 
       // Members subcollection
       match /members/{memberId} {
-        allow read: if isGroupMember(groupId) || isGroupAdmin(groupId) || (
-          exists(/databases/$(database)/documents/groups/$(groupId)) &&
-          get(/databases/$(database)/documents/groups/$(groupId)).data.visibility == 'public'
-        );
+        allow read: if isGroupMember(groupId) || isGroupAdmin(groupId) || isPublicGroupForSignedIn(groupId);
+        // the public branch is for 1.0.3, which joins directly; 2.0.0 joins through
+        // joinPublicGroup, so its daily limit binds no one else until stage 2 closes this branch
         allow create: if isSignedIn() && memberId == request.auth.uid
           && request.resource.data.keys().hasOnly(['role', 'joinedAt'])
           && (
@@ -151,49 +219,30 @@ service cloud.firestore {
         );
       }
 
-      // Invites subcollection (if used)
+      // unused by the app and functions; a client-written invite would only add purge work
       match /invites/{inviteId} {
-        allow read: if isSignedIn() && (
-          request.auth.uid == inviteId ||
-          isGroupAdmin(groupId)
-        );
-        allow write: if isSignedIn() && isGroupAdmin(groupId);
+        allow read, write: if false;
       }
 
       // Secrets subcollection (for join codes) - Secured
       match /secrets/{secretId} {
         allow read: if isSignedIn() && isGroupAdmin(groupId);
-        allow write: if isSignedIn() && (
+        allow create, update: if isSignedIn() && validJoinCodeWrite() && (
           isGroupAdmin(groupId) ||
           // Allow join code to be written atomically while the group is being created
           isCreatingGroupAsOwner(groupId)
         );
+        allow delete: if isSignedIn() && isGroupAdmin(groupId);
       }
 
       // Aggregated study statistics per member
       match /aggregates/{memberId} {
-        allow read: if isGroupMember(groupId) || isUserGroupMember(groupId) || (
-          exists(/databases/$(database)/documents/groups/$(groupId)) &&
-          get(/databases/$(database)/documents/groups/$(groupId)).data.visibility == 'public'
-        );
+        allow read: if isGroupMember(groupId) || isUserGroupMember(groupId) || isPublicGroupForSignedIn(groupId);
         allow write: if false; // Only Cloud Functions (admin SDK) should write
         // Allow deletion if admin OR if the user is deleting their own data (leaving)
         allow delete: if isSignedIn() && (isGroupAdmin(groupId) || request.auth.uid == memberId);
       }
 
-      // Stats and Leaderboard subcollections (requested by user)
-      match /stats/{statId} {
-        allow read: if isGroupMember(groupId) || isUserGroupMember(groupId) || isGroupAdmin(groupId) || (
-          exists(/databases/$(database)/documents/groups/$(groupId)) &&
-          get(/databases/$(database)/documents/groups/$(groupId)).data.visibility == 'public'
-        );
-      }
-      match /leaderboard/{docId} {
-        allow read: if isGroupMember(groupId) || isUserGroupMember(groupId) || isGroupAdmin(groupId) || (
-          exists(/databases/$(database)/documents/groups/$(groupId)) &&
-          get(/databases/$(database)/documents/groups/$(groupId)).data.visibility == 'public'
-        );
-      }
       // Allow deletion of all subcollection documents when deleting the group (recursive delete)
       // members are excluded because rules are or-ed and this would bypass the creator guard
       match /{document=**} {
@@ -300,7 +349,12 @@ service cloud.firestore {
       // Also allow the creator to update roles (promote/demote)
       allow update: if request.auth != null && (
         (request.auth.uid == userId && existsAfter(/databases/$(database)/documents/groups/$(groupId)/members/$(userId))) ||
-        get(/databases/$(database)/documents/groups/$(groupId)).data.createdBy == request.auth.uid
+        (
+          isGroupCreator(groupId) &&
+          exists(/databases/$(database)/documents/groups/$(groupId)/members/$(userId)) &&
+          affected().hasOnly(['role']) &&
+          request.resource.data.role in ['admin', 'member']
+        )
       );
       allow delete: if request.auth != null && (
         request.auth.uid == userId || isGroupAdmin(groupId) ||

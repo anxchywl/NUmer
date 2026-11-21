@@ -6,6 +6,9 @@ export interface LimitCheck {
   key: string;
   limit: number;
   windowSeconds: number;
+  // a sharded check counts in `${key}:${shard}`, each shard holding `limit`
+  shards?: number;
+  firstShard?: number;
 }
 
 export interface LimitResult {
@@ -25,7 +28,7 @@ export function windowRef(key: string, windowSeconds: number, now: number) {
   return db.collection('authRateLimits').doc(`${sha256Hex(`${key}:${windowSeconds}`)}_${start}`);
 }
 
-export async function hit({ key, limit, windowSeconds }: LimitCheck, now: number): Promise<LimitResult> {
+async function hitOne({ key, limit, windowSeconds }: LimitCheck, now: number): Promise<LimitResult> {
   const { nowSeconds, end } = windowBounds(windowSeconds, now);
   const ref = windowRef(key, windowSeconds, now);
   return db.runTransaction(async (txn) => {
@@ -36,6 +39,19 @@ export async function hit({ key, limit, windowSeconds }: LimitCheck, now: number
     txn.set(ref, { count: count + 1, expiresAt: admin.firestore.Timestamp.fromMillis((end + 3600) * 1000) });
     return { allowed: true, retryAfterSeconds: 0 };
   });
+}
+
+// a full shard passes the send to the next one, so only a full set refuses
+export async function hit(check: LimitCheck, now: number): Promise<LimitResult> {
+  const shards = check.shards ?? 1;
+  if (shards === 1) return hitOne(check, now);
+  const first = check.firstShard ?? 0;
+  let result: LimitResult = { allowed: false, retryAfterSeconds: 0 };
+  for (let i = 0; i < shards; i++) {
+    result = await hitOne({ ...check, key: `${check.key}:${(first + i) % shards}` }, now);
+    if (result.allowed) return result;
+  }
+  return result;
 }
 
 export async function hitAll(checks: LimitCheck[], now: number): Promise<LimitResult> {
@@ -61,14 +77,34 @@ function check(key: string | false, limit: number, windowSeconds: number): Limit
 
 export type SendFlow = 'verify' | 'reset';
 
-// each flow has its own global cap, so abuse of one cannot stop the other
-export function sendLimits(flow: SendFlow, { emailHash, uid, ipHash }: Subjects): LimitCheck[] {
+export const globalSendShards = 10;
+const globalSendsPerDay = 2000;
+
+function randomShard() {
+  return Math.floor(Math.random() * globalSendShards);
+}
+
+// each flow has its own global cap, so abuse of one cannot stop the other; the cap is split
+// over shards because one document cannot take a burst of transactions, and a send starts at a
+// random shard
+export function sendLimits(
+  flow: SendFlow,
+  { emailHash, uid, ipHash }: Subjects,
+  shard = randomShard(),
+): LimitCheck[] {
   return [
     ...check(!!emailHash && `send:email:${emailHash}`, 3, 900),
     ...check(!!emailHash && `send:email:${emailHash}`, 10, 86400),
     ...check(!!uid && `send:uid:${uid}`, 5, 3600),
-    ...check(!!ipHash && `send:ip:${ipHash}`, 10, 3600),
-    ...check(`send:global:${flow}`, 2000, 86400),
+    // a campus shares a few addresses behind its NAT
+    ...check(!!ipHash && `send:ip:${ipHash}`, 30, 3600),
+    {
+      key: `send:global:${flow}`,
+      limit: globalSendsPerDay / globalSendShards,
+      windowSeconds: 86400,
+      shards: globalSendShards,
+      firstShard: shard,
+    },
   ];
 }
 

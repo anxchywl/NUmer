@@ -2,8 +2,10 @@ import * as functions from 'firebase-functions/v1';
 import * as admin from 'firebase-admin';
 import { db } from '../shared/admin';
 import { requireAppCheck } from '../shared/app_check';
+import { clock, utcDayKey } from '../shared/clock';
 import { assertId } from '../shared/validation';
 import { nudgeData } from './nudge_data';
+import { pushTokens, sendToTokens } from './push_tokens';
 import { sanitizeDisplayName } from './sanitize';
 
 const nudgeCooldownMs = 3600 * 1000;
@@ -12,13 +14,12 @@ const nudgeLimitTtlMs = 2 * 24 * 3600 * 1000;
 
 async function consumeNudgeLimit(senderId: string, targetUserId: string) {
   const limits = db.collection('nudgeLimits');
-  const day = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const now = clock.now();
   const pairRef = limits.doc(`${senderId}_${targetUserId}`);
-  const dayRef = limits.doc(`day_${senderId}_${day}`);
+  const dayRef = limits.doc(`day_${senderId}_${utcDayKey(now)}`);
 
   await db.runTransaction(async (txn) => {
     const [pairSnap, daySnap] = await txn.getAll(pairRef, dayRef);
-    const now = Date.now();
     const lastAt = pairSnap.data()?.lastAt as admin.firestore.Timestamp | undefined;
     if (lastAt && now - lastAt.toMillis() < nudgeCooldownMs) {
       throw new functions.https.HttpsError('resource-exhausted', 'You already nudged this person. Try again later.');
@@ -75,9 +76,7 @@ export const sendNudge = functions.https.onCall(async (data, context) => {
     throw new functions.https.HttpsError('failed-precondition', 'This member has disabled nudges.');
   }
 
-  const tokens = targetTokensSnap.docs
-    .map((doc) => (doc.data().token as string | undefined) ?? doc.id)
-    .filter((token): token is string => typeof token === 'string' && token.trim().length > 0);
+  const tokens = pushTokens(targetTokensSnap);
   if (tokens.length == 0) {
     throw new functions.https.HttpsError('failed-precondition', 'This member cannot receive nudges right now.');
   }
@@ -198,8 +197,7 @@ export const sendNudge = functions.https.onCall(async (data, context) => {
     });
 
     // 2. Attempt FCM Push (Instant Delivery)
-    const response = await admin.messaging().sendEachForMulticast({
-      tokens,
+    const delivered = await sendToTokens(tokens, {
       notification: {
         title,
         body,
@@ -207,32 +205,9 @@ export const sendNudge = functions.https.onCall(async (data, context) => {
       data: nudgeData(groupId, senderId, targetUserId),
     });
 
-    if (response.failureCount > 0) {
-      const invalidTokens: string[] = [];
-      response.responses.forEach((resp, index) => {
-        if (!resp.success) {
-          const code = resp.error?.code ?? '';
-          if (code === 'messaging/registration-token-not-registered' ||
-            code === 'messaging/invalid-registration-token') {
-            invalidTokens.push(tokens[index]);
-          }
-        }
-      });
-
-      if (invalidTokens.length > 0) {
-        const batch = db.batch();
-        for (const token of invalidTokens) {
-          batch.delete(
-            db.collection('users').doc(targetUserId).collection('fcmTokens').doc(token),
-          );
-        }
-        await batch.commit();
-      }
-    }
-
     // Notice we removed the "successCount == 0" throw Error because
     // the nudge is safely stored in Firestore for delivery on app open.
-    if (response.successCount === 0) {
+    if (delivered === 0) {
       functions.logger.info(`0 devices received push. Nudge is saved in Firestore for ${targetUserId}.`);
     }
 

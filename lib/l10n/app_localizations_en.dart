@@ -751,6 +751,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get publicGroups => 'Public groups';
 
   @override
+  String get joinLimitReached =>
+      'You can join up to 10 groups a day. Try again tomorrow.';
+
+  @override
+  String get joinTooManyAttempts =>
+      'Too many join attempts for this group. Try again later.';
+
+  @override
   String joinError(String error) {
     return 'Could not join group: $error';
   }

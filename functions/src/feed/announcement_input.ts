@@ -1,4 +1,5 @@
 import * as functions from 'firebase-functions/v1';
+import { createHash } from 'crypto';
 import { parseLocalized } from './localized';
 import type { LocalizedText } from './types';
 
@@ -37,6 +38,23 @@ function parseLink(value: unknown): string {
     throw invalid('link');
   }
   return value;
+}
+
+const requestIdPattern = /^[A-Za-z0-9_-]{8,64}$/;
+
+export function parseRequestId(value: unknown): string {
+  if (typeof value !== 'string' || !requestIdPattern.test(value)) throw invalid('requestId');
+  return value;
+}
+
+// a retried publish with the same request id lands on the same document
+export function announcementId(author: string, requestId: string): string {
+  return createHash('sha256').update(`${author}:${requestId}`).digest('hex').slice(0, 20);
+}
+
+// the owner script publishes a file once unless it is given another request id
+export function defaultRequestId(content: string): string {
+  return createHash('sha256').update(content).digest('hex').slice(0, 32);
 }
 
 // shared with the owner script, so this module must not import shared/admin

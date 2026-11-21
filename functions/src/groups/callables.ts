@@ -3,6 +3,7 @@ import * as admin from 'firebase-admin';
 import { timingSafeEqual } from 'crypto';
 import { db } from '../shared/admin';
 import { requireAppCheck } from '../shared/app_check';
+import { clock, utcDayKey } from '../shared/clock';
 import { assertId, assertString } from '../shared/validation';
 import { deleteGroupCascade } from './cleanup';
 
@@ -13,10 +14,9 @@ const attemptTtlMs = 2 * 24 * 3600 * 1000;
 
 function attemptRefs(uid: string, groupId: string) {
   const attempts = db.collection('joinAttempts');
-  const day = new Date().toISOString().slice(0, 10).replace(/-/g, '');
   return {
     user: attempts.doc(`${uid}_${groupId}`),
-    group: attempts.doc(`group_${groupId}_${day}`),
+    group: attempts.doc(`group_${groupId}_${utcDayKey(clock.now())}`),
   };
 }
 
@@ -31,7 +31,7 @@ function isWindowOpen(data: FirebaseFirestore.DocumentData | undefined, now: num
 async function reserveAttempt(refs: AttemptRefs) {
   await db.runTransaction(async (txn) => {
     const [userSnap, groupSnap] = await txn.getAll(refs.user, refs.group);
-    const now = Date.now();
+    const now = clock.now();
     const userData = userSnap.data();
     const open = isWindowOpen(userData, now);
     const userCount = open ? userData?.count ?? 0 : 0;

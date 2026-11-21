@@ -1,6 +1,7 @@
 export { onStudySessionWrite, onCourseWrite } from './aggregates/triggers';
 export { onGroupMemberDelete } from './groups/triggers';
 export { deleteGroupCallable, joinPrivateGroup } from './groups/callables';
+export { joinPublicGroup } from './groups/join_public';
 export { deleteAccountCallable } from './account/delete_account';
 export { onUserDeletionRequested, sweepDeletedUsers } from './account/purge_user';
 export { onAccountEventCreated, retryAccountEvents } from './account/events';

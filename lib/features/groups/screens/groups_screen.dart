@@ -11,6 +11,7 @@ import 'package:numer_app/features/groups/data/group_service.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/features/groups/widgets/group_leaderboard.dart';
 import 'package:numer_app/features/groups/widgets/groups_status_view.dart';
+import 'package:numer_app/features/groups/widgets/join_error_text.dart';
 import 'package:numer_app/features/groups/widgets/join_private_group_dialog.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 import 'package:numer_app/shared/widgets/tip_icon.dart';
@@ -289,13 +290,11 @@ class _GroupsScreenState extends State<GroupsScreen> {
         if (!mounted) return;
         showAppMessage(
           context,
-          AppLocalizations.of(context)!.joinError(error.toString()),
+          joinErrorText(AppLocalizations.of(context)!, error),
           isError: true,
         );
       } finally {
-        if (mounted) {
-          setState(() => _joining.remove(group.id));
-        }
+        if (mounted) setState(() => _joining.remove(group.id));
       }
     } else {
       await showDialog(
@@ -321,7 +320,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
       if (!mounted) return;
       showAppMessage(
         context,
-        AppLocalizations.of(context)!.joinError(error.toString()),
+        joinErrorText(AppLocalizations.of(context)!, error),
         isError: true,
       );
     } finally {

@@ -333,6 +333,8 @@
   "joinGroupDialogMessage": "Осы жабық топқа кіру үшін қосылу кодын енгізіңіз.",
   "joinCodeHint": "мысалы, ABC123",
   "publicGroups": "Ашық топтар",
+  "joinLimitReached": "Күніне 10 топқа дейін қосылуға болады. Ертең қайталап көріңіз.",
+  "joinTooManyAttempts": "Бұл топқа қосылу әрекеттері тым көп. Кейінірек қайталаңыз.",
   "joinError": "Топқа қосылу мүмкін болмады: {error}",
   "@joinError": {
     "placeholders": {
