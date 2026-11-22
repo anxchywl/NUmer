@@ -1,10 +1,12 @@
 import * as admin from 'firebase-admin';
 import functionsTest from 'firebase-functions-test';
 import { db } from '../../src/shared/admin';
+import { clock } from '../../src/shared/clock';
 import { joinPrivateGroup } from '../../src/groups/callables';
 
 const test = functionsTest();
 const join = test.wrap(joinPrivateGroup);
+const now = Date.UTC(2026, 10, 28, 23, 59, 50);
 
 async function seedGroup(groupId: string) {
   await db.doc(`groups/${groupId}`).set({ visibility: 'private', memberCount: 1 });
@@ -22,7 +24,12 @@ async function failFiveTimes(uid: string, groupId: string) {
 }
 
 describe('joinPrivateGroup attempts', () => {
+  beforeAll(() => {
+    jest.spyOn(clock, 'now').mockReturnValue(now);
+  });
+
   afterAll(async () => {
+    jest.restoreAllMocks();
     test.cleanup();
     await admin.app().delete();
   });
@@ -51,7 +58,7 @@ describe('joinPrivateGroup attempts', () => {
     await failFiveTimes('window-u', 'window-g');
     const counter = db.doc('joinAttempts/window-u_window-g');
     await counter.update({
-      windowStart: admin.firestore.Timestamp.fromMillis(Date.now() - 3601 * 1000),
+      windowStart: admin.firestore.Timestamp.fromMillis(now - 3601 * 1000),
     });
 
     await expect(attempt('window-u', 'window-g', 'WRONG1')).rejects.toMatchObject({
@@ -95,8 +102,7 @@ describe('joinPrivateGroup attempts', () => {
 
   it('refuses every user once the group reaches its daily limit', async () => {
     await seedGroup('busy-g');
-    const day = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-    await db.doc(`joinAttempts/group_busy-g_${day}`).set({ count: 50 });
+    await db.doc('joinAttempts/group_busy-g_20261128').set({ count: 50 });
 
     await expect(attempt('busy-u', 'busy-g', 'RIGHT1')).rejects.toMatchObject({
       code: 'resource-exhausted',

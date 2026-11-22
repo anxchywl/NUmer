@@ -53,6 +53,15 @@ describe('setUserRoles', () => {
     });
   });
 
+  it('answers not-found for an unknown uid without an audit document', async () => {
+    const count = await auditCount();
+
+    await expect(call({ uid: 'roles-nobody', roles: ['muto:admin'] }, admin)).rejects.toMatchObject({
+      code: 'not-found',
+    });
+    expect(await auditCount()).toBe(count);
+  });
+
   it('sets roles, keeps other claims and writes one audit document', async () => {
     const count = await auditCount();
 

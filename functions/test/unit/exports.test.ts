@@ -6,6 +6,7 @@ describe('exports', () => {
       'deleteAccountCallable',
       'deleteGroupCallable',
       'joinPrivateGroup',
+      'joinPublicGroup',
       'onAccountEventCreated',
       'onAnnouncementWrite',
       'onCourseWrite',

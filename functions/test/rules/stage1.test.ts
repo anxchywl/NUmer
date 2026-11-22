@@ -183,7 +183,7 @@ describe('firestore rules stage 1', () => {
         memberCount: 1,
       });
       if (visibility === 'private') {
-        batch.set(groupRef.collection('secrets').doc('settings'), { joinCode: 'ABC123' });
+        batch.set(groupRef.collection('secrets').doc('settings'), { joinCode: 'ABCDEF12' });
       }
       batch.set(groupRef.collection('members').doc(uid), { role: 'admin', joinedAt });
       batch.set(db.doc(`users/${uid}/groupMemberships/${groupId}`), { role: 'admin', joinedAt });
@@ -324,18 +324,19 @@ describe('firestore rules stage 1', () => {
 
     it('the owner creates a session and soft-deletes it', async () => {
       const db = as('self');
-      const ref = db.doc('users/self/sessions/1700000000000000_c1');
+      const start = Date.now() - 3600000;
+      const ref = db.doc(`users/self/sessions/${start}000_c1`);
       await assertSucceeds(
         ref.set(
           {
             uid: 'self',
             courseId: 'c1',
-            startUtc: firebase.firestore.Timestamp.fromMillis(1700000000000),
-            endUtc: firebase.firestore.Timestamp.fromMillis(1700003600000),
+            startUtc: firebase.firestore.Timestamp.fromMillis(start),
+            endUtc: firebase.firestore.Timestamp.fromMillis(start + 3600000),
             seconds: 3600,
             kind: 'timer',
             notes: null,
-            createdAt: firebase.firestore.Timestamp.fromMillis(1700003600000),
+            createdAt: firebase.firestore.Timestamp.fromMillis(start + 3600000),
             deleted: false,
             updatedAt: FieldValue.serverTimestamp(),
           },

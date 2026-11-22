@@ -137,7 +137,7 @@ This describes what the server access rules allow, which in places is more than 
 - Public profile (name, major, goal, contact, avatar, studying-now course identifier and times, nudge setting): co-members can read it.
 - Study sessions and courses: co-members can read them, including your session notes, courses you hid from leaderboards and their sessions, and courses and sessions you deleted that are still stored (see section 7). The App's member view shows only time per course without hidden courses, but the underlying records are readable, and to build that view the App on a co-member's device downloads your sessions, including notes, and your courses, and keeps a copy there.
 - Daily study totals per course for the last 35 days, without hidden courses: co-members can read them.
-- Group leaderboards, statistics and member lists (name, avatar, time zone and study totals, without hidden courses or course names): members of the group can read them. For a public group, anyone can read them, even without signing in. The name and description of a public group are visible to any signed-in user.
+- Group leaderboards, statistics and member lists (name, avatar, time zone and study totals, without hidden courses or course names): members of the group can read them. For a public group, any signed-in user can read them. The name and description of a public group are visible to any signed-in user.
 - Private group join codes: group administrators only.
 - Grades, semesters, habits, habit history, push tokens, your list of groups and nudges you received: only you can read them through the App.
 - News announcements and approved events: any signed-in user.
