@@ -635,10 +635,10 @@ class SyncService extends ChangeNotifier {
     final key = 'user:$uid';
     if (_unacked.isKeyPending(key, doc.updatedAtMs)) return;
     final ref = _firestore.collection('users').doc(uid);
-    final replacesImage = _db.getMeta(avatarReplacesImageMetaKey) == true;
+    final flags = userPushFlags(_db);
     final sent = doc.updatedAtMs;
     final write = ref.set(
-      userToRemote(doc, replacesImage: replacesImage),
+      userToRemote(doc, flags: flags),
       SetOptions(merge: true),
     );
     _unacked.track({key: doc.updatedAtMs}, write);
@@ -646,7 +646,7 @@ class SyncService extends ChangeNotifier {
     _ensureCurrent(generation);
     // an edit made while the write was in flight is newer and stays dirty for the next push
     if (doc.updatedAtMs != sent) return;
-    if (replacesImage) await _db.clearMetaKey(avatarReplacesImageMetaKey);
+    await clearUserPushFlags(_db, flags);
     doc.dirty = false;
     doc.updatedAtMs = _now();
     await doc.save();

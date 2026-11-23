@@ -9,7 +9,10 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/app/shell/app_shell.dart';
 import 'package:numer_app/app/update_required_screen.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
+import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/features/terms/terms.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 import 'package:numer_app/shared/widgets/loading_screen.dart';
 
@@ -148,9 +151,26 @@ class _AuthGateState extends State<AuthGate> {
     }
 
     final profileData = auth.profile;
+    final uid = auth.currentUser!.uid;
     if (profileData == null) {
       return _buildLoader(context);
     }
+
+    return TermsGate(
+      key: ValueKey(uid),
+      uid: uid,
+      profile: profileData,
+      onAccepted: () => unawaited(context.read<SyncService>().pushNow()),
+      onSignOut: () => unawaited(signOutAndReset(context)),
+      child: _buildForProfile(context, auth, profileData),
+    );
+  }
+
+  Widget _buildForProfile(
+    BuildContext context,
+    AuthController auth,
+    Map<String, dynamic> profileData,
+  ) {
     final remoteName =
         (profileData['profileName'] as String?)?.trim() ??
         (profileData['displayName'] as String?)?.trim() ??

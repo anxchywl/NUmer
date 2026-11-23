@@ -2510,4 +2510,42 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get mutoCommunityRules => 'Қауымдастық ережелері';
+
+  @override
+  String get termsTitle => 'Пайдалану шарттары';
+
+  @override
+  String get termsIntro =>
+      'NUmer қолданбасында қорлайтын және орынсыз контентке мүлдем жол берілмейді.';
+
+  @override
+  String get termsRuleContent =>
+      'Қорлау, өшпенділік, қудалау, жыныстық, зорлық-зомбылық сипатындағы немесе заңсыз контент жарияламаңыз.';
+
+  @override
+  String get termsRuleMarketplace =>
+      'Маркетплейсте хабарландыруға шағымданып, сатушыны бұғаттауға болады.';
+
+  @override
+  String termsRuleGroups(String email) {
+    return 'Топқа шағымдану үшін $email мекенжайына жазыңыз.';
+  }
+
+  @override
+  String get termsRuleEnforcement =>
+      'Ережені бұзатын контент өшіріледі, ал аккаунт тоқтатылуы мүмкін.';
+
+  @override
+  String get termsAgreement =>
+      '«Қабылдау» түймесін басу арқылы пайдалану шарттарына келісесіз.';
+
+  @override
+  String get termsReadFull => 'Шарттардың толық мәтіні';
+
+  @override
+  String get termsAccept => 'Қабылдау';
+
+  @override
+  String get termsAcceptFailed =>
+      'Жауабыңызды сақтау мүмкін болмады. Қайталап көріңіз.';
 }
