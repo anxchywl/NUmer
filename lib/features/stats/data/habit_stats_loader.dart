@@ -1,3 +1,4 @@
+import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/features/habits/habits.dart';
 
@@ -69,7 +70,7 @@ Map<String, double> _cachedHistory(String habitId) {
 
   while (!pStart.isAfter(end)) {
     final pNext = _nextPeriodStart(habit.frequencyPeriod!, pStart);
-    final pEnd = pNext.subtract(const Duration(days: 1));
+    final pEnd = pNext.addDays(-1);
 
     final iStart = pStart.isBefore(start) ? start : pStart;
     final iEnd = pEnd.isAfter(end) ? end : pEnd;
@@ -92,7 +93,7 @@ DateTime _periodStart(HabitPeriod period, DateTime d) {
   switch (period) {
     case HabitPeriod.week:
       // Align with Monday
-      return d.subtract(Duration(days: d.weekday - 1));
+      return d.addDays(1 - d.weekday);
     case HabitPeriod.month:
       return DateTime(d.year, d.month, 1);
     case HabitPeriod.year:
@@ -103,7 +104,7 @@ DateTime _periodStart(HabitPeriod period, DateTime d) {
 DateTime _nextPeriodStart(HabitPeriod period, DateTime pStart) {
   switch (period) {
     case HabitPeriod.week:
-      return pStart.add(const Duration(days: 7));
+      return pStart.addDays(7);
     case HabitPeriod.month:
       return DateTime(pStart.year, pStart.month + 1, 1);
     case HabitPeriod.year:
@@ -125,7 +126,7 @@ int _completedDays(
     if ((historyMap[k] ?? 0) >= habit.targetValue) {
       periodCompletions++;
     }
-    d = d.add(const Duration(days: 1));
+    d = d.addDays(1);
   }
   return periodCompletions;
 }
@@ -140,9 +141,9 @@ int _completedDays(
   int required = 0;
   int completed = 0;
 
-  int totalDays = end.difference(start).inDays + 1;
+  int totalDays = end.calendarDaysSince(start) + 1;
   for (var i = 0; i < totalDays; i++) {
-    final d = start.add(Duration(days: i));
+    final d = start.addDays(i);
     if (habit.isScheduledFor(d)) {
       required++;
       final k =

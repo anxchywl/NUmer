@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/history/history.dart';
@@ -19,19 +20,23 @@ import '../widgets/period_stats_section.dart';
 import '../widgets/stats_section_container.dart';
 
 class StatsScreen extends StatefulWidget {
-  const StatsScreen({super.key});
+  const StatsScreen({super.key, @visibleForTesting this.initialDay});
+
+  // the day shown first, today when null
+  final DateTime? initialDay;
+
   @override
   State<StatsScreen> createState() => _StatsScreenState();
 }
 
 class _StatsScreenState extends State<StatsScreen> {
-  DateTime _day = strip(DateTime.now());
+  late DateTime _day = strip(widget.initialDay ?? DateTime.now());
   bool get _isToday => strip(DateTime.now()) == _day;
   SliceTooltip? _sliceTooltip;
 
   void _prevDay() {
     final minDate = DateTime(2025, 1, 1);
-    final prevDay = _day.subtract(const Duration(days: 1));
+    final prevDay = _day.addDays(-1);
     if (prevDay.isBefore(minDate)) return;
 
     setState(() {
@@ -43,7 +48,7 @@ class _StatsScreenState extends State<StatsScreen> {
   void _nextDay() {
     if (_isToday) return;
     setState(() {
-      _day = _day.add(const Duration(days: 1));
+      _day = _day.addDays(1);
       _sliceTooltip = null;
     });
   }
@@ -197,9 +202,7 @@ class _StatsScreenState extends State<StatsScreen> {
 
   Future<void> _openHistory() async {
     final dayStart = strip(_day);
-    final dayEnd = _isToday
-        ? DateTime.now()
-        : dayStart.add(const Duration(days: 1));
+    final dayEnd = _isToday ? DateTime.now() : dayStart.addDays(1);
     final selectedCourseId = _sliceTooltip?.id;
 
     await Navigator.of(context).push(
