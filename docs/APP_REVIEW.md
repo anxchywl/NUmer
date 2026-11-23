@@ -8,6 +8,8 @@ list until then.
 
 | Control | Path |
 |---|---|
+| Accept the terms of use | Shown after sign-up's email code, and once to an existing account |
+| Complain about a group | Email numer.app.team@gmail.com, linked under Account & settings → About → Contact support |
 | Accept the community rules | Campus → Marketplace → My listings → New listing → Accept |
 | Read the community rules | Campus → Marketplace → More → Community rules |
 | Report a listing | Campus → Marketplace → Browse → open another student's listing → More → Report |
@@ -19,6 +21,8 @@ list until then.
 | Delete the account | Tap your avatar → Account & settings → Delete account |
 
 ## Review notes
+
+Every account accepts the terms of use, with zero tolerance for objectionable content and abusive users, before it can use the app. They link to the privacy policy. To complain about a group, email numer.app.team@gmail.com.
 
 Marketplace is NUmer's campus marketplace for students to sell, swap or give away items. Only signed-in students with a verified university email can post. They accept the community rules before opening the listing editor for the first time after signing in on a device. To report a listing, open Campus → Marketplace → Browse, select another student's listing, and tap More → Report. To block its seller, use More → Block seller on the listing or on the seller's profile. Students can manage blocks under My listings → Blocked sellers. Marketplace operators review reports in the private Reports tab and can hide listings, suspend sellers or dismiss reports. For support or content complaints, go to Account & settings → About → Contact support or email numer.app.team@gmail.com. To delete your account, go to Account & settings → Delete account. Account deletion is sent to the connected modules.
 
@@ -47,7 +51,7 @@ Answer both questionnaires for the app with every module on.
 
 ## Test account
 
-1. In the production app, sign up with an owner-controlled test university email address. Enter the verification code sent to that address, finish profile setup and confirm the account can sign in with its email and password.
+1. In the production app, sign up with an owner-controlled test university email address. Enter the verification code sent to that address, accept the terms of use, finish profile setup and confirm the account can sign in with its email and password.
 2. The owner adds the reviewer's Firebase uid to the `muto`, `events` and `gradus` `allow` lists in `config/app`, with `enabled: true`; `muto` and `events` also need their production `baseUrl`. Sign in with the test account and confirm Marketplace and Events appear under Campus and GPA under Study. Keep an active test listing from a different account available for the report and block paths.
 3. In App Store Connect, enter the test account email and password in App Review Information under Sign-in Information. Paste the review notes and the test listing title in Notes. In Play Console, enter the same email and password in App access and include the review notes and test listing title in the access instructions. Use the already verified account for sign-in.
 4. Remove the reviewer's uid from the `allow` lists after both stores have approved.
@@ -90,6 +94,6 @@ account and record each run here. Do not record the uid or the address.
 - [ ] Updated the age-rating answers for user-generated content in both stores.
 - [ ] Set `LISTING_BLOCKED_WORDS` in Muto's production environment (`USER_ACTIONS.md` F-3); while it is empty, listing text is not filtered.
 - [ ] Set `GROUP_BLOCKED_WORDS` for NUmer's production functions (`USER_ACTIONS.md` B-5a); while it is empty, group names and descriptions are not filtered.
-- [ ] Decided whether the community rules, which only sellers accept, are enough or app-wide terms of use are needed for App Store guideline 1.2.
+- [ ] Approved the [terms of use](TERMS.md) every account accepts (App Store guideline 1.2), published them and opened both links on the terms screen ([G-3](numer2/USER_ACTIONS.md#g-3-approve-and-publish-the-privacy-policy-p6-06)).
 
 Once the owner checks every box, the `muto` flag may leave the `allow` list.

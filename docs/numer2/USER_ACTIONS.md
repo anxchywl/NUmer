@@ -446,6 +446,7 @@ after F-3, and fill the table in `docs/APP_REVIEW.md`. Its Firebase check is
 `(cd functions && GCLOUD_PROJECT=numer-60744 node scripts/deletion_drill.js --uid <uid>)`.
 ### G-2 Decide O-6 (avatar glyphs). **Done**: keep the glyphs; P5-05 dropped.
 ### G-3 Approve and publish the privacy policy (P6-06)
+Also covers the terms of use (H-22), steps 6 and 7.
 **When:** before 2.0.0 is submitted. **Waits on:** `RELEASE.md` section 3 and the module
 backends of section 4 step 8, which the policy's statements describe.
 1. Fill every placeholder in `docs/PRIVACY_POLICY.md` and set the effective date. This command
@@ -463,6 +464,16 @@ backends of section 4 step 8, which the policy's statements describe.
 4. Open https://anxchywl.github.io/NUmer/privacy/#delete-your-account in a private window. It
    must jump to "Delete your account".
 5. Update App Privacy and Data safety (R-4).
+6. The terms of use, which the app links to at https://anxchywl.github.io/NUmer/terms/: fill
+   the placeholders in `docs/TERMS.md`, approve the text and commit it on `main`. This command
+   must print nothing:
+
+   ```bash
+   grep -nE "owner (fills|confirms)" docs/TERMS.md
+   ```
+
+7. On the `gh-pages` branch add `terms.md` with that text and the front matter
+   `title: Terms of use` and `permalink: /terms/`, push, and open the page in a private window.
 ### G-4 Peer stats (P5-04a to P5-04c)
 1. Deploy `onStudySessionWrite` and `onCourseWrite` together with P5-04a to staging, check
    that a member's `users/<uid>/aggregates/courseBreakdown` has `courses` and `courseDaily` and

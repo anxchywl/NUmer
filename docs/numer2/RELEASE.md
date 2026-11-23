@@ -394,8 +394,8 @@ release.
      stores.
    - Allow-list the reviewer account and enter the review notes, which disclose the modules
      ([test account](../APP_REVIEW.md#test-account)).
-   - Fill, approve and publish the privacy policy (G-3), then update App Privacy and Data
-     safety, with the account deletion link (R-4).
+   - Fill, approve and publish the privacy policy and the terms of use (G-3), then update App
+     Privacy and Data safety, with the account deletion link (R-4).
 9. Store listing for 2.0.0 (E-5); keep Firebase's link email templates on (C-5). Submit the
    builds you tested for review. Keep the module backends up and the reviewer allow-listed
    until both stores have approved, then remove the reviewer from the `allow` lists.

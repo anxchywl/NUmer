@@ -230,6 +230,17 @@ text field keeps only the field being typed in and one action.
 - Installed 1.0.3 apps keep using link emails.
 - Module access uses the same account; there is no separate module sign-in.
 
+### Terms of use — `terms`
+
+- Every account accepts the [terms of use](TERMS.md) once: a new one after its email code and
+  before profile setup, an existing one at the first start or sign-in with this version.
+- The screen shows the key points, links to the full terms and the privacy policy, one Accept
+  button and Sign out. Nothing else of the app opens without accepting.
+- The accepted version and time are saved on the account, with the server's time of arrival,
+  so accepting works offline and holds on the account's other devices. A new terms version asks
+  again.
+- Marketplace keeps its own community rules for sellers.
+
 ### Deleting the account
 
 Settings asks for a warning confirmation (hold, then type a phrase) and the password. The
@@ -265,6 +276,7 @@ for up to 72 hours. A disabled account changes nothing in the modules.
 | Marketplace | listing drafts and recent searches stay on the device | browsing, publishing, contacts, reports | a connection error |
 | Piano room | Upcoming rows and reminders for bookings already made | schedule, booking, release | an offline message; availability is not shown as verified |
 | Settings | profile and preferences, saved locally and synced later | sync now, privacy policy page | local data |
+| Terms of use | accepting | the linked pages | the same screen |
 | Delete account | no | yes | a network error, nothing is deleted |
 
 ## Who can see what
@@ -323,8 +335,8 @@ Unanswered items, tracked in [DECISIONS.md](numer2/DECISIONS.md) and
   ([O-3](numer2/DECISIONS.md#g-owner-answers-2026-11-27)).
 - Who answers Marketplace reports and how fast, before it opens to everyone
   ([F-6](numer2/USER_ACTIONS.md#phase-4-modules)); the sign-off list is in
-  [APP_REVIEW.md](APP_REVIEW.md), including whether app-wide terms of use are needed.
-- Approval of the final privacy policy ([G-3](numer2/USER_ACTIONS.md#phase-5-and-6)).
+  [APP_REVIEW.md](APP_REVIEW.md).
+- Approval of the final privacy policy and [terms of use](TERMS.md) ([G-3](numer2/USER_ACTIONS.md#phase-5-and-6)).
 
 Deferred rather than open: course analysis and search across Campus modules
 ([answers](numer2/DECISIONS.md#open-questions-from-this-expansion)).
