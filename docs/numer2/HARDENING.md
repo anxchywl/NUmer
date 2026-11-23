@@ -33,7 +33,7 @@ Status: ⏳ to do, 🔄 in progress, ✅ merged.
 | | Task | Repo | Closes | Sev | Size |
 |---|---|---|---|---|---|
 | ✅ | H-12 Deleted users stay deleted | Clavis, Muto, Events | reject a `deleted_<uid>` subject at identity resolution; answer 503 for a deletion from another issuer so it stays queued | high | S each |
-| ⏳ | H-13 Muto images and limits | Muto | image processing off the event loop, a semaphore, about 24 MP; HTTPS-only CORS in production; a listing burst limit; rollback rule; private images retry once after a refresh (D-42) | high | S |
+| ✅ | H-13 Muto images and limits | Muto | image processing off the event loop, a semaphore, about 24 MP; HTTPS-only CORS in production; a listing burst limit; rollback rule; private images retry once after a refresh (D-42) | high | S |
 | ✅ | H-14 Gradus guards | Gradus | .docx size and ratio guard; `@nu.edu.kz` only; a daily global budget; production refuses the `host` adapter | high | S |
 | ✅ | H-15 Clavis guards | Clavis | production refuses `host` (config, preflight, example env); `@nu.edu.kz` only; backup before deploy and `user_version` reset on rollback | high | S |
 | ✅ | H-16 Events guards | EventsBot | explicit `APP_ENV`; no console mail or addresses in logs outside development; a verified email to write; streamed body cap on every path; Pillow upgrade; admin rechecks in the bot; backup before deploy and a working rollback; realtime retries once (D-42) | medium | M |
@@ -42,6 +42,7 @@ Small follow-ups from the H-14 and H-15 reviews, to run with the next module rou
 - Gradus: the per-account daily cap still answers `rate_limited`, and the client says "try again shortly" for a wait of up to 24 hours. Give it its own code and a "try again tomorrow" string.
 - Clavis: an unverified email still gets 401 `token_invalid` instead of the campus 403. Check `email_verified` in the campus check, as Gradus does.
 - Both: the new 403 message reaches NUmer only after a new module tag and a pin bump in `pubspec.yaml`.
+- Muto: cap queued uploads (each waiting request holds up to 5 MB for 5 s), delete a staged file when an upload is cancelled between write and commit, add `Retry-After` to the 503 `busy`, and a race test for two uploads to one slot.
 
 ## Release and stores
 
