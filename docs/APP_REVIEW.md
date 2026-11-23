@@ -24,6 +24,8 @@ Marketplace is NUmer's campus marketplace for students to sell, swap or give awa
 
 Events coordinators approve event requests before publication.
 
+Study group names and descriptions are filtered on the server against a word list. To report a group, use the support address at the bottom of the Groups tab.
+
 Paste this with the notes above, and edit it if a module's state differs:
 
 NUmer contains four campus modules that the operator switches on remotely, per account, as each module's server is opened to students: GPA (Study → GPA, grades and GPA calculation, optional syllabus import), Events (Campus → Events, browse campus events, set reminders and submit event requests), Marketplace (Campus → Marketplace) and Piano room (Campus → Piano room, hourly booking of the campus practice room). They are switched off for most accounts at release and are opened later without an app update. The test account has GPA, Events and Marketplace switched on. Piano room is not switched on for it; we can enable it on request.
@@ -87,6 +89,7 @@ account and record each run here. Do not record the uid or the address.
 - [ ] Confirmed the contact address is live and monitored.
 - [ ] Updated the age-rating answers for user-generated content in both stores.
 - [ ] Set `LISTING_BLOCKED_WORDS` in Muto's production environment (`USER_ACTIONS.md` F-3); while it is empty, listing text is not filtered.
+- [ ] Set `GROUP_BLOCKED_WORDS` for NUmer's production functions (`USER_ACTIONS.md` B-5a); while it is empty, group names and descriptions are not filtered.
 - [ ] Decided whether the community rules, which only sellers accept, are enough or app-wide terms of use are needed for App Store guideline 1.2.
 
 Once the owner checks every box, the `muto` flag may leave the `allow` list.

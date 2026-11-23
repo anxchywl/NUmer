@@ -759,6 +759,11 @@ class AppLocalizationsKk extends AppLocalizations {
       'Бұл топқа қосылу әрекеттері тым көп. Кейінірек қайталаңыз.';
 
   @override
+  String groupComplaint(String email) {
+    return 'Топқа шағымдану: $email';
+  }
+
+  @override
   String joinError(String error) {
     return 'Топқа қосылу мүмкін болмады: $error';
   }

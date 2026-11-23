@@ -364,8 +364,9 @@ GCLOUD_PROJECT=numer-60744 FORCE_BACKFILL=1 node scripts/backfill_public_profile
 
 TTL policies are set in the Firestore console, not by a deploy: `nudgeLimits.expiresAt`,
 `joinAttempts.expiresAt`, `authCodes.ttlAt` (not `expiresAt`: a code's reset ticket outlives its
-code), `authRateLimits.expiresAt`, `mailQueue.expiresAt`, `authAudit.expiresAt` and
-`deletedUsers.expiresAt`.
+code), `authRateLimits.expiresAt`, `mailQueue.expiresAt`, `authAudit.expiresAt`,
+`deletedUsers.expiresAt`, `accountEvents.expiresAt` and `roleAudit.expiresAt`
+([audit retention](#audit-retention)).
 
 ## Firebase
 
@@ -389,7 +390,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 
 | Path | Access | Contents |
 |------|--------|----------|
-| `groups/{groupId}` | signed in reads a public group, otherwise members and admins; the creator creates and deletes; admins edit; the count moves by one; `name` 1 to 60 characters, `description` at most 500, `visibility` `public` or `private` | group metadata |
+| `groups/{groupId}` | signed in reads a public group, otherwise members and admins; the creator creates and deletes; admins edit; the count moves by one; `name` 1 to 60 characters, `description` at most 500, `visibility` `public` or `private`; the server replaces blocked words ([group text filter](#group-text-filter)) | group metadata |
 | `groups/{groupId}/members` | members and admins read, any signed-in user for a public group; users add themselves (installed versions only, see below); the creator changes roles; nobody but the creator removes the creator | membership and role |
 | `groups/{groupId}/invites` | no client reads or writes; admins may still delete through the group-wide delete | invites, unused |
 | `groups/{groupId}/secrets` | admins; a new `joinCode` is 8 to 64 letters and digits, an older shorter one may be saved unchanged | join code |
@@ -432,10 +433,10 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `authRateLimits` | server only | email code counters |
 | `authAudit` | server only | email code audit, hashes only |
 | `deletedUsers` | server only | deletion markers |
-| `accountEvents` | server only | events for module backends |
+| `accountEvents` | server only | events for module backends; `expiresAt` 90 days after delivery |
 | `announcements` | server only | news source |
 | `feedState` | server only | first-seen times of feed events |
-| `roleAudit` | server only | role changes |
+| `roleAudit` | server only | role changes; `expiresAt` one year after the entry |
 
 Two rules stay looser for installed versions, which cannot be changed:
 
@@ -460,6 +461,7 @@ user, except the three password reset ones.
 | `onCourseWrite` | write of a course | `aggregates` | recompute when visibility, name, colour or deletion changes | `AGG_INCREMENTAL`, `AGG_SHADOW_PERCENT` |
 | `onGroupMemberDelete` | delete of a member | `groups` | clean up membership associations | none |
 | `onGroupMemberWrite` | create or delete of a member, retried | `groups` | maintain `groupIndex` | none |
+| `onGroupWrite` | write of a group, retried | `groups` | replace a name or description that has a blocked word ([group text filter](#group-text-filter)) | `GROUP_BLOCKED_WORDS` |
 | `deleteGroupCallable` | callable | `groups` | delete a group with its members and aggregates | App Check list |
 | `joinPrivateGroup` | callable | `groups` | check the join code in a transaction and add the member | App Check list |
 | `joinPublicGroup` | callable | `groups` | add the member to a public group, at most 10 joins per account per UTC day | App Check list |
@@ -504,6 +506,7 @@ deploy. `functions/.env.example` lists the switches and mail settings.
 | `AGG_INCREMENTAL` | switch | `off` | `on` uses the incremental ledger |
 | `AGG_SHADOW_PERCENT` | switch | `0` | share of users checked against the ledger while it is off |
 | `DELETE_REQUIRES_RECENT_AUTH` | switch | `off` | `on` requires a sign-in from the last 5 minutes to delete an account; off while older app versions cannot re-authenticate |
+| `GROUP_BLOCKED_WORDS` | value | empty | words, comma-separated, that group names and descriptions may not contain; empty filters nothing |
 | `ACCOUNT_EVENT_TARGETS` | value | `[]` | modules that receive account events |
 | `FEED_EVENTS_URL` | value | empty | public event list; empty means announcements only |
 
@@ -592,6 +595,32 @@ state without these fields and the next new instance reads the courses again, so
 only counts without `--apply`), so readers fall back to the empty case and a course hidden after
 the rollback does not stay visible to co-members.
 
+### Group text filter
+
+Group names and descriptions are user content. `onGroupWrite` checks both after every write of a
+group against `GROUP_BLOCKED_WORDS`.
+
+- Entries are comma-separated single words (letters, marks and digits). An entry with a space or
+  punctuation fails the deploy. The list is kept only in the git-ignored env file.
+- Matching is by whole word and ignores case, so `class` does not match `classes`: list each
+  form to block. Compatibility characters are normalised, and invisible characters and
+  uncomposed combining marks are dropped. Look-alike letters of another alphabet and spaced-out
+  letters are not caught.
+- A blocked field goes back to the value it had before that write. When that value is missing or
+  blocked too, the name becomes `Group` and the description is emptied. The log entry
+  `group_text_replaced` has the group id and the fields, never the text.
+- It is a trigger and not a callable because 1.0.3 and 2.0.0 create and rename groups with
+  direct writes. A callable would filter only if the rules refused those writes, which would
+  break both. The cost is that the blocked text is stored, and visible, until the trigger runs,
+  and that the writer gets no error.
+- A group stored before a word was listed is checked at its next write, such as a join, a leave
+  or an edit.
+- Two limits are accepted. A name blocked on create falls back to the English literal `Group` in
+  every language. After two close writes the earlier clean name can be lost: when both are
+  blocked, the second can be handled first, and its earlier value is blocked too, so the name
+  becomes `Group`.
+- Complaints go to the support address, which the Groups tab shows.
+
 ### Account deletion
 
 The client re-authenticates with the password, then `deleteAccountCallable` disables the Auth
@@ -611,8 +640,31 @@ purge that keeps failing logs `user_purge_failed` with the step on every run and
 marker. Until the purge finishes the same email cannot sign up again.
 
 Kept after the purge, as records of what happened: `authAudit` rows (hashes only, 90-day TTL),
-`roleAudit` entries naming the uid, `authorUid` on announcements the user published, and
-`accountEvents/deleted_{uid}`.
+`roleAudit` entries naming the uid (one year, [audit retention](#audit-retention)),
+`authorUid` on announcements the user published, and `accountEvents/deleted_{uid}` (90 days
+after delivery).
+
+### Audit retention
+
+Two collections that keep a uid expire by TTL on `expiresAt`:
+
+| Collection | `expiresAt` | Set by |
+|------------|-------------|--------|
+| `accountEvents` | 90 days after the run that found every listed module delivered | `deliverPending` |
+| `roleAudit` | 365 days after the entry | `setUserRoles` |
+
+A `pending`, `failed` or `unrouted` event has no `expiresAt` and stays until it is delivered. A
+module restored from a backup older than 90 days cannot have later deletions replayed from
+`accountEvents`.
+
+Records written without the field are given one by an owner command (needs
+`GOOGLE_APPLICATION_CREDENTIALS`; it refuses to run without `GCLOUD_PROJECT`, prints the target
+and only counts without `--apply`). It counts an event from its last successful post and an
+audit entry from its `at`, so records already past their period are removed soon after:
+
+```bash
+(cd functions && GCLOUD_PROJECT=<project id> node scripts/set_audit_expiry.js)
+```
 
 AI course analysis is paused: its callable has been removed and the app shows a coming-soon
 screen.
@@ -695,7 +747,8 @@ A change reaches a client on its next token refresh. Removing a role also revoke
 refresh tokens, but an ID token issued earlier keeps the role for up to 1 hour in a module
 backend that gives `numer_identity` no `revocation_check`.
 
-`setUserRoles` logs each call to `roleAudit`, which clients cannot access. The entry is written
+`setUserRoles` logs each call to `roleAudit`, which clients cannot access and which expires
+after a year ([audit retention](#audit-retention)). The entry is written
 after the claims change, so a failed write leaves that change unlogged, and the script writes no
 entry.
 
