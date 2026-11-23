@@ -2,9 +2,9 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
-import 'package:timezone/data/latest.dart' as tzdata;
-import 'package:flutter_timezone/flutter_timezone.dart';
 
+import 'package:numer_app/core/observability/crash_reporter.dart';
+import 'local_time_zone.dart';
 import 'notification_payload.dart';
 import 'notification_taps.dart';
 
@@ -16,62 +16,22 @@ class Notifs {
   static const _channelName = 'Notifications';
   static const _channelDescription = 'Timers, alarms, and nudges.';
 
+  // the background isolate has no crash reporting set up, so it keeps this one
+  static CrashReporter crashReporter = NoopCrashReporter();
+
   /// initializes the notification plugin
   /// isBackground is true when called from a background isolate
   static Future<void> init({bool isBackground = false}) async {
     if (_inited) return;
 
-    await _initTimezone(isBackground: isBackground);
+    await initLocalTimeZone(
+      crashReporter,
+      timeout: isBackground ? const Duration(seconds: 2) : null,
+    );
     await _initPlugin();
     await _createChannel();
 
     _inited = true;
-  }
-
-  static Future<void> _initTimezone({required bool isBackground}) async {
-    try {
-      tzdata.initializeTimeZones();
-
-      String? timeZoneName;
-      if (isBackground) {
-        try {
-          final dynamic result = await FlutterTimezone.getLocalTimezone()
-              .timeout(const Duration(seconds: 2));
-          timeZoneName = result?.toString();
-        } catch (e) {
-          debugPrint(
-            "Notifs: Timezone detection timed out/failed in background: $e",
-          );
-        }
-      } else {
-        try {
-          final dynamic result = await FlutterTimezone.getLocalTimezone();
-          timeZoneName = result?.toString();
-        } catch (e) {
-          debugPrint("Notifs: Timezone detection failed: $e");
-        }
-      }
-
-      if (timeZoneName != null) {
-        try {
-          tz.setLocalLocation(tz.getLocation(timeZoneName));
-          debugPrint("Notifs: Timezone initialized to $timeZoneName");
-        } catch (e) {
-          debugPrint(
-            "Notifs: Invalid timezone '$timeZoneName', falling back to UTC. Error: $e",
-          );
-          tz.setLocalLocation(tz.UTC);
-        }
-      } else {
-        debugPrint("Notifs: No timezone name found, using UTC");
-        tz.setLocalLocation(tz.UTC);
-      }
-    } catch (e) {
-      debugPrint("Notifs: Timezone init failed: $e, falling back to UTC");
-      try {
-        tz.setLocalLocation(tz.UTC);
-      } catch (_) {}
-    }
   }
 
   // the only initialize call, a second one would drop the tap callback
@@ -225,7 +185,13 @@ class Notifs {
 
     // if the time has already passed today, schedule for tomorrow
     if (first.isBefore(now)) {
-      first = first.add(const Duration(days: 1));
+      first = DateTime(
+        now.year,
+        now.month,
+        now.day + 1,
+        timeLocal.hour,
+        timeLocal.minute,
+      );
     }
 
     final tzTime = tz.TZDateTime.from(first, tz.local);

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/features/habits/models/habit.dart';
@@ -221,7 +222,7 @@ class HabitService {
       double? manualComponent;
       if (completed && habit.type == HabitType.time) {
         final dayStart = DateTime(date.year, date.month, date.day);
-        final dayEnd = dayStart.add(const Duration(days: 1));
+        final dayEnd = dayStart.addDays(1);
         final secondsMap = await Storage.secondsByCourseBetween(
           dayStart,
           dayEnd,
@@ -575,8 +576,7 @@ class HabitService {
     int currentStreakValue = 0;
     int longestStreakValue = 0;
 
-    DateTime checkDate = DateTime.now();
-    checkDate = DateTime(checkDate.year, checkDate.month, checkDate.day);
+    final checkDate = DateTime.now().startOfDay;
 
     // Determine Effective Start Date: Earliest of (Habit Start Date, Earliest History)
     // This fixes the issue where backfilled data/started-earlier data wasn't counting towards streaks
@@ -723,7 +723,7 @@ class HabitService {
             }
           }
         }
-        walker = walker.subtract(const Duration(days: 1));
+        walker = walker.addDays(-1);
       }
 
       // 2. Longest Streak
@@ -742,7 +742,7 @@ class HabitService {
             tempStreak = 0;
           }
         }
-        walker = walker.add(const Duration(days: 1));
+        walker = walker.addDays(1);
       }
     }
 
@@ -780,7 +780,7 @@ class HabitService {
     final start = _getPeriodStart(habit, date, mondayFirst: mondayFirst);
     switch (habit.frequencyPeriod) {
       case HabitPeriod.week:
-        return start.add(const Duration(days: 6));
+        return start.addDays(6);
       case HabitPeriod.month:
         return DateTime(start.year, start.month + 1, 0);
       case HabitPeriod.year:
@@ -793,26 +793,26 @@ class HabitService {
   DateTime _addPeriod(Habit habit, DateTime date) {
     switch (habit.frequencyPeriod) {
       case HabitPeriod.week:
-        return date.add(const Duration(days: 7));
+        return date.addDays(7);
       case HabitPeriod.month:
         return DateTime(date.year, date.month + 1, 1);
       case HabitPeriod.year:
         return DateTime(date.year + 1, 1, 1);
       default:
-        return date.add(const Duration(days: 1));
+        return date.addDays(1);
     }
   }
 
   DateTime _subtractPeriod(Habit habit, DateTime date) {
     switch (habit.frequencyPeriod) {
       case HabitPeriod.week:
-        return date.subtract(const Duration(days: 7));
+        return date.addDays(-7);
       case HabitPeriod.month:
         return DateTime(date.year, date.month - 1, 1);
       case HabitPeriod.year:
         return DateTime(date.year - 1, 1, 1);
       default:
-        return date.subtract(const Duration(days: 1));
+        return date.addDays(-1);
     }
   }
 
@@ -1040,7 +1040,7 @@ class HabitService {
       // 3. Check if ANY connected course has sessions on this day
       bool hasActivity = false;
       final dayStart = DateTime(date.year, date.month, date.day);
-      final dayEnd = dayStart.add(const Duration(days: 1));
+      final dayEnd = dayStart.addDays(1);
 
       // We check ALL connected sessions, not just the one deleted.
       final secondsMap = await Storage.secondsByCourseBetween(dayStart, dayEnd);
@@ -1111,7 +1111,7 @@ class HabitService {
 
     // 2. Calculate Session Total (S)
     final dayStart = DateTime(date.year, date.month, date.day);
-    final dayEnd = dayStart.add(const Duration(days: 1));
+    final dayEnd = dayStart.addDays(1);
     final secondsMap = await Storage.secondsByCourseBetween(dayStart, dayEnd);
 
     double autoSeconds = 0.0;

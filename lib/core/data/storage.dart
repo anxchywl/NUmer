@@ -3,9 +3,11 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'package:hive/hive.dart';
 
+import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/course_storage.dart';
 import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/local_database.dart';
+import 'package:numer_app/core/data/study_days.dart';
 import 'package:numer_app/core/data/user_sync.dart';
 import 'package:numer_app/features/sessions/models/alarm_item.dart';
 import 'package:numer_app/features/courses/course.dart';
@@ -936,39 +938,7 @@ class Storage {
     DateTime end,
   ) async {
     _ensureUser();
-    final startUtc = DateTime.utc(start.year, start.month, start.day);
-    final endUtc = DateTime.utc(end.year, end.month, end.day, 23, 59, 59);
-
-    final result = <DateTime, int>{};
-
-    for (final session in _db.sessions()) {
-      if (session.deleted) continue;
-
-      final sStart = DateTime.fromMillisecondsSinceEpoch(
-        session.startUtcMs,
-        isUtc: true,
-      );
-      final sEnd = DateTime.fromMillisecondsSinceEpoch(
-        session.endUtcMs,
-        isUtc: true,
-      );
-
-      // skip sessions outside the requested range
-      if (sEnd.isBefore(startUtc) || sStart.isAfter(endUtc)) continue;
-
-      // attribute the whole session to its local start day, no splitting across days
-      final sLocal = sStart.toLocal();
-      final dayKey = DateTime(sLocal.year, sLocal.month, sLocal.day);
-
-      // filter by range based on dayKey
-      if (dayKey.isBefore(start) || dayKey.isAfter(end)) continue;
-
-      final minutes = (session.seconds / 60).floor();
-      if (minutes > 0) {
-        result.update(dayKey, (v) => v + minutes, ifAbsent: () => minutes);
-      }
-    }
-    return result;
+    return dailyMinuteTotals(_db.sessions(), start, end);
   }
 
   static Future<List<Map<String, int>>> dailySeries(
@@ -977,47 +947,7 @@ class Storage {
   ) async {
     if (days <= 0) return const [];
     _ensureUser();
-    final startUtc = DateTime.utc(
-      startLocal.year,
-      startLocal.month,
-      startLocal.day,
-    );
-    final endUtc = startUtc.add(Duration(days: days));
-    final buckets = List.generate(days, (_) => <String, int>{});
-
-    for (final session in _db.sessions()) {
-      var cursor = DateTime.fromMillisecondsSinceEpoch(
-        session.startUtcMs,
-        isUtc: true,
-      );
-      final stop = DateTime.fromMillisecondsSinceEpoch(
-        session.endUtcMs,
-        isUtc: true,
-      );
-      if (!stop.isAfter(startUtc) || !cursor.isBefore(endUtc)) continue;
-
-      if (cursor.isBefore(startUtc)) cursor = startUtc;
-      final end = stop.isAfter(endUtc) ? endUtc : stop;
-
-      while (cursor.isBefore(end)) {
-        final bucketStart = DateTime.utc(cursor.year, cursor.month, cursor.day);
-        final bucketEnd = bucketStart.add(const Duration(days: 1));
-        final segmentEnd = end.isBefore(bucketEnd) ? end : bucketEnd;
-        final secs = segmentEnd.difference(cursor).inSeconds;
-        if (secs > 0) {
-          final index = bucketStart.difference(startUtc).inDays;
-          if (index >= 0 && index < buckets.length) {
-            buckets[index].update(
-              session.courseId,
-              (value) => value + secs,
-              ifAbsent: () => secs,
-            );
-          }
-        }
-        cursor = bucketEnd;
-      }
-    }
-    return buckets;
+    return dailyCourseSeconds(_db.sessions(), startLocal, days);
   }
 
   static Future<void> migrateDailyStateToSessionsIfNeeded() async {
@@ -1045,7 +975,7 @@ class Storage {
     final dayStart = DateTime(year, month, day);
     final hasSessions = (await secondsByCourseBetween(
       dayStart,
-      dayStart.add(const Duration(days: 1)),
+      dayStart.addDays(1),
     )).isNotEmpty;
     if (hasSessions) {
       await _db.putMeta(_metaLegacyDailyMigrated, true);

@@ -1,4 +1,5 @@
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/data/calendar_days.dart';
 
 String dateKey(DateTime d) {
   return "${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}";
@@ -17,3 +18,14 @@ bool isFutureDate(DateTime date) {
   final dateMidnight = DateTime(date.year, date.month, date.day);
   return dateMidnight.isAfter(todayMidnight);
 }
+
+// the seven days of the week that holds the given day
+List<DateTime> weekDatesFor(DateTime today, WeekStart weekStart) {
+  final offset = weekStartOffset(today, weekStart);
+  final start = today.addDays(-offset);
+  return List.generate(7, (i) => start.addDays(i));
+}
+
+// 30 days back, today and 30 days forward
+List<DateTime> datePickerDates(DateTime today) =>
+    List.generate(61, (i) => today.addDays(i - 30));
