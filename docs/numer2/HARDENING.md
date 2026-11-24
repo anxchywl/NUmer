@@ -15,9 +15,9 @@ Status: ⏳ to do, 🔄 in progress, ✅ merged.
 | ✅ | H-02 Nothing hangs offline | timeouts on the sign-out push, `onBeforeStop` and awaited `set()` calls; remove the direct writes in `profile_setup_screen.dart:94` and `Storage.deleteSession` | high | M |
 | ✅ | H-03 Session lifecycle | `ModuleSession._refresh` signs out only on terminal auth codes; bootstrap Retry re-runs preparation and the error screen wins over the loader; claim the device and push on reconnect; incremental pull on reconnect | high | S |
 | ⏳ | H-04 Tombstones | sessions deleted as `{uid, deleted, updatedAt}` only, with a rule and a one-off strip script; habits and goals deleted with `deleted: true` instead of a server delete | high | M |
-| ⏳ | H-05 Local days | `dailySeries` and `getDailyTotals` by local day; DST-safe day steps; time zone fallback | medium | S |
+| ✅ | H-05 Local days | `dailySeries` and `getDailyTotals` by local day; DST-safe day steps; time zone fallback | medium | S |
 | ⏳ | H-06 Sync robustness | one rejected record no longer blocks all collections; server `updatedAt` kept after a push; user doc pushes only changed fields; `totalMinutes` merge; timer state survives a remote reload; the push writers in `sync_service.dart` set `dirty` and `updatedAtMs` before the commit, so `pushInBatches` must restore them, and should only read them | medium | M |
-| ⏳ | H-07 Push token per account | delete the token document and call `deleteToken()` at sign-out; the server removes a token from other users when it is registered | medium | M |
+| ✅ | H-07 Push token per account | delete the token document and call `deleteToken()` at sign-out; the server removes a token from other users when it is registered | medium | M |
 
 ## Rules and functions (NUmer)
 
@@ -65,10 +65,10 @@ Notes on H-20:
 
 | | Task | Closes | Sev | Size |
 |---|---|---|---|---|
-| ⏳ | H-22 Terms at sign-up | a short terms of use with zero tolerance for objectionable content, accepted once at sign-up and stored per account (H-O1) | high | M |
-| ⏳ | H-23 Group content filter | group names and descriptions checked against the word list on the server; support email shown for complaints about a group (H-O2) | medium | S |
+| ✅ | H-22 Terms at sign-up | a short terms of use with zero tolerance for objectionable content, accepted once at sign-up and stored per account (H-O1) | high | M |
+| ✅ | H-23 Group content filter | group names and descriptions checked against the word list on the server; support email shown for complaints about a group (H-O2) | medium | S |
 | ⏳ | H-24 Muto email opt-in | the seller's email is shown to buyers only when the seller turns it on (H-O4) | low | S |
-| ⏳ | H-25 Audit retention | `expiresAt` and TTL policies: `accountEvents` 90 days after delivery, `roleAudit` one year (H-O5) | low | S |
+| ✅ | H-25 Audit retention | `expiresAt` and TTL policies: `accountEvents` 90 days after delivery, `roleAudit` one year (H-O5) | low | S |
 
 The public group join limit (H-O3) is part of H-10.
 

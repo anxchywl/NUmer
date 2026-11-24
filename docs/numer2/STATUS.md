@@ -156,7 +156,7 @@ Four tasks were split when the prompts were written (D-43). O-9 and O-10 are ans
 | ✅ | P6-05d Muto `AGENTS.md` | Align Muto's agent rules with NUmer |
 | ✅ | P6-06 Privacy policy | A draft covering every module and provider (you approve) |
 
-## Hardening (16 of 25)
+## Hardening (21 of 25)
 
 Four audits found what a release must not ship with. The tasks and the five owner decisions (answered 2026-11-28) are in
 [`HARDENING.md`](HARDENING.md); they run before the front-end review round.
