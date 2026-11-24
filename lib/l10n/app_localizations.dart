@@ -4384,6 +4384,12 @@ abstract class AppLocalizations {
   /// **'Could not sync. Your changes are saved on this device.'**
   String get homeSyncFailed;
 
+  /// No description provided for @homeSyncParked.
+  ///
+  /// In en, this message translates to:
+  /// **'Some changes could not sync. They are kept on this device.'**
+  String get homeSyncParked;
+
   /// No description provided for @homeGoalProgress.
   ///
   /// In en, this message translates to:

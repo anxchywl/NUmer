@@ -1147,6 +1147,7 @@
   "campusClearSearch": "Clear",
   "homeOffline": "No connection. Your changes are saved on this device.",
   "homeSyncFailed": "Could not sync. Your changes are saved on this device.",
+  "homeSyncParked": "Some changes could not sync. They are kept on this device.",
   "homeGoalProgress": "Goal: {done} of {goal}",
   "@homeGoalProgress": {
     "placeholders": {
