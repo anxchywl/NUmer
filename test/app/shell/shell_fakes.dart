@@ -106,6 +106,9 @@ class _FakeSync extends ChangeNotifier implements SyncService {
   String? get lastError => null;
 
   @override
+  bool get hasParkedRecords => false;
+
+  @override
   void addAfterPullListener(Future<void> Function() listener) {}
 
   @override
