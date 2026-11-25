@@ -22,7 +22,7 @@ the server deploys that go with it ([status](numer2/STATUS.md),
   still opens a tab that is not in the bar.
 - **Settings** is not a tab. It opens from the user's avatar in the header of every tab.
 - A **module** is a row on Study or a panel on Campus that opens a screen above the tab bar. Events,
-  Marketplace and Piano room can also be chosen as tabs in the settings; until then they are hidden there. GPA is part of Study and of every course. It is shown
+  Marketplace, Piano room and Classrooms can also be chosen as tabs in the settings; until then they are hidden there. GPA is part of Study and of every course. It is shown
   when switched on for you; a module that needs a server also stays hidden until its address
   is configured. None loads before it is opened.
 - Screens opened from a tab cover the tab bar. All of them close when the account changes.
@@ -300,6 +300,23 @@ Shown when switched on for you.
 - Attendance and weekly limits are managed by operators on the server; there is no operator
   screen. The room access list is not checked.
 
+### Classrooms — `rooms`
+
+Shown when switched on for you.
+
+- Opens on the block you looked at last and shows where there are no classes now and until when, the
+  longest first. Rooms students can book stand first, the others under their own heading, then the
+  rooms whose class ends within the hour.
+- All 112 rooms of the booking portal are listed. Those the timetable does not name are listed
+  apart, because only the portal knows when they are free.
+- The calendar in the header shows the whole day of a block, and any other day of the term.
+- A tap on a room shows its day. A tap on a time without classes shows what to enter on the
+  university's portal, copies it and opens the portal in the browser. The booking is made there.
+- "Library" leads to the study rooms for one person and for a group on the library's site.
+- The times come from the registrar's timetable. The screen says "no classes" and never "free",
+  because bookings are not visible. In a break it says when classes begin, and during exams it sends
+  you to the portal.
+
 ## Settings
 
 ### Settings and profile — `account`
@@ -403,6 +420,7 @@ for up to 72 hours. A disabled account changes nothing in the modules.
 | Groups | data already cached on the device | current leaderboards and member data, joining, creating, managing, nudges | cached data, loading placeholders or a load error |
 | Events | saved data, events you go to and their reminders | current data, submitting, moderation, Telegram link | "Offline. Showing saved data." or a connection error |
 | Marketplace | listing drafts and recent searches stay on the device | browsing, publishing, contacts, reports | a connection error |
+| Classrooms | everything, on the last timetable | a newer timetable, booking on the university's sites | the date of the timetable, with a warning when it is over three days old |
 | Piano room | Upcoming rows and reminders for bookings already made | schedule, booking, release | an offline message; availability is not shown as verified |
 | Settings | profile and preferences, saved locally and synced later | privacy policy page | local data |
 | Terms of use | accepting | the linked pages | the same screen |
