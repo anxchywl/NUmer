@@ -5,6 +5,9 @@ import '../tokens/numer_space.dart';
 import '../tokens/numer_text.dart';
 import '../tokens/numer_tile_text.dart';
 
+// over and under the words of a field
+const numerFieldInset = 14.0;
+
 // the filled field of the forms, one shade off the page
 InputDecoration numerFieldDecoration(
   BuildContext context, {
@@ -32,7 +35,7 @@ InputDecoration numerFieldDecoration(
     fillColor: isOnSheet ? scheme.surface : scheme.surfaceContainerLow,
     contentPadding: const EdgeInsets.symmetric(
       horizontal: NumerSpace.lg,
-      vertical: 14,
+      vertical: numerFieldInset,
     ),
     border: fields.border,
     enabledBorder: fields.enabledBorder,

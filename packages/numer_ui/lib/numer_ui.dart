@@ -34,6 +34,7 @@ export 'src/components/numer_sheet_scroll.dart';
 export 'src/components/numer_sheet_steps_scope.dart';
 export 'src/components/numer_shell_header.dart';
 export 'src/components/numer_skeleton.dart';
+export 'src/components/numer_skeleton_shape.dart';
 export 'src/components/numer_sliver_swap.dart';
 export 'src/components/numer_spring_value.dart';
 export 'src/components/numer_status_label.dart';
