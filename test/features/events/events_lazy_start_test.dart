@@ -203,7 +203,7 @@ void main() {
     );
     expect(sessions, 1);
     expect(tokenCalls, greaterThan(0));
-    expect(find.byType(NumerSkeleton), findsOneWidget);
+    expect(find.byType(NumerSkeletonShape), findsOneWidget);
 
     response.complete();
     await tester.pumpAndSettle();

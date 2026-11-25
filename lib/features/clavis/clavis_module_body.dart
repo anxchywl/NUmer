@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:numer_ui/numer_ui.dart';
 import 'package:piano_room_feature/piano_room_feature.dart';
 import 'package:piano_room_feature/piano_room_remote.dart';
 import 'package:provider/provider.dart';
@@ -127,12 +126,7 @@ class _ClavisModuleBodyState extends State<ClavisModuleBody> {
       future: _clock,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return NumerScrollPage(
-            title: NumerFittedTitle(
-              AppLocalizations.of(context)!.moduleClavisTitle,
-            ),
-            slivers: const [SliverToBoxAdapter(child: NumerSkeleton(rows: 6))],
-          );
+          return const PianoRoomWaiting();
         }
         return PianoRoomFeature(
           session: remote.session,
