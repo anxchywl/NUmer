@@ -17,18 +17,31 @@ import '../data/unlisted_member.dart';
 import '../models/group_statistics.dart';
 import 'group_arrival.dart';
 import 'leaderboard/leaderboard_board.dart';
+import 'leaderboard/leaderboard_skeleton.dart';
 import 'user_subjects_bottom_sheet.dart';
+
+const periodGap = 6.0;
+
+List<String> periodLabels(AppLocalizations l10n) => [
+  l10n.today,
+  l10n.week,
+  l10n.month,
+];
 
 class GroupLeaderboard extends StatefulWidget {
   const GroupLeaderboard({
     super.key,
     required this.groupId,
     required this.currentUserId,
+    required this.memberCount,
     this.hasNudges = true,
   });
 
   final String groupId;
   final String currentUserId;
+
+  // of the group, the board may know better
+  final int memberCount;
   final bool hasNudges;
 
   @override
@@ -91,7 +104,7 @@ class _GroupLeaderboardState extends State<GroupLeaderboard> {
         children: [
           ArrivalPiece(order: 1, child: _periods(l10n)),
           const SizedBox(height: NumerSpace.xl),
-          _board(l10n),
+          NumerStepMorph(hasSize: false, child: _board(l10n)),
         ],
       );
     },
@@ -101,11 +114,11 @@ class _GroupLeaderboardState extends State<GroupLeaderboard> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       NumerModeSwitch(
-        labels: [l10n.today, l10n.week, l10n.month],
+        labels: periodLabels(l10n),
         selected: _watch.period.index,
         onSelect: _choose,
       ),
-      const SizedBox(height: 6),
+      const SizedBox(height: periodGap),
       AnimatedSwitcher(
         duration: NumerMotion.of(context, NumerMotion.base),
         child: Text(
@@ -136,9 +149,12 @@ class _GroupLeaderboardState extends State<GroupLeaderboard> {
     }
     final known = _watch.members;
     final members = known == null ? _shown : _shown = _withYou(known);
-    if (members == null) return const NumerSkeleton();
+    if (members == null) {
+      return LeaderboardSkeleton(members: widget.memberCount);
+    }
     // the times of another period are not to be opened
     return IgnorePointer(
+      key: const ValueKey('board'),
       ignoring: known == null,
       child: AnimatedOpacity(
         opacity: known == null ? 0.5 : 1,

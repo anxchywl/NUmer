@@ -11,6 +11,9 @@ import '../../models/group.dart';
 import '../user_profile_tile.dart';
 import 'member_menu.dart';
 
+// more of them are below the screen
+const _mostWaiting = 8;
+
 // everybody in the group, and what you may do about them
 class GroupMembers extends StatefulWidget {
   const GroupMembers({
@@ -150,7 +153,10 @@ class _GroupMembersState extends State<GroupMembers> {
               ),
             )
           else if (members == null)
-            const SliverToBoxAdapter(child: NumerSkeleton())
+            SliverList.builder(
+              itemCount: count.clamp(1, _mostWaiting),
+              itemBuilder: (_, _) => const MemberTileSkeleton(),
+            )
           else if (members.isEmpty)
             SliverToBoxAdapter(
               child: NumerEmptyState(message: l10n.noMembersYetLabel),

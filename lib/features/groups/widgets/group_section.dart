@@ -11,6 +11,7 @@ import '../invites/invite_sheet.dart';
 import '../models/group.dart';
 import '../screens/manage_group_screen.dart';
 import 'group_leaderboard.dart';
+import 'group_skeleton.dart';
 
 // one read of a group for its name, its invite and its leaderboard
 class GroupBuilder extends StatefulWidget {
@@ -55,7 +56,7 @@ class GroupTitle extends StatelessWidget {
     if (ModalRoute.of(context)?.isCurrent == false) return;
     Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(
-        builder: (_) => ManageGroupScreen(groupId: group.id),
+        builder: (_) => ManageGroupScreen(groupId: group.id, known: group),
       ),
     );
   }
@@ -120,13 +121,14 @@ class GroupBody extends StatelessWidget {
       );
     }
     if (group.connectionState == ConnectionState.waiting) {
-      return const NumerSkeleton();
+      return const GroupSkeleton();
     }
     final known = group.data;
     if (known == null) return NumerEmptyState(message: l10n.groupNotFound);
     return GroupLeaderboard(
       groupId: known.id,
       currentUserId: uid,
+      memberCount: known.memberCount,
       hasNudges: known.rules.nudges,
     );
   }

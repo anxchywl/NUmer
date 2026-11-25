@@ -19,12 +19,16 @@ import '../widgets/manage/end_group_action.dart';
 import '../widgets/manage/group_draft.dart';
 import '../widgets/manage/group_members.dart';
 import '../widgets/manage/group_settings_form.dart';
+import '../widgets/manage/manage_group_skeleton.dart';
 import '../widgets/manage/save_group_action.dart';
 
 class ManageGroupScreen extends StatefulWidget {
-  const ManageGroupScreen({super.key, required this.groupId});
+  const ManageGroupScreen({super.key, required this.groupId, this.known});
 
   final String groupId;
+
+  // how it stood on the tab, for the shape of the page while it loads
+  final Group? known;
 
   @override
   State<ManageGroupScreen> createState() => _ManageGroupScreenState();
@@ -224,7 +228,11 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
         membership == null ||
         !_hasGroup ||
         !_hasMembership) {
-      return _page(l10n, const [SliverToBoxAdapter(child: NumerSkeleton())]);
+      return _page(l10n, [
+        SliverToBoxAdapter(
+          child: ManageGroupSkeleton(known: widget.known, uid: uid),
+        ),
+      ]);
     }
     return SheetFocusBuilder(
       focus: _focus,

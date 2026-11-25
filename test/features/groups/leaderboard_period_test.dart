@@ -62,7 +62,11 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('en'),
           home: const Scaffold(
-            body: GroupLeaderboard(groupId: 'g1', currentUserId: 'u1'),
+            body: GroupLeaderboard(
+              groupId: 'g1',
+              currentUserId: 'u1',
+              memberCount: 6,
+            ),
           ),
         ),
       ),
@@ -91,7 +95,7 @@ void main() {
     await tester.tap(find.text('Week'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.byType(NumerSkeleton), findsNothing);
+    expect(find.byType(NumerSkeletonShape), findsNothing);
     expect(find.text('Aruzhan'), findsOneWidget);
 
     groups.week.add(

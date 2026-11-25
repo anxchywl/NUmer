@@ -12,10 +12,18 @@ import 'leaderboard/member_avatar.dart';
 const _avatar = 64.0;
 
 class MemberProfile extends StatelessWidget {
-  const MemberProfile({super.key, required this.member, required this.profile});
+  const MemberProfile({
+    super.key,
+    required this.member,
+    required this.profile,
+    this.isLoading = false,
+  });
 
   final MemberStudyData member;
   final PublicProfile? profile;
+
+  // the profile has not answered yet
+  final bool isLoading;
 
   void _copy(BuildContext context, String contact) {
     Clipboard.setData(ClipboardData(text: contact));
@@ -49,6 +57,10 @@ class MemberProfile extends StatelessWidget {
                   style: context.text.figureSmall,
                 ),
               ),
+              if (isLoading)
+                NumerSkeletonShape(
+                  child: NumerSkeletonLine(context.text.item, share: 0.6),
+                ),
               if (major.isNotEmpty)
                 Text(
                   major,

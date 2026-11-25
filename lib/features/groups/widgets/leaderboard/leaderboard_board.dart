@@ -29,6 +29,45 @@ class LeaderboardBoard extends StatelessWidget {
   final ValueChanged<MemberStudyData> onOpen;
 
   @override
+  Widget build(BuildContext context) => BoardRoom(
+    members: members.length,
+    builder: (context, layout) => [
+      Positioned(
+        left: layout.cup.dx - _cup / 2,
+        top: layout.cup.dy - _cup / 2,
+        child: ArrivalPiece(
+          order: 3,
+          child: Icon(
+            Icons.emoji_events,
+            size: _cup,
+            color: medalOf(context, 1),
+          ),
+        ),
+      ),
+      // the first place is painted over its neighbours
+      for (final (index, member) in members.indexed.toList().reversed)
+        LeaderboardPlace(
+          key: ValueKey(member.userId),
+          groupId: groupId,
+          member: member,
+          index: index,
+          layout: layout,
+          isYou: member.userId == uid,
+          hasNudges: hasNudges,
+          onTap: () => onOpen(member),
+        ),
+    ],
+  );
+}
+
+// the podium and its rows keep the same places while they are loading
+class BoardRoom extends StatelessWidget {
+  const BoardRoom({super.key, required this.members, required this.builder});
+
+  final int members;
+  final List<Widget> Function(BuildContext context, SpotLayout layout) builder;
+
+  @override
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
     maxScaleFactor: _maximumTextScale,
     child: LayoutBuilder(
@@ -38,35 +77,10 @@ class LeaderboardBoard extends StatelessWidget {
           textScale: MediaQuery.textScalerOf(context).scale(15) / 15,
         );
         return SizedBox(
-          height: layout.heightFor(members.length),
+          height: layout.heightFor(members),
           child: Stack(
             clipBehavior: Clip.none,
-            children: [
-              Positioned(
-                left: layout.cup.dx - _cup / 2,
-                top: layout.cup.dy - _cup / 2,
-                child: ArrivalPiece(
-                  order: 3,
-                  child: Icon(
-                    Icons.emoji_events,
-                    size: _cup,
-                    color: medalOf(context, 1),
-                  ),
-                ),
-              ),
-              // the first place is painted over its neighbours
-              for (final (index, member) in members.indexed.toList().reversed)
-                LeaderboardPlace(
-                  key: ValueKey(member.userId),
-                  groupId: groupId,
-                  member: member,
-                  index: index,
-                  layout: layout,
-                  isYou: member.userId == uid,
-                  hasNudges: hasNudges,
-                  onTap: () => onOpen(member),
-                ),
-            ],
+            children: builder(context, layout),
           ),
         );
       },
