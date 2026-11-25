@@ -7,6 +7,7 @@ import '../../grid/home_widget.dart';
 import '../face_text.dart';
 import '../home_face_frame.dart';
 import 'group_face_data.dart';
+import 'group_face_skeleton.dart';
 import 'group_podium.dart';
 import 'group_row.dart';
 import 'group_text.dart';
@@ -43,16 +44,16 @@ class GroupFaceView extends StatelessWidget {
           onNudge: onNudge,
         ),
       },
-      _ => _Message(data: data, size: size),
+      GroupFaceStatus.loading => GroupFaceSkeleton(size: size, name: data.name),
+      _ => _Message(data: data),
     },
   );
 }
 
 class _Message extends StatelessWidget {
-  const _Message({required this.data, required this.size});
+  const _Message({required this.data});
 
   final GroupFaceData data;
-  final HomeWidgetSize size;
 
   @override
   Widget build(BuildContext context) {

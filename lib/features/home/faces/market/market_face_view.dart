@@ -7,6 +7,7 @@ import '../../grid/home_widget.dart';
 import '../face_text.dart';
 import '../home_face_frame.dart';
 import 'market_cards.dart';
+import 'market_cards_skeleton.dart';
 
 class MarketFaceData {
   const MarketFaceData({
@@ -46,6 +47,7 @@ class MarketFaceView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final hasOffers = data.offers.isNotEmpty;
+    final isWaiting = !hasOffers && !data.isLoaded && !data.isOffline;
     return HomeFaceFrame(
       size: size,
       onTap: onOpenAll,
@@ -55,7 +57,12 @@ class MarketFaceView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: NumerSpace.sm,
           children: [
-            if (hasOffers) FaceLine(l10n.homeMarketNew, context.text.label),
+            if (hasOffers)
+              FaceLine(l10n.homeMarketNew, context.text.label)
+            else if (isWaiting)
+              NumerSkeletonShape(
+                child: NumerSkeletonLine(context.text.label, width: 40),
+              ),
             Expanded(
               child: hasOffers
                   ? MarketCards(
@@ -65,6 +72,8 @@ class MarketFaceView extends StatelessWidget {
                       onOpen: onOpen,
                       onAnswer: onAnswer,
                     )
+                  : isWaiting
+                  ? MarketCardsSkeleton(size: size)
                   : _nothing(context, l10n),
             ),
             if (size != HomeWidgetSize.small) _counts(context, l10n),
@@ -74,14 +83,9 @@ class MarketFaceView extends StatelessWidget {
     );
   }
 
-  // quiet until the first answer of the marketplace
   Widget _nothing(BuildContext context, AppLocalizations l10n) => Center(
     child: Text(
-      data.isLoaded
-          ? l10n.homeMarketCaughtUp
-          : data.isOffline
-          ? l10n.homeMarketOffline
-          : l10n.moduleMutoTitle,
+      data.isLoaded ? l10n.homeMarketCaughtUp : l10n.homeMarketOffline,
       maxLines: 3,
       textAlign: TextAlign.center,
       style: context.text.heading,
