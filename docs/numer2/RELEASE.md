@@ -279,7 +279,10 @@ Check that the env file still has `AGG_INCREMENTAL=off` and `AGG_SHADOW_PERCENT=
 firebase deploy --only functions --project numer-60744
 ```
 
-Answer yes to deleting `getMemberSubjectStats` and `deleteGroup`, and to the retry policies.
+Answer yes to deleting `getMemberSubjectStats` and `deleteGroup`, and to the retry policies
+of six functions; a deploy without a terminal needs `--force` for those prompts. If the CLI
+reports "Cloud Runtime Config is currently experiencing issues", nothing was deployed: wait a
+few minutes and run the same command again (seen on staging on 2026-11-30).
 This deploys `onStudySessionWrite` and `onCourseWrite` together, which they need.
 
 Then count the records without an expiry, with `GOOGLE_APPLICATION_CREDENTIALS` set. A count
