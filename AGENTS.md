@@ -54,7 +54,7 @@ scripts/                 # checks, measurements and environment scripts
   `modules/` (registry, `openModule`), `launch/` (the picture above both loaders,
   [design](docs/DESIGN.md#73-launch)) and `app_state.dart`.
 - `lib/core/`: `config/` (remote flags, minimum build, About links), `data/` (Hive and sync),
-  `feedback/` (sounds and vibration of a touch), `identity/` (ID tokens, `ModuleSession`), `links/` (invite links and the one waiting to open),
+  `feedback/` (sounds and vibration of a touch), `identity/` (ID tokens, `ModuleSession`), `links/` (invite links, the one waiting to open and `openOutside`),
   `modules/` (`ModuleDescriptor`), `navigation/` (which tabs stand in the bar),
   `notifications/`, `observability/` (crash reporting), `upcoming/` (items modules put on
   Home), `firebase_options.dart`, `startup_metrics.dart`.
@@ -79,6 +79,7 @@ scripts/                 # checks, measurements and environment scripts
 | Tab roots | `home`, `habits`, `study`, `groups`, `campus` |
 | Domains | `auth`, `terms`, `account` (also `ShellHeader`, whose avatar opens Settings), `courses`, `sessions`, `stats`, `history` |
 | Module hosts | `gradus`, `events`, `muto`, `clavis` |
+| Module without a package | `rooms` |
 | Placeholder | `ai_analysis` (paused, coming-soon screen without an entry point) |
 | Hidden | `connections` (built, not shown, see the marker in `lib/app/shell/shell_tabs.dart`), `news` (built, not shown: it needs a `FeedRepository` in `bootstrap.dart` and an entry point) |
 
@@ -87,7 +88,7 @@ A feature starts flat and has one barrel, `<name>.dart`, its public surface. Add
 under `test/features/<name>/`; app smoke tests are in `test/smoke/`.
 
 Functions: `functions/src/index.ts` only re-exports, one folder per area: `auth/`, `account/`,
-`roles/`, `groups/`, `profiles/`, `aggregates/`, `nudges/`, `feed/`, `mail/` and `shared/`
+`roles/`, `groups/`, `profiles/`, `aggregates/`, `nudges/`, `feed/`, `rooms/`, `mail/` and `shared/`
 ([what each function does](docs/INFRASTRUCTURE.md#cloud-functions-functionssrc)).
 
 ### Creating a feature
@@ -123,7 +124,10 @@ Work in one feature folder where you can, reading its barrel first. New shared U
 A module is a row on the Study root or a panel on the Campus root that opens a pushed screen. GPA is no row: its figure
 is on Study and Home and its assignments are in the course sheet, so it has a flag but no
 `ModuleDescriptor`, and NUmer uses only the grade scale and the syllabus importer of its package.
-The UI of a module is a package from its own repository, pinned by tag in `pubspec.yaml`.
+The UI of a module is a package from its own repository, pinned by tag in `pubspec.yaml`. Classrooms
+(`lib/features/rooms/`, flag `rooms`) is the exception: it has no backend of its own and holds nothing
+about a person, so its screen lives in the app and reads the one document
+[the timetable function](docs/INFRASTRUCTURE.md#classrooms) writes.
 
 | Module | Repository | Package and tag | Host folder | Flag id | Needs a base URL | Account events handler, under its `backend/` |
 |--------|------------|-----------------|-------------|---------|------------------|----------------------------------|
@@ -196,6 +200,7 @@ Rules for every module host:
 | Module | Network |
 |--------|---------|
 | GPA | works offline on NUmer's course, grade and semester records; only syllabus import needs a backend |
+| Classrooms | works offline on the last timetable, a copy ships with the app; booking opens the university's sites |
 | Events, Marketplace, Piano room | online only |
 
 ## State and data models
@@ -233,7 +238,7 @@ it before writing or reading a collection.
 | Access | Collections |
 |--------|-------------|
 | Server only, denied to every client | `mailQueue`, `nudgeLimits`, `joinAttempts`, `groupInvites`, `authCodes`, `authRateLimits`, `authAudit`, `deletedUsers`, `accountEvents`, `announcements`, `feedState`, `roleAudit`, `users/{uid}/aggState` |
-| Written by the server, readable by some clients | `groupIndex`, `publicProfiles`, `config`, `feed` |
+| Written by the server, readable by some clients | `groupIndex`, `publicProfiles`, `config`, `feed`, `roomSchedule` |
 | Readable by co-members today | `users/{uid}/sessions`, `users/{uid}/courses` and `users/{uid}/aggregates`; the group member sheet still reads sessions and courses |
 
 Until P1-08 any signed-in user can read `users/{uid}`, including the email. Until P5-04c

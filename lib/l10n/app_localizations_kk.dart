@@ -2938,4 +2938,154 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get generateAvatar => 'Жасау';
+
+  @override
+  String get moduleRoomsTitle => 'Аудиториялар';
+
+  @override
+  String get moduleRoomsSubtitle => 'Қазір сабақ жоқ аудиториялар';
+
+  @override
+  String get roomsNow => 'Қазір сабақ жоқ';
+
+  @override
+  String get roomsAlsoQuiet => 'Мұнда да сабақ жоқ';
+
+  @override
+  String get roomsSoon => 'Сабақ жақында бітеді';
+
+  @override
+  String get roomsAllBusy => 'Қазір мұнда барлық жерде сабақ';
+
+  @override
+  String roomsUntil(String time) {
+    return '$time дейін';
+  }
+
+  @override
+  String get roomsUntilEvening => 'кешке дейін';
+
+  @override
+  String roomsFrom(String time) {
+    return '$time бастап';
+  }
+
+  @override
+  String roomsSpan(String from, String to) {
+    return '$from бастап $to дейін';
+  }
+
+  @override
+  String roomsSeats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count орын',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String roomsBlock(String name) {
+    return '$name блогы';
+  }
+
+  @override
+  String get roomsHalls => 'Залдар';
+
+  @override
+  String get roomsLibrary => 'Кітапхана';
+
+  @override
+  String get roomsLibraryOne => 'Бір адамға';
+
+  @override
+  String get roomsLibraryGroup => 'Топқа';
+
+  @override
+  String get roomsLibraryOnePlace => '5E блогы, 4-қабат';
+
+  @override
+  String get roomsLibraryGroupPlace => '5E блогы, 6 адамға дейін';
+
+  @override
+  String get roomsLibraryNote => 'Бос уақыт пен брондау кітапхана сайтында.';
+
+  @override
+  String roomsSource(String date) {
+    return '$date кестесі бойынша. Аудитория брондалған болуы мүмкін.';
+  }
+
+  @override
+  String roomsSourceOld(String date) {
+    return 'Кесте $date күнгі, өзгерген болуы мүмкін. Аудитория брондалған болуы мүмкін.';
+  }
+
+  @override
+  String roomsNoClassesUntil(String date) {
+    return '$date дейін сабақ жоқ';
+  }
+
+  @override
+  String get roomsNoClasses => 'Қазір сабақ жоқ';
+
+  @override
+  String get roomsExams =>
+      'Емтихан жүріп жатыр, кестеден қай аудитория бос емес екені көрінбейді';
+
+  @override
+  String get roomsShowDay => 'Күні бойы';
+
+  @override
+  String get roomsShowNow => 'Қазір';
+
+  @override
+  String get roomsDayBefore => 'Алдыңғы күн';
+
+  @override
+  String get roomsDayAfter => 'Келесі күн';
+
+  @override
+  String get roomsLegend => 'Боялған уақытта сабақ жоқ.';
+
+  @override
+  String get roomsQuiet => 'Сабақ жоқ';
+
+  @override
+  String get roomsBusy => 'Сабақ';
+
+  @override
+  String get roomsPickTime => 'Брондау үшін сабақ жоқ уақытты басыңыз.';
+
+  @override
+  String get roomsNotOnPortal =>
+      'Бұл аудиторияны студенттер порталда брондай алмайды.';
+
+  @override
+  String get roomsRequest => 'Порталдағы өтінім';
+
+  @override
+  String get roomsRequestRoom => 'Аудитория';
+
+  @override
+  String get roomsRequestDate => 'Күні';
+
+  @override
+  String get roomsRequestTime => 'Уақыты';
+
+  @override
+  String get roomsRequestNote =>
+      'Осыны порталға енгізіңіз, ол браузерде ашылады. Күніне 4 сағаттан артық емес.';
+
+  @override
+  String get roomsOpenPortal => 'Порталды ашу';
+
+  @override
+  String get roomsOpenFailed => 'Сайтты ашу мүмкін болмады. Қайталап көріңіз.';
+
+  @override
+  String get roomsQuietOnly => 'Сабақ жоқ, бірақ брондалмайды';
+
+  @override
+  String get roomsPortalOnly => 'Бос уақыты тек порталда көрінеді';
 }

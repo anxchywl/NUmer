@@ -31,6 +31,7 @@ describe('exports', () => {
       'sendNudge',
       'setUserRoles',
       'sweepDeletedUsers',
+      'syncRoomsScheduled',
       'updateGroupInvite',
       'verifyEmailCode',
       'verifyPasswordResetCode',

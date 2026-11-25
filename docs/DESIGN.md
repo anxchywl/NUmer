@@ -231,7 +231,7 @@ module is visible to the user; otherwise the bar has four items.
 
 Reuse the existing ARB keys for Home, Habits and Groups. Add `navStudy` and `navCampus`.
 
-Events, Marketplace and Piano room can be tabs too, once their module is visible. They wait in the
+Events, Marketplace, Piano room and Classrooms can be tabs too, once their module is visible. They wait in the
 Hidden bucket of the settings until they are chosen (`ModuleTab`), under a short name where the full
 one is too long (`tabLabel`). In the bar a module starts when its tab is first
 opened, has the avatar at the end of its header instead of a way back (`NumerTabScope`), and
@@ -320,7 +320,7 @@ when it is chosen in the settings.
 | `/timer` screen, `/alarms` screen | no entry point (none exists today); removed as dead code in the shell task |
 | Connections feature | stays hidden |
 | GPA (Gradus) | inside the course sheet; its GPA stands on Study and Home |
-| Events, Marketplace (Muto), Piano room (Clavis) | Campus root panels, or tabs when chosen |
+| Events, Marketplace (Muto), Piano room (Clavis), Classrooms | Campus root panels, or tabs when chosen |
 | News | hidden for now, the "News" screen has no entry point |
 
 ---
@@ -534,7 +534,7 @@ Panel  "Coming soon"
   the current theme, accent and language. It is kept in the cache of the device and goes with the
   account. Before the first opening the module's `preview` stands there, a drawing without data.
 - The page opens and closes like any other pushed page.
-- Panel order is the registry order: Events, Marketplace, Piano room.
+- Panel order is the registry order: Events, Marketplace, Piano room, Classrooms.
 - When there are more than eight panels, add a search field above them. Not before. "Coming soon" is
   hidden while something is typed.
 
@@ -1184,6 +1184,7 @@ Material equivalent and no call site is deleted.
 | Clavis | opens in `NumerModuleScaffold.bare` with its own scrolling header; "This week" and "Next week" are a mode switch, a sideways swipe turns them too; the whole week is one grid of 13 hours by 7 days with cells 39 high, below the 48 pt target so that it fits one screen: free `primaryContainer`, yours `primary`, picked `primary` with a check, taken a short dash, closed `surfaceContainerLow`; what is booked of the weekly limit, or when booking opens, stands in one line under the grid; picked hours raise one button at the bottom ("Book Thu, 14:00", "Book 2 hours"); a tap on your hour opens a pop-up with "Release", which turns into "Released" and closes; a `NumerBell` in the upper right corner turns the weekly reminder on; a made booking gives a light haptic and writes an "Upcoming" item |
 | Events | opens in `NumerModuleScaffold.bare` with its own scrolling header; the title opens a menu over the dimmed page: Upcoming, Past, My events, and for coordinators Requests and Analytics; a strip of 14 days filters the list, a second tap on the chosen day shows all; a calendar with a check leaves only the events you go to, the past ones under "Past"; events stand under their day with the time on the left and the picture on the right, nothing in its place without one; search grows over the header and brings the categories as an underline chooser; an event opens as a pop-up with its month and day on the left and the rest in one column beside it, its button "I'm going" fills with `primary` as "Going" and a second tap takes it back; a new event is one pop-up of three steps whose date and time are picked in place; Requests and Analytics keep their earlier screens |
 | Muto | opens in `NumerModuleScaffold.bare` with its own scrolling header; sections "Browse", "Saved", "Mine", which fade one into the next while search and filter fade out of the header, and for operators "Reports"; listings are a two-column photo grid; a new listing is one pop-up; the seller's contacts, blocked sellers and the community rules are in Settings (section 4.5); report and block are behind a tap on the seller |
+| Classrooms | the app's own screen in `NumerModuleScaffold.bare` with a scrolling header; the blocks are an underline chooser that scrolls sideways; one room stands large in the middle, the rest are plain rows with the hour on the right; the calendar in the header turns the list into bars of the day, filled `primaryContainer` where there are no classes, with a line at the current time; a room opens as a pop-up with its day, whose second step is the request for the portal |
 
 ---
 

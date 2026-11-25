@@ -1823,5 +1823,106 @@
       }
     }
   },
-  "generateAvatar": "Generate"
+  "generateAvatar": "Generate",
+  "moduleRoomsTitle": "Classrooms",
+  "moduleRoomsSubtitle": "Where there are no classes now",
+  "roomsNow": "No classes now",
+  "roomsAlsoQuiet": "Also without classes",
+  "roomsSoon": "Classes end soon",
+  "roomsAllBusy": "Every room here has a class now",
+  "roomsUntil": "until {time}",
+  "@roomsUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "roomsUntilEvening": "until the evening",
+  "roomsFrom": "from {time}",
+  "@roomsFrom": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "roomsSpan": "{from} to {to}",
+  "@roomsSpan": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "roomsSeats": "{count, plural, one{{count} seat} other{{count} seats}}",
+  "@roomsSeats": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roomsBlock": "Block {name}",
+  "@roomsBlock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roomsHalls": "Halls",
+  "roomsLibrary": "Library",
+  "roomsLibraryOne": "For one person",
+  "roomsLibraryGroup": "For a group",
+  "roomsLibraryOnePlace": "Block 5E, floor 4",
+  "roomsLibraryGroupPlace": "Block 5E, up to 6 people",
+  "roomsLibraryNote": "The library site shows free times and books at once.",
+  "roomsSource": "From the timetable of {date}. A room may be booked.",
+  "@roomsSource": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "roomsSourceOld": "The timetable is from {date} and may have changed. A room may be booked.",
+  "@roomsSourceOld": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "roomsNoClassesUntil": "No classes until {date}",
+  "@roomsNoClassesUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "roomsNoClasses": "No classes now",
+  "roomsExams": "Exams are on, so the timetable does not show which rooms are taken",
+  "roomsShowDay": "Whole day",
+  "roomsShowNow": "Now",
+  "roomsDayBefore": "Day before",
+  "roomsDayAfter": "Next day",
+  "roomsLegend": "Filled time has no classes.",
+  "roomsQuiet": "No classes",
+  "roomsBusy": "Classes",
+  "roomsPickTime": "Tap a time without classes to book it.",
+  "roomsNotOnPortal": "Students cannot book this room on the portal.",
+  "roomsRequest": "Request on the portal",
+  "roomsRequestRoom": "Room",
+  "roomsRequestDate": "Date",
+  "roomsRequestTime": "Time",
+  "roomsRequestNote": "Enter these on the portal, it opens in the browser. Up to 4 hours a day.",
+  "roomsOpenPortal": "Open portal",
+  "roomsOpenFailed": "Could not open the site. Try again.",
+  "roomsQuietOnly": "No classes, but not for booking",
+  "roomsPortalOnly": "Only the portal shows when these are free"
 }

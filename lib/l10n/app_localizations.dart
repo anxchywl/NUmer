@@ -5109,6 +5109,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Generate'**
   String get generateAvatar;
+
+  /// No description provided for @moduleRoomsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Classrooms'**
+  String get moduleRoomsTitle;
+
+  /// No description provided for @moduleRoomsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where there are no classes now'**
+  String get moduleRoomsSubtitle;
+
+  /// No description provided for @roomsNow.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes now'**
+  String get roomsNow;
+
+  /// No description provided for @roomsAlsoQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Also without classes'**
+  String get roomsAlsoQuiet;
+
+  /// No description provided for @roomsSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes end soon'**
+  String get roomsSoon;
+
+  /// No description provided for @roomsAllBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Every room here has a class now'**
+  String get roomsAllBusy;
+
+  /// No description provided for @roomsUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'until {time}'**
+  String roomsUntil(String time);
+
+  /// No description provided for @roomsUntilEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'until the evening'**
+  String get roomsUntilEvening;
+
+  /// No description provided for @roomsFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'from {time}'**
+  String roomsFrom(String time);
+
+  /// No description provided for @roomsSpan.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String roomsSpan(String from, String to);
+
+  /// No description provided for @roomsSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} seat} other{{count} seats}}'**
+  String roomsSeats(int count);
+
+  /// No description provided for @roomsBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {name}'**
+  String roomsBlock(String name);
+
+  /// No description provided for @roomsHalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Halls'**
+  String get roomsHalls;
+
+  /// No description provided for @roomsLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get roomsLibrary;
+
+  /// No description provided for @roomsLibraryOne.
+  ///
+  /// In en, this message translates to:
+  /// **'For one person'**
+  String get roomsLibraryOne;
+
+  /// No description provided for @roomsLibraryGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'For a group'**
+  String get roomsLibraryGroup;
+
+  /// No description provided for @roomsLibraryOnePlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Block 5E, floor 4'**
+  String get roomsLibraryOnePlace;
+
+  /// No description provided for @roomsLibraryGroupPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Block 5E, up to 6 people'**
+  String get roomsLibraryGroupPlace;
+
+  /// No description provided for @roomsLibraryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The library site shows free times and books at once.'**
+  String get roomsLibraryNote;
+
+  /// No description provided for @roomsSource.
+  ///
+  /// In en, this message translates to:
+  /// **'From the timetable of {date}. A room may be booked.'**
+  String roomsSource(String date);
+
+  /// No description provided for @roomsSourceOld.
+  ///
+  /// In en, this message translates to:
+  /// **'The timetable is from {date} and may have changed. A room may be booked.'**
+  String roomsSourceOld(String date);
+
+  /// No description provided for @roomsNoClassesUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes until {date}'**
+  String roomsNoClassesUntil(String date);
+
+  /// No description provided for @roomsNoClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes now'**
+  String get roomsNoClasses;
+
+  /// No description provided for @roomsExams.
+  ///
+  /// In en, this message translates to:
+  /// **'Exams are on, so the timetable does not show which rooms are taken'**
+  String get roomsExams;
+
+  /// No description provided for @roomsShowDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole day'**
+  String get roomsShowDay;
+
+  /// No description provided for @roomsShowNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get roomsShowNow;
+
+  /// No description provided for @roomsDayBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Day before'**
+  String get roomsDayBefore;
+
+  /// No description provided for @roomsDayAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get roomsDayAfter;
+
+  /// No description provided for @roomsLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled time has no classes.'**
+  String get roomsLegend;
+
+  /// No description provided for @roomsQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes'**
+  String get roomsQuiet;
+
+  /// No description provided for @roomsBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes'**
+  String get roomsBusy;
+
+  /// No description provided for @roomsPickTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a time without classes to book it.'**
+  String get roomsPickTime;
+
+  /// No description provided for @roomsNotOnPortal.
+  ///
+  /// In en, this message translates to:
+  /// **'Students cannot book this room on the portal.'**
+  String get roomsNotOnPortal;
+
+  /// No description provided for @roomsRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Request on the portal'**
+  String get roomsRequest;
+
+  /// No description provided for @roomsRequestRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Room'**
+  String get roomsRequestRoom;
+
+  /// No description provided for @roomsRequestDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get roomsRequestDate;
+
+  /// No description provided for @roomsRequestTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get roomsRequestTime;
+
+  /// No description provided for @roomsRequestNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter these on the portal, it opens in the browser. Up to 4 hours a day.'**
+  String get roomsRequestNote;
+
+  /// No description provided for @roomsOpenPortal.
+  ///
+  /// In en, this message translates to:
+  /// **'Open portal'**
+  String get roomsOpenPortal;
+
+  /// No description provided for @roomsOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the site. Try again.'**
+  String get roomsOpenFailed;
+
+  /// No description provided for @roomsQuietOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes, but not for booking'**
+  String get roomsQuietOnly;
+
+  /// No description provided for @roomsPortalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the portal shows when these are free'**
+  String get roomsPortalOnly;
 }
 
 class _AppLocalizationsDelegate

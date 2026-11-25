@@ -3039,4 +3039,156 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get generateAvatar => 'Создать';
+
+  @override
+  String get moduleRoomsTitle => 'Аудитории';
+
+  @override
+  String get moduleRoomsSubtitle => 'Где сейчас нет пар';
+
+  @override
+  String get roomsNow => 'Сейчас нет пар';
+
+  @override
+  String get roomsAlsoQuiet => 'Тоже без пар';
+
+  @override
+  String get roomsSoon => 'Пары скоро закончатся';
+
+  @override
+  String get roomsAllBusy => 'Сейчас здесь везде пары';
+
+  @override
+  String roomsUntil(String time) {
+    return 'до $time';
+  }
+
+  @override
+  String get roomsUntilEvening => 'до вечера';
+
+  @override
+  String roomsFrom(String time) {
+    return 'с $time';
+  }
+
+  @override
+  String roomsSpan(String from, String to) {
+    return 'с $from до $to';
+  }
+
+  @override
+  String roomsSeats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count мест',
+      few: '$count места',
+      one: '$count место',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String roomsBlock(String name) {
+    return 'Блок $name';
+  }
+
+  @override
+  String get roomsHalls => 'Залы';
+
+  @override
+  String get roomsLibrary => 'Библиотека';
+
+  @override
+  String get roomsLibraryOne => 'Для одного';
+
+  @override
+  String get roomsLibraryGroup => 'Для группы';
+
+  @override
+  String get roomsLibraryOnePlace => 'Блок 5E, 4 этаж';
+
+  @override
+  String get roomsLibraryGroupPlace => 'Блок 5E, до 6 человек';
+
+  @override
+  String get roomsLibraryNote => 'Свободное время и бронь на сайте библиотеки.';
+
+  @override
+  String roomsSource(String date) {
+    return 'По расписанию на $date. Аудиторию могли забронировать.';
+  }
+
+  @override
+  String roomsSourceOld(String date) {
+    return 'Расписание от $date, оно могло измениться. Аудиторию могли забронировать.';
+  }
+
+  @override
+  String roomsNoClassesUntil(String date) {
+    return 'Занятий нет до $date';
+  }
+
+  @override
+  String get roomsNoClasses => 'Сейчас занятий нет';
+
+  @override
+  String get roomsExams =>
+      'Идут экзамены, по расписанию не видно, какие аудитории заняты';
+
+  @override
+  String get roomsShowDay => 'Весь день';
+
+  @override
+  String get roomsShowNow => 'Сейчас';
+
+  @override
+  String get roomsDayBefore => 'Предыдущий день';
+
+  @override
+  String get roomsDayAfter => 'Следующий день';
+
+  @override
+  String get roomsLegend => 'Закрашено время без пар.';
+
+  @override
+  String get roomsQuiet => 'Нет пар';
+
+  @override
+  String get roomsBusy => 'Пары';
+
+  @override
+  String get roomsPickTime => 'Нажмите на время без пар, чтобы забронировать.';
+
+  @override
+  String get roomsNotOnPortal =>
+      'Студенты не могут забронировать эту аудиторию на портале.';
+
+  @override
+  String get roomsRequest => 'Заявка на портале';
+
+  @override
+  String get roomsRequestRoom => 'Аудитория';
+
+  @override
+  String get roomsRequestDate => 'Дата';
+
+  @override
+  String get roomsRequestTime => 'Время';
+
+  @override
+  String get roomsRequestNote =>
+      'Введите это на портале, он откроется в браузере. Не больше 4 часов в день.';
+
+  @override
+  String get roomsOpenPortal => 'Открыть портал';
+
+  @override
+  String get roomsOpenFailed => 'Не удалось открыть сайт. Попробуйте ещё раз.';
+
+  @override
+  String get roomsQuietOnly => 'Без пар, но забронировать нельзя';
+
+  @override
+  String get roomsPortalOnly => 'Занятость видна только на портале';
 }

@@ -496,6 +496,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `groupIndex` | owner gets; server writes | groups a user belongs to |
 | `config` | signed in gets; server writes | `config/app` flags |
 | `feed` | signed in gets; server writes | `feed/current` |
+| `roomSchedule` | signed in gets; server writes | `roomSchedule/current`, the [classroom timetable](#classrooms) |
 | `mailQueue` | server only | queued mail |
 | `nudgeLimits` | server only | nudge rate limits |
 | `joinAttempts` | server only | join code attempts, links that did not open and joins per day |
@@ -588,9 +589,10 @@ user, except the three password reset ones.
 | `retractAnnouncement` | callable | `feed` | an editor retracts news | App Check list |
 | `composeFeedScheduled` | every 30 minutes | `feed` | rebuild `feed/current` | `FEED_EVENTS_URL` |
 | `onAnnouncementWrite` | write of an announcement | `feed` | rebuild `feed/current` | `FEED_EVENTS_URL` |
+| `syncRoomsScheduled` | 8:00, 11:00, 14:00, 17:00 and 20:00 Almaty time | `rooms` | rebuild `roomSchedule/current` ([Classrooms](#classrooms)) | none |
 
-The three schedules (`composeFeedScheduled`, `retryAccountEvents` and `sweepDeletedUsers`) create
-one Cloud Scheduler job each on deploy.
+The four schedules (`composeFeedScheduled`, `retryAccountEvents`, `sweepDeletedUsers` and
+`syncRoomsScheduled`) create one Cloud Scheduler job each on deploy.
 
 ### Switches and secrets
 
@@ -947,6 +949,33 @@ News is hidden in the app for now, so no client reads the document. `lib/feature
 `feed/current` from the server only, keeps the items in the order written and caches them in
 `SharedPreferences` (`news_feed_v1`), at most every 30 minutes unless asked by hand.
 
+## Classrooms
+
+`syncRoomsScheduled` (`functions/src/rooms/`) reads the registrar's public course schedule, one Excel
+97 file per term, for the first two terms the page lists, with the ten seconds between requests the
+site asks for. It writes `roomSchedule/current`: `data`, a JSON string with the terms, their rooms and
+the hours of their classes, and `checkedAt`. Teachers and course names are not kept. A run without
+changes only moves `checkedAt`. A file with other columns, with fewer than 20 rooms or with under 70 %
+of the rooms or classes stored before fails the run, and the stored copy stays.
+
+The file knows classes, not bookings: those show only to a signed-in student on the portal, so the
+app never calls a room free. Nothing here signs in anywhere, and no student's password or session is
+ever asked for.
+
+| By hand | When | Where |
+|---|---|---|
+| breaks and exams | once a year, from the registrar's calendar | `functions/src/rooms/calendar.ts` |
+| rooms open to booking | once a term, from the list on the portal | `functions/src/rooms/portal_rooms.ts` |
+| the copy that ships with the app | before a release | `assets/rooms/schedule.json`, written by the command below |
+
+```bash
+(cd functions && npm run rooms:snapshot)
+```
+
+The app (`lib/features/rooms/`) shows the newest of the shipped copy, the Firestore cache and the
+server, asks again every hour while it is open, and counts in campus time (UTC+5) whatever the
+phone's zone.
+
 ## Flags and base URLs
 
 ### Remote flags and minimum build
@@ -962,11 +991,11 @@ A module is visible when `enabled`, the app build is at least `minBuild`, and th
 `allow` or its stable hash modulo 100 is below `rollout`. A missing document or field turns
 modules off, and a module entry with a field of the wrong type is ignored. A build below
 `minSupportedBuild` shows only the update-required screen. This binds only versions that contain
-the check. The gated features are the `gradus`, `clavis`, `events` and `muto` modules.
+the check. The gated features are the `gradus`, `clavis`, `events`, `muto` and `rooms` modules.
 
 `baseUrl` is optional, the `https` address of a module backend. Any other value counts as absent
 and the entry is kept; so does an address with user info, a query or a fragment. `gradus` without
-one works and offers no syllabus import. `clavis`, `events` and `muto` stay hidden without one.
+one works and offers no syllabus import, and `rooms` needs none. `clavis`, `events` and `muto` stay hidden without one.
 Staging and production each set their own.
 
 Open a flag in steps: `allow` with the owner's uid, then `rollout` 10, 50 and 100. A module that
