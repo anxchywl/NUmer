@@ -53,7 +53,42 @@ There is no background timer. A sync requested while another is running runs aft
 stays `dirty` until the server acknowledges its write, and a write not acknowledged within 30 s
 fails the sync, so a network that reports online without reaching the server never holds the
 lock. A record still waiting for that acknowledgement is not sent again until the server answers
-or the record changes. It also runs a heartbeat to claim and verify active timers across devices,
+or the record changes. Only `pushInBatches` marks a record clean, once the server has answered,
+and the record keeps the time of its local edit: a commit does not return the server's
+`updatedAt`, so a clean record always takes the pulled copy and a dirty one keeps its edit
+until it is pushed (a conflict is logged when the server copy is newer). A record the server refuses (`permission-denied` or `invalid-argument`)
+does not stop the sync: its batch is sent again one record at a time, and every refused record
+is parked under the version that was sent (meta `sync_parked_v2`, reported to Crashlytics by
+type and id only, and shown in the Home sync line). It stays dirty on the device, so sign-out
+keeps the account's data there, and is skipped until it changes, the app build changes or 24
+hours pass; a record parked before is parked again when it is refused again. A copy pulled
+from another device replaces a parked record only when the copy was written after the latest
+server time the device had seen when it parked the record, and only while the device has not
+edited the record since; an edit made since wins and is retried. A refused account is told
+apart explicitly. The device claim goes through the same rules and App Check as the records,
+so a push waits for its answer (at most 30 s, not at sign-out): an accepted claim makes every
+later refusal in the push the record's own, and a claim or user document refused with
+`permission-denied`, or a push while signed out, stops the push with nothing parked. A refused
+claim is sent again after 1 minute, doubling up to 30 minutes. Without an answered claim, the
+first three single writes refused with nothing accepted also stop the push, and stay dirty and
+unparked for the next run. A stopped push is reported once, shows the failed sync line and
+still pulls, as does a push that failed with `unavailable` or `deadline-exceeded`. The push at
+sign-out skips a refused record, leaves it dirty and goes on. What is guaranteed: a refused
+record is never deleted or marked synced on the device, so it stays there through sign-out
+and is sent again on each of those retries; it reaches the server only once the server accepts
+it, or is replaced by a later copy from another device. One or two refusals before the claim
+has answered cannot tell a refused account from refused records, so under an account-wide
+refusal while signed in (a rules or App Check problem) they are parked, held for 24 hours and
+shown on Home. The user document sends only the fields changed
+since the server last held them (meta `user_synced_fields_v1`), and a field cleared on the
+device is deleted on the server. With a custom avatar image the payload has no `avatarIndex`, so
+the first dirty push deletes `avatarIndex` and `profileAvatarIndex` on the server, as intended;
+older clients that read the index then see none; a pull into a dirty user document takes the server's other
+fields and keeps the local edits for the push. A course's `totalMinutes` from another device
+replaces the device's own value instead of being reset to 0, but the total is still the last
+writer's across devices ([known debt](../AGENTS.md#known-debt)). Habit history is pulled with one incremental
+query per habit: its documents carry no owner field, so a collection group query could not be
+limited to the account by the rules. It also runs a heartbeat to claim and verify active timers across devices,
 which records the app's build number as `users/{uid}.appBuild`
 (`functions/scripts/send_update_reminder.js` reads it and marks a reminded user with
 `updateReminderBuild`). The device claims the account
@@ -62,8 +97,13 @@ Stopping sync, at sign-out or an account switch, saves running timers and waits 
 one push; records still unsynced stay on the device for the next sign-in. A sync or pull that
 outlives its account writes nothing to the next one. It syncs the user document and the `courses`,
 `courseGrades`, `semesters`, `sessions`, `goals` and `habits` (with `history`) subcollections.
-A removed course, grade or semester stays remote as `deleted: true`, and a course's `code`
-travels on the course document that peers may read.
+A removed course, grade, semester, goal or habit stays remote as `deleted: true`, so other
+devices see the removal and do not write the record back. A removed session is pushed as
+`uid`, `deleted: true` and `updatedAt` only, a merge that deletes every other session field,
+because co-members can read sessions; a pulled tombstone keeps the device's own copy of the
+fields until the session is removed locally. A removed habit takes its `history` with it on the
+server, and its dirty history entries stay on the device. A course's `code` travels on the
+course document that peers may read.
 
 Data flow, end to end:
 
@@ -446,8 +486,12 @@ Two rules stay looser for installed versions, which cannot be changed:
   limit of 10 joins a day binds only 2.0.0 and later clients, and anyone who writes to
   Firestore directly is not limited, until the stage 2 rules close the direct branch.
 - A tombstone may keep every session field, `notes` included, because installed versions push
-  the whole session with `deleted: true`. Once the versions that write only `uid`, `deleted` and
-  `updatedAt` (H-04) are the ones in use, `validSessionTombstone` becomes that list.
+  the whole session with `deleted: true`. 2.0.0 writes only `uid`, `deleted` and `updatedAt`
+  and removes the rest (H-04), and `functions/scripts/strip_deleted_sessions.js` strips the
+  tombstones already stored ([RELEASE.md §3 step 5a](numer2/RELEASE.md#step-5a-strip-deleted-sessions-h-04)).
+  Once the older versions are gone, `validSessionTombstone` checks that the resulting document
+  has no session field but those three; the changed keys include the removed ones, so the
+  check is on the written document, not on `affectedKeys`.
 
 ### Cloud Functions (`functions/src/`)
 

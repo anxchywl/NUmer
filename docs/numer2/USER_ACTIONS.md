@@ -190,6 +190,18 @@ unused project was reused, and an id cannot be renamed.
 5. Check the iOS bundle id in the Firebase project against the real one,
    `com.maxim.numer`. Done: production still carries a placeholder, fixed by R-1.
 
+### B-12 Strip deleted sessions (H-04)
+**Why:** older versions pushed a deleted session with its notes, course and seconds, and
+co-members can read sessions until P5-04c. 2.0.0 pushes only `uid`, `deleted` and `updatedAt`.
+Run it after the functions deploy ([RELEASE.md §3 step 5a](RELEASE.md#step-5a-strip-deleted-sessions-h-04)),
+with `GOOGLE_APPLICATION_CREDENTIALS` set.
+1. Count, nothing changes:
+   `(cd functions && GCLOUD_PROJECT=numer-60744 node scripts/strip_deleted_sessions.js)`.
+   Check that it prints `target=project numer-60744`.
+2. Strip: the same command with `--apply`. A second run strips 0.
+3. Run it again once the versions before 2.0.0 are gone, since they keep pushing full
+   tombstones until then.
+
 ---
 
 ## Phase 1: Auth rework

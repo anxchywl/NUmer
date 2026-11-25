@@ -14,6 +14,7 @@ import 'home_harness.dart';
 
 const _offline = 'No connection. Your changes are saved on this device.';
 const _failed = 'Could not sync. Your changes are saved on this device.';
+const _parked = 'Some changes could not sync. They are kept on this device.';
 
 List<Course> _courses() => [
   course('a', 'Algebra', credits: 6),
@@ -157,11 +158,12 @@ void main() {
       _failed,
     ),
     ('up to date', FakeSync(), null),
+    ('holding refused records', FakeSync(hasParkedRecords: true), _parked),
   ]) {
     testWidgets('the sync line when $name', (tester) async {
       await HomeHarness(sync: sync).pump(tester);
 
-      for (final line in [_offline, _failed]) {
+      for (final line in [_offline, _failed, _parked]) {
         expect(find.text(line), line == shown ? findsOneWidget : findsNothing);
       }
     });

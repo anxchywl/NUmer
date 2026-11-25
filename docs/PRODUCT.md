@@ -64,6 +64,9 @@ Habits with daily, weekly or chosen-day rules, swipe to complete, categories, ar
 optional Eisenhower matrix view, and streak calendars. The tab switches between Progress and
 My habits; its header opens the archive and the calendar.
 
+A habit deleted on one device disappears on the others. A habit that 1.0.3 deleted is gone from
+the server only, so a device that still shows it brings it back when it is edited there.
+
 ## Study
 
 The Study tab — `study` — holds the running session and the course list, an add-course action
