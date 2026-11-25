@@ -185,9 +185,12 @@ void main() {
   ) async {
     await _pump(tester, now: DateTime.utc(2026, 12, 27, 7));
     expect(find.text('No classes until January 11'), findsOneWidget);
+    // campus takes no picture of an empty page
+    expect(find.byType(NumerPending), findsOneWidget);
     await tester.tap(find.byTooltip('Whole day'));
     await tester.pumpAndSettle();
     expect(find.text('Monday, January 11'), findsOneWidget);
+    expect(find.byType(NumerPending), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
     await _pump(tester, now: DateTime.utc(2027, 4, 27, 7));
