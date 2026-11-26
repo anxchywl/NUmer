@@ -346,6 +346,44 @@ void main() {
     },
   );
 
+  test(
+    'a first sign-in whose first read finds the server unreachable completes',
+    () async {
+      const uid = 'unreachable-once';
+      final server = RecordingFirestore()
+        ..docs['users/$uid'] = {'profileName': 'Aru'}
+        ..failingGets['users/$uid'] = ['unavailable']
+        ..pages['users/$uid/courses'] = [
+          RecordedDoc('c1', {
+            'name': 'Math',
+            'updatedAt': Timestamp.fromMillisecondsSinceEpoch(5),
+          }),
+        ];
+      final sync = SyncService(
+        firestore: server,
+        connectivity: _FakeConnectivity(online: true),
+        isSignedIn: () => true,
+      );
+      final controller = AuthController(
+        auth: auth,
+        firestore: server,
+        codeApi: FakeAuthCodeApi(),
+        bootstrapLimit: const Duration(seconds: 3),
+      )..attachSyncService(sync);
+      auth.users.add(_FakeUser(uid));
+
+      await _until(
+        () => _ready(controller) || controller.lastPreparationError != null,
+      );
+
+      expect(controller.lastPreparationError, isNull);
+      expect(_ready(controller), isTrue);
+      expect(server.reconnects, 1);
+      expect(LocalDatabase.instance.getCourseById('c1')?.name, 'Math');
+      await sync.stop();
+    },
+  );
+
   test('a profile completed offline survives an offline restart', () async {
     await cacheCompletedProfile('offline-restart');
     final controller = signIn(
