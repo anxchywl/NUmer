@@ -27,6 +27,8 @@ class RecordingFirestore implements FirebaseFirestore {
   final timedOut = <String>{};
   final docs = <String, Map<String, dynamic>>{};
   final pages = <String, List<QueryDocumentSnapshot<Map<String, dynamic>>>>{};
+  // how long each collection read takes to answer
+  var pageDelay = Duration.zero;
   var commits = 0;
 
   List<RecordedWrite> writesTo(String path) =>
@@ -180,7 +182,14 @@ class _Collection implements CollectionReference<Map<String, dynamic>> {
   Query<Map<String, dynamic>> limit(int limit) => this;
 
   @override
+  Stream<QuerySnapshot<Map<String, dynamic>>> snapshots({
+    bool includeMetadataChanges = false,
+    ListenSource source = ListenSource.defaultSource,
+  }) => const Stream.empty();
+
+  @override
   Future<QuerySnapshot<Map<String, dynamic>>> get([GetOptions? options]) async {
+    if (owner.pageDelay > Duration.zero) await Future.delayed(owner.pageDelay);
     final docs = owner.pages.remove(path) ?? const [];
     for (final doc in docs) {
       if (doc is RecordedDoc) {
