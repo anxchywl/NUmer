@@ -1,0 +1,126 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/features/groups/groups.dart';
+import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_ui/numer_ui.dart';
+import 'package:provider/provider.dart';
+
+class _FakeState extends ChangeNotifier implements AppState {
+  @override
+  String? get profileName => 'Aru';
+
+  @override
+  int? get profileAvatarIndex => null;
+
+  @override
+  int? get profileAvatarColorValue => null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeUser implements User {
+  @override
+  String get uid => 'u1';
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _SignedInAuth extends ChangeNotifier implements AuthController {
+  final User _user = _FakeUser();
+
+  @override
+  User? get currentUser => _user;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeGroups implements GroupService {
+  _FakeGroups({this.failPublic = false});
+
+  bool failPublic;
+
+  @override
+  Stream<List<GroupMembership>> watchUserMemberships(String userId) =>
+      Stream.value(const []);
+
+  @override
+  Stream<List<Group>> watchPublicGroups() =>
+      failPublic ? Stream.error(StateError('offline')) : Stream.value(const []);
+
+  @override
+  Stream<List<Group>> searchGroups(String query) => Stream.value(const []);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+Future<void> _pump(WidgetTester tester, _FakeGroups groups) async {
+  await tester.pumpWidget(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider<AppState>(create: (_) => _FakeState()),
+        ChangeNotifierProvider<AuthController>(create: (_) => _SignedInAuth()),
+        Provider<GroupService>.value(value: groups),
+      ],
+      child: MaterialApp(
+        theme: NumerTheme.build(
+          seed: Colors.indigo,
+          brightness: Brightness.light,
+        ),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: const GroupsScreen(),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('no groups shows one sentence and a plain create button', (
+    tester,
+  ) async {
+    await _pump(tester, _FakeGroups());
+
+    expect(find.text('You are not in a group yet.'), findsOneWidget);
+    expect(find.text('No public groups yet.'), findsOneWidget);
+    expect(find.byType(FilledButton), findsOneWidget);
+    final button = find.widgetWithText(FilledButton, 'Create group');
+    expect(button, findsOneWidget);
+    expect(
+      find.descendant(of: button, matching: find.byType(Icon)),
+      findsNothing,
+    );
+    expect(find.byIcon(Icons.groups_rounded), findsNothing);
+  });
+
+  testWidgets('a search with no match says so', (tester) async {
+    await _pump(tester, _FakeGroups());
+
+    await tester.enterText(find.byType(TextField), 'chess');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No groups found.'), findsOneWidget);
+    expect(find.text('No public groups yet.'), findsNothing);
+  });
+
+  testWidgets('a failed list offers a retry', (tester) async {
+    final groups = _FakeGroups(failPublic: true);
+    await _pump(tester, groups);
+    expect(find.text('Could not load groups.'), findsOneWidget);
+
+    groups.failPublic = false;
+    await tester.tap(find.widgetWithText(TextButton, 'Retry'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No public groups yet.'), findsOneWidget);
+  });
+}

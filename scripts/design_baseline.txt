@@ -70,7 +70,7 @@ print	lib/features/groups/data/group_service.dart	10
 shadow	lib/features/groups/screens/groups_screen.dart	1
 color_literal	lib/features/groups/screens/groups_screen.dart	1
 text_literal	lib/features/groups/screens/groups_screen.dart	1
-weight	lib/features/groups/screens/groups_screen.dart	3
+weight	lib/features/groups/screens/groups_screen.dart	2
 chip	lib/features/groups/screens/manage_group_screen.dart	5
 text_literal	lib/features/groups/screens/manage_group_screen.dart	2
 spinner	lib/features/groups/screens/manage_group_screen.dart	2
