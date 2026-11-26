@@ -134,7 +134,7 @@ class _FakeFirestore implements FirebaseFirestore {
 class _FakeConnectivity implements Connectivity {
   _FakeConnectivity({required this.online});
 
-  final bool online;
+  bool online;
 
   @override
   Future<List<ConnectivityResult>> checkConnectivity() async => [
@@ -149,10 +149,12 @@ class _FakeConnectivity implements Connectivity {
 // replaces only the remote reads, the first pull fails like a slow first sign-in
 class _FlakySyncService extends SyncService {
   _FlakySyncService(FirebaseFirestore firestore, {required bool online})
-    : super(
-        firestore: firestore,
-        connectivity: _FakeConnectivity(online: online),
-      );
+    : this._with(firestore, _FakeConnectivity(online: online));
+
+  _FlakySyncService._with(FirebaseFirestore firestore, this.connectivity)
+    : super(firestore: firestore, connectivity: connectivity);
+
+  final _FakeConnectivity connectivity;
 
   var pullFails = true;
   Object? startFails;
@@ -238,11 +240,16 @@ void main() {
     firestore = _FakeFirestore();
   });
 
-  AuthController signIn(String uid, SyncService sync) {
+  AuthController signIn(
+    String uid,
+    SyncService sync, {
+    Duration bootstrapLimit = const Duration(seconds: 15),
+  }) {
     final controller = AuthController(
       auth: auth,
       firestore: firestore,
       codeApi: FakeAuthCodeApi(),
+      bootstrapLimit: bootstrapLimit,
     )..attachSyncService(sync);
     auth.users.add(_FakeUser(uid));
     return controller;
@@ -270,6 +277,27 @@ void main() {
     expect(controller.preparationFailed, isTrue);
 
     sync.pullFails = false;
+    unawaited(controller.retryPreparation());
+    await _until(
+      () => controller.isSyncReady || controller.lastPreparationError != null,
+    );
+
+    expect(controller.lastPreparationError, isNull);
+    expect(controller.isSyncReady, isTrue);
+  });
+
+  test('retry recovers a first sign-in that started offline', () async {
+    final sync = _FlakySyncService(firestore, online: false)..pullFails = false;
+    final controller = signIn(
+      'started-offline',
+      sync,
+      bootstrapLimit: const Duration(milliseconds: 200),
+    );
+    await _until(() => controller.lastPreparationError != null);
+    expect(controller.preparationFailed, isTrue);
+
+    // the network came up without a connectivity event
+    sync.connectivity.online = true;
     unawaited(controller.retryPreparation());
     await _until(
       () => controller.isSyncReady || controller.lastPreparationError != null,
