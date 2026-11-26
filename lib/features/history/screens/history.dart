@@ -203,13 +203,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          AppLocalizations.of(context)!.history,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: Theme.of(context).colorScheme.primary,
-          ),
-        ),
+        title: Text(AppLocalizations.of(context)!.history),
         actions: [
           IconButton(
             tooltip: AppLocalizations.of(context)!.addTime,

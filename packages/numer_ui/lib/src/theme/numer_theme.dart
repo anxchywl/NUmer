@@ -72,13 +72,17 @@ abstract final class NumerTheme {
 
   static AppBarTheme _appBarTheme(ThemeData base) {
     final scheme = base.colorScheme;
+    // sizes are only merged in by Theme.of, which this style never passes through
+    final title = base.typography.englishLike.titleLarge!.merge(
+      base.textTheme.titleLarge,
+    );
     return AppBarTheme(
       centerTitle: false,
       backgroundColor: scheme.surface,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
-      titleTextStyle: base.textTheme.titleLarge!.copyWith(
+      titleTextStyle: title.copyWith(
         fontWeight: FontWeight.w700,
         color: scheme.primary,
       ),

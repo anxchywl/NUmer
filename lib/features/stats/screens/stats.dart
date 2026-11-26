@@ -276,16 +276,7 @@ class _StatsScreenState extends State<StatsScreen> {
   }
 
   Widget _appBar(BuildContext context) {
-    final theme = Theme.of(context);
-    return SliverAppBar(
-      title: Text(
-        AppLocalizations.of(context)!.statistics,
-        style: theme.textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.bold,
-          color: theme.colorScheme.primary,
-        ),
-      ),
-    );
+    return SliverAppBar(title: Text(AppLocalizations.of(context)!.statistics));
   }
 
   Widget _daySection(Future<PiePayload> pieFuture) {
