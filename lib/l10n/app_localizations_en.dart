@@ -668,6 +668,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createGroup => 'Create group';
 
   @override
+  String get createGroupTitle => 'Create a group';
+
+  @override
   String get joinGroup => 'Join group';
 
   @override

@@ -38,7 +38,9 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Create a Group')),
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context)!.createGroupTitle),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(

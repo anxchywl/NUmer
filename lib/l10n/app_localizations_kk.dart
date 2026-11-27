@@ -668,6 +668,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get createGroup => 'Топ құру';
 
   @override
+  String get createGroupTitle => 'Топ құру';
+
+  @override
   String get joinGroup => 'Топқа қосылу';
 
   @override
