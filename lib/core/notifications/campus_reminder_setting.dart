@@ -23,6 +23,8 @@ class CampusReminderSetting extends ChangeNotifier {
 
   static String _key(String uid) => 'notifications_campus_v1_$uid';
 
+  static String _telegramKey(String uid) => 'events_telegram_v1_$uid';
+
   static String _openingKey(String uid) => 'clavis_opening_v1_$uid';
 
   bool isOn(String uid) => _prefs.getBool(_key(uid)) ?? true;
@@ -31,11 +33,26 @@ class CampusReminderSetting extends ChangeNotifier {
     await _prefs.setBool(_key(uid), on);
     notifyListeners();
     if (on) {
-      await _remindAgain?.call(uid, () => isOn(uid));
+      await _remindAgain?.call(uid, () => remindsOfEvents(uid));
       return;
     }
     await _upcoming.cancelRemindersForModules(uid, const {'clavis', 'events'});
     await setPianoOpening(uid, false);
+  }
+
+  bool remindsOfEvents(String uid) =>
+      isOn(uid) && !(_prefs.getBool(_telegramKey(uid)) ?? false);
+
+  // the bot reminds of events instead, the events server keeps the choice
+  Future<void> leaveEventsToTelegram(String uid, bool isLeft) async {
+    if ((_prefs.getBool(_telegramKey(uid)) ?? false) == isLeft) return;
+    if (isLeft) {
+      await _prefs.setBool(_telegramKey(uid), true);
+      await _upcoming.cancelRemindersForModules(uid, const {'events'});
+      return;
+    }
+    await _prefs.remove(_telegramKey(uid));
+    if (isOn(uid)) await _remindAgain?.call(uid, () => remindsOfEvents(uid));
   }
 
   bool isPianoOpeningOn(String uid) =>

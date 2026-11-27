@@ -56,7 +56,8 @@ class _EventsModuleBodyState extends State<EventsModuleBody> {
     final reminders = _reminders ??= UpcomingEventsReminders(
       uid: uid,
       isAccountCurrent: () => session.isCurrent(uid),
-      remindersOn: () => setting.isOn(uid),
+      remindersOn: () => setting.remindsOfEvents(uid),
+      onTelegramReminding: (isOn) => setting.leaveEventsToTelegram(uid, isOn),
       store: _store,
       l10n: l10n,
     );
