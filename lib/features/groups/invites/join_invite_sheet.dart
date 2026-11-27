@@ -143,7 +143,7 @@ class _JoinInviteSheetState extends State<JoinInviteSheet> {
     final group = _group;
     if (group != null) return _invited(l10n, group);
     return switch (_failure) {
-      null => const SizedBox(height: 160, child: NumerSkeleton(rows: 2)),
+      null => const _InvitedSkeleton(),
       InviteGone() => _message(
         l10n.inviteGone,
         l10n.inviteGoneNote,
@@ -222,4 +222,29 @@ class _JoinInviteSheetState extends State<JoinInviteSheet> {
       ],
     );
   }
+}
+
+class _InvitedSkeleton extends StatelessWidget {
+  const _InvitedSkeleton();
+
+  @override
+  Widget build(BuildContext context) => NumerSkeletonShape(
+    child: Column(
+      children: [
+        NumerSkeletonLine(context.text.figure, width: 200),
+        const SizedBox(height: NumerSpace.xs),
+        NumerSkeletonLine(context.text.label, width: 144),
+        const SizedBox(height: NumerSpace.lg),
+        NumerSkeletonLine(context.text.item, width: 176),
+        const SizedBox(height: NumerSpace.xxl),
+        const NumerSkeletonBox(
+          width: double.infinity,
+          height: groupButtonHeight,
+          radius: NumerRadius.full,
+        ),
+        const SizedBox(height: NumerSpace.md),
+        NumerSkeletonLine(context.text.label, width: 224),
+      ],
+    ),
+  );
 }

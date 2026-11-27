@@ -436,6 +436,8 @@ Future<FakeAuth> pumpGroups(
   String? font,
   String uid = 'me',
   FakeInvites? invites,
+  PublicProfileSource? profileSource,
+  bool isSettled = true,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -455,7 +457,7 @@ Future<FakeAuth> pumpGroups(
         ChangeNotifierProvider<AuthController>.value(value: auth),
         Provider<GroupService>.value(value: groups),
         Provider<GroupInvites>.value(value: invites ?? FakeInvites()),
-        Provider<PublicProfileSource>.value(value: profiles()),
+        Provider<PublicProfileSource>.value(value: profileSource ?? profiles()),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -477,7 +479,7 @@ Future<FakeAuth> pumpGroups(
       ),
     ),
   );
-  await settle(tester);
+  if (isSettled) await settle(tester);
   return auth;
 }
 
@@ -490,3 +492,11 @@ Future<void> settle(WidgetTester tester) async {
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
+
+// a page that opens a sheet
+Widget opener(void Function(BuildContext context) open) => Scaffold(
+  body: Builder(
+    builder: (context) =>
+        TextButton(onPressed: () => open(context), child: const Text('open')),
+  ),
+);

@@ -5,7 +5,7 @@ import '../tokens/numer_space.dart';
 import '../tokens/numer_text.dart';
 import '../tokens/numer_tile_text.dart';
 
-const _height = 56.0;
+const numerSwitchRowHeight = 56.0;
 
 class NumerSwitchRow extends StatelessWidget {
   const NumerSwitchRow({
@@ -31,7 +31,7 @@ class NumerSwitchRow extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: () => _set(!isOn),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: _height),
+        constraints: const BoxConstraints(minHeight: numerSwitchRowHeight),
         child: Row(
           spacing: NumerSpace.md,
           children: [

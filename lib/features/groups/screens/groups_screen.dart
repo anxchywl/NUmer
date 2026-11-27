@@ -11,10 +11,9 @@ import '../data/group_service.dart';
 import '../models/group.dart';
 import '../widgets/group_arrival.dart';
 import '../widgets/group_section.dart';
+import '../widgets/group_skeleton.dart';
 import '../widgets/groups_status_view.dart';
 import '../widgets/no_group.dart';
-
-const _sidePadding = 18.0;
 
 class GroupsScreen extends StatefulWidget {
   const GroupsScreen({super.key});
@@ -138,7 +137,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
   Widget _section(Widget child, {Key? key}) => SliverToBoxAdapter(
     key: key,
     child: Padding(
-      padding: const EdgeInsets.only(top: NumerSpace.sm, bottom: 20),
+      padding: groupSectionPadding.copyWith(left: 0, right: 0),
       child: child,
     ),
   );
@@ -150,7 +149,9 @@ class _GroupsScreenState extends State<GroupsScreen> {
       builder: (context, snapshot, retry) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (snapshot.data case final group?)
+          if (snapshot.connectionState == ConnectionState.waiting)
+            const GroupTitleSkeleton()
+          else if (snapshot.data case final group?)
             Row(
               children: [
                 Expanded(
@@ -190,7 +191,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
       for (final sliver in slivers)
         SliverPadding(
           key: sliver.key,
-          padding: const EdgeInsets.symmetric(horizontal: _sidePadding),
+          padding: EdgeInsets.symmetric(horizontal: groupSectionPadding.left),
           sliver: sliver,
         ),
       if (hasClearance)

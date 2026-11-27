@@ -5,6 +5,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/pop_in.dart';
 
 const _target = 48.0;
+const groupButtonHeight = 52.0;
 const _check = 24.0;
 
 // the button of the groups pages, a spinner takes the place of its words
@@ -57,7 +58,10 @@ class GroupButton extends StatelessWidget {
           widthFactor: 1,
           heightFactor: 1,
           child: Container(
-            constraints: const BoxConstraints(minWidth: 112, minHeight: 52),
+            constraints: const BoxConstraints(
+              minWidth: 112,
+              minHeight: groupButtonHeight,
+            ),
             decoration: BoxDecoration(
               color: isTonal ? null : fill,
               borderRadius: BorderRadius.circular(NumerRadius.full),

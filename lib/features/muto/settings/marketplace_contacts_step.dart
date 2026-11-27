@@ -6,8 +6,8 @@ import 'package:numer_app/l10n/app_localizations.dart';
 
 const _rowHeight = 52.0;
 
-// the room of both fields, the sheet does not jump when they arrive
-const _loadingHeight = 132.0;
+// the room of both fields
+const _failedHeight = 132.0;
 
 class MarketplaceContactsStep extends StatelessWidget {
   const MarketplaceContactsStep({
@@ -45,7 +45,13 @@ class MarketplaceContactsStep extends StatelessWidget {
       builder: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _contacts(context, l10n),
+          NumerStepMorph(
+            hasSize: false,
+            child: KeyedSubtree(
+              key: ValueKey((draft == null, failure == null)),
+              child: _contacts(context, l10n),
+            ),
+          ),
           NumerFocusFold(
             hidden: focus.hidesChrome,
             animateSize: false,
@@ -86,17 +92,16 @@ class MarketplaceContactsStep extends StatelessWidget {
     final draft = this.draft;
     final failure = this.failure;
     if (draft == null) {
+      if (failure == null) return const ContactFieldsSkeleton();
       return ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: _loadingHeight),
-        child: failure == null
-            ? const NumerSkeleton(rows: 2, twoLine: false)
-            : NumerErrorState(
-                message: failure is NetworkFailure
-                    ? l10n.codeOffline
-                    : l10n.mutoContactsLoadFailed,
-                retryLabel: l10n.retry,
-                onRetry: onRetry,
-              ),
+        constraints: const BoxConstraints(minHeight: _failedHeight),
+        child: NumerErrorState(
+          message: failure is NetworkFailure
+              ? l10n.codeOffline
+              : l10n.mutoContactsLoadFailed,
+          retryLabel: l10n.retry,
+          onRetry: onRetry,
+        ),
       );
     }
     return Column(

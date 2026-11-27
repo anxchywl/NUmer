@@ -20,6 +20,7 @@ const _searchDelay = Duration(milliseconds: 300);
 
 // as high as its groups, at most this much of the screen
 const _maxShare = 0.5;
+const _waitingRows = 3;
 
 Future<void> showFindGroupSheet(BuildContext context) =>
     showNumerFormSheet<void>(context, builder: (_) => const FindGroupSheet());
@@ -175,7 +176,11 @@ class _FindGroupSheetState extends State<FindGroupSheet> {
           ),
         ),
       const SizedBox(height: NumerSpace.sm),
-      StreamBuilder<List<Group>>(stream: _groups, builder: _found),
+      StreamBuilder<List<Group>>(
+        stream: _groups,
+        builder: (context, found) =>
+            NumerStepMorph(hasSize: false, child: _found(context, found)),
+      ),
     ],
   );
 
@@ -189,7 +194,13 @@ class _FindGroupSheetState extends State<FindGroupSheet> {
       );
     }
     final found = snapshot.data;
-    if (found == null) return const NumerSkeleton();
+    if (found == null) {
+      return NumerSkeletonShape(
+        child: Column(
+          children: List.filled(_waitingRows, const PublicGroupRowSkeleton()),
+        ),
+      );
+    }
     if (found.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: NumerSpace.xxl),

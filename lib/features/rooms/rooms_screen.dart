@@ -188,14 +188,16 @@ class _RoomsScreenState extends State<RoomsScreen> {
   ) {
     switch (schedule.kindOf(day)) {
       case CampusDayKind.exams:
-        return [RoomsPlain(l10n.roomsExams)];
+        return [NumerPending(child: RoomsPlain(l10n.roomsExams))];
       case CampusDayKind.off:
         final next = schedule.nextClassDay(day);
         return [
-          RoomsPlain(
-            next == null
-                ? l10n.roomsNoClasses
-                : l10n.roomsNoClassesUntil(dayText(context, next)),
+          NumerPending(
+            child: RoomsPlain(
+              next == null
+                  ? l10n.roomsNoClasses
+                  : l10n.roomsNoClassesUntil(dayText(context, next)),
+            ),
           ),
         ];
       case CampusDayKind.classes:

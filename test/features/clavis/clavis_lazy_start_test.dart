@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
@@ -257,5 +259,21 @@ void main() {
 
     expect(find.byType(PianoRoomFeature), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the room keeps its page while the clock is on its way', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    await _pumpBody(tester, (_, _, _) => SampleRemote(clockGate: gate.future));
+    expect(find.byType(PianoRoomWaiting), findsOneWidget);
+    final hour = tester.getRect(find.text('09:00'));
+    gate.complete();
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(PianoRoomWaiting), findsNothing);
+    expect(tester.getRect(find.text('09:00')), hour);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
   });
 }

@@ -6,6 +6,7 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/spring_size.dart';
 
 import '../data/group_service.dart';
 import '../data/public_profile_source.dart';
@@ -64,6 +65,7 @@ class _UserSubjectsBottomSheetState extends State<UserSubjectsBottomSheet> {
   late MemberSubjectStats? _stats = widget.stored;
   late bool _isUpdating;
   PublicProfile? _profile;
+  bool _hasProfile = false;
 
   @override
   void initState() {
@@ -94,7 +96,10 @@ class _UserSubjectsBottomSheetState extends State<UserSubjectsBottomSheet> {
         // the source retries, so the sheet keeps what it shows meanwhile
         .handleError((Object _) {}, test: (e) => e is FirebaseException)
         .listen((profile) {
-          if (profile != null) setState(() => _profile = profile);
+          setState(() {
+            _hasProfile = true;
+            _profile = profile ?? _profile;
+          });
         });
   }
 
@@ -134,13 +139,16 @@ class _UserSubjectsBottomSheetState extends State<UserSubjectsBottomSheet> {
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(18, 20, 18, NumerSpace.md),
-                  child: MemberProfile(
-                    member: widget.member,
-                    profile: _profile,
+                  child: SpringSize(
+                    child: MemberProfile(
+                      member: widget.member,
+                      profile: _profile,
+                      isLoading: !_hasProfile,
+                    ),
                   ),
                 ),
                 Divider(height: 1, thickness: 1, color: scheme.outlineVariant),
-                _courses(context),
+                NumerStepMorph(child: _courses(context)),
               ],
             ),
           ),
@@ -154,7 +162,7 @@ class _UserSubjectsBottomSheetState extends State<UserSubjectsBottomSheet> {
     final hasCourses = stats?.subjectStats.values.any((s) => s.seconds > 0);
     if (hasCourses ?? false) return MemberCourses(stats: stats!);
     // an empty first answer only says that the phone knows nothing yet
-    if (_isUpdating) return const NumerSkeleton();
+    if (_isUpdating) return const MemberCoursesSkeleton();
     return NumerEmptyState(
       message: AppLocalizations.of(context)!.noDataAvailable,
     );

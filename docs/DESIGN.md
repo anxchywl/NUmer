@@ -899,14 +899,31 @@ Every screen that loads data ships all four states. A widget test covers each.
 
 | State | Rule |
 |---|---|
-| Loading | Show cached content if any exists. Otherwise show nothing for the first 300 ms, then `NumerSkeleton`. Never a full-screen or centred spinner. The start of the app is the exception, [section 7.3](#73-launch) |
+| Loading | Show cached content if any exists. Otherwise show nothing for the first 300 ms, then a skeleton with the shape of the content. Never a full-screen or centred spinner. The start of the app is the exception, [section 7.3](#73-launch) |
 | Empty | One plain sentence in `body`, `onSurfaceVariant`, centred, 32 below the header, plus one action (a text or primary button). No illustration, no large icon |
 | Error | One sentence that names what failed, and "Retry". Same layout as empty |
 | Offline | Keep showing what is cached and keep local actions working. Say it once, in `meta` text, not in a banner that pushes content |
 
-`NumerSkeleton`: static boxes in `onSurface` at alpha 0.08, radius `sm`, laid out like the
-real rows (a title line 16 high at 60% width, a meta line 12 high at 35% width, the same row
-height). No shimmer, no pulse, no gradient.
+A skeleton stands exactly where the content will: the same paddings, row heights, number of
+lines, circles, photo ratio, radii and grid columns, so nothing moves when the content takes its
+place. Static boxes in `onSurface` at alpha 0.08. No shimmer, no pulse, no gradient.
+
+| Part | Use |
+|---|---|
+| `NumerSkeletonShape` | Around the whole shape. It takes its full room from the first frame, shows its boxes after 300 ms with one short fade, and hides them from screen readers. When a wait has several steps on one page, the next step goes on without a blink |
+| `NumerSkeletonLine` | One line of text. It takes the style of that text, so it is as high as the text at every text size |
+| `NumerSkeletonBox` | A picture, a button or, with `.circle`, an avatar |
+| `NumerSkeletonField`, `NumerSkeletonSwitch` | A filled field of a form, as high as its lines, and a `NumerSwitchRow` |
+| `NumerSkeleton` | Plain rows of a title line (16 high, 60% width) and a meta line (12 high, 35% width), for a list of `NumerRow` only |
+
+- The shape is a widget beside the content it stands for, and takes its sizes from the same constants.
+- Words that are known before the load, such as a title, a period switch or a label, are shown and not
+  drawn as boxes.
+- The content fades in over the shape: `NumerStepMorph` in a box or a sheet, `NumerSliverSwap` in a
+  list. Reduced motion swaps them at once.
+- A list whose length is known draws that many rows. Otherwise it draws what fills a screen, never more
+  than eight.
+- Data that is read from the phone needs no skeleton.
 
 Do not show an empty state while loading. Do not show a skeleton for a load that finishes
 within 300 ms.

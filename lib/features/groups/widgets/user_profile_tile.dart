@@ -13,6 +13,8 @@ import 'manage/member_menu.dart';
 const _labelRoom = 120.0;
 const _minHeight = 64.0;
 const _arrow = 20.0;
+const _avatar = 48.0;
+const _gap = 14.0;
 
 // a tile that follows the public profile of a member
 class UserProfileTile extends StatefulWidget {
@@ -55,8 +57,15 @@ class _UserProfileTileState extends State<UserProfileTile>
     super.build(context);
     return StreamBuilder<PublicProfile?>(
       stream: _profile,
-      builder: (context, snapshot) =>
-          _tile(context, snapshot.hasError ? null : snapshot.data),
+      builder: (context, snapshot) => NumerStepMorph(
+        hasSize: false,
+        child: KeyedSubtree(
+          key: ValueKey(snapshot.connectionState == ConnectionState.waiting),
+          child: snapshot.connectionState == ConnectionState.waiting
+              ? MemberTileSkeleton(label: widget.label)
+              : _tile(context, snapshot.hasError ? null : snapshot.data),
+        ),
+      ),
     );
   }
 
@@ -80,9 +89,9 @@ class _UserProfileTileState extends State<UserProfileTile>
               avatarIndex: profile?.avatarIndex,
               avatarColorValue: profile?.avatarColorValue,
               avatarImageBase64: profile?.avatarImageBase64,
-              size: 48,
+              size: _avatar,
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: _gap),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -122,4 +131,42 @@ class _UserProfileTileState extends State<UserProfileTile>
       ),
     );
   }
+}
+
+// a member whose profile is still on its way, the role is known before
+class MemberTileSkeleton extends StatelessWidget {
+  const MemberTileSkeleton({super.key, this.label});
+
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: _minHeight),
+    child: Row(
+      children: [
+        Expanded(
+          child: NumerSkeletonShape(
+            child: Row(
+              children: [
+                const NumerSkeletonBox.circle(_avatar),
+                const SizedBox(width: _gap),
+                Expanded(
+                  child: Column(
+                    children: [
+                      NumerSkeletonLine(context.text.itemStrong, share: 0.5),
+                      NumerSkeletonLine(context.text.label, share: 0.7),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (label case final label?) ...[
+          const SizedBox(width: NumerSpace.sm),
+          Text(label, style: context.text.label),
+        ],
+      ],
+    ),
+  );
 }

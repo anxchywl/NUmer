@@ -8,6 +8,9 @@ import '../models/group_statistics.dart';
 
 const _dot = 12.0;
 const _barHeight = 4.0;
+const _padding = EdgeInsets.symmetric(horizontal: 18);
+const _totalPadding = EdgeInsets.only(top: NumerSpace.xl, bottom: 8);
+const _waitingCourses = 3;
 
 class MemberCourses extends StatelessWidget {
   const MemberCourses({super.key, required this.stats});
@@ -22,13 +25,13 @@ class MemberCourses extends StatelessWidget {
       ...stats.subjectStats.values.where((course) => course.seconds > 0),
     ]..sort((a, b) => b.seconds.compareTo(a.seconds));
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
+      padding: _padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: NumerSpace.lg,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: NumerSpace.xl, bottom: 8),
+            padding: _totalPadding,
             child: Text(
               '${l10n.total}: ${formatDuration(l10n, stats.totalSeconds)}',
               textAlign: TextAlign.center,
@@ -100,5 +103,44 @@ class MemberCourses extends StatelessWidget {
         ),
       ),
     ),
+  );
+}
+
+class MemberCoursesSkeleton extends StatelessWidget {
+  const MemberCoursesSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) => NumerSkeletonShape(
+    child: Padding(
+      padding: _padding,
+      child: Column(
+        spacing: NumerSpace.lg,
+        children: [
+          Padding(
+            padding: _totalPadding,
+            child: NumerSkeletonLine(context.text.itemStrong, width: 112),
+          ),
+          for (var i = 0; i < _waitingCourses; i++) _course(context),
+        ],
+      ),
+    ),
+  );
+
+  Widget _course(BuildContext context) => Row(
+    children: [
+      const NumerSkeletonBox.circle(_dot),
+      const SizedBox(width: NumerSpace.md),
+      Expanded(
+        child: Column(
+          spacing: NumerSpace.xs,
+          children: [
+            NumerSkeletonLine(context.text.itemStrong, share: 0.6),
+            const NumerSkeletonBox(width: double.infinity, height: _barHeight),
+          ],
+        ),
+      ),
+      const SizedBox(width: NumerSpace.md),
+      NumerSkeletonLine(context.text.itemStrong, width: 48),
+    ],
   );
 }
