@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/features/home/study_duration.dart';
+import 'package:numer_app/shared/duration_format.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 void main() {
@@ -13,7 +13,7 @@ void main() {
 
       expect([
         for (final seconds in [0, 45 * 60 + 59, 3600, 80 * 60])
-          formatStudyDuration(l10n, seconds),
+          formatDuration(l10n, seconds),
       ], expected);
     });
   }

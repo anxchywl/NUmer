@@ -14,13 +14,32 @@ class _FakeAppState extends ChangeNotifier implements AppState {
   List<Course> courses = [_course('a', 'Algebra'), _course('b', 'Biology')];
 
   @override
-  HomeSummaryRange get homeSummaryRange => HomeSummaryRange.off;
+  HomeSummaryRange homeSummaryRange = HomeSummaryRange.off;
 
   @override
-  ProgressView get progressView => ProgressView.off;
+  ProgressView progressView = ProgressView.off;
+
+  double? goalHours;
+  int studiedSeconds = 0;
 
   @override
-  double? goalHoursForCourse(String id) => null;
+  double? goalHoursForCourse(String id) => goalHours;
+
+  @override
+  int todaySecondsFor(String id) => studiedSeconds;
+
+  @override
+  String homeSummaryLabel(BuildContext context) => 'Studied today';
+
+  @override
+  (DateTime, DateTime) homeSummaryBoundsNow() =>
+      (DateTime(2026), DateTime(2026, 1, 2));
+
+  @override
+  Future<Map<String, int>> secondsByCourseBetween(
+    DateTime start,
+    DateTime end,
+  ) async => {'a': studiedSeconds};
 
   @override
   Future<void> reorderCourses(int oldIndex, int newIndex) async {
@@ -144,4 +163,23 @@ void main() {
 
     expect(state.reorders, [(0, 2)]);
   });
+
+  for (final (seconds, studied) in [(0, '0 min'), (4800, '1 h 20 min')]) {
+    testWidgets('a row writes $seconds studied seconds as $studied', (
+      tester,
+    ) async {
+      final state = _FakeAppState()
+        ..courses = [_course('a', 'Algebra')]
+        ..homeSummaryRange = HomeSummaryRange.today
+        ..progressView = ProgressView.day
+        ..goalHours = 14
+        ..studiedSeconds = seconds;
+
+      await _pumpList(tester, state);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Studied today: $studied'), findsOneWidget);
+      expect(find.text('Daily: $studied / 2 h'), findsOneWidget);
+    });
+  }
 }

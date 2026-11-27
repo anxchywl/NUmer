@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/duration_format.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import '../course.dart';
@@ -156,7 +157,8 @@ class CourseListSliver extends StatelessWidget {
       builder: (context, snap) {
         final secs = snap.data?[c.id] ?? 0;
         final label = state.homeSummaryLabel(context);
-        return Text('$label: ${formatHms(secs)}');
+        final duration = formatDuration(AppLocalizations.of(context)!, secs);
+        return Text('$label: $duration');
       },
     );
   }
@@ -213,15 +215,14 @@ class CourseListSliver extends StatelessWidget {
     final labelPrefix = state.progressView == ProgressView.day
         ? AppLocalizations.of(context)!.dailyGoal
         : AppLocalizations.of(context)!.weeklyGoal;
-    final targetHoursLabel = state.progressView == ProgressView.day
-        ? (weeklyHoursGoal / 7).toStringAsFixed(1)
-        : weeklyHoursGoal.toStringAsFixed(1);
+    final l10n = AppLocalizations.of(context)!;
 
     return _progressBar(
       context,
       progress: progress,
       label:
-          '$labelPrefix: ${formatHms(elapsed)} / $targetHoursLabel${AppLocalizations.of(context)!.hUnit}',
+          '$labelPrefix: ${formatDuration(l10n, elapsed)} / '
+          '${formatDuration(l10n, targetSecs)}',
     );
   }
 
@@ -247,12 +248,7 @@ class CourseListSliver extends StatelessWidget {
             },
           ),
           const SizedBox(height: 4),
-          Text(
-            label,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: Colors.grey),
-          ),
+          Text(label, style: context.text.meta),
         ],
       ),
     );
