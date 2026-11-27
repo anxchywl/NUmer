@@ -556,7 +556,8 @@
   "habitsTabProgress": "Прогресс",
   "habitsTabList": "Мои привычки",
   "habitsPleaseSignIn": "Пожалуйста, войдите",
-  "habitsEmptyToday": "На сегодня ничего нет. Ура!",
+  "habitsEmptyToday": "На сегодня ничего не запланировано.",
+  "habitsEmptyDay": "На этот день ничего не запланировано.",
   "habitsListError": "Ошибка: {error}",
   "@habitsListError": {
     "placeholders": {
@@ -565,7 +566,7 @@
       }
     }
   },
-  "habitsEmptyListTitle": "Пока нет привычек",
+  "habitsEmptyListTitle": "Пока нет привычек.",
   "habitsAddHabit": "Добавить привычку",
   "habitsEmptyListCta": "Создать первую",
   "habitRequirementMarkDone": "Отметить выполненным",

@@ -146,8 +146,6 @@ color_literal	lib/features/habits/widgets/habit_week_day.dart	1
 text_literal	lib/features/habits/widgets/habit_week_day.dart	2
 weight	lib/features/habits/widgets/habit_week_strip.dart	1
 text_literal	lib/features/habits/widgets/habits_date_picker.dart	4
-color_literal	lib/features/habits/widgets/habits_list_tab.dart	1
-text_literal	lib/features/habits/widgets/habits_list_tab.dart	2
 shadow	lib/features/habits/widgets/today_habit_item.dart	1
 color_literal	lib/features/habits/widgets/today_habit_item.dart	1
 text_literal	lib/features/habits/widgets/today_habit_item.dart	3

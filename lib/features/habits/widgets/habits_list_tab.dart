@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_ui/numer_ui.dart';
 
 import '../models/habit.dart';
 import 'habit_list_item.dart';
 import 'habits_clearances.dart';
+import 'habits_empty_sliver.dart';
 
 class HabitsListSliver extends StatelessWidget {
   const HabitsListSliver({
@@ -39,30 +41,14 @@ class HabitsListSliver extends StatelessWidget {
     }
 
     // Use existing data even during loading - prevents flicker
-    final habits = snapshot.data ?? [];
+    final habits = snapshot.data;
 
-    if (habits.isEmpty) return _buildEmpty(context);
+    if (habits == null) {
+      return const SliverToBoxAdapter(child: NumerSkeleton());
+    }
+    if (habits.isEmpty) return HabitsEmptySliver.noHabits(onCreate: onCreate);
 
     return _buildList(context, _applyOptimisticOrder(habits));
-  }
-
-  Widget _buildEmpty(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return SliverFillRemaining(
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              l10n.habitsEmptyListTitle,
-              style: const TextStyle(fontSize: 18, color: Colors.grey),
-            ),
-            const SizedBox(height: 8),
-            FilledButton(onPressed: onCreate, child: Text(l10n.habitsAddHabit)),
-          ],
-        ),
-      ),
-    );
   }
 
   List<Habit> _applyOptimisticOrder(List<Habit> habits) {
