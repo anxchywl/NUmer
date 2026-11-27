@@ -9,12 +9,14 @@ class ModuleFlag {
     required this.rollout,
     required this.allow,
     required this.minBuild,
+    this.baseUrl,
   });
 
   final bool enabled;
   final int rollout;
   final List<String> allow;
   final int minBuild;
+  final Uri? baseUrl;
 
   // missing fields fail closed, a wrong type drops the whole entry
   static ModuleFlag? _tryParse(Object? raw) {
@@ -30,7 +32,16 @@ class ModuleFlag {
       rollout: rollout.clamp(0, 100),
       allow: List.unmodifiable(allow.whereType<String>()),
       minBuild: minBuild,
+      baseUrl: _httpsUrl(raw['baseUrl']),
     );
+  }
+
+  // a bad address only turns the backend off, the entry itself stays
+  static Uri? _httpsUrl(Object? raw) {
+    if (raw is! String) return null;
+    final uri = Uri.tryParse(raw);
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) return null;
+    return uri;
   }
 
   Map<String, dynamic> toJson() => {
@@ -38,6 +49,7 @@ class ModuleFlag {
     'rollout': rollout,
     'allow': allow,
     'minBuild': minBuild,
+    'baseUrl': baseUrl?.toString(),
   };
 }
 

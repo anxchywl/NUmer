@@ -34,6 +34,8 @@ class AppConfigService extends ChangeNotifier {
   bool isModuleVisible(String id, String uid) =>
       _config.isModuleVisible(id, uid: uid, build: _build);
 
+  Uri? moduleBaseUrl(String id) => _config.modules[id]?.baseUrl;
+
   Future<void> refresh({bool force = false}) async {
     final refreshedAt = _refreshedAt;
     if (!force &&

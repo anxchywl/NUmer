@@ -80,6 +80,41 @@ void main() {
     expect(delete.callableCalls, 1);
   });
 
+  testWidgets('a sign out that closes every screen pops nothing more', (
+    tester,
+  ) async {
+    final navigator = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: navigator,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showDeleteAccountSheet(
+              context,
+              onDelete: (_) async {
+                navigator.currentState!.popUntil((route) => route.isFirst);
+                return null;
+              },
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'right');
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DeleteAccountSheet), findsNothing);
+    expect(find.text('open'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('cancel closes the sheet without deleting', (tester) async {
     final delete = _FakeDelete('right');
     final results = await _open(tester, delete);

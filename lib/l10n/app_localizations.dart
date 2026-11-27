@@ -4455,6 +4455,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open link'**
   String get newsOpenLink;
+
+  /// No description provided for @moduleGradusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'GPA'**
+  String get moduleGradusTitle;
+
+  /// No description provided for @moduleGradusSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Grades and GPA by semester'**
+  String get moduleGradusSubtitle;
 }
 
 class _AppLocalizationsDelegate

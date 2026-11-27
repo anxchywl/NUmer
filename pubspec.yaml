@@ -16,6 +16,11 @@ dependencies:
     sdk: flutter
   numer_ui:
     path: packages/numer_ui
+  gradus_feature:
+    git:
+      url: https://github.com/anxchywl/Gradus.git
+      path: gradus_feature
+      ref: v0.2.1
   intl: ^0.20.2
 
   # state & UI
@@ -60,6 +65,8 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.4
 
 dependency_overrides:
+  numer_ui:
+    path: packages/numer_ui
   path_provider_foundation: 2.4.1
 
 flutter:

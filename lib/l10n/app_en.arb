@@ -1216,5 +1216,7 @@
   },
   "newsSourceNumer": "NUmer",
   "newsKindEvent": "Event",
-  "newsOpenLink": "Open link"
+  "newsOpenLink": "Open link",
+  "moduleGradusTitle": "GPA",
+  "moduleGradusSubtitle": "Grades and GPA by semester"
 }
