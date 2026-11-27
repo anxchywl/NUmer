@@ -1499,10 +1499,6 @@
   "moduleMutoTitle": "Маркетплейс",
   "moduleMutoSubtitle": "Студенттер арасында сату және сатып алу",
   "moduleMenu": "Тағы",
-  "eventsLinkTelegram": "Telegram-ды байланыстыру",
-  "eventsTelegramLinked": "Telegram байланыстырылды.",
-  "eventsTelegramNotLinked": "Telegram әлі байланыстырылмаған.",
-  "eventsTelegramFailed": "Telegram ашылмады. Қайталап көріңіз.",
   "eventsReminderBody": "{title} сағат {time}-да басталады.",
   "eventsReminderBodyTomorrow": "{title} ертең сағат {time}-да басталады.",
   "@eventsReminderBody": {

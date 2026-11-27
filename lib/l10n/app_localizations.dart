@@ -4342,30 +4342,6 @@ abstract class AppLocalizations {
   /// **'More'**
   String get moduleMenu;
 
-  /// No description provided for @eventsLinkTelegram.
-  ///
-  /// In en, this message translates to:
-  /// **'Link Telegram'**
-  String get eventsLinkTelegram;
-
-  /// No description provided for @eventsTelegramLinked.
-  ///
-  /// In en, this message translates to:
-  /// **'Telegram is linked.'**
-  String get eventsTelegramLinked;
-
-  /// No description provided for @eventsTelegramNotLinked.
-  ///
-  /// In en, this message translates to:
-  /// **'Telegram is not linked yet.'**
-  String get eventsTelegramNotLinked;
-
-  /// No description provided for @eventsTelegramFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not open Telegram. Try again.'**
-  String get eventsTelegramFailed;
-
   /// No description provided for @eventsReminderBody.
   ///
   /// In en, this message translates to:

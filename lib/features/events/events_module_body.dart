@@ -10,7 +10,6 @@ import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'events_reminders.dart';
-import 'events_telegram_link.dart';
 
 class EventsModuleBody extends StatefulWidget {
   const EventsModuleBody({super.key, this.initialEventToken});
@@ -74,7 +73,6 @@ class _EventsModuleBodyState extends State<EventsModuleBody> {
       reminders: _reminders,
       initialEventToken: widget.initialEventToken,
       openLink: openOutside,
-      accountAction: const EventsTelegramLink(),
     );
   }
 }

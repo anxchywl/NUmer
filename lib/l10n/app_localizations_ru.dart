@@ -2559,19 +2559,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get moduleMenu => 'Ещё';
 
   @override
-  String get eventsLinkTelegram => 'Привязать Telegram';
-
-  @override
-  String get eventsTelegramLinked => 'Telegram привязан.';
-
-  @override
-  String get eventsTelegramNotLinked => 'Telegram пока не привязан.';
-
-  @override
-  String get eventsTelegramFailed =>
-      'Не удалось открыть Telegram. Попробуйте снова.';
-
-  @override
   String eventsReminderBody(String title, String time) {
     return '$title начинается в $time.';
   }
