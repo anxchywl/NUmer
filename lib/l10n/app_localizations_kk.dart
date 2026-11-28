@@ -274,6 +274,24 @@ class AppLocalizationsKk extends AppLocalizations {
       'Маркетплейстегі хабарландырулар, фортепиано бөлмесінің брондары және Іс-шаралардағы өтінімдер';
 
   @override
+  String get deleteAccountFinalTitle => 'Соңғы растау';
+
+  @override
+  String get deleteAccountTypePrompt => 'Жоюды растау үшін теріңіз:';
+
+  @override
+  String get deleteAccountPhrase => 'Есептік жазбамды шынымен жойғым келеді';
+
+  @override
+  String get deleteAccountPhraseHint => 'Жоғарыдағы тіркесті теріңіз';
+
+  @override
+  String get deleteAccountPhraseMismatch => 'Тіркес сәйкес келмейді';
+
+  @override
+  String get deleteAccountForever => 'Біржола жою';
+
+  @override
   String get deletingAccount => 'Есептік жазба жойылуда...';
 
   @override
@@ -1279,9 +1297,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get weekGoalLabel => 'Апталық';
-
-  @override
-  String get on => 'қосулы';
 
   @override
   String get off => 'Өшірулі';

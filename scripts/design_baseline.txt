@@ -21,8 +21,6 @@ color_literal	lib/features/account/widgets/accent_color_picker.dart	17
 text_literal	lib/features/account/widgets/accent_color_picker.dart	2
 color_literal	lib/features/account/widgets/profile_avatar_picker.dart	3
 shadow	lib/features/account/widgets/profile_setup_dialog.dart	1
-color_literal	lib/features/account/widgets/settings/settings_delete_confirm.dart	1
-alert	lib/features/account/widgets/settings/settings_delete_confirm.dart	1
 text_literal	lib/features/account/widgets/settings/settings_segment.dart	2
 color_literal	lib/features/account/widgets/universal_avatar.dart	2
 print	lib/features/auth/data/auth_service.dart	3
