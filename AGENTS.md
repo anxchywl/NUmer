@@ -91,7 +91,8 @@ files. Small features (`ai_analysis`, `campus`, `study`) stay flat.
 
 Current features: `auth`, `account`, `habits`, `groups`, `courses`,
 `sessions` (timer), `stats`, `history`, `ai_analysis` (paused, coming-soon screen
-only), `home` (the today screen), `study` and `campus` (tab roots), `news`, and
+only), `home` (the today screen), `study` and `campus` (tab roots), `news`, `gradus`
+(the GPA module host), and
 `connections` (built but intentionally hidden — see the marker in `lib/app/shell/shell_tabs.dart`).
 `account` also owns `ShellHeader`, the tab root header whose avatar opens Settings.
 
@@ -166,10 +167,11 @@ A module is a row on the Study or Campus root that opens a pushed screen. The co
    ([flags](file:///Users/anx/numer_app/docs/INFRASTRUCTURE.md#remote-flags-and-minimum-build)).
    The Campus tab appears by itself once a campus module is visible. Modules never add tabs.
 4. Keep `builder` lazy and return a `NumerModuleScaffold`; `openModule` pushes it above the
-   tab bar.
+   tab bar. The app closes it, with every other pushed screen, when the account changes.
 5. Do no work at startup: no network call, storage read or controller before the module opens.
-6. Take tokens only through `ModuleSession` (`core/identity/`): `idToken` for requests and
-   `handleSessionExpired` when the backend rejects one.
+6. Take tokens only through `ModuleSession` (`core/identity/`), bound to the account the
+   module opened for: `idTokenFor(uid)` for requests and `renewFor(uid)` when the backend
+   rejects one. Both refuse once another account is signed in.
 7. Home opens nothing inside a module yet: `shell_tabs.dart` passes `openNoUpcomingItem` for
    Upcoming rows and declines news events. A module that writes to `UpcomingStore` or shows
    events replaces those hooks.
