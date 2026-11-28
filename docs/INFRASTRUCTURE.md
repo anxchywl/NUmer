@@ -461,7 +461,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | Path | Access | Contents |
 |------|--------|----------|
 | `groups/{groupId}` | signed in reads a public group, otherwise members and admins; the creator creates and deletes; admins edit unless `adminsEdit` is false; only the creator changes `adminsEdit`, `membersInvite` and `nudges`; the count moves by one; `name` 1 to 60 characters, `description` at most 500, `visibility` `public` or `private`; the server replaces blocked words ([group text filter](#group-text-filter)) | group metadata |
-| `groups/{groupId}/members` | members and admins read, any signed-in user for a public group; users add themselves (installed versions only, see below); the creator changes roles; nobody removes the creator, who leaves through `leaveGroup` | membership and role |
+| `groups/{groupId}/members` | members and admins read, any signed-in user for a public group; users add themselves (installed versions only, see below); the creator changes roles; admins remove members, only the creator removes an admin, and nobody removes the creator, who leaves through `leaveGroup` | membership and role |
 | `groups/{groupId}/invites` | no client reads or writes; admins may still delete through the group-wide delete | invites, unused |
 | `groups/{groupId}/secrets` | admins; a new `joinCode` is 8 to 64 letters and digits, an older shorter one may be saved unchanged | join code of versions before 2.0.0 |
 | `groups/{groupId}/aggregates` | members read, any signed-in user for a public group; server writes; admins and the member delete | member statistics |
@@ -483,7 +483,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `users/{userId}/stats` | owner | statistics |
 | `users/{userId}/meta` | owner | metadata |
 | `users/{userId}/fcmTokens` | owner | push tokens; the document id and its `token` field are the token, which stays only under the user who wrote it last, and sign-out deletes it |
-| `users/{userId}/groupMemberships` | owner reads and creates; owner updates, the group creator only `role` of a member; owner or admin deletes | the user's groups |
+| `users/{userId}/groupMemberships` | owner reads and creates; owner updates, the group creator only `role` of a member; the owner deletes, and whoever may remove the member from the group | the user's groups |
 | `users/{userId}/nudgeCooldowns` | owner | nudge cooldowns |
 | `users/{userId}/habits` | owner | habits |
 | `users/{userId}/habits/{habitId}/history` | owner | habit history |

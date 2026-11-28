@@ -153,6 +153,14 @@ service cloud.firestore {
       );
     }
 
+    // an admin removes members, another admin only the owner does
+    function mayRemoveFromGroup(groupId, memberId) {
+      let member = /databases/$(database)/documents/groups/$(groupId)/members/$(memberId);
+      return isGroupAdmin(groupId) && memberId != groupData(groupId).createdBy && (
+        isGroupCreator(groupId) || !exists(member) || get(member).data.get('role', 'member') != 'admin'
+      );
+    }
+
     function isCreatingGroupAsOwner(groupId) {
       return isSignedIn() &&
              !exists(/databases/$(database)/documents/groups/$(groupId)) &&
@@ -234,7 +242,7 @@ service cloud.firestore {
         // an owner leaves through leaveGroup, which hands the group on
         allow delete: if isSignedIn() && (
           (memberId == request.auth.uid && !isGroupCreator(groupId))
-          || (isGroupAdmin(groupId) && memberId != groupData(groupId).createdBy)
+          || mayRemoveFromGroup(groupId, memberId)
         );
       }
 
@@ -376,7 +384,7 @@ service cloud.firestore {
         )
       );
       allow delete: if request.auth != null && (
-        request.auth.uid == userId || isGroupAdmin(groupId) ||
+        request.auth.uid == userId || mayRemoveFromGroup(groupId, userId) ||
         get(/databases/$(database)/documents/groups/$(groupId)).data.createdBy == request.auth.uid
       );
     }
