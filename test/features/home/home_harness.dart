@@ -47,7 +47,7 @@ class HomeHarness {
     });
     final prefs = await SharedPreferences.getInstance();
     lastCourse = LastCourseStore(prefs);
-    upcoming = UpcomingStore(prefs);
+    upcoming = UpcomingStore(prefs, cancelNotification: (_) async {});
     await tester.pumpWidget(
       MultiProvider(
         providers: [
@@ -77,6 +77,7 @@ class HomeHarness {
           home: HomeScreen(
             onOpenStudy: () => studyOpened++,
             onOpenHabits: () => habitsOpened++,
+            openableModules: const {'clavis'},
             openUpcoming: (_, item) {
               upcomingOpened.add(item);
               return true;

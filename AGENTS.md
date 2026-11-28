@@ -92,7 +92,7 @@ files. Small features (`ai_analysis`, `campus`, `study`) stay flat.
 Current features: `auth`, `account`, `habits`, `groups`, `courses`,
 `sessions` (timer), `stats`, `history`, `ai_analysis` (paused, coming-soon screen
 only), `home` (the today screen), `study` and `campus` (tab roots), `news`, `gradus`
-(the GPA module host), and
+(the GPA module host), `clavis` (the piano room module host), and
 `connections` (built but intentionally hidden — see the marker in `lib/app/shell/shell_tabs.dart`).
 `account` also owns `ShellHeader`, the tab root header whose avatar opens Settings.
 
@@ -162,7 +162,8 @@ A module is a row on the Study or Campus root that opens a pushed screen. The co
 1. Create the host folder `lib/features/<module>/` with its barrel.
 2. Add one `ModuleDescriptor` to `lib/app/modules/module_registry.dart`: `id`, `title` and
    `subtitle` (read from the localizations), `icon`, `section` (`study` or `campus`),
-   `flagId` and `builder`. Registry order is row order.
+   `flagId` and `builder`. Set `needsBaseUrl` for a module that cannot work without a
+   backend, so it stays hidden until its address is set. Registry order is row order.
 3. Gate it with `modules.<flagId>` in `config/app`
    ([flags](file:///Users/anx/numer_app/docs/INFRASTRUCTURE.md#remote-flags-and-minimum-build)).
    The Campus tab appears by itself once a campus module is visible. Modules never add tabs.
@@ -172,9 +173,13 @@ A module is a row on the Study or Campus root that opens a pushed screen. The co
 6. Take tokens only through `ModuleSession` (`core/identity/`), bound to the account the
    module opened for: `idTokenFor(uid)` for requests and `renewFor(uid)` when the backend
    rejects one. Both refuse once another account is signed in.
-7. Home opens nothing inside a module yet: `shell_tabs.dart` passes `openNoUpcomingItem` for
-   Upcoming rows and declines news events. A module that writes to `UpcomingStore` or shows
-   events replaces those hooks.
+7. A Home "Upcoming" row opens the visible module whose `id` is the item's `moduleId`,
+   and does not look tappable without one. A
+   module writes its items to `UpcomingStore` and schedules each reminder under
+   `UpcomingStore.notificationIdOf(item.id)`, which `remove` and `clear` cancel. It writes
+   nothing once another account is signed in (`ModuleSession.isCurrent`), including from
+   callbacks that arrive after the module closed. News events are still declined in
+   `shell_tabs.dart`; a module that shows events replaces that hook.
 
 ---
 

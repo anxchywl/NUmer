@@ -1,14 +1,14 @@
 import 'dart:io';
 
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
-import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/storage.dart';
-import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
+
+import '../../support/module_fakes.dart';
+
+export '../../support/module_fakes.dart' show FakeAuthController;
 
 // opens a fresh store for u1 around every test
 void useGradusStorage() {
@@ -34,9 +34,14 @@ void useGradusStorage() {
   tearDownAll(() => directory.delete(recursive: true));
 }
 
-class FakeGradusState extends ChangeNotifier implements AppState {
+class FakeGradusState extends FakeAppState {
+  List<Course> _courses = [];
+
   @override
-  List<Course> courses = [];
+  List<Course> get courses => _courses;
+
+  @override
+  set courses(List<Course> value) => _courses = value;
 
   final List<Course> added = [];
   final List<Course> updated = [];
@@ -60,44 +65,4 @@ class FakeGradusState extends ChangeNotifier implements AppState {
     courses = [for (final c in courses) c.id == course.id ? course : c];
     await Storage.saveCourses(courses);
   }
-
-  @override
-  String? get profileName => null;
-
-  @override
-  int? get profileAvatarIndex => null;
-
-  @override
-  int? get profileAvatarColorValue => null;
-
-  @override
-  Map<String, bool> get timerRunning => const {};
-
-  @override
-  Map<String, bool> get stopwatchRunning => const {};
-
-  @override
-  Map<String, bool> get pomodoroRunning => const {};
-
-  @override
-  Map<String, bool> get pomodoroPaused => const {};
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _FakeUser implements User {
-  @override
-  String get uid => 'u1';
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class FakeAuthController extends ChangeNotifier implements AuthController {
-  @override
-  User? get currentUser => _FakeUser();
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

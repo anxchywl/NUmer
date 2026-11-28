@@ -33,6 +33,20 @@ void main() {
     uid = 'a';
   });
 
+  test('only the signed in account is current', () {
+    final bound = session(_Tokens(() async => 'x'));
+
+    expect(bound.isCurrent('a'), isTrue);
+    expect(bound.isCurrent('b'), isFalse);
+
+    uid = 'b';
+    expect(bound.isCurrent('a'), isFalse);
+    expect(bound.isCurrent('b'), isTrue);
+
+    uid = null;
+    expect(bound.isCurrent('b'), isFalse);
+  });
+
   group('a token bound to an account', () {
     final switched = throwsA(isA<SignedOutException>());
 
