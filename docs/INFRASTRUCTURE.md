@@ -422,7 +422,7 @@ command: `default` in `.firebaserc` is production, so `npm run deploy` in `funct
 `-- --project <project id>`.
 
 The backfills run from `functions/` after `npm run build`, with
-`GOOGLE_APPLICATION_CREDENTIALS` set. Run each with `--dry-run` first; both are safe to repeat.
+`GOOGLE_APPLICATION_CREDENTIALS` set. Run each with `--dry-run` first; all are safe to repeat.
 
 ```bash
 GCLOUD_PROJECT=numer-60744 FORCE_BACKFILL=1 node scripts/backfill_group_index.js --dry-run
@@ -430,6 +430,12 @@ GCLOUD_PROJECT=numer-60744 FORCE_BACKFILL=1 node scripts/backfill_group_index.js
 
 ```bash
 GCLOUD_PROJECT=numer-60744 FORCE_BACKFILL=1 node scripts/backfill_public_profiles.js --dry-run
+```
+
+After `onGroupWrite` and the indexes are deployed ([group search](#group-search)):
+
+```bash
+GCLOUD_PROJECT=numer-60744 FORCE_BACKFILL=1 node scripts/backfill_group_search.js --dry-run
 ```
 
 TTL policies are set in the Firestore console, not by a deploy: `nudgeLimits.expiresAt`,
@@ -460,7 +466,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 
 | Path | Access | Contents |
 |------|--------|----------|
-| `groups/{groupId}` | signed in reads a public group, otherwise members and admins; the creator creates and deletes; admins edit unless `adminsEdit` is false; only the creator changes `adminsEdit`, `membersInvite` and `nudges`; the count moves by one; `name` 1 to 60 characters, `description` at most 500, `visibility` `public` or `private`; the server replaces blocked words ([group text filter](#group-text-filter)) | group metadata |
+| `groups/{groupId}` | signed in reads a public group, otherwise members and admins; the creator creates and deletes; admins edit unless `adminsEdit` is false; only the creator changes `adminsEdit`, `membersInvite` and `nudges`; the count moves by one; `name` 1 to 60 characters, `description` at most 500, `visibility` `public` or `private`; the server replaces blocked words ([group text filter](#group-text-filter)) and alone writes `searchTerms` ([group search](#group-search)) | group metadata |
 | `groups/{groupId}/members` | members and admins read, any signed-in user for a public group; users add themselves (installed versions only, see below); the creator changes roles; admins remove members, only the creator removes an admin, and nobody removes the creator, who leaves through `leaveGroup` | membership and role |
 | `groups/{groupId}/invites` | no client reads or writes; admins may still delete through the group-wide delete | invites, unused |
 | `groups/{groupId}/secrets` | admins; a new `joinCode` is 8 to 64 letters and digits, an older shorter one may be saved unchanged | join code of versions before 2.0.0 |
@@ -562,7 +568,7 @@ user, except the three password reset ones.
 | `onCourseWrite` | write of a course | `aggregates` | recompute when visibility, name, colour or deletion changes | `AGG_INCREMENTAL`, `AGG_SHADOW_PERCENT` |
 | `onGroupMemberDelete` | delete of a member | `groups` | clean up membership associations | none |
 | `onGroupMemberWrite` | create or delete of a member, retried | `groups` | maintain `groupIndex` | none |
-| `onGroupWrite` | write of a group, retried | `groups` | replace a name or description that has a blocked word ([group text filter](#group-text-filter)); close the private links of a group that becomes public | `GROUP_BLOCKED_WORDS` |
+| `onGroupWrite` | write of a group, retried | `groups` | replace a name or description that has a blocked word ([group text filter](#group-text-filter)); close the private links of a group that becomes public; keep `searchTerms` in step with the name ([group search](#group-search)) | `GROUP_BLOCKED_WORDS` |
 | `deleteGroupCallable` | callable | `groups` | delete a group with its members and aggregates | App Check list |
 | `leaveGroup` | callable | `groups` | remove the caller; an owner's group goes to a random admin, else a random member, whose account is not being deleted, and is deleted when there is none | App Check list |
 | `makeGroupOwner` | callable | `groups` | the owner gives the group to another member whose account is not being deleted, and stays an admin | App Check list |
@@ -702,6 +708,15 @@ state without these fields and the next new instance reads the courses again, so
 `functions/scripts/delete_course_breakdowns.js` (owner command; `GCLOUD_PROJECT` required, it
 only counts without `--apply`), so readers fall back to the empty case and a course hidden after
 the rollback does not stay visible to co-members.
+
+### Group search
+
+`onGroupWrite` keeps `searchTerms` on every group: the lower-case beginnings of its name from each
+word on, at most 24 characters long, with punctuation read as a gap. The app asks for public groups
+whose `searchTerms` contain what was typed, which needs the index on `visibility`, `searchTerms` and
+`name`. It also asks by the start of the name, as versions before it do, so groups without the field
+are still found and a missing index only narrows the result. `backfill_group_search.js` gives the
+field to groups nobody has written since.
 
 ### Group text filter
 

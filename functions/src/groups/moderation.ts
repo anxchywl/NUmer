@@ -4,6 +4,7 @@ import { db } from '../shared/admin';
 import { isStaleEvent } from '../shared/event_age';
 import { openToPublic } from './invite_store';
 import { hasBlockedWord, loadBlockedWords } from './blocked_words';
+import { hasSearchTerms, syncSearchTerms } from './search_terms';
 
 // read at load time so that an invalid list fails the deploy
 const blockedWords = loadBlockedWords(process.env.GROUP_BLOCKED_WORDS);
@@ -51,10 +52,13 @@ export const onGroupWrite = functions
     if (!after) return;
     const becamePublic = change.before.data()?.visibility === 'private' && after.visibility === 'public';
     const isBlocked = blockedFields(after).length > 0;
-    if (!becamePublic && !isBlocked) return;
+    const isUnsearchable = !isBlocked && !hasSearchTerms(after);
+    if (!becamePublic && !isBlocked && !isUnsearchable) return;
     if (isStaleEvent(context, 'onGroupWrite')) return;
     const { groupId } = context.params;
     if (becamePublic) await openToPublic(groupId, Date.parse(context.timestamp));
+    // a replaced name writes the group again and gets its words then
+    if (isUnsearchable) await syncSearchTerms(groupId);
     if (!isBlocked) return;
     const replaced = await replaceBlockedText(db.collection('groups').doc(groupId), change.before.data());
     if (replaced.length === 0) return;
