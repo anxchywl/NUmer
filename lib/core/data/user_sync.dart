@@ -60,6 +60,7 @@ Map<String, dynamic> userToRemote(
     'onboardingCompleted': doc.onboardingCompleted,
     'bootstrapVersion': doc.bootstrapVersion,
     'allowNudges': doc.allowNudges,
+    'language': doc.language,
     'termsVersion': doc.termsVersion,
     'termsAcceptedAt': _timestampOrNull(doc.termsAcceptedAtMs),
     // the device clock is not proof, the server records when the acceptance arrived
@@ -111,6 +112,7 @@ const _userPayloadKeys = {
   'onboardingCompleted',
   'bootstrapVersion',
   'allowNudges',
+  'language',
   'termsVersion',
   'termsAcceptedAt',
   'termsAcceptedServerAt',
@@ -155,8 +157,8 @@ bool _changed(String key, Object? value, Map<String, String> base) =>
     key != 'uid' &&
     (value is FieldValue || base[key] != _fingerprint(value));
 
-// the server sets the stamp and an image goes only with a chosen index, so neither is cleared here
-const _neverCleared = {..._imageKeys, 'termsAcceptedServerAt'};
+// the server sets the stamp, an image goes only with a chosen index and another phone may know the language
+const _neverCleared = {..._imageKeys, 'termsAcceptedServerAt', 'language'};
 
 // only the fields edited here since the last sync, so edits from another device survive
 Map<String, dynamic> changedUserFields(
