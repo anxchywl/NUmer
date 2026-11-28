@@ -28,8 +28,10 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>NUmer uses the camera when you take a picture for an event or a listing.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>NUmer opens your photo library only when you pick a file from it.</string>
+	<string>NUmer uses your photos when you add a picture to an event or a listing.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UIBackgroundModes</key>
