@@ -1221,5 +1221,23 @@
         "type": "String"
       }
     }
+  },
+  "moduleEventsTitle": "Іс-шаралар",
+  "moduleEventsSubtitle": "Кампустағы іс-шаралар",
+  "moduleMenu": "Тағы",
+  "eventsLinkTelegram": "Telegram-ды байланыстыру",
+  "eventsTelegramLinked": "Telegram байланыстырылды.",
+  "eventsTelegramNotLinked": "Telegram әлі байланыстырылмаған.",
+  "eventsTelegramFailed": "Telegram ашылмады. Қайталап көріңіз.",
+  "eventsReminderBody": "{title} сағат {time}-да басталады.",
+  "@eventsReminderBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

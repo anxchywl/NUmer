@@ -28,7 +28,9 @@ class ModuleSession {
     };
   }
 
-  bool isCurrent(String accountId) => _currentUid() == accountId;
+  String? get currentUid => _currentUid();
+
+  bool isCurrent(String accountId) => currentUid == accountId;
 
   // true means the account has a fresh token and the request is worth repeating
   Future<bool> renewFor(String accountId) async {

@@ -2442,4 +2442,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String clavisReminderBody(String time) {
     return 'Your piano room booking starts at $time.';
   }
+
+  @override
+  String get moduleEventsTitle => 'Events';
+
+  @override
+  String get moduleEventsSubtitle => 'Events on campus';
+
+  @override
+  String get moduleMenu => 'More';
+
+  @override
+  String get eventsLinkTelegram => 'Link Telegram';
+
+  @override
+  String get eventsTelegramLinked => 'Telegram is linked.';
+
+  @override
+  String get eventsTelegramNotLinked => 'Telegram is not linked yet.';
+
+  @override
+  String get eventsTelegramFailed => 'Could not open Telegram. Try again.';
+
+  @override
+  String eventsReminderBody(String title, String time) {
+    return '$title starts at $time.';
+  }
 }

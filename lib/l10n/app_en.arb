@@ -1228,5 +1228,23 @@
         "type": "String"
       }
     }
+  },
+  "moduleEventsTitle": "Events",
+  "moduleEventsSubtitle": "Events on campus",
+  "moduleMenu": "More",
+  "eventsLinkTelegram": "Link Telegram",
+  "eventsTelegramLinked": "Telegram is linked.",
+  "eventsTelegramNotLinked": "Telegram is not linked yet.",
+  "eventsTelegramFailed": "Could not open Telegram. Try again.",
+  "eventsReminderBody": "{title} starts at {time}.",
+  "@eventsReminderBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }
