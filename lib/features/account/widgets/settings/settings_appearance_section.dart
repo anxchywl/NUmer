@@ -7,8 +7,9 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/sheet_focus.dart';
 
 import '../accent_color_picker.dart';
-import 'settings_heading.dart';
 import 'settings_segment.dart';
+
+const double _accentDotSize = 10;
 
 class SettingsAppearanceSection extends StatelessWidget {
   const SettingsAppearanceSection({super.key});
@@ -16,15 +17,19 @@ class SettingsAppearanceSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SettingsHeading(l10n.appearance),
-        const SizedBox(height: 12),
-        _themeSelector(context),
-        const SizedBox(height: 16),
-        _accentCard(context),
-      ],
+    return NumerSection(
+      title: l10n.appearance,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: NumerSpace.lg),
+            child: _themeSelector(context),
+          ),
+          const SizedBox(height: NumerSpace.md),
+          NumerBlock(children: [_accentRow(context)]),
+        ],
+      ),
     );
   }
 
@@ -54,29 +59,22 @@ class SettingsAppearanceSection extends StatelessWidget {
     );
   }
 
-  Widget _accentCard(BuildContext context) {
+  Widget _accentRow(BuildContext context) {
     final state = context.watch<AppState>();
     final l10n = AppLocalizations.of(context)!;
-    return SettingsCard(
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        leading: Container(
-          width: 24,
-          height: 24,
-          decoration: BoxDecoration(
-            color: state.accentColor,
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outline,
-              width: 1,
-            ),
-          ),
+    return NumerRow(
+      leading: Container(
+        width: _accentDotSize,
+        height: _accentDotSize,
+        decoration: BoxDecoration(
+          color: state.accentColor,
+          shape: BoxShape.circle,
         ),
-        title: Text(l10n.accentColor),
-        subtitle: Text(l10n.accentColorDescription),
-        trailing: const Icon(Icons.chevron_right_rounded),
-        onTap: () => _showAccentSheet(context, state),
       ),
+      title: l10n.accentColor,
+      subtitle: l10n.accentColorDescription,
+      showChevron: true,
+      onTap: () => _showAccentSheet(context, state),
     );
   }
 

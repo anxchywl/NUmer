@@ -7,7 +7,6 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import '../profile_form.dart';
-import 'settings_heading.dart';
 
 class SettingsProfileSection extends StatelessWidget {
   const SettingsProfileSection({super.key});
@@ -17,25 +16,21 @@ class SettingsProfileSection extends StatelessWidget {
     final state = context.watch<AppState>();
     final auth = context.watch<AuthController>();
     final l10n = AppLocalizations.of(context)!;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SettingsHeading(l10n.profile),
-        const SizedBox(height: 12),
-        auth.isProfileReady && state.isLoaded
-            ? SettingsCard(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: _form(context, state, auth),
-                ),
-              )
-            : const Card(child: NumerSkeleton()),
-      ],
+    return NumerSection(
+      title: l10n.profile,
+      child: auth.isProfileReady && state.isLoaded
+          ? Padding(
+              padding: const EdgeInsets.symmetric(horizontal: NumerSpace.lg),
+              child: _form(context, state, auth),
+            )
+          : const NumerSkeleton(),
     );
   }
 
   Widget _form(BuildContext context, AppState state, AuthController auth) {
     return ProfileForm(
+      // the identity row above already shows the avatar and name
+      showPreview: false,
       initialName: state.profileName ?? '',
       initialMajor: state.major,
       initialContact: state.profileContact,

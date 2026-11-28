@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
-import 'settings_heading.dart';
 import 'settings_segment.dart';
 
 class SettingsLanguageSection extends StatelessWidget {
@@ -16,14 +16,19 @@ class SettingsLanguageSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SettingsHeading(l10n.language),
-        const SizedBox(height: 12),
-        _languageSelector(context),
-        const SizedBox(height: 32),
-        SettingsHeading(l10n.weekStartsOn),
-        const SizedBox(height: 12),
-        _weekStartSelector(context),
+        _section(l10n.language, _languageSelector(context)),
+        _section(l10n.weekStartsOn, _weekStartSelector(context)),
       ],
+    );
+  }
+
+  Widget _section(String title, Widget selector) {
+    return NumerSection(
+      title: title,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: NumerSpace.lg),
+        child: selector,
+      ),
     );
   }
 
