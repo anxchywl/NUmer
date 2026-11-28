@@ -5,6 +5,7 @@ import { clock } from '../shared/clock';
 import { deletionMarkerRef } from '../shared/user_writes';
 import { assertId } from '../shared/validation';
 import { addMember, membershipRef, refuseDeleted } from './add_member';
+import { runJoin } from './contention';
 import { countJoin, joinCounterRef } from './join_limit';
 
 export const joinPublicGroup = functions.https.onCall(async (data, context) => {
@@ -17,7 +18,7 @@ export const joinPublicGroup = functions.https.onCall(async (data, context) => {
   const uid = context.auth.uid;
   const now = clock.now();
 
-  await db.runTransaction(async (txn) => {
+  await runJoin(async (txn) => {
     const [group, membership, counter, marker] = await txn.getAll(
       db.collection('groups').doc(groupId),
       membershipRef(uid, groupId),

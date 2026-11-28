@@ -18,6 +18,7 @@ import {
   tokenPattern,
   writeInvite,
 } from './invite_store';
+import { runJoin } from './contention';
 import { countJoin, joinCounterRef } from './join_limit';
 
 export const missesPerDay = 30;
@@ -136,7 +137,7 @@ export const joinByInvite = functions.https.onCall(async (data, context) => {
   await assertFewMisses(uid);
   const now = clock.now();
 
-  const groupId = await db.runTransaction(async (txn) => {
+  const groupId = await runJoin(async (txn) => {
     const invite = await txn.get(inviteRef(token));
     if (!invite.exists) return undefined;
     const id = invite.data()?.groupId as string;
