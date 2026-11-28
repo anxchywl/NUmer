@@ -49,16 +49,12 @@ bool routeNotification(
     showTab(_sectionTab(id, registry));
     return true;
   }
-  final token = payload.args['eventToken'];
-  final top = _topRoute(navigator);
-  // events opened on another event, or on none, still has to show this one
-  final shown =
-      top?.name == payload.route &&
-      (token == null || token.isEmpty || top?.arguments == token);
-  if (shown) return true;
+  final token = payload.args['eventToken'] ?? '';
+  // the pop-up of an event may be closed again, so an event always opens anew
+  if (token.isEmpty && _topRoute(navigator)?.name == payload.route) return true;
 
   navigator.popUntil((route) => route.isFirst);
-  final isEvent = module.id == eventsModule.id && (token ?? '').isNotEmpty;
+  final isEvent = module.id == eventsModule.id && token.isNotEmpty;
   open(context, module, item: isEvent ? token : null);
   return true;
 }

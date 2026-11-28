@@ -856,6 +856,11 @@ A change reaches a client on its next token refresh. Removing a role also revoke
 refresh tokens, but an ID token issued earlier keeps the role for up to 1 hour in a module
 backend that gives `numer_identity` no `revocation_check`.
 
+The Events bot has no token to read, so its backend remembers for 14 days that a linked user holds
+`events:admin`. It renews that when they open Events and forgets it at their next request without
+the role, or when they unlink. Someone who lost the role and never opens Events can decide in the bot
+until those days pass; the Events database column `users.moderates_until` ends it at once.
+
 `setUserRoles` logs each call to `roleAudit`, which clients cannot access and which expires
 after a year ([audit retention](#audit-retention)). The entry is written
 after the claims change, so a failed write leaves that change unlogged, and the script writes no

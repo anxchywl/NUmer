@@ -10,7 +10,6 @@ import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'events_reminders.dart';
-import 'events_telegram_link.dart';
 
 class EventsModuleBody extends StatefulWidget {
   const EventsModuleBody({super.key, this.initialEventToken});
@@ -56,7 +55,8 @@ class _EventsModuleBodyState extends State<EventsModuleBody> {
     final reminders = _reminders ??= UpcomingEventsReminders(
       uid: uid,
       isAccountCurrent: () => session.isCurrent(uid),
-      remindersOn: () => setting.isOn(uid),
+      remindersOn: () => setting.remindsOfEvents(uid),
+      onTelegramReminding: (isOn) => setting.leaveEventsToTelegram(uid, isOn),
       store: _store,
       l10n: l10n,
     );
@@ -73,7 +73,6 @@ class _EventsModuleBodyState extends State<EventsModuleBody> {
       reminders: _reminders,
       initialEventToken: widget.initialEventToken,
       openLink: openOutside,
-      accountAction: const EventsTelegramLink(),
     );
   }
 }

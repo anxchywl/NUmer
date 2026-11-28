@@ -265,7 +265,8 @@ co-members can read sessions and courses.
   it verifies ID tokens with `backend/numer_identity/` and provisions users by issuer and
   subject, never by email.
 - Module roles are only the `numer_roles` claim ([roles](docs/INFRASTRUCTURE.md#roles)).
-  Backends compute them per request and do not store them.
+  Backends compute them per request and do not store them. The one exception is Events: Telegram
+  has no token, so it keeps for 14 days that a linked user moderates and their bot shows requests.
 - App Check: the app activates it in release builds. The email code callables enforce it by
   default, other callables only when listed in `APPCHECK_ENFORCED`. Module backends do not
   check it.

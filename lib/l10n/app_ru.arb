@@ -1437,10 +1437,6 @@
   "moduleMutoTitle": "Маркетплейс",
   "moduleMutoSubtitle": "Покупка и продажа между студентами",
   "moduleMenu": "Ещё",
-  "eventsLinkTelegram": "Привязать Telegram",
-  "eventsTelegramLinked": "Telegram привязан.",
-  "eventsTelegramNotLinked": "Telegram пока не привязан.",
-  "eventsTelegramFailed": "Не удалось открыть Telegram. Попробуйте снова.",
   "eventsReminderBody": "{title} начинается в {time}.",
   "eventsReminderBodyTomorrow": "{title} начинается завтра в {time}.",
   "@eventsReminderBody": {

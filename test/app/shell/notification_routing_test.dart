@@ -217,6 +217,7 @@ void main() {
   for (final (name, open) in <(String, Map<String, String>)>[
     ('events without an event', {}),
     ('another event', {'eventToken': 'concert'}),
+    ('the same event, its pop-up may be closed,', {'eventToken': 'open_day'}),
   ]) {
     testWidgets('an event tap replaces $name on top', (tester) async {
       await pumpShell(tester);
@@ -232,17 +233,6 @@ void main() {
       expect(navigator().canPop(), isFalse);
     });
   }
-
-  testWidgets('a tap for the event on top pushes nothing', (tester) async {
-    await pumpShell(tester);
-    route('/module/events', {'eventToken': 'open_day'});
-    await tester.pumpAndSettle();
-
-    route('/module/events', {'eventToken': 'open_day'});
-    await tester.pumpAndSettle();
-
-    expect(routes.names, ['/', '/module/events']);
-  });
 
   testWidgets('an unknown route does nothing', (tester) async {
     await pumpShell(tester);

@@ -250,15 +250,19 @@ Shown when switched on for you.
 - Answer "I'm going" in the details of an event: it appears in Upcoming and under the Going
   filter in the header, which keeps past events for a year. While campus reminders are on, such
   an event reminds three times with a local notification: at 18:00 the evening before, at 9:00 that morning when the start is two hours
-  away or more, and an hour before. Times already past are left out. The answers stay on
-  this device.
+  away or more, and an hour before. Times already past are left out. The answers are one list with
+  the favourites of the Telegram app: they work offline and reach the server with the next connection.
 - Submit an event in three steps and follow it in My events through moderation. An unfinished
   form is kept on the device and can be started over. Your event can be edited and sent again,
   deleted, and an approved one shows its analytics.
 - Holders of the events administrator role also review requests and see analytics.
-- An icon in My events can link the user's Telegram account while it is not linked, so that events, favourites
-  and requests made in the Telegram bot's app show in NUmer. There is no unlink.
-- Favourites of the Telegram app, registration, reviews and friends belong to the Telegram app, not to NUmer.
+- An icon in My events links the user's Telegram account, so that events, the Going list and requests
+  are the same in both. The bot asks once and joins what both sides had. It can be unlinked in NUmer
+  and in the bot.
+- With a linked account the person chooses who reminds of events, NUmer (the default) or Telegram,
+  never both. The bot tells about a moved or cancelled event they go to either way.
+- Moderators with a linked account also get requests in the bot and can decide there.
+- Registration, reviews and friends belong to the Telegram app, not to NUmer.
 
 ### Marketplace — `muto`
 

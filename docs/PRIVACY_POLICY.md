@@ -58,10 +58,11 @@ The campus modules store some more, described in [section 4](#4-campus-modules).
 **The camera and photos** are used only when you add a picture to an event or a listing. NUmer does
 not read your location, contacts, calendar, microphone or browsing.
 
-**Only on your device:** the Upcoming list and its reminders, listing drafts, listings you marked as
-not interesting, recent Marketplace
-searches, which kinds of Marketplace contacts you show (not the contacts), event drafts and saved Events pages. Signing out removes your study data, Upcoming items
-and listing drafts from the device. Changes that were not synced yet wait there for your next
+**Only on your device:** the Upcoming list and the reminders your phone schedules, listing drafts,
+listings you marked as not interesting, recent Marketplace searches, which kinds of Marketplace
+contacts you show (not the contacts), event drafts and saved Events pages. The events you go to are
+also kept by the Events server, see [Events](#events). Signing out removes your study data, Upcoming
+items and listing drafts from the device. Changes that were not synced yet wait there for your next
 sign-in, and saved Events data can remain. A calendar file you export goes wherever you send it.
 
 ## 2. How we use information and on what basis
@@ -113,16 +114,18 @@ database, only a short-lived count of imports for each account.
 ### Events
 
 - **Stored:** account identifier, name, email, the events you submit (texts, date, place, organizer,
-  link, equipment notes, cover image), their status and comments of moderators, favourites and
-  requests.
+  link, equipment notes, cover image), their status and comments of moderators, the events you
+  go to and where their reminders come from. For moderators, that they moderate.
 - **Seen by:** you and the coordinators while a request waits or was rejected. An approved event is
   public, in NUmer and in Telegram. Requests, events and cover images pass through Telegram, where
   coordinators review them.
 - **Telegram link, optional:** if you use the Events bot, you can connect it to your NUmer account.
   Then your Telegram identifier, user name, name, photo and activity there belong to the same Events
   account. If your verified university address already belongs to exactly one Events account, the
-  two are connected when you first open Events. To undo the link, email us, or delete your NUmer
-  account.
+  two are connected when you first open Events. The bot then tells you
+  when an event you go to is moved or cancelled, and reminds you if you choose Telegram for
+  reminders. Friends you added in the Events app in Telegram see the events you go to, unless you
+  hide them there. You can undo the link in Events or in the bot.
 - **Kept:** until you delete your account. Published events stay, see [section
   8](#8-deleting-your-account).
 
@@ -199,8 +202,8 @@ this policy, and we tell you before that happens.
 ## 6. Notifications
 
 Push notifications are used for nudges from your groups. Reminders for sessions, bookings and events
-are scheduled on the device itself. You can switch categories off in Settings, and all of them in
-the settings of your phone. A device you signed out of can still receive a nudge until its token
+are scheduled on the device itself. If you choose Telegram for event reminders, the bot sends them.
+You can switch categories off in Settings, and all of them in the settings of your phone. A device you signed out of can still receive a nudge until its token
 expires.
 
 ## 7. How long we keep information

@@ -36,6 +36,33 @@ void main() {
     route: '/module/$moduleId',
   );
 
+  test('events left to telegram are quiet until they are taken back', () async {
+    final asked = <bool>[];
+    setting = CampusReminderSetting(
+      prefs,
+      upcoming: upcoming,
+      remindAgain: (uid, isOn) async => asked.add(isOn()),
+    );
+    for (final module in ['events', 'clavis']) {
+      await upcoming.put('u1', item('$module:1', module, Duration(hours: 3)));
+    }
+
+    await setting.leaveEventsToTelegram('u1', true);
+    await setting.leaveEventsToTelegram('u1', true);
+    expect(cancelled, UpcomingStore.notificationIdsOf('events:1'));
+    expect(setting.remindsOfEvents('u1'), isFalse);
+    expect(setting.remindsOfEvents('u2'), isTrue);
+
+    // campus reminders off and on again do not bring them back
+    await setting.set('u1', false);
+    await setting.set('u1', true);
+    expect(asked, [false]);
+
+    await setting.leaveEventsToTelegram('u1', false);
+    expect(asked, [false, true]);
+    expect(setting.remindsOfEvents('u1'), isTrue);
+  });
+
   test('campus reminders default to on', () {
     expect(setting.isOn('u1'), isTrue);
   });

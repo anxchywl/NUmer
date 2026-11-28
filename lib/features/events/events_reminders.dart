@@ -25,6 +25,7 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
     required this.remindersOn,
     required this.store,
     required this.l10n,
+    this.onTelegramReminding,
     this.scheduleReminder = Notifs.scheduleOnce,
     this.now = DateTime.now,
   });
@@ -32,6 +33,7 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
   final String uid;
   final bool Function() isAccountCurrent;
   final bool Function() remindersOn;
+  final Future<void> Function(bool isOn)? onTelegramReminding;
   final UpcomingStore store;
   AppLocalizations l10n;
   final DateTime Function() now;
@@ -86,12 +88,21 @@ class UpcomingEventsReminders implements EventsReminders, Listenable {
   Future<void> clear(int eventId) =>
       _change(eventId, () => store.remove(uid, _itemId(eventId)));
 
+  @override
+  Future<void> leaveToTelegram(bool isTelegramReminding) async {
+    if (!isAccountCurrent()) return;
+    await onTelegramReminding?.call(isTelegramReminding);
+  }
+
   // for events set earlier, whose reminders were switched off since
   Future<void> remindAgain() async {
     for (final eventId in kept.keys) {
       await _change(eventId, () async {
         final item = _stored(eventId);
-        if (item != null && !item.isCancelled) await _remind(item);
+        if (item == null || item.isCancelled || !remindersOn()) {
+          return;
+        }
+        await _remind(item);
       });
     }
   }
