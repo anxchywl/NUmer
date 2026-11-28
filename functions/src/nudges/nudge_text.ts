@@ -46,7 +46,7 @@ const phrases: Record<Language, string[]> = {
   ],
 };
 
-const titles: Record<Language, string> = { en: 'Nudge', ru: 'Напоминание', kk: 'Түрту' };
+const titles: Record<Language, string> = { en: 'Nudge', ru: 'Напоминание', kk: 'Ескерту' };
 const nameless: Record<Language, string> = { en: 'Someone', ru: 'Кто-то', kk: 'Біреу' };
 
 export function nudgeLanguage(raw: unknown): Language {

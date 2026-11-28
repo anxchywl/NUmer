@@ -58,7 +58,7 @@ describe('sendNudge delivery', () => {
     const [copy] = await stored('del-a');
     const id = `${copy.notificationId}`;
     expect(storedAtPush).toBe(0);
-    expect(copy).toMatchObject({ status: 'delivered', title: 'Түрту' });
+    expect(copy).toMatchObject({ status: 'delivered', title: 'Ескерту' });
     expect(copy.expiresAt.toMillis()).toBe(now + 7 * 24 * 3600 * 1000);
     expect(messages[0].data).toMatchObject({ notificationId: id, type: 'nudge' });
     expect(messages[0].android?.notification?.tag).toBe(id);

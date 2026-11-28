@@ -48,6 +48,18 @@ void main() {
     expect(ids.single, inInclusiveRange(0, 99999));
   });
 
+  test('the push and the stored copy of a nudge share an id', () async {
+    await receive(
+      const RemoteMessage(
+        notification: RemoteNotification(title: 'Hi', body: 'Study'),
+        data: {'notificationId': '4711'},
+      ),
+    );
+    await showNudge('Hi', 'Study', uid: 'u1', notificationId: 4711, show: show);
+
+    expect(ids, [4711, 4711]);
+  });
+
   test('a push without a title or route uses the fallback title', () async {
     await receive(
       const RemoteMessage(notification: RemoteNotification(body: 'Study')),

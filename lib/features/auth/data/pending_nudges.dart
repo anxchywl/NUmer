@@ -28,7 +28,12 @@ StreamSubscription<QuerySnapshot<Map<String, dynamic>>> listenForPendingNudges(
               final body = data['body'] as String? ?? '';
 
               if (body.isNotEmpty) {
-                showNudge(title, body, uid: uid);
+                showNudge(
+                  title,
+                  body,
+                  uid: uid,
+                  notificationId: data['notificationId'],
+                );
               }
 
               // offline the update is acknowledged late or fails, delivery is shown already
