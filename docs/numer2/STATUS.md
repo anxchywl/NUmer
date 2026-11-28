@@ -4,7 +4,7 @@ Updated 2026-11-28. "Done" means written, independently reviewed, fixed and merg
 `main`. Nothing is live for users until it is deployed (functions, rules, module backends) or
 released (app). Task details are in `PLAN.md`; your own steps are in `USER_ACTIONS.md`.
 
-**Total: 65 done, 4 in progress, 20 to do (89 tasks; P4-05 dropped). Staging deployed 2026-11-27.**
+**Total: 69 done, 1 in progress, 19 to do (89 tasks; P4-05 dropped). Staging deployed 2026-11-27.**
 
 Status: ✅ done, 🔄 in progress, ⏳ to do, ➖ dropped
 
@@ -95,7 +95,7 @@ The new app layout: tabs Home, Habits, Study, Groups, Campus; Settings behind yo
 | ✅ | P3-17 States pass | Confirmations become bottom sheets; loading spinners become quiet placeholders |
 | ✅ | P3-18 Focus mode everywhere | While typing in any sheet, only the field and a Done button stay on screen |
 
-## Phase 4: Module integration (11 of 19; all prompts written)
+## Phase 4: Module integration (15 of 19; all prompts written)
 
 Gradus, Clavis, Events and Muto appear inside NUmer, each behind a feature flag.
 
@@ -108,17 +108,17 @@ Gradus, Clavis, Events and Muto appear inside NUmer, each behind a feature flag.
 | ➖ | P4-05 Gradus import | Dropped: no old Gradus data (O-5) |
 | ✅ | P4-06 Clavis package | Piano room uses NUmer's design and sign-in |
 | ✅ | P4-07 Clavis account events | Piano room deletes data when a NUmer account is deleted |
-| ⏳ | P4-08 Mount Clavis | Piano room in Campus, bookings in Upcoming |
+| 🔄 | P4-08 Mount Clavis | Piano room in Campus, bookings in Upcoming |
 | ✅ | P4-09 Events Telegram link | Link your Telegram account to NUmer for Events |
 | ✅ | P4-10 Events package | Events uses NUmer's design and sign-in |
 | ✅ | P4-16 Events strings | Events speaks English, Russian and Kazakh |
-| 🔄 | P4-17 Events tabs and filters | Events fits inside NUmer: tabs, filter rows, reminders |
-| 🔄 | P4-18 Events account events | Events deletes data when a NUmer account is deleted |
+| ✅ | P4-17 Events tabs and filters | Events fits inside NUmer: tabs, filter rows, reminders |
+| ✅ | P4-18 Events account events | Events deletes data when a NUmer account is deleted |
 | ⏳ | P4-11 Mount Events | Events in Campus, with Telegram link and reminders |
 | ✅ | P4-12 Muto moderation | Block user, moderation, text filter (needed for App Review) |
-| 🔄 | P4-19 Muto account events | Marketplace deletes data when a NUmer account is deleted |
+| ✅ | P4-19 Muto account events | Marketplace deletes data when a NUmer account is deleted |
 | ✅ | P4-13 Muto package | Marketplace uses NUmer's design and sign-in |
-| 🔄 | P4-20 Muto block and report | Block, report and moderation buttons in the marketplace |
+| ✅ | P4-20 Muto block and report | Block, report and moderation buttons in the marketplace |
 | ⏳ | P4-14 Mount Muto | Marketplace in Campus |
 | ⏳ | P4-15 App Review readiness | Review notes and contact details for user content |
 
