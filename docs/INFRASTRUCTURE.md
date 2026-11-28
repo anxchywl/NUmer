@@ -438,7 +438,7 @@ After `onGroupWrite` and the indexes are deployed ([group search](#group-search)
 GCLOUD_PROJECT=numer-60744 FORCE_BACKFILL=1 node scripts/backfill_group_search.js --dry-run
 ```
 
-TTL policies are set in the Firestore console, not by a deploy: `nudgeLimits.expiresAt`,
+TTL policies are set in the Firestore console, not by a deploy: `nudges.expiresAt`, `nudgeLimits.expiresAt`,
 `joinAttempts.expiresAt`, `groupInvites.expiresAt`, `authCodes.ttlAt` (not `expiresAt`: a code's reset ticket outlives its
 code), `authRateLimits.expiresAt`, `mailQueue.expiresAt`, `authAudit.expiresAt`,
 `deletedUsers.expiresAt`, `accountEvents.expiresAt` and `roleAudit.expiresAt`
@@ -497,7 +497,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `users/{userId}/connections` | owner | connections |
 | `users/{userId}/connectionGroups` | owner | connection groups |
 | `email_index` | no reads; a user writes only the entry for their own address | email to uid, written by older app versions; `functions/scripts/delete_email_index.js` empties it ([C-7](numer2/USER_ACTIONS.md#c-7-adoption-check-reminder-then-rules-stage-2-p1-08)) |
-| `nudges` | the receiver reads and sets status `delivered`; server creates | nudges |
+| `nudges` | the receiver reads and sets status `delivered`; server creates | nudges; `pending` when no phone took the push, then the app shows it at its next start; `expiresAt` 7 days after the nudge |
 | `publicProfiles` | owner and co-members get; server writes | profile fields peers may read |
 | `groupIndex` | owner gets; server writes | groups a user belongs to |
 | `config` | signed in gets; server writes | `config/app` flags |
@@ -577,7 +577,7 @@ user, except the three password reset ones.
 | `previewGroupInvite`, `joinByInvite` | callable | `groups` | what a link leads to, and joining by it | App Check list |
 | `joinPublicGroup` | callable | `groups` | add the member to a public group, at most 10 joins per account per UTC day | App Check list |
 | `onUserProfileWrite` | write of a user, retried | `profiles` | mirror public fields into `publicProfiles` | none |
-| `sendNudge` | callable | `nudges` | refuse when the group has `nudges` off, store the nudge and send a localized push to every device token, 500 per request | App Check list |
+| `sendNudge` | callable | `nudges` | refuse when the group has `nudges` off, send a push in the `language` of the receiver's user document to every device token, 500 per request, and store the nudge as `delivered` or `pending`; push and copy share `notificationId` | App Check list |
 | `onPushTokenWrite` | write of a push token, retried | `nudges` | remove the same token from other users, at most 20 documents looked at per event (collection group index on `fcmTokens.token`) | none |
 | `setUserRoles` | callable | `roles` | an administrator sets module roles ([Roles](#roles)) | App Check list |
 | `deleteAccountCallable` | callable | `account` | disable the auth user and mark it for the purge | App Check list, `DELETE_REQUIRES_RECENT_AUTH` |
