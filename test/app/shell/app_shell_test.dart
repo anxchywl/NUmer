@@ -167,7 +167,7 @@ Future<void> _pumpShell(
         Provider<HabitService>(create: (_) => _FakeHabits()),
         ChangeNotifierProvider<LastCourseStore>.value(value: lastCourse),
         ChangeNotifierProvider<UpcomingStore>(
-          create: (_) => UpcomingStore(prefs),
+          create: (_) => UpcomingStore(prefs, cancelNotification: (_) async {}),
         ),
         ChangeNotifierProvider<FeedRepository>(
           create: (_) => FakeFeed(fetchedAt: DateTime.now()),

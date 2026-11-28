@@ -8,6 +8,8 @@ import 'package:numer_app/app/routes.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/identity/module_session.dart';
 import 'package:numer_app/core/observability/crash_reporter.dart';
+import 'package:numer_app/core/upcoming/upcoming_item.dart';
+import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/gradus/gradus_module.dart';
 import 'package:provider/provider.dart';
@@ -64,10 +66,22 @@ class _Auth extends ChangeNotifier implements AuthController {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Future<void> _openGradus(WidgetTester tester, _Auth auth) async {
+Future<UpcomingStore> _openGradus(
+  WidgetTester tester,
+  _Auth auth, {
+  List<int>? cancelled,
+}) async {
   SharedPreferences.setMockInitialValues({});
+  final prefs = await SharedPreferences.getInstance();
+  final upcoming = UpcomingStore(
+    prefs,
+    cancelNotification: (id) async => cancelled?.add(id),
+  );
+  for (final uid in ['u1', 'u2']) {
+    await upcoming.put(uid, _item('clavis:$uid'));
+  }
   final config = AppConfigService(
-    prefs: await SharedPreferences.getInstance(),
+    prefs: prefs,
     fetch: () async => null,
     build: 1,
   );
@@ -76,6 +90,7 @@ Future<void> _openGradus(WidgetTester tester, _Auth auth) async {
       providers: [
         Provider<CrashReporter>.value(value: NoopCrashReporter()),
         ChangeNotifierProvider<AppConfigService>.value(value: config),
+        ChangeNotifierProvider<UpcomingStore>.value(value: upcoming),
         ChangeNotifierProvider<AppState>(create: (_) => _State()),
         ChangeNotifierProvider<AuthController>.value(value: auth),
         Provider<ModuleSession>(
@@ -93,7 +108,17 @@ Future<void> _openGradus(WidgetTester tester, _Auth auth) async {
   openModule(rootNavigatorKey.currentContext!, gradusModule);
   await _settle(tester);
   expect(find.byType(GradusModuleBody), findsOneWidget);
+  return upcoming;
 }
+
+UpcomingItem _item(String id) => UpcomingItem(
+  id: id,
+  moduleId: 'clavis',
+  kind: UpcomingKind.pianoBooking,
+  title: 'Piano room',
+  startsAt: DateTime.utc(2100),
+  route: '/module/clavis',
+);
 
 // the loader underneath never settles
 Future<void> _settle(WidgetTester tester) async {
@@ -127,11 +152,30 @@ void main() {
 
   testWidgets('a change for the same account keeps it open', (tester) async {
     final auth = _Auth();
-    await _openGradus(tester, auth);
+    final cancelled = <int>[];
+    final upcoming = await _openGradus(tester, auth, cancelled: cancelled);
 
     auth.become('u1');
     await _settle(tester);
 
     expect(find.byType(GradusModuleBody), findsOneWidget);
+    expect(upcoming.upcoming('u1'), hasLength(1));
+    expect(cancelled, isEmpty);
+  });
+
+  // a forced logout reaches the app only as a change of account
+  testWidgets('a forced logout cancels the reminders of that account', (
+    tester,
+  ) async {
+    final auth = _Auth();
+    final cancelled = <int>[];
+    final upcoming = await _openGradus(tester, auth, cancelled: cancelled);
+
+    auth.become(null);
+    await _settle(tester);
+
+    expect(cancelled, [UpcomingStore.notificationIdOf('clavis:u1')]);
+    expect(upcoming.upcoming('u1'), isEmpty);
+    expect(upcoming.upcoming('u2'), hasLength(1));
   });
 }

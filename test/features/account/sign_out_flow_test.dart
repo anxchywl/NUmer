@@ -155,7 +155,7 @@ void main() {
     );
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-    final upcoming = UpcomingStore(prefs);
+    final upcoming = UpcomingStore(prefs, cancelNotification: (_) async {});
     for (final uid in ['u1', 'u2']) {
       await upcoming.put(uid, _item);
     }

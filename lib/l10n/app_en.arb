@@ -1218,5 +1218,15 @@
   "newsKindEvent": "Event",
   "newsOpenLink": "Open link",
   "moduleGradusTitle": "GPA",
-  "moduleGradusSubtitle": "Grades and GPA by semester"
+  "moduleGradusSubtitle": "Grades and GPA by semester",
+  "moduleClavisTitle": "Piano room",
+  "moduleClavisSubtitle": "Book the practice room",
+  "clavisReminderBody": "Your piano room booking starts at {time}.",
+  "@clavisReminderBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

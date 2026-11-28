@@ -25,12 +25,14 @@ class HomeScreen extends StatefulWidget {
     super.key,
     required this.onOpenStudy,
     required this.onOpenHabits,
+    required this.openableModules,
     required this.openUpcoming,
     required this.openInModule,
   });
 
   final VoidCallback onOpenStudy;
   final VoidCallback onOpenHabits;
+  final Set<String> openableModules;
   final bool Function(BuildContext, UpcomingItem) openUpcoming;
   final bool Function(BuildContext, FeedItem) openInModule;
 
@@ -113,6 +115,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 uid: context.select<AuthController, String>(
                   (auth) => auth.currentUser?.uid ?? '',
                 ),
+                openableModules: widget.openableModules,
                 openInModule: widget.openUpcoming,
               ),
             ),
