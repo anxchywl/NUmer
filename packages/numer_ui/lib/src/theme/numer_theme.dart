@@ -24,7 +24,6 @@ abstract final class NumerTheme {
       extensions: [
         brightness == Brightness.dark ? NumerColors.dark : NumerColors.light,
       ],
-      switchTheme: _switchTheme(seed),
       appBarTheme: _appBarTheme(base),
       inputDecorationTheme: _inputTheme(scheme),
       filledButtonTheme: FilledButtonThemeData(
@@ -52,21 +51,6 @@ abstract final class NumerTheme {
         backgroundColor: scheme.primaryContainer,
         foregroundColor: scheme.onPrimaryContainer,
       ),
-    );
-  }
-
-  static SwitchThemeData _switchTheme(Color seed) {
-    return SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.selected)) return seed;
-        return null;
-      }),
-      trackColor: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.selected)) {
-          return seed.withValues(alpha: 0.5);
-        }
-        return null;
-      }),
     );
   }
 
