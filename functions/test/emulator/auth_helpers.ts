@@ -13,10 +13,15 @@ export const startTime = 1_800_000_000_000;
 export class FakeSender implements MailSender {
   readonly sent: MailMessage[] = [];
 
-  constructor(private readonly failure?: number) {}
+  // fails with this status, every time or only the first times
+  constructor(
+    private readonly failure?: number,
+    private failuresLeft = Infinity,
+  ) {}
 
   async send(message: MailMessage): Promise<void> {
-    if (this.failure !== undefined) {
+    if (this.failure !== undefined && this.failuresLeft > 0) {
+      this.failuresLeft -= 1;
       throw new MailDeliveryError(this.failure);
     }
     this.sent.push(message);
@@ -25,7 +30,7 @@ export class FakeSender implements MailSender {
 
 export function fakeDeps(sender = new FakeSender()) {
   const clock = { time: startTime };
-  const deps: Deps = { mail: sender, now: () => clock.time };
+  const deps: Deps = { mail: sender, now: () => clock.time, wait: async () => {} };
   return { sender, clock, deps };
 }
 
