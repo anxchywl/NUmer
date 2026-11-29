@@ -617,7 +617,7 @@ Row per member     place, avatar, name, time, finger
   away, and the name, the periods and the places of the group grow in one after another (`PopIn`).
   No message appears. With reduced motion everything is there at once.
 - The member sheet has the avatar, name, major, goal and contact, then the total and a bar per
-  course.
+  course, or a retry when they cannot be read.
 - Manage group is a pushed page with its labels in `primary`. A check in the bar saves and is only there while something changed. The counters of the name
   and description stand beside their labels, visibility is a `NumerModeSwitch` under "Settings", and an icon beside
   "Members" invites. The owner has three switches under the visibility: "Admins can edit the group",

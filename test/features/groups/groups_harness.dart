@@ -167,6 +167,7 @@ class FakeGroups implements GroupService {
   final watched = <StatisticsPeriod>[];
   List<Group> found = [];
   MemberSubjectStats? memberStats;
+  Object? memberStatsError;
 
   // thrown by every call that changes something
   Object? failure;
@@ -246,6 +247,7 @@ class FakeGroups implements GroupService {
     VoidCallback? onDeltaApplied,
   }) async* {
     yield const MemberSubjectStats(totalSeconds: 0, subjectStats: {});
+    if (memberStatsError case final error?) throw error;
     if (memberStats case final stats?) {
       yield stats;
       onDeltaApplied?.call();

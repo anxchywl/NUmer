@@ -225,6 +225,7 @@ Part of Study and of every course, shown when switched on for you.
   the time stored on the phone. The others see them after their next session.
 - **Member stats:** tapping a member shows their avatar, major, study goal, contact if they
   filled it in, and time per course for the chosen period, without hidden courses.
+  When they cannot be read and none are stored, the sheet offers to try again.
 - **Nudges:** a member can send another a push message in the language the recipient's app was last opened in, at most one
   per person per hour and 30 a day. A finger that cannot be
   used says why when it is tapped. Recipients can turn nudges off in Settings. Signing out removes

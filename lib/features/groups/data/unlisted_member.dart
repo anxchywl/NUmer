@@ -42,15 +42,19 @@ int sharedStudySeconds(
     for (final course in courses)
       if (!course.deleted && !course.hiddenFromLeaderboard) course.id,
   };
-  final first = period.getDateRange(now).$1;
   final days = <DateTime, int>{};
   for (final session in sessions) {
     if (session.deleted || !shared.contains(session.courseId)) continue;
+    if (!isStartedIn(session, period, now)) continue;
     final day = _dayOf(session.startUtcMs, now.timeZoneOffset);
-    if (day.isBefore(first) || day.isAfter(now)) continue;
     days[day] = min(_daySeconds, (days[day] ?? 0) + max(0, session.seconds));
   }
   return days.values.fold(0, (total, seconds) => total + seconds);
+}
+
+bool isStartedIn(LocalSession session, StatisticsPeriod period, DateTime now) {
+  final day = _dayOf(session.startUtcMs, now.timeZoneOffset);
+  return !day.isBefore(period.getDateRange(now).$1) && !day.isAfter(now);
 }
 
 // the server knows one offset for all days, also across a clock change

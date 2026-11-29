@@ -64,6 +64,7 @@ class _UserSubjectsBottomSheetState extends State<UserSubjectsBottomSheet> {
   StreamSubscription<PublicProfile?>? _profiles;
   late MemberSubjectStats? _stats = widget.stored;
   late bool _isUpdating;
+  bool _failed = false;
   PublicProfile? _profile;
   bool _hasProfile = false;
 
@@ -79,17 +80,7 @@ class _UserSubjectsBottomSheetState extends State<UserSubjectsBottomSheet> {
           userId: member.userId,
           period: widget.period,
         );
-    _statistics = service
-        .watchMemberStats(
-          groupId: widget.groupId,
-          targetUserId: member.userId,
-          period: widget.period,
-          forceRefresh: _isUpdating,
-          onDeltaApplied: () {
-            if (mounted) setState(() => _isUpdating = false);
-          },
-        )
-        .listen((stats) => setState(() => _stats = stats));
+    _watchStatistics();
     _profiles = context
         .read<PublicProfileSource>()
         .watch(member.userId)
@@ -101,6 +92,36 @@ class _UserSubjectsBottomSheetState extends State<UserSubjectsBottomSheet> {
             _profile = profile ?? _profile;
           });
         });
+  }
+
+  void _watchStatistics() {
+    _statistics?.cancel();
+    _statistics = context
+        .read<GroupService>()
+        .watchMemberStats(
+          groupId: widget.groupId,
+          targetUserId: widget.member.userId,
+          period: widget.period,
+          forceRefresh: _isUpdating,
+          onDeltaApplied: () {
+            if (mounted) setState(() => _isUpdating = false);
+          },
+        )
+        .listen(
+          (stats) => setState(() => _stats = stats),
+          onError: (Object _) => setState(() {
+            _isUpdating = false;
+            _failed = true;
+          }),
+        );
+  }
+
+  void _retry() {
+    setState(() {
+      _isUpdating = true;
+      _failed = false;
+    });
+    _watchStatistics();
   }
 
   @override
@@ -163,8 +184,14 @@ class _UserSubjectsBottomSheetState extends State<UserSubjectsBottomSheet> {
     if (hasCourses ?? false) return MemberCourses(stats: stats!);
     // an empty first answer only says that the phone knows nothing yet
     if (_isUpdating) return const MemberCoursesSkeleton();
-    return NumerEmptyState(
-      message: AppLocalizations.of(context)!.noDataAvailable,
-    );
+    final l10n = AppLocalizations.of(context)!;
+    if (_failed) {
+      return NumerErrorState(
+        message: l10n.unableToLoadGroup,
+        retryLabel: l10n.retry,
+        onRetry: _retry,
+      );
+    }
+    return NumerEmptyState(message: l10n.noDataAvailable);
   }
 }
