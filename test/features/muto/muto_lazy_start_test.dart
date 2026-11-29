@@ -13,6 +13,7 @@ import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/identity/module_session.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/campus/campus.dart';
+import 'package:numer_app/features/muto/muto.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
@@ -74,6 +75,10 @@ class _MutoClient extends http.BaseClient {
         'meta': {'next_cursor': null},
       },
       '$_listingsPath/listing-1' => {'data': _listing},
+      '/api/v1/me/listings' => {
+        'data': [],
+        'meta': {'next_cursor': null},
+      },
       '/api/v1/favorites/ids' => {'data': []},
       _ => throw StateError('unexpected Muto request: $path'),
     });
@@ -197,7 +202,7 @@ void main() {
     final feature = tester.widget<MutoFeature>(find.byType(MutoFeature));
     expect(feature.config.baseUri, _baseUrl);
     expect(feature.chrome, MutoChrome.host);
-    expect(feature.beforeFirstListing, isNull);
+    expect(feature.beforeFirstListing, isNotNull);
     expect(sessions, 1);
     expect(tokenCalls, greaterThan(0));
     expect(client.requests.first.url.path, _sessionPath);
@@ -257,6 +262,42 @@ void main() {
     );
     expect(find.text('Nothing here yet'), findsOneWidget);
   });
+
+  _testMarketplace(
+    'the menu displays the rules and only accepting lets users list',
+    (tester, client) async {
+      await _pumpCampus(tester);
+      await _openMarketplace(tester);
+
+      await tester.tap(find.byTooltip('More'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Community rules'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CommunityRulesScreen), findsOneWidget);
+      expect(find.text('Accept'), findsNothing);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('My listings'));
+      await tester.pumpAndSettle();
+      final newListing = find.widgetWithText(
+        FloatingActionButton,
+        'New listing',
+      );
+      await tester.tap(newListing);
+      await tester.pumpAndSettle();
+      expect(find.text('Accept'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Basics'), findsNothing);
+
+      await tester.tap(newListing);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Accept'));
+      await tester.pumpAndSettle();
+      expect(find.text('Basics'), findsOneWidget);
+    },
+  );
 
   _testMarketplace('muto retries the first load and retains listings offline', (
     tester,

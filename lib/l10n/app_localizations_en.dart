@@ -2474,4 +2474,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String eventsReminderBody(String title, String time) {
     return '$title starts at $time.';
   }
+
+  @override
+  String get communityRulesTitle => 'Community rules';
+
+  @override
+  String get communityRule1 => 'Sell only what is yours to sell.';
+
+  @override
+  String get communityRule2 =>
+      'No weapons, drugs, alcohol, tobacco, medicines, fakes or anything illegal in Kazakhstan.';
+
+  @override
+  String get communityRule3 =>
+      'Describe items honestly and use your own photos.';
+
+  @override
+  String get communityRule4 =>
+      'Be respectful. No hate, harassment or adult content.';
+
+  @override
+  String get communityRule5 =>
+      'Meet in public places on campus and check items before you pay.';
+
+  @override
+  String get communityRulesFooter =>
+      'We remove listings that break these rules and may suspend accounts. Report a listing from its menu.';
+
+  @override
+  String get communityRulesAccept => 'Accept';
+
+  @override
+  String get mutoCommunityRules => 'Community rules';
 }

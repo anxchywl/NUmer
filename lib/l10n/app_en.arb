@@ -1248,5 +1248,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "communityRulesTitle": "Community rules",
+  "communityRule1": "Sell only what is yours to sell.",
+  "communityRule2": "No weapons, drugs, alcohol, tobacco, medicines, fakes or anything illegal in Kazakhstan.",
+  "communityRule3": "Describe items honestly and use your own photos.",
+  "communityRule4": "Be respectful. No hate, harassment or adult content.",
+  "communityRule5": "Meet in public places on campus and check items before you pay.",
+  "communityRulesFooter": "We remove listings that break these rules and may suspend accounts. Report a listing from its menu.",
+  "communityRulesAccept": "Accept",
+  "mutoCommunityRules": "Community rules"
 }

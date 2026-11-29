@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:muto_feature/muto_feature.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/identity/module_session.dart';
+
+import 'community_rules_gate.dart';
 
 class MutoModuleBody extends StatefulWidget {
   const MutoModuleBody({super.key});
@@ -42,6 +45,14 @@ class _MutoModuleBodyState extends State<MutoModuleBody> {
       dependencies: _dependencies,
       config: _config,
       chrome: MutoChrome.host,
+      beforeFirstListing: () async {
+        final session = context.read<ModuleSession>();
+        final prefs = await SharedPreferences.getInstance();
+        if (!context.mounted || !session.isCurrent(host.accountId)) {
+          return false;
+        }
+        return confirmCommunityRules(context, prefs, host.accountId);
+      },
     );
   }
 }

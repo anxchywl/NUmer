@@ -22,7 +22,7 @@ bool _isSessionPreference(String key) =>
 
 // modules keep per-account drafts and history under their own prefix
 bool _isModulePreference(String key, String uid) =>
-    key.startsWith('muto_v1_${uid}_') || key == 'muto_rules_accepted_v1_$uid';
+    key.startsWith('muto_v1_${uid}_');
 
 Future<void> _clearUserPreferences(String uid) async {
   UserStorage.setCurrentUser(uid);
@@ -41,6 +41,7 @@ Future<void> _clearUserPreferences(String uid) async {
     await prefs.remove(key);
   }
   await prefs.remove('fcm_saved_token_$uid');
+  await prefs.remove('muto_rules_accepted_v1_$uid');
   await prefs.remove('fcm_saved_at_$uid');
   // older versions saved the address under this key
   await prefs.remove('email_index_written_$uid');
