@@ -5,6 +5,9 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/app/shell/app_shell.dart';
+import 'package:numer_app/app/shell/notification_prompt.dart';
+import 'package:numer_app/core/notifications/notification_permission.dart';
+import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
@@ -15,8 +18,10 @@ mixin ShellHooks on State<AppShell> {
   AuthController? _authController;
   bool _profileDialogActive = false;
   bool _reflectionSheetActive = false;
+  bool _permissionPromptActive = false;
 
-  bool get isPromptOpen => _profileDialogActive || _reflectionSheetActive;
+  bool get isPromptOpen =>
+      _profileDialogActive || _reflectionSheetActive || _permissionPromptActive;
 
   void onPromptClosed();
 
@@ -32,6 +37,7 @@ mixin ShellHooks on State<AppShell> {
       _authController = auth;
       auth.addListener(_handleAuthChanged);
       await _maybeShowProfileDialog(appState);
+      if (mounted) await _maybeAskForNotifications();
       if (mounted) {
         await _maybeReopenActivePomodoro();
       }
@@ -149,6 +155,23 @@ mixin ShellHooks on State<AppShell> {
     if (!latestState.shouldShowProfilePrompt) {
       unawaited(_maybeReopenActivePomodoro());
     }
+  }
+
+  // never before sign-in: the shell exists only for an account past the terms
+  Future<void> _maybeAskForNotifications() async {
+    final permission = context.read<NotificationPermission?>();
+    if (permission == null || isPromptOpen) return;
+    _permissionPromptActive = true;
+    try {
+      await maybeAskForNotifications(
+        context,
+        permission,
+        crashReporter: context.read<CrashReporter?>(),
+      );
+    } finally {
+      _permissionPromptActive = false;
+    }
+    if (mounted) onPromptClosed();
   }
 
   Future<void> _maybeReopenActivePomodoro() async {

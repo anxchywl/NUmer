@@ -59,7 +59,7 @@ Future<void> saveFcmToken(
   await prefs.setInt(_savedAtKey(uid), nowMs);
 }
 
-// the push token of this device, registered for one account at a time
+// the push token of this device for one account at a time, the shell asks for permission
 class PushRegistration {
   PushRegistration(this._firestore, this._crash, [this._messagingOverride]);
 
@@ -81,7 +81,6 @@ class PushRegistration {
     await _reportingFailure(() async {
       final messaging = _messaging;
       await messaging.setAutoInitEnabled(true);
-      await messaging.requestPermission(alert: true, badge: true, sound: true);
       await messaging.setForegroundNotificationPresentationOptions(
         alert: true,
         badge: true,

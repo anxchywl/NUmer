@@ -71,7 +71,10 @@ class FakeMessaging implements FirebaseMessaging {
     bool provisional = false,
     bool sound = true,
     bool providesAppNotificationSettings = false,
-  }) async => _FakeSettings();
+  }) async {
+    log.add('request permission');
+    return _FakeSettings();
+  }
 
   @override
   Future<void> setForegroundNotificationPresentationOptions({

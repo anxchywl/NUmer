@@ -25,6 +25,7 @@ import 'package:numer_app/core/firebase_options.dart';
 import 'package:numer_app/core/identity/id_token_provider.dart';
 import 'package:numer_app/core/identity/module_session.dart';
 import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
+import 'package:numer_app/core/notifications/notification_permission.dart';
 import 'package:numer_app/core/notifications/notifications.dart';
 import 'package:numer_app/core/notifications/push_taps.dart';
 import 'package:numer_app/core/notifications/recording_notification_service.dart';
@@ -308,6 +309,9 @@ class NumerBootstrapApp extends StatelessWidget {
                 create: (_) => AuthController(crashReporter: crashReporter),
                 update: (_, syncService, authController) =>
                     authController!..attachSyncService(syncService),
+              ),
+              Provider<NotificationPermission>(
+                create: (_) => NotificationPermission(),
               ),
               Provider<ModuleSession>(
                 create: (context) => ModuleSession(

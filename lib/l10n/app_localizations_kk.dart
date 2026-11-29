@@ -2345,6 +2345,16 @@ class AppLocalizationsKk extends AppLocalizations {
   String get authSessionExpired => 'Кіру мерзімі өтті. Қайта кіріңіз.';
 
   @override
+  String get notificationsAskTitle => 'Хабарландыруларды қосу керек пе?';
+
+  @override
+  String get notificationsAskBody =>
+      'NUmer жазылып жатқан оқу сессиясын, брондаулар мен іс-шараларды және топтардан еске салуларды көрсетеді.';
+
+  @override
+  String get notificationsAskConfirm => 'Қосу';
+
+  @override
   String get completeProfileTitle => 'Профильді толтырыңыз';
 
   @override
