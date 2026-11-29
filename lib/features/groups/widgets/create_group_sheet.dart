@@ -31,7 +31,10 @@ class _CreateGroupSheetState extends State<CreateGroupSheet> {
   GroupVisibility _visibility = GroupVisibility.public;
   bool _isSaving = false;
   bool _failed = false;
-  String? _createdId;
+
+  // kept for the next try, the first may have arrived without its answer
+  String? _id;
+  bool _isCreated = false;
 
   @override
   void initState() {
@@ -55,12 +58,14 @@ class _CreateGroupSheetState extends State<CreateGroupSheet> {
       _failed = false;
     });
     try {
-      final id = await context.read<GroupService>().createGroup(
+      final service = context.read<GroupService>();
+      await service.createGroup(
+        id: _id ??= service.newGroupId(),
         name: _name.text.trim(),
         description: _description.text.trim(),
         visibility: _visibility,
       );
-      if (mounted) setState(() => _createdId = id);
+      if (mounted) setState(() => _isCreated = true);
     } on Object {
       if (!mounted) return;
       setState(() {
@@ -73,9 +78,8 @@ class _CreateGroupSheetState extends State<CreateGroupSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final id = _createdId;
     return NumerStepMorph(
-      child: id == null
+      child: !_isCreated
           ? NumerSheetFrame(key: const ValueKey('form'), child: _form(l10n))
           : NumerSheetFrame(
               key: const ValueKey('invite'),
@@ -86,7 +90,7 @@ class _CreateGroupSheetState extends State<CreateGroupSheet> {
                   NumerSheetBar(title: l10n.inviteFriends, hasBack: false),
                   const SizedBox(height: NumerSpace.md),
                   InviteSheet(
-                    groupId: id,
+                    groupId: _id!,
                     canChange: _visibility == GroupVisibility.private,
                   ),
                 ],

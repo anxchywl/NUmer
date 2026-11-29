@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:numer_app/features/groups/models/group.dart';
 import 'package:numer_app/features/groups/models/group_statistics.dart';
 import 'package:numer_app/features/groups/data/group_aggregation_service.dart';
+import 'package:numer_app/features/groups/data/group_edits.dart';
 import 'package:numer_app/features/groups/data/group_search.dart';
 import 'package:numer_app/features/groups/data/member_ranking.dart';
 import 'package:numer_app/features/groups/data/member_study.dart';
@@ -663,47 +664,25 @@ class GroupService {
         });
   }
 
-  // returns the id of the new group
-  Future<String> createGroup({
+  String newGroupId() => _groupsRef.doc().id;
+
+  // trying again with the same id never makes a second group
+  Future<void> createGroup({
+    required String id,
     required String name,
     required String description,
     required GroupVisibility visibility,
   }) async {
     final uid = _requireUserId();
-
-    final trimmedName = name.trim();
-    final trimmedDescription = description.trim();
-    if (trimmedName.isEmpty) {
-      throw StateError('Group name is required');
-    }
-
-    final groupRef = _groupsRef.doc();
-    final joinedAt = FieldValue.serverTimestamp();
-
-    final batch = _firestore.batch();
-    batch.set(groupRef, {
-      'name': trimmedName,
-      'description': trimmedDescription,
-      'visibility': visibility.label,
-      'createdBy': uid,
-      'createdAt': FieldValue.serverTimestamp(),
-      'updatedAt': FieldValue.serverTimestamp(),
-      'memberCount': 1,
-    });
-
-    batch.set(groupRef.collection('members').doc(uid), {
-      'role': GroupRole.admin.label,
-      'joinedAt': joinedAt,
-    });
-    batch.set(_userMembershipRef(uid, groupRef.id), {
-      'role': GroupRole.admin.label,
-      'joinedAt': joinedAt,
-    });
-    batch.set(_userDoc(uid), {
-      'groupIds': FieldValue.arrayUnion([groupRef.id]),
-    }, SetOptions(merge: true));
-    await batch.commit();
-    return groupRef.id;
+    if (name.trim().isEmpty) throw StateError('Group name is required');
+    await writeNewGroup(
+      _firestore,
+      uid: uid,
+      groupId: id,
+      name: name.trim(),
+      description: description.trim(),
+      visibility: visibility,
+    );
   }
 
   // the server limits public joins per account per day
@@ -733,46 +712,15 @@ class GroupService {
     String? description,
     GroupVisibility? visibility,
     GroupRules? rules,
-  }) async {
-    final uid = _requireUserId();
-
-    // Check direct ownership first to avoid relying solely on membership doc (which might be borked)
-    final groupDoc = await _groupsRef.doc(groupId).get();
-    if (!groupDoc.exists) {
-      throw StateError('Group not found');
-    }
-    final isOwner = groupDoc.data()?['createdBy'] == uid;
-
-    final requiresAdmin = visibility != null;
-
-    // Only enforce strict membership role check if NOT the owner
-    if (!isOwner) {
-      if (requiresAdmin) {
-        await _ensureIsAdmin(uid: uid, groupId: groupId);
-      } else {
-        await _ensureMember(uid: uid, groupId: groupId);
-      }
-    }
-
-    final updates = <String, dynamic>{
-      'updatedAt': FieldValue.serverTimestamp(),
-    };
-    if (name != null) {
-      updates['name'] = name.trim();
-    }
-    if (description != null) {
-      updates['description'] = description.trim();
-    }
-    if (visibility != null) {
-      updates['visibility'] = visibility.label;
-    }
-    if (rules != null) updates.addAll(rules.toMap());
-
-    final batch = _firestore.batch();
-    batch.update(_groupsRef.doc(groupId), updates);
-
-    await batch.commit();
-  }
+  }) async => writeGroupChanges(
+    _firestore,
+    uid: _requireUserId(),
+    groupId: groupId,
+    name: name,
+    description: description,
+    visibility: visibility,
+    rules: rules,
+  );
 
   Future<void> setRole({
     required String groupId,
@@ -888,16 +836,6 @@ class GroupService {
     }
     if (groupDoc.data()?['createdBy'] != uid) {
       throw StateError('Only the group creator can perform this action');
-    }
-  }
-
-  Future<void> _ensureMember({
-    required String uid,
-    required String groupId,
-  }) async {
-    final membershipDoc = await _userMembershipRef(uid, groupId).get();
-    if (!membershipDoc.exists) {
-      throw StateError('You must be a member to manage this group');
     }
   }
 

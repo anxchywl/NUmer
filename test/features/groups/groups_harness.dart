@@ -164,6 +164,7 @@ class FakeGroups implements GroupService {
     for (final period in StatisticsPeriod.values) period: Live([]),
   };
   final calls = <String>[];
+  final createdIds = <String>[];
   final watched = <StatisticsPeriod>[];
   List<Group> found = [];
   MemberSubjectStats? memberStats;
@@ -264,13 +265,18 @@ class FakeGroups implements GroupService {
   Future<void> joinGroup(String groupId) => _call('join $groupId');
 
   @override
-  Future<String> createGroup({
+  String newGroupId() => 'new${++_newIds}';
+  int _newIds = 0;
+
+  @override
+  Future<void> createGroup({
+    required String id,
     required String name,
     required String description,
     required GroupVisibility visibility,
   }) async {
+    createdIds.add(id);
     await _call('create $name|$description|${visibility.name}');
-    return 'g1';
   }
 
   @override
