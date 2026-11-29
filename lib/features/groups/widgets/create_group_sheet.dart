@@ -146,9 +146,9 @@ class _CreateGroupSheetState extends State<CreateGroupSheet> {
     onSubmitted: () => _focus.moveTo(_descriptionId),
     isOnSheet: true,
     hint: l10n.groupNameHint,
-    formatters: groupNameFormatters,
+    formatters: groupNameFormatters(groupNameLimit()),
     enabled: !_isSaving,
-    maxLength: maxGroupNameLength,
+    maxLength: groupNameLimit(),
     capitalization: TextCapitalization.words,
   );
 
@@ -158,9 +158,9 @@ class _CreateGroupSheetState extends State<CreateGroupSheet> {
     focusNode: _focus.nodeFor(_descriptionId),
     isOnSheet: true,
     hint: l10n.descriptionHint,
-    formatters: groupDescriptionFormatters,
+    formatters: groupDescriptionFormatters(groupDescriptionLimit()),
     enabled: !_isSaving,
-    maxLength: maxGroupDescriptionLength,
+    maxLength: groupDescriptionLimit(),
     maxLines: 2,
     capitalization: TextCapitalization.sentences,
   );

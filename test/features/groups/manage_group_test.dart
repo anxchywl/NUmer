@@ -78,7 +78,7 @@ void main() {
     await tester.tap(_save);
     await settle(tester);
 
-    expect(groups.calls, ['update New name|Calculus II together|private']);
+    expect(groups.calls, ['update New name!|Calculus II together|private']);
     await tester.pump(const Duration(seconds: 6));
   });
 
@@ -506,6 +506,20 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.byType(TextField), findsNothing);
+  });
+
+  testWidgets('a longer text of an older version is not cut', (tester) async {
+    final name = 'Long ' * 9;
+    final groups = _group()..theGroup.value = aGroup(name: name.trim());
+    await _open(tester, groups);
+    expect(find.text('Group name  44/44', findRichText: true), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(1), 'C++ & "maths"');
+    await tester.pump();
+    await tester.tap(_save);
+    await settle(tester);
+
+    expect(groups.calls, ['update ${name.trim()}|C++ & "maths"|private']);
+    await tester.pump(const Duration(seconds: 6));
   });
 
   testWidgets('a failed load can be tried again', (tester) async {
