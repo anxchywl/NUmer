@@ -12,6 +12,7 @@ import 'package:numer_app/features/groups/data/member_ranking.dart';
 import 'package:numer_app/features/groups/data/member_study.dart';
 import 'package:numer_app/features/groups/data/public_profile_source.dart';
 import 'package:numer_app/features/groups/data/join_failure.dart';
+import 'package:numer_app/features/groups/data/known_group.dart';
 import 'package:numer_app/features/groups/data/known_memberships.dart';
 import 'package:numer_app/features/groups/data/replay_last.dart';
 import 'package:numer_app/core/data/storage.dart';
@@ -52,12 +53,8 @@ class GroupService {
   Stream<List<Group>> searchGroups(String query) =>
       query.isEmpty ? Stream.value([]) : searchPublicGroups(_groupsRef, query);
 
-  Stream<Group?> watchGroup(String groupId) {
-    return _groupsRef.doc(groupId).snapshots().map((doc) {
-      if (!doc.exists) return null;
-      return Group.fromDoc(doc);
-    });
-  }
+  Stream<Group?> watchGroup(String groupId) =>
+      knownGroup(_groupsRef.doc(groupId));
 
   Query<Map<String, dynamic>> _membershipsQuery(String userId) => _userDoc(
     userId,
