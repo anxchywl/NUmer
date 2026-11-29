@@ -2362,6 +2362,12 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось загрузить ваши данные. Проверьте соединение и попробуйте ещё раз.';
 
   @override
+  String get loadingProfileFailed => 'Не удалось загрузить профиль.';
+
+  @override
+  String get authSessionExpired => 'Срок входа истёк. Войдите снова.';
+
+  @override
   String get completeProfileTitle => 'Заполните профиль';
 
   @override

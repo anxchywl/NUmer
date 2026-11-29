@@ -1,7 +1,6 @@
 color_literal	lib/app/app_state.dart	1
 color_literal	lib/app/app_theme.dart	2
 color_literal	lib/app/auth_gate.dart	4
-button	lib/app/auth_gate.dart	1
 color_literal	lib/app/bootstrap.dart	4
 print	lib/app/bootstrap.dart	2
 text_literal	lib/app/shell/android_tab_bar.dart	2

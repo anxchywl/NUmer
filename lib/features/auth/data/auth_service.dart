@@ -24,6 +24,7 @@ import 'device_id.dart';
 import 'profile_document.dart';
 import 'pending_nudges.dart';
 import 'push_token.dart';
+import 'saved_session.dart';
 import 'sign_out.dart';
 
 export 'account_deletion.dart';
@@ -31,7 +32,7 @@ export 'auth_error_kind.dart';
 export 'bootstrap_wait.dart' show AuthFailure;
 
 class AuthController extends ChangeNotifier
-    with EmailVerification, PasswordReset, PasswordSignIn {
+    with EmailVerification, PasswordReset, PasswordSignIn, SavedSessionCheck {
   AuthController({
     FirebaseAuth? auth,
     FirebaseFirestore? firestore,
@@ -75,6 +76,7 @@ class AuthController extends ChangeNotifier
   bool _isBootstrapping = false;
   bool _isSigningOut = false;
 
+  @override
   User? get currentUser => _currentUser;
   @override
   FirebaseAuth get firebaseAuth => _auth;
@@ -323,6 +325,7 @@ class AuthController extends ChangeNotifier
     }
   }
 
+  @override
   Future<void> signOut() async {
     _isSigningOut = true;
     notifyListeners();
@@ -407,23 +410,44 @@ class AuthController extends ChangeNotifier
     _localProfile = null;
     _profileReady = false;
     if (user == null) return;
+    _subscribeToProfile(user.uid);
+  }
+
+  // a refused listener keeps the cached profile, the gate shows the failure when it has none
+  void _subscribeToProfile(String uid) {
+    _profileFailed = false;
     _profileSub = _firestore
         .collection('users')
-        .doc(user.uid)
+        .doc(uid)
         .snapshots()
         .listen(
           (snapshot) {
             _profileData = snapshot.data();
             if (_profileData?['profileComplete'] == true) _localProfile = null;
             _profileReady = true;
+            _profileFailed = false;
             notifyListeners();
           },
-          onError: (error, stack) {
-            _profileData = null;
+          onError: (Object error, StackTrace stack) {
             _profileReady = true;
+            _profileFailed = true;
             notifyListeners();
           },
         );
+  }
+
+  bool _profileFailed = false;
+  bool get profileFailed => _profileFailed;
+
+  // retry from a stalled gate: listen again and restart a preparation that has not finished
+  Future<void> retryLoading() async {
+    final user = _currentUser;
+    if (user == null || await endIfSessionInvalid()) return;
+    if (_currentUser?.uid != user.uid) return;
+    await _profileSub?.cancel();
+    _subscribeToProfile(user.uid);
+    notifyListeners();
+    if (!isSyncReady) await retryPreparation();
   }
 
   void _listenForPendingNudges(String uid) {

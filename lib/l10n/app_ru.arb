@@ -1005,6 +1005,8 @@
   "authEmailNotVerified": "Почта ещё не подтверждена. Введите присланный код.",
   "authVerificationCheckFailed": "Не удалось проверить подтверждение. Попробуйте ещё раз.",
   "authDataDownloadFailed": "Не удалось загрузить ваши данные. Проверьте соединение и попробуйте ещё раз.",
+  "loadingProfileFailed": "Не удалось загрузить профиль.",
+  "authSessionExpired": "Срок входа истёк. Войдите снова.",
   "completeProfileTitle": "Заполните профиль",
   "completeSetupButton": "Завершить настройку",
   "nudgeNotificationTitle": "Напоминание",

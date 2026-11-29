@@ -22,6 +22,7 @@ String authErrorText(AppLocalizations l10n, AuthErrorKind kind) {
     AuthErrorKind.emailNotVerified => l10n.authEmailNotVerified,
     AuthErrorKind.verificationCheckFailed => l10n.authVerificationCheckFailed,
     AuthErrorKind.dataDownloadFailed => l10n.authDataDownloadFailed,
+    AuthErrorKind.sessionExpired => l10n.authSessionExpired,
   };
 }
 

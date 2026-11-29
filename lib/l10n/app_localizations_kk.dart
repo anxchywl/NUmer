@@ -2339,6 +2339,12 @@ class AppLocalizationsKk extends AppLocalizations {
       'Деректеріңізді жүктеу мүмкін болмады. Байланысты тексеріп, қайталап көріңіз.';
 
   @override
+  String get loadingProfileFailed => 'Профильді жүктеу мүмкін болмады.';
+
+  @override
+  String get authSessionExpired => 'Кіру мерзімі өтті. Қайта кіріңіз.';
+
+  @override
   String get completeProfileTitle => 'Профильді толтырыңыз';
 
   @override

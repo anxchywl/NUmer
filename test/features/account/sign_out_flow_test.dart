@@ -48,6 +48,12 @@ class _FakeAuth extends ChangeNotifier implements AuthController {
   bool consumeAccountDeletedMessage() => false;
 
   @override
+  AuthErrorKind? consumeSessionEndedReason() => null;
+
+  @override
+  bool get profileFailed => false;
+
+  @override
   Map<String, dynamic>? get profile => null;
 
   @override

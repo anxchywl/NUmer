@@ -1127,6 +1127,8 @@
   "authEmailNotVerified": "Пошта әлі расталмаған. Жіберілген кодты енгізіңіз.",
   "authVerificationCheckFailed": "Растауды тексеру мүмкін болмады. Қайталап көріңіз.",
   "authDataDownloadFailed": "Деректеріңізді жүктеу мүмкін болмады. Байланысты тексеріп, қайталап көріңіз.",
+  "loadingProfileFailed": "Профильді жүктеу мүмкін болмады.",
+  "authSessionExpired": "Кіру мерзімі өтті. Қайта кіріңіз.",
   "completeProfileTitle": "Профильді толтырыңыз",
   "completeSetupButton": "Баптауды аяқтау",
   "nudgeNotificationTitle": "Ескерту",
