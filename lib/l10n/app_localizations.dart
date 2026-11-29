@@ -4498,6 +4498,18 @@ abstract class AppLocalizations {
   /// **'Events on campus'**
   String get moduleEventsSubtitle;
 
+  /// No description provided for @moduleMutoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Marketplace'**
+  String get moduleMutoTitle;
+
+  /// No description provided for @moduleMutoSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy and sell between students'**
+  String get moduleMutoSubtitle;
+
   /// No description provided for @moduleMenu.
   ///
   /// In en, this message translates to:

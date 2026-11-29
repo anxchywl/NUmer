@@ -1224,6 +1224,8 @@
   },
   "moduleEventsTitle": "Іс-шаралар",
   "moduleEventsSubtitle": "Кампустағы іс-шаралар",
+  "moduleMutoTitle": "Маркетплейс",
+  "moduleMutoSubtitle": "Студенттер арасында сату және сатып алу",
   "moduleMenu": "Тағы",
   "eventsLinkTelegram": "Telegram-ды байланыстыру",
   "eventsTelegramLinked": "Telegram байланыстырылды.",

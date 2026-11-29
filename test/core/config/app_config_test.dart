@@ -27,6 +27,12 @@ void main() {
       expect(parsed(null), isNull);
     });
 
+    test('an address with user info, a query or a fragment is null', () {
+      expect(parsed('https://user@gradus.example.com'), isNull);
+      expect(parsed('https://gradus.example.com/?v=1'), isNull);
+      expect(parsed('https://gradus.example.com/#top'), isNull);
+    });
+
     test('a missing field is null', () {
       final config = _config({'enabled': true});
 

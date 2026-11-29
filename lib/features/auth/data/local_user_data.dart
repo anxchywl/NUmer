@@ -20,6 +20,10 @@ bool _isSessionPreference(String key) =>
     key == 'themeMode' ||
     key == 'device_id';
 
+// modules keep per-account drafts and history under their own prefix
+bool _isModulePreference(String key, String uid) =>
+    key.startsWith('muto_v1_${uid}_') || key == 'muto_rules_accepted_v1_$uid';
+
 Future<void> _clearUserPreferences(String uid) async {
   UserStorage.setCurrentUser(uid);
   final userStorage = await UserStorage.getInstance();
@@ -27,7 +31,12 @@ Future<void> _clearUserPreferences(String uid) async {
   UserStorage.setCurrentUser(null);
 
   final prefs = await SharedPreferences.getInstance();
-  final keys = prefs.getKeys().where(_isSessionPreference).toList();
+  final keys = prefs
+      .getKeys()
+      .where(
+        (key) => _isSessionPreference(key) || _isModulePreference(key, uid),
+      )
+      .toList();
   for (final key in keys) {
     await prefs.remove(key);
   }

@@ -118,14 +118,15 @@ contain the check.
 
 `baseUrl` is optional, the `https` address of a module backend. Any other value counts as
 absent and the entry is kept. `gradus` without one works and offers no syllabus import.
-`clavis` stays hidden without one.
+`clavis`, `events` and `muto` stay hidden without one. An address with user info, a query or a
+fragment counts as absent.
 
 `AppConfigService` (`core/config/`) starts from the copy cached on the device and never delays
 startup. It reads the document from the server when a user is signed in at launch, on sign-in
 and on resume, at most once in 6 hours after a successful read. While the update-required
 screen is shown it reads again on every resume and every 60 seconds while the app is visible,
 without that limit, and the screen closes as soon as the build is allowed. The gated features are
-the `gradus` and `clavis` modules.
+the `gradus`, `clavis`, `events` and `muto` modules.
 
 ### Cloud Functions (`functions/src/`)
 
