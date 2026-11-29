@@ -105,12 +105,18 @@ class FakeMessaging implements FirebaseMessaging {
 }
 
 // ignore: subtype_of_sealed_class
-class _FakeSnapshot implements DocumentSnapshot<Map<String, dynamic>> {
+class FakeSnapshot implements DocumentSnapshot<Map<String, dynamic>> {
+  FakeSnapshot([
+    this.fields = const {'profileName': 'Aru', 'displayName': 'Aru'},
+  ]);
+
+  final Map<String, dynamic> fields;
+
   @override
   bool get exists => true;
 
   @override
-  Map<String, dynamic> data() => {'profileName': 'Aru', 'displayName': 'Aru'};
+  Map<String, dynamic> data() => fields;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -131,7 +137,7 @@ class _FakeDocument implements DocumentReference<Map<String, dynamic>> {
 
   @override
   Future<DocumentSnapshot<Map<String, dynamic>>> get([GetOptions? options]) =>
-      Future.value(_FakeSnapshot());
+      Future.value(FakeSnapshot());
 
   @override
   Future<void> set(Map<String, dynamic> data, [SetOptions? options]) async =>
@@ -149,7 +155,10 @@ class _FakeDocument implements DocumentReference<Map<String, dynamic>> {
   Stream<DocumentSnapshot<Map<String, dynamic>>> snapshots({
     bool includeMetadataChanges = false,
     ListenSource source = ListenSource.defaultSource,
-  }) => const Stream.empty();
+  }) {
+    owner.log.add('listen $path');
+    return owner.documentStreams[path]?.stream ?? const Stream.empty();
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -200,6 +209,8 @@ class FakeFirestore implements FirebaseFirestore {
   final List<String> log;
   Object? deleteFailure;
   bool deletesHang = false;
+  final documentStreams =
+      <String, StreamController<DocumentSnapshot<Map<String, dynamic>>>>{};
 
   @override
   CollectionReference<Map<String, dynamic>> collection(String path) =>

@@ -325,7 +325,6 @@ class AuthController extends ChangeNotifier
     }
   }
 
-  @override
   Future<void> signOut() async {
     _isSigningOut = true;
     notifyListeners();
@@ -442,8 +441,7 @@ class AuthController extends ChangeNotifier
   // retry from a stalled gate: listen again and restart a preparation that has not finished
   Future<void> retryLoading() async {
     final user = _currentUser;
-    if (user == null || await endIfSessionInvalid()) return;
-    if (_currentUser?.uid != user.uid) return;
+    if (user == null) return;
     await _profileSub?.cancel();
     _subscribeToProfile(user.uid);
     notifyListeners();

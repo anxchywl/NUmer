@@ -17,7 +17,6 @@ mixin SavedSessionCheck on ChangeNotifier {
   AuthErrorKind? _endedReason;
 
   User? get currentUser;
-  Future<void> signOut();
 
   AuthErrorKind? consumeSessionEndedReason() {
     final reason = _endedReason;
@@ -25,8 +24,8 @@ mixin SavedSessionCheck on ChangeNotifier {
     return reason;
   }
 
-  // a saved sign-in the server refuses would wait on data forever, so it signs out instead
-  Future<bool> endIfSessionInvalid() async {
+  // a refused saved sign-in would wait forever, so it ends through the caller's full sign-out
+  Future<bool> endIfSessionInvalid(Future<void> Function() signOut) async {
     final user = currentUser;
     if (user == null) return false;
     try {
