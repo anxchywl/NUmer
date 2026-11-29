@@ -1,0 +1,154 @@
+import 'dart:async';
+
+import 'package:events_feature/events_host.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
+import 'package:numer_app/core/upcoming/upcoming_item.dart';
+import 'package:numer_app/core/upcoming/upcoming_store.dart';
+import 'package:numer_app/features/events/events_reminders.dart';
+import 'package:numer_app/l10n/app_localizations_en.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+typedef _Notification = ({int id, String title, String body, DateTime at});
+
+final _now = DateTime.utc(2026, 11, 28, 12);
+const _eventId = 41;
+const _itemId = 'events:41';
+
+EventReminder _eventIn(Duration duration) => EventReminder(
+  eventId: _eventId,
+  publicToken: 'public-token',
+  title: 'Campus concert',
+  startsAt: _now.add(duration),
+);
+
+void main() {
+  late UpcomingStore store;
+  late UpcomingEventsReminders reminders;
+  late List<_Notification> scheduled;
+  late List<int> cancelled;
+  late bool current;
+  Completer<void>? scheduling;
+
+  setUpAll(() => initializeDateFormatting('en'));
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    scheduled = [];
+    cancelled = [];
+    current = true;
+    scheduling = null;
+    store = UpcomingStore(
+      await SharedPreferences.getInstance(),
+      now: () => _now,
+      cancelNotification: (id) async => cancelled.add(id),
+    );
+    reminders = UpcomingEventsReminders(
+      uid: 'u1',
+      isAccountCurrent: () => current,
+      store: store,
+      l10n: AppLocalizationsEn(),
+      now: () => _now,
+      scheduleReminder:
+          ({
+            required id,
+            required title,
+            required body,
+            required whenLocal,
+          }) async {
+            await scheduling?.future;
+            scheduled.add((id: id, title: title, body: body, at: whenLocal));
+          },
+    );
+  });
+
+  test('setting an event adds one upcoming item and one reminder', () async {
+    final event = _eventIn(const Duration(hours: 3));
+    await reminders.set(event);
+
+    final item = store.upcoming('u1').single;
+    expect(item.id, _itemId);
+    expect(item.moduleId, 'events');
+    expect(item.kind, UpcomingKind.eventReminder);
+    expect(item.route, '/module/events');
+    expect(item.title, event.title);
+    expect(item.startsAt, event.startsAt);
+    final notification = scheduled.single;
+    expect(notification.id, UpcomingStore.notificationIdOf(_itemId));
+    expect(notification.title, event.title);
+    final startLocal = event.startsAt.toLocal();
+    expect(notification.at, startLocal.subtract(const Duration(hours: 1)));
+    expect(
+      notification.body,
+      'Campus concert starts at ${DateFormat.Hm('en').format(startLocal)}.',
+    );
+  });
+
+  test('an event starting in 30 minutes adds only an upcoming item', () async {
+    await reminders.set(_eventIn(const Duration(minutes: 30)));
+
+    expect(store.upcoming('u1').single.id, _itemId);
+    expect(scheduled, isEmpty);
+  });
+
+  test(
+    'moving an event within the hour cancels the old notification',
+    () async {
+      await reminders.set(_eventIn(const Duration(hours: 3)));
+      final moved = _eventIn(const Duration(minutes: 30));
+      await reminders.set(moved);
+
+      expect(store.upcoming('u1').single.startsAt, moved.startsAt);
+      expect(cancelled, [scheduled.single.id]);
+    },
+  );
+
+  test('clearing removes the item and cancels its notification', () async {
+    expect(reminders.isSet(_eventId), isFalse);
+    await reminders.set(_eventIn(const Duration(hours: 3)));
+    expect(reminders.isSet(_eventId), isTrue);
+
+    await reminders.clear(_eventId);
+
+    expect(reminders.isSet(_eventId), isFalse);
+    expect(store.upcoming('u1'), isEmpty);
+    expect(cancelled, [scheduled.single.id]);
+  });
+
+  test('isSet reflects changes made directly in the store', () async {
+    await reminders.set(_eventIn(const Duration(minutes: 30)));
+    await store.clear('u1');
+
+    expect(reminders.isSet(_eventId), isFalse);
+  });
+
+  test('callbacks after an account change do not write', () async {
+    await reminders.set(_eventIn(const Duration(minutes: 30)));
+    current = false;
+    await reminders.clear(_eventId);
+    await reminders.set(_eventIn(const Duration(hours: 3)));
+
+    expect(reminders.isSet(_eventId), isFalse);
+    expect(
+      store.upcoming('u1').single.startsAt,
+      _now.add(const Duration(minutes: 30)),
+    );
+    expect(scheduled, isEmpty);
+    expect(cancelled, isEmpty);
+  });
+
+  test('a sign out during scheduling leaves no notification behind', () async {
+    scheduling = Completer<void>();
+    final setting = reminders.set(_eventIn(const Duration(hours: 3)));
+    await pumpEventQueue();
+    current = false;
+    await store.clear('u1');
+    cancelled.clear();
+    scheduling!.complete();
+    await setting;
+
+    expect(store.upcoming('u1'), isEmpty);
+    expect(cancelled, [scheduled.single.id]);
+  });
+}
