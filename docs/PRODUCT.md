@@ -203,7 +203,7 @@ Part of Study and of every course, shown when switched on for you.
 ### Study groups and leaderboards — `groups`
 
 - Students create, search and join **public** groups, at most 10 a day, or join **private** ones
-  by an invite link.
+  by an invite link. The search takes the start of any word of a name, in capitals or not. With a
   A group has an owner, admins and members; admins manage it, and leaving or deleting a group
   asks first. An owner can leave too: a random admin, or without one a random member, becomes the
   owner. A group nobody is left in is deleted.

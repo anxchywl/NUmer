@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:numer_app/features/groups/models/group.dart';
 import 'package:numer_app/features/groups/models/group_statistics.dart';
 import 'package:numer_app/features/groups/data/group_aggregation_service.dart';
+import 'package:numer_app/features/groups/data/group_search.dart';
 import 'package:numer_app/features/groups/data/member_ranking.dart';
 import 'package:numer_app/features/groups/data/public_profile_source.dart';
 import 'package:numer_app/features/groups/data/join_failure.dart';
@@ -47,21 +48,8 @@ class GroupService {
         .map((snap) => snap.docs.map(Group.fromDoc).toList());
   }
 
-  Stream<List<Group>> searchGroups(String query) {
-    if (query.isEmpty) {
-      return Stream.value([]);
-    }
-
-    // private groups are found by their invite alone
-    return _groupsRef
-        .where('visibility', isEqualTo: GroupVisibility.public.label)
-        .orderBy('name')
-        .startAt([query])
-        .endAt(['$query\uf8ff'])
-        .limit(20)
-        .snapshots()
-        .map((snap) => snap.docs.map(Group.fromDoc).toList());
-  }
+  Stream<List<Group>> searchGroups(String query) =>
+      query.isEmpty ? Stream.value([]) : searchPublicGroups(_groupsRef, query);
 
   Stream<Group?> watchGroup(String groupId) {
     return _groupsRef.doc(groupId).snapshots().map((doc) {
