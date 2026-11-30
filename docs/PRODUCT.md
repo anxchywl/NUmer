@@ -45,7 +45,7 @@ the server deploys that go with it ([status](numer2/STATUS.md),
   Marketplace are there only while their module is visible, Upcoming while Events or Piano room is,
   or while it still holds something.
 - The Marketplace widget is a loose pile of price tags with the newest listings of others. A swipe
-  to the right saves a listing, one to the left hides it from the widget on this device; a tap
+  to the right saves a listing, one to the left hides it from the widget on this device for 30 days; a tap
   opens it. The medium and the large one count both. A listing that could not be saved comes back.
 - Holding a widget changes its size, removes it or moves it. "Edit Home" does the same for all of
   them and adds new ones from a sheet. A widget can be on Home more than once.
