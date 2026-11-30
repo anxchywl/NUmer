@@ -13,6 +13,7 @@ import 'package:numer_app/app/shell/app_shell.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/storage.dart';
+import 'package:numer_app/core/data/user_language.dart';
 import 'package:numer_app/features/account/monster/monster_index.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/auth/data/local_user_data.dart';
@@ -114,6 +115,8 @@ void main() {
     await tester.runAsync(() async {
       await Storage.configureForUser(_uid);
       await ensureProfileDocument(server, FakeUser(_uid));
+      // the shell would start this write in the fake time of the test, where it never ends
+      await saveUserLanguage(_uid, 'en');
     });
     final auth = _Auth(server.writesTo('users/$_uid').single.data!);
     final state = _State();

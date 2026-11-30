@@ -5,6 +5,8 @@ import { sha256Hex } from './codes';
 export interface Deps {
   mail: MailSender;
   now: () => number;
+  // before the second try of a mail
+  wait?: () => Promise<void>;
 }
 
 const locales: MailLocale[] = ['en', 'ru', 'kk'];

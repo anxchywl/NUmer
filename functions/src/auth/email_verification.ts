@@ -1,5 +1,6 @@
 import * as functions from 'firebase-functions/v1';
 import { auth } from '../shared/admin';
+import { sendWithRetry } from '../mail/send_with_retry';
 import { getMailSender } from '../mail/sender_factory';
 import { renderEmail } from '../mail/templates';
 import { MailDeliveryError } from '../mail/types';
@@ -72,7 +73,8 @@ export async function handleSendEmailVerificationCode(
     }
 
     try {
-      await deps.mail.send({ to: email, ...renderEmail('verify', locale, { code: challenge.code }) });
+      const message = { to: email, ...renderEmail('verify', locale, { code: challenge.code }) };
+      await sendWithRetry(deps.mail, message, deps.wait);
     } catch (error) {
       if (!(error instanceof MailDeliveryError)) {
         throw error;

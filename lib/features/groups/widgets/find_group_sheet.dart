@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/core/links/invite_inbox.dart';
 import 'package:numer_app/core/links/invite_link.dart';
+import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 
@@ -22,8 +23,13 @@ const _searchDelay = Duration(milliseconds: 300);
 const _maxShare = 0.5;
 const _waitingRows = 3;
 
-Future<void> showFindGroupSheet(BuildContext context) =>
-    showNumerFormSheet<void>(context, builder: (_) => const FindGroupSheet());
+// true when it closed with a group joined
+Future<bool> showFindGroupSheet(BuildContext context) async =>
+    await showNumerFormSheet<bool>(
+      context,
+      builder: (_) => const FindGroupSheet(),
+    ) ??
+    false;
 
 class FindGroupSheet extends StatefulWidget {
   const FindGroupSheet({super.key});
@@ -34,6 +40,10 @@ class FindGroupSheet extends StatefulWidget {
 
 class _FindGroupSheetState extends State<FindGroupSheet> {
   late Stream<List<Group>> _groups = _watch();
+  StreamSubscription<List<GroupMembership>?>? _memberships;
+
+  // the groups you are in, there is nothing to join
+  Set<String> _own = {};
   final _field = TextEditingController();
   final _focus = NumerSheetFocusMode();
   Timer? _delay;
@@ -45,7 +55,30 @@ class _FindGroupSheetState extends State<FindGroupSheet> {
   String? _joinError;
 
   @override
+  void initState() {
+    super.initState();
+    final uid = context.read<AuthController>().currentUser?.uid;
+    if (uid == null) return;
+    _memberships = context
+        .read<GroupService>()
+        .watchKnownMemberships(uid)
+        .listen(
+          (memberships) => setState(
+            () => _own = {for (final own in memberships ?? []) own.groupId},
+          ),
+          // without them your own groups are listed as well
+          onError: (Object _) {},
+        );
+  }
+
+  // the one being joined keeps its row until its check was seen
+  List<Group>? _joinable(List<Group>? found) => found
+      ?.where((group) => group.id == _joiningId || !_own.contains(group.id))
+      .toList();
+
+  @override
   void dispose() {
+    _memberships?.cancel();
     _delay?.cancel();
     _field.dispose();
     _focus.dispose();
@@ -96,7 +129,7 @@ class _FindGroupSheetState extends State<FindGroupSheet> {
       NumerFeedback.play(NumerTouch.done);
       setState(() => _hasJoined = true);
       await Future<void>.delayed(joinedHold);
-      if (mounted) closeGroupsPage(context);
+      if (mounted) closeGroupsPage(context, true);
     } on Exception catch (error) {
       if (!mounted) return;
       setState(() {
@@ -193,7 +226,7 @@ class _FindGroupSheetState extends State<FindGroupSheet> {
         onRetry: () => setState(() => _groups = _watch()),
       );
     }
-    final found = snapshot.data;
+    final found = _joinable(snapshot.data);
     if (found == null) {
       return NumerSkeletonShape(
         child: Column(

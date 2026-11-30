@@ -203,7 +203,9 @@ Part of Study and of every course, shown when switched on for you.
 ### Study groups and leaderboards — `groups`
 
 - Students create, search and join **public** groups, at most 10 a day, or join **private** ones
-  by an invite link.
+  by an invite link. The search takes the start of any word of a name, in capitals or not. With a
+  group already, both ways stand on its settings page, and the tab shows the new group first with
+  the others under it.
   A group has an owner, admins and members; admins manage it, and leaving or deleting a group
   asks first. An owner can leave too: a random admin, or without one a random member, becomes the
   owner. A group nobody is left in is deleted.
@@ -225,7 +227,8 @@ Part of Study and of every course, shown when switched on for you.
   the time stored on the phone. The others see them after their next session.
 - **Member stats:** tapping a member shows their avatar, major, study goal, contact if they
   filled it in, and time per course for the chosen period, without hidden courses.
-- **Nudges:** a member can send another a push message in the recipient's language, at most one
+  When they cannot be read and none are stored, the sheet offers to try again.
+- **Nudges:** a member can send another a push message in the language the recipient's app was last opened in, at most one
   per person per hour and 30 a day. A finger that cannot be
   used says why when it is tapped. Recipients can turn nudges off in Settings. Signing out removes
   the phone's push token, and a token stays only with the account that registered it last.

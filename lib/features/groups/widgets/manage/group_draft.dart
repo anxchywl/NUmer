@@ -39,6 +39,10 @@ class GroupDraft extends ChangeNotifier {
   bool get closesInvite =>
       !_group.isPublic && _group.rules.membersInvite && !_rules.membersInvite;
 
+  String get storedName => _group.name;
+
+  String get storedDescription => _group.description;
+
   bool get isSaving => _isSaving;
 
   bool get isNameMissing => name.text.trim().isEmpty;

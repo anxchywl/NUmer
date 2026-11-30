@@ -249,6 +249,19 @@ describe('email verification codes', () => {
     expect((await challenge.get()).exists).toBe(false);
   });
 
+  it('sends the mail once more when the provider is busy, but not when it refuses', async () => {
+    const busy = fakeDeps(new FakeSender(429, 1));
+    await expect(handleSendEmailVerificationCode({}, context, busy.deps)).resolves.toMatchObject({ status: 'sent' });
+    expect(busy.sender.sent).toHaveLength(1);
+    await challenge.delete();
+
+    const refusing = fakeDeps(new FakeSender(422, 1));
+    await expect(handleSendEmailVerificationCode({}, context, refusing.deps)).rejects.toMatchObject({
+      code: 'unavailable',
+    });
+    expect(refusing.sender.sent).toHaveLength(0);
+  });
+
   it('keeps the code usable when updateUser fails', async () => {
     const { sender, deps } = fakeDeps();
     await handleSendEmailVerificationCode({}, context, deps);

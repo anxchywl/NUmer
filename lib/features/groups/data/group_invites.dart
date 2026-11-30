@@ -2,6 +2,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 
 import '../models/group_invite.dart';
 import 'join_failure.dart';
+import 'join_retry.dart';
 
 const _patience = Duration(seconds: 15);
 
@@ -47,7 +48,7 @@ class GroupInvites {
 
   Future<void> join(String token) async {
     try {
-      await _call('joinByInvite', {'token': token});
+      await retryContended(() => _call('joinByInvite', {'token': token}));
     } on FirebaseFunctionsException catch (error) {
       throw inviteFailure(error);
     }

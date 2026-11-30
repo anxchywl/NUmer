@@ -7,6 +7,8 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/app/launch/launch_scope.dart';
 import 'package:numer_app/app/shell/app_shell.dart';
 import 'package:numer_app/app/shell/notification_prompt.dart';
+import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/core/data/user_language.dart';
 import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/core/notifications/notification_permission.dart';
 import 'package:numer_app/core/observability/crash_reporter.dart';
@@ -68,6 +70,20 @@ mixin ShellHooks on State<AppShell> {
       isSettled = true;
       onPromptClosed();
     });
+  }
+
+  // the shell is only built once the chosen language is loaded
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    unawaited(_shareLanguage(Localizations.localeOf(context).languageCode));
+  }
+
+  Future<void> _shareLanguage(String language) async {
+    final uid = context.read<AuthController>().currentUser?.uid;
+    final sync = context.read<SyncService?>();
+    if (uid == null || !await saveUserLanguage(uid, language)) return;
+    await sync?.pushNow();
   }
 
   @override

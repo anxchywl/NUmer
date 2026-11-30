@@ -13,12 +13,21 @@ import 'form/visibility_label.dart';
 const _nameId = 'name';
 const _descriptionId = 'description';
 
-Future<void> showCreateGroupSheet(BuildContext context) =>
-    showNumerFormSheet<void>(context, builder: (_) => const CreateGroupSheet());
+// true when there is a new group, however the sheet was closed
+Future<bool> showCreateGroupSheet(BuildContext context) async {
+  var isCreated = false;
+  await showNumerFormSheet<void>(
+    context,
+    builder: (_) => CreateGroupSheet(onCreated: () => isCreated = true),
+  );
+  return isCreated;
+}
 
 // turns into the invite of the new group, a group starts with the people you bring
 class CreateGroupSheet extends StatefulWidget {
-  const CreateGroupSheet({super.key});
+  const CreateGroupSheet({super.key, this.onCreated});
+
+  final VoidCallback? onCreated;
 
   @override
   State<CreateGroupSheet> createState() => _CreateGroupSheetState();
@@ -31,7 +40,10 @@ class _CreateGroupSheetState extends State<CreateGroupSheet> {
   GroupVisibility _visibility = GroupVisibility.public;
   bool _isSaving = false;
   bool _failed = false;
-  String? _createdId;
+
+  // kept for the next try, the first may have arrived without its answer
+  String? _id;
+  bool _isCreated = false;
 
   @override
   void initState() {
@@ -55,12 +67,15 @@ class _CreateGroupSheetState extends State<CreateGroupSheet> {
       _failed = false;
     });
     try {
-      final id = await context.read<GroupService>().createGroup(
+      final service = context.read<GroupService>();
+      await service.createGroup(
+        id: _id ??= service.newGroupId(),
         name: _name.text.trim(),
         description: _description.text.trim(),
         visibility: _visibility,
       );
-      if (mounted) setState(() => _createdId = id);
+      widget.onCreated?.call();
+      if (mounted) setState(() => _isCreated = true);
     } on Object {
       if (!mounted) return;
       setState(() {
@@ -73,9 +88,8 @@ class _CreateGroupSheetState extends State<CreateGroupSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final id = _createdId;
     return NumerStepMorph(
-      child: id == null
+      child: !_isCreated
           ? NumerSheetFrame(key: const ValueKey('form'), child: _form(l10n))
           : NumerSheetFrame(
               key: const ValueKey('invite'),
@@ -86,7 +100,7 @@ class _CreateGroupSheetState extends State<CreateGroupSheet> {
                   NumerSheetBar(title: l10n.inviteFriends, hasBack: false),
                   const SizedBox(height: NumerSpace.md),
                   InviteSheet(
-                    groupId: id,
+                    groupId: _id!,
                     canChange: _visibility == GroupVisibility.private,
                   ),
                 ],
@@ -142,9 +156,9 @@ class _CreateGroupSheetState extends State<CreateGroupSheet> {
     onSubmitted: () => _focus.moveTo(_descriptionId),
     isOnSheet: true,
     hint: l10n.groupNameHint,
-    formatters: groupNameFormatters,
+    formatters: groupNameFormatters(groupNameLimit()),
     enabled: !_isSaving,
-    maxLength: maxGroupNameLength,
+    maxLength: groupNameLimit(),
     capitalization: TextCapitalization.words,
   );
 
@@ -154,9 +168,9 @@ class _CreateGroupSheetState extends State<CreateGroupSheet> {
     focusNode: _focus.nodeFor(_descriptionId),
     isOnSheet: true,
     hint: l10n.descriptionHint,
-    formatters: groupDescriptionFormatters,
+    formatters: groupDescriptionFormatters(groupDescriptionLimit()),
     enabled: !_isSaving,
-    maxLength: maxGroupDescriptionLength,
+    maxLength: groupDescriptionLimit(),
     maxLines: 2,
     capitalization: TextCapitalization.sentences,
   );

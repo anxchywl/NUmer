@@ -33,23 +33,33 @@ Future<void> showForegroundPush(
   final body = notification?.body ?? '';
   if (body.isEmpty) return;
   final payload = NotificationPayload.fromPushData(message.data);
-  await _show(show, title, body, payload);
+  await _show(show, title, body, payload, message.data['notificationId']);
 }
 
 Future<void> showNudge(
   String title,
   String body, {
   required String uid,
+  Object? notificationId,
   ShowNotification show = Notifs.showImmediate,
-}) =>
-    _show(show, title, body, NotificationPayload(routeTabGroups, {'uid': uid}));
+}) => _show(
+  show,
+  title,
+  body,
+  NotificationPayload(routeTabGroups, {'uid': uid}),
+  notificationId,
+);
 
 Future<void> _show(
   ShowNotification show,
   String title,
   String body,
   NotificationPayload? payload,
+  Object? sharedId,
 ) {
-  final id = DateTime.now().millisecondsSinceEpoch.remainder(100000);
+  // the push and the stored copy of a nudge carry one id, the second replaces the first
+  final id =
+      int.tryParse('$sharedId') ??
+      DateTime.now().millisecondsSinceEpoch.remainder(100000);
   return show(id: id, title: title, body: body, payload: payload);
 }

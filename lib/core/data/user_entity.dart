@@ -35,6 +35,7 @@ class LocalUserDoc extends HiveObject with SyncEntity {
     this.bootstrapVersion,
     this.termsVersion,
     this.termsAcceptedAtMs,
+    this.language,
   });
 
   @override
@@ -125,6 +126,10 @@ class LocalUserDoc extends HiveObject with SyncEntity {
 
   @HiveField(27)
   int? termsAcceptedAtMs;
+
+  // of the app on this phone, never taken from the server
+  @HiveField(28)
+  String? language;
 }
 
 class LocalUserDocAdapter extends TypeAdapter<LocalUserDoc> {
@@ -173,6 +178,7 @@ class LocalUserDocAdapter extends TypeAdapter<LocalUserDoc> {
       termsVersion: (reader.availableBytes > 0 ? reader.read() : null) as int?,
       termsAcceptedAtMs:
           (reader.availableBytes > 0 ? reader.read() : null) as int?,
+      language: (reader.availableBytes > 0 ? reader.read() : null) as String?,
     );
   }
 
@@ -206,6 +212,7 @@ class LocalUserDocAdapter extends TypeAdapter<LocalUserDoc> {
       ..write(obj.bootstrapVersion)
       ..write(obj.sessionNotificationsEnabled)
       ..write(obj.termsVersion)
-      ..write(obj.termsAcceptedAtMs);
+      ..write(obj.termsAcceptedAtMs)
+      ..write(obj.language);
   }
 }

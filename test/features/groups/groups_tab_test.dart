@@ -24,6 +24,12 @@ FakeGroups _outside() => FakeGroups()
     aGroup(id: 'b', name: 'Library', visibility: GroupVisibility.public),
   ];
 
+class _SeveralGroups extends FakeGroups {
+  @override
+  Stream<Group?> watchGroup(String groupId) =>
+      Stream.value(aGroup(id: groupId));
+}
+
 void main() {
   testWidgets('the name of the group is the title and opens its settings', (
     tester,
@@ -67,13 +73,22 @@ void main() {
   });
 
   testWidgets('a second group keeps its own name and board', (tester) async {
-    final groups = FakeGroups();
+    final groups = _SeveralGroups();
     groups.memberships.value = [membership(), membership(groupId: 'g2')];
     rankAll(groups, board());
     await pumpGroups(tester, groups);
 
     expect(find.byType(GroupTitle), findsNWidgets(2));
     expect(tester.takeException(), isNull);
+
+    // the first is the title of the tab, the way to the other is to scroll
+    final second = find.byType(GroupTitle, skipOffstage: false).last;
+    await tester.ensureVisible(second);
+    await settle(tester);
+    await tester.tap(second);
+    await settle(tester);
+    final page = find.byType(ManageGroupScreen);
+    expect(tester.widget<ManageGroupScreen>(page).groupId, 'g2');
   });
 
   for (final (role, visibility, mayInvite) in [
@@ -276,6 +291,27 @@ void main() {
     expect(find.text('Total: 30 h'), findsOneWidget);
     expect(find.text('Mathematics'), findsOneWidget);
     expect(find.text('Untouched', skipOffstage: false), findsNothing);
+  });
+
+  testWidgets('courses that cannot be read can be read again', (tester) async {
+    final groups = FakeGroups()..memberStatsError = StateError('offline');
+    rankAll(groups, board());
+    await pumpGroups(tester, groups);
+    await tester.tap(find.text('Aruzhan'));
+    await settle(tester);
+    expect(find.text('Unable to load group data'), findsOneWidget);
+
+    groups
+      ..memberStatsError = null
+      ..memberStats = const MemberSubjectStats(
+        totalSeconds: 3600,
+        subjectStats: {
+          'c': SubjectStat(name: 'Physics', colorValue: 0, seconds: 3600),
+        },
+      );
+    await tester.tap(find.text('Retry'));
+    await settle(tester);
+    expect(find.text('Physics'), findsOneWidget);
   });
 
   for (final language in ['en', 'ru', 'kk']) {

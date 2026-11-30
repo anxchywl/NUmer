@@ -164,9 +164,11 @@ class FakeGroups implements GroupService {
     for (final period in StatisticsPeriod.values) period: Live([]),
   };
   final calls = <String>[];
+  final createdIds = <String>[];
   final watched = <StatisticsPeriod>[];
   List<Group> found = [];
   MemberSubjectStats? memberStats;
+  Object? memberStatsError;
 
   // thrown by every call that changes something
   Object? failure;
@@ -201,10 +203,8 @@ class FakeGroups implements GroupService {
   Stream<List<Group>> searchGroups(String query) => Stream.value(found);
 
   @override
-  Stream<DateTime?> watchNudgeCooldown({
-    required String groupId,
-    required String targetUserId,
-  }) => cooldown.watch();
+  Stream<DateTime?> watchNudgeCooldown({required String targetUserId}) =>
+      cooldown.watch();
 
   @override
   Stream<GroupStatistics> watchGroupStatistics(
@@ -246,6 +246,7 @@ class FakeGroups implements GroupService {
     VoidCallback? onDeltaApplied,
   }) async* {
     yield const MemberSubjectStats(totalSeconds: 0, subjectStats: {});
+    if (memberStatsError case final error?) throw error;
     if (memberStats case final stats?) {
       yield stats;
       onDeltaApplied?.call();
@@ -262,13 +263,18 @@ class FakeGroups implements GroupService {
   Future<void> joinGroup(String groupId) => _call('join $groupId');
 
   @override
-  Future<String> createGroup({
+  String newGroupId() => 'new${++_newIds}';
+  int _newIds = 0;
+
+  @override
+  Future<void> createGroup({
+    required String id,
     required String name,
     required String description,
     required GroupVisibility visibility,
   }) async {
+    createdIds.add(id);
     await _call('create $name|$description|${visibility.name}');
-    return 'g1';
   }
 
   @override

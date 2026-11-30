@@ -422,7 +422,7 @@ command: `default` in `.firebaserc` is production, so `npm run deploy` in `funct
 `-- --project <project id>`.
 
 The backfills run from `functions/` after `npm run build`, with
-`GOOGLE_APPLICATION_CREDENTIALS` set. Run each with `--dry-run` first; both are safe to repeat.
+`GOOGLE_APPLICATION_CREDENTIALS` set. Run each with `--dry-run` first; all are safe to repeat.
 
 ```bash
 GCLOUD_PROJECT=numer-60744 FORCE_BACKFILL=1 node scripts/backfill_group_index.js --dry-run
@@ -432,7 +432,13 @@ GCLOUD_PROJECT=numer-60744 FORCE_BACKFILL=1 node scripts/backfill_group_index.js
 GCLOUD_PROJECT=numer-60744 FORCE_BACKFILL=1 node scripts/backfill_public_profiles.js --dry-run
 ```
 
-TTL policies are set in the Firestore console, not by a deploy: `nudgeLimits.expiresAt`,
+After `onGroupWrite` and the indexes are deployed ([group search](#group-search)):
+
+```bash
+GCLOUD_PROJECT=numer-60744 FORCE_BACKFILL=1 node scripts/backfill_group_search.js --dry-run
+```
+
+TTL policies are set in the Firestore console, not by a deploy: `nudges.expiresAt`, `nudgeLimits.expiresAt`,
 `joinAttempts.expiresAt`, `groupInvites.expiresAt`, `authCodes.ttlAt` (not `expiresAt`: a code's reset ticket outlives its
 code), `authRateLimits.expiresAt`, `mailQueue.expiresAt`, `authAudit.expiresAt`,
 `deletedUsers.expiresAt`, `accountEvents.expiresAt` and `roleAudit.expiresAt`
@@ -460,8 +466,8 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 
 | Path | Access | Contents |
 |------|--------|----------|
-| `groups/{groupId}` | signed in reads a public group, otherwise members and admins; the creator creates and deletes; admins edit unless `adminsEdit` is false; only the creator changes `adminsEdit`, `membersInvite` and `nudges`; the count moves by one; `name` 1 to 60 characters, `description` at most 500, `visibility` `public` or `private`; the server replaces blocked words ([group text filter](#group-text-filter)) | group metadata |
-| `groups/{groupId}/members` | members and admins read, any signed-in user for a public group; users add themselves (installed versions only, see below); the creator changes roles; nobody removes the creator, who leaves through `leaveGroup` | membership and role |
+| `groups/{groupId}` | signed in reads a public group, otherwise members and admins; the creator creates and deletes; admins edit unless `adminsEdit` is false; only the creator changes `adminsEdit`, `membersInvite` and `nudges`; the count moves by one; `name` 1 to 60 characters, `description` at most 500, `visibility` `public` or `private`; the server replaces blocked words ([group text filter](#group-text-filter)) and alone writes `searchTerms` ([group search](#group-search)) | group metadata |
+| `groups/{groupId}/members` | members and admins read, any signed-in user for a public group; users add themselves (installed versions only, see below); the creator changes roles; admins remove members, only the creator removes an admin, and nobody removes the creator, who leaves through `leaveGroup` | membership and role |
 | `groups/{groupId}/invites` | no client reads or writes; admins may still delete through the group-wide delete | invites, unused |
 | `groups/{groupId}/secrets` | admins; a new `joinCode` is 8 to 64 letters and digits, an older shorter one may be saved unchanged | join code of versions before 2.0.0 |
 | `groups/{groupId}/aggregates` | members read, any signed-in user for a public group; server writes; admins and the member delete | member statistics |
@@ -483,7 +489,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `users/{userId}/stats` | owner | statistics |
 | `users/{userId}/meta` | owner | metadata |
 | `users/{userId}/fcmTokens` | owner | push tokens; the document id and its `token` field are the token, which stays only under the user who wrote it last, and sign-out deletes it |
-| `users/{userId}/groupMemberships` | owner reads and creates; owner updates, the group creator only `role` of a member; owner or admin deletes | the user's groups |
+| `users/{userId}/groupMemberships` | owner reads and creates; owner updates, the group creator only `role` of a member; the owner deletes, and whoever may remove the member from the group | the user's groups |
 | `users/{userId}/nudgeCooldowns` | owner | nudge cooldowns |
 | `users/{userId}/habits` | owner | habits |
 | `users/{userId}/habits/{habitId}/history` | owner | habit history |
@@ -491,7 +497,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `users/{userId}/connections` | owner | connections |
 | `users/{userId}/connectionGroups` | owner | connection groups |
 | `email_index` | no reads; a user writes only the entry for their own address | email to uid, written by older app versions; `functions/scripts/delete_email_index.js` empties it ([C-7](numer2/USER_ACTIONS.md#c-7-adoption-check-reminder-then-rules-stage-2-p1-08)) |
-| `nudges` | the receiver reads and sets status `delivered`; server creates | nudges |
+| `nudges` | the receiver reads and sets status `delivered`; server creates | nudges; `pending` when no phone took the push, then the app shows it at its next start; `expiresAt` 7 days after the nudge |
 | `publicProfiles` | owner and co-members get; server writes | profile fields peers may read |
 | `groupIndex` | owner gets; server writes | groups a user belongs to |
 | `config` | signed in gets; server writes | `config/app` flags |
@@ -562,7 +568,7 @@ user, except the three password reset ones.
 | `onCourseWrite` | write of a course | `aggregates` | recompute when visibility, name, colour or deletion changes | `AGG_INCREMENTAL`, `AGG_SHADOW_PERCENT` |
 | `onGroupMemberDelete` | delete of a member | `groups` | clean up membership associations | none |
 | `onGroupMemberWrite` | create or delete of a member, retried | `groups` | maintain `groupIndex` | none |
-| `onGroupWrite` | write of a group, retried | `groups` | replace a name or description that has a blocked word ([group text filter](#group-text-filter)); close the private links of a group that becomes public | `GROUP_BLOCKED_WORDS` |
+| `onGroupWrite` | write of a group, retried | `groups` | replace a name or description that has a blocked word ([group text filter](#group-text-filter)); close the private links of a group that becomes public; keep `searchTerms` in step with the name ([group search](#group-search)) | `GROUP_BLOCKED_WORDS` |
 | `deleteGroupCallable` | callable | `groups` | delete a group with its members and aggregates | App Check list |
 | `leaveGroup` | callable | `groups` | remove the caller; an owner's group goes to a random admin, else a random member, whose account is not being deleted, and is deleted when there is none | App Check list |
 | `makeGroupOwner` | callable | `groups` | the owner gives the group to another member whose account is not being deleted, and stays an admin | App Check list |
@@ -571,7 +577,7 @@ user, except the three password reset ones.
 | `previewGroupInvite`, `joinByInvite` | callable | `groups` | what a link leads to, and joining by it | App Check list |
 | `joinPublicGroup` | callable | `groups` | add the member to a public group, at most 10 joins per account per UTC day | App Check list |
 | `onUserProfileWrite` | write of a user, retried | `profiles` | mirror public fields into `publicProfiles` | none |
-| `sendNudge` | callable | `nudges` | refuse when the group has `nudges` off, store the nudge and send a localized push to every device token, 500 per request | App Check list |
+| `sendNudge` | callable | `nudges` | refuse when the group has `nudges` off, send a push in the `language` of the receiver's user document to every device token, 500 per request, and store the nudge as `delivered` or `pending`; push and copy share `notificationId` | App Check list |
 | `onPushTokenWrite` | write of a push token, retried | `nudges` | remove the same token from other users, at most 20 documents looked at per event (collection group index on `fcmTokens.token`) | none |
 | `setUserRoles` | callable | `roles` | an administrator sets module roles ([Roles](#roles)) | App Check list |
 | `deleteAccountCallable` | callable | `account` | disable the auth user and mark it for the purge | App Check list, `DELETE_REQUIRES_RECENT_AUTH` |
@@ -702,6 +708,15 @@ state without these fields and the next new instance reads the courses again, so
 `functions/scripts/delete_course_breakdowns.js` (owner command; `GCLOUD_PROJECT` required, it
 only counts without `--apply`), so readers fall back to the empty case and a course hidden after
 the rollback does not stay visible to co-members.
+
+### Group search
+
+`onGroupWrite` keeps `searchTerms` on every group: the lower-case beginnings of its name from each
+word on, at most 24 characters long, with punctuation read as a gap. The app asks for public groups
+whose `searchTerms` contain what was typed, which needs the index on `visibility`, `searchTerms` and
+`name`. It also asks by the start of the name, as versions before it do, so groups without the field
+are still found and a missing index only narrows the result. `backfill_group_search.js` gives the
+field to groups nobody has written since.
 
 ### Group text filter
 

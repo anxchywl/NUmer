@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:firebase_core/firebase_core.dart' show FirebaseException;
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 
@@ -8,11 +7,10 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 
 import '../data/group_service.dart';
+import '../data/member_nudges.dart';
 import '../models/group_statistics.dart';
 import 'nudge_button.dart';
 import 'nudge_result.dart';
-
-const _cooldown = Duration(hours: 1);
 
 // the finger of one member, used up for an hour after a nudge
 class MemberNudge extends StatefulWidget {
@@ -50,10 +48,7 @@ class _MemberNudgeState extends State<MemberNudge> {
     _lifecycle = AppLifecycleListener(onResume: _onChanged);
     _cooldowns = context
         .read<GroupService>()
-        .watchNudgeCooldown(
-          groupId: widget.groupId,
-          targetUserId: widget.member.userId,
-        )
+        .watchNudgeCooldown(targetUserId: widget.member.userId)
         .listen(
           (at) {
             // a write of our own arrives without its server time first
@@ -78,7 +73,7 @@ class _MemberNudgeState extends State<MemberNudge> {
     final now = DateTime.now();
     Duration? longest;
     for (final at in [_confirmedAt, _sentAt]) {
-      final wait = at?.add(_cooldown).difference(now);
+      final wait = at?.add(nudgeCooldown).difference(now);
       if (wait == null || wait <= Duration.zero) continue;
       if (longest == null || wait > longest) longest = wait;
     }
@@ -129,9 +124,6 @@ class _MemberNudgeState extends State<MemberNudge> {
       return NudgeResult.sent;
     } on StateError catch (error) {
       return NudgeResult.refused(error.message);
-    } on FirebaseException {
-      // the service reads the cooldown first, which can fail offline
-      return NudgeResult.failed;
     }
   }
 

@@ -67,6 +67,12 @@ void main() {
     expect(find.text('Could not create the group. Try again.'), findsOneWidget);
     expect(find.text('Chess'), findsOneWidget);
     expect(_isReady(tester), isTrue);
+
+    groups.failure = null;
+    await tester.tap(_create);
+    await settle(tester);
+    // the lost first try and this one are the same group
+    expect(groups.createdIds, ['new1', 'new1']);
   });
 
   testWidgets('only the active field stays while typing', (tester) async {

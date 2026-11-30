@@ -7,13 +7,18 @@ import 'package:flutter/foundation.dart';
 import 'package:numer_app/features/groups/models/group.dart';
 import 'package:numer_app/features/groups/models/group_statistics.dart';
 import 'package:numer_app/features/groups/data/group_aggregation_service.dart';
+import 'package:numer_app/features/groups/data/group_edits.dart';
+import 'package:numer_app/features/groups/data/group_search.dart';
+import 'package:numer_app/features/groups/data/join_retry.dart';
+import 'package:numer_app/features/groups/data/member_nudges.dart';
 import 'package:numer_app/features/groups/data/member_ranking.dart';
+import 'package:numer_app/features/groups/data/member_study.dart';
 import 'package:numer_app/features/groups/data/public_profile_source.dart';
 import 'package:numer_app/features/groups/data/join_failure.dart';
+import 'package:numer_app/features/groups/data/known_group.dart';
 import 'package:numer_app/features/groups/data/known_memberships.dart';
 import 'package:numer_app/features/groups/data/replay_last.dart';
 import 'package:numer_app/core/data/storage.dart';
-import 'package:numer_app/core/data/entities.dart';
 
 class GroupService {
   GroupService({
@@ -28,6 +33,7 @@ class GroupService {
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
   final PublicProfileSource _profiles;
+  late final _study = MemberStudy(_firestore);
   final Map<String, Stream<GroupStatistics>> _statsCache = {};
 
   String? get _uid => _auth.currentUser?.uid;
@@ -47,28 +53,11 @@ class GroupService {
         .map((snap) => snap.docs.map(Group.fromDoc).toList());
   }
 
-  Stream<List<Group>> searchGroups(String query) {
-    if (query.isEmpty) {
-      return Stream.value([]);
-    }
+  Stream<List<Group>> searchGroups(String query) =>
+      query.isEmpty ? Stream.value([]) : searchPublicGroups(_groupsRef, query);
 
-    // private groups are found by their invite alone
-    return _groupsRef
-        .where('visibility', isEqualTo: GroupVisibility.public.label)
-        .orderBy('name')
-        .startAt([query])
-        .endAt(['$query\uf8ff'])
-        .limit(20)
-        .snapshots()
-        .map((snap) => snap.docs.map(Group.fromDoc).toList());
-  }
-
-  Stream<Group?> watchGroup(String groupId) {
-    return _groupsRef.doc(groupId).snapshots().map((doc) {
-      if (!doc.exists) return null;
-      return Group.fromDoc(doc);
-    });
-  }
+  Stream<Group?> watchGroup(String groupId) =>
+      knownGroup(_groupsRef.doc(groupId));
 
   Query<Map<String, dynamic>> _membershipsQuery(String userId) => _userDoc(
     userId,
@@ -544,39 +533,16 @@ class GroupService {
       markFresh: false,
     );
 
-    () async {
-      var lastSessionsSync = await Storage.getLastPeerSync(targetUserId);
-      final lastCoursesSync = await Storage.getLastPeerCourseSync(targetUserId);
-      final periodStartUtc = period.getDateRange().$1.toUtc();
-      final isStale = _staleSubjectStatsKeys.contains(key);
-      // Bound catch-up to the visible period to reduce reads but still capture deletes
-      final effectiveSessionSince = DateTime.fromMillisecondsSinceEpoch(
-        lastSessionsSync,
-      );
-      final sessionUpdatedAfter = periodStartUtc.isBefore(effectiveSessionSince)
-          ? periodStartUtc
-          : effectiveSessionSince;
-
-      final needsSync =
-          forceRefresh ||
-          isStale ||
-          lastSessionsSync == 0 ||
-          lastCoursesSync == 0;
-
-      if (!needsSync) return;
-
-      await Future.wait([
-        _syncPeerSessions(
-          targetUserId,
-          updatedAfter: sessionUpdatedAfter,
-          startUtcAfter: periodStartUtc,
-        ),
-        _syncPeerCourses(targetUserId),
-      ]);
-
-      _staleSubjectStatsKeys.remove(key);
-
-      if (!controller.isClosed) {
+    unawaited(() async {
+      try {
+        final isKnown =
+            await Storage.getLastPeerSync(targetUserId) != 0 &&
+            await Storage.getLastPeerCourseSync(targetUserId) != 0;
+        final isStale = _staleSubjectStatsKeys.contains(key);
+        if (isKnown && !isStale && !forceRefresh) return;
+        await _study.pull(targetUserId, period);
+        _staleSubjectStatsKeys.remove(key);
+        if (controller.isClosed) return;
         await _emitCachedStats(
           groupId,
           targetUserId,
@@ -585,8 +551,11 @@ class GroupService {
           markFresh: true,
         );
         onDeltaApplied?.call();
+      } on Object catch (error, stack) {
+        // the pop-up offers to try again
+        if (!controller.isClosed) controller.addError(error, stack);
       }
-    }();
+    }());
 
     controller.onCancel = () {
       if (!controller.isClosed) {
@@ -606,9 +575,7 @@ class GroupService {
   }) async {
     try {
       await _ensureCacheLoaded();
-      final sessions = await Storage.getPeerSessions(targetUserId);
-      final courses = await Storage.getPeerCourses(targetUserId);
-      final stats = _calculateStatsFromSessions(sessions, courses, period);
+      final stats = await _study.read(targetUserId, period);
       final key = _cacheKey(groupId, targetUserId, period);
       _subjectStatsCache[key] = (stats: stats, timestamp: DateTime.now());
       if (markFresh) {
@@ -623,328 +590,58 @@ class GroupService {
     }
   }
 
-  Future<void> _syncPeerCourses(String targetUserId) async {
-    try {
-      final lastSyncMs = await Storage.getLastPeerCourseSync(targetUserId);
-      final lastSyncDate = DateTime.fromMillisecondsSinceEpoch(lastSyncMs);
+  MemberNudges? _nudges;
 
-      // Sync courses
-      final snapshot = await _firestore
-          .collection('users')
-          .doc(targetUserId)
-          .collection('courses')
-          .where('updatedAt', isGreaterThan: lastSyncDate)
-          .get();
-
-      if (snapshot.docs.isEmpty) return;
-
-      int maxUpdatedAt = lastSyncMs;
-
-      for (final doc in snapshot.docs) {
-        final data = doc.data();
-        final updatedAt =
-            (data['updatedAt'] as Timestamp?)?.millisecondsSinceEpoch ?? 0;
-        if (updatedAt > maxUpdatedAt) maxUpdatedAt = updatedAt;
-
-        final deleted = data['deleted'] == true;
-
-        final course = LocalCourse(
-          id: doc.id,
-          uid: targetUserId,
-          updatedAtMs: updatedAt,
-          name: data['name'] as String? ?? 'Unnamed Course',
-          day: data['day'] as String? ?? '', // LocalCourse requires String
-          start: _formatTimeMap(data['start']), // Convert Map to String
-          end: _formatTimeMap(data['end']), // Convert Map to String
-          colorValue: (data['colorValue'] as num?)?.toInt() ?? 0xFF9CA3AF,
-          credits: (data['credits'] as num?)?.toDouble(),
-          expLevel: (data['expLevel'] as num?)?.toInt() ?? 1,
-          goalHours: (data['goalHours'] as num?)?.toDouble(),
-          totalMinutes: (data['totalMinutes'] as num?)?.toInt() ?? 0,
-          pomodoroLongBreakMinutes: (data['pomodoroLongBreakMinutes'] as num?)
-              ?.toInt(),
-          sortOrder: (data['sortOrder'] as num?)?.toInt(),
-          hiddenFromLeaderboard: data['hiddenFromLeaderboard'] == true,
-          dirty: false,
-          deleted: deleted,
-        );
-
-        await Storage.putPeerCourse(course);
-      }
-
-      await Storage.setLastPeerCourseSync(targetUserId, maxUpdatedAt);
-    } catch (e) {
-      debugPrint('Error syncing peer courses: $e');
-    }
-  }
-
-  String _formatTimeMap(dynamic timeData) {
-    if (timeData is Map) {
-      final hour = (timeData['hour'] as num?)?.toInt() ?? 0;
-      final minute = (timeData['minute'] as num?)?.toInt() ?? 0;
-      return '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
-    }
-    return timeData as String? ?? '';
-  }
-
-  Future<void> _syncPeerSessions(
-    String targetUserId, {
-    required DateTime updatedAfter,
-    DateTime? startUtcAfter,
-  }) async {
-    try {
-      // Integrity Checker: If we have corrupted sessions (0 timestamps) from previous bug, force a re-sync.
-      final currentSessions = await Storage.getPeerSessions(targetUserId);
-      if (currentSessions.any((s) => s.endUtcMs == 0 && !s.deleted)) {
-        debugPrint(
-          'Detected corrupted peer sessions for $targetUserId. Forcing full re-sync.',
-        );
-        await Storage.setLastPeerSync(targetUserId, 0);
-      }
-
-      final lastSyncMs = await Storage.getLastPeerSync(targetUserId);
-      final lastSyncDate = updatedAfter;
-
-      // Query for sessions changed since last sync
-      final snapshot = await _firestore
-          .collection('users')
-          .doc(targetUserId)
-          .collection('sessions')
-          .where('updatedAt', isGreaterThan: lastSyncDate)
-          .get();
-
-      if (snapshot.docs.isEmpty) return;
-
-      int maxUpdatedAt = lastSyncMs;
-
-      for (final doc in snapshot.docs) {
-        final data = doc.data();
-        final updatedAt =
-            (data['updatedAt'] as Timestamp?)?.millisecondsSinceEpoch ?? 0;
-        if (updatedAt > maxUpdatedAt) maxUpdatedAt = updatedAt;
-
-        final deleted = data['deleted'] == true;
-        final startTs = (data['startUtc'] ?? data['start']) as Timestamp?;
-        final startUtc = startTs?.toDate().toUtc();
-        if (startUtcAfter != null &&
-            startUtc != null &&
-            startUtc.isBefore(startUtcAfter)) {
-          continue; // Out of visible period; skip but still advance cursor
-        }
-
-        final session = LocalSession(
-          id: doc.id,
-          uid: targetUserId, // Owner is the target user
-          courseId: data['courseId'] as String? ?? 'unknown',
-          startUtcMs:
-              startUtc?.millisecondsSinceEpoch ??
-              ((data['start'] ?? data['startUtc']) as Timestamp?)
-                  ?.toDate()
-                  .toUtc()
-                  .millisecondsSinceEpoch ??
-              0,
-          endUtcMs:
-              ((data['end'] ?? data['endUtc']) as Timestamp?)
-                  ?.toDate()
-                  .toUtc()
-                  .millisecondsSinceEpoch ??
-              0,
-          seconds: (data['seconds'] as num?)?.toInt() ?? 0,
-          kind: data['kind'] as String?,
-          notes: data['notes'] as String?,
-          createdAtMs:
-              (data['createdAt'] as Timestamp?)?.millisecondsSinceEpoch ?? 0,
-          updatedAtMs: updatedAt,
-          dirty: false, // Mirrored data is not dirty
-          deleted: deleted,
-        );
-
-        await Storage.putPeerSession(session);
-      }
-
-      await Storage.setLastPeerSync(targetUserId, maxUpdatedAt);
-    } catch (e) {
-      debugPrint('Error syncing peer sessions: $e');
-    }
-  }
-
-  MemberSubjectStats _calculateStatsFromSessions(
-    List<LocalSession> sessions,
-    List<LocalCourse> courses,
-    StatisticsPeriod period,
-  ) {
-    // Index courses for fast lookup
-    final courseMap = {for (final c in courses) c.id: c};
-
-    // Filter by period
-    final now = DateTime.now();
-    final start = period.getDateRange(now).$1;
-
-    int totalSeconds = 0;
-    final subjectMap = <String, SubjectStat>{};
-
-    for (final s in sessions) {
-      if (s.deleted) continue;
-
-      final date = DateTime.fromMillisecondsSinceEpoch(
-        s.endUtcMs,
-        isUtc: true,
-      ).toLocal();
-      if (date.isBefore(start)) continue;
-
-      final courseId = s.courseId;
-      final course = courseMap[courseId];
-      // Skip if course is missing (deleted/hidden) or explicitly marked as hidden
-      if (course == null || course.hiddenFromLeaderboard == true) continue;
-
-      totalSeconds += s.seconds;
-
-      if (!subjectMap.containsKey(courseId)) {
-        subjectMap[courseId] = SubjectStat(
-          name: course.name,
-          colorValue: course.colorValue,
-          seconds: 0,
-        );
-      }
-      final current = subjectMap[courseId]!;
-      subjectMap[courseId] = SubjectStat(
-        name: current.name,
-        colorValue: current.colorValue,
-        seconds: current.seconds + s.seconds,
-      );
-    }
-
-    return MemberSubjectStats(
-      totalSeconds: totalSeconds,
-      subjectStats: subjectMap,
-    );
+  MemberNudges _nudgesOf(String uid) {
+    final nudges = _nudges;
+    if (nudges != null && nudges.uid == uid) return nudges;
+    return _nudges = MemberNudges(_firestore, uid);
   }
 
   Future<void> sendNudge({
     required String groupId,
     required String targetUserId,
-  }) async {
-    final uid = _requireUserId();
+  }) => _nudgesOf(
+    _requireUserId(),
+  ).send(groupId: groupId, memberId: targetUserId);
 
-    // Check cooldown before sending
-    final cooldownDoc = await _firestore
-        .collection('users')
-        .doc(uid)
-        .collection('nudgeCooldowns')
-        .doc('$groupId-$targetUserId')
-        .get();
-
-    if (cooldownDoc.exists) {
-      final lastNudgeTimestamp =
-          cooldownDoc.data()?['lastNudgeAt'] as Timestamp?;
-      if (lastNudgeTimestamp != null) {
-        final lastNudge = lastNudgeTimestamp.toDate();
-        final now = DateTime.now();
-        final cooldownEnd = lastNudge.add(const Duration(hours: 1));
-
-        if (now.isBefore(cooldownEnd)) {
-          final remaining = cooldownEnd.difference(now);
-          final minutes = remaining.inMinutes;
-          throw StateError(
-            'Please wait $minutes more minute${minutes != 1 ? 's' : ''} before nudging this member again',
-          );
-        }
-      }
-    }
-
-    final callable = FirebaseFunctions.instance.httpsCallable('sendNudge');
-    try {
-      await callable.call({'groupId': groupId, 'targetUserId': targetUserId});
-
-      // Record cooldown timestamp after successful send
-      await _firestore
-          .collection('users')
-          .doc(uid)
-          .collection('nudgeCooldowns')
-          .doc('$groupId-$targetUserId')
-          .set({
-            'lastNudgeAt': FieldValue.serverTimestamp(),
-            'groupId': groupId,
-            'targetUserId': targetUserId,
-          });
-    } on FirebaseFunctionsException catch (e) {
-      throw StateError(e.message ?? 'Failed to send nudge');
-    } catch (_) {
-      throw StateError('Failed to send nudge');
-    }
-  }
-
-  Stream<DateTime?> watchNudgeCooldown({
-    required String groupId,
-    required String targetUserId,
-  }) {
+  // of the last nudge, in whatever group it was
+  Stream<DateTime?> watchNudgeCooldown({required String targetUserId}) {
     final uid = _uid;
-    if (uid == null) {
-      return Stream.value(null);
-    }
-
-    return _firestore
-        .collection('users')
-        .doc(uid)
-        .collection('nudgeCooldowns')
-        .doc('$groupId-$targetUserId')
-        .snapshots()
-        .map((doc) {
-          if (!doc.exists) return null;
-          final timestamp = doc.data()?['lastNudgeAt'] as Timestamp?;
-          return timestamp?.toDate();
-        });
+    return uid == null
+        ? Stream.value(null)
+        : _nudgesOf(uid).watch(targetUserId);
   }
 
-  // returns the id of the new group
-  Future<String> createGroup({
+  String newGroupId() => _groupsRef.doc().id;
+
+  // trying again with the same id never makes a second group
+  Future<void> createGroup({
+    required String id,
     required String name,
     required String description,
     required GroupVisibility visibility,
   }) async {
     final uid = _requireUserId();
-
-    final trimmedName = name.trim();
-    final trimmedDescription = description.trim();
-    if (trimmedName.isEmpty) {
-      throw StateError('Group name is required');
-    }
-
-    final groupRef = _groupsRef.doc();
-    final joinedAt = FieldValue.serverTimestamp();
-
-    final batch = _firestore.batch();
-    batch.set(groupRef, {
-      'name': trimmedName,
-      'description': trimmedDescription,
-      'visibility': visibility.label,
-      'createdBy': uid,
-      'createdAt': FieldValue.serverTimestamp(),
-      'updatedAt': FieldValue.serverTimestamp(),
-      'memberCount': 1,
-    });
-
-    batch.set(groupRef.collection('members').doc(uid), {
-      'role': GroupRole.admin.label,
-      'joinedAt': joinedAt,
-    });
-    batch.set(_userMembershipRef(uid, groupRef.id), {
-      'role': GroupRole.admin.label,
-      'joinedAt': joinedAt,
-    });
-    batch.set(_userDoc(uid), {
-      'groupIds': FieldValue.arrayUnion([groupRef.id]),
-    }, SetOptions(merge: true));
-    await batch.commit();
-    return groupRef.id;
+    if (name.trim().isEmpty) throw StateError('Group name is required');
+    await writeNewGroup(
+      _firestore,
+      uid: uid,
+      groupId: id,
+      name: name.trim(),
+      description: description.trim(),
+      visibility: visibility,
+    );
   }
 
   // the server limits public joins per account per day
   Future<void> joinGroup(String groupId) async {
     try {
-      await FirebaseFunctions.instance.httpsCallable('joinPublicGroup').call({
-        'groupId': groupId,
-      });
+      await retryContended(
+        () => FirebaseFunctions.instance.httpsCallable('joinPublicGroup').call({
+          'groupId': groupId,
+        }),
+      );
     } on FirebaseFunctionsException catch (e) {
       throw joinFailure(e);
     }
@@ -966,46 +663,15 @@ class GroupService {
     String? description,
     GroupVisibility? visibility,
     GroupRules? rules,
-  }) async {
-    final uid = _requireUserId();
-
-    // Check direct ownership first to avoid relying solely on membership doc (which might be borked)
-    final groupDoc = await _groupsRef.doc(groupId).get();
-    if (!groupDoc.exists) {
-      throw StateError('Group not found');
-    }
-    final isOwner = groupDoc.data()?['createdBy'] == uid;
-
-    final requiresAdmin = visibility != null;
-
-    // Only enforce strict membership role check if NOT the owner
-    if (!isOwner) {
-      if (requiresAdmin) {
-        await _ensureIsAdmin(uid: uid, groupId: groupId);
-      } else {
-        await _ensureMember(uid: uid, groupId: groupId);
-      }
-    }
-
-    final updates = <String, dynamic>{
-      'updatedAt': FieldValue.serverTimestamp(),
-    };
-    if (name != null) {
-      updates['name'] = name.trim();
-    }
-    if (description != null) {
-      updates['description'] = description.trim();
-    }
-    if (visibility != null) {
-      updates['visibility'] = visibility.label;
-    }
-    if (rules != null) updates.addAll(rules.toMap());
-
-    final batch = _firestore.batch();
-    batch.update(_groupsRef.doc(groupId), updates);
-
-    await batch.commit();
-  }
+  }) async => writeGroupChanges(
+    _firestore,
+    uid: _requireUserId(),
+    groupId: groupId,
+    name: name,
+    description: description,
+    visibility: visibility,
+    rules: rules,
+  );
 
   Future<void> setRole({
     required String groupId,
@@ -1121,16 +787,6 @@ class GroupService {
     }
     if (groupDoc.data()?['createdBy'] != uid) {
       throw StateError('Only the group creator can perform this action');
-    }
-  }
-
-  Future<void> _ensureMember({
-    required String uid,
-    required String groupId,
-  }) async {
-    final membershipDoc = await _userMembershipRef(uid, groupId).get();
-    if (!membershipDoc.exists) {
-      throw StateError('You must be a member to manage this group');
     }
   }
 

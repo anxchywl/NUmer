@@ -1,4 +1,5 @@
 import functionsTest from 'firebase-functions-test';
+import { searchTerms } from '../../src/groups/search_terms';
 import { db } from '../../src/shared/admin';
 
 const testEnv = functionsTest();
@@ -9,7 +10,13 @@ const { onGroupWrite } = require('../../src/groups/moderation') as typeof import
 const wrapped = testEnv.wrap(onGroupWrite);
 
 const groupRef = db.collection('groups').doc('moderated');
-const clean = { name: 'Algorithms', description: 'Weekly practice', visibility: 'public', memberCount: 1 };
+const clean = {
+  name: 'Algorithms',
+  description: 'Weekly practice',
+  visibility: 'public',
+  memberCount: 1,
+  searchTerms: searchTerms('Algorithms'),
+};
 
 type Data = Record<string, unknown>;
 
@@ -78,6 +85,32 @@ describe('onGroupWrite', () => {
 
   it('leaves a clean group unchanged', async () => {
     await expect(write(clean)).resolves.toEqual(clean);
+  });
+
+  it('gives a new or renamed group the words it is found by, whatever version wrote it', async () => {
+    const { searchTerms: _, ...old } = clean;
+    expect((await write(old)).searchTerms).toEqual(searchTerms('Algorithms'));
+
+    const renamed = await write({ ...clean, name: 'Linear Algebra' }, clean);
+    expect(renamed.searchTerms).toEqual(searchTerms('Linear Algebra'));
+    expect(renamed.updatedAt).toBeUndefined();
+  });
+
+  it('finds public groups by the start of any word', async () => {
+    await write({ ...clean, name: 'Linear Algebra' }, clean);
+    const find = async (term: string) =>
+      (
+        await db
+          .collection('groups')
+          .where('visibility', '==', 'public')
+          .where('searchTerms', 'array-contains', term)
+          .orderBy('name')
+          .get()
+      ).size;
+
+    expect(await find('alg')).toBe(1);
+    expect(await find('linear alg')).toBe(1);
+    expect(await find('gebra')).toBe(0);
   });
 
   it('replaces a blocked name and clears a blocked description on create', async () => {
