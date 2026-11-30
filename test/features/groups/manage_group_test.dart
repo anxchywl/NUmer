@@ -522,6 +522,68 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
   });
 
+  testWidgets('a plain member creates one more group from here', (
+    tester,
+  ) async {
+    final groups = _group(role: GroupRole.member, owner: 'aru');
+    await _open(tester, groups);
+    await tester.tap(find.text('Create a group'));
+    await settle(tester);
+    await tester.enterText(
+      find
+          .descendant(
+            of: find.byType(CreateGroupSheet),
+            matching: find.byType(TextField),
+          )
+          .first,
+      'Chess',
+    );
+    await tester.pump();
+    await tester.tap(find.byTooltip('Create group'));
+    await settle(tester);
+    expect(groups.calls, ['create Chess||public']);
+    expect(find.text('Invite friends'), findsOneWidget);
+
+    await tester.tapAt(const Offset(5, 5));
+    await settle(tester);
+    expect(find.byType(CreateGroupSheet), findsNothing);
+    expect(find.byType(ManageGroupScreen), findsNothing);
+    expect(find.text('under'), findsOneWidget);
+  });
+
+  testWidgets('a closed form leaves the page where it was', (tester) async {
+    await _open(tester, _group());
+    await tester.tap(find.text('Create a group'));
+    await settle(tester);
+    await tester.tapAt(const Offset(5, 5));
+    await settle(tester);
+    expect(find.byType(CreateGroupSheet), findsNothing);
+    expect(find.byType(ManageGroupScreen), findsOneWidget);
+  });
+
+  testWidgets(
+    'a group joined from here closes the page, your own is not listed',
+    (tester) async {
+      final groups = _group(role: GroupRole.member, owner: 'aru')
+        ..publicGroups.value = [
+          aGroup(name: 'Mine'),
+          aGroup(id: 'g2', name: 'Chess'),
+        ];
+      await _open(tester, groups);
+      await tester.tap(find.text('Find a group'));
+      await settle(tester);
+      expect(find.text('Mine'), findsNothing);
+
+      await tester.tap(find.text('Join'));
+      await settle(tester);
+      expect(groups.calls, ['join g2']);
+      await tester.pump(const Duration(seconds: 1));
+      await settle(tester);
+      expect(find.byType(ManageGroupScreen), findsNothing);
+      expect(find.text('under'), findsOneWidget);
+    },
+  );
+
   testWidgets('a failed load can be tried again', (tester) async {
     final groups = _group()..theGroup.error = StateError('offline');
     await _open(tester, groups);

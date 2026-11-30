@@ -13,12 +13,21 @@ import 'form/visibility_label.dart';
 const _nameId = 'name';
 const _descriptionId = 'description';
 
-Future<void> showCreateGroupSheet(BuildContext context) =>
-    showNumerFormSheet<void>(context, builder: (_) => const CreateGroupSheet());
+// true when there is a new group, however the sheet was closed
+Future<bool> showCreateGroupSheet(BuildContext context) async {
+  var isCreated = false;
+  await showNumerFormSheet<void>(
+    context,
+    builder: (_) => CreateGroupSheet(onCreated: () => isCreated = true),
+  );
+  return isCreated;
+}
 
 // turns into the invite of the new group, a group starts with the people you bring
 class CreateGroupSheet extends StatefulWidget {
-  const CreateGroupSheet({super.key});
+  const CreateGroupSheet({super.key, this.onCreated});
+
+  final VoidCallback? onCreated;
 
   @override
   State<CreateGroupSheet> createState() => _CreateGroupSheetState();
@@ -65,6 +74,7 @@ class _CreateGroupSheetState extends State<CreateGroupSheet> {
         description: _description.text.trim(),
         visibility: _visibility,
       );
+      widget.onCreated?.call();
       if (mounted) setState(() => _isCreated = true);
     } on Object {
       if (!mounted) return;

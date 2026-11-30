@@ -20,6 +20,7 @@ import '../widgets/manage/group_draft.dart';
 import '../widgets/manage/group_members.dart';
 import '../widgets/manage/group_settings_form.dart';
 import '../widgets/manage/manage_group_skeleton.dart';
+import '../widgets/manage/other_group_actions.dart';
 import '../widgets/manage/save_group_action.dart';
 
 class ManageGroupScreen extends StatefulWidget {
@@ -290,10 +291,16 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
         SliverOffstage(
           offstage: isTyping,
           sliver: SliverToBoxAdapter(
-            child: EndGroupAction(
-              end: end,
-              isLoading: _ending == end,
-              onEnd: _ending == null ? () => _end(end) : null,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                OtherGroupActions(isOff: _ending != null),
+                EndGroupAction(
+                  end: end,
+                  isLoading: _ending == end,
+                  onEnd: _ending == null ? () => _end(end) : null,
+                ),
+              ],
             ),
           ),
         ),

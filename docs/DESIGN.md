@@ -612,7 +612,7 @@ Row per member     place, avatar, name, time, finger
   something and others after each start of the app, no sentence, "Create group" and
   "Find a group" under it, centred in the page. Finding is a sheet with one field for a name or an
   invite link and the public groups as rows without a background. It is as high as its groups, at
-  most half the screen, and scrolls past that. A join that fails says why there.
+  most half the screen, and scrolls past that. Groups you are in are not listed. A join that fails says why there.
 - A join turns the button into a check for 650 ms, then the sheet leaves. The page before fades
   away, and the name, the periods and the places of the group grow in one after another (`PopIn`).
   No message appears. With reduced motion everything is there at once.
@@ -626,7 +626,9 @@ Row per member     place, avatar, name, time, finger
   opens a small column under the role: "Make admin" or "Remove admin" and "Make owner" for the
   owner, and "Remove member". The row and the page behind it stay as
   they are, only the arrow turns up and takes `primary` with the role while the column is open. The page
-  ends with "Leave group". An owner deletes the group with the red bin at the right end of the bar;
+  ends with "Find a group" and "Create a group", words in `primary` for every member, and
+  "Leave group". The first two open the same sheets as a tab without a group, and the page closes
+  once there is a new group. An owner deletes the group with the red bin at the right end of the bar;
   one who is alone has no bin, the page ends with "Delete group" instead.
 - Create group is a sheet with the same name, description and visibility fields. The check in its bar
   is dim without a name and a spinner while it saves, then the sheet turns into the invite.
