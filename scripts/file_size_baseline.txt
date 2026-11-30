@@ -8,4 +8,4 @@
 503 lib/features/connections/data/connections_service.dart
 509 lib/features/connections/screens/connections_screen.dart
 660 lib/features/connections/screens/person_details_screen.dart
-811 lib/features/groups/data/group_service.dart
+814 lib/features/groups/data/group_service.dart

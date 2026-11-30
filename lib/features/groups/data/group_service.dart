@@ -9,6 +9,7 @@ import 'package:numer_app/features/groups/models/group_statistics.dart';
 import 'package:numer_app/features/groups/data/group_aggregation_service.dart';
 import 'package:numer_app/features/groups/data/group_edits.dart';
 import 'package:numer_app/features/groups/data/group_search.dart';
+import 'package:numer_app/features/groups/data/join_retry.dart';
 import 'package:numer_app/features/groups/data/member_nudges.dart';
 import 'package:numer_app/features/groups/data/member_ranking.dart';
 import 'package:numer_app/features/groups/data/member_study.dart';
@@ -636,9 +637,11 @@ class GroupService {
   // the server limits public joins per account per day
   Future<void> joinGroup(String groupId) async {
     try {
-      await FirebaseFunctions.instance.httpsCallable('joinPublicGroup').call({
-        'groupId': groupId,
-      });
+      await retryContended(
+        () => FirebaseFunctions.instance.httpsCallable('joinPublicGroup').call({
+          'groupId': groupId,
+        }),
+      );
     } on FirebaseFunctionsException catch (e) {
       throw joinFailure(e);
     }
