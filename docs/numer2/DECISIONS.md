@@ -637,3 +637,33 @@ and Muto (`9467cc5`).
 | Community rules | accepted per sign-in on a device in `SharedPreferences` (`muto_rules_accepted_v1_<uid>`, cleared with the user's preferences at sign-out) | text-only, local, no server field for one flag |
 | Module repos | a file a task creates stays under 400 lines; new logic meant for a file already over 400 lines goes into a new file; a mechanical migration may lengthen such a file and the report lists before and after counts | the spirit of D-33 without a baseline in each repo; a rename cannot keep a 2800-line file from growing |
 | Events size | the owner accepted Events adding 1.55 MB to the arm64 release download on 2026-11-28, above the 1.0 MB module budget; almost all of it is the package and its image cache and picker plugins | NUmer cannot shrink it; dropping `cached_network_image` in the package might save an estimated 0.2 to 0.4 MB later |
+
+---
+
+## J. Phase 5 and 6 expansion (2026-11-28)
+
+Decisions taken while expanding the phase 5 and 6 outlines into prompts, from NUmer `main`
+at `9eded3e` and the `main` of Gradus (`2f6c27e`), Clavis (`23caf2d`), EventsBot (`d78d3d7`)
+and Muto (`fc6e350`).
+
+### D-43 Cross-module polish details. New.
+
+| Topic | Decision | Why |
+|---|---|---|
+| Splits | P5-01 becomes P5-01a (taps and routing) and P5-01b (categories in Settings); P5-03 becomes P5-03a (Events package search), P5-03b (Muto package search and initial listing) and P5-03c (Campus search in NUmer); P5-04 becomes P5-04a (server aggregate), P5-04b (member sheet) and P5-04c (rules); P5-07 becomes P5-07a (callable) and P5-07b (screen); P6-05 becomes P6-05a to P6-05d, one per module repository, from one prompt | each original was more than one session, spanned repositories, or had a deploy gate in the middle |
+| P5-05 | dropped | O-6: keep the avatar glyphs |
+| Notification payload | a JSON object `{route, args}` in the local payload; in push `data` the string fields `route` and `args` (JSON as a string). Routes: `/tab/<home, habits, study, groups, campus>` and `/module/<id>`; `/module/events` takes `eventToken`. Anything else opens the app without navigating | the Upcoming store already uses `/module/<id>`; FCM data values are strings |
+| Notification init | only `Notifs.init` initialises the plugin; `RecordingNotifService` reuses it | its second `initialize` call replaced the tap callback |
+| Notification categories | three: study sessions (the existing live-session switch, meaning unchanged), nudges from groups (the existing `allowNudges`, already on the user document and checked by `sendNudge`), campus reminders (new, per user on the device). Timer-finished and goal notifications stay on. Habits and announcements send no notification, so they get no switch | the outline listed five categories; two have nothing to switch, and no new kind of notification is in scope |
+| Campus search | the field shows when a visible campus module can search, which changes `DESIGN.md` 4.4 (more than eight rows); modules declare an optional `search` in their descriptor; each package exposes a host function that needs no mounted module; results per module section, five each, 300 ms debounce, two characters at least | waits for O-9, because it changes a design rule for three modules |
+| Peer stats | the aggregate gains `courses` and `courseDaily` for 35 days, excluding hidden and deleted courses; days are the owner's local days by session start; the aggregate state version goes to 2 (one rebuild per user); the member sheet reads only the aggregate and the peer Hive boxes are deleted; sessions and courses become owner-only after an adoption check on the sheet's release | ends the exposure of session notes and hidden course names to co-members (D-14) |
+| Size budget in CI | a `size` job builds the arm64 release with debug signing behind a Gradle property and fails above the CI-measured baseline in `scripts/size_baseline.txt` plus 1.0 MB; a test requires a lazy-start test per registry module; startup stays manual | CI has no release key and the size does not depend on it; a laptop number differs from CI's |
+| Course analysis | callable `analyzeCourse` with input `{courseId, period: last30Days or last90Days, locale}`, only the caller's own course, at least 20 noted sessions, a daily quota of 3 per user and 200 in all in server-only `aiUsage` with `expiresAt`, refunded when the provider fails; provider assumed Gemini over `fetch`, model in `AI_MODEL`, key `AI_API_KEY` | waits for O-10; no SDK and no stored analysis keep the surface small |
+| Doc paths | `scripts/check_doc_paths.sh`, run by `verify.sh`, fails on a backticked repository path in `AGENTS.md`, `README.md` or `docs/*.md` that does not exist | P6 acceptance asks that every named path exists, and it should stay true |
+
+### Open questions from this expansion
+
+| # | Question | Blocks |
+|---|---|---|
+| O-9 | Campus has three modules. Build content search now (three tasks, and the search field shows below the eight-row rule of `DESIGN.md` 4.4), or drop P5-03 until Campus is bigger? | P5-03a, P5-03b, P5-03c |
+| O-10 | Which provider and model for course analysis? The prompts assume the Gemini API and a current Flash model | P5-07a |
