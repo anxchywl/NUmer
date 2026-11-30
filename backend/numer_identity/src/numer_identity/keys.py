@@ -23,8 +23,10 @@ STALE_GRACE = 86400.0
 FORCED_REFRESH_INTERVAL = 60.0
 FAILURE_BACKOFF = 30.0
 COLD_FAILURE_BACKOFF = 5.0
-REFRESH_TIMEOUT = 6.0
-REQUEST_TIMEOUT = httpx.Timeout(REFRESH_TIMEOUT, connect=5.0)
+# a 3 s connect leaves the retry real time, and the caller's wait stays under module client timeouts
+REFRESH_TIMEOUT = 8.0
+WAIT_TIMEOUT = REFRESH_TIMEOUT + 0.5
+REQUEST_TIMEOUT = httpx.Timeout(REFRESH_TIMEOUT, connect=3.0)
 
 _MAX_AGE = re.compile(r"(?:^|,)\s*max-age\s*=\s*(\d+)\s*(?:,|$)", re.IGNORECASE)
 
@@ -91,20 +93,20 @@ class GoogleX509KeySource:
             return key
         usable = self._has_usable_keys(now)
         force_refresh = usable and key is None
-        if (
-            force_refresh
-            and self._last_forced is not None
-            and now - self._last_forced < FORCED_REFRESH_INTERVAL
-        ):
-            return None
         task = self._refresh_task
         if task is None:
+            if (
+                force_refresh
+                and self._last_forced is not None
+                and now - self._last_forced < FORCED_REFRESH_INTERVAL
+            ):
+                return None
             task = self._start_refresh(now, usable, forced=force_refresh)
         if usable and key is not None:
             return key
         if task is not None:
             # request and refresh cancellation must stay independent
-            await asyncio.wait({task}, timeout=REFRESH_TIMEOUT)
+            await asyncio.wait({task}, timeout=WAIT_TIMEOUT)
         if self._has_usable_keys(self._clock()):
             return self._keys.get(kid)
         if not usable:
