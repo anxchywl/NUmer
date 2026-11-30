@@ -53,6 +53,16 @@ void main() {
     expect((listed.you.rank, listed.you.minutes), (2, 0));
   });
 
+  test('below a full list you have no place', () {
+    final data = _data([for (var i = 0; i < 100; i++) member('m$i', 200 - i)]);
+    expect(data.you.rank, isNull);
+    expect(data.mates.last.isYou, isTrue);
+    expect(data.row.last.isYou, isTrue);
+    expect(data.below.any((mate) => mate.isYou), isTrue);
+    expect(data.rival!.id, 'm0');
+    expect(mateLabel(en, data.you), 'You, 0 min');
+  });
+
   test('you and one quiet member are kept in view below the podium', () {
     final data = _data([
       for (final id in ['a', 'b', 'c', 'd', 'e']) member(id, 100),
