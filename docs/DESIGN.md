@@ -392,7 +392,7 @@ First-run tour (`lib/features/home/tour/`), over Home and the tab bar, once per 
 Rules:
 
 - The GPA and Marketplace widgets are neither offered nor drawn while their module is hidden, their
-  place is kept.
+  place is kept. Upcoming follows Events and Piano room the same way, but stays while it holds something.
 - Marketplace cards (`faces/market/`): the price in `figure`, the first one in the accent, the name
   under it, in the large one the photo of the listing fills the right side. Up to two more edges lie beneath, moved by up to 4 and
   tilted by 1.5° to 5°, always the same for one listing. A swipe past 35% of the width or a flick

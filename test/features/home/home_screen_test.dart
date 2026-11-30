@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
@@ -155,6 +156,27 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(home.kinds, ['habits', 'gpa', 'today']);
+  });
+
+  testWidgets('upcoming waits for a module that fills it', (tester) async {
+    final home = HomeHarness();
+    await home.pump(tester, modules: const {'muto', 'rooms'});
+    expect(find.text('upcoming medium'), findsNothing);
+    expect(home.kinds, contains('upcoming'));
+
+    await home.upcoming.put(
+      'u1',
+      UpcomingItem(
+        id: 'a',
+        moduleId: 'clavis',
+        kind: UpcomingKind.pianoBooking,
+        title: 'Piano',
+        startsAt: DateTime.now().add(const Duration(days: 1)),
+        route: '',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('upcoming medium'), findsOneWidget);
   });
 
   testWidgets('an empty home still opens editing', (tester) async {

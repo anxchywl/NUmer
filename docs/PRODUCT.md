@@ -42,7 +42,8 @@ the server deploys that go with it ([status](numer2/STATUS.md),
   its bar.
 - Below it is a grid of widgets: today's study, habits, upcoming, this week, study group,
   GPA and Marketplace, each in three sizes. A new account starts with the first four. GPA and
-  Marketplace are there only while their module is visible.
+  Marketplace are there only while their module is visible, Upcoming while Events or Piano room is,
+  or while it still holds something.
 - The Marketplace widget is a loose pile of price tags with the newest listings of others. A swipe
   to the right saves a listing, one to the left hides it from the widget on this device; a tap
   opens it. The medium and the large one count both. A listing that could not be saved comes back.
@@ -61,8 +62,10 @@ the server deploys that go with it ([status](numer2/STATUS.md),
 
 ### Upcoming
 
-The next three piano bookings and events you go to, kept on this device, hidden while there are
-none. A row opens its module when that module is visible, and an event opens itself. Times are
+The next piano bookings and events you go to, kept on this device: the first alone in the small
+widget, with the one after it in the medium one, and more of them in the large one. "Nothing planned"
+stands there while there are none, and a tap then opens Events, or Piano room without
+it. A row opens its module when that module is visible, and an event opens itself. Times are
 device-local, while the piano room itself shows Almaty time. A booking made outside this device
 appears once the piano room has loaded its week here. An answer to an event made outside this
 device does not appear. While Events is open, an event that moved gets its new time and title, and
