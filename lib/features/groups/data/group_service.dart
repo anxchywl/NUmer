@@ -9,6 +9,7 @@ import 'package:numer_app/features/groups/models/group_statistics.dart';
 import 'package:numer_app/features/groups/data/group_aggregation_service.dart';
 import 'package:numer_app/features/groups/data/group_edits.dart';
 import 'package:numer_app/features/groups/data/group_search.dart';
+import 'package:numer_app/features/groups/data/member_nudges.dart';
 import 'package:numer_app/features/groups/data/member_ranking.dart';
 import 'package:numer_app/features/groups/data/member_study.dart';
 import 'package:numer_app/features/groups/data/public_profile_source.dart';
@@ -588,80 +589,27 @@ class GroupService {
     }
   }
 
+  MemberNudges? _nudges;
+
+  MemberNudges _nudgesOf(String uid) {
+    final nudges = _nudges;
+    if (nudges != null && nudges.uid == uid) return nudges;
+    return _nudges = MemberNudges(_firestore, uid);
+  }
+
   Future<void> sendNudge({
     required String groupId,
     required String targetUserId,
-  }) async {
-    final uid = _requireUserId();
+  }) => _nudgesOf(
+    _requireUserId(),
+  ).send(groupId: groupId, memberId: targetUserId);
 
-    // Check cooldown before sending
-    final cooldownDoc = await _firestore
-        .collection('users')
-        .doc(uid)
-        .collection('nudgeCooldowns')
-        .doc('$groupId-$targetUserId')
-        .get();
-
-    if (cooldownDoc.exists) {
-      final lastNudgeTimestamp =
-          cooldownDoc.data()?['lastNudgeAt'] as Timestamp?;
-      if (lastNudgeTimestamp != null) {
-        final lastNudge = lastNudgeTimestamp.toDate();
-        final now = DateTime.now();
-        final cooldownEnd = lastNudge.add(const Duration(hours: 1));
-
-        if (now.isBefore(cooldownEnd)) {
-          final remaining = cooldownEnd.difference(now);
-          final minutes = remaining.inMinutes;
-          throw StateError(
-            'Please wait $minutes more minute${minutes != 1 ? 's' : ''} before nudging this member again',
-          );
-        }
-      }
-    }
-
-    final callable = FirebaseFunctions.instance.httpsCallable('sendNudge');
-    try {
-      await callable.call({'groupId': groupId, 'targetUserId': targetUserId});
-
-      // Record cooldown timestamp after successful send
-      await _firestore
-          .collection('users')
-          .doc(uid)
-          .collection('nudgeCooldowns')
-          .doc('$groupId-$targetUserId')
-          .set({
-            'lastNudgeAt': FieldValue.serverTimestamp(),
-            'groupId': groupId,
-            'targetUserId': targetUserId,
-          });
-    } on FirebaseFunctionsException catch (e) {
-      throw StateError(e.message ?? 'Failed to send nudge');
-    } catch (_) {
-      throw StateError('Failed to send nudge');
-    }
-  }
-
-  Stream<DateTime?> watchNudgeCooldown({
-    required String groupId,
-    required String targetUserId,
-  }) {
+  // of the last nudge, in whatever group it was
+  Stream<DateTime?> watchNudgeCooldown({required String targetUserId}) {
     final uid = _uid;
-    if (uid == null) {
-      return Stream.value(null);
-    }
-
-    return _firestore
-        .collection('users')
-        .doc(uid)
-        .collection('nudgeCooldowns')
-        .doc('$groupId-$targetUserId')
-        .snapshots()
-        .map((doc) {
-          if (!doc.exists) return null;
-          final timestamp = doc.data()?['lastNudgeAt'] as Timestamp?;
-          return timestamp?.toDate();
-        });
+    return uid == null
+        ? Stream.value(null)
+        : _nudgesOf(uid).watch(targetUserId);
   }
 
   String newGroupId() => _groupsRef.doc().id;

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:firebase_core/firebase_core.dart' show FirebaseException;
 import 'package:flutter/foundation.dart';
 import 'package:numer_app/features/groups/groups.dart';
 
@@ -240,18 +239,16 @@ class GroupWatch extends ChangeNotifier {
     _leaveNudgeTarget();
     _nudgeTarget = target;
     if (target == null) return;
-    _cooldown = _groups
-        .watchNudgeCooldown(groupId: _groupId!, targetUserId: target)
-        .listen(
-          (at) {
-            // a write of our own arrives without its server time first
-            if (at == null) return;
-            _confirmedAt = at;
-            _onCooldownChanged();
-          },
-          // without it the server still refuses a nudge that is too early
-          onError: (Object _) {},
-        );
+    _cooldown = _groups.watchNudgeCooldown(targetUserId: target).listen(
+      (at) {
+        // a write of our own arrives without its server time first
+        if (at == null) return;
+        _confirmedAt = at;
+        _onCooldownChanged();
+      },
+      // without it the server still refuses a nudge that is too early
+      onError: (Object _) {},
+    );
   }
 
   void _leaveNudgeTarget() {
@@ -282,10 +279,6 @@ class GroupWatch extends ChangeNotifier {
     } on StateError catch (error) {
       _onNudgeFailed(target);
       return NudgeResult.refused(error.message);
-    } on FirebaseException {
-      // the service reads the cooldown first, which can fail offline
-      _onNudgeFailed(target);
-      return NudgeResult.failed;
     }
   }
 

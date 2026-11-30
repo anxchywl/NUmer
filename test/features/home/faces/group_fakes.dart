@@ -82,10 +82,7 @@ class FakeGroups implements GroupService {
   }
 
   @override
-  Stream<DateTime?> watchNudgeCooldown({
-    required String groupId,
-    required String targetUserId,
-  }) {
+  Stream<DateTime?> watchNudgeCooldown({required String targetUserId}) {
     cooldownsWatched.add(targetUserId);
     return cooldowns.stream;
   }

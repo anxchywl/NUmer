@@ -203,10 +203,8 @@ class FakeGroups implements GroupService {
   Stream<List<Group>> searchGroups(String query) => Stream.value(found);
 
   @override
-  Stream<DateTime?> watchNudgeCooldown({
-    required String groupId,
-    required String targetUserId,
-  }) => cooldown.watch();
+  Stream<DateTime?> watchNudgeCooldown({required String targetUserId}) =>
+      cooldown.watch();
 
   @override
   Stream<GroupStatistics> watchGroupStatistics(
