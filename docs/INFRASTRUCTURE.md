@@ -438,7 +438,8 @@ For Marketplace releases, follow [App review](APP_REVIEW.md) before widening acc
 ### CI
 - `.github/workflows/ci.yml` runs on pull requests and pushes to `main`: `./scripts/verify.sh`
   and the `numer_ui` checks, the functions emulator tests, and shellcheck with the host, backup
-  and monitor script tests.
+  and monitor script tests. The `size` job uses a debug-signed arm64 release APK with a placeholder
+  Firebase config to enforce the [download size budget](PERFORMANCE.md#budgets).
 - `.github/workflows/identity.yml` runs `backend/numer_identity/scripts/verify.sh` (ruff,
   mypy strict, pytest with a 95% coverage floor) on Python 3.12 when a pull request or a
   push to `main` touches `backend/numer_identity/**`.
