@@ -3,7 +3,7 @@ from typing import Any
 
 import jwt
 import pytest
-from conftest import NOW, PROJECT, Clock, KeyEndpoint
+from conftest import NOW, PROJECT, Clock, KeyEndpoint, certificate_pem, finish_refresh
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey, RSAPublicKey
 
@@ -15,6 +15,7 @@ from numer_identity import (
     StaticKeySource,
     TokenInvalid,
 )
+from numer_identity.keys import STALE_GRACE
 from numer_identity.testing import (
     hs256_token,
     sign_token,
@@ -107,6 +108,45 @@ async def test_v05_unknown_kid_on_cold_cache_loads_once(
     assert endpoint.requests == 1
     await expect(verifier, unknown, "unknown-key")
     assert endpoint.requests == 2
+
+
+async def test_first_token_with_rotated_key_verifies(
+    keypair: KeyPair, other_keypair: KeyPair, clock: Clock, endpoint: KeyEndpoint
+) -> None:
+    async with endpoint.client() as client:
+        source = GoogleX509KeySource(client, clock=clock)
+        verifier = FirebaseVerifier(project_id=PROJECT, key_source=source, clock=clock)
+        await verifier.verify(token(keypair))
+        endpoint.body = {"rotated": certificate_pem(other_keypair[0])}
+        rotated = sign_token(
+            valid_claims(PROJECT, "uid-2", NOW), other_keypair[0], kid="rotated"
+        )
+
+        assert (await verifier.verify(rotated)).uid == "uid-2"
+        assert endpoint.requests == 2
+
+
+async def test_unknown_kid_waits_even_at_end_of_stale_grace(
+    keypair: KeyPair, clock: Clock, endpoint: KeyEndpoint
+) -> None:
+    def advance_clock() -> None:
+        clock.now += 1
+
+    async with endpoint.client() as client:
+        source = GoogleX509KeySource(client, clock=clock)
+        verifier = FirebaseVerifier(project_id=PROJECT, key_source=source, clock=clock)
+        await verifier.verify(token(keypair))
+        clock.now += 3600 + STALE_GRACE
+        endpoint.status = 503
+        endpoint.on_request = advance_clock
+        unknown = sign_token(
+            valid_claims(PROJECT, "uid-1", clock.now), keypair[0], kid="new"
+        )
+        await expect(verifier, unknown, "unknown-key")
+        assert endpoint.requests == 3
+        with pytest.raises(KeysUnavailable):
+            await verifier.verify(token(keypair, now=clock.now))
+        assert endpoint.requests == 3
 
 
 async def test_v06_audience_of_other_project(keypair: KeyPair, clock: Clock) -> None:
@@ -214,6 +254,7 @@ async def test_v18_endpoint_down_with_warm_cache(
     clock.now += 3600
     claims = await verifier.verify(token(keypair, now=clock.now))
     assert claims.uid == "uid-1"
+    await finish_refresh(source)
     assert endpoint.requests == 3
 
 
