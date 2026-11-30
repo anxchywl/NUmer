@@ -4,7 +4,7 @@ Updated 2026-11-28. "Done" means written, independently reviewed, fixed and merg
 `main`. Nothing is live for users until it is deployed (functions, rules, module backends) or
 released (app). Task details are in `PLAN.md`; your own steps are in `USER_ACTIONS.md`.
 
-**Total: 73 done, 0 in progress, 24 to do (97 tasks; P4-05 and P5-05 dropped). Staging deployed 2026-11-27.**
+**Total: 73 done, 4 in progress, 17 to do (97 tasks; P4-05, P5-05 and P5-03a to P5-03c dropped). Staging deployed 2026-11-27.**
 
 Status: ✅ done, 🔄 in progress, ⏳ to do, ➖ dropped
 
@@ -122,24 +122,23 @@ Gradus, Clavis, Events and Muto appear inside NUmer, each behind a feature flag.
 | ✅ | P4-14 Mount Muto | Marketplace in Campus |
 | ✅ | P4-15 App Review readiness | Review notes and contact details for user content |
 
-## Phase 5: Polish (0 of 12; all prompts written)
+## Phase 5: Polish (0 of 9; all prompts written; campus search dropped for now)
 
-Four tasks were split when the prompts were written (D-43). Two need your answer first:
-O-9 (campus search) and O-10 (AI provider).
+Four tasks were split when the prompts were written (D-43). One needs your answer first: O-10 (AI provider). O-9 was answered: campus search waits until Campus is bigger.
 
 | | Task | In plain words |
 |---|---|---|
-| ⏳ | P5-01a Notification taps | Tapping a notification opens the right screen, even from a cold start |
+| 🔄 | P5-01a Notification taps | Tapping a notification opens the right screen, even from a cold start |
 | ⏳ | P5-01b Notification settings | One switch each for study sessions, group nudges and campus reminders |
-| ⏳ | P5-02 Deletion drill | Read-only checks and a checklist proving a deleted account is gone everywhere |
-| ⏳ | P5-03a Events search (package) | Events can answer a search from NUmer (waits for O-9) |
-| ⏳ | P5-03b Muto search (package) | The marketplace can answer a search and open one listing (waits for O-9) |
-| ⏳ | P5-03c Campus search | Search Campus for events and listings (waits for O-9) |
-| ⏳ | P5-04a Course stats on the server | Group summaries gain per-course time, without hidden courses |
+| 🔄 | P5-02 Deletion drill | Read-only checks and a checklist proving a deleted account is gone everywhere |
+| ➖ | P5-03a Events search (package) | Dropped for now: you chose to wait until Campus is bigger (O-9) |
+| ➖ | P5-03b Muto search (package) | Dropped for now (O-9) |
+| ➖ | P5-03c Campus search | Dropped for now (O-9) |
+| 🔄 | P5-04a Course stats on the server | Group summaries gain per-course time, without hidden courses |
 | ⏳ | P5-04b Member sheet from summaries | Group peers no longer download each other's sessions and notes |
 | ⏳ | P5-04c Sessions owner-only | Only you can read your sessions and courses (after most users update) |
 | ➖ | P5-05 Avatar icons | Dropped: you chose to keep the glyphs (O-6) |
-| ⏳ | P5-06 Size budget in CI | CI fails if the app download grows too much; every module must start lazily |
+| 🔄 | P5-06 Size budget in CI | CI fails if the app download grows too much; every module must start lazily |
 | ⏳ | P5-07a Course analysis (server) | The analysis server function with quotas, built safely (waits for O-10) |
 | ⏳ | P5-07b Course analysis (app) | The analysis screen returns, with honest error messages |
 
