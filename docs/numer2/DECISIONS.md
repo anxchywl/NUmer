@@ -666,4 +666,4 @@ and Muto (`fc6e350`).
 | # | Question | Blocks |
 |---|---|---|
 | O-9 | Campus has three modules. Build content search now (three tasks, and the search field shows below the eight-row rule of `DESIGN.md` 4.4), or drop P5-03 until Campus is bigger? | answered 2026-11-28: drop P5-03a to P5-03c until Campus has more modules |
-| O-10 | Which provider and model for course analysis? The prompts assume the Gemini API and a current Flash model | P5-07a |
+| O-10 | Which provider and model for course analysis? The prompts assume the Gemini API and a current Flash model | answered 2026-11-28: keep the "coming soon" screen; P5-07a and P5-07b are deferred, and P6-06 describes AI analysis as paused |
