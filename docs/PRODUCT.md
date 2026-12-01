@@ -137,7 +137,9 @@ there is no news.
 - **Offline-first:** study tools and cached news are available without a connection. Study
   groups, Events, Marketplace and the piano room need a connection to load current data.
 - **Localized:** every user-facing string is available in English, Russian, and Kazakh.
-- **Notifications:** local reminders, recording notifications, and FCM push nudges.
+- **Notifications:** local reminders, recording notifications, and FCM push nudges. Tapping
+  one opens its screen: study notifications open Study, nudges open Groups, and a piano or
+  event reminder opens that module or event.
 - **Update required:** a build older than the supported minimum shows only a screen that
   links to its store page.
 
