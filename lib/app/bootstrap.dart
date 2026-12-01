@@ -25,6 +25,7 @@ import 'package:numer_app/core/firebase_options.dart';
 import 'package:numer_app/core/identity/id_token_provider.dart';
 import 'package:numer_app/core/identity/module_session.dart';
 import 'package:numer_app/core/notifications/notifications.dart';
+import 'package:numer_app/core/notifications/push_taps.dart';
 import 'package:numer_app/core/notifications/recording_notification_service.dart';
 import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'package:numer_app/core/startup_metrics.dart';
@@ -216,6 +217,8 @@ Future<void> _initializeApp({
 
   await LocalDatabase.instance.initCore();
   await Notifs.init();
+  // not awaited, the tap queue accepts a launch message that arrives late
+  unawaited(startPushTaps());
   await RecordingNotifService.init();
 }
 

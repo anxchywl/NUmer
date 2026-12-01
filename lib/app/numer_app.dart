@@ -14,6 +14,7 @@ import 'package:numer_app/app/routes.dart';
 import 'package:numer_app/app/shell/app_shell.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/core/notifications/notification_taps.dart';
 import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'package:numer_app/core/startup_metrics.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
@@ -30,6 +31,7 @@ class AppRoot extends StatefulWidget {
 class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
   late final AuthController _auth;
   String? _uid;
+  bool _sawSignedOut = false;
 
   @override
   void initState() {
@@ -63,7 +65,10 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
     if (!mounted) return;
     final uid = _auth.currentUser?.uid;
     final previous = _uid;
+    if (uid == null && _auth.isInitialized) _sawSignedOut = true;
     if (uid == previous) return;
+    // restoring the session at launch is no change, its launch tap must stay
+    if (previous != null || _sawSignedOut) NotificationTaps.instance.clear();
     if (previous == null) {
       _refreshConfig();
     } else {

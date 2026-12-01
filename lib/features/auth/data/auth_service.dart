@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:numer_app/core/notifications/notifications.dart';
+import 'package:numer_app/core/notifications/push_taps.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/data/user_storage.dart';
@@ -286,14 +287,10 @@ class AuthController extends ChangeNotifier
       });
 
       _fcmMessageSub?.cancel();
-      _fcmMessageSub = FirebaseMessaging.onMessage.listen((message) async {
-        final notification = message.notification;
-        final title = notification?.title ?? await fallbackNudgeTitle();
-        final body = notification?.body ?? '';
-        if (body.isEmpty) return;
-        final id = DateTime.now().millisecondsSinceEpoch.remainder(100000);
-        await Notifs.showImmediate(id: id, title: title, body: body);
-      });
+      _fcmMessageSub = FirebaseMessaging.onMessage.listen(
+        (message) =>
+            showForegroundPush(message, fallbackTitle: fallbackNudgeTitle),
+      );
     } catch (e) {
       if (kDebugMode) {
         print('Failed to register push notifications: $e');
@@ -638,10 +635,7 @@ class AuthController extends ChangeNotifier
                 final body = data['body'] as String? ?? '';
 
                 if (body.isNotEmpty) {
-                  final id = DateTime.now().millisecondsSinceEpoch.remainder(
-                    100000,
-                  );
-                  Notifs.showImmediate(id: id, title: title, body: body);
+                  showNudge(title, body, uid: uid);
                 }
 
                 change.doc.reference.update({'status': 'delivered'});

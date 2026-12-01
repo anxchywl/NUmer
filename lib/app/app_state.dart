@@ -5,7 +5,9 @@ import 'dart:typed_data';
 import 'package:numer_app/features/sessions/models/alarm_item.dart';
 import 'package:numer_app/features/courses/course.dart';
 import 'package:numer_app/core/data/storage.dart';
+import 'package:numer_app/core/notifications/notification_payload.dart';
 import 'package:numer_app/core/notifications/notifications.dart';
+import 'package:numer_app/core/notifications/session_notification_ids.dart';
 import 'package:numer_app/core/notifications/stored_alarms.dart';
 import 'package:numer_app/core/notifications/recording_notification_service.dart';
 import 'package:numer_app/core/data/sync_service.dart';
@@ -1891,15 +1893,6 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  int _notificationId(String kind, String courseId) {
-    final s = '${kind}_$courseId';
-    int hash = 0;
-    for (int i = 0; i < s.length; i++) {
-      hash = (31 * hash + s.codeUnitAt(i)) & 0x7fffffff;
-    }
-    return hash;
-  }
-
   String _courseName(String id) {
     return courses
         .firstWhere(
@@ -1937,15 +1930,16 @@ class AppState extends ChangeNotifier {
     if (!fireAt.isAfter(DateTime.now())) return;
     final name = _courseNameForMessages(id);
     await Notifs.scheduleOnce(
-      id: _notificationId('timer', id),
+      id: sessionNotificationId('timer', id),
       title: 'Timer finished',
       body: 'Time for $name is saved',
       whenLocal: fireAt,
+      payload: const NotificationPayload(routeTabStudy),
     );
   }
 
   Future<void> _cancelTimerNotification(String id) async {
-    await Notifs.cancel(_notificationId('timer', id));
+    await Notifs.cancel(sessionNotificationId('timer', id));
   }
 
   Future<void> _scheduleStopwatchNotification(String id) async {
@@ -1955,15 +1949,16 @@ class AppState extends ChangeNotifier {
     if (!fireAt.isAfter(DateTime.now())) return;
     final name = _courseNameForMessages(id);
     await Notifs.scheduleOnce(
-      id: _notificationId('stopwatch', id),
+      id: sessionNotificationId('stopwatch', id),
       title: 'Stopwatch auto-stopped',
       body: '"$name" reached the 3 hour limit.',
       whenLocal: fireAt,
+      payload: const NotificationPayload(routeTabStudy),
     );
   }
 
   Future<void> _cancelStopwatchNotification(String id) async {
-    await Notifs.cancel(_notificationId('stopwatch', id));
+    await Notifs.cancel(sessionNotificationId('stopwatch', id));
   }
 
   Future<void> _maybeCelebrateProgress(String courseId) async {
@@ -1997,9 +1992,10 @@ class AppState extends ChangeNotifier {
       final token = _dateKey(DateTime.now());
       if (!await _markProgressCelebrated('day', courseId, token)) return;
       await Notifs.showImmediate(
-        id: _notificationId('progress_day', courseId),
+        id: sessionNotificationId('progress_day', courseId),
         title: 'Daily goal crushed!',
         body: '"${course.name}" reached today\'s target. Nice work!',
+        payload: const NotificationPayload(routeTabStudy),
       );
     } else {
       final (start, end) = _currentWeekBounds();
@@ -2009,9 +2005,10 @@ class AppState extends ChangeNotifier {
       final token = _weekKey(start);
       if (!await _markProgressCelebrated('week', courseId, token)) return;
       await Notifs.showImmediate(
-        id: _notificationId('progress_week', courseId),
+        id: sessionNotificationId('progress_week', courseId),
         title: 'Weekly goal complete!',
         body: '"${course.name}" met this week\'s target. Keep it up!',
+        payload: const NotificationPayload(routeTabStudy),
       );
     }
   }

@@ -1,6 +1,7 @@
 import Flutter
 import UIKit
 import ActivityKit
+import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate {
@@ -11,6 +12,8 @@ import ActivityKit
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     GeneratedPluginRegistrant.register(with: self)
+    // otherwise firebase messaging takes the delegate and local notification taps are lost
+    UNUserNotificationCenter.current().delegate = self
     registerSessionLiveActivityChannel()
     let result = super.application(application, didFinishLaunchingWithOptions: launchOptions)
     applyPersistedTheme()
