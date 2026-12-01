@@ -1,4 +1,5 @@
 import { DocumentData } from 'firebase-admin/firestore';
+import { CourseLabel } from './labels';
 
 export interface UserFields {
   profileName?: unknown;
@@ -18,8 +19,21 @@ export interface DeriveInput {
   userId: string;
   user: UserFields;
   hiddenCourseIds: ReadonlySet<string>;
+  labels: ReadonlyMap<string, CourseLabel>;
   contributions: Contribution[];
   now: Date;
+}
+
+export interface CourseEntry {
+  id: string;
+  name: string;
+  colorValue: number;
+}
+
+export interface CourseDay {
+  date: string;
+  courseId: string;
+  seconds: number;
 }
 
 export interface AggregatePayload {
@@ -31,6 +45,26 @@ export interface AggregatePayload {
   totals: { today: number; last7Days: number; lastMonth: number };
   dailyBreakdown: { date: string; seconds: number }[];
   lastStudyDate: string;
+  courses: CourseEntry[];
+  courseDaily: CourseDay[];
+}
+
+export type StatsPayload = Omit<AggregatePayload, 'courses' | 'courseDaily'>;
+
+export interface BreakdownPayload {
+  userId: string;
+  timezoneOffsetMinutes: number;
+  courses: CourseEntry[];
+  courseDaily: CourseDay[];
+}
+
+// course names stay out of the group documents, which non-members of a public group may read
+export function splitPayload(payload: AggregatePayload): { stats: StatsPayload; breakdown: BreakdownPayload } {
+  const { courses, courseDaily, ...stats } = payload;
+  return {
+    stats,
+    breakdown: { userId: payload.userId, timezoneOffsetMinutes: payload.timezoneOffsetMinutes, courses, courseDaily },
+  };
 }
 
 export function userFieldsOf(data: DocumentData | undefined): UserFields {
@@ -95,6 +129,35 @@ export function windowStartDay(timezoneOffsetMinutes: number, now: Date): string
   return localDays(timezoneOffsetMinutes, now).windowStartDay;
 }
 
+// only visible courses and only the 35 listed days, which bounds the document size
+export function courseBreakdown(input: DeriveInput, startDay: string, todayKey: string) {
+  const byKey = new Map<string, CourseDay>();
+  const visible = (id: string) => input.labels.has(id) && !input.hiddenCourseIds.has(id);
+  for (const { courseId, day, seconds } of input.contributions) {
+    if (!visible(courseId) || day < startDay || day > todayKey || seconds <= 0) continue;
+    const key = `${day}/${courseId}`;
+    const entry = byKey.get(key);
+    if (entry) {
+      entry.seconds += seconds;
+    } else {
+      byKey.set(key, { date: day, courseId, seconds });
+    }
+  }
+  const courseDaily = [...byKey.values()].sort((a, b) =>
+    a.date === b.date ? compare(a.courseId, b.courseId) : compare(a.date, b.date));
+  const ids = [...new Set(courseDaily.map(e => e.courseId))].sort(compare);
+  const courses = ids.map(id => {
+    const label = input.labels.get(id) as CourseLabel;
+    return { id, name: label.name, colorValue: label.colorValue };
+  });
+  return { courses, courseDaily };
+}
+
+function compare(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
+
 export function derivePayload(input: DeriveInput): AggregatePayload {
   const { user } = input;
   const timezoneOffsetMinutes = timezoneOf(user);
@@ -131,6 +194,7 @@ export function derivePayload(input: DeriveInput): AggregatePayload {
     dailyBreakdown.push({ date: key, seconds: dailyMap.get(key) || 0 });
   }
 
+  const breakdown = courseBreakdown(input, days.windowStartDay, days.todayKey);
   return {
     userId: input.userId,
     name: (user.profileName as string) || '',
@@ -144,5 +208,7 @@ export function derivePayload(input: DeriveInput): AggregatePayload {
     },
     dailyBreakdown,
     lastStudyDate,
+    courses: breakdown.courses,
+    courseDaily: breakdown.courseDaily,
   };
 }

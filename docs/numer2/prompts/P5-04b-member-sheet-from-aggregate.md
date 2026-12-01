@@ -19,26 +19,34 @@ client needs those reads, so P5-04c can close them in the rules.
 - `lib/features/groups/widgets/user_subjects_bottom_sheet.dart` (441, baseline)
 - `lib/core/data/storage.dart:850-900` (peer session and course storage, baseline 1370) and
   `lib/core/data/local_database.dart` (the peer boxes)
-- P5-04a: `functions/src/aggregates/derive.ts` (`courses`, `courseDaily`)
+- P5-04a: `functions/src/aggregates/derive.ts` (`courses`, `courseDaily`, `splitPayload`) and
+  `docs/INFRASTRUCTURE.md` (the `courseBreakdown` document)
+- `firestore/firestore.rules`: `users/{userId}/aggregates/{document=**}` (owner or a shared
+  group) and `groups/{groupId}/aggregates/{memberId}` (readable by anyone when the group is public)
 
 ## Context
 - Line numbers are from `main` at `9eded3e`.
 - Today the sheet syncs `users/<peer>/sessions` and `users/<peer>/courses` into local Hive
   peer boxes and sums seconds per visible course for today, this week (Monday start) and this
   month (`_getStartDate`, 847-862), skipping courses that are missing or hidden.
-- After this task the sheet reads `groups/<groupId>/aggregates/<peerUid>` (the document the
-  leaderboard already reads; the rules allow it to co-members) and computes per course: sum
-  `courseDaily[].seconds` where `date >= start key` of the period, the start key computed
-  from the aggregate's `timezoneOffsetMinutes` and the current time exactly as
-  `localDays` in `derive.ts:54-92` does (port it to Dart in
-  `lib/features/groups/data/aggregate_periods.dart`). Names and colours come from `courses`.
-  Total is the sum of the per-course values.
+- After this task the sheet reads `users/<peerUid>/aggregates/courseBreakdown`, which holds
+  `timezoneOffsetMinutes`, `courses` and `courseDaily` (P5-04a). Only the owner and users who
+  share a group with them may read it. The per-course fields are deliberately not in
+  `groups/<groupId>/aggregates/<peerUid>`: that document is readable by anyone, signed in or
+  not, when the group is public, so it must never carry course names. The sheet computes per
+  course: sum `courseDaily[].seconds` where `date >= start key` of the period, the start key
+  computed from the document's `timezoneOffsetMinutes` and the current time exactly as
+  `localDays` in `derive.ts` does (port it to Dart in
+  `lib/features/groups/data/aggregate_periods.dart`). It filters by date itself and does not
+  assume the list starts at the window. Names and colours come from `courses`; an entry whose
+  course is missing from `courses` is skipped. Total is the sum of the per-course values.
 - Days are the peer's local days and are bucketed by session start (D-43); the sheet used the
   viewer's local day of the session end. This is the intended change; numbers agree for
   sessions that do not cross midnight when both are in one timezone (P5-04a's equivalence).
-- An aggregate written before P5-04a has no `courses` field: the sheet then shows the
-  existing totals with no per-course rows and one `meta` line `memberStatsUpdating`. It never
-  falls back to reading sessions.
+- A missing `courseBreakdown` document, or one without `courses` or `courseDaily`, counts as
+  empty: the sheet then shows the totals of `groups/<groupId>/aggregates/<peerUid>` (the
+  document the leaderboard already reads) with no per-course rows and one `meta` line
+  `memberStatsUpdating`. It never falls back to reading sessions.
 - Offline: the sheet shows the last aggregate Firestore's cache has, as the leaderboard does.
 - Removing the peer sync: delete `_syncPeerSessions`, `_syncPeerCourses`,
   `_calculateStatsFromSessions` and their callers; the Storage peer methods and the peer Hive
@@ -57,21 +65,22 @@ client needs those reads, so P5-04c can close them in the rules.
 1. `lib/features/groups/data/aggregate_periods.dart`: the port of `localDays` (today, Monday
    and month start keys) and `MemberSubjectStats memberStatsFromAggregate(Map<String, dynamic>
    data, StatisticsPeriod period, DateTime now)`.
-2. `GroupService.watchMemberStats`: stream the aggregate document (snapshots, cache first)
-   and map it with step 1; keep its signature so the sheet's call does not change, or change
+2. `GroupService.watchMemberStats`: stream `users/<peerUid>/aggregates/courseBreakdown`
+   (snapshots, cache first) and map it with step 1, using the group aggregate's totals only
+   for the empty case; keep its signature so the sheet's call does not change, or change
    both in this commit. Remove the subject stats cache if nothing else uses it.
 3. Remove the peer sync and storage per Context; replace the opening of the two peer boxes
    with `Hive.deleteBoxFromDisk` for the same names (`local_database.dart` is near the limit,
    so this must shrink it).
-4. Sheet: when the aggregate lacks `courses`, show totals and `memberStatsUpdating`.
+4. Sheet: when the breakdown is empty per Context, show totals and `memberStatsUpdating`.
 5. Strings: add the key; `flutter gen-l10n`.
 6. Tests:
    - `test/features/groups/aggregate_periods_test.dart`: start keys for offsets -300, 0 and
      +300 around midnight, on a Monday and on the first of a month, equal to the TypeScript
      `localDays` values (hard-code a few from `functions/test/unit/derive.test.ts`).
    - `test/features/groups/member_stats_from_aggregate_test.dart`: per-course sums for the
-     three periods; a course missing from `courses` is skipped; no `courses` field gives totals
-     only.
+     three periods; a course missing from `courses` is skipped; entries before the period are
+     ignored; a missing document, or no `courses` or `courseDaily` field, gives totals only.
    - `test/features/groups/member_stats_equivalence_test.dart`: the same seeded history as
      P5-04a's equivalence test turned into an aggregate document (copy its expected numbers as
      a fixture) gives the same per-course seconds.
@@ -115,5 +124,5 @@ Branch `numer2/p5-04b-member-sheet-from-aggregate`, one commit, message `feat: s
 Report: files changed, test output, the grep output, baseline entries before and after, screenshots, the section 11 answers.
 
 ## Stop and ask if
-- P5-04a is not merged, or its fields differ from Context.
+- P5-04a is not merged, or its fields or the `courseBreakdown` path differ from Context.
 - Something other than the member sheet reads the peer boxes.
