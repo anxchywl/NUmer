@@ -7,6 +7,8 @@ import 'package:numer_app/app/numer_app.dart';
 import 'package:numer_app/app/routes.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/identity/module_session.dart';
+import 'package:numer_app/core/notifications/notification_payload.dart';
+import 'package:numer_app/core/notifications/notification_taps.dart';
 import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
@@ -43,18 +45,24 @@ class _User implements User {
 
 // stays uninitialized so the gate under the module shows only its loader
 class _Auth extends ChangeNotifier implements AuthController {
-  String? uid = 'u1';
+  _Auth({this.uid = 'u1'});
 
+  String? uid;
+  bool _initialized = false;
+
+  // initialized only while listeners run, so the gate keeps showing its loader
   void become(String? next) {
     uid = next;
+    _initialized = true;
     notifyListeners();
+    _initialized = false;
   }
 
   @override
   User? get currentUser => uid == null ? null : _User(uid!);
 
   @override
-  bool get isInitialized => false;
+  bool get isInitialized => _initialized;
 
   @override
   bool get isSyncReady => false;
@@ -66,7 +74,7 @@ class _Auth extends ChangeNotifier implements AuthController {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Future<UpcomingStore> _openGradus(
+Future<UpcomingStore> _pumpApp(
   WidgetTester tester,
   _Auth auth, {
   List<int>? cancelled,
@@ -105,6 +113,15 @@ Future<UpcomingStore> _openGradus(
     ),
   );
   await tester.pump();
+  return upcoming;
+}
+
+Future<UpcomingStore> _openGradus(
+  WidgetTester tester,
+  _Auth auth, {
+  List<int>? cancelled,
+}) async {
+  final upcoming = await _pumpApp(tester, auth, cancelled: cancelled);
   openModule(rootNavigatorKey.currentContext!, gradusModule);
   await _settle(tester);
   expect(find.byType(GradusModuleBody), findsOneWidget);
@@ -128,6 +145,7 @@ Future<void> _settle(WidgetTester tester) async {
 
 void main() {
   useGradusStorage();
+  tearDown(NotificationTaps.instance.clear);
 
   testWidgets('signing out closes an open module', (tester) async {
     final auth = _Auth();
@@ -161,6 +179,71 @@ void main() {
     expect(find.byType(GradusModuleBody), findsOneWidget);
     expect(upcoming.upcoming('u1'), hasLength(1));
     expect(cancelled, isEmpty);
+  });
+
+  testWidgets('the tap that launched the app survives the session restore', (
+    tester,
+  ) async {
+    final auth = _Auth(uid: null);
+    await _pumpApp(tester, auth);
+    NotificationTaps.instance.add(const NotificationPayload(routeTabStudy));
+
+    auth.become('u1');
+    await _settle(tester);
+
+    expect(
+      NotificationTaps.instance.take(),
+      const NotificationPayload(routeTabStudy),
+    );
+  });
+
+  for (final (name, next) in [
+    ('another account', 'u2'),
+    ('signed out', null),
+  ]) {
+    testWidgets('a change to $name drops the waiting tap', (tester) async {
+      final auth = _Auth();
+      await _pumpApp(tester, auth);
+      NotificationTaps.instance.add(const NotificationPayload(routeTabStudy));
+
+      auth.become(next);
+      await _settle(tester);
+
+      expect(NotificationTaps.instance.take(), isNull);
+    });
+  }
+
+  testWidgets('a tap queued while signed out is dropped at sign in', (
+    tester,
+  ) async {
+    final auth = _Auth(uid: null);
+    await _pumpApp(tester, auth);
+    auth.become(null);
+    NotificationTaps.instance.add(
+      const NotificationPayload(routeTabGroups, {'uid': 'u1'}),
+    );
+
+    auth.become('u2');
+    await _settle(tester);
+
+    expect(NotificationTaps.instance.take(), isNull);
+  });
+
+  testWidgets('a tap queued after signing out is dropped at sign in', (
+    tester,
+  ) async {
+    final auth = _Auth();
+    await _pumpApp(tester, auth);
+    auth.become(null);
+    await _settle(tester);
+    NotificationTaps.instance.add(
+      const NotificationPayload(routeTabGroups, {'uid': 'u1'}),
+    );
+
+    auth.become('u2');
+    await _settle(tester);
+
+    expect(NotificationTaps.instance.take(), isNull);
   });
 
   // a forced logout reaches the app only as a change of account
