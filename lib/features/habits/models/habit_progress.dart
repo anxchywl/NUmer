@@ -19,6 +19,12 @@ bool isHabitMet(double amount, double target, HabitComparator comparator) {
   };
 }
 
+// there is nothing between done and not done
+bool habitTapTakesBack(Habit habit, {required bool isDone}) =>
+    isDone &&
+    (habit.type == HabitType.yesNo ||
+        habit.comparator == HabitComparator.exactly);
+
 extension HabitProgress on Habit {
   double amountOn(DateTime day) => last7[dateKey(day)] ?? 0;
 

@@ -48,6 +48,14 @@ Habit limit([double amount = 0]) => make(
   days: {if (amount > 0) key(): amount},
 );
 
+Habit exact(double amount) => make(
+  'Laps',
+  type: HabitType.numeric,
+  target: 5,
+  comparator: HabitComparator.exactly,
+  days: {if (amount > 0) key(): amount},
+);
+
 void main() {
   group('details', () {
     testWidgets('quick taps on plus count each one', (tester) async {
@@ -164,6 +172,15 @@ void main() {
       await tester.enterText(find.byType(TextField), '4');
       await tap(tester, find.text('Update progress'));
       expect(habits.named('Coffee').last7[key()], 4);
+    });
+
+    testWidgets('a met exact goal says that it can be taken back', (
+      tester,
+    ) async {
+      final habits = MemoryHabits([exact(5)]);
+      await pumpHabits(tester, habits);
+      await tap(tester, find.bySemanticsLabel('Undo Laps'));
+      expect(habits.named('Laps').last7, isEmpty);
     });
 
     testWidgets('a past day of the week can be marked', (tester) async {
@@ -344,6 +361,14 @@ void main() {
       await tap(tester, today());
       expect(habits.logs, isEmpty);
       expect(find.byType(HabitLoggingSheet), findsOneWidget);
+    });
+
+    testWidgets('an exact goal is taken back by a tap', (tester) async {
+      final habits = MemoryHabits([exact(5)]);
+      await pumpHabits(tester, habits);
+      await tap(tester, find.byTooltip('Calendar'));
+      await tap(tester, today());
+      expect(habits.named('Laps').last7, isEmpty);
     });
 
     testWidgets('has no month after this one', (tester) async {

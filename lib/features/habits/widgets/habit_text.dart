@@ -4,6 +4,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/duration_format.dart';
 
 import '../models/habit.dart';
+import '../models/habit_progress.dart';
 
 String habitNumber(AppLocalizations l10n, double value) =>
     NumberFormat.decimalPattern(l10n.localeName).format(value);
@@ -37,6 +38,17 @@ String habitAmount(AppLocalizations l10n, Habit habit, double amount) {
           : target,
   };
 }
+
+// what a tap on the ring does
+String habitRingLabel(
+  AppLocalizations l10n,
+  Habit habit, {
+  required bool isDone,
+}) => habitTapTakesBack(habit, isDone: isDone)
+    ? l10n.habitUnmarkNamed(habit.name)
+    : habit.type == HabitType.yesNo
+    ? l10n.habitMarkNamed(habit.name)
+    : l10n.habitLogNamed(habit.name);
 
 // at least is what a target means anyway, the other two are said
 String? habitLimit(AppLocalizations l10n, Habit habit) {

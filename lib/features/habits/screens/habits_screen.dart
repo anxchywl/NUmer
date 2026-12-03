@@ -183,7 +183,8 @@ class _HabitsScreenState extends State<HabitsScreen>
   double _takenBack(Habit habit) {
     final amount = habit.amountOn(_selected);
     final then = habit.asOf(_selected);
-    if (then.type == HabitType.numeric || then.rule.isLimit) {
+    final isExact = then.comparator == HabitComparator.exactly;
+    if (then.type == HabitType.numeric && !isExact || then.rule.isLimit) {
       return max(0, amount - then.step);
     }
     final before = _before[_slot(habit)] ?? 0;

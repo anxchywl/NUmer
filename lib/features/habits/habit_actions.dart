@@ -17,7 +17,7 @@ import 'screens/habit_calendar_sheet.dart';
 import 'screens/habit_details_sheet.dart';
 import 'widgets/habit_logging_sheet.dart';
 
-// a yes or no habit flips at once, any other opens its logging sheet
+// a yes or no habit flips at once, a met exact goal is taken back, any other opens its sheet
 Future<void> toggleHabit(
   BuildContext context,
   Habit habit,
@@ -29,9 +29,12 @@ Future<void> toggleHabit(
 
   final logged = habit.last7[dateKey(date)];
   final then = habit.asOf(date);
-  if (then.type == HabitType.yesNo) {
-    NumerFeedback.play(logged == null ? NumerTouch.done : NumerTouch.off);
-    return logHabit(context, habit, date, logged == null ? 1 : 0);
+  final isTakenBack = then.type == HabitType.yesNo
+      ? logged != null
+      : habitTapTakesBack(then, isDone: then.isMet(logged ?? 0));
+  if (then.type == HabitType.yesNo || isTakenBack) {
+    NumerFeedback.play(isTakenBack ? NumerTouch.off : NumerTouch.done);
+    return logHabit(context, habit, date, isTakenBack ? 0 : 1);
   }
   await showHabitSheet<void>(
     context,

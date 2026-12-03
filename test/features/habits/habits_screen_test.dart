@@ -145,6 +145,21 @@ void main() {
       expect(row.isDone, isTrue);
     });
 
+    testWidgets('an exact goal goes back as a whole', (tester) async {
+      final habits = MemoryHabits([
+        make(
+          'Laps',
+          type: HabitType.numeric,
+          target: 5,
+          comparator: HabitComparator.exactly,
+          days: {key(): 5},
+        ),
+      ]);
+      await pumpHabits(tester, habits);
+      await swipe(tester, 'Laps', -160);
+      expect(habits.named('Laps').last7, isEmpty);
+    });
+
     testWidgets('a short swipe changes nothing', (tester) async {
       final habits = MemoryHabits([make('Read')]);
       await pumpHabits(tester, habits);

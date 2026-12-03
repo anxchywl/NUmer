@@ -98,6 +98,7 @@ counts for it.
 
 - The ring marks a habit or opens its amounts. A swipe to the right finishes it, one to the left
   takes it back. Days to come take no marks.
+- A goal of "exactly" is met or not: a swipe to the left or a tap on a met day takes all of it back.
 - A goal of "at most" is a limit. A day that is due and holds nothing keeps it, from the start of
   the habit on: it counts for the run at once and shows as done once the day is over. A day may go
   over the limit and is then not kept. Nothing fills it up by itself: a swipe to the right adds one,

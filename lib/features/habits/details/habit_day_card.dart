@@ -156,14 +156,9 @@ class HabitDayCard extends StatelessWidget {
       ),
     );
     if (!canLog) return MergeSemantics(child: dial);
-    final name = habit.name;
+    final tap = habitRingLabel(l10n, habit, isDone: habit.isMet(amount));
     return NumerPressable(
-      semanticLabel:
-          '$value $below, ${habit.type != HabitType.yesNo
-              ? l10n.habitLogNamed(name)
-              : habit.isMet(amount)
-              ? l10n.habitUnmarkNamed(name)
-              : l10n.habitMarkNamed(name)}',
+      semanticLabel: '$value $below, $tap',
       onTap: onRing,
       child: dial,
     );
