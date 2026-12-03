@@ -28,6 +28,13 @@ String habitTarget(AppLocalizations l10n, Habit habit) {
 
 String habitAmount(AppLocalizations l10n, Habit habit, double amount) {
   final target = habitTarget(l10n, habit);
+  if (habitLimit(l10n, habit) case final limit?) {
+    if (amount <= 0) return upperFirst(limit);
+    final done = habit.type == HabitType.time
+        ? habitDuration(l10n, amount)
+        : habitNumber(l10n, amount);
+    return '$done · $limit';
+  }
   return switch (habit.type) {
     HabitType.yesNo =>
       amount > 0 ? l10n.habitStateDone : l10n.habitRequirementMarkDone,

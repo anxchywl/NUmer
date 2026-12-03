@@ -644,6 +644,7 @@ One scrolling page under the tab header, with add and the calendar as actions.
 - Day strip: 30 days back and ahead, items 52 wide, the chosen day a `primary` pill 46 x 68.
 - Rows: `surfaceContainerLow`, `tile` radius, 80 high and 12 apart, taller with larger text. An
   icon disc in a tint of the habit colour, the name, the amount, and a 36 ring in a 56 target.
+  A limit and an exact goal say so before their number, "1 · at most 2".
 - Hold opens the menu under the lifted row. Holding on or moving it edits the list: the rows
   sway (section 2.8), carry a remove badge and open their edit sheet. The header shows add and
   Done; an empty tap, back and Escape leave too. With reduced motion a line replaces the sway.
@@ -655,7 +656,7 @@ One scrolling page under the tab header, with add and the calendar as actions.
 - The calendar shows one habit at a time: a swipable line of names underlined in their colours, the
   month as the title between arrows, how many days were done, and the days joined in the habit
   colour where they follow each other. Months are swiped. A tap marks an empty day as done or
-  clears a yes or no day; a day with an amount opens the logging sheet. The height stays the same.
+  clears a yes or no day and a met exact one; a limit and a day with an amount open the logging sheet. The height stays the same.
 - The details have only the name, a pen, the day and the week. The pen turns the sheet into the edit
   form in place: contents fade, the height follows. Back returns the same way.
 - The edit form has the name, the categories, the goal and the courses in place. Tracking,

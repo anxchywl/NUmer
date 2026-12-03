@@ -173,7 +173,8 @@ class HabitDayCard extends StatelessWidget {
           : l10n.habitStateRest;
       return (state, dayName);
     }
-    final target = l10n.habitOfTarget(habitTarget(l10n, habit));
+    final target =
+        habitLimit(l10n, habit) ?? l10n.habitOfTarget(habitTarget(l10n, habit));
     return habit.type == HabitType.time
         ? (habitDuration(l10n, amount), target)
         : (habitNumber(l10n, amount), target);

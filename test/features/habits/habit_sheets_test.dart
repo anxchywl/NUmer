@@ -174,6 +174,22 @@ void main() {
       expect(habits.named('Coffee').last7[key()], 4);
     });
 
+    testWidgets('the row and the day say what kind of goal it is', (
+      tester,
+    ) async {
+      await pumpHabits(
+        tester,
+        MemoryHabits([limit(1), exact(0), water(3)]),
+        size: const Size(320, 844),
+      );
+      expect(find.text('1 · at most 2'), findsOneWidget);
+      expect(find.text('Exactly 5'), findsOneWidget);
+      expect(find.text('3 of 8 glasses'), findsOneWidget);
+
+      await tap(tester, find.text('Coffee'));
+      expect(inDetails('at most 2'), findsOneWidget);
+    });
+
     testWidgets('a met exact goal says that it can be taken back', (
       tester,
     ) async {
