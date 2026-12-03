@@ -50,10 +50,10 @@ class _Walk {
     return (current: _run, longest: _longest);
   }
 
-  // today is still open, and a period is judged on its last day
+  // today is still open unless its limit is passed, and a period is judged on its last day
   bool _isMissed(DateTime day) {
-    if (day == today) return false;
     final rule = habit.ruleOn(day);
+    if (day == today && !rule.isLimit) return false;
     if (!rule.isByPeriod) return !_isDone(day);
     final first = periodStart(rule.period, day, mondayFirst: mondayFirst);
     if (nextPeriod(rule.period, first) != day.addDays(1)) return false;

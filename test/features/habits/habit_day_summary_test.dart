@@ -11,6 +11,7 @@ Habit _habit({
   HabitPeriod? period,
   int? goal,
   double target = 1,
+  HabitComparator comparator = HabitComparator.atLeast,
   Map<String, double> last7 = const {},
 }) => Habit(
   id: 'h',
@@ -20,7 +21,7 @@ Habit _habit({
   category: 'Health',
   type: HabitType.numeric,
   targetValue: target,
-  comparator: HabitComparator.atLeast,
+  comparator: comparator,
   frequencyType: frequency,
   weekDays: weekDays,
   frequencyPeriod: period,
@@ -76,5 +77,16 @@ void main() {
 
     expect(_summary(logged(4)).done, 0);
     expect(_summary(logged(5)).done, 1);
+  });
+
+  test('a limit is open today and kept by an empty day before', () {
+    final now = DateTime.now();
+    ({int done, int total}) at(int ago) => summarizeHabitsForDay(
+      [_habit(target: 2, comparator: HabitComparator.lessThan)],
+      DateTime(now.year, now.month, now.day - ago),
+      mondayFirst: true,
+    );
+    expect(at(0), (done: 0, total: 1));
+    expect(at(1), (done: 1, total: 1));
   });
 }

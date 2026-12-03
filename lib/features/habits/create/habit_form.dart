@@ -10,8 +10,6 @@ import '../models/habit_category.dart';
 import '../models/habit_progress.dart';
 import 'habit_category_choices.dart';
 
-const maxHabitTarget = 10000.0;
-const maxHabitSeconds = 86399.0;
 const _firstTime = 1800.0;
 
 // the answers given so far, while a habit is created or edited

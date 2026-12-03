@@ -13,7 +13,6 @@ import '../widgets/habit_ring.dart';
 import '../widgets/habit_text.dart';
 
 const _ring = 136.0;
-const habitTimeStep = 300.0;
 
 // one day of a habit, large enough to change with a thumb
 class HabitDayCard extends StatelessWidget {
@@ -21,6 +20,7 @@ class HabitDayCard extends StatelessWidget {
     super.key,
     required this.habit,
     required this.amount,
+    required this.isDone,
     required this.dayName,
     required this.canLog,
     required this.isScheduled,
@@ -30,27 +30,24 @@ class HabitDayCard extends StatelessWidget {
 
   final Habit habit;
   final double amount;
+  final bool isDone;
   final String dayName;
   final bool canLog;
   final bool isScheduled;
   final ValueChanged<double> onAmount;
   final VoidCallback onRing;
 
-  double get _step => habit.type == HabitType.time ? habitTimeStep : 1;
-
-  // a limit or an exact goal ends where it is met, unless studying passed it
-  double get _most => switch (habit.comparator) {
-    HabitComparator.lessThan ||
-    HabitComparator.exactly => max(habit.targetValue, amount),
-    _ => habit.type == HabitType.time ? 86399 : 10000,
-  };
+  // an exact goal ends where it is met, unless studying passed it
+  double get _most => habit.comparator == HabitComparator.exactly
+      ? max(habit.targetValue, amount)
+      : habit.most;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final hasSteps = canLog && habit.type != HabitType.yesNo;
     final step = habit.type == HabitType.time
-        ? habitDuration(l10n, _step)
+        ? habitDuration(l10n, habit.step)
         : '1 ${habit.unit ?? ''}'.trim();
     return Container(
       constraints: const BoxConstraints(minHeight: 176),
@@ -67,7 +64,7 @@ class HabitDayCard extends StatelessWidget {
               context,
               Icons.remove_rounded,
               l10n.habitLessNamed(step),
-              amount > 0 ? amount - _step : null,
+              amount > 0 ? amount - habit.step : null,
             ),
             const Flexible(child: SizedBox(width: NumerSpace.xl)),
           ],
@@ -78,7 +75,7 @@ class HabitDayCard extends StatelessWidget {
               context,
               Icons.add_rounded,
               l10n.habitMoreNamed(step),
-              amount < _most ? amount + _step : null,
+              amount < _most ? amount + habit.step : null,
             ),
           ],
         ],
@@ -137,7 +134,7 @@ class HabitDayCard extends StatelessWidget {
           ),
           HabitRing(
             color: ink,
-            share: habit.isMet(amount) ? 1 : habit.shareOf(amount),
+            share: isDone ? 1 : habit.shareOf(amount),
             isDone: false,
             size: _ring,
             stroke: 12,

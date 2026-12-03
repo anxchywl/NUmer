@@ -146,7 +146,7 @@ HabitFaceItem _itemOf(
     comparator: rule.comparator,
     streak: habitStreaks(
       habit,
-      habitDoneKeys(habit),
+      habitKeptKeys(habit, today),
       today,
       mondayFirst: weekStart == WeekStart.monday,
     ).current,

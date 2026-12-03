@@ -5,7 +5,7 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
 
-import 'habit_form.dart';
+import '../models/habit_progress.dart';
 import 'habit_form_parts.dart';
 
 // hours, minutes and mostly seconds, each with an arrow above and below

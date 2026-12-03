@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/habits/data/habit_streaks.dart';
 import 'package:numer_app/features/habits/habits.dart';
 
@@ -89,17 +90,74 @@ void main() {
     }
   });
 
-  test('a limit is kept by staying under it, and never by nothing', () {
-    final habit = draft(
-      'Coffee',
-      type: HabitType.numeric,
-      target: 3,
-      comparator: HabitComparator.lessThan,
-    );
-    expect(habit.isMet(0), isFalse);
-    expect(habit.isMet(2), isTrue);
-    expect(habit.isMet(3), isTrue);
-    expect(habit.isMet(4), isFalse);
+  group('a limit', () {
+    Habit coffee({
+      Map<int, double> cups = const {},
+      HabitFrequencyType frequency = HabitFrequencyType.daily,
+      Set<int> days = const {},
+      int? goal,
+    }) =>
+        draft(
+          'Coffee',
+          type: HabitType.numeric,
+          target: 3,
+          comparator: HabitComparator.lessThan,
+          frequency: frequency,
+          days: days,
+          goal: goal,
+          period: goal == null ? null : HabitPeriod.week,
+          start: DateTime(2026, 11, 25),
+        ).copyWith(
+          last7: {
+            for (final MapEntry(:key, :value) in cups.entries)
+              dateKey(DateTime(2026, 11, key)): value,
+          },
+        );
+    HabitStreaks kept(Habit habit) =>
+        habitStreaks(habit, habitKeptKeys(habit, today), today);
+    bool isDone(Habit habit, int day) =>
+        habit.isDoneOn(DateTime(2026, 11, day), today: today);
+
+    test('is kept by a day with nothing, from its start to yesterday', () {
+      final habit = coffee(cups: {27: 3, 28: 4});
+      expect(isDone(habit, 24), isFalse);
+      expect(isDone(habit, 25), isTrue);
+      expect(isDone(habit, 27), isTrue);
+      expect(isDone(habit, 28), isFalse);
+      expect(isDone(habit, 29), isTrue);
+      expect(isDone(habit, 30), isFalse);
+    });
+
+    test('counts an open today for the run until it is passed', () {
+      expect(kept(coffee()), (current: 6, longest: 6));
+      expect(kept(coffee(cups: {28: 4})), (current: 2, longest: 3));
+      expect(kept(coffee(cups: {30: 2})), (current: 6, longest: 6));
+      expect(kept(coffee(cups: {30: 4})), (current: 0, longest: 5));
+    });
+
+    test('is neutral on a day that is not due', () {
+      final habit = coffee(
+        frequency: HabitFrequencyType.specificDays,
+        days: {1, 3, 5},
+      );
+      expect(isDone(habit, 26), isFalse);
+      expect(kept(habit), (current: 3, longest: 3));
+    });
+
+    test('stays on every day of a week whose goal is met', () {
+      final habit = coffee(
+        frequency: HabitFrequencyType.repeatsInPeriod,
+        goal: 2,
+        cups: {25: 1, 26: 1},
+      );
+      final friday = DateTime(2026, 11, 27);
+      expect(isHabitDueOn(habit, friday, WeekStart.monday), isTrue);
+    });
+  });
+
+  test('an empty day keeps no other habit', () {
+    final habit = draft('Read', start: DateTime(2026, 11, 25));
+    expect(habitKeptKeys(habit, today), isEmpty);
   });
 
   group('a weekly goal that ended', () {

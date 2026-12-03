@@ -270,6 +270,21 @@ void main() {
     expect((await current(habit.id)).amountOn(day(0)), 3600);
   });
 
+  test('a limit counts its empty days in the stored streak', () async {
+    final habit = await add(
+      draft(
+        'Coffee',
+        type: HabitType.numeric,
+        target: 2,
+        comparator: HabitComparator.lessThan,
+        start: day(3),
+      ),
+    );
+    expect((await current(habit.id)).currentStreak, 4);
+    await log(habit, 1, 3);
+    expect((await current(habit.id)).currentStreak, 1);
+  });
+
   test('a rename keeps a streak of weeks that start on sunday', () async {
     service.startsOnMonday = () => false;
     final now = DateTime.now();

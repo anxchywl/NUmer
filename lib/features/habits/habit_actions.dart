@@ -44,7 +44,8 @@ Future<void> toggleHabit(
   );
 }
 
-// an empty day becomes done at once, an amount already there is never lost to a tap
+// an empty day becomes done at once, an amount already there is never lost to a tap and a
+// limit is never filled by one
 Future<void> markHabitDay(
   BuildContext context,
   Habit habit,
@@ -52,7 +53,10 @@ Future<void> markHabitDay(
 ) async {
   final then = habit.asOf(day);
   final target = then.targetValue;
-  if (then.type == HabitType.yesNo || then.amountOn(day) > 0 || target <= 0) {
+  if (then.type == HabitType.yesNo ||
+      then.rule.isLimit ||
+      then.amountOn(day) > 0 ||
+      target <= 0) {
     return toggleHabit(context, habit, day);
   }
   NumerFeedback.play(NumerTouch.done);

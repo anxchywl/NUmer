@@ -151,7 +151,7 @@ class _HabitHoldMenuState extends State<HabitHoldMenu>
             habit: habit,
             amount: amount,
             share: habit.shareOf(amount),
-            isDone: habit.isMet(amount),
+            isDone: board.habit(id).isDoneOn(board.day),
             isDue: board.isDue(id),
             isFuture: isFutureDate(board.day),
           ),

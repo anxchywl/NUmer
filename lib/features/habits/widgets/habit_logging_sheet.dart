@@ -9,7 +9,6 @@ import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
-import '../create/habit_form.dart';
 import '../create/habit_form_parts.dart';
 import '../create/habit_sheet_frame.dart';
 import '../create/habit_time_boxes.dart';
@@ -17,6 +16,7 @@ import '../data/habit_service.dart';
 import '../habit_actions.dart';
 import '../habit_dates.dart';
 import '../models/habit.dart';
+import '../models/habit_progress.dart';
 import 'habit_log_progress.dart';
 import 'habit_text.dart';
 
@@ -59,16 +59,8 @@ class _HabitLoggingSheetState extends State<HabitLoggingSheet> {
   // an exact goal is met or not, there is nothing to choose
   bool get _isLocked => _habit.comparator == HabitComparator.exactly;
 
-  double get _most {
-    if (_habit.comparator == HabitComparator.lessThan) {
-      // a day that passed its limit keeps what it holds
-      return max(_habit.targetValue, _logged);
-    }
-    return _isNumeric ? maxHabitTarget : maxHabitSeconds;
-  }
-
   double _clamp(double value) =>
-      value.isFinite ? value.clamp(0.0, _most).toDouble() : 0;
+      value.isFinite ? value.clamp(0.0, _habit.most).toDouble() : 0;
 
   // sessions stay counted whatever is set
   double get _total => max(
@@ -216,7 +208,7 @@ class _HabitLoggingSheetState extends State<HabitLoggingSheet> {
         else
           HabitTimeBoxes(
             seconds: _value,
-            most: _most,
+            most: _habit.most,
             onChanged: _isLocked ? null : _setValue,
           ),
         if (!isTyping) ...[

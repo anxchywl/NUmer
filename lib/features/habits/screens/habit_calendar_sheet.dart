@@ -148,7 +148,7 @@ class _HabitCalendarSheetState extends State<HabitCalendarSheet> with DayWatch {
     for (var date = 0; date < length; date++) {
       final day = month.addDays(date);
       if (day.isAfter(_today)) break;
-      final isDone = habit.isDoneOn(day);
+      final isDone = habit.isDoneOn(day, today: _today);
       if (isDone) done++;
       if (isDone || habit.isScheduledFor(day)) asked++;
     }
@@ -179,7 +179,8 @@ class _HabitCalendarSheetState extends State<HabitCalendarSheet> with DayWatch {
         onTap: null,
       );
     }
-    bool isDone(DateTime day) => !day.isAfter(_today) && habit.isDoneOn(day);
+    bool isDone(DateTime day) =>
+        !day.isAfter(_today) && habit.isDoneOn(day, today: _today);
     final done = isDone(day);
     final column = weekStartOffset(day, weekStart);
     final last = DateTime(day.year, day.month + 1, 0).day;

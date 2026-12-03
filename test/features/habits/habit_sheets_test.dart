@@ -40,6 +40,14 @@ Habit water([double amount = 0]) => make(
   days: {if (amount > 0) key(): amount},
 );
 
+Habit limit([double amount = 0]) => make(
+  'Coffee',
+  type: HabitType.numeric,
+  target: 2,
+  comparator: HabitComparator.lessThan,
+  days: {if (amount > 0) key(): amount},
+);
+
 void main() {
   group('details', () {
     testWidgets('quick taps on plus count each one', (tester) async {
@@ -60,7 +68,7 @@ void main() {
       expect(inDetails('5'), findsOneWidget);
     });
 
-    testWidgets('less than stops at its limit', (tester) async {
+    testWidgets('a limit can be passed', (tester) async {
       final habits = MemoryHabits([
         make(
           'Coffee',
@@ -76,7 +84,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.add_rounded).last);
       await tester.pumpAndSettle();
 
-      expect(habits.logs, isEmpty);
+      expect(habits.named('Coffee').last7[key()], 3);
     });
 
     group('a passed limit', () {
@@ -102,11 +110,11 @@ void main() {
         expect(habits.named('Games').last7[key()], 10500);
       });
 
-      testWidgets('is not finished by a swipe', (tester) async {
+      testWidgets('takes one more step by a swipe', (tester) async {
         final habits = await open(tester);
         await tester.drag(find.text('Games'), const Offset(200, 0));
         await tester.pumpAndSettle();
-        expect(habits.logs, isEmpty);
+        expect(habits.named('Games').last7[key()], 11100);
       });
 
       testWidgets('is kept by an update without a change', (tester) async {
@@ -147,6 +155,15 @@ void main() {
 
       expect(find.byType(HabitDetailsSheet), findsNothing);
       expect(find.text('Read'), findsOneWidget);
+    });
+
+    testWidgets('a typed amount may pass a limit', (tester) async {
+      final habits = MemoryHabits([limit(1)]);
+      await pumpHabits(tester, habits);
+      await showSheetOf(tester, habits.named('Coffee'));
+      await tester.enterText(find.byType(TextField), '4');
+      await tap(tester, find.text('Update progress'));
+      expect(habits.named('Coffee').last7[key()], 4);
     });
 
     testWidgets('a past day of the week can be marked', (tester) async {
@@ -317,6 +334,15 @@ void main() {
 
       await tap(tester, today());
       expect(habits.named('Water').last7[key()], 8);
+      expect(find.byType(HabitLoggingSheet), findsOneWidget);
+    });
+
+    testWidgets('a limit is never filled by a tap', (tester) async {
+      final habits = MemoryHabits([limit()]);
+      await pumpHabits(tester, habits);
+      await tap(tester, find.byTooltip('Calendar'));
+      await tap(tester, today());
+      expect(habits.logs, isEmpty);
       expect(find.byType(HabitLoggingSheet), findsOneWidget);
     });
 
