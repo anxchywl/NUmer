@@ -39,14 +39,13 @@ class GpaFaceData {
     this.semester = '',
     this.gpa,
     this.cgpa,
-    this.target,
     this.credits = 0,
     this.courses = const [],
   });
 
   factory GpaFaceData.of(GradesOverview overview) {
     final current = overview.current;
-    if (current == null) return GpaFaceData(target: overview.target);
+    if (current == null) return const GpaFaceData();
     final graded = [
       for (final course in current.courses)
         if (course.letter != null) course,
@@ -60,7 +59,6 @@ class GpaFaceData {
       semester: current.name,
       gpa: current.gpa,
       cgpa: overview.cgpa,
-      target: overview.target,
       credits: current.credits,
       courses: [
         for (final course in graded)
@@ -78,14 +76,6 @@ class GpaFaceData {
   final String semester;
   final double? gpa;
   final double? cgpa;
-  final double? target;
   final double credits;
   final List<GpaFaceCourse> courses;
-
-  // in hundredths, positive above the target, null without one
-  int? get overTarget {
-    final (gpa, target) = (this.gpa, this.target);
-    if (gpa == null || target == null) return null;
-    return gpaHundredths(gpa) - gpaHundredths(target);
-  }
 }

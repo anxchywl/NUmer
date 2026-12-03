@@ -139,14 +139,12 @@ class GradesOverview {
     this.current,
     this.cgpa,
     this.credits = 0,
-    this.target,
     this.semesterIds = const {},
   });
 
   // the figures are gradus's own, this only arranges them
   factory GradesOverview.of(
     gradus.Transcript transcript, {
-    double? target,
     Map<String, int> colors = const {},
     Map<String, String>? semesterIds,
   }) {
@@ -169,7 +167,6 @@ class GradesOverview {
           semesters.firstOrNull,
       cgpa: all.value,
       credits: all.attemptedCredits,
-      target: target,
       semesterIds: placed,
     );
   }
@@ -181,7 +178,6 @@ class GradesOverview {
   final SemesterResult? current;
   final double? cgpa;
   final double credits;
-  final double? target;
 
   // by course, also the ones the calculator leaves out for having no credits
   final Map<String, String> semesterIds;
@@ -214,7 +210,6 @@ class GradesOverview {
       other.current == current &&
       other.cgpa == cgpa &&
       other.credits == credits &&
-      other.target == target &&
       mapEquals(other.semesterIds, semesterIds);
 
   @override
@@ -223,7 +218,6 @@ class GradesOverview {
     current,
     cgpa,
     credits,
-    target,
     semesterIds.length,
   );
 }

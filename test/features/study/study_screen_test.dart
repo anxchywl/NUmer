@@ -34,7 +34,6 @@ StudyState _state() => StudyState(
 );
 
 FakeGrades _grades() => grades(
-  goal: 3.5,
   current: [gradedCourse('a', letter: 'A')],
   earlier: [gradedCourse('old', semester: 'spring', letter: 'B+')],
 );

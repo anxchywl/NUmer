@@ -168,7 +168,6 @@ Future<void> addStudy(
 FakeGrades grades({
   List<gradus.Course> current = const [],
   List<gradus.Course> earlier = const [],
-  double? goal,
 }) => FakeGrades(
   gradus.Transcript(
     semesters: [
@@ -177,7 +176,6 @@ FakeGrades grades({
     ],
     courses: [...current, ...earlier],
   ),
-  goal: goal,
 );
 
 Future<void> pumpStudy(

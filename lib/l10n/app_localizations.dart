@@ -4030,30 +4030,6 @@ abstract class AppLocalizations {
   /// **'GPA'**
   String get moduleGradusTitle;
 
-  /// No description provided for @homeGpaAboveTarget.
-  ///
-  /// In en, this message translates to:
-  /// **'{gap} above target'**
-  String homeGpaAboveTarget(String gap);
-
-  /// No description provided for @homeGpaBelowTarget.
-  ///
-  /// In en, this message translates to:
-  /// **'{gap} below target'**
-  String homeGpaBelowTarget(String gap);
-
-  /// No description provided for @homeGpaOnTarget.
-  ///
-  /// In en, this message translates to:
-  /// **'On target'**
-  String get homeGpaOnTarget;
-
-  /// No description provided for @homeGpaTarget.
-  ///
-  /// In en, this message translates to:
-  /// **'Target'**
-  String get homeGpaTarget;
-
   /// No description provided for @homeGpaCumulative.
   ///
   /// In en, this message translates to:

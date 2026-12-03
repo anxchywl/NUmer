@@ -2271,22 +2271,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get moduleGradusTitle => 'GPA';
 
   @override
-  String homeGpaAboveTarget(String gap) {
-    return 'Мақсаттан жоғары: $gap';
-  }
-
-  @override
-  String homeGpaBelowTarget(String gap) {
-    return 'Мақсаттан төмен: $gap';
-  }
-
-  @override
-  String get homeGpaOnTarget => 'Мақсатқа тең';
-
-  @override
-  String get homeGpaTarget => 'Мақсат';
-
-  @override
   String get homeGpaCumulative => 'CGPA';
 
   @override

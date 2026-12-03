@@ -1282,24 +1282,6 @@
   "newsKindEvent": "Событие",
   "newsOpenLink": "Открыть ссылку",
   "moduleGradusTitle": "GPA",
-  "homeGpaAboveTarget": "На {gap} выше цели",
-  "@homeGpaAboveTarget": {
-    "placeholders": {
-      "gap": {
-        "type": "String"
-      }
-    }
-  },
-  "homeGpaBelowTarget": "На {gap} ниже цели",
-  "@homeGpaBelowTarget": {
-    "placeholders": {
-      "gap": {
-        "type": "String"
-      }
-    }
-  },
-  "homeGpaOnTarget": "Ровно по цели",
-  "homeGpaTarget": "Цель",
   "homeGpaCumulative": "CGPA",
   "homeGpaSemester": "Семестр",
   "homeGpaCredits": "{count, plural, one{{value} кредит} few{{value} кредита} many{{value} кредитов} other{{value} кредита}}",

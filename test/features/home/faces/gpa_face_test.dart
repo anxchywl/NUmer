@@ -9,22 +9,17 @@ import 'package:numer_app/features/home/grid/home_widget.dart';
 
 import 'face_fit_harness.dart';
 
-GpaFaceData _data({
-  double? gpa = 3.42,
-  double? cgpa = 3.31,
-  double? target,
-  int courses = 2,
-}) => GpaFaceData(
-  semester: 'Fall 2026',
-  gpa: gpa,
-  cgpa: cgpa,
-  target: target,
-  credits: 22,
-  courses: [
-    for (var i = 0; i < courses; i++)
-      GpaFaceCourse(name: 'Course$i', letter: 'B', credits: 6),
-  ],
-);
+GpaFaceData _data({double? gpa = 3.42, double? cgpa = 3.31, int courses = 2}) =>
+    GpaFaceData(
+      semester: 'Fall 2026',
+      gpa: gpa,
+      cgpa: cgpa,
+      credits: 22,
+      courses: [
+        for (var i = 0; i < courses; i++)
+          GpaFaceCourse(name: 'Course$i', letter: 'B', credits: 6),
+      ],
+    );
 
 CourseResult _course(String id, String? letter, double? points) => CourseResult(
   id: id,
@@ -38,7 +33,7 @@ CourseResult _course(String id, String? letter, double? points) => CourseResult(
 void main() {
   testFaceFits('gpa', (size) => GpaFaceExample(size: size));
   testFaceFits(
-    'gpa without a target',
+    'gpa with many courses',
     (size) => GpaFaceView(size: size, data: _data(courses: 5)),
   );
   testFaceFits(
@@ -76,26 +71,7 @@ void main() {
     expect(named('Art of the novel').nameIn(8), 'Art of');
   });
 
-  testWidgets('the distance to the target follows the printed numbers', (
-    tester,
-  ) async {
-    for (final (gpa, target, line) in [
-      (3.424, 3.5, '0.08 below target'),
-      (3.6, 3.5, '0.10 above target'),
-      (3.4999, 3.5, 'On target'),
-    ]) {
-      await pumpFace(
-        tester,
-        GpaFaceView(
-          size: HomeWidgetSize.small,
-          data: _data(gpa: gpa, target: target),
-        ),
-      );
-      expect(find.text(line), findsOneWidget);
-    }
-  });
-
-  testWidgets('no target leaves no trace of one', (tester) async {
+  testWidgets('the cumulative gpa shows and no target does', (tester) async {
     for (final size in faceSizes) {
       await pumpFace(tester, GpaFaceView(size: size, data: _data()));
       expect(find.textContaining('arget'), findsNothing, reason: '$size');

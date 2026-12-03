@@ -8,29 +8,18 @@ import 'package:provider/single_child_widget.dart';
 
 // keeps a transcript in memory and answers the way the store does
 class FakeGrades extends ChangeNotifier implements GradesStore {
-  FakeGrades(this.transcript, {this.goal});
+  FakeGrades(this.transcript);
 
   gradus.Transcript transcript;
   final placed = <String, String>{};
   final halves = <String, CourseHalf>{};
-  double? goal;
 
   @override
   GradesOverview overview(String uid) => GradesOverview.of(
     transcript,
-    target: goal,
     semesterIds: placed,
     colors: const {'Calculus II': 0xFF3B82F6, 'General Physics I': 0xFFF59E0B},
   );
-
-  @override
-  double? target(String uid) => goal;
-
-  @override
-  Future<void> setTarget(String uid, double? target) async {
-    goal = target;
-    notifyListeners();
-  }
 
   @override
   Future<String?> addSemester(String uid, Term term, String name) async {

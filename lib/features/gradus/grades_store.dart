@@ -18,9 +18,7 @@ import 'term.dart';
 // a pull writes many records at once and should redraw a widget once
 const _batchWindow = Duration(milliseconds: 50);
 
-const double _maximumGpa = 4;
-
-// the grades of the open account, with the gpa target it chose
+// the grades of the open account
 class GradesStore extends ChangeNotifier {
   GradesStore(this._prefs, this._state) {
     _state.addListener(_onAppState);
@@ -41,8 +39,6 @@ class GradesStore extends ChangeNotifier {
   // somebody asked before the storage of the account was open
   bool _missed = false;
 
-  String _goalKey(String uid) => 'gpa_target_v1_$uid';
-
   GradesOverview overview(String uid) {
     if (uid.isEmpty || GradeStorage.openUid != uid) {
       _missed = true;
@@ -50,21 +46,6 @@ class GradesStore extends ChangeNotifier {
     }
     if (_uid != uid) _open(uid);
     return _overview;
-  }
-
-  double? target(String uid) => _prefs.getDouble(_goalKey(uid));
-
-  // null clears it
-  Future<void> setTarget(String uid, double? target) async {
-    if (target != null && !(target > 0 && target <= _maximumGpa)) {
-      throw ArgumentError.value(target, 'target');
-    }
-    if (GradeStorage.openUid != uid) return;
-    final written = target == null
-        ? _prefs.remove(_goalKey(uid))
-        : _prefs.setDouble(_goalKey(uid), target);
-    _refresh();
-    await written;
   }
 
   // null takes the letter away, a refused change writes nothing
@@ -209,7 +190,6 @@ class GradesStore extends ChangeNotifier {
     final ids = {for (final course in courses) course.id};
     return GradesOverview.of(
       _reader.read(courses),
-      target: target(uid),
       colors: {for (final course in courses) course.id: course.colorValue},
       semesterIds: {
         for (final record in GradeStorage.courseGrades())

@@ -2315,22 +2315,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moduleGradusTitle => 'GPA';
 
   @override
-  String homeGpaAboveTarget(String gap) {
-    return '$gap above target';
-  }
-
-  @override
-  String homeGpaBelowTarget(String gap) {
-    return '$gap below target';
-  }
-
-  @override
-  String get homeGpaOnTarget => 'On target';
-
-  @override
-  String get homeGpaTarget => 'Target';
-
-  @override
   String get homeGpaCumulative => 'CGPA';
 
   @override
