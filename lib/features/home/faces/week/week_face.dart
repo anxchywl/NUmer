@@ -9,6 +9,7 @@ import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/features/study/study.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../../grid/home_widget.dart';
@@ -35,6 +36,9 @@ class _WeekFaceState extends State<WeekFace> with DayWatch {
   late final StreamSubscription<void> _sessions;
   WeekFaceData? _data;
   String? _loadedFor;
+
+  // courses of another semester than the current one
+  Set<String> _earlier = const {};
   int _loads = 0;
   Timer? _refresh;
 
@@ -46,16 +50,20 @@ class _WeekFaceState extends State<WeekFace> with DayWatch {
     _keepCurrent();
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
+  void _follow(BuildContext context) {
     final state = context.watch<AppState>();
+    final earlier = StudyGrades.watch(context, state.courses).earlier;
     if (!state.isHydrated) return;
+    _earlier = earlier;
     // the state also tells about timers, which change nothing that is stored
     final version = [
       state.weekStart,
       state.todayTotalSeconds(),
-      for (final course in state.courses) ...[course.id, course.name],
+      for (final course in state.courses) ...[
+        course.id,
+        course.name,
+        earlier.contains(course.id),
+      ],
     ].join('\n');
     if (version == _loadedFor) return;
     _loadedFor = version;
@@ -89,13 +97,18 @@ class _WeekFaceState extends State<WeekFace> with DayWatch {
     // home outlives the account by a moment when it is signed out
     if (LocalDatabase.instance.currentUid == null) return;
     final load = ++_loads;
-    final data = await loadWeekFace(context.read<AppState>(), clock());
+    final data = await loadWeekFace(
+      context.read<AppState>(),
+      clock(),
+      earlier: _earlier,
+    );
     if (!mounted || load != _loads) return;
     setState(() => _data = data);
   }
 
   @override
   Widget build(BuildContext context) {
+    _follow(context);
     final data = _data;
     if (data == null) {
       return HomeFaceFrame(

@@ -5,10 +5,15 @@ import 'package:numer_app/features/courses/courses.dart';
 import 'week_face_data.dart';
 
 // the calendar week and the course filter are those of the statistics screen
-Future<WeekFaceData> loadWeekFace(AppState state, DateTime now) async {
+Future<WeekFaceData> loadWeekFace(
+  AppState state,
+  DateTime now, {
+  Set<String> earlier = const {},
+}) async {
   final names = {
     for (final course in state.courses)
-      course.id: courseNameWithoutParentheses(course.name),
+      if (!earlier.contains(course.id))
+        course.id: courseNameWithoutParentheses(course.name),
   };
   final (thisWeek, _) = weekBoundsAround(now, state.weekStart);
   final start = thisWeek.addDays(-7 * (weekFaceWeeks - 1));

@@ -188,6 +188,20 @@ class FakeSyllabus implements SyllabusReader {
 FakeGrades noGrades() =>
     FakeGrades(gradus.Transcript(semesters: const [], courses: const []));
 
+// the first course is studied now, the other one was a semester ago
+FakeGrades twoSemesters(String current, String earlier) => FakeGrades(
+  gradus.Transcript(
+    semesters: [
+      gradus.Semester(id: 'fall', name: 'Fall', position: 2),
+      gradus.Semester(id: 'spring', name: 'Spring', position: 1),
+    ],
+    courses: [
+      gradedCourse(current),
+      gradedCourse(earlier, semester: 'spring'),
+    ],
+  ),
+);
+
 // what a widget needs to know which courses are completed
 List<SingleChildWidget> gradeProviders({
   GradesStore? grades,

@@ -44,6 +44,7 @@ the server deploys that go with it ([status](numer2/STATUS.md),
   GPA and Marketplace, each in three sizes. A new account starts with the first four. GPA and
   Marketplace are there only while their module is visible, Upcoming while Events or Piano room is,
   or while it still holds something.
+- Today with its goal and this week count the courses of the current semester, as Statistics does.
 - The Marketplace widget is a loose pile of price tags with the newest listings of others. A swipe
   to the right saves a listing, one to the left hides it from the widget on this device for 30 days; a tap
   opens it. The medium and the large one count both. A listing that could not be saved comes back.
