@@ -1,14 +1,8 @@
 # AGENTS.md
 
-Welcome, AI Agent! This file tells you how to work in the **NUmer** codebase safely — how the
-code is organized and the rules you must not break. Read it first, then the doc that matches
-your task:
-
-- **What the app does** → [docs/PRODUCT.md](file:///Users/anx/numer_app/docs/PRODUCT.md)
-- **How it runs & ships** (offline-first data flow, Firebase, Cloud Functions, build/deploy)
-  → [docs/INFRASTRUCTURE.md](file:///Users/anx/numer_app/docs/INFRASTRUCTURE.md)
-
----
+NUmer is a Flutter app that hosts four campus modules behind one account, with Firebase Cloud
+Functions, host scripts and a small Python library for the module backends. This file says how
+to change it safely. Its rules are binding. Read it first, then the doc that owns your subject.
 
 ## Sources of truth
 
@@ -16,115 +10,274 @@ Each subject has one owner. Change it there and link to it from anywhere else.
 
 | Doc | Owns |
 |-----|------|
-| `AGENTS.md` | rules for contributors, the repository layout, known debt |
-| [docs/INFRASTRUCTURE.md](file:///Users/anx/numer_app/docs/INFRASTRUCTURE.md) | commands, environments, the data model, functions, operations |
-| [docs/PRODUCT.md](file:///Users/anx/numer_app/docs/PRODUCT.md) | what the app does |
-| [docs/DESIGN.md](file:///Users/anx/numer_app/docs/DESIGN.md) | the design language: tokens, components, layouts, states, copy |
-| [README.md](file:///Users/anx/numer_app/README.md) | the introduction and links |
+| `AGENTS.md` | rules for contributors, the repository layout, dependency rules, modules, known debt, gotchas |
+| [docs/INFRASTRUCTURE.md](docs/INFRASTRUCTURE.md) | commands, environments, the data model, functions, operations |
+| [docs/PRODUCT.md](docs/PRODUCT.md) | what the app does |
+| [docs/DESIGN.md](docs/DESIGN.md) | the design language: tokens, components, layouts, states, copy |
+| [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | performance budgets and baselines |
+| [README.md](README.md) | the introduction and links |
 
----
+## Verify before reporting
 
-## Repository Layout (read this first)
+Run `./scripts/verify.sh` and report its real output. A task is not done until it passes. Its
+header lists what it does not run.
 
-NUmer is a Flutter app with Firebase Cloud Functions, host scripts and a small Python library
-for the module backends. The Dart code under `lib/` is organized **by feature, not by type**,
-so every file has one obvious home and a domain can be understood by opening one folder.
+| Not in `verify.sh` | Run it when you change |
+|--------------------|------------------------|
+| `cd functions && npm run test:emulator` (needs Java 21) | functions or Firestore rules |
+| `./backend/numer_identity/scripts/verify.sh` (needs `uv`) | the identity library |
+| `./scripts/check_size_budget.sh` (needs release signing, CI runs it) | dependencies, assets or a module |
+| device builds, startup measurement, deploys | see [commands](docs/INFRASTRUCTURE.md#build-run-deploy) |
+
+## Repository layout
 
 ```
 lib/
-  main.dart              # entrypoint only — calls startApp()
-  app/                   # app shell specific to NUmer (not reusable)
-  core/                  # cross-cutting INFRA (side effects, singletons)
-  shared/                # PURE reusable UI — no business logic, no feature imports
-  features/              # the product — one self-contained folder per domain
-  l10n/                  # generated localization — do not hand-edit
-packages/
-  numer_ui/              # design tokens and components shared with modules
-backend/
-  numer_identity/        # python Firebase ID-token verifier for module backends
+  main.dart        # entrypoint only, calls startApp()
+  app/             # app shell specific to NUmer
+  core/            # cross-cutting infrastructure (side effects, singletons)
+  shared/          # pure reusable UI, no business logic, no feature imports
+  features/        # the product, one self-contained folder per domain
+  l10n/            # ARB files and generated localization, never edit the generated Dart
+packages/numer_ui/       # design tokens and components, shared with modules
+backend/numer_identity/  # python verifier for module backends
 functions/               # Cloud Functions (TypeScript)
 firestore/               # security rules and indexes
-infra/                   # host hardening, backup restore test, monitor and deletion drill scripts
+infra/                   # scripts the owner runs on the module host
+scripts/                 # checks, measurements and environment scripts
 ```
 
-- **`app/`** — composition root: `bootstrap.dart` (startup and providers), `numer_app.dart`
-  (root widget and `MaterialApp`), `app_theme.dart`, `auth_gate.dart`,
-  `update_required_screen.dart`, `routes.dart`, `shell/` (the tab list, tab shell and
-  navigation bars), `modules/` (the module registry and `openModule`) and
-  `app_state.dart` (the global `ChangeNotifier`).
-- **`core/`** — headless infrastructure used by features: `config/` (remote flags, the
-  minimum build and the About links), `data/` (Hive local DB, `storage`,
-  `course_storage`, `grade_storage`, `sync_service`, `user_storage`),
-  `identity/` (ID tokens and `ModuleSession`), `modules/` (the `ModuleDescriptor`
-  contract), `notifications/`, `observability/` (crash reporting), `upcoming/` (the
-  device-local store of items modules put on Home), `firebase_options.dart`,
-  `startup_metrics.dart`.
-- **`shared/`** — domain-agnostic UI in `widgets/` (toast, loading screen, color
-  picker, sheet focus mode helpers). If it references a domain model or does I/O, it does **not** belong here.
-- **`packages/numer_ui/`** — the design language as code: tokens, the theme builder
-  `NumerTheme` and the components, depending only on `flutter`. UI follows
-  [docs/DESIGN.md](file:///Users/anx/numer_app/docs/DESIGN.md), and new and changed UI takes
-  its pieces from `package:numer_ui/numer_ui.dart`. Module code ported from
-  `app_ui` imports `package:numer_ui/compat.dart`
-  ([MIGRATION.md](file:///Users/anx/numer_app/packages/numer_ui/MIGRATION.md)); the app
-  does not.
-- **`backend/numer_identity/`** — the one place module backends verify a NUmer bearer
-  token, with its own `scripts/verify.sh`
-  ([how backends use it](file:///Users/anx/numer_app/docs/INFRASTRUCTURE.md#identity)).
-- **`infra/`**: host scripts for operations
-  ([what they do](file:///Users/anx/numer_app/docs/INFRASTRUCTURE.md#operations)).
+- `lib/app/`: composition root. `bootstrap.dart` (startup and providers), `numer_app.dart`,
+  `auth_gate.dart`, `routes.dart`, `shell/` (tabs, navigation bars, notification routing),
+  `modules/` (registry, `openModule`) and `app_state.dart`.
+- `lib/core/`: `config/` (remote flags, minimum build, About links), `data/` (Hive and sync),
+  `identity/` (ID tokens, `ModuleSession`), `modules/` (`ModuleDescriptor`),
+  `notifications/`, `observability/` (crash reporting), `upcoming/` (items modules put on
+  Home), `firebase_options.dart`, `startup_metrics.dart`.
+- `lib/shared/`: domain-agnostic widgets. Anything that names a domain model or does I/O does
+  not belong here.
+- `packages/numer_ui/`: depends only on `flutter` and imports nothing from `lib/`. Modules
+  depend on it by git tag (`numer-ui-v<version>`) and NUmer overrides it to the path, so a
+  change here reaches modules when they move their tag. `compat.dart` is for code ported from
+  `app_ui` ([migration](packages/numer_ui/MIGRATION.md)); the app does not import it.
+- `backend/numer_identity/`: the one place module backends verify a NUmer bearer token
+  ([identity](docs/INFRASTRUCTURE.md#identity)). Backends pin it by tag
+  (`identity-v<version>`).
+- `infra/`: restore test, monitor, deletion drill and host hardening
+  ([operations](docs/INFRASTRUCTURE.md#operations)).
+- Native code: `ios/SessionLiveActivityExtension` and `ios/Shared` belong to `sessions`.
+  Native project files are tool-owned, do not restructure them.
 
-Each feature under `lib/features/<name>/` owns everything for its domain and exposes a
-single barrel `<name>.dart`:
+### Features
 
-```
-features/<name>/
-  <name>.dart      # public surface — import a feature ONLY via this barrel
-  models/          # domain types
-  data/            # services / repositories
-  screens/         # full-page routes
-  widgets/         # widgets used only inside this feature
-```
+| Kind | Folders under `lib/features/` |
+|------|-------------------------------|
+| Tab roots | `home`, `habits`, `study`, `groups`, `campus` |
+| Domains | `auth`, `account` (also `ShellHeader`, whose avatar opens Settings), `courses`, `sessions`, `stats`, `history`, `news` |
+| Module hosts | `gradus`, `events`, `muto`, `clavis` |
+| Placeholder | `ai_analysis` (paused, coming-soon screen only) |
+| Hidden | `connections` (built, not shown, see the marker in `lib/app/shell/shell_tabs.dart`) |
 
-**Grow-as-needed:** a feature starts flat; add a subfolder only once a category reaches ~3
-files. Small features (`ai_analysis`, `campus`, `study`) stay flat.
+A feature starts flat and has one barrel, `<name>.dart`, its public surface. Add `models/`,
+`data/`, `screens/` or `widgets/` once a category reaches about 3 files. Tests mirror the tree
+under `test/features/<name>/`; app smoke tests are in `test/smoke/`.
 
-Current features: `auth`, `account`, `habits`, `groups`, `courses`,
-`sessions` (timer), `stats`, `history`, `ai_analysis` (paused, coming-soon screen
-only), `home` (the today screen), `study` and `campus` (tab roots), `news`, `gradus`
-(the GPA module host), `events` (the campus events module host), `muto` (the marketplace
-module host), `clavis` (the piano room module host), and
-`connections` (built but intentionally hidden — see the marker in `lib/app/shell/shell_tabs.dart`).
-`account` also owns `ShellHeader`, the tab root header whose avatar opens Settings.
+Functions: `functions/src/index.ts` only re-exports, one folder per area: `auth/`, `account/`,
+`roles/`, `groups/`, `profiles/`, `aggregates/`, `nudges/`, `feed/`, `mail/` and `shared/`
+([what each function does](docs/INFRASTRUCTURE.md#cloud-functions-functionssrc)).
 
-**Dependency rule (one direction):** `features → core → shared`, enforced by
-`test/boundaries/`:
+### Creating a feature
 
-- `shared` imports nothing from `core`, `features` or `app`
-- `core` imports nothing from `features` or `app`
-- `app` and `main.dart` import a feature only via its barrel (`features/<name>/<name>.dart`)
-- a feature imports another feature only via its barrel, and from `app` only `app_state.dart`
+1. Add `lib/features/<name>/<name>.dart`, files flat beside it, and export the public surface.
+2. Wire it in `lib/app/`: providers in `bootstrap.dart`, routes in `routes.dart` and
+   `numer_app.dart`, tabs in `shell/shell_tabs.dart`.
+3. Add tests under `test/features/<name>/`.
+4. Reuse `shared/` and `core/`; never copy another feature's file.
 
-Existing violations are listed in `test/boundaries/allowlist.txt`. A new one fails the test,
-and so does a listed line that no longer occurs.
+## Dependency rules and the boundary test
 
-**Conventions:** absolute `package:numer_app/...` imports across features, relative within a
-feature; filenames are greppable by suffix (`*_screen.dart`, `*_service.dart`, `*_sheet.dart`);
-tests mirror the tree under `test/features/<name>/`, with app-level smoke tests in `test/smoke/`.
+Direction is `features -> core -> shared`. `test/boundaries/layer_boundaries_test.dart` checks
+the imports:
 
-### Cloud Functions layout (`functions/src/`)
+| Importer | Rule |
+|----------|------|
+| `lib/shared/` | imports nothing from `core`, `features` or `app` |
+| `lib/core/` | imports nothing from `features` or `app` |
+| `lib/app/`, `lib/main.dart` | imports a feature only through its barrel |
+| a feature | imports another feature only through its barrel, and from `app` only `app_state.dart` |
+| a module package | keeps its own layering; the host imports its public entry only and it never imports the host |
 
-- `index.ts` only re-exports, one folder per area
-- `auth/` email codes, `account/` deletion and account events, `roles/` module roles
-- `groups/` callables, cleanup and `groupIndex`; `profiles/` `publicProfiles`
-- `aggregates/` study statistics; `nudges/` push nudges
-- `feed/` announcements and the composed feed; `mail/` templates, queue and senders
-- `shared/` admin handle, validation, periods, App Check and safe user writes
+`test/boundaries/allowlist.txt` lists the existing violations and may only shrink: a new one
+fails the test, and so does a listed line that no longer occurs.
+
+Work in one feature folder where you can, reading its barrel first. New shared UI goes in
+`shared/`, new infrastructure in `core/`, and neither holds business logic. Use
+`package:numer_app/...` imports across features and relative imports within one.
+
+## Modules
+
+A module is a row on the Study or Campus root that opens a pushed screen. Its UI is a package
+from its own repository, pinned by tag in `pubspec.yaml`.
+
+| Module | Repository | Package and tag | Host folder | Flag id | Needs a base URL | Account events handler, under its `backend/` |
+|--------|------------|-----------------|-------------|---------|------------------|----------------------------------|
+| GPA | [Gradus](https://github.com/anxchywl/Gradus) | `gradus_feature` `v0.2.1` | `lib/features/gradus/` | `gradus` | no | none, the service holds no data |
+| Events | [EventsBot](https://github.com/anxchywl/EventsBot) | `events_feature` `v1.1.0` | `lib/features/events/` | `events` | yes | `app/web/routers/account_events.py` |
+| Marketplace | [Muto](https://github.com/anxchywl/Muto) | `muto_feature` `v0.2.0` | `lib/features/muto/` | `muto` | yes | `app/api/account_events.py` |
+| Piano room | [Clavis](https://github.com/anxchywl/Clavis) | `piano_room_feature` `v0.2.0` | `lib/features/clavis/` | `clavis` | yes | `app/api/account_events.py` |
+
+Rules for every module host:
+
+- No work at startup: no network call, storage read or controller before the module opens.
+- `builder` returns a `NumerModuleScaffold`. `openModule` pushes it above the tab bar, and the
+  app closes it with every other pushed screen when the account changes. Modules never add tabs.
+- Tokens come only from `ModuleSession` (`lib/core/identity/`), bound to the account the module
+  opened for: `idTokenFor(uid)` for requests, `renewFor(uid)` when the backend rejects one.
+  Both refuse once another account is signed in. Key module state on the uid, never the token.
+- Write nothing once `ModuleSession.isCurrent(uid)` is false, including from callbacks that
+  arrive after the module closed.
+- Home "Upcoming": write items to `UpcomingStore` and schedule each reminder under
+  `UpcomingStore.notificationIdOf(item.id)`, which `remove` and `clear` cancel. A row opens the
+  visible module whose `id` equals the item's `moduleId`, and is not tappable without one.
+- A campus module that schedules reminders checks `CampusReminderSetting.isOn(uid)` before
+  scheduling, and adds its id to the cancel set in
+  `lib/core/notifications/campus_reminder_setting.dart`.
+- Each reminder carries a `NotificationPayload` with the module route and the account's `uid`
+  ([notification taps](docs/INFRASTRUCTURE.md#notification-taps)). Routing is in
+  `lib/app/shell/notification_routing.dart`.
+- A News event opens in Events through the hook in `lib/app/shell/shell_tabs.dart`, when the
+  module is visible.
+- No search: `ModuleDescriptor` has no `search` member.
+
+## How to add a module
+
+1. Release the package in its repository with a tag and add it to `pubspec.yaml` by that tag.
+2. Create the host folder `lib/features/<module>/` with its barrel. Say there whether the
+   module is online only.
+3. Define its `ModuleDescriptor` in `lib/features/<id>/<id>_module.dart` (`id`, `title` and
+   `subtitle` from the localizations, `icon`, `section` of `study` or `campus`, `flagId`,
+   `builder`) and add it to `moduleRegistry` in `lib/app/modules/module_registry.dart`.
+   Registry order is row order; update `test/app/modules/registry_order_test.dart`.
+4. Gate it with `modules.<flagId>` in `config/app`
+   ([flags](docs/INFRASTRUCTURE.md#remote-flags-and-minimum-build)). Set `needsBaseUrl` if it
+   cannot work without a backend; it stays hidden until `modules.<flagId>.baseUrl` is an
+   `https` address. The Campus tab appears once a campus module is visible.
+5. If its backend stores user data, give it an account events handler first: add the module to
+   the list in `functions/src/account/event_delivery.ts`, then its secret and target
+   ([account events](docs/INFRASTRUCTURE.md#account-events)). A flag does not open to all users
+   before the handler is live. Add any role to `functions/src/roles/roles.ts`.
+6. Map its UI onto the design ([DESIGN.md section 9](docs/DESIGN.md#9-modules-how-app_ui-maps-onto-this)).
+7. Add `test/features/<id>/<id>_lazy_start_test.dart`;
+   `test/app/modules/lazy_start_coverage_test.dart` fails without it.
+8. Check the [download size budget](docs/PERFORMANCE.md#budgets) per module.
+
+## Offline-first contract
+
+- UI never writes Firestore. Mutate Hive through `lib/core/data/storage.dart` and its
+  companions with `dirty = true` and a fresh `updatedAtMs`.
+- `SyncService` (`lib/core/data/sync_service.dart`) uploads asynchronously. A direct write
+  breaks the sync sequence and causes loops or overwrite conflicts
+  ([data flow](docs/INFRASTRUCTURE.md#architecture--offline-first-clientserver)).
+
+| Module | Network |
+|--------|---------|
+| GPA | works offline on NUmer's course, grade and semester records; only syllabus import needs a backend |
+| Events, Marketplace, Piano room | online only |
+
+## State and data models
+
+- `lib/app/app_state.dart` is frozen: no new state goes into it. New state gets its own
+  `ChangeNotifier` or service, created lazily.
+- A change to state already in `AppState` loads it in `_performLoad` (called by `load()`),
+  persists it to Hive or `SharedPreferences`, and calls `notifyListeners()`.
+- A new model field updates the model's serialization (`toJson` and `fromJson`, and the remote
+  mapping if it syncs) and stays compatible with stored data.
+- Hive adapters are hand-written and positional. There is no `build_runner`, and
+  `hive_generator` is not a dependency. Never renumber a `typeId` or reorder writes. A new
+  field is an appended write and a guarded read. A new type takes the next free id, **21**,
+  and a line in `test/core/data/type_ids_test.dart`.
+
+| typeId | Class | File under `lib/core/data/` |
+|--------|-------|------------------------------|
+| 10 | `LocalUserDoc` | `entities.dart` |
+| 11 | `LocalCourse` | `course_entity.dart` |
+| 12 | `LocalSession` | `entities.dart` |
+| 13 | `LocalGoal` | `entities.dart` |
+| 14 | `SyncStateEntry` | `entities.dart` |
+| 15 | `LocalConflict` | `entities.dart` |
+| 16 | `LocalHabit` | `entities.dart` |
+| 17 | `LocalHabitHistory` | `entities.dart` |
+| 18 | `LocalCourseGrade` | `grade_entities.dart` |
+| 19 | `LocalAssignment` (embedded in `LocalCourseGrade`) | `grade_entities.dart` |
+| 20 | `LocalSemester` | `grade_entities.dart` |
+
+## Backend and rules
+
+[firestore/firestore.rules](firestore/firestore.rules) is the source of truth for access. Read
+it before writing or reading a collection.
+
+| Access | Collections |
+|--------|-------------|
+| Server only, denied to every client | `mailQueue`, `nudgeLimits`, `joinAttempts`, `authCodes`, `authRateLimits`, `authAudit`, `deletedUsers`, `accountEvents`, `announcements`, `feedState`, `roleAudit`, `users/{uid}/aggState` |
+| Written by the server, readable by some clients | `groupIndex`, `publicProfiles`, `config`, `feed` |
+| Readable by co-members today | `users/{uid}/sessions`, `users/{uid}/courses` and `users/{uid}/aggregates`; the group member sheet still reads sessions and courses |
+
+Until P1-08 any signed-in user can read `users/{uid}`, including the email. Until P5-04c
+co-members can read sessions and courses.
+
+- A new collection or subcollection, including one under `/users/{userId}/`, needs a rule and a
+  rules test in `functions/test/rules/`.
+- Functions are tested against the emulator; unit tests are in `functions/test/unit/`.
+- A public group's aggregates are readable by anyone, so course names never go there; they go
+  to `users/{uid}/aggregates/courseBreakdown`.
+- Behaviour switches are environment values listed in `functions/.env.example`
+  (`APPCHECK_ENFORCED`, `AUTH_ENFORCE_APPCHECK`, `AGG_INCREMENTAL`, `AGG_SHADOW_PERCENT`,
+  `DELETE_REQUIRES_RECENT_AUTH`, `ACCOUNT_EVENT_TARGETS`, `FEED_EVENTS_URL` and the mail
+  settings). Read [Cloud Functions](docs/INFRASTRUCTURE.md#cloud-functions-functionssrc) before
+  changing a default: several wait for old app versions to disappear.
+- No one working on a task connects to a server. Server work is delivered as scripts and a
+  runbook the owner runs. Production deploys are the owner's.
+- No file contains a server address. Loopback and emulator addresses are not server addresses.
+
+## Identity and security
+
+- The identity is the Firebase uid. A module backend never holds a Firebase service account;
+  it verifies ID tokens with `backend/numer_identity/` and provisions users by issuer and
+  subject, never by email.
+- Module roles are only the `numer_roles` claim ([roles](docs/INFRASTRUCTURE.md#roles)).
+  Backends compute them per request and do not store them.
+- App Check: the app activates it in release builds. The email code callables enforce it by
+  default, other callables only when listed in `APPCHECK_ENFORCED`. Module backends do not
+  check it.
+- Never log an ID token, an email address, an email code, a password or a secret. Auth audit rows
+  keep hashes only. Crash reports carry the uid and nothing else about the user.
+- No secret in code or in `--dart-define`. Development mechanisms are refused when
+  `APP_ENV=production`.
+
+## Code style
+
+| Topic | Rule |
+|-------|------|
+| Comments | only where the why is not obvious (see below) |
+| Language | English for code, comments, docs and commits |
+| Shape | follow the file's existing patterns; early returns; small single-purpose functions; short descriptive names; `lower_snake_case.dart` with `*_screen.dart`, `*_service.dart`, `*_sheet.dart` suffixes |
+| Size | a source file stays under 400 lines and a function under about 60; split by responsibility |
+| Leftovers | no debug prints, commented-out code, temporary variables or emoji |
+| Errors | catch the specific failure you handle; never catch broadly or swallow |
+| Scope | no unrequested features, abstractions, dependencies or error handling; edit existing files where possible |
+| Secrets | none in code or `--dart-define` |
+| Docs | each doc owns its subject once; a change that makes `AGENTS.md`, `README.md` or `docs/*` wrong fixes them in the same commit |
+
+`scripts/check_file_size.sh` enforces the file limit. Files in
+`scripts/file_size_baseline.txt` predate it and may only shrink; a commit that shrinks one
+lowers its entry, and one that splits it away removes it. Never add a path to the baseline.
+
+`scripts/check_doc_paths.sh` fails when `AGENTS.md`, `README.md` or `docs/*.md` names a
+backticked repository path that does not exist; `scripts/check_doc_paths_test.sh` tests it.
 
 ### Comment style
 
-Write a comment only where the *why* is not obvious from the code. Never explain what the
-code does; names and structure do that.
+Never explain what the code does; names and structure do that.
 
 ```dart
 // good: host may not register our delegate, so the feature scopes its own
@@ -135,158 +288,67 @@ code does; names and structure do that.
 - keep real code identifiers in their true case (`pomodoroStart`, `LocalSession`)
 - `//` only: no docstrings (`///`) and no multi-line comment blocks
 - no commented-out code and no stream-of-consciousness notes
+- fix existing comments only in files your task already edits
 
-### Key locations
+## Design
 
-- **Global App State**: [lib/app/app_state.dart](file:///Users/anx/numer_app/lib/app/app_state.dart) — central `ChangeNotifier` (sessions, settings, timers).
-- **Local Storage Interface**: [lib/core/data/storage.dart](file:///Users/anx/numer_app/lib/core/data/storage.dart) — wraps Hive boxes; read/write local models here.
-- **Synchronization Engine**: [lib/core/data/sync_service.dart](file:///Users/anx/numer_app/lib/core/data/sync_service.dart) — connectivity, full syncs, local-remote resolution.
-- **A feature** (e.g. habits): everything lives under [lib/features/habits/](file:///Users/anx/numer_app/lib/features/habits/) — models, `data/habit_service.dart`, screens, widgets.
-- **Native session Live Activity**: `ios/SessionLiveActivityExtension` + `ios/Shared` — owned by the `sessions` feature (see its README).
-- **Backend** (Cloud Functions, Firestore rules/data model): see [docs/INFRASTRUCTURE.md](file:///Users/anx/numer_app/docs/INFRASTRUCTURE.md).
+[docs/DESIGN.md](docs/DESIGN.md) is binding for every UI change, here and in modules.
 
-### Creating a new feature
+- Use only its tokens and components, from `package:numer_ui/numer_ui.dart`. No new colour,
+  radius, font or icon package. Every icon-only control has a tooltip or semantics label.
+- `scripts/check_design.sh` counts banned patterns; `scripts/design_baseline.txt` may only
+  shrink.
+- A UI task delivers what [section 12](docs/DESIGN.md#12-what-a-ui-task-must-deliver) lists.
 
-1. `mkdir lib/features/<name>` and add an empty `lib/features/<name>/<name>.dart` barrel.
-2. Add files flat; add subfolders only at ~3 files of a kind.
-3. `export` the public surface from the barrel.
-4. Wire it up in `app/`: providers in `bootstrap.dart`, routes in `routes.dart` and
-   `numer_app.dart`, tabs in `shell/shell_tabs.dart`. Modules never add tabs.
-5. Add tests under `test/features/<name>/`.
-6. Reuse from `shared/` (UI) and `core/` (infra); never copy another feature's file.
+## Localization
 
-### Adding a module
+- Every user-facing string exists in English, Russian and Kazakh, in `lib/l10n/app_en.arb`
+  (template), `lib/l10n/app_ru.arb` and `lib/l10n/app_kk.arb`. Read it with
+  `AppLocalizations.of(context)`; `flutter gen-l10n` regenerates the Dart.
+- `verify.sh` checks key parity (`scripts/check_arb.dart`) and copy rules
+  (`scripts/check_copy.sh`, from [DESIGN.md section 8](docs/DESIGN.md#8-copy)).
 
-A module is a row on the Study or Campus root that opens a pushed screen. The contract is
-`ModuleDescriptor` in `lib/core/modules/`.
+## Tests and coverage
 
-1. Create the host folder `lib/features/<module>/` with its barrel.
-2. Add one `ModuleDescriptor` to `lib/app/modules/module_registry.dart`: `id`, `title` and
-   `subtitle` (read from the localizations), `icon`, `section` (`study` or `campus`),
-   `flagId` and `builder`. Set `needsBaseUrl` for a module that cannot work without a
-   backend, so it stays hidden until its address is set. Registry order is row order.
-3. Gate it with `modules.<flagId>` in `config/app`
-   ([flags](file:///Users/anx/numer_app/docs/INFRASTRUCTURE.md#remote-flags-and-minimum-build)).
-   The Campus tab appears by itself once a campus module is visible. Modules never add tabs.
-4. Keep `builder` lazy and return a `NumerModuleScaffold`; `openModule` pushes it above the
-   tab bar. The app closes it, with every other pushed screen, when the account changes.
-5. Do no work at startup: no network call, storage read or controller before the module opens.
-6. Take tokens only through `ModuleSession` (`core/identity/`), bound to the account the
-   module opened for: `idTokenFor(uid)` for requests and `renewFor(uid)` when the backend
-   rejects one. Both refuse once another account is signed in.
-7. A Home "Upcoming" row opens the visible module whose `id` is the item's `moduleId`,
-   and does not look tappable without one. A
-   module writes its items to `UpcomingStore` and schedules each reminder under
-   `UpcomingStore.notificationIdOf(item.id)`, which `remove` and `clear` cancel. It writes
-   nothing once another account is signed in (`ModuleSession.isCurrent`), including from
-   callbacks that arrive after the module closed. The News hook in `shell_tabs.dart` opens
-   event details in Events when the module is visible. Each reminder carries a
-   `NotificationPayload` naming the module's route
-   ([format](file:///Users/anx/numer_app/docs/INFRASTRUCTURE.md#notification-taps)).
+- `flutter_test` with hand-written fakes, no mocking package. Tests mirror the source tree.
+- Functions and rules are tested against the emulator.
+- The coverage floor is in `scripts/coverage_floor.txt` and may only rise. It is the baseline
+  rounded down, currently 0, so it enforces nothing: add tests for what you change anyway.
+  Module repositories keep their own floors.
+- CI also runs the emulator tests, the `infra/` script tests and a download size job against
+  `scripts/size_baseline.txt` ([CI](docs/INFRASTRUCTURE.md#ci)).
 
----
+## Commits
 
-## Core Development Rules for Agents
-
-### 0. Scope changes to one feature folder
-Most tasks map to a single `lib/features/<name>/` folder — work there and stay there.
-Read that feature's `<name>.dart` barrel first to learn its surface. Put new shared UI in
-`shared/`, new infra in `core/`; never place business logic in `shared`/`core`, and never
-reach into another feature's non-barrel files.
-
-### 1. Maintain the Offline-First Contract
-**Never write directly to Firestore from UI screens.**
-- Always mutate local Hive objects via [storage.dart](file:///Users/anx/numer_app/lib/core/data/storage.dart).
-- Ensure models are written with `dirty = true` and `updatedAt = DateTime.now()`.
-- Let `SyncService` propagate changes asynchronously. Writing directly to Firestore disrupts the synchronization sequence and will cause sync loops or overwrite conflicts.
-
-### 2. State Hydration Checklist
-If you modify `AppState`, ensure your changes:
-- Are loaded during the `_performLoad` routine in `AppState.load()` (e.g. read from local Storage).
-- Call `notifyListeners()` when mutated.
-- Save their updated state persistently to Hive or `SharedPreferences`.
-
-### 3. Modifying Data Models
-When adding fields to models (e.g. `Course`, `Habit`, `Person`):
-- Update their `toJson()` and `fromJson()` serialize methods.
-- Ensure compatibilities with existing schemas. Hive database schema modifications might require incremental type adapter IDs or migration logic.
-
-### 4. Firestore Security Rules Compliance
-[firestore/firestore.rules](file:///Users/anx/numer_app/firestore/firestore.rules) is the
-source of truth for access; read it before writing or reading a collection.
-- Denied to every client: `mailQueue`, `nudgeLimits`, `joinAttempts`, `authCodes`,
-  `authRateLimits`, `authAudit`, `deletedUsers`, `accountEvents`, `announcements`,
-  `feedState`, `roleAudit` and `users/{uid}/aggState`.
-- Written only by the server, readable by some clients: `groupIndex`, `publicProfiles`,
-  `config`, `feed`.
-- A new collection or subcollection, including one under `/users/{userId}/`, needs a rule
-  and a rules test in `functions/test/rules/`.
-
-### 5. Multi-lingual Support
-NUmer is fully localized into English (`en`), Russian (`ru`), and Kazakh (`kk`).
-- When writing UI components, retrieve strings from `AppLocalizations.of(context)`.
-- Localization keys are declared in translation files.
-
-### 6. Module Backends and Server Details
-- A module backend never holds a Firebase service account; it verifies ID tokens with
-  `backend/numer_identity/`.
-- No file contains a server address. Loopback and emulator addresses are not server addresses.
-
----
-
-## Verify before reporting
-
-Run `./scripts/verify.sh` and report its real output. A task is not done until it passes.
-The script does not run device builds, emulator tests or deploys.
-
-## Code conventions
-
-- **Comments**: see [Comment style](#comment-style)
-- **Language**: English for code, comments, docs and commits
-- **Commits**: conventional prefix (`feat`, `fix`, `refactor`, `docs`, `chore`, `test`), lowercase, imperative, no period, subject line only, no trailers
-- **Size**: a source file stays under 400 lines and a function under about 60; when a file grows past that, split it by responsibility (one widget, section or service per file). `scripts/check_file_size.sh` enforces it: files in `scripts/file_size_baseline.txt` predate the rule and may only shrink, and a file that shrinks lowers its entry in the same commit
-- **Shape**: follow the file's existing patterns; early returns; small single-purpose functions; short descriptive names; `lower_snake_case.dart` with `*_screen.dart`, `*_service.dart`, `*_sheet.dart` suffixes
-- **Leftovers**: no debug prints, commented-out code, temporary variables or emoji
-- **Errors**: catch the specific failure you handle; never catch broadly or swallow
-- **Scope**: no unrequested features, abstractions, dependencies or error handling; edit existing files where possible
-- **Tests**: `flutter_test` with hand-written fakes, no mocking package; tests mirror the source tree; functions and rules are tested against the emulator
-- **Coverage**: NUmer: the floor is the baseline measured in P0-02, rounded down, and may only rise. Module repos keep their own floors
-- **Docs**: each doc owns its subject once; a change that makes `AGENTS.md`, `README.md` or `docs/*` wrong fixes them in the same commit
+Conventional prefix (`feat`, `fix`, `refactor`, `docs`, `chore`, `test`), lowercase,
+imperative, no period, subject line only, no trailers.
 
 ## Known debt
 
-- **Layer violations**: 19 allow-listed lines in `test/boundaries/allowlist.txt`.
-- **Files above 1000 lines**: `lib/app/app_state.dart`, `lib/core/data/storage.dart`,
-  `lib/core/data/sync_service.dart`, `lib/features/groups/data/group_service.dart`,
-  `lib/features/habits/data/habit_service.dart`,
-  `lib/features/habits/screens/habit_details_screen.dart`,
-  `lib/features/groups/widgets/group_leaderboard.dart`.
-- **`lib/app/app_state.dart` is frozen**: no new state goes into it.
-- **Skipped test**: `test/features/account/accent_color_picker_test.dart` is skipped.
+- **Layer violations**: the 19 lines of `test/boundaries/allowlist.txt`.
+- **Files over the size limit**: the 25 entries of `scripts/file_size_baseline.txt`. The
+  largest are `lib/app/app_state.dart`, `lib/core/data/storage.dart`,
+  `lib/features/groups/data/group_service.dart` and `lib/core/data/sync_service.dart`.
+- **Direct Firestore write from a screen**:
+  `lib/features/auth/screens/profile_setup_screen.dart`. Do not copy it.
+- **Peer data**: the member sheet downloads peers' sessions and courses, so the rules still
+  let co-members read them, although `courseBreakdown` already holds the per-course totals.
+- **Debug prints** remain in older files, for example `lib/features/auth/data/auth_service.dart`.
+- **Skipped test**: `test/features/account/accent_color_picker_test.dart`.
+- **Size baseline**: `scripts/size_baseline.txt` is unrecorded, so the CI size job fails until
+  the first measurement is committed ([how](docs/PERFORMANCE.md#baseline)).
 
----
+## Agent gotchas
 
-## Agent Gotchas
-
-- **Hive adapters are hand-written** — this project does **not** run `build_runner`
-  (`hive_generator`/`build_runner` are intentionally not dependencies). If you add a Hive
-  type, write its `TypeAdapter` by hand (see the `Local*Adapter` classes in
-  `core/data/entities.dart`) with a unique `typeId`; changing an existing `typeId` or field
-  order breaks persisted data. The next free `typeId` is 21:
-
-  | typeId | Class |
-  |--------|-------|
-  | 10 | `LocalUserDoc` |
-  | 11 | `LocalCourse` |
-  | 12 | `LocalSession` |
-  | 13 | `LocalGoal` |
-  | 14 | `SyncStateEntry` |
-  | 15 | `LocalConflict` |
-  | 16 | `LocalHabit` |
-  | 17 | `LocalHabitHistory` |
-  | 18 | `LocalCourseGrade` |
-  | 19 | `LocalAssignment` (embedded in `LocalCourseGrade`) |
-  | 20 | `LocalSemester` |
-- **Setup, emulator, secrets, deploy** are all in
-  [docs/INFRASTRUCTURE.md](file:///Users/anx/numer_app/docs/INFRASTRUCTURE.md) — don't
-  reinvent commands here.
+- `dart format` runs over `lib` and `test`, and the check fails on any difference.
+- A plain `firebase emulators:start` runs as the production project and can load production
+  secrets. Use `./scripts/start_emulators.sh`.
+- `APP_ENV` and the native Firebase config files must be switched together
+  ([environments](docs/INFRASTRUCTURE.md#environments)).
+- `lib/core/firebase_options.dart` is edited by hand; regenerating it drops the staging options.
+- Only `Notifs.init` initialises the local notifications plugin; a second `initialize` call
+  replaces the tap callback.
+- Session notification ids come from a fixed hash
+  (`lib/core/notifications/session_notification_ids.dart`); changing it strands scheduled ones.
+- Setup, emulators, secrets and deploys are in
+  [docs/INFRASTRUCTURE.md](docs/INFRASTRUCTURE.md); do not reinvent the commands.
