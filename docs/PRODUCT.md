@@ -1,155 +1,318 @@
 # Product
 
-**NUmer** is a collaborative study-group and personal-productivity app for students. It
-combines focus timers, habit tracking, course/goal management, and social study groups with
-leaderboards into one offline-first dashboard, localized in English,
-Russian, and Kazakh.
+**NUmer** is a campus app for students, in English, Russian and Kazakh. It combines study
+timers, courses and goals, a habit tracker and study groups with leaderboards, and hosts
+campus modules (GPA, events, a marketplace, piano room booking) behind one NUmer account.
+Study tools work offline. It runs on iOS, Android and macOS and is on the
+[App Store](https://apps.apple.com/kz/app/numer-app/id6759787785) and
+[Google Play](https://play.google.com/store/apps/details?id=app.anx.numer).
 
-**Who it's for:** students building structured study routines, and study-group leaders who
-want friendly, leaderboard-driven competition.
-
-Each capability below maps to a feature folder under `lib/features/` (see
-[AGENTS.md](../AGENTS.md) for the code layout). This file is the single source of truth for
-*what the app does*; it deliberately avoids implementation detail (that lives in
-[INFRASTRUCTURE.md](INFRASTRUCTURE.md)).
+This file owns *what the app does*; how it runs is in [INFRASTRUCTURE.md](INFRASTRUCTURE.md)
+and how it looks is in [DESIGN.md](DESIGN.md). It describes the current code. The stores still
+carry version 1.0.3, so what is described here reaches users only after the next release and
+the server deploys that go with it ([status](numer2/STATUS.md),
+[release plan](numer2/RELEASE.md)). Modules stay off until their flags are opened.
 
 ## Navigation
-The bottom tabs are Home, Habits, Study, Groups and, only while a campus module is visible
-to the user, Campus. Settings is not a tab: it
-opens from the user's avatar in the header of every tab. Screens opened from a tab cover the
-tab bar.
 
-## Capabilities
+- Five tabs: **Home, Habits, Study, Groups, Campus**. Campus appears only while at least one
+  campus module is visible to the user, so otherwise there are four.
+- **Settings** is not a tab. It opens from the user's avatar in the header of every tab.
+- A **module** is a row on Study or Campus that opens a screen above the tab bar. It is shown
+  when switched on for you; a module that needs a server also stays hidden until its address
+  is configured. Modules never add tabs, and none loads before it is opened.
+- Screens opened from a tab cover the tab bar. All of them close when the account changes.
+- A build older than the supported minimum shows only a screen that links to its store page.
+- **Connections** (`connections`), a private log of contacts with classmates and friends, is
+  built but has no entry point.
 
-### Onboarding & profile — `auth`, `account`
-Sign-up/sign-in with email verification and password reset by a 6-digit code, guided onboarding, and a
-profile (avatar, name, major, study goals, accent color, preferred language).
+## Home
 
-### Settings — `account`
-Account details with sync now and sign out, the profile, appearance and accent color,
-language, display options, notifications, feature switches (such as quick notes and the
-Eisenhower matrix), calendar export, About (privacy policy, support contact and app
-version) and account deletion. The Notifications section controls live study session
-controls, nudges from groups, and campus notifications for piano room bookings and
-followed events. Campus reminders default to on for each account on this device.
-Turning them off cancels scheduled campus notifications and keeps the items in Upcoming.
-Turning them on applies to reminders set afterward. Session completion and goal
-notifications stay on.
+### Today — `home`
 
-### Courses & goals — `courses`
-Create courses with weekly study-hour goals, credits, experience levels, and custom order.
-The course list lives on the Study tab, where courses are reordered, swiped to delete and
-given goals.
+- The header shows the study streak. A sync line appears only when offline or after a failed
+  sync. A running session shows its bar.
+- **Today** shows the time studied (with the daily goal when goal bars are on) and the habits
+  done. The rows open Study and Habits; the habits row is hidden when no habit is due.
+- One button continues the last used course, picks a course to start, or adds the first one.
+  It is hidden while a session runs.
+- Pulling down syncs and refreshes the news.
 
-### Focus timers & sessions — `sessions`
-Three timer modes — count-up **stopwatch**, count-down **timer**, and **Pomodoro** (work +
-short/long breaks with break pings), opened from a course row on the Study tab or from the
-study button on Home. There is no separate timer or alarm screen. Sessions auto-save. A
-running session shows a bar on Home and Study, and a live iOS Live Activity / lock-screen
-recording notification with elapsed time.
+### Upcoming
 
-### Habit tracker — `habits`
-Custom habits with frequency rules (daily, weekly, specific days), swipe-to-complete
-interactions, categories, archiving, an Eisenhower prioritization view, and
-streak heatmaps/calendars. The tab switches between Progress and My habits; its header
-opens the archive and the calendar.
-
-### Connections — `connections` *(planned, currently hidden)*
-Log touchpoints with classmates/friends: interaction dates, notes, custom tags, birthdays,
-and follow-up reminders (e.g. nudge after 30 days without contact). The feature is fully
-built under `lib/features/connections/` but intentionally not yet exposed in the app's
-navigation — see the marker in `lib/app/shell/shell_tabs.dart`.
-
-### Study groups & leaderboards — `groups`
-Create/join public or private groups (private groups use secure join codes). Live
-leaderboards compare study duration (today / 7-day / monthly) with real-time aggregates,
-plus per-member subject breakdowns. Members can **nudge** each other with motivational push
-notifications, phrased in the recipient's preferred language.
-
-### AI insights — `ai_analysis`
-Paused. The Course analysis row on the Study tab, shown once a course exists, opens a screen
-saying it is coming soon.
-
-### Study — `study`
-The study tab: the running session, the course list with its timer sheet and the add-course
-action in the header, then rows for Statistics, History, Course analysis and any study
-modules visible to the user.
-
-### GPA — `gradus`
-A study module behind its flag: grades by semester with semester and cumulative GPA, kept
-with the user's own courses and usable offline. It lists the courses that have a grade. A
-course added there becomes a NUmer course without a timetable, hidden from leaderboards, and
-removing it there keeps the course. Syllabus import appears once a module backend is
-configured.
-
-### Campus — `campus`
-Lists the campus modules visible to the user; hidden while there are none. More than eight
-modules add a search over their names and descriptions.
-
-### Events — `events`
-A campus module behind its flag, visible once its backend is configured. Students can browse
-events, submit and review requests, and optionally link Telegram from the module menu.
-Coordinators can also review requests and see analytics. An event reminder appears in Home's
-Upcoming. With campus reminders on, a local notification is scheduled one hour before
-the start if that time is still ahead.
-
-### Marketplace — `muto`
-A campus module behind its flag, visible once its backend is configured. Students can browse
-listings, save favorites and manage their own listings. Seller contact details are available
-to accounts with a verified university email. Students can block sellers or report listings.
-
-### Piano room — `clavis`
-A campus module behind its flag, shown once its backend address is configured: the practice
-room's weekly schedule, booking and release. It needs a connection and says so when there is
-none. A booking made here appears in Home's Upcoming section. With campus reminders on,
-a local notification is scheduled 30 minutes before the start if that time is still ahead.
-Releasing the booking removes its Upcoming item and cancels the notification. Bookings
-made elsewhere do not appear there.
-
-### Statistics — `stats`
-Charts, calendars, and heatmaps visualizing study time and progress, opened from the Study
-tab. Habit reports download as `.csv` or `.xlsx` (Excel).
-
-### History & export — `history`
-Browse past sessions, from the Study tab or from a day in Statistics. Sessions export to
-`.ics` (calendar) from Settings.
-
-### Home dashboard — `home`
-The landing tab is the today screen: the study streak, a sync line shown only when offline
-or after a failed sync, the running session, and a Today block with the time studied (with
-the daily goal when goal bars are on) and the habits done today. One button continues the
-last used course, picks a course to start, or adds the first one; it is hidden while a
-session runs. The Today rows open the Study and Habits tabs, and the habits row is hidden
-when no habit is due today. Pulling down syncs and refreshes the news.
-An Upcoming section lists the next three bookings and reminders kept on this device; it is
-hidden while there are none, and a row opens its module when that module is visible.
-Upcoming and its reminders show device-local time, while the piano room shows Almaty time. The News section below shows the
-first five news items.
+The next three piano bookings and event reminders kept on this device, hidden while there are
+none. A row opens its module when that module is visible. Times are device-local, while the
+piano room itself shows Almaty time. A booking or reminder made outside this device does not
+appear.
 
 ### News — `news`
-Announcements and upcoming campus events, pinned announcements first: five on Home and up to
-30 on the News screen behind "All". An announcement opens its text and optional link. An
-event opens in Events when the module is visible, or shows its date, time and place in News.
-The last news read stays on the device, so it shows at once
-and offline, with its age when a refresh fails. With nothing cached, News shows
-placeholder rows while loading, a retry action after a failure, and a refresh action when
-there is no news.
 
-## Cross-cutting product traits
-- **Loading and confirmation:** lists such as news, history and groups show placeholder rows
-  while they load, a busy button shows only a spinner, and deleting a course, habit,
-  session or group, or leaving a group, asks first.
-- **Focus mode:** while the keyboard is up, a sheet or dialog with a text field keeps only
-  the field being typed in and one button, Done or the form's own action.
-- **Offline-first:** study tools and cached news are available without a connection. Study
-  groups, Events, Marketplace and the piano room need a connection to load current data.
-- **Localized:** every user-facing string is available in English, Russian, and Kazakh.
-- **Notifications:** local reminders, recording notifications, and FCM push nudges. Tapping
-  one opens its screen: study notifications open Study, nudges open Groups, and a piano or
-  event reminder opens that module or event.
-- **Update required:** a build older than the supported minimum shows only a screen that
-  links to its store page.
+- Announcements from editors and approved upcoming events: pinned announcements first (at most
+  two), then newest first. Ended events drop out. Everyone signed in sees the same list.
+- Home shows five items; "All" opens up to 30.
+- An announcement opens its text and optional link. An event opens in Events when that module
+  is visible, otherwise News shows its date, time and place.
+- Editors publish and retract announcements through the server; the app has no publishing
+  screen. Announcements carry English, Russian and Kazakh text, event text is shown as written.
+- The last list read stays on the device and shows at once, with its age when a refresh fails.
 
-## Platforms
-iOS, Android, and macOS. Live on the [App Store](https://apps.apple.com/kz/app/numer-app/id6759787785)
-and [Google Play](https://play.google.com/store/apps/details?id=app.anx.numer) (version 1.0.3).
+## Habits
+
+### Habit tracker — `habits`
+
+Habits with daily, weekly or chosen-day rules, swipe to complete, categories, archiving, an
+optional Eisenhower matrix view, and streak calendars. The tab switches between Progress and
+My habits; its header opens the archive and the calendar.
+
+## Study
+
+The Study tab — `study` — holds the running session and the course list, an add-course action
+in the header, then rows for Statistics, History, Course analysis and the visible study
+modules.
+
+### Courses and goals — `courses`
+
+Courses with a colour, credits, experience level, weekly study-hour goal and custom order.
+Courses are reordered, swiped to delete and given goals here. A course can be hidden from
+leaderboards; see [Who can see what](#who-can-see-what) for what hiding covers.
+
+### Timers and sessions — `sessions`
+
+- Three modes: stopwatch, countdown timer, and Pomodoro with work and break pings, started
+  from a course row or from Home.
+- Sessions save automatically; a stopwatch stops itself after three hours. With quick notes on,
+  the user can add a note after a session.
+- A running session shows a bar on Home and Study, plus an iOS Live Activity or a recording
+  notification with elapsed time.
+
+### Statistics — `stats`
+
+Charts, calendars and heatmaps of study time and habit progress. Habit reports export as
+`.csv` or `.xlsx`.
+
+### History and export — `history`
+
+Past sessions, opened from Study or from a day in Statistics. Notes can be edited, sessions
+added by hand or deleted. Sessions export to an `.ics` calendar file from Settings.
+
+### Course analysis — `ai_analysis`
+
+Paused. The row appears once a course exists and opens a "coming soon" screen. No session data
+is sent to an AI model.
+
+### GPA — `gradus`
+
+A study module, shown when switched on for you.
+
+- Semesters and courses with credits, assignments, weights and scores, and a letter grade on
+  the NU scale; semester and cumulative GPA.
+- It uses the same courses as Study and lists those that have a grade. A course added here
+  becomes a NUmer course without a timetable, hidden from leaderboards. Removing it here keeps
+  the course.
+- Grades are kept on the device, sync to the user's own account and work offline. Changes
+  synced from another device while GPA is open show after reopening it.
+- **Syllabus import** appears once a module server is configured. The chosen PDF or Word file
+  goes to that server, which extracts its text and has a third-party model read it. The result
+  pre-fills the form and nothing is saved until the user saves.
+
+## Groups
+
+### Study groups and leaderboards — `groups`
+
+- Students create, search and join **public** groups, or join **private** ones with a join code.
+  A group has an owner, admins and members; admins manage it, and leaving or deleting a group
+  asks first.
+- **Leaderboards** compare study time for today, this week (from Monday) and this month. Hidden
+  courses are left out. They show who is studying now.
+- **Member stats:** tapping a member shows their avatar, major, study goal, contact if they
+  filled it in, and time per course for the chosen period, without hidden courses.
+- **Nudges:** a member can send another a push message in the recipient's language, at most one
+  per person per hour and 30 a day. Recipients can turn nudges off in Settings.
+
+## Campus
+
+### Campus tab — `campus`
+
+Lists the visible campus modules. With more than eight, a search over module names and
+descriptions appears. There is no search across module content.
+
+### Events — `events`
+
+Shown when switched on for you.
+
+- Browse, search and filter approved events, open their details, and set a reminder: it appears
+  in Upcoming. With campus reminders on, a local notification is scheduled one hour before the
+  start if that time is still ahead.
+- Submit an event request and follow your own requests through moderation.
+- Holders of the events administrator role also review requests and see analytics.
+- The module menu can optionally link the user's Telegram account, so that events, favourites
+  and requests made in the Telegram bot's app show in NUmer. There is no unlink.
+- Favourites, registration, reviews and friends belong to the Telegram app, not to NUmer.
+
+### Marketplace — `muto`
+
+Shown when switched on for you.
+
+- Listings for sale, swap or free, with up to six photos, in KZT or USD. Browse, search, filter,
+  save favourites and manage your own listings. A listing is public for 30 days and can be
+  relisted.
+- Publishing and seeing a seller's contact details need a verified university email. Contact
+  happens outside the app; there are no payments or in-app messages.
+- The community rules must be accepted before the first listing after signing in on a device.
+- A student can report a listing or block a seller; blocked sellers can be reviewed and
+  unblocked.
+- Marketplace administrators get a Reports tab where they hide listings, suspend sellers or
+  dismiss reports. Listing text is checked against an operator's word list, which filters
+  nothing while it is empty.
+
+### Piano room — `clavis`
+
+Shown when switched on for you.
+
+- The practice room's weekly schedule in Almaty time, hourly slots from 09:00 to 22:00,
+  booking within the weekly booking window and limit (normally two a week), and release until
+  ten minutes before the start.
+- A booking appears in Upcoming. With campus reminders on, a local notification is scheduled
+  30 minutes before the start if that time is still ahead. Releasing the booking removes its
+  Upcoming item and cancels the notification.
+- Attendance and weekly limits are managed by operators on the server; there is no operator
+  screen. The room access list is not checked.
+
+## Settings
+
+### Settings and profile — `account`
+
+- Account card with sign out and sync now.
+- Profile: avatar, name, major, study goal and contact.
+- Appearance (light, system, dark) and accent colour; language and week start.
+- Home summary and goal progress bar options.
+- Notifications: study sessions, group nudges and campus reminders.
+- Switches: quick notes and the Eisenhower matrix.
+- Calendar export.
+- About: privacy policy, contact support, app version.
+- Delete account.
+
+### Notifications
+
+- The Notifications section has three switches: live study session controls, nudges from groups,
+  and campus notifications for piano room bookings and followed events.
+- Campus reminders default to on for each account on this device, and signing out resets that
+  choice. Turning them off cancels scheduled campus notifications and keeps the items in
+  Upcoming. Turning them on applies to reminders set afterward.
+- Session completion and goal notifications stay on. Habits and announcements send none.
+- Tapping a notification opens its screen: study notifications open Study, nudges open Groups, a
+  piano or event reminder opens that module or event.
+
+### Shared behaviour
+
+Lists show placeholder rows while loading, a busy button shows only a spinner, and deleting a
+course, habit, session or group asks first. While the keyboard is up, a sheet or dialog with a
+text field keeps only the field being typed in and one action.
+
+## Accounts and verification — `auth`
+
+- **Sign-up:** email and password, then a 6-digit code sent to that email, then profile setup.
+  An unverified account stays on the code screen.
+- **Password reset:** email, 6-digit code, new password, all in the app. A reset signs out the
+  account's other sessions once their current token expires (up to an hour).
+- **One device at a time:** signing in on another device signs this one out.
+- Installed 1.0.3 apps keep using link emails.
+- Module access uses the same account; there is no separate module sign-in.
+
+### Deleting the account
+
+Settings asks for a warning confirmation (hold, then type a phrase) and the password. The
+account is disabled at once and its data purged by the server.
+
+| Where | Removed | Kept |
+|---|---|---|
+| NUmer | sign-in, profile, courses, sessions and notes, habits, grades and other personal data, push tokens, nudges sent and received, memberships and the user's group statistics, every group the user created (for all its members), verification codes, this device's Upcoming items and reminders | a deletion record (account id and a hash of the email) set to expire after 30 days; sign-in audit entries (90 days) and rate-limit counters until they expire; the deletion event sent to modules; role change log entries; the author id on announcements the user published |
+| GPA | nothing separate: grades are NUmer data and the module server stores none | |
+| Piano room | upcoming bookings (the slots reopen), weekly limit, remembered requests | past bookings and attendance, without identity |
+| Events | the NUmer sign-in; for a NUmer-only account its favourites, reminders, reviews, friends, privacy settings and submissions still in moderation | published events with the organizer name, creator shown as "Removed user"; a linked Telegram or email account only loses the link and keeps its data |
+| Marketplace | listings and photos, favourites, reports filed and reports about the listings, blocks both ways, the account | operator actions with their written reason, no longer naming the account, listing or report |
+
+Signing out removes the account's local data and marketplace drafts from the device; data with
+unsynced changes stays for the next sign-in.
+
+Modules receive the deletion after the server deploy that connects them, and delivery is retried
+for up to 72 hours. A disabled account changes nothing in the modules.
+
+## Offline and online
+
+| Area | Works offline | Needs a connection | What the user sees offline |
+|---|---|---|---|
+| Sign-in, codes, password reset | an already signed-in device stays signed in | signing in, signing up, codes, reset | an error asking to reconnect |
+| Home | today, study button, Upcoming, cached news | sync, news refresh | the offline sync line |
+| News | the last list read | refresh | cached items with their age; with no cache, an error and retry |
+| Habits | everything | sync | local data |
+| Courses, timers, statistics, history, exports | everything | sync | local data |
+| Course analysis | the coming-soon screen | nothing | the same screen |
+| GPA | grades and averages | sync, syllabus import | local data; import reports no connection |
+| Groups | data already cached on the device | current leaderboards and member data, joining, creating, managing, nudges | cached data, loading placeholders or a load error |
+| Events | saved data, event reminders already set | current data, submitting, moderation, Telegram link | "Offline. Showing saved data." or a connection error |
+| Marketplace | listing drafts and recent searches stay on the device | browsing, publishing, contacts, reports | a connection error |
+| Piano room | Upcoming rows and reminders for bookings already made | schedule, booking, release | an offline message; availability is not shown as verified |
+| Settings | profile and preferences, saved locally and synced later | sync now, privacy policy page | local data |
+| Delete account | no | yes | a network error, nothing is deleted |
+
+## Who can see what
+
+This is what the app's access rules and the module servers allow, which in places is wider than
+what a screen shows. A **co-member** is anyone who shares at least one group with you.
+Whoever administers the Firebase project and the module servers can technically reach what is
+stored there; the table does not repeat that. The rules below take effect when deployed; until
+then production runs older, wider rules.
+
+| Data | You | Group co-members | Module role holders | Editors | Anyone else |
+|---|---|---|---|---|---|
+| Account record: name, email, major, goal, contact, avatar, current session, settings | read and edit | read | no extra access | no extra access | **any signed-in user who has your account id** can read it |
+| Public profile: name, major, goal, contact, avatar, studying now with course id and times, nudge setting | read | read | no | no | no |
+| Sessions, **including notes** and sessions of hidden courses | read and edit | **can read** | no | no | no |
+| Courses, **including hidden courses** and their names | read and edit | **can read** | no | no | no |
+| Course totals per day (last 35 days), without hidden courses | read | read | no | no | no |
+| Group statistics and leaderboard: name, avatar, time zone, study totals per period and day, without hidden courses or course names | read | read | no | no | public group: **anyone, even signed out**; private group: no |
+| Group member list | read as member | read | no | no | public group: **anyone, even signed out**; private group: no |
+| Group name and description | read as member | read | no | no | public group: any signed-in user; private group: no |
+| Private group join code | group admins | admins only; other members: no | no | no | no |
+| Grades and semesters (the course itself is in the courses row) | read and edit | no | no | no | no |
+| Habits and habit history | read and edit | no | no | no | no |
+| Push tokens, group memberships list, nudge cooldowns | yes | no | no | no | no |
+| Nudges received | read | no | no | no | no |
+| Published announcements and the news list | read | read | read | publish and retract | any signed-in user can read |
+| Marketplace listings that are active or reserved (a sold one still opens from a link) | read | no extra access | no extra access | no | any signed-in marketplace user; seller contact only with a verified university email |
+| Marketplace listings that are hidden, expired or hidden by an administrator | your own | no | administrators see reported listings in Reports | no | no |
+| Marketplace favourites, blocks, drafts | your own | no | no | no | no |
+| Marketplace reports | you only see "Reported" | no | administrators: listing, seller, reason and note, **not the reporter** | no | no, the seller is not told |
+| Piano bookings | your own | no | piano operators: bookings with the account id | no | others see only that a slot is taken |
+| Event requests not yet approved, or rejected | your own | no | events administrators: all, and moderate them | no | no |
+| Approved events | read | read | read | read | module users and, in News, any signed-in user; also public in the Telegram app |
+| Event analytics | for events you created | no | events administrators: all, including reviews with reviewer names | no | no |
+| Syllabus file (import) | yours | no | no | no | the module server and its model provider process it |
+
+Notes on the wider rows, all tracked in [status](numer2/STATUS.md):
+
+- The member sheet shows only per-course time without hidden courses, but today it is computed
+  from sessions and courses that a co-member's app downloads, notes included. Hiding a course
+  removes it from leaderboards and statistics shown to others, not from what a co-member can
+  read. Two tasks close this: P5-04b reads the sheet from the daily totals, then P5-04c makes
+  sessions and courses owner-only.
+- The account record is readable by any signed-in user with your id until P1-08, the second
+  rules stage, which waits for most users to update.
+- Roles only open what the table names. The NUmer administrator role assigns roles and gives no
+  other access to user data.
+
+## Open product questions
+
+Unanswered items, tracked in [DECISIONS.md](numer2/DECISIONS.md) and
+[USER_ACTIONS.md](numer2/USER_ACTIONS.md):
+
+- Data localization law: no legal advice was sought and the risk stays open
+  ([O-3](numer2/DECISIONS.md#g-owner-answers-2026-11-27)).
+- Who answers Marketplace reports and how fast, before it opens to everyone
+  ([F-6](numer2/USER_ACTIONS.md#phase-4-modules)); the sign-off list is in
+  [APP_REVIEW.md](APP_REVIEW.md), including whether app-wide terms of use are needed.
+- Approval of the final privacy policy ([G-3](numer2/USER_ACTIONS.md#phase-5-and-6)).
+
+Deferred rather than open: course analysis and search across Campus modules
+([answers](numer2/DECISIONS.md#open-questions-from-this-expansion)).
