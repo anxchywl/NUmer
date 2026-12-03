@@ -3178,4 +3178,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get roomsPortalOnly => 'Занятость видна только на портале';
+
+  @override
+  String get showPassword => 'Показать пароль';
+
+  @override
+  String get hidePassword => 'Скрыть пароль';
 }

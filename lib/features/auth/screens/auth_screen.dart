@@ -332,58 +332,36 @@ class _LanguageToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context);
-    final languageCode = locale.languageCode;
-    final label = languageCode == 'ru'
-        ? 'РУ'
-        : languageCode == 'kk'
-        ? 'ҚАЗ'
-        : 'EN';
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final (label, name, next) = switch (l10n.localeName) {
+      'en' => ('EN', l10n.english, 'ru'),
+      'ru' => ('РУ', l10n.russian, 'kk'),
+      _ => ('ҚАЗ', l10n.kazakh, 'en'),
+    };
 
-    return GestureDetector(
-      onTap: () {
-        NumerFeedback.play(NumerTouch.pick);
-        FocusManager.instance.primaryFocus?.unfocus();
-        const languages = ['en', 'ru', 'kk'];
-        final currentIndex = languages.indexOf(languageCode);
-        final nextIndex = currentIndex == -1
-            ? 0
-            : (currentIndex + 1) % languages.length;
-        context.read<AppState>().setLocale(Locale(languages[nextIndex]));
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color: Theme.of(
-            context,
-          ).colorScheme.surfaceContainerHighest.withAlpha((0.6 * 255).round()),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withAlpha(20),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
+    return _Toggle(
+      label: '${l10n.language}, $name',
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+      radius: BorderRadius.circular(20),
+      onTap: () => context.read<AppState>().setLocale(Locale(next)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
+        children: [
+          Icon(
+            Icons.language,
+            size: 16,
+            color: theme.colorScheme.primary.withAlpha(180),
+          ),
+          Text(
+            label,
+            style: theme.textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.5,
             ),
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.language,
-              size: 16,
-              color: Theme.of(context).colorScheme.primary.withAlpha(180),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.5,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -394,55 +372,77 @@ class _ThemeToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
-    final mode = state.themeMode;
+    final l10n = AppLocalizations.of(context)!;
+    final mode = context.watch<AppState>().themeMode;
+    final (icon, name) = switch (mode) {
+      ThemeMode.system => (Icons.settings_suggest_outlined, l10n.system),
+      ThemeMode.light => (Icons.light_mode_outlined, l10n.light),
+      ThemeMode.dark => (Icons.dark_mode_outlined, l10n.dark),
+    };
+    const modes = ThemeMode.values;
+    final next = modes[(mode.index + 1) % modes.length];
 
-    IconData icon;
-    switch (mode) {
-      case ThemeMode.system:
-        icon = Icons.settings_suggest_outlined;
-        break;
-      case ThemeMode.light:
-        icon = Icons.light_mode_outlined;
-        break;
-      case ThemeMode.dark:
-        icon = Icons.dark_mode_outlined;
-        break;
-    }
+    return _Toggle(
+      label: '${l10n.appearance}, $name',
+      padding: const EdgeInsets.all(10),
+      onTap: () => context.read<AppState>().setThemeMode(next),
+      child: Icon(
+        icon,
+        size: 20,
+        color: Theme.of(context).colorScheme.primary.withAlpha(180),
+      ),
+    );
+  }
+}
 
-    return GestureDetector(
-      onTap: () {
-        NumerFeedback.play(NumerTouch.pick);
-        FocusManager.instance.primaryFocus?.unfocus();
-        ThemeMode next;
-        if (mode == ThemeMode.system) {
-          next = ThemeMode.light;
-        } else if (mode == ThemeMode.light) {
-          next = ThemeMode.dark;
-        } else {
-          next = ThemeMode.system;
-        }
-        context.read<AppState>().setThemeMode(next);
-      },
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Theme.of(
-            context,
-          ).colorScheme.surfaceContainerHighest.withAlpha((0.6 * 255).round()),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withAlpha(20),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Icon(
-          icon,
-          size: 20,
-          color: Theme.of(context).colorScheme.primary.withAlpha(180),
+class _Toggle extends StatelessWidget {
+  const _Toggle({
+    required this.label,
+    required this.padding,
+    required this.onTap,
+    required this.child,
+    this.radius,
+  });
+
+  final String label;
+  final EdgeInsets padding;
+  final VoidCallback onTap;
+  final Widget child;
+
+  // null makes it round
+  final BorderRadius? radius;
+
+  void _tap() {
+    NumerFeedback.play(NumerTouch.pick);
+    FocusManager.instance.primaryFocus?.unfocus();
+    onTap();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: label,
+      onTap: _tap,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: _tap,
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(
+            shape: radius == null ? BoxShape.circle : BoxShape.rectangle,
+            borderRadius: radius,
+            color: colors.surfaceContainerHighest.withAlpha(153),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withAlpha(20),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: child,
         ),
       ),
     );

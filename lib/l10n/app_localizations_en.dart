@@ -3128,4 +3128,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roomsPortalOnly => 'Only the portal shows when these are free';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
 }

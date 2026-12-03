@@ -1920,5 +1920,7 @@
   "roomsOpenPortal": "Open portal",
   "roomsOpenFailed": "Could not open the site. Try again.",
   "roomsQuietOnly": "No classes, but not for booking",
-  "roomsPortalOnly": "Only the portal shows when these are free"
+  "roomsPortalOnly": "Only the portal shows when these are free",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password"
 }

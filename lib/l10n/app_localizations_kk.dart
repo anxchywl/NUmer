@@ -3076,4 +3076,10 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get roomsPortalOnly => 'Бос уақыты тек порталда көрінеді';
+
+  @override
+  String get showPassword => 'Құпиясөзді көрсету';
+
+  @override
+  String get hidePassword => 'Құпиясөзді жасыру';
 }

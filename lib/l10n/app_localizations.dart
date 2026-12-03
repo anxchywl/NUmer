@@ -5337,6 +5337,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only the portal shows when these are free'**
   String get roomsPortalOnly;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
 }
 
 class _AppLocalizationsDelegate

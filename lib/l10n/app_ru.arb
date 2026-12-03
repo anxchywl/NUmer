@@ -1709,5 +1709,7 @@
   "roomsOpenPortal": "Открыть портал",
   "roomsOpenFailed": "Не удалось открыть сайт. Попробуйте ещё раз.",
   "roomsQuietOnly": "Без пар, но забронировать нельзя",
-  "roomsPortalOnly": "Занятость видна только на портале"
+  "roomsPortalOnly": "Занятость видна только на портале",
+  "showPassword": "Показать пароль",
+  "hidePassword": "Скрыть пароль"
 }
