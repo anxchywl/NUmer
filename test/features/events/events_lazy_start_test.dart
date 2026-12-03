@@ -16,6 +16,7 @@ import 'package:numer_app/core/config/app_config.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/identity/module_session.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
+import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/campus/campus.dart';
 import 'package:numer_app/features/events/events_module_body.dart';
@@ -116,6 +117,12 @@ Future<void> _pumpCampus(
         ChangeNotifierProvider<AppConfigService>.value(value: config),
         ChangeNotifierProvider(
           create: (_) => UpcomingStore(prefs, cancelNotification: (_) async {}),
+        ),
+        ChangeNotifierProvider<CampusReminderSetting>(
+          create: (context) => CampusReminderSetting(
+            prefs,
+            upcoming: context.read<UpcomingStore>(),
+          ),
         ),
         Provider<ModuleSession>(
           create: (_) =>

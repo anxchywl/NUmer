@@ -8,6 +8,7 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/identity/id_token_provider.dart';
 import 'package:numer_app/core/identity/module_session.dart';
+import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/auth/auth.dart';
@@ -81,9 +82,11 @@ class _ClavisModuleBodyState extends State<ClavisModuleBody> {
     final l10n = AppLocalizations.of(context)!;
     // the sync outlives this state, so it must not hold the context
     final session = _session;
+    final setting = context.read<CampusReminderSetting>();
     _sync = ClavisBookingSync(
       uid: uid,
       isAccountCurrent: () => session.isCurrent(uid),
+      remindersOn: () => setting.isOn(uid),
       store: _upcoming,
       title: l10n.moduleClavisTitle,
       reminderBody: l10n.clavisReminderBody,

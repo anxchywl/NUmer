@@ -322,17 +322,53 @@ abstract class AppLocalizations {
   /// **'Display progress bar of'**
   String get displayProgressBar;
 
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Study sessions'**
+  String get notificationsSessions;
+
+  /// No description provided for @notificationsSessionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Session controls while recording'**
+  String get notificationsSessionsHint;
+
+  /// No description provided for @notificationsGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Nudges from groups'**
+  String get notificationsGroups;
+
+  /// No description provided for @notificationsGroupsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Members can remind you to study'**
+  String get notificationsGroupsHint;
+
+  /// No description provided for @notificationsCampus.
+  ///
+  /// In en, this message translates to:
+  /// **'Campus reminders'**
+  String get notificationsCampus;
+
+  /// No description provided for @notificationsCampusHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookings and events you follow'**
+  String get notificationsCampusHint;
+
   /// No description provided for @quickNotes.
   ///
   /// In en, this message translates to:
   /// **'Quick notes'**
   String get quickNotes;
-
-  /// No description provided for @wantToReceiveNudges.
-  ///
-  /// In en, this message translates to:
-  /// **'Want to receive nudges?'**
-  String get wantToReceiveNudges;
 
   /// No description provided for @eisenhowerMatrix.
   ///
@@ -346,29 +382,11 @@ abstract class AppLocalizations {
   /// **'Existing notes will stay saved, but no new note popups will appear after sessions.'**
   String get quickNotesDescription;
 
-  /// No description provided for @wantToReceiveNudgesDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow group members to send you gentle nudges to stay on track.'**
-  String get wantToReceiveNudgesDescription;
-
   /// No description provided for @eisenhowerMatrixDescription.
   ///
   /// In en, this message translates to:
   /// **'Use the Eisenhower matrix on the Habits screen to organize habits by urgency and importance.'**
   String get eisenhowerMatrixDescription;
-
-  /// No description provided for @sessionNotification.
-  ///
-  /// In en, this message translates to:
-  /// **'Session notification'**
-  String get sessionNotification;
-
-  /// No description provided for @sessionNotificationDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Show session controls in the notification bar while recording.'**
-  String get sessionNotificationDescription;
 
   /// No description provided for @eisenhowerQuadrant1.
   ///

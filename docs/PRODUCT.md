@@ -27,9 +27,14 @@ profile (avatar, name, major, study goals, accent color, preferred language).
 
 ### Settings — `account`
 Account details with sync now and sign out, the profile, appearance and accent color,
-language, display options, feature switches (such as quick notes, nudges and the
+language, display options, notifications, feature switches (such as quick notes and the
 Eisenhower matrix), calendar export, About (privacy policy, support contact and app
-version) and account deletion.
+version) and account deletion. The Notifications section controls live study session
+controls, nudges from groups, and campus notifications for piano room bookings and
+followed events. Campus reminders default to on for each account on this device.
+Turning them off cancels scheduled campus notifications and keeps the items in Upcoming.
+Turning them on applies to reminders set afterward. Session completion and goal
+notifications stay on.
 
 ### Courses & goals — `courses`
 Create courses with weekly study-hour goals, credits, experience levels, and custom order.
@@ -85,7 +90,8 @@ modules add a search over their names and descriptions.
 A campus module behind its flag, visible once its backend is configured. Students can browse
 events, submit and review requests, and optionally link Telegram from the module menu.
 Coordinators can also review requests and see analytics. An event reminder appears in Home's
-Upcoming and sends a local notification one hour before the start if that time is still ahead.
+Upcoming. With campus reminders on, a local notification is scheduled one hour before
+the start if that time is still ahead.
 
 ### Marketplace — `muto`
 A campus module behind its flag, visible once its backend is configured. Students can browse
@@ -95,9 +101,10 @@ to accounts with a verified university email. Students can block sellers or repo
 ### Piano room — `clavis`
 A campus module behind its flag, shown once its backend address is configured: the practice
 room's weekly schedule, booking and release. It needs a connection and says so when there is
-none. A booking made here appears in Home's Upcoming section with a reminder 30 minutes
-before it starts, unless it starts sooner; releasing it removes both. Bookings made
-elsewhere do not appear there.
+none. A booking made here appears in Home's Upcoming section. With campus reminders on,
+a local notification is scheduled 30 minutes before the start if that time is still ahead.
+Releasing the booking removes its Upcoming item and cancels the notification. Bookings
+made elsewhere do not appear there.
 
 ### Statistics — `stats`
 Charts, calendars, and heatmaps visualizing study time and progress, opened from the Study

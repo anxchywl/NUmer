@@ -46,6 +46,13 @@ class UpcomingStore extends ChangeNotifier {
   Future<void> cancelReminder(String id) =>
       _cancelNotification(notificationIdOf(id));
 
+  Future<void> cancelRemindersForModules(String uid, Set<String> moduleIds) =>
+      _cancelReminders(
+        _read(
+          uid,
+        ).where((item) => moduleIds.contains(item.moduleId)).map((i) => i.id),
+      );
+
   Future<void> clear(String uid) async {
     final dropped = _read(uid);
     await _prefs.remove(_key(uid));

@@ -122,10 +122,30 @@ class AppLocalizationsRu extends AppLocalizations {
   String get displayProgressBar => 'Показывать прогресс за';
 
   @override
-  String get quickNotes => 'Быстрые заметки';
+  String get notificationsTitle => 'Уведомления';
 
   @override
-  String get wantToReceiveNudges => 'Получать подталкивания?';
+  String get notificationsSessions => 'Учебные сессии';
+
+  @override
+  String get notificationsSessionsHint => 'Управление сессией во время записи';
+
+  @override
+  String get notificationsGroups => 'Напоминания от групп';
+
+  @override
+  String get notificationsGroupsHint =>
+      'Участники могут напомнить вам об учёбе';
+
+  @override
+  String get notificationsCampus => 'Напоминания кампуса';
+
+  @override
+  String get notificationsCampusHint =>
+      'Бронирования и события, за которыми вы следите';
+
+  @override
+  String get quickNotes => 'Быстрые заметки';
 
   @override
   String get eisenhowerMatrix => 'Матрица Эйзенхауэра';
@@ -135,19 +155,8 @@ class AppLocalizationsRu extends AppLocalizations {
       'Существующие заметки сохранятся, но новые окна заметок после сессий появляться не будут.';
 
   @override
-  String get wantToReceiveNudgesDescription =>
-      'Разрешить участникам группы отправлять вам напоминания.';
-
-  @override
   String get eisenhowerMatrixDescription =>
       'Используйте матрицу Эйзенхауэра на экране привычек, чтобы упорядочить их по важности и срочности.';
-
-  @override
-  String get sessionNotification => 'Уведомление о сессии';
-
-  @override
-  String get sessionNotificationDescription =>
-      'Показывать управление сессией в панели уведомлений во время записи.';
 
   @override
   String get eisenhowerQuadrant1 => 'Срочно и важно';
