@@ -49,7 +49,7 @@ mixin HabitCourseSync on HabitLog {
       if (!habit.isScheduledFor(day)) continue;
       if (habit.isMet(_logged(habit, day).amount)) continue;
       if (!isOpenFor(userId)) return;
-      await writeDay(userId, habit, day, habit.targetValue);
+      await writeDay(userId, habit, day, habit.targetValue, manual: 0);
       await recalculateStreak(userId, habit.id);
     }
     changed();
@@ -67,7 +67,9 @@ mixin HabitCourseSync on HabitLog {
       HabitType.yesNo,
       day,
     )) {
-      if (_logged(habit, day).amount <= 0) continue;
+      final (:amount, :manual) = _logged(habit, day);
+      // a mark made by hand stays, an older entry does not say who made it
+      if (amount <= 0 || (manual ?? 0) > 0) continue;
       // another connected course may still hold it
       if (await studiedSeconds(habit.connectedCourseIds, day) > 0) continue;
       if (!isOpenFor(userId)) return;

@@ -112,7 +112,8 @@ counts for it.
   version archived are listed below with Restore. Those also show when there is no other. On a day with nothing due, holding
   the empty page edits the list.
 - Time studied in a connected course stays counted, whatever total is set. It counts for the day it
-  was studied on, and a session over midnight gives each day its part.
+  was studied on, and a session over midnight gives each day its part. Deleting a session takes back
+  the mark it made, never one made by hand.
 - Deleting a habit asks first and cannot be taken back. A new habit that is not due today says its
   first day.
 - A habit is created in steps: name and category, tracking, frequency, dates. A category of one's

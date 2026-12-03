@@ -232,6 +232,48 @@ void main() {
     unawaited(watch.cancel());
   });
 
+  group('a removed session', () {
+    Future<Habit> studied() async {
+      final habit = await add(draft('Study', courses: ['c']));
+      await service.updateHabitProgressFromCourse(
+        userId: uid(),
+        courseId: 'c',
+        date: day(0),
+        deltaSeconds: 600,
+      );
+      return habit;
+    }
+
+    Future<void> remove() =>
+        service.checkAndRevertHabitCompletion(uid(), 'c', day(0));
+
+    test('takes back the mark it made', () async {
+      final habit = await studied();
+      expect((await current(habit.id)).amountOn(day(0)), 1);
+      await remove();
+      expect((await current(habit.id)).amountOn(day(0)), 0);
+    });
+
+    test('leaves a mark made by hand', () async {
+      final habit = await add(draft('Study', courses: ['c']));
+      await log(habit, 0, 1);
+      await remove();
+      expect((await current(habit.id)).amountOn(day(0)), 1);
+    });
+
+    test(
+      'takes back a mark whose maker an older version did not keep',
+      () async {
+        final habit = await studied();
+        final db = LocalDatabase.instance;
+        final entry = db.habitHistory().single..manualValue = null;
+        await db.putHabitHistory(entry);
+        await remove();
+        expect((await current(habit.id)).amountOn(day(0)), 0);
+      },
+    );
+  });
+
   test('studied time stays when less is set', () async {
     final habit = await add(
       draft('Study', type: HabitType.time, target: 7200, courses: ['c']),
