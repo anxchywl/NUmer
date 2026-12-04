@@ -27,7 +27,7 @@ header lists what it does not run.
 | `cd functions && npm run test:emulator` (needs Java 21) | functions or Firestore rules |
 | `./backend/numer_identity/scripts/verify.sh` (needs `uv`) | the identity library |
 | `./scripts/check_size_budget.sh` (needs release signing, CI runs it) | dependencies, assets or a module |
-| device builds, startup measurement, deploys | see [commands](docs/INFRASTRUCTURE.md#build-run-deploy) |
+| device builds, startup measurement, deploys | see [run](docs/INFRASTRUCTURE.md#run), [release](docs/INFRASTRUCTURE.md#release) and [deploy order](docs/INFRASTRUCTURE.md#deploy-order) |
 
 ## Repository layout
 
