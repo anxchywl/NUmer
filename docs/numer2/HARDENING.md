@@ -11,9 +11,9 @@ Status: ⏳ to do, 🔄 in progress, ✅ merged.
 
 | | Task | Closes | Sev | Size |
 |---|---|---|---|---|
-| ⏳ | H-01 Sign-out keeps unsynced data | `AppState.reset()` wipes open boxes through `Storage.clearAll()`; the default user doc is created dirty and overwrites server settings on the next sign-in; late `_performSignOutCleanup` hits the next account; uid-free habit and group caches | critical | S |
-| ⏳ | H-02 Nothing hangs offline | timeouts on the sign-out push, `onBeforeStop` and awaited `set()` calls; remove the direct writes in `profile_setup_screen.dart:94` and `Storage.deleteSession` | high | M |
-| ⏳ | H-03 Session lifecycle | `ModuleSession._refresh` signs out only on terminal auth codes; bootstrap Retry re-runs preparation and the error screen wins over the loader; claim the device and push on reconnect; incremental pull on reconnect | high | S |
+| 🔄 | H-01 Sign-out keeps unsynced data | `AppState.reset()` wipes open boxes through `Storage.clearAll()`; the default user doc is created dirty and overwrites server settings on the next sign-in; late `_performSignOutCleanup` hits the next account; uid-free habit and group caches | critical | S |
+| 🔄 | H-02 Nothing hangs offline | timeouts on the sign-out push, `onBeforeStop` and awaited `set()` calls; remove the direct writes in `profile_setup_screen.dart:94` and `Storage.deleteSession` | high | M |
+| 🔄 | H-03 Session lifecycle | `ModuleSession._refresh` signs out only on terminal auth codes; bootstrap Retry re-runs preparation and the error screen wins over the loader; claim the device and push on reconnect; incremental pull on reconnect | high | S |
 | ⏳ | H-04 Tombstones | sessions deleted as `{uid, deleted, updatedAt}` only, with a rule and a one-off strip script; habits and goals deleted with `deleted: true` instead of a server delete | high | M |
 | ⏳ | H-05 Local days | `dailySeries` and `getDailyTotals` by local day; DST-safe day steps; time zone fallback | medium | S |
 | ⏳ | H-06 Sync robustness | one rejected record no longer blocks all collections; server `updatedAt` kept after a push; user doc pushes only changed fields; `totalMinutes` merge; timer state survives a remote reload | medium | M |
@@ -23,9 +23,9 @@ Status: ⏳ to do, 🔄 in progress, ✅ merged.
 
 | | Task | Closes | Sev | Size |
 |---|---|---|---|---|
-| ⏳ | H-08 Deletion that cannot get stuck | the sweep re-runs `pending` markers; TTL only once `done`; alert and re-queue for failed account events; purge `invites`, `roleAudit` and the rest or list them in the policy | high | M |
-| ⏳ | H-09 Aggregate integrity | future sessions and days over 86,400 s ignored; `profileName` and time zone offset clamped; memberships read in the transaction; `failurePolicy` on the triggers; no per-event logs | high | M |
-| ⏳ | H-10 Rules batch | sign-in required for public group subcollections; session `startUtc` and `seconds` bounds; join code format; group name, description and visibility validation; drop unused `stats` and `leaderboard`; rule tests for `secrets`, `invites`, `habits`, `connections` | medium | M |
+| 🔄 | H-08 Deletion that cannot get stuck | the sweep re-runs `pending` markers; TTL only once `done`; alert and re-queue for failed account events; purge `invites`, `roleAudit` and the rest or list them in the policy | high | M |
+| 🔄 | H-09 Aggregate integrity | future sessions and days over 86,400 s ignored; `profileName` and time zone offset clamped; memberships read in the transaction; `failurePolicy` on the triggers; no per-event logs | high | M |
+| ⏳ | H-10 Rules batch | sign-in required for public group subcollections; public group joins limited per account per day (H-O3); session `startUtc` and `seconds` bounds; join code format; group name, description and visibility validation; drop unused `stats` and `leaderboard`; rule tests for `secrets`, `invites`, `habits`, `connections` | medium | M |
 | ⏳ | H-11 Callables and tests | client IP from the last proxy hop; sharded global send counter; idempotent announcements; `sendNudge` past 500 tokens; emulator suites isolated by project id and an injected clock | medium | M |
 
 ## Module backends
@@ -42,13 +42,26 @@ Status: ⏳ to do, 🔄 in progress, ✅ merged.
 
 | | Task | Closes | Sev | Size |
 |---|---|---|---|---|
-| ⏳ | H-17 Release plan you can follow | `RELEASE.md` §3 in the documented order; create `functions/.env.numer-60744`; `predeploy` build hook; a rollback per step; one version history (2.0.0+33); `--project` everywhere and scripts that print their target; tags in §0; staging checks that can pass | critical | M |
-| ⏳ | H-18 Store builds | iOS `PrivacyInfo.xcprivacy`; extension version from the app; release builds refuse an empty Firebase key; remove unused foreground service permissions; stale entitlement and display name | critical | S |
+| 🔄 | H-17 Release plan you can follow | `RELEASE.md` §3 in the documented order; create `functions/.env.numer-60744`; `predeploy` build hook; a rollback per step; one version history (2.0.0+33); `--project` everywhere and scripts that print their target; tags in §0; staging checks that can pass | critical | M |
+| 🔄 | H-18 Store builds | iOS `PrivacyInfo.xcprivacy`; extension version from the app; release builds refuse an empty Firebase key; remove unused foreground service permissions; stale entitlement and display name | critical | S |
 | ⏳ | H-19 Store compliance steps | publish the policy, App Privacy and Data safety, a deletion link outside the app, App Review notes and modules disclosed with 2.0.0, a production App Check and bundle id gate | high | M |
 | ⏳ | H-20 Missing owner scripts | `send_update_reminder.js` and `delete_email_index.js`, which C-7 refers to | medium | M |
 | ⏳ | H-21 Backups off the host | Clavis and Events copy backups off the server; restore replays newer account events | medium | M |
 
+## From the owner decisions
+
+| | Task | Closes | Sev | Size |
+|---|---|---|---|---|
+| ⏳ | H-22 Terms at sign-up | a short terms of use with zero tolerance for objectionable content, accepted once at sign-up and stored per account (H-O1) | high | M |
+| ⏳ | H-23 Group content filter | group names and descriptions checked against the word list on the server; support email shown for complaints about a group (H-O2) | medium | S |
+| ⏳ | H-24 Muto email opt-in | the seller's email is shown to buyers only when the seller turns it on (H-O4) | low | S |
+| ⏳ | H-25 Audit retention | `expiresAt` and TTL policies: `accountEvents` 90 days after delivery, `roleAudit` one year (H-O5) | low | S |
+
+The public group join limit (H-O3) is part of H-10.
+
 ## Owner decisions
+
+Answered 2026-11-28: all five as recommended.
 
 | # | Question | Recommendation |
 |---|---|---|
