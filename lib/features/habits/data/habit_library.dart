@@ -9,10 +9,10 @@ import 'package:numer_app/core/data/storage.dart';
 
 import '../models/habit.dart';
 import '../models/habit_progress.dart';
+import 'habit_course_sync.dart';
 import 'habit_edit.dart';
 import 'habit_facts.dart';
 import 'habit_local.dart';
-import 'habit_log.dart';
 
 const maxHabits = 100;
 
@@ -21,7 +21,7 @@ class HabitLimitReached implements Exception {
 }
 
 // adding, editing, ordering, archiving and removing habits
-mixin HabitLibrary on HabitLog {
+mixin HabitLibrary on HabitCourseSync {
   Future<Habit?> createHabit(String userId, Habit habit) => inTurn(() async {
     if (!isOpenFor(userId)) return null;
     final current = await getHabits(userId);
@@ -31,6 +31,7 @@ mixin HabitLibrary on HabitLog {
     if (!isOpenFor(userId)) return null;
     await Storage.putHabit(newLocalHabit(userId, created, now()));
     await recalculateStreak(userId, created.id);
+    await countStudiedToday(userId, created.id);
     return created;
   });
 
@@ -66,7 +67,12 @@ mixin HabitLibrary on HabitLog {
     );
     await save(userId, local);
     await recalculateStreak(userId, before.id);
-    return habitOf(local);
+    final known = now.connectedCourseIds.toSet();
+    // a day cleared by hand is not marked again by another edit
+    if (next.type != now.type || !known.containsAll(next.connectedCourseIds)) {
+      await countStudiedToday(userId, before.id);
+    }
+    return stored(userId, before.id) == null ? null : habitOf(local);
   });
 
   void _write(Habit habit, LocalHabit local) => local

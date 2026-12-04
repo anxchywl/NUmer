@@ -1,11 +1,14 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/local_database.dart';
 
 import '../habit_dates.dart';
 import '../models/habit.dart';
 import '../models/habit_progress.dart';
+import 'habit_local.dart';
 import 'habit_log.dart';
 
 // studying a course moves the habits that are connected to it
@@ -95,12 +98,24 @@ mixin HabitCourseSync on HabitLog {
     }
   });
 
-  Future<void> syncTimeHabitProgress(
-    String userId,
-    Habit habit,
-    DateTime date, {
-    double? knownDelta,
-  }) => inTurn(() => _syncTime(userId, habit.asOf(date), date, knownDelta));
+  // what was studied today before the course was connected, called inside a write
+  @protected
+  Future<void> countStudiedToday(String uid, String habitId) async {
+    final local = stored(uid, habitId);
+    if (local == null) return;
+    final today = DateTime.now().startOfDay;
+    final habit = habitOf(local).asOf(today);
+    if (!habit.isScheduledFor(today)) return;
+    if (habit.type == HabitType.time) {
+      return _syncTime(uid, habit, today, null);
+    }
+    if (habit.type != HabitType.yesNo) return;
+    if (habit.isMet(_logged(habit, today).amount)) return;
+    if (await studiedSeconds(habit.connectedCourseIds, today) <= 0) return;
+    if (!isOpenFor(uid)) return;
+    await writeDay(uid, habit, today, habit.targetValue, manual: 0);
+    await recalculateStreak(uid, habitId);
+  }
 
   Future<void> _syncTime(
     String uid,
