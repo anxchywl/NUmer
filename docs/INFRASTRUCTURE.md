@@ -1,187 +1,512 @@
 # Infrastructure
 
-How NUmer runs and ships. For *what it does* see [PRODUCT.md](PRODUCT.md); for *where code
-lives and how it's organized* see [AGENTS.md](../AGENTS.md). This file is the single source of
-truth for the runtime system, backend, and build/deploy.
+How NUmer is set up, built, run, deployed and operated. For *what it does* see
+[PRODUCT.md](PRODUCT.md); for contributor rules and the repository layout see
+[AGENTS.md](../AGENTS.md). This file is the single source of truth for the runtime system, the
+backend and the commands.
 
-## Architecture — offline-first client/server
+An **owner command** is run only by the owner: it deploys, signs a release, needs production
+credentials or runs on the module host. No one working on a task connects to a server.
+
+## Overview
 
 ```mermaid
 graph TD
-    UI[Flutter UI / feature screens] -->|read / write| State[AppState provider]
-    State -->|local mutations| DB[(Hive local DB)]
-    State -->|controls| Sync[SyncService]
-    Sync -->|push dirty / pull new| FS[(Cloud Firestore)]
-    FS -->|triggers| Fn[Cloud Functions]
-    Fn -->|FCM push| FCM[Cloud Messaging]
+    subgraph App[Flutter app]
+        UI[Feature screens] --> State[AppState and feature notifiers]
+        State --> Hive[(Hive local database)]
+        Sync[SyncService] <--> Hive
+        Modules[Module packages]
+    end
+    subgraph Firebase
+        Auth[Auth]
+        FS[(Cloud Firestore)]
+        Fn[Cloud Functions]
+        FCM[Cloud Messaging]
+    end
+    subgraph Backends[Module backends, one repository each]
+        Gradus
+        Clavis
+        Events[EventsBot]
+        Muto
+    end
+    Sync <--> FS
+    UI -->|callables| Fn
+    UI -->|sign-in| Auth
+    FS -->|triggers| Fn
+    Fn --> FS
+    Fn --> FCM
+    FCM -->|push| App
+    Fn -->|signed account events| Backends
+    Fn -->|reads the public event list| Events
+    Modules -->|HTTPS with a Firebase ID token| Backends
 ```
 
-The app stores **everything locally in Hive first**. Local entities are marked `dirty` on
-change and `SyncService` pushes them to Firestore when online. A local change only pushes. Remote
-changes since the last sync timestamp are pulled on launch, on first bootstrap, on a manual sync
-and on resume when the last pull is at least 10 minutes old (or none has happened yet). A reconnect
-runs a full pull if none has happened in this session or the session began with a bootstrap. There
-is no background timer. A sync requested while another is running runs after it. It also runs a
-heartbeat to claim/verify active timers across devices, which also records the app's build
-number as `users/{uid}.appBuild`. It syncs the user document and the `courses`, `courseGrades`,
-`semesters`, `sessions`, `goals` and `habits` (with `history`) subcollections; a removed course,
+### Architecture — offline-first client/server
+
+The app stores study data **in Hive first**. Local entities are marked `dirty` on change and
+`SyncService` pushes them to Firestore when online. A local change only pushes. Remote changes
+since the last sync timestamp are pulled on launch, on first bootstrap, on a manual sync and on
+resume when the last pull is at least 10 minutes old (or none has happened yet). A reconnect runs
+a full pull if none has happened in this session or the session began with a bootstrap. There is
+no background timer. A sync requested while another is running runs after it. It also runs a
+heartbeat to claim and verify active timers across devices, which records the app's build number
+as `users/{uid}.appBuild`. It syncs the user document and the `courses`, `courseGrades`,
+`semesters`, `sessions`, `goals` and `habits` (with `history`) subcollections. A removed course,
 grade or semester stays remote as `deleted: true`, and a course's `code` travels on the course
 document that peers may read.
+
 Data flow, end to end:
 
-1. User acts in a feature screen → mutates `AppState`.
-2. `AppState` writes to Hive via `core/data/storage.dart` (`dirty = true`, `updatedAt` set).
-3. `SyncService` uploads dirty records to Firestore.
-4. A Firestore trigger (e.g. `onStudySessionWrite`) recomputes group aggregates/leaderboards.
-5. Updated aggregates stream back and render in the group dashboard.
+1. A feature screen mutates `AppState`.
+2. `AppState` writes to Hive through `lib/core/data/storage.dart` (`dirty = true`, a fresh
+   `updatedAtMs`).
+3. `SyncService` uploads the dirty records to Firestore.
+4. A Firestore trigger such as `onStudySessionWrite` recomputes group aggregates.
+5. The updated aggregates are read back into the group leaderboards.
 
-**Never write to Firestore directly from UI** — always go through Hive + `SyncService`.
-
-## Client stack
+**Never write study data to Firestore from UI.** Go through Hive and `SyncService`
+([the contract](../AGENTS.md#offline-first-contract)).
 
 | Area | Choice |
 |------|--------|
-| Framework | Flutter (Dart SDK ≥ 3.10) |
-| State management | `provider` + `ChangeNotifier` (`app/app_state.dart`) |
-| Local persistence | `hive` / `hive_flutter` + `shared_preferences` |
-| Charts / calendar | `fl_chart`, `table_calendar` |
+| Framework | Flutter (Dart SDK 3.10 or later) |
+| State management | `provider` with `ChangeNotifier` |
+| Local persistence | `hive`, `hive_flutter`, `shared_preferences` |
+| Charts and calendar | `fl_chart`, `table_calendar` |
 | Notifications | `flutter_local_notifications`, `firebase_messaging`, `timezone` |
-| Export | `excel` (`.xlsx`), plus `.csv` / `.ics` generation |
-| Firebase SDKs | `firebase_core`, `firebase_auth`, `cloud_firestore`, `cloud_functions`, `firebase_messaging`, `firebase_app_check` |
+| Export | `excel` (`.xlsx`), plus generated `.csv` and `.ics` |
+| Firebase SDKs | `firebase_core`, `firebase_auth`, `cloud_firestore`, `cloud_functions`, `firebase_messaging`, `firebase_app_check`, `firebase_crashlytics` |
+| Module packages | pinned by git tag in `pubspec.yaml` |
 
-The app version is set in `pubspec.yaml`. Icons are generated via
-`flutter_launcher_icons` from `assets/icon/app_icon.png`.
+## Setup
+
+| Tool | Version | Needed for |
+|------|---------|------------|
+| Flutter | 3.38.5, as CI uses | the app and `packages/numer_ui` |
+| Node.js | 22 | Cloud Functions and the owner scripts in `functions/` |
+| Java | 17 | Android builds |
+| Java | 21 | the Firebase emulators and emulator tests |
+| Firebase CLI | `firebase-tools`, pinned in `functions/package.json` for npm scripts | emulators and deploys |
+| Xcode and CocoaPods | current stable | iOS and macOS builds |
+| `uv`, Python 3.12 | current | the identity library |
+| `shellcheck` | current | `verify.sh` skips the `infra/` lint without it |
+| Docker | current | the `infra/` self-tests |
+
+Install the dependencies:
+
+```bash
+flutter pub get
+```
+
+```bash
+(cd functions && npm ci)
+```
+
+A clone has no Firebase config files, which are git-ignored. The build reads
+`google-services.json` in `android/app/` and `GoogleService-Info.plist` in `ios/Runner/`; see
+[Environments](#environments) for where each environment's files come from.
+
+## Environments
+
+`APP_ENV` (`production` by default, or `staging`) picks the Dart Firebase options. On Android the
+native config file also initialises the default app, so it must be switched together with
+`APP_ENV`: a mismatch fails Firebase initialisation. The production project is `numer-60744`;
+the aliases `default` and `staging` are in `.firebaserc`.
+
+| Environment | Dart settings | Config files (git-ignored) |
+|-------------|---------------|----------------------------|
+| Emulator | the staging defines plus `USE_FIRESTORE_EMULATOR=true` | `functions/.secret.local`, `functions/.env.local` and the staging files |
+| Staging | `env/staging.json` | `env/staging.json`, `functions/.env.<staging id>`, `*.staging.*` native files |
+| Production | `FIREBASE_ANDROID_API_KEY` and `FIREBASE_IOS_API_KEY` defines | `functions/.env.numer-60744`, `*.production.*` native files |
+
+- The saved native files live beside the ones the build reads, named with `.staging` or
+  `.production` before the extension. Switching copies both over the active files:
+
+  ```bash
+  ./scripts/use_firebase_env.sh staging
+  ```
+
+  ```bash
+  ./scripts/use_firebase_env.sh production
+  ```
+
+  An active production file with no saved copy is saved first. The script refuses to switch when
+  the active and saved production files differ, or when a file for the target is missing.
+- Create `env/staging.json` from `env/staging.example.json`. The values come from
+  `firebase apps:sdkconfig` for the staging apps; the storage bucket and the API keys must equal
+  those in the native files. A staging build refuses the production project id.
+- Before the first staging deploy, set the `MAIL_API_KEY` and `AUTH_CODE_SECRET` secrets in that
+  project.
+- Staging normally runs in debug. A staging release build needs App Check registered for the
+  staging apps.
+
+| Define | Meaning |
+|--------|---------|
+| `APP_ENV` | `production` or `staging`; any other value fails at start |
+| `FIREBASE_ANDROID_API_KEY`, `FIREBASE_IOS_API_KEY` | production API keys; macOS uses the iOS options |
+| `STAGING_FIREBASE_*` | the staging options, listed in `env/staging.example.json` |
+| `USE_FIRESTORE_EMULATOR` | points the app at the local emulators |
+| `ENABLE_APPCHECK` | activates App Check with the debug provider outside release builds |
+
+`lib/core/firebase_options.dart` was first generated by FlutterFire (the `flutter` block in
+`firebase.json`) and is now edited by hand: regenerating it would drop the staging options.
+
+### Emulators
+
+Copy the example secrets once:
+
+```bash
+cp functions/.secret.local.example functions/.secret.local
+```
+
+Then start the Auth, Firestore and Functions emulators:
+
+```bash
+./scripts/start_emulators.sh
+```
+
+- Without `functions/.secret.local` the Functions emulator reads the declared secrets from the
+  project's Secret Manager, so a bare `firebase emulators:start`, which runs as the production
+  project, would load production secrets and send real mail. Always use the script (`npm start`
+  in `functions/` runs it): it runs under the staging project id and refuses to start until every
+  secret in the example file is set. `DRY_RUN=1` prints the emulator command instead.
+- For the email code flows, put `MAIL_PROVIDER=console` and `AUTH_ENFORCE_APPCHECK=off` in the
+  git-ignored `functions/.env.local`. No mail is sent; the log shows only the subject, so the code
+  itself cannot be read there.
+- `USE_FIRESTORE_EMULATOR=true` points Auth (9099), Firestore (8080) and Functions (5001) at
+  `localhost` and skips App Check. Other Firebase services, such as Cloud Messaging, still reach
+  the project in the app's options.
+- Run the app with the staging defines: with production options its project id differs from the
+  emulators' and its function calls do not reach them.
+- A release build with `APP_ENV=production` refuses to start with the switch on.
+- On Android the Firebase plugins replace `localhost` with the Android emulator's alias for the
+  host, which works from an Android emulator only. Because of that, `adb reverse tcp:8080 tcp:8080` (and the same
+  for 5001 and 9099) does not connect a physical Android device.
+
+## Verify and CI
+
+```bash
+./scripts/verify.sh
+```
+
+It gets dependencies, regenerates localizations, checks formatting, analysis, ARB parity, copy,
+design, file size and doc paths, runs the Flutter tests with the coverage floor, builds and unit
+tests the functions, lints the `infra/` scripts and verifies `packages/numer_ui`. What it does
+not run:
+
+| Command | Run it when you change |
+|---------|------------------------|
+| `(cd functions && npm run test:emulator)` | functions or Firestore rules (needs Java 21) |
+| `./backend/numer_identity/scripts/verify.sh` | the identity library (needs `uv`) |
+| `bash infra/host/test/run.sh` | the host scripts (needs Docker) |
+| `bash infra/backup/test/run.sh` | the restore test (needs Docker) |
+| `bash infra/monitor/test/run.sh` | the monitor |
+| `bash infra/deletion-drill/test/run.sh` | the module deletion check (needs Docker) |
+| `./scripts/check_size_budget.sh` | dependencies, assets or a module (needs release signing) |
+
+The functions unit tests alone:
+
+```bash
+(cd functions && npm test)
+```
+
+### CI
+
+- `.github/workflows/ci.yml` runs on pull requests and pushes to `main`, in four jobs:
+  `flutter` (`verify.sh` and the `numer_ui` checks), `functions-emulator`, `infra` (shellcheck
+  with the host, backup, monitor and deletion drill tests) and `size`.
+- `size` builds an arm64 release APK, debug-signed with a placeholder Firebase config, and
+  enforces the [download size budget](PERFORMANCE.md#budgets). It fails until a
+  [baseline](PERFORMANCE.md#baseline) is committed.
+- `.github/workflows/identity.yml` runs the identity library's script (ruff, mypy strict, pytest
+  with a 95% coverage floor) on Python 3.12 when a pull request or a push to `main` touches
+  `backend/numer_identity/`.
+
+## Run
+
+Switch the native files first ([Environments](#environments)), and have a simulator, emulator or
+device running.
+
+Against the emulators:
+
+```bash
+flutter run --dart-define-from-file=env/staging.json --dart-define=USE_FIRESTORE_EMULATOR=true
+```
+
+Against staging:
+
+```bash
+flutter run --dart-define-from-file=env/staging.json
+```
+
+Against production:
+
+```bash
+flutter run --dart-define=FIREBASE_ANDROID_API_KEY=<key> --dart-define=FIREBASE_IOS_API_KEY=<key>
+```
+
+Cold start is measured on a device in profile mode ([budgets](PERFORMANCE.md#budgets)); the
+script passes no defines:
+
+```bash
+./scripts/measure_startup.sh <device id>
+```
+
+## Release
+
+The commands in this section are owner commands. The order of the next release is in the
+[release plan](numer2/RELEASE.md).
+
+- The version and build number are `version` in `pubspec.yaml`.
+- Android release signing reads `key.properties` in `android/` (`keyAlias`, `keyPassword`,
+  `storeFile`, `storePassword`), which is git-ignored. The `numerDebugSigning` Gradle property
+  is for the CI size job only.
+- Switch to the production native files, then build with the production keys:
+
+  ```bash
+  flutter build appbundle --dart-define=FIREBASE_ANDROID_API_KEY=<key>
+  ```
+
+  ```bash
+  flutter build ios --dart-define=FIREBASE_IOS_API_KEY=<key>
+  ```
+
+  ```bash
+  flutter build macos --dart-define=FIREBASE_IOS_API_KEY=<key>
+  ```
+
+- `./scripts/check_size_budget.sh` compares the download size with
+  `scripts/size_baseline.txt`; `--record` writes a new baseline.
+- Modules depend on `packages/numer_ui` by the tag `numer-ui-v<version>` and on the identity
+  library by `identity-v<version>`. A tag equals the package version and is never moved.
+- A module release is a tag in its own repository, then a new pin in `pubspec.yaml`.
+- Icons are generated by `flutter_launcher_icons` from `assets/icon/app_icon.png`.
+- Before widening access to Marketplace, complete [App review](APP_REVIEW.md).
+
+## Deploy order
+
+Every deploy is an owner command. Deploy to staging first:
+
+```bash
+./scripts/deploy_staging.sh
+```
+
+It builds the functions and deploys functions, rules and indexes to the `staging` alias only. It
+refuses a missing alias, the production id and a missing `functions/.env.<staging id>`;
+`DRY_RUN=1` prints the command without building. It sets no secrets and no TTL policies.
+
+The table is the order for a fresh project. For the current production rollout,
+[USER_ACTIONS.md](numer2/USER_ACTIONS.md) is authoritative: follow its steps and checks where
+the two differ.
+
+| Order | What | Why in this place | Rollback and care |
+|-------|------|-------------------|-------------------|
+| 1 | secrets and TTL policies | a deploy fails on a declared secret that does not exist | |
+| 2 | functions that fill `groupIndex` and `publicProfiles`, then their backfills (B-3) | the rules read these collections | both functions retry failed events: answer yes when the CLI asks to confirm that |
+| 3 | Firestore rules, then watch denied requests for 24 hours (B-4) | they must find the collections full | Rollback: save the current rules from the console before deploying, then paste them back there and publish |
+| 4 | indexes | `sweepDeletedUsers` and `retryAccountEvents` query them | |
+| 5 | the remaining functions, with aggregates in shadow mode first (B-6) | see [Aggregates](#aggregates) | Rollback: set `AGG_INCREMENTAL=off` and redeploy |
+| 6 | `config/app` with every module off, then the app release | modules stay hidden | |
+| 7 | per module: back up, set its secrets, redeploy the backend | it must accept events before they are routed | |
+| 8 | add the module to `ACCOUNT_EVENT_TARGETS`, deploy functions | see [Account events](#account-events) | |
+| 9 | set its `baseUrl`, then open its flag in steps | see [Flags and base URLs](#flags-and-base-urls) | |
+| 10 | after most users update: the stricter rules still waiting | older app versions need the wider ones | |
+
+```bash
+firebase deploy --only functions:onGroupMemberWrite,functions:onUserProfileWrite --project numer-60744
+```
+
+```bash
+firebase deploy --only firestore:rules --project numer-60744
+```
+
+```bash
+firebase deploy --only firestore:indexes --project numer-60744
+```
+
+```bash
+firebase deploy --only functions --project numer-60744
+```
+
+The backfills run from `functions/` after `npm run build`, with
+`GOOGLE_APPLICATION_CREDENTIALS` set. Run each with `--dry-run` first; both are safe to repeat.
+
+```bash
+GCLOUD_PROJECT=numer-60744 FORCE_BACKFILL=1 node scripts/backfill_group_index.js --dry-run
+```
+
+```bash
+GCLOUD_PROJECT=numer-60744 FORCE_BACKFILL=1 node scripts/backfill_public_profiles.js --dry-run
+```
+
+TTL policies are set in the Firestore console, not by a deploy: `nudgeLimits.expiresAt`,
+`joinAttempts.expiresAt`, `authCodes.ttlAt` (not `expiresAt`: a code's reset ticket outlives its
+code), `authRateLimits.expiresAt`, `mailQueue.expiresAt`, `authAudit.expiresAt` and
+`deletedUsers.expiresAt`.
 
 ## Firebase
 
-Production project: **`numer-60744`**; staging has its own, see [Environments](#environments)
-(`.firebaserc`, `firebase.json`).
-
-- **Auth** — email/password, with the address verified by an emailed 6-digit code.
-- **Firestore** — primary cloud store (rules in `firestore/firestore.rules`, indexes in
-  `firestore/firestore.indexes.json`; paths wired via `firebase.json`).
-- **Cloud Functions** — Node.js 22 / TypeScript in `functions/` (source `functions/src/`, one folder per area,
-  re-exported by `functions/src/index.ts`).
-- **Cloud Messaging (FCM)** — nudge push notifications.
-- **Crashlytics** — crash reports from release builds only, tagged with the uid and nothing
-  else about the user, sent through `core/observability/`. Collection is off in
+- **Auth**: email and password, with the address verified by an emailed 6-digit code.
+- **Firestore**: the cloud store. Rules are in `firestore/firestore.rules`, indexes in
+  `firestore/firestore.indexes.json`, both wired in `firebase.json`.
+- **Cloud Functions**: Node.js 22 and TypeScript in `functions/`.
+- **Cloud Messaging**: nudge push notifications.
+- **Crashlytics**: crash reports from release builds only, tagged with the uid and nothing else
+  about the user, sent through `lib/core/observability/`. Collection is off in
   `AndroidManifest.xml` and `Info.plist`, and the app turns it on at runtime.
-- **App Check** — activated by the app in release builds, and in other builds only with
-  `--dart-define=ENABLE_APPCHECK=true`, which uses the debug provider (`app/bootstrap.dart`).
-  The email code callables enforce it by default; the other callables only when listed (see
-  [Cloud Functions](#cloud-functions-functionssrc)).
-- Dart config in `lib/core/firebase_options.dart`, first generated by FlutterFire (the `flutter`
-  block in `firebase.json`) and now edited by hand: regenerating it would drop the staging options.
+- **App Check**: activated by the app in release builds (Play Integrity and App Attest), and in
+  other builds only with `ENABLE_APPCHECK=true`. The email code callables enforce it by default,
+  the other callables only when listed (see [switches](#switches-and-secrets)).
 
-### Firestore data model
+### Data model
 
-Top-level collections and the per-user subcollection tree (owner read/write unless noted;
-see `firestore/firestore.rules` for exact access). "Peers" means a signed-in user who shares a
-group with the owner according to `groupIndex`, never according to `users.groupIds`:
+[The rules](../firestore/firestore.rules) are the source of truth for access. **Co-members** are
+signed-in users who share a group with the owner according to `groupIndex`, never according to
+`users.groupIds`. "Server" means only Cloud Functions and the Admin SDK write.
 
-```
-/groups/{groupId}                      group metadata; creator/admin edit, count steps by one
-  /members                             creator promotes/demotes; nobody but the creator removes the creator
-  /invites, /secrets, /aggregates, /stats, /leaderboard
-/users/{userId}                        profile; any signed-in user may get one, nobody may list
-/email_index/{emailId}                 email → uid lookup written only by older app versions, no reads
-/groupIndex/{userId}                   server-written: groups the user belongs to; owner get only
-/publicProfiles/{userId}               server-written: profile fields peers may get
-/nudges/{nudgeId}                      server-written; receiver reads and sets status 'delivered'
-/config/{docId}, /feed/{docId}         server-written; any signed-in user may get
-/mailQueue, /nudgeLimits, /joinAttempts, /authCodes, /authRateLimits, /authAudit,
-/deletedUsers, /accountEvents, /announcements, /feedState, /roleAudit
-                                       server only, denied to every client
-/users/{userId}/
-  fcmTokens, aggregates (peers read), aggState (server only), sessions (peers read,
-  seconds at most 604800), studySessions, courses (peers read), courseGrades,
-  semesters, studyTimes,
-  courseGoals, courseProgress, goals, reflections, preferences, aiLogs,
-  stats, meta, groupMemberships, nudgeCooldowns,
-  habits (+ /history), habit_categories, connections, connectionGroups
-```
-
-### Remote flags and minimum build
-
-`config/app` is edited only in the console or with the Admin SDK:
-
-```
-minSupportedBuild: int
-modules: { <id>: { enabled: bool, rollout: 0..100, allow: [uid], minBuild: int, baseUrl: string } }
-```
-
-A module is visible when `enabled`, the app build is at least `minBuild`, and the uid is in
-`allow` or its stable hash modulo 100 is below `rollout`. A missing document or field turns
-modules off, and a module entry with a field of the wrong type is ignored. A build below
-`minSupportedBuild` shows only the update-required screen. This binds only versions that
-contain the check.
-
-`baseUrl` is optional, the `https` address of a module backend. Any other value counts as
-absent and the entry is kept. `gradus` without one works and offers no syllabus import.
-`clavis`, `events` and `muto` stay hidden without one. An address with user info, a query or a
-fragment counts as absent.
-
-`AppConfigService` (`core/config/`) starts from the copy cached on the device and never delays
-startup. It reads the document from the server when a user is signed in at launch, on sign-in
-and on resume, at most once in 6 hours after a successful read. While the update-required
-screen is shown it reads again on every resume and every 60 seconds while the app is visible,
-without that limit, and the screen closes as soon as the build is allowed. The gated features are
-the `gradus`, `clavis`, `events` and `muto` modules.
+| Path | Access | Contents |
+|------|--------|----------|
+| `groups/{groupId}` | signed in reads a public group, otherwise members and admins; the creator creates and deletes; admins edit; the count moves by one | group metadata |
+| `groups/{groupId}/members` | members and admins read, anyone for a public group; users add themselves; the creator changes roles; nobody but the creator removes the creator | membership and role |
+| `groups/{groupId}/invites` | the invitee reads; admins read and write | invites |
+| `groups/{groupId}/secrets` | admins | join code |
+| `groups/{groupId}/aggregates` | members read, anyone for a public group; server writes; admins and the member delete | member statistics |
+| `groups/{groupId}/stats` | members read, anyone for a public group; admins delete | group statistics |
+| `groups/{groupId}/leaderboard` | members read, anyone for a public group; admins delete | leaderboard |
+| `users/{userId}` | any signed-in user gets, nobody lists, owner writes | account and profile |
+| `users/{userId}/aggregates` | owner and co-members read; server writes; owner deletes | `statistics` and `courseBreakdown` |
+| `users/{userId}/sessions` | owner writes, `seconds` at most 604800; co-members read | study sessions |
+| `users/{userId}/courses` | owner writes; co-members read | courses |
+| `users/{userId}/aggState` | server only | aggregate ledger |
+| `users/{userId}/courseGrades` | owner | grade records |
+| `users/{userId}/semesters` | owner | semesters |
+| `users/{userId}/studySessions` | owner | study sessions of an older layout |
+| `users/{userId}/studyTimes` | owner | study times |
+| `users/{userId}/courseGoals` | owner | course goals |
+| `users/{userId}/courseProgress` | owner | course progress |
+| `users/{userId}/goals` | owner | goals |
+| `users/{userId}/reflections` | owner | session reflections |
+| `users/{userId}/preferences` | owner | preferences |
+| `users/{userId}/aiLogs` | owner | course analysis logs |
+| `users/{userId}/stats` | owner | statistics |
+| `users/{userId}/meta` | owner | metadata |
+| `users/{userId}/fcmTokens` | owner | push tokens |
+| `users/{userId}/groupMemberships` | owner reads and creates; owner or group creator updates; owner or admin deletes | the user's groups |
+| `users/{userId}/nudgeCooldowns` | owner | nudge cooldowns |
+| `users/{userId}/habits` | owner | habits |
+| `users/{userId}/habits/{habitId}/history` | owner | habit history |
+| `users/{userId}/habit_categories` | owner | habit categories |
+| `users/{userId}/connections` | owner | connections |
+| `users/{userId}/connectionGroups` | owner | connection groups |
+| `email_index` | no reads; a user writes only the entry for their own address | email to uid, written by older app versions |
+| `nudges` | the receiver reads and sets status `delivered`; server creates | nudges |
+| `publicProfiles` | owner and co-members get; server writes | profile fields peers may read |
+| `groupIndex` | owner gets; server writes | groups a user belongs to |
+| `config` | signed in gets; server writes | `config/app` flags |
+| `feed` | signed in gets; server writes | `feed/current` |
+| `mailQueue` | server only | queued mail |
+| `nudgeLimits` | server only | nudge rate limits |
+| `joinAttempts` | server only | join code rate limits |
+| `authCodes` | server only | email codes, as HMACs |
+| `authRateLimits` | server only | email code counters |
+| `authAudit` | server only | email code audit, hashes only |
+| `deletedUsers` | server only | deletion markers |
+| `accountEvents` | server only | events for module backends |
+| `announcements` | server only | news source |
+| `feedState` | server only | first-seen times of feed events |
+| `roleAudit` | server only | role changes |
 
 ### Cloud Functions (`functions/src/`)
 
-| Type | Name | Purpose |
-|------|------|---------|
-| Firestore trigger | `onStudySessionWrite` | Recompute user/group aggregates on session change |
-| Firestore trigger | `onCourseWrite` | Recompute aggregates when a course's visibility, name, colour or deletion changes |
-| Firestore trigger | `onGroupMemberDelete` | Clean up membership associations |
-| Firestore trigger | `onMailQueued` | Render and send a queued email |
-| Firestore trigger | `onGroupMemberWrite` | Maintain `groupIndex` from member create and delete, retried on failure |
-| Firestore trigger | `onUserProfileWrite` | Mirror public profile fields into `publicProfiles`, retried on failure |
-| Firestore trigger | `onUserDeletionRequested` | Purge a user marked in `deletedUsers`, retried on failure |
-| Scheduled | `sweepDeletedUsers` | Daily: remove what a signed-in device wrote after a purge |
-| Firestore trigger | `onAccountEventCreated` | Deliver a new account event to the module backends |
-| Scheduled | `retryAccountEvents` | Every 15 minutes: retry account events that are due |
-| Scheduled | `composeFeedScheduled` | Every 30 minutes: rebuild `feed/current` |
-| Firestore trigger | `onAnnouncementWrite` | Rebuild `feed/current` when an announcement changes |
-| Callable | `deleteGroupCallable` | Recursively delete group, members, aggregates |
-| Callable | `deleteAccountCallable` | Disable the auth user and mark it in `deletedUsers` for the purge |
-| Callable | `joinPrivateGroup` | Transactionally validate join code and add member |
-| Callable | `sendNudge` | Persist nudge + FCM push with localized phrase |
-| Callable | `setUserRoles` | Administrator sets a user's module roles (see [Roles](#roles)) |
-| Callable | `publishAnnouncement`, `retractAnnouncement` | An editor publishes or retracts a news announcement (see below) |
-| Callable | `sendEmailVerificationCode`, `verifyEmailCode` | Email and verify a 6-digit code that marks the signed-in user's email verified |
-| Callable | `requestPasswordResetCode`, `verifyPasswordResetCode`, `confirmPasswordReset` | Queue a 6-digit reset code, trade it for a single-use ticket, set the new password |
+`functions/src/index.ts` only re-exports, one folder per area, and
+`functions/test/unit/exports.test.ts` pins the exported names. "App Check list" means the
+callable enforces App Check when `APPCHECK_ENFORCED` names it. Callables require a signed-in
+user, except the three password reset ones.
 
-Callables require a signed-in user, except the three password reset ones. Outside the email
-code callables (below), App Check is off by default and switched on per callable:
-list export names, comma-separated, in `APPCHECK_ENFORCED` in `functions/.env` (`*` means all;
-`functions/.env.example` shows the key), then deploy functions. A listed callable rejects a
-request without a valid App Check token with `failed-precondition` and reason `app-check`.
+| Name | Trigger | Area | Purpose | Secrets and switches |
+|------|---------|------|---------|----------------------|
+| `onStudySessionWrite` | write of a session | `aggregates` | recompute user and group aggregates | `AGG_INCREMENTAL`, `AGG_SHADOW_PERCENT` |
+| `onCourseWrite` | write of a course | `aggregates` | recompute when visibility, name, colour or deletion changes | `AGG_INCREMENTAL`, `AGG_SHADOW_PERCENT` |
+| `onGroupMemberDelete` | delete of a member | `groups` | clean up membership associations | none |
+| `onGroupMemberWrite` | create or delete of a member, retried | `groups` | maintain `groupIndex` | none |
+| `deleteGroupCallable` | callable | `groups` | delete a group with its members and aggregates | App Check list |
+| `joinPrivateGroup` | callable | `groups` | check the join code in a transaction and add the member | App Check list |
+| `onUserProfileWrite` | write of a user, retried | `profiles` | mirror public fields into `publicProfiles` | none |
+| `sendNudge` | callable | `nudges` | store the nudge and send a localized push | App Check list |
+| `setUserRoles` | callable | `roles` | an administrator sets module roles ([Roles](#roles)) | App Check list |
+| `deleteAccountCallable` | callable | `account` | disable the auth user and mark it for the purge | App Check list, `DELETE_REQUIRES_RECENT_AUTH` |
+| `onUserDeletionRequested` | write of a deletion marker, retried | `account` | purge the user | none |
+| `sweepDeletedUsers` | daily | `account` | remove what a signed-in device wrote after a purge | none |
+| `onAccountEventCreated` | create of an account event | `account` | deliver it to the module backends | `ACCOUNT_EVENT_TARGETS`, `ACCOUNT_EVENTS_SECRET_<MODULE>` |
+| `retryAccountEvents` | every 15 minutes | `account` | retry deliveries that are due | `ACCOUNT_EVENT_TARGETS`, `ACCOUNT_EVENTS_SECRET_<MODULE>` |
+| `sendEmailVerificationCode` | callable | `auth` | email a 6-digit verification code | `AUTH_CODE_SECRET`, `MAIL_API_KEY`, `AUTH_ENFORCE_APPCHECK` |
+| `verifyEmailCode` | callable | `auth` | mark the email verified | `AUTH_CODE_SECRET`, `MAIL_API_KEY`, `AUTH_ENFORCE_APPCHECK` |
+| `requestPasswordResetCode` | callable | `auth` | queue a reset code | `AUTH_CODE_SECRET`, `AUTH_ENFORCE_APPCHECK` |
+| `verifyPasswordResetCode` | callable | `auth` | trade the code for a single-use ticket | `AUTH_CODE_SECRET`, `AUTH_ENFORCE_APPCHECK` |
+| `confirmPasswordReset` | callable | `auth` | set the new password | `AUTH_CODE_SECRET`, `AUTH_ENFORCE_APPCHECK` |
+| `onMailQueued` | create of a mail entry | `mail` | render and send the mail | `MAIL_API_KEY`, `MAIL_FROM`, `MAIL_PROVIDER` |
+| `publishAnnouncement` | callable | `feed` | an editor publishes news ([Feed](#feed)) | App Check list |
+| `retractAnnouncement` | callable | `feed` | an editor retracts news | App Check list |
+| `composeFeedScheduled` | every 30 minutes | `feed` | rebuild `feed/current` | `FEED_EVENTS_URL` |
+| `onAnnouncementWrite` | write of an announcement | `feed` | rebuild `feed/current` | `FEED_EVENTS_URL` |
 
-Transactional email (`functions/src/mail/`) renders the `verify`, `reset` and
-`passwordChanged` templates in EN, RU and KK. Callers send through `MailSender`, or queue with
-`enqueueMail` when they must not wait for delivery. A delivered entry is deleted. A failed one
-is stripped of its address and code.
+The three schedules (`composeFeedScheduled`, `retryAccountEvents` and `sweepDeletedUsers`) create
+one Cloud Scheduler job each on deploy.
+
+### Switches and secrets
+
+Secrets are Secret Manager secrets, and must exist in a project before functions that declare
+them are deployed there. Switches are environment values in a git-ignored env file in
+`functions/`: `functions/.env` or `functions/.env.<project id>`. A change needs a functions
+deploy. `functions/.env.example` lists the switches and mail settings.
+
+| Name | Kind | Default | Meaning |
+|------|------|---------|---------|
+| `MAIL_API_KEY` | secret | none | mail provider key |
+| `AUTH_CODE_SECRET` | secret | none | HMAC key for email codes |
+| `ACCOUNT_EVENTS_SECRET_<MODULE>` | secret | none | signs one module's account events |
+| `MAIL_FROM` | value | none | sender address |
+| `MAIL_PROVIDER` | value | `resend` | `console` logs instead of sending, refused on production |
+| `APPCHECK_ENFORCED` | switch | empty | callable names, comma-separated, `*` for all; a rejected call gets `failed-precondition` with reason `app-check` |
+| `AUTH_ENFORCE_APPCHECK` | switch | on | `off` lets the email code callables accept calls without App Check |
+| `AGG_INCREMENTAL` | switch | `off` | `on` uses the incremental ledger |
+| `AGG_SHADOW_PERCENT` | switch | `0` | share of users checked against the ledger while it is off |
+| `DELETE_REQUIRES_RECENT_AUTH` | switch | `off` | `on` requires a sign-in from the last 5 minutes to delete an account; off while older app versions cannot re-authenticate |
+| `ACCOUNT_EVENT_TARGETS` | value | `[]` | modules that receive account events |
+| `FEED_EVENTS_URL` | value | empty | public event list; empty means announcements only |
+
+Send a test email (owner command, with the three mail variables in the environment):
+
+```bash
+(cd functions && npm run build && npm run mail:test -- --to <address> --template verify --locale en)
+```
+
+### Email and codes
+
+Transactional email (`functions/src/mail/`) renders the `verify`, `reset` and `passwordChanged`
+templates in EN, RU and KK. Callers send through `MailSender`, or queue with `enqueueMail` when
+they must not wait for delivery. A delivered entry is deleted. A failed one is stripped of its
+address and code.
 
 Email codes (`functions/src/auth/`) replace Firebase's email links. A code lives 10 minutes,
-allows 5 attempts and a resend after 60 seconds; it is stored only as an HMAC keyed by the
-`AUTH_CODE_SECRET` secret in `authCodes`, with fixed-window counters in `authRateLimits` and
-one `authAudit` row per call that passes the input checks (hashes only). The reset request
-answers the same whether or not the account exists and sends through `mailQueue`; the
-verification send is inline. Errors carry `details.reason` for the client. All five callables
-enforce App Check unless `AUTH_ENFORCE_APPCHECK=off` in `functions/.env`; the per-IP limits are
-secondary. Verification and reset each have their own 2,000 sends a day cap, which a caller who
-gets past App Check can use up for that flow only. The three reset callables also consume the
-App Check token and refuse a reused one with reason `app-check`, so the client must call them
-with limited-use tokens.
+allows 5 attempts and a resend after 60 seconds; it is stored only as an HMAC keyed by
+`AUTH_CODE_SECRET` in `authCodes`, with fixed-window counters in `authRateLimits` and one
+`authAudit` row per call that passes the input checks (hashes only). The reset request answers
+the same whether or not the account exists and sends through `mailQueue`; the verification send
+is inline. Errors carry `details.reason` for the client. The per-IP limits are secondary to App
+Check. Verification and reset each have their own cap of 2,000 sends a day, which a caller who
+gets past App Check can use up for that flow only. The three reset callables also consume the App
+Check token and refuse a reused one with reason `app-check`, so the client calls them with
+limited-use tokens.
 
-`AGG_INCREMENTAL` (`on` or `off`, default `off`) switches the two aggregate triggers from the
-full recompute to a per-user ledger in the private `users/{uid}/aggState/v1`, which costs about
-4 reads per event instead of about 111. With the switch `off`, `AGG_SHADOW_PERCENT` (0 to 100,
-default 0) also runs that share of users through the ledger without publishing and logs
-`aggregate_shadow_mismatch` when its payload differs; both are set in `functions/.env`
-(see `functions/.env.example`).
+### Aggregates
+
+`AGG_INCREMENTAL=on` switches the two aggregate triggers from the full recompute to a per-user
+ledger in the private `users/{uid}/aggState/v1`, which costs about 4 reads per event instead of
+about 111. While it is `off`, `AGG_SHADOW_PERCENT` (0 to 100) also runs that share of users
+through the ledger without publishing and logs `aggregate_shadow_mismatch` when its payload
+differs.
 
 The stats document (`groups/{gid}/aggregates/{uid}` for each of the user's groups and
 `users/{uid}/aggregates/statistics`) holds the profile fields, `totals` (today, the week since
@@ -195,77 +520,58 @@ days ending today). A course is visible when it exists and is neither `deleted` 
 `hiddenFromLeaderboard`; days are the owner's local days by session start. A reader treats a
 missing document or a missing `courseDaily` as empty and filters `courseDaily` by date itself.
 At 30 courses studied every day the breakdown is about 70 KB; the stats document stays under
-4 KB. Both are written in the same transaction; the ledger path writes each one only when its
-own hash changes, so a rename rewrites only the breakdown.
+4 KB. Both are written in the same transaction; the ledger path writes each one only when its own
+hash changes, so a rename rewrites only the breakdown.
 
-Rollout and rollback of the course breakdown: the state stays at version 1 and gains optional
-`labels` (the visible courses' names and colours) and `breakdownHash`. A state without them
-costs one read per course on its next event, not a full rebuild, and the stats hash keeps its
-old form, so the group documents are not rewritten. During a rollout an old instance rewrites
-the state without these fields and the next new instance reads the courses again, so deploy
+A full rebuild, which happens on a timezone change or after 7 days, reads the memberships, the
+profile, every course and every session of the 35-day window: about 111 documents for a user with
+a few courses and three sessions a day.
+
+Rollout and rollback of the course breakdown: the state stays at version 1 and has optional
+`labels` (the visible courses' names and colours) and `breakdownHash`. A state without them costs
+one read per course on its next event, not a full rebuild, and the stats hash keeps its old
+form, so the group documents are not rewritten. During a rollout an old instance rewrites the
+state without these fields and the next new instance reads the courses again, so deploy
 `onStudySessionWrite` and `onCourseWrite` together. After a rollback the old code leaves every
 `courseBreakdown` document frozen; delete them at once by iterating the `users` documents and
 deleting `users/{uid}/aggregates/courseBreakdown` directly, so readers fall back to the empty
-case and a course hidden after the rollback does not stay visible to co-members. A full rebuild,
-which happens on a timezone change or after 7 days, reads the memberships, the profile, every
-course and every session of the 35-day window: about 111 documents for a user with a few
-courses and three sessions a day.
+case and a course hidden after the rollback does not stay visible to co-members.
 
-Account deletion: the client re-authenticates with the password, then `deleteAccountCallable`
-disables the Auth user, revokes its refresh tokens and creates `deletedUsers/{uid}` (`pending`,
-expires after 30 days). `onUserDeletionRequested` runs `purgeUser`: memberships and owned
-groups, `users/{uid}` and its subtree, nudges, `email_index`, `authCodes`, `publicProfiles`,
-`groupIndex`, the Auth user, then `accountEvents/deleted_{uid}` for module backends, and marks
-the marker `done`. Every step is idempotent; a second call while `pending` sets
-`retryRequestedAt` and runs the purge again. Triggers never re-create a user's documents: they
-`update` and stop on a missing document. `sweepDeletedUsers` deletes, once more, the subtree
-and mirrors of users purged more than 2 hours earlier, because another device's ID token stays
-valid for up to an hour. Until the purge finishes the same email cannot sign up again.
-`DELETE_REQUIRES_RECENT_AUTH=on` in `functions/.env` makes the callable require a sign-in from
-the last 5 minutes; it stays `off` while older app versions cannot re-authenticate.
+### Account deletion
 
-News (`functions/src/feed/`): the callables require `numer:editor` in both the caller's token
-and their current claims, and write `announcements/{id}`, the source of truth: `title` (EN,
-optional RU and KK, at most 100 characters each), optional `body` (400 each), `pinned`,
-optional `link` (`https`, ASCII, at most 300 characters) and `expiresAt` (at most 365 days ahead), `publishedAt`,
-`authorUid` and `retracted`. Without the app, `npm run feed:publish -- --file <json>` or
-`-- --retract <id>`, with an optional `--dry-run`, does the same in `functions/` (needs
-`GOOGLE_APPLICATION_CREDENTIALS`).
-
-The composer writes the one document clients read, `feed/current` (`items`, `composedAt`,
-`eventsOk`): at most 30 items, the newest two pinned announcements first, then newest first by
-`publishedAt`. Retracted and expired announcements are left out, and an expired one leaves on
-the next run. The items stay within 96 KB of JSON: past that, the oldest unpinned ones are
-left out. Events come from the Events backend's public list at `FEED_EVENTS_URL` in
-`functions/.env.<project id>`, a URL up to and including `/api/events`; empty means
-announcements only. Ended and past events are left out, as are events with a title or location
-over 100 characters or a token that is not 1 to 64 letters, digits, `_` or `-`. An event's
-`publishedAt` is when the composer first saw it, kept in the server-only `feedState/events`
-until the event starts (at most 300 events). If the list cannot be read, the previous events
-stay and `eventsOk` is `false`. The composer reads and writes in one transaction, and a run
-whose fetch is older than the stored one leaves the events as they are. `composeFeedScheduled` creates one Cloud Scheduler job on deploy, the
-third besides those of `sweepDeletedUsers` and `retryAccountEvents`.
-
-The app (`lib/features/news/`) reads `feed/current` from the server only, keeps the items in
-the order written and caches them in `SharedPreferences` (`news_feed_v1`). It reads when
-Home opens and the cache is at least 30 minutes old, and on a pull to refresh or the refresh
-and retry buttons.
+The client re-authenticates with the password, then `deleteAccountCallable` disables the Auth
+user, revokes its refresh tokens and creates `deletedUsers/{uid}` (`pending`, expires after
+30 days). `onUserDeletionRequested` runs `purgeUser`: memberships and owned groups,
+`users/{uid}` and its subtree, nudges, `email_index`, `authCodes`, `publicProfiles`,
+`groupIndex`, the Auth user, then `accountEvents/deleted_{uid}` for module backends, and marks the
+marker `done`. Every step is idempotent; a second call while `pending` sets `retryRequestedAt`
+and runs the purge again. Triggers never re-create a user's documents: they `update` and stop on a
+missing document. `sweepDeletedUsers` deletes, once more, the subtree and mirrors of users purged
+more than 2 hours earlier, because another device's ID token stays valid for up to an hour. Until
+the purge finishes the same email cannot sign up again.
 
 AI course analysis is paused: its callable has been removed and the app shows a coming-soon
 screen.
 
-## Backends
+## Module backends
 
-Campus modules run as separate backends, each in its own repository, which describes it in
-detail. No database is shared between them or with NUmer: each module that stores data keeps
-its own.
+Each campus module runs as a separate backend in its own repository, which describes it in
+detail. No database is shared between them or with NUmer. Each answers a health check on
+`/health/ready`. The app reaches one at the `baseUrl` of its flag.
 
-| Backend | Purpose | Storage | Repository | Health path |
-|---------|---------|---------|------------|-------------|
-| Gradus | courses, grades and GPA | none, the service is stateless | [Gradus](https://github.com/anxchywl/Gradus) | `/health/ready` |
-| Clavis | piano room booking | SQLite | [Clavis](https://github.com/anxchywl/Clavis) | `/health/ready` |
-| EventsBot | campus events and their moderation | PostgreSQL, with Redis for sessions and caches | [EventsBot](https://github.com/anxchywl/EventsBot) | `/health/ready` |
-| Muto | student marketplace | PostgreSQL and S3-compatible object storage | [Muto](https://github.com/anxchywl/Muto) | `/health/ready` |
+| Module (flag) | Backend repository | Identity mode | Roles claim | Account events handler, under its `backend/` | What it stores |
+|---------------|--------------------|---------------|-------------|----------------------------------------------|----------------|
+| GPA (`gradus`) | [Gradus](https://github.com/anxchywl/Gradus) | `AUTH_ADAPTER=firebase`, `FIREBASE_PROJECT_ID` | `gradus:operator` | none | nothing, the service is stateless; grades are NUmer data |
+| Events (`events`) | [EventsBot](https://github.com/anxchywl/EventsBot) | `FIREBASE_AUTH_ENABLED=true`, `FIREBASE_PROJECT_ID` | `events:admin` | `app/web/routers/account_events.py` | PostgreSQL (users, events and moderation), Redis for sessions and caches |
+| Marketplace (`muto`) | [Muto](https://github.com/anxchywl/Muto) | `AUTH_ADAPTER=firebase`, `FIREBASE_PROJECT_ID` | `muto:admin` | `app/api/account_events.py` | PostgreSQL and S3-compatible object storage for images |
+| Piano room (`clavis`) | [Clavis](https://github.com/anxchywl/Clavis) | `AUTH_ADAPTER=firebase`, `FIREBASE_PROJECT_ID` | `clavis:operator` | `app/api/account_events.py` | SQLite (bookings, booking requests, weekly limits) |
+
+- A backend with an account events handler reads its secret from `ACCOUNT_EVENTS_SECRET`.
+- Muto filters listing text with `LISTING_BLOCKED_WORDS`; while it is empty nothing is filtered.
+  Its production configuration also requires the object storage settings.
+- Gradus is optional for GPA: without a base URL grades work and syllabus import is not offered.
+  An imported file is read by a third-party model through the backend
+  ([what users see](PRODUCT.md#gpa--gradus)).
 
 ## Identity
 
@@ -279,8 +585,8 @@ itself with `numer_identity` (`backend/numer_identity/`), which checks:
 - no tenant, and a sign-in provider other than `anonymous` or `custom`
 - a verified email address, unless the backend turns that check off
 
-The full table, the error codes and the key caching are in its
-[README](../backend/numer_identity/README.md).
+It holds no Firebase service account. The full table, the error codes and the key caching are in
+its [README](../backend/numer_identity/README.md).
 
 A backend installs the library as a git dependency with that subdirectory, pinned to a tag
 `identity-v<version>`, so its image build needs `git`
@@ -289,11 +595,14 @@ A backend installs the library as a git dependency with that subdirectory, pinne
 The project id is backend configuration. The staging project has its own, so its tokens carry a
 different issuer and audience, and a backend accepts the tokens of one project only.
 
+In the app, modules get tokens only from `ModuleSession` (`lib/core/identity/`), bound to the
+account the module opened for.
+
 ## Roles
 
-Module roles live only in the `numer_roles` custom claim of the ID token, a list of strings.
-The allowed values are defined in [roles.ts](../functions/src/roles/roles.ts), and any other
-value grants nothing:
+Module roles live only in the `numer_roles` custom claim of the ID token, a list of strings. The
+allowed values are defined in [roles.ts](../functions/src/roles/roles.ts), and any other value
+grants nothing:
 
 | Role | Grants |
 |------|--------|
@@ -304,19 +613,24 @@ value grants nothing:
 | `numer:admin` | assigning roles |
 | `numer:editor` | publishing and retracting news announcements |
 
-The first administrator is created locally with
-`npm run roles:set -- --uid <uid> --roles <comma list> [--dry-run]` in `functions/` (needs
-`GOOGLE_APPLICATION_CREDENTIALS`). Afterwards administrators call `setUserRoles`, which
-requires `numer:admin` in both the caller's token and their current claims, and refuses to
-remove the caller's own `numer:admin`.
+The first administrator is created locally (owner command, needs
+`GOOGLE_APPLICATION_CREDENTIALS`):
+
+```bash
+(cd functions && npm run roles:set -- --uid <uid> --roles <comma list> --dry-run)
+```
+
+Without `--dry-run` it writes. Afterwards administrators call `setUserRoles`, which requires
+`numer:admin` in both the caller's token and their current claims, and refuses to remove the
+caller's own `numer:admin`.
 
 A change reaches a client on its next token refresh. Removing a role also revokes the user's
 refresh tokens, but an ID token issued earlier keeps the role for up to 1 hour in a module
 backend that gives `numer_identity` no `revocation_check`.
 
-`setUserRoles` logs each call to `roleAudit`, which clients cannot access. The entry is
-written after the claims change, so a failed write leaves that change unlogged, and the
-script writes no entry.
+`setUserRoles` logs each call to `roleAudit`, which clients cannot access. The entry is written
+after the claims change, so a failed write leaves that change unlogged, and the script writes no
+entry.
 
 ## Account events
 
@@ -325,195 +639,198 @@ A deleted NUmer account must be deleted in every module backend too
 (`{type, issuer, subject, occurredAt, status, nextAttemptAt}`), and the functions deliver it to
 each target. The scheduled run also takes `pending` events that have no `nextAttemptAt`.
 
-- Targets: `ACCOUNT_EVENT_TARGETS` in the git-ignored `functions/.env.<project id>`, a JSON
-  list of `{"module": ..., "url": ...}` with `module` one of `clavis`, `events` or `muto` and
-  an `https` URL (`http` to `127.0.0.1` or `localhost` in the emulator only). An invalid value
-  fails the deploy.
-- Secrets: `ACCOUNT_EVENTS_SECRET_<MODULE>`, one per module. The two functions declare only the
-  secrets of listed modules, so create a module's secret before listing it, then deploy
-  functions. A deploy fails while a declared secret is missing.
-- Request: `POST <url>` with `{"id", "type", "issuer", "subject", "occurredAt"}` (ISO 8601)
-  and the header `X-Numer-Signature: t=<unix seconds>,v1=<hex>`, where the hex is
-  `HMAC-SHA256(secret, "<t>.<raw body>")` and `t` is the time of that attempt. `type` is `account.deleted`; `account.disabled` is
-  defined but not sent yet.
+- Targets: `ACCOUNT_EVENT_TARGETS` in the git-ignored `functions/.env.<project id>`, a JSON list
+  of `{"module": ..., "url": ...}` with `module` one of `clavis`, `events` or `muto` and an
+  `https` URL (`http` to `127.0.0.1` or `localhost` in the emulator only). The URL is the
+  module's `/internal/v1/account-events`. An invalid value fails the deploy.
+- Secrets: `ACCOUNT_EVENTS_SECRET_<MODULE>`, one per module, with the same value in the module's
+  `ACCOUNT_EVENTS_SECRET`. The two functions declare only the secrets of listed modules, so
+  create a module's secret before listing it, then deploy functions. A deploy fails while a
+  declared secret is missing.
+- Request: `POST <url>` with `{"id", "type", "issuer", "subject", "occurredAt"}` (ISO 8601) and
+  the header `X-Numer-Signature: t=<unix seconds>,v1=<hex>`, where the hex is
+  `HMAC-SHA256(secret, "<t>.<raw body>")` and `t` is the time of that attempt. `type` is
+  `account.deleted`; `account.disabled` is defined but not sent yet.
 - Any 2xx answer within 10 seconds is success. A redirect is not followed and counts as a
   failure.
-- Retries wait 15 minutes, 30 minutes, 1 hour, 2 hours, 4 hours, then 6 hours, rounded up to
-  the 15 minute schedule. At the first failed attempt 72 hours or more after `occurredAt` the
-  target and the event become `failed` and `account_event_delivery_failed` is logged once
-  per target. A failed event is not retried.
-- Progress is kept per module under `deliveries.<module>`. An event processed while no target
-  is listed becomes `unrouted` and `account_event_unrouted` is logged. It is kept but never sent
+- Retries wait 15 minutes, 30 minutes, 1 hour, 2 hours, 4 hours, then 6 hours, rounded up to the
+  15 minute schedule. At the first failed attempt 72 hours or more after `occurredAt` the target
+  and the event become `failed` and `account_event_delivery_failed` is logged once per target. A
+  failed event is not retried.
+- Progress is kept per module under `deliveries.<module>`. An event processed while no target is
+  listed becomes `unrouted` and `account_event_unrouted` is logged. It is kept but never sent
   automatically, so list a module before it stores user data. An event already `delivered` to
   other modules is not sent to a module added later.
 
-A module handler must verify the signature over the raw body with
+A module handler verifies the signature over the raw body with
 [`numer_identity.verify_account_event`](../backend/numer_identity/README.md#account-events)
-(5 minute tolerance), treat `id` as an idempotency key,
-answer 2xx for an event it has already processed, and for that `issuer` and `subject` delete
-the data on `account.deleted` and only block access on `account.disabled`.
+(5 minute tolerance), treats `id` as an idempotency key, answers 2xx for an event it has already
+processed, and for that `issuer` and `subject` deletes the data on `account.deleted` and only
+blocks access on `account.disabled`.
 
-## Operations
+## Feed
 
-Scripts in `infra/` that the owner runs on the module host.
+News (`functions/src/feed/`): the callables require `numer:editor` in both the caller's token and
+their current claims, and write `announcements/{id}`, the source of truth: `title` (EN, optional
+RU and KK, at most 100 characters each), optional `body` (400 each), `pinned`, optional `link`
+(`https`, ASCII, at most 300 characters) and `expiresAt` (at most 365 days ahead),
+`publishedAt`, `authorUid` and `retracted`.
 
-- **Restore test**: `infra/backup/restore-test.sh` restores the newest backup of a module into
-  a throwaway container and logs the result ([README](../infra/backup/README.md)).
-- **Monitor**: `infra/monitor/` checks the module APIs, backup age and the restore-test log,
-  posts alerts to a webhook and pings an outside heartbeat
-  ([README](../infra/monitor/README.md)).
-- **Deletion drill**: `infra/deletion-drill/` and `functions/scripts/deletion_drill.js` check,
-  read-only, that a deleted account is gone from Firebase and the module databases
-  ([README](../infra/deletion-drill/README.md)).
-- **Host scripts**: `infra/host/` audits the host and applies one hardening step at a time
-  ([runbook](../infra/RUNBOOK.md)).
-
-## Environments
-
-`APP_ENV` (`production` by default, or `staging`) picks the Dart Firebase options. On Android the
-native config file also initialises the default app, so it must be switched together with
-`APP_ENV`: a mismatch fails Firebase initialisation.
-
-| Environment | Run the app | Deploy functions and rules | Config files (git-ignored) |
-|-------------|-------------|----------------------------|----------------------------|
-| Emulator | `./scripts/use_firebase_env.sh staging`, then `flutter run --dart-define-from-file=env/staging.json --dart-define=USE_FIRESTORE_EMULATOR=true` | nothing to deploy, the emulators read the working tree | `functions/.secret.local`, `functions/.env.local` and the staging files |
-| Staging | `./scripts/use_firebase_env.sh staging`, then `flutter run --dart-define-from-file=env/staging.json` | `./scripts/deploy_staging.sh` (`DRY_RUN=1` prints the command) | `env/staging.json`, `functions/.env.<staging id>`, `*.staging.*` native files |
-| Production | `./scripts/use_firebase_env.sh production`, then `flutter run` with `--dart-define` for `FIREBASE_ANDROID_API_KEY` and `FIREBASE_IOS_API_KEY` | by the owner, by hand: `firebase deploy --project default` | `functions/.env.numer-60744`, `*.production.*` native files |
-
-- The native files live beside the ones the build reads:
-  `android/app/google-services.<env>.json` and `ios/Runner/GoogleService-Info.<env>.plist`. The
-  script copies both over `google-services.json` and `GoogleService-Info.plist`. A production
-  file with no saved copy is saved first, and the script refuses to switch when the active and
-  saved production files differ.
-- Create `env/staging.json` from `env/staging.example.json`. The values come from
-  `firebase apps:sdkconfig` for the staging apps; the storage bucket and the API keys must equal
-  those in the native files. A staging build refuses the production project id.
-- Before the first staging deploy, set the `MAIL_API_KEY` and `AUTH_CODE_SECRET` secrets in that
-  project. The deploy script refuses a missing alias, the production id and a missing env file.
-- Staging normally runs in debug. A staging release build needs App Check registered for the
-  staging apps.
-
-### Emulators
+Without the app, an editor script does the same (owner commands, need
+`GOOGLE_APPLICATION_CREDENTIALS`; `--dry-run` is optional):
 
 ```bash
-cp functions/.secret.local.example functions/.secret.local
+(cd functions && npm run feed:publish -- --file <json> --dry-run)
 ```
 
 ```bash
-./scripts/start_emulators.sh
+(cd functions && npm run feed:publish -- --retract <id> --dry-run)
 ```
 
-- The copy is made once. Without `functions/.secret.local` the Functions emulator reads the
-  declared secrets from the project's Secret Manager, so a bare `firebase emulators:start`, which
-  runs as the production project, would load production secrets and send real mail. Always use the
-  script (`npm start` in `functions/` runs it): it runs under the staging project id and refuses
-  to start until every secret in the example file is set.
-- For the email code flows, put `MAIL_PROVIDER=console` and `AUTH_ENFORCE_APPCHECK=off` in the
-  git-ignored `functions/.env.local`. No mail is sent; the log shows only the subject, so the code
-  itself cannot be read there.
-- `USE_FIRESTORE_EMULATOR=true` points Auth (9099), Firestore (8080) and Functions (5001) at
-  `localhost` and skips App Check. Other Firebase services, such as Cloud Messaging, still reach
-  the project in the app's options.
-- Run the app with the staging defines: with production options its project id differs from the
-  emulators' and its function calls do not reach them.
-- A release build with `APP_ENV=production` refuses to start with the switch on.
-- On Android the Firebase plugins replace `localhost` with `10.0.2.2`, which reaches the host
-  from an Android emulator only. Because of that, `adb reverse tcp:8080 tcp:8080` (and the same
-  for 5001 and 9099) does not connect a physical Android device.
+The composer writes the one document clients read, `feed/current` (`items`, `composedAt`,
+`eventsOk`): at most 30 items, the newest two pinned announcements first, then newest first by
+`publishedAt`. Retracted and expired announcements are left out, and an expired one leaves on the
+next run. The items stay within 96 KB of JSON: past that, the oldest unpinned ones are left out.
 
-## Native platforms
+Events come from the Events backend's public list at `FEED_EVENTS_URL`, a URL up to and including
+`/api/events`; empty means announcements only. Ended and past events are left out, as are events
+with a title or location over 100 characters or a token that is not 1 to 64 letters, digits, `_`
+or `-`. An event's `publishedAt` is when the composer first saw it, kept in the server-only
+`feedState/events` until the event starts (at most 300 events). If the list cannot be read, the
+previous events stay and `eventsOk` is `false`. The composer reads and writes in one transaction,
+and a run whose fetch is older than the stored one leaves the events as they are.
 
-- **iOS** (`ios/`) — includes the **Session Live Activity** widget extension
-  (`ios/SessionLiveActivityExtension/`) and shared attributes (`ios/Shared/`), logically owned
-  by the `sessions` feature.
-- **Android** (`android/`) — adaptive launcher icons; `minSdk` follows
-  `flutter.minSdkVersion`.
-- **macOS** (`macos/`).
+The app (`lib/features/news/`) reads `feed/current` from the server only, keeps the items in the
+order written and caches them in `SharedPreferences` (`news_feed_v1`). It reads when Home opens
+and the cache is at least 30 minutes old, and on a pull to refresh or the refresh and retry
+buttons.
 
-Native project files (`Podfile`, `*.xcodeproj/xcworkspace`, Gradle, `google-services.json`,
-`GoogleService-Info.plist`) are tool-owned — do not restructure them.
+## Flags and base URLs
+
+### Remote flags and minimum build
+
+`config/app` is edited only in the console or with the Admin SDK:
+
+```text
+minSupportedBuild: int
+modules: { <id>: { enabled: bool, rollout: 0..100, allow: [uid], minBuild: int, baseUrl: string } }
+```
+
+A module is visible when `enabled`, the app build is at least `minBuild`, and the uid is in
+`allow` or its stable hash modulo 100 is below `rollout`. A missing document or field turns
+modules off, and a module entry with a field of the wrong type is ignored. A build below
+`minSupportedBuild` shows only the update-required screen. This binds only versions that contain
+the check. The gated features are the `gradus`, `clavis`, `events` and `muto` modules.
+
+`baseUrl` is optional, the `https` address of a module backend. Any other value counts as absent
+and the entry is kept; so does an address with user info, a query or a fragment. `gradus` without
+one works and offers no syllabus import. `clavis`, `events` and `muto` stay hidden without one.
+Staging and production each set their own.
+
+Open a flag in steps: `allow` with the owner's uid, then `rollout` 10, 50 and 100. A module that
+stores user data is listed in [account events](#account-events) first.
+
+`AppConfigService` (`lib/core/config/`) starts from the copy cached on the device and never delays
+startup. It reads the document from the server when a user is signed in at launch, on sign-in
+and on resume, at most once in 6 hours after a successful read. While the update-required screen
+is shown it reads again on every resume and every 60 seconds while the app is visible, without
+that limit, and the screen closes as soon as the build is allowed.
+
+## Notifications
+
+| Notification | Sent by | Opens |
+|--------------|---------|-------|
+| Study session and goals | local, `lib/core/notifications/` | Study |
+| Group nudge | push from `sendNudge` | Groups |
+| Piano booking reminder | local, `lib/features/clavis/` | `/module/clavis` |
+| Event reminder | local, `lib/features/events/` | `/module/events` with `eventToken` |
+
+The user's switches are described in [PRODUCT.md](PRODUCT.md#notifications).
 
 ### Notification taps
 
 A notification names its screen as `{"route": "/...", "args": {"<key>": "<string>"}}`, `args`
 being optional. A local notification carries that JSON as its payload. A push carries `route`
-and, when there are arguments, `args` (the object as a string) in `data`; `sendNudge` sends
-both. `uid` in `args` names the account the notification is for (nudges, piano and event
-reminders): with another account signed in the tap opens Home. The routes are `/tab/<home, habits, study, groups, campus>` and `/module/<id>`;
-`/module/events` takes `eventToken`. Any other payload only opens the app.
+and, when there are arguments, `args` (the object as a string) in `data`; `sendNudge` sends both.
+`uid` in `args` names the account the notification is for (nudges, piano and event reminders):
+with another account signed in the tap opens Home. The routes are
+`/tab/<home, habits, study, groups, campus>` and `/module/<id>`; `/module/events` takes
+`eventToken`. Any other payload only opens the app.
 
-`NotificationTaps` (`lib/core/notifications/`) keeps the latest tap until the shell is mounted
-and no profile prompt or reflection sheet is open, then
-`lib/app/shell/notification_routing.dart` opens it. Every account change drops it, except the
-session restore at launch. A module
-that is not visible opens its section's tab. Only `Notifs.init` initialises the local
-notifications plugin, a second call would replace the tap callback. On iOS `AppDelegate` is
-the notification center delegate, so taps reach both notification plugins.
+`NotificationTaps` (`lib/core/notifications/`) keeps the latest tap until the shell is mounted and
+no profile prompt or reflection sheet is open, then `lib/app/shell/notification_routing.dart`
+opens it. Every account change drops it, except the session restore at launch. A module that is
+not visible opens its section's tab. Only `Notifs.init` initialises the local notifications
+plugin, a second call would replace the tap callback. On iOS `AppDelegate` is the notification
+center delegate, so taps reach both notification plugins.
 
-## Localization
+## Operations
 
-`flutter gen-l10n` (config in `l10n.yaml`) generates `lib/l10n/app_localizations*.dart` from
-ARB files `app_en.arb` (template), `app_ru.arb`, `app_kk.arb`. Retrieve strings via
-`AppLocalizations.of(context)`. Generated Dart is not hand-edited.
+Scripts in `infra/` that the owner runs. Each README owns the details, arguments and install
+steps.
 
-## Build, run, deploy
+| Operation | Where | What it does |
+|-----------|-------|--------------|
+| Backups | each module repository | the module's own backup job; NUmer only tests them |
+| Restore test | `infra/backup/` ([README](../infra/backup/README.md)) | proves that module backups restore; see its README |
+| Monitor | `infra/monitor/` ([README](../infra/monitor/README.md)) | checks the module APIs, backup age and the restore-test log, posts alerts to a webhook and pings an outside heartbeat |
+| Host hardening | `infra/host/` ([runbook](../infra/RUNBOOK.md)) | audits the host and applies one hardening step at a time |
+| Deletion drill | `infra/deletion-drill/` ([README](../infra/deletion-drill/README.md)) | read-only checks that a deleted account is gone from Firebase and the module databases |
+
+The Firebase half of the deletion drill (owner command):
 
 ```bash
-# setup
-flutter pub get
-(cd functions && npm install)
-
-# run the app (simulator/emulator running)
-flutter run
-
-# quality gates, the script header lists what it does not run
-./scripts/verify.sh
-
-# release builds
-flutter build ios
-flutter build appbundle
-flutter build macos
-
-# Cloud Functions: unit tests, then rules and emulator tests (needs Java 21)
-(cd functions && npm test)
-(cd functions && npm run test:emulator)
+(cd functions && node scripts/deletion_drill.js --uid <uid>)
 ```
 
-Emulators and deploys are covered in [Environments](#environments).
+Standing duties: read the monitor's alerts (a restore test older than 8 days is one), and restore
+one backup from the offsite copy each month.
 
-For Marketplace releases, follow [App review](APP_REVIEW.md) before widening access.
+## Native platforms
 
-### CI
-- `.github/workflows/ci.yml` runs on pull requests and pushes to `main`: `./scripts/verify.sh`
-  and the `numer_ui` checks, the functions emulator tests, and shellcheck with the host, backup,
-  monitor and deletion drill script tests. The `size` job uses a debug-signed arm64 release APK
-  with a placeholder Firebase config to enforce the [download size budget](PERFORMANCE.md#budgets).
-- `.github/workflows/identity.yml` runs `backend/numer_identity/scripts/verify.sh` (ruff,
-  mypy strict, pytest with a 95% coverage floor) on Python 3.12 when a pull request or a
-  push to `main` touches `backend/numer_identity/**`.
+- **iOS** (`ios/`): includes the Session Live Activity widget extension
+  (`ios/SessionLiveActivityExtension/`) and shared attributes (`ios/Shared/`), owned by the
+  `sessions` feature.
+- **Android** (`android/`): adaptive launcher icons, Java 17 with core library desugaring;
+  `minSdk` follows `flutter.minSdkVersion`.
+- **macOS** (`macos/`): uses the iOS Firebase options.
 
-### Secrets & config
-- Platform Firebase config files (`google-services.json`, `GoogleService-Info.plist`) live in
-  their platform dirs and are git-ignored.
-- `MAIL_API_KEY` is a Secret Manager secret bound to `onMailQueued`; it must exist in a
-  project before functions are deployed there.
-- `MAIL_FROM` and `MAIL_PROVIDER` (`resend`, or `console` outside production) come from a
-  git-ignored `functions/.env.<project id>`; `functions/.env.example` lists them.
-- Send a test email with `(cd functions && npm run build && npm run mail:test -- --to
-  <address> --template verify --locale en)`, with the three variables in the environment.
+Web, Windows and Linux have no Firebase options and are not supported. Native project files
+(`Podfile`, the Xcode projects, Gradle files and the Firebase config files) are tool-owned; do not
+restructure them.
+
+## Localization tooling
+
+`flutter gen-l10n` (configured in `l10n.yaml`) generates `lib/l10n/app_localizations*.dart` from
+`lib/l10n/app_en.arb` (template), `lib/l10n/app_ru.arb` and `lib/l10n/app_kk.arb`. Read strings
+through `AppLocalizations.of(context)`; the generated Dart is not edited.
+
+```bash
+flutter gen-l10n
+```
+
+Key parity and copy rules, both part of `verify.sh`:
+
+```bash
+dart run scripts/check_arb.dart
+```
+
+```bash
+./scripts/check_copy.sh
+```
 
 ## Key files
-- App shell: `lib/app/` (startup `bootstrap.dart`, root widget `numer_app.dart`, tabs
-  `shell/shell_tabs.dart`)
-- Design tokens and components: `packages/numer_ui/` ([DESIGN.md](DESIGN.md))
+
+- App shell: `lib/app/` (startup `lib/app/bootstrap.dart`, root widget `lib/app/numer_app.dart`,
+  tabs `lib/app/shell/shell_tabs.dart`)
 - App state: `lib/app/app_state.dart`
-- Local storage / sync: `lib/core/data/storage.dart`, `lib/core/data/sync_service.dart`
+- Local storage and sync: `lib/core/data/storage.dart`, `lib/core/data/sync_service.dart`
 - Remote flags: `lib/core/config/`
-- Upcoming items (device-local, cleared on sign-out and account deletion):
-  `lib/core/upcoming/`
 - Module registry and session contract: `lib/app/modules/`, `lib/core/modules/`,
   `lib/core/identity/`
-- Crash reporting: `lib/core/observability/`
-- Performance budgets and measuring scripts: [PERFORMANCE.md](PERFORMANCE.md)
+- Upcoming items (device-local, cleared on sign-out and account deletion): `lib/core/upcoming/`
 - Notifications: `lib/core/notifications/`
+- Crash reporting: `lib/core/observability/`
+- Design tokens and components: `packages/numer_ui/` ([DESIGN.md](DESIGN.md))
 - Backend: `functions/src/`, `firestore/firestore.rules`, `firebase.json`
+- Performance budgets and measuring scripts: [PERFORMANCE.md](PERFORMANCE.md)
