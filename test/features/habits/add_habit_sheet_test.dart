@@ -165,6 +165,15 @@ void main() {
     expect(find.byType(AddHabitSheet), findsNothing);
   });
 
+  testWidgets('a name keeps ordinary punctuation', (tester) async {
+    final habits = await _openSheet(tester);
+    await _nameAndContinue(tester, '8:00 Gym & swim, C++ (1/2)!\u{1F3CA}');
+    await _tap(tester, find.byTooltip('Next'));
+    await _tap(tester, find.byTooltip('Next'));
+    await _tap(tester, find.text('Create habit'));
+    expect(habits.created.single.$2.name, '8:00 Gym & swim, C++ (1/2)!');
+  });
+
   testWidgets('a chosen type brings its own fields', (tester) async {
     await _openSheet(tester);
     await _nameAndContinue(tester, 'Water');
