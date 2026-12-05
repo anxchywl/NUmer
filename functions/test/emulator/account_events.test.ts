@@ -7,6 +7,10 @@ import { deliverPending, EventTarget, ModuleName, retryDueEvents } from '../../s
 import { signEvent } from '../../src/account/event_signature';
 import { purgeUser } from '../../src/account/purge_user';
 
+const { requeueFailed } = require('../../scripts/requeue_account_events') as {
+  requeueFailed: (db: unknown, options: { apply?: boolean; id?: string; limit?: number; now?: Date }) => Promise<string[]>;
+};
+
 jest.mock('firebase-functions/v1', () => ({
   ...jest.requireActual('firebase-functions/v1'),
   logger: { error: jest.fn(), warn: jest.fn() },
@@ -245,5 +249,57 @@ describe('account event delivery', () => {
 
     expect((await read()).status).toBe('unrouted');
     expect(warned.mock.calls).toEqual([['account_event_unrouted', { id: 'deleted_user-1' }]]);
+  });
+
+  describe('requeue script', () => {
+    const failedEvent = () =>
+      createEvent(80 * hourMs, {
+        status: 'failed',
+        deliveries: {
+          muto: { status: 'failed', attempts: 9, lastHttpStatus: 500 },
+          clavis: { status: 'delivered', attempts: 1, lastHttpStatus: 200 },
+        },
+      });
+
+    beforeEach(() => jest.spyOn(console, 'log').mockImplementation(() => undefined));
+    afterEach(() => jest.restoreAllMocks());
+
+    it('changes nothing without apply', async () => {
+      await failedEvent();
+
+      await expect(requeueFailed(db, {})).resolves.toEqual(['deleted_user-1']);
+
+      expect((await read()).status).toBe('failed');
+    });
+
+    it('requeues at most the given number of events', async () => {
+      await failedEvent();
+      await events.doc('deleted_user-2').set({ ...(await read()), subject: 'user-2' });
+
+      await requeueFailed(db, { apply: true, limit: 1 });
+
+      const statuses = (await events.get()).docs.map((event) => event.get('status')).sort();
+      expect(statuses).toEqual(['failed', 'pending']);
+    });
+
+    it('sends a requeued event only to the failed module, with a new retry window', async () => {
+      await failedEvent();
+      const now = new Date();
+      await requeueFailed(db, { apply: true, now });
+      const requeued = await read();
+      expect(requeued.status).toBe('pending');
+      expect(requeued.deliveries.muto).toBeUndefined();
+      expect(requeued.deliveries.clavis.status).toBe('delivered');
+      muto.status = 500;
+
+      await retryDueEvents(db, now, [mutoTarget, clavisTarget]);
+
+      expect((await read()).status).toBe('pending');
+      expect(muto.received).toHaveLength(1);
+      expect(clavis.received).toHaveLength(0);
+      muto.status = 200;
+      await retryDueEvents(db, later(16 * minuteMs), [mutoTarget, clavisTarget]);
+      expect((await read()).status).toBe('delivered');
+    });
   });
 });

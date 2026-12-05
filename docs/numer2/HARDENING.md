@@ -23,8 +23,8 @@ Status: ⏳ to do, 🔄 in progress, ✅ merged.
 
 | | Task | Closes | Sev | Size |
 |---|---|---|---|---|
-| 🔄 | H-08 Deletion that cannot get stuck | the sweep re-runs `pending` markers; TTL only once `done`; alert and re-queue for failed account events; purge `invites`, `roleAudit` and the rest or list them in the policy | high | M |
-| 🔄 | H-09 Aggregate integrity | future sessions and days over 86,400 s ignored; `profileName` and time zone offset clamped; memberships read in the transaction; `failurePolicy` on the triggers; no per-event logs | high | M |
+| ✅ | H-08 Deletion that cannot get stuck | the sweep re-runs `pending` markers; TTL only once `done`; alert and re-queue for failed account events; purge `invites`, `roleAudit` and the rest or list them in the policy | high | M |
+| ✅ | H-09 Aggregate integrity | future sessions and days over 86,400 s ignored; `profileName` and time zone offset clamped; memberships read in the transaction; `failurePolicy` on the triggers; no per-event logs | high | M |
 | ⏳ | H-10 Rules batch | sign-in required for public group subcollections; public group joins limited per account per day (H-O3); session `startUtc` and `seconds` bounds; join code format; group name, description and visibility validation; drop unused `stats` and `leaderboard`; rule tests for `secrets`, `invites`, `habits`, `connections` | medium | M |
 | ⏳ | H-11 Callables and tests | client IP from the last proxy hop; sharded global send counter; idempotent announcements; `sendNudge` past 500 tokens; emulator suites isolated by project id and an injected clock | medium | M |
 
@@ -32,7 +32,7 @@ Status: ⏳ to do, 🔄 in progress, ✅ merged.
 
 | | Task | Repo | Closes | Sev | Size |
 |---|---|---|---|---|---|
-| ⏳ | H-12 Deleted users stay deleted | Clavis, Muto, Events | reject a `deleted_<uid>` subject at identity resolution; answer 503 for a deletion from another issuer so it stays queued | high | S each |
+| ✅ | H-12 Deleted users stay deleted | Clavis, Muto, Events | reject a `deleted_<uid>` subject at identity resolution; answer 503 for a deletion from another issuer so it stays queued | high | S each |
 | ⏳ | H-13 Muto images and limits | Muto | image processing off the event loop, a semaphore, about 24 MP; HTTPS-only CORS in production; a listing burst limit; rollback rule; private images retry once after a refresh (D-42) | high | S |
 | ⏳ | H-14 Gradus guards | Gradus | .docx size and ratio guard; `@nu.edu.kz` only; a daily global budget; production refuses the `host` adapter | high | S |
 | ⏳ | H-15 Clavis guards | Clavis | production refuses `host` (config, preflight, example env); `@nu.edu.kz` only; backup before deploy and `user_version` reset on rollback | high | S |

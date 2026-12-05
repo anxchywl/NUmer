@@ -58,6 +58,15 @@ export function pruneLedger(ledger: Ledger, windowStartDay: string): Ledger {
   return next;
 }
 
+// keeps the newest days up to today first, the order in which the legacy read keeps sessions
+export function capLedger(ledger: Ledger, maxEntries: number, todayKey: string): Ledger {
+  const entries = Object.entries(ledger);
+  if (entries.length <= maxEntries) return ledger;
+  const rank = ([id, entry]: [string, LedgerEntry]) => `${entry.d > todayKey ? 0 : 1}${entry.d}${id}`;
+  entries.sort((a, b) => (rank(a) < rank(b) ? 1 : -1));
+  return Object.fromEntries(entries.slice(0, maxEntries));
+}
+
 export function contributionsOf(ledger: Ledger): Contribution[] {
   return Object.entries(ledger).map(([sessionId, entry]) => ({
     sessionId,

@@ -1,5 +1,5 @@
 import { Timestamp } from 'firebase-admin/firestore';
-import { applyToLedger, contributionOf, Ledger, payloadHash, pruneLedger } from '../../src/aggregates/ledger';
+import { applyToLedger, capLedger, contributionOf, Ledger, payloadHash, pruneLedger } from '../../src/aggregates/ledger';
 
 const windowStart = '2026-10-22';
 const session = {
@@ -122,5 +122,29 @@ describe('state size', () => {
     }
     const state = { v: 1, tz: 300, hidden: ['1700000000001'], ledger, rebuiltAt: 1764000000000, payloadHash: 'f'.repeat(64) };
     expect(Buffer.byteLength(JSON.stringify(state))).toBeLessThan(100 * 1024);
+  });
+});
+
+describe('capLedger', () => {
+  const entry = (d: string) => ({ c: 'math', d, s: 60, t: 1 });
+
+  it('keeps the newest days up to today and drops later days first', () => {
+    const ledger: Ledger = {
+      old: entry('2026-11-01'),
+      mid: entry('2026-11-10'),
+      today: entry('2026-11-20'),
+      future: entry('2026-12-01'),
+    };
+
+    expect(Object.keys(capLedger(ledger, 2, '2026-11-20')).sort()).toEqual(['mid', 'today']);
+    expect(capLedger(ledger, 4, '2026-11-20')).toBe(ledger);
+  });
+
+  it('keeps a 2,000-entry state well under the document limit', () => {
+    const ledger: Ledger = {};
+    for (let i = 0; i < 2000; i++) {
+      ledger[`17000000${String(i).padStart(5, '0')}`] = { c: '1700000000001', d: '2026-11-20', s: 3600, t: 1764000000000 };
+    }
+    expect(Buffer.byteLength(JSON.stringify({ ledger }))).toBeLessThan(256 * 1024);
   });
 });
