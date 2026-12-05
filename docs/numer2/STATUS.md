@@ -8,11 +8,11 @@ released (app). Task details are in `PLAN.md`; your own steps are in `USER_ACTIO
 
 Status: ✅ done, 🔄 in progress, ⏳ to do, ➖ dropped
 
-Rule since 2026-11-27: source files stay under 400 lines (`AGENTS.md` "Size"); 33 older files may only shrink.
+Rule since 2026-11-27: source files stay under 400 lines (`AGENTS.md` "Size"); 25 older files may only shrink.
 
 ## Phase 0: Foundation (16 of 16 done)
 
-Fix what is broken or risky in today's app before building on it. Ends in release 1.1.0.
+Fix what is broken or risky in today's app before building on it. Ships in release 2.0.0+33.
 
 | | Task | In plain words |
 |---|---|---|
@@ -35,7 +35,7 @@ Fix what is broken or risky in today's app before building on it. Ends in releas
 
 ## Phase 1: Sign-in rework (8 of 10 done)
 
-Email verification and password reset by 6-digit code in a branded email. Ends in release 1.2.0.
+Email verification and password reset by 6-digit code in a branded email. Ships in release 2.0.0+33.
 
 | | Task | In plain words |
 |---|---|---|
@@ -156,7 +156,7 @@ Four tasks were split when the prompts were written (D-43). O-9 and O-10 are ans
 | ✅ | P6-05d Muto `AGENTS.md` | Align Muto's agent rules with NUmer |
 | ✅ | P6-06 Privacy policy | A draft covering every module and provider (you approve) |
 
-## Hardening (3 of 25)
+## Hardening (5 of 25)
 
 Four audits found what a release must not ship with. The tasks and the five owner decisions (answered 2026-11-28) are in
 [`HARDENING.md`](HARDENING.md); they run before the front-end review round.

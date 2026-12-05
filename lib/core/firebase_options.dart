@@ -1,6 +1,11 @@
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
-    show defaultTargetPlatform, kIsWeb, TargetPlatform;
+    show
+        defaultTargetPlatform,
+        kIsWeb,
+        kReleaseMode,
+        TargetPlatform,
+        visibleForTesting;
 
 enum FirebaseEnv { production, staging }
 
@@ -22,6 +27,18 @@ String stagingProjectIdFrom(String value) {
     );
   }
   return value;
+}
+
+// a release build without its key would ship an app that cannot reach firebase
+FirebaseOptions productionOptionsFrom(
+  String keyName,
+  FirebaseOptions options, {
+  required bool release,
+}) {
+  if (release && options.apiKey.isEmpty) {
+    throw StateError('$keyName is empty, pass it with --dart-define');
+  }
+  return options;
 }
 
 const String _androidApiKey = String.fromEnvironment(
@@ -54,7 +71,11 @@ const String _stagingIosBundleId = String.fromEnvironment(
 );
 
 class DefaultFirebaseOptions {
-  static FirebaseOptions get currentPlatform {
+  static FirebaseOptions get currentPlatform =>
+      platformOptions(release: kReleaseMode);
+
+  @visibleForTesting
+  static FirebaseOptions platformOptions({required bool release}) {
     if (kIsWeb) {
       throw UnsupportedError(
         'DefaultFirebaseOptions have not been configured for web - '
@@ -64,11 +85,22 @@ class DefaultFirebaseOptions {
     final staging = firebaseEnvFrom(appEnv) == FirebaseEnv.staging;
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
-        return staging ? stagingAndroid : android;
+        return staging
+            ? stagingAndroid
+            : productionOptionsFrom(
+                'FIREBASE_ANDROID_API_KEY',
+                android,
+                release: release,
+              );
       case TargetPlatform.iOS:
-        return staging ? stagingIos : ios;
       case TargetPlatform.macOS:
-        return staging ? stagingIos : ios;
+        return staging
+            ? stagingIos
+            : productionOptionsFrom(
+                'FIREBASE_IOS_API_KEY',
+                ios,
+                release: release,
+              );
       case TargetPlatform.windows:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for windows - '

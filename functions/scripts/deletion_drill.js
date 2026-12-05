@@ -122,7 +122,7 @@ function targetOf(variable) {
   return process.env[variable] ? 'emulator' : 'live';
 }
 
-// the project id of a key file or default credential is only certain after a first read
+// read first, so a refused credential fails before any check line
 async function reportTarget(db, uid) {
   await db.collection('deletedUsers').doc(uid).get();
   console.log(
@@ -134,7 +134,10 @@ async function reportTarget(db, uid) {
   const uid = parseUid();
   if (!/^[A-Za-z0-9]{1,128}$/.test(uid)) refuse('The uid is 1 to 128 letters and digits.');
 
-  admin.initializeApp();
+  const projectId = process.env.GCLOUD_PROJECT;
+  if (!projectId) refuse('Set GCLOUD_PROJECT to the target project id.');
+
+  admin.initializeApp({ projectId });
   const db = admin.firestore();
   await reportTarget(db, uid);
   await checkAuthUser(uid);

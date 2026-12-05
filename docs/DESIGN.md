@@ -376,7 +376,7 @@ Section "About"
   Block
     Row  Privacy policy    -> opens the policy
     Row  Contact support   -> opens the mail app to the support address
-    Row  Version           value: "2.0.0 (45)"
+    Row  Version           value: "2.0.0 (33)"
 ```
 
 ---

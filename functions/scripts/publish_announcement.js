@@ -16,6 +16,14 @@ const { parseAnnouncement } = require('../lib/feed/announcement_input');
     console.error('Usage: node scripts/publish_announcement.js (--file <json> | --retract <id>) [--dry-run]');
     process.exit(1);
   }
+  const projectId = process.env.GCLOUD_PROJECT;
+  if (!projectId) {
+    console.error('Set GCLOUD_PROJECT to the target project id.');
+    process.exit(1);
+  }
+  const emulator = process.env.FIRESTORE_EMULATOR_HOST;
+  console.log(emulator ? `target=emulator ${emulator}` : `target=project ${projectId}`);
+
   const input = values.file && parseAnnouncement(JSON.parse(readFileSync(values.file, 'utf8')), Date.now());
   console.log(input ? JSON.stringify(input, null, 2) : `retract: ${values.retract}`);
 
@@ -23,7 +31,7 @@ const { parseAnnouncement } = require('../lib/feed/announcement_input');
     console.log('Dry run, nothing changed.');
     return;
   }
-  admin.initializeApp();
+  admin.initializeApp({ projectId });
   const announcements = admin.firestore().collection('announcements');
   const { FieldValue, Timestamp } = admin.firestore;
   if (!input) {

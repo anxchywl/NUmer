@@ -3,7 +3,7 @@
  *
  * WARNING: Reads all auth users + user docs. Run only when you understand cost.
  *
- * Usage (from functions/): FORCE_BACKFILL=1 node scripts/backfill_email_index.js
+ * Usage (from functions/): GCLOUD_PROJECT=<project id> FORCE_BACKFILL=1 node scripts/backfill_email_index.js
  */
 
 const admin = require('firebase-admin');
@@ -13,7 +13,16 @@ if (!process.env.FORCE_BACKFILL) {
   process.exit(1);
 }
 
-admin.initializeApp();
+const projectId = process.env.GCLOUD_PROJECT;
+if (!projectId) {
+  console.error('Set GCLOUD_PROJECT to the target project id.');
+  process.exit(1);
+}
+
+const emulator = process.env.FIRESTORE_EMULATOR_HOST;
+console.log(emulator ? `target=emulator ${emulator}` : `target=project ${projectId}`);
+
+admin.initializeApp({ projectId });
 const db = admin.firestore();
 const auth = admin.auth();
 
