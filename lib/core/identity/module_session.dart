@@ -17,6 +17,13 @@ class ModuleSession {
 
   Future<String?>? _inFlight;
 
+  static const _terminalCodes = {
+    'user-token-expired',
+    'user-disabled',
+    'user-not-found',
+    'invalid-user-token',
+  };
+
   // firebase switches users before a module is torn down, so its tokens are
   // tied to the account it was opened for
   IdTokenProvider idTokenFor(String accountId) {
@@ -49,8 +56,9 @@ class ModuleSession {
   Future<String?> _refresh() async {
     try {
       return await _idToken(forceRefresh: true);
-    } on FirebaseAuthException {
-      await _signOut();
+    } on FirebaseAuthException catch (e) {
+      // a network or rate limit failure is passing, the account itself is fine
+      if (_terminalCodes.contains(e.code)) await _signOut();
       return null;
     } on SignedOutException {
       await _signOut();
