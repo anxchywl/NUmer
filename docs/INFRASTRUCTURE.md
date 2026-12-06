@@ -485,7 +485,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `users/{userId}/fcmTokens` | owner | push tokens; the document id and its `token` field are the token, which stays only under the user who wrote it last, and sign-out deletes it |
 | `users/{userId}/groupMemberships` | owner reads and creates; owner updates, the group creator only `role` of a member; owner or admin deletes | the user's groups |
 | `users/{userId}/nudgeCooldowns` | owner | nudge cooldowns |
-| `users/{userId}/habits` | owner | habits |
+| `users/{userId}/habits` | owner | habits; `dk` holds the start and end as days, each with the moment in `sd` or `ed` it belongs to, and counts only while that moment is unchanged |
 | `users/{userId}/habits/{habitId}/history` | owner | habit history |
 | `users/{userId}/habit_categories` | owner | habit categories |
 | `users/{userId}/connections` | owner | connections |

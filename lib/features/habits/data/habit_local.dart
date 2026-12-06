@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import 'package:numer_app/core/data/entities.dart';
+import 'package:numer_app/core/data/habit_date_keys.dart';
 import 'package:numer_app/core/data/local_database.dart';
 
 import '../models/habit.dart';
@@ -63,7 +64,6 @@ T _at<T>(List<T> values, int index) =>
 
 Habit habitOf(LocalHabit local) {
   final period = local.frequencyPeriodIndex;
-  final endDateMs = local.endDateMs;
   return Habit(
     id: local.id,
     name: local.name,
@@ -81,10 +81,8 @@ Habit habitOf(LocalHabit local) {
     intervalDays: local.intervalDays,
     frequencyPeriod: period == null ? null : _at(HabitPeriod.values, period),
     frequencyGoal: local.frequencyGoal,
-    startDate: DateTime.fromMillisecondsSinceEpoch(local.startDateMs),
-    endDate: endDateMs == null
-        ? null
-        : DateTime.fromMillisecondsSinceEpoch(endDateMs),
+    startDate: local.startDate,
+    endDate: local.endDate,
     totalCompletions: local.totalCompletions,
     currentStreak: local.currentStreak,
     longestStreak: local.longestStreak,
@@ -127,7 +125,7 @@ LocalHabit newLocalHabit(String uid, Habit habit, int nowMs) => LocalHabit(
   createdAtMs: habit.createdAt.millisecondsSinceEpoch,
   connectedCourseIds: habit.connectedCourseIds,
   rulesJson: encodeHabitRules(habit.previousRules),
-);
+)..setDates(habit.startDate, habit.endDate);
 
 List<Habit> sortedHabits(Iterable<LocalHabit> locals) =>
     locals.map(habitOf).toList()..sort((a, b) {

@@ -38,6 +38,7 @@ Map<String, Object?> _fields(LocalHabit habit) => {
   'fg': habit.frequencyGoal,
   'sd': habit.startDateMs,
   'ed': habit.endDateMs,
+  if (habit.datesJson.isNotEmpty) 'dk': _decodeList(habit.datesJson),
   'st': {
     'tc': habit.totalCompletions,
     'cs': habit.currentStreak,

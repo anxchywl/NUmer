@@ -121,6 +121,8 @@ counts for it.
 - Everything about a habit can be edited later. An edit counts from today, and earlier days keep
   the goal and the schedule they had. When today is already logged, another way to track or
   another frequency starts tomorrow, and the form says so.
+- The start and the end stay the same days in another time zone. A habit made before 2.0.0 gets this
+  with its next edit.
 - No logged day falls outside the start and end dates. A habit that was over and begins again does
   not miss the days between. The streak goes on when days turn into weeks or back.
 - A cycle of work and rest days can no longer be made, one made before keeps running until

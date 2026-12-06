@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/entities.dart';
+import 'package:numer_app/core/data/habit_date_keys.dart';
 import 'package:numer_app/core/data/storage.dart';
 
 import '../models/habit.dart';
@@ -91,8 +92,7 @@ mixin HabitLibrary on HabitCourseSync {
     ..intervalDays = habit.intervalDays
     ..frequencyPeriodIndex = habit.frequencyPeriod?.index
     ..frequencyGoal = habit.frequencyGoal
-    ..startDateMs = habit.startDate.millisecondsSinceEpoch
-    ..endDateMs = habit.endDate?.millisecondsSinceEpoch
+    ..setDates(habit.startDate, habit.endDate)
     ..connectedCourseIds = habit.connectedCourseIds
     ..rulesJson = encodeHabitRules(habit.previousRules);
 

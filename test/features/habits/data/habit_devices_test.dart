@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/storage.dart';
@@ -357,6 +358,72 @@ void main() {
       await sync(phone);
       expect(remote(habit)['deleted'], isTrue);
       expect(await seenOn(phone, habit.id), isNull);
+    });
+  });
+
+  group('the dates of a habit', () {
+    // midnight of that day in a zone five hours further east
+    Timestamp east(DateTime day) =>
+        Timestamp.fromDate(day.startOfDay.subtract(const Duration(hours: 5)));
+
+    Future<Habit> madeInTheEast() async {
+      final habit = await shared(draft('Read', end: day(0)));
+      final (start, end) = (east(day(30)), east(day(0)));
+      server.write('habits/${habit.id}', {
+        'sd': start,
+        'ed': end,
+        'dk': [
+          dateKey(day(30)),
+          start.millisecondsSinceEpoch,
+          dateKey(day(0)),
+          end.millisecondsSinceEpoch,
+        ],
+      });
+      await sync(phone);
+      return (await seenOn(phone, habit.id))!;
+    }
+
+    test('stay the same days further west', () async {
+      final habit = await madeInTheEast();
+      expect(habit.startDate, day(30).startOfDay);
+      expect(habit.endDate, day(0).startOfDay);
+      expect(habit.isScheduledFor(day(0)), isTrue);
+      expect(habit.isScheduledFor(day(-1)), isFalse);
+    });
+
+    test('keep their moments when something else is edited', () async {
+      final habit = await madeInTheEast();
+      await edit(phone, habit, (now) => now.copyWith(name: 'Books'));
+      await sync(phone);
+      expect(remote(habit)['n'], 'Books');
+      expect(remote(habit)['ed'], east(day(0)));
+    });
+
+    test('are sent beside the moments and read on another device', () async {
+      final habit = await shared(draft('Read', end: day(-3)));
+      expect(
+        remote(habit)['dk'],
+        containsAll([dateKey(day(30)), dateKey(day(-3))]),
+      );
+      await edit(phone, habit, (now) => now.copyWith(endDate: day(-5)));
+      await sync(phone);
+      await sync(tablet);
+      expect(remote(habit)['dk'], contains(dateKey(day(-5))));
+      expect(
+        dateKey((await seenOn(tablet, habit.id))!.endDate!),
+        dateKey(day(-5)),
+      );
+    });
+
+    test('follow an older version that changes only the moments', () async {
+      final habit = await madeInTheEast();
+      server.write('habits/${habit.id}', {
+        'ed': Timestamp.fromDate(day(-7).startOfDay),
+      });
+      await sync(phone);
+      final seen = (await seenOn(phone, habit.id))!;
+      expect(seen.endDate, day(-7).startOfDay);
+      expect(seen.startDate, day(30).startOfDay);
     });
   });
 

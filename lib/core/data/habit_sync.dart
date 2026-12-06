@@ -72,6 +72,9 @@ Future<void> applyRemoteHabit(
   final rules = data['ru'];
   final rulesJson = rules is List && rules.isNotEmpty ? jsonEncode(rules) : '';
 
+  final dates = data['dk'];
+  final datesJson = dates is List ? jsonEncode(dates) : '';
+
   if (habit == null) {
     habit = LocalHabit(
       id: id,
@@ -105,6 +108,7 @@ Future<void> applyRemoteHabit(
       createdAtMs: createdAtMs,
       connectedCourseIds: connectedCourseIds,
       rulesJson: rulesJson,
+      datesJson: datesJson,
       resetAtMs: resetAtMs > 0 ? resetAtMs : null,
       dirty: false,
       deleted: data['deleted'] == true,
@@ -154,6 +158,7 @@ Future<void> applyRemoteHabit(
     ..createdAtMs = createdAtMs
     ..connectedCourseIds = connectedCourseIds
     ..rulesJson = rulesJson
+    ..datesJson = datesJson
     ..deleted = data['deleted'] == true
     ..resetAtMs = resetAtMs > 0 ? resetAtMs : habit.resetAtMs
     ..updatedAtMs = updatedAt
