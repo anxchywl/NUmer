@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/grade_entities.dart';
+import 'package:numer_app/core/data/habit_category_entity.dart';
 
 void main() {
   test('every hive adapter keeps its persisted type id', () {
@@ -15,5 +16,6 @@ void main() {
     expect(LocalCourseGradeAdapter().typeId, 18);
     expect(LocalAssignmentAdapter().typeId, 19);
     expect(LocalSemesterAdapter().typeId, 20);
+    expect(LocalHabitCategoryAdapter().typeId, 21);
   });
 }

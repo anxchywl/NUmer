@@ -359,4 +359,85 @@ void main() {
       expect(await seenOn(phone, habit.id), isNull);
     });
   });
+
+  group('an own category', () {
+    HabitCategory own(String id, String name) => HabitCategory(
+      id: id,
+      name: name,
+      color: const Color(0xFF123456),
+      iconCodePoint: Icons.star.codePoint,
+    );
+    Future<List<HabitCategory>> onDevice(String device) async {
+      await on(device);
+      return service.getCategories(device).first;
+    }
+
+    Future<List<String>> names(String device) async => [
+      for (final category in await onDevice(device)) category.name,
+    ];
+
+    test('reaches another device in the order it was made', () async {
+      await on(phone);
+      await service.createCategory(phone, own('2', 'Music'));
+      await service.createCategory(phone, own('1', 'Garden'));
+      await sync(phone);
+      await sync(tablet);
+      expect(await names(tablet), ['Music', 'Garden']);
+      final music = (await onDevice(tablet)).first;
+      expect(music.color, const Color(0xFF123456));
+      expect(music.iconCodePoint, Icons.star.codePoint);
+    });
+
+    test('that is deleted goes from every device', () async {
+      await on(phone);
+      await service.createCategory(phone, own('1', 'Garden'));
+      await sync(phone);
+      await sync(tablet);
+      await on(tablet);
+      await service.deleteCategory(tablet, '1');
+      await sync(tablet);
+      await sync(phone);
+      expect(await names(phone), isEmpty);
+      expect(await names(tablet), isEmpty);
+    });
+
+    test('kept by an older version is sent once and not lost', () async {
+      await on(phone);
+      await LocalDatabase.instance.putMeta('habit_categories_v1', [
+        {
+          'id': '1',
+          'name': 'Garden',
+          'color': 0xFF123456,
+          'iconCodePoint': Icons.star.codePoint,
+          'isCustom': true,
+        },
+      ]);
+      await Storage.closeForSignOut();
+      expect(await names(phone), ['Garden']);
+      expect(LocalDatabase.instance.getMeta('habit_categories_v1'), isNull);
+      await sync(phone);
+      expect(await names(tablet), isEmpty);
+      await sync(tablet);
+      expect(await names(tablet), ['Garden']);
+    });
+
+    test('shows in an open form when a sync brings it', () async {
+      await on(phone);
+      final seen = <int>[];
+      final watch = service
+          .getCategories(phone)
+          .listen((all) => seen.add(all.length));
+      server.write('habit_categories/1', {
+        'name': 'Garden',
+        'color': 0xFF123456,
+        'iconCodePoint': 1,
+        'createdAt': 1,
+        'deleted': false,
+      });
+      await sync(phone);
+      await pumpEventQueue();
+      expect(seen.last, 1);
+      await watch.cancel();
+    });
+  });
 }

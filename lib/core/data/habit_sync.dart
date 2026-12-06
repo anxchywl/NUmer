@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:numer_app/core/data/entities.dart';
+import 'package:numer_app/core/data/habit_category_entity.dart';
 import 'package:numer_app/core/data/habit_remote.dart';
 import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/study_sync.dart';
@@ -159,6 +160,40 @@ Future<void> applyRemoteHabit(
     ..dirty = false
     ..syncedJson = habitSynced(habit);
   await habit.save();
+}
+
+Future<void> applyRemoteHabitCategory(
+  LocalDatabase db, {
+  required String uid,
+  required String id,
+  required Map<String, dynamic> data,
+}) async {
+  final updatedAt = timestampToMs(data['updatedAt']);
+  final known = db.getHabitCategoryById(id);
+  if (known != null &&
+      !await takesRemote(db, known, 'habit_categories', updatedAt)) {
+    return;
+  }
+  await db.putHabitCategory(
+    LocalHabitCategory(
+      id: id,
+      uid: uid,
+      updatedAtMs: updatedAt,
+      name: data['name'] as String? ?? known?.name ?? '',
+      colorValue:
+          (data['color'] as num?)?.toInt() ?? known?.colorValue ?? 0xFF000000,
+      iconCodePoint:
+          (data['iconCodePoint'] as num?)?.toInt() ??
+          known?.iconCodePoint ??
+          0xe237,
+      createdAtMs:
+          (data['createdAt'] as num?)?.toInt() ??
+          known?.createdAtMs ??
+          updatedAt,
+      dirty: false,
+      deleted: data['deleted'] == true,
+    ),
+  );
 }
 
 Future<void> applyRemoteHabitHistory(

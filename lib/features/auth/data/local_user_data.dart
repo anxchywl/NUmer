@@ -13,6 +13,7 @@ bool hasUnsyncedChanges(LocalDatabase db) =>
     db.dirtyGoals().isNotEmpty ||
     db.dirtyHabits().isNotEmpty ||
     db.dirtyHabitHistory().isNotEmpty ||
+    db.dirtyHabitCategories().isNotEmpty ||
     db.dirtyCourseGrades().isNotEmpty ||
     db.dirtySemesters().isNotEmpty;
 

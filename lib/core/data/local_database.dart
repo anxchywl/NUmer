@@ -4,6 +4,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/grade_entities.dart';
+import 'package:numer_app/core/data/habit_category_entity.dart';
 import 'package:numer_app/core/data/habit_remote.dart';
 
 part 'local_database_grades.dart';
@@ -37,6 +38,7 @@ class LocalDatabase {
   Box<LocalHabitHistory>? _habitHistoryBox;
   Box<LocalCourseGrade>? _courseGradesBox;
   Box<LocalSemester>? _semestersBox;
+  Box<LocalHabitCategory>? _habitCategoriesBox;
 
   Future<void> initCore() async {
     if (_initialized) return;
@@ -78,6 +80,7 @@ class LocalDatabase {
       Hive.openBox<LocalHabitHistory>('${uid}_habit_history'),
       Hive.openBox<LocalCourseGrade>('${uid}_course_grades'),
       Hive.openBox<LocalSemester>('${uid}_semesters'),
+      Hive.openBox<LocalHabitCategory>('${uid}_habit_categories'),
     ]);
 
     _userBox = results[0] as Box<LocalUserDoc>;
@@ -93,7 +96,9 @@ class LocalDatabase {
     _habitHistoryBox = results[10] as Box<LocalHabitHistory>;
     _courseGradesBox = results[11] as Box<LocalCourseGrade>;
     _semestersBox = results[12] as Box<LocalSemester>;
+    _habitCategoriesBox = results[13] as Box<LocalHabitCategory>;
     await _rememberSynced();
+    await _moveOldCategories(uid);
     // set only once every box is open, a failed open leaves no account behind
     _currentUid = uid;
   }
@@ -119,6 +124,7 @@ class LocalDatabase {
       _habitHistoryBox?.close() ?? Future.value(),
       _courseGradesBox?.close() ?? Future.value(),
       _semestersBox?.close() ?? Future.value(),
+      _habitCategoriesBox?.close() ?? Future.value(),
     ]);
     // forgotten at once, a box that is still shutting throws when it is read
     _userBox = null;
@@ -134,6 +140,7 @@ class LocalDatabase {
     _habitHistoryBox = null;
     _courseGradesBox = null;
     _semestersBox = null;
+    _habitCategoriesBox = null;
     await closing;
   }
 
@@ -270,30 +277,6 @@ class LocalDatabase {
   Box<LocalCourse> get coursesBox =>
       _coursesBox ?? (throw StateError('User courses box not opened'));
 
-  Box<LocalSession> get sessionsBox =>
-      _sessionsBox ?? (throw StateError('User sessions box not opened'));
-
-  Box<LocalGoal> get goalsBox =>
-      _goalsBox ?? (throw StateError('User goals box not opened'));
-
-  Box<LocalUserDoc> get userBox =>
-      _userBox ?? (throw StateError('User box not opened'));
-
-  Box<dynamic> get metaBox =>
-      _metaBox ?? (throw StateError('Meta box not opened'));
-
-  Box<SyncStateEntry> get syncBox =>
-      _syncBox ?? (throw StateError('Sync box not opened'));
-
-  Box<LocalConflict> get conflictsBox =>
-      _conflictsBox ?? (throw StateError('Conflicts box not opened'));
-
-  Box<LocalSession> get peerSessionsBox =>
-      _peerSessionsBox ?? (throw StateError('Peer sessions box not opened'));
-
-  Box<LocalCourse> get peerCoursesBox =>
-      _peerCoursesBox ?? (throw StateError('Peer courses box not opened'));
-
   Future<void> putSyncState(SyncStateEntry entry) async {
     await _syncBox?.put(entry.collection, entry);
   }
@@ -313,6 +296,7 @@ class LocalDatabase {
       _habitHistoryBox?.clear() ?? Future.value(),
       _courseGradesBox?.clear() ?? Future.value(),
       _semestersBox?.clear() ?? Future.value(),
+      _habitCategoriesBox?.clear() ?? Future.value(),
     ]);
   }
 
@@ -330,6 +314,7 @@ class LocalDatabase {
     await Hive.deleteBoxFromDisk('${uid}_habit_history');
     await Hive.deleteBoxFromDisk('${uid}_course_grades');
     await Hive.deleteBoxFromDisk('${uid}_semesters');
+    await Hive.deleteBoxFromDisk('${uid}_habit_categories');
   }
 
   dynamic getMeta(String key) => _metaBox?.get(key);
@@ -369,7 +354,8 @@ class LocalDatabase {
         ..registerAdapter(LocalHabitHistoryAdapter())
         ..registerAdapter(LocalCourseGradeAdapter())
         ..registerAdapter(LocalAssignmentAdapter())
-        ..registerAdapter(LocalSemesterAdapter());
+        ..registerAdapter(LocalSemesterAdapter())
+        ..registerAdapter(LocalHabitCategoryAdapter());
     }
   }
 

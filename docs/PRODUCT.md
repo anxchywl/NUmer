@@ -116,7 +116,8 @@ counts for it.
 - Deleting a habit asks first and cannot be taken back. A new habit that is not due today says its
   first day.
 - A habit is created in steps: name and category, tracking, frequency, dates. A category of one's
-  own takes any colour. Names take letters, digits and ordinary punctuation, no emoji. The kind of goal is chosen in the edit form.
+  own takes any colour and is there on every device. Names take letters, digits and ordinary
+  punctuation, no emoji. The kind of goal is chosen in the edit form.
 - Everything about a habit can be edited later. An edit counts from today, and earlier days keep
   the goal and the schedule they had. When today is already logged, another way to track or
   another frequency starts tomorrow, and the form says so.

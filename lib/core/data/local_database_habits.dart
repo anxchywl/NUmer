@@ -18,8 +18,6 @@ extension LocalDatabaseHabits on LocalDatabase {
     if (known.isNotEmpty) await habitsBox.putAll(known);
   }
 
-  Stream<void> habitChanges() => habitsBox.watch();
-
   List<LocalHabit> dirtyHabits() =>
       (_habitsBox?.values ?? const Iterable<LocalHabit>.empty())
           .where((h) => h.dirty)
@@ -64,4 +62,52 @@ extension LocalDatabaseHabits on LocalDatabase {
 
   Box<LocalHabitHistory> get habitHistoryBox =>
       _habitHistoryBox ?? (throw StateError('Habit History box not opened'));
+
+  // the categories the user made
+  Iterable<LocalHabitCategory> habitCategories() =>
+      (_habitCategoriesBox?.values ??
+              const Iterable<LocalHabitCategory>.empty())
+          .where((c) => !c.deleted);
+
+  Stream<void> habitCategoryChanges() =>
+      _habitCategoriesBox?.watch() ?? const Stream.empty();
+
+  List<LocalHabitCategory> dirtyHabitCategories() =>
+      (_habitCategoriesBox?.values ??
+              const Iterable<LocalHabitCategory>.empty())
+          .where((c) => c.dirty)
+          .toList(growable: false);
+
+  LocalHabitCategory? getHabitCategoryById(String id) =>
+      _habitCategoriesBox?.get(id);
+
+  Future<void> putHabitCategory(LocalHabitCategory category) async {
+    await _habitCategoriesBox?.put(category.id, category);
+  }
+
+  // up to 1.0.3 they were one list on the device and never sent
+  Future<void> _moveOldCategories(String uid) async {
+    const key = 'habit_categories_v1';
+    final old = getMeta(key);
+    if (old is! List) return;
+    final now = _now();
+    for (final (index, one) in old.whereType<Map>().indexed) {
+      final (id, name) = (one['id'], one['name']);
+      if (id is! String || id.isEmpty || name is! String) continue;
+      if (getHabitCategoryById(id) != null) continue;
+      final (color, icon) = (one['color'], one['iconCodePoint']);
+      await putHabitCategory(
+        LocalHabitCategory(
+          id: id,
+          uid: uid,
+          updatedAtMs: now,
+          name: name,
+          colorValue: color is int ? color : 0xFF000000,
+          iconCodePoint: icon is int ? icon : 0xe237,
+          createdAtMs: now + index,
+        ),
+      );
+    }
+    await clearMetaKey(key);
+  }
 }

@@ -10,7 +10,6 @@ import 'package:numer_app/core/data/study_days.dart';
 import 'package:numer_app/core/data/user_sync.dart';
 import 'package:numer_app/features/sessions/models/alarm_item.dart';
 import 'package:numer_app/features/courses/course.dart';
-import 'package:numer_app/features/habits/models/habit_category.dart';
 
 // static facade over the hive local database, primary read/write api for local models
 class Storage {
@@ -27,7 +26,6 @@ class Storage {
   static const _metaProfileComplete = 'profile_complete_v1';
   static const _metaProfilePromptShown = 'profile_prompt_shown_v1';
   static const _metaLocale = 'locale_v1';
-  static const _metaHabitCategories = 'habit_categories_v1';
   static const _metaLastExportMonth = 'last_export_month_v1';
   static const _metaBootstrapVersion = LocalDatabase.bootstrapMetaKey;
   static const _metaStreakSnapshot = LocalDatabase.streakMetaKey;
@@ -1032,30 +1030,6 @@ class Storage {
     });
     return converted;
   }
-
-  static Future<List<HabitCategory>> getHabitCategories() async {
-    _ensureUser();
-    final raw = _db.getMeta(_metaHabitCategories);
-    if (raw is List) {
-      return raw
-          .map(
-            (item) =>
-                HabitCategory.fromJson(Map<String, dynamic>.from(item as Map)),
-          )
-          .toList();
-    }
-    return [];
-  }
-
-  static Future<void> saveHabitCategories(
-    List<HabitCategory> categories,
-  ) async {
-    _ensureUser();
-    final raw = categories.map((c) => c.toJson()).toList();
-    await _db.putMeta(_metaHabitCategories, raw);
-  }
-
-  // legacy per-view habit ordering was removed in favour of a global sortorder
 
   static List<LocalHabit> getHabitsFromCache({bool includeDeleted = false}) {
     _ensureUser();
