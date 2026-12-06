@@ -206,7 +206,10 @@ Future<void> _initializeApp({
   if (cachedUser != null) {
     try {
       await Storage.configureForUser(cachedUser.uid);
-    } catch (_) {}
+    } catch (error, stack) {
+      // sign-in preparation opens the boxes again and shows its own error
+      crashReporter.recordError(error, stack);
+    }
   }
 
   await _activateAppCheck(useEmulator: useEmulator);
@@ -256,7 +259,10 @@ class NumerBootstrapApp extends StatelessWidget {
                 ),
               ),
               ChangeNotifierProvider<SyncService>(
-                create: (_) => SyncService(appBuild: appBuild),
+                create: (_) => SyncService(
+                  appBuild: appBuild,
+                  crashReporter: crashReporter,
+                ),
               ),
               Provider<PublicProfileSource>(
                 create: (_) => FirestorePublicProfileSource(),
@@ -298,7 +304,7 @@ class NumerBootstrapApp extends StatelessWidget {
                 },
               ),
               ChangeNotifierProxyProvider<SyncService, AuthController>(
-                create: (_) => AuthController(),
+                create: (_) => AuthController(crashReporter: crashReporter),
                 update: (_, syncService, authController) =>
                     authController!..attachSyncService(syncService),
               ),

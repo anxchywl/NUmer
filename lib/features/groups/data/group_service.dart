@@ -100,6 +100,7 @@ class GroupService {
     String groupId,
     StatisticsPeriod period,
   ) {
+    _dropOtherAccountCaches();
     final cacheKey = '${groupId}_${period.index}';
     final existing = _statsCache[cacheKey];
     if (existing != null) return existing;
@@ -189,10 +190,7 @@ class GroupService {
           'profileAvatarIndex': updatedMember.avatarIndex,
           'profileAvatarImageBase64': updatedMember.avatarBase64,
           'profileAvatarColorValue': updatedMember.avatarColorValue,
-          // Keep other fields if they exist in cache, or just minimal update
         };
-        // We need groupId for the cache key. context.read passed it to watchGroupStatistics,
-        // but updatePresence is a closure. The closure captures 'groupId' from watchGroupStatistics scope!
         final key = _profileCacheKey(groupId, userId);
         _memberProfileCache[key] = (
           data: profileData,
@@ -280,20 +278,11 @@ class GroupService {
               currentUserId: uid,
             );
 
-            // Name Flicker Fix:
-            // Try to load cached profile data to ensure we have the latest name/avatar.
-            // This prevents the UI from showing stale aggregate names then jumping.
-            // We use getCachedMemberProfile which checks memory first, then invalidates via TTL if needed.
-            // Note: We avoid fetchAndCache here to prevent read-spam, relying on what's available or the aggregate fallback.
-            // Typically, the cache is populated by other views or presence updates.
+            // cache only, a fetch per row would spam reads and presence updates fix names soon
             Map<String, dynamic>? profileData = await getCachedMemberProfile(
               groupId: groupId,
               userId: doc.id,
             );
-
-            // If not in cache but we suspect it's stale (e.g. valid TTL logic), we could fetch,
-            // but for list performance, we accept cache or aggregate.
-            // Presence updates (updateMemberListeners) will fix it shortly anyway.
 
             if (profileData != null) {
               member = member.copyWith(
@@ -374,13 +363,24 @@ class GroupService {
   bool _cacheLoaded = false;
   final Set<String> _staleSubjectStatsKeys = {};
 
-  // TTL for cache freshness (1 hour)
   static const _memberStatsTtl = Duration(hours: 1);
 
-  // Member profile cache (name, major, goal, contact, avatar)
   final Map<String, ({Map<String, dynamic> data, DateTime timestamp})>
   _memberProfileCache = {};
   bool _profileCacheLoaded = false;
+  String? _cacheOwner;
+
+  // the service outlives a sign-out, so caches belong to the account that filled them
+  void _dropOtherAccountCaches() {
+    if (_cacheOwner == _uid) return;
+    _cacheOwner = _uid;
+    _statsCache.clear();
+    _subjectStatsCache.clear();
+    _staleSubjectStatsKeys.clear();
+    _memberProfileCache.clear();
+    _cacheLoaded = false;
+    _profileCacheLoaded = false;
+  }
 
   String _cacheKey(String groupId, String userId, StatisticsPeriod period) =>
       '${groupId}_${userId}_${period.name}';
@@ -389,6 +389,7 @@ class GroupService {
       '${groupId}_$userId';
 
   Future<void> _ensureCacheLoaded() async {
+    _dropOtherAccountCaches();
     if (_cacheLoaded) return;
     try {
       final data = await Storage.getGroupMemberStatsCache();
@@ -396,7 +397,6 @@ class GroupService {
         for (final entry in data.entries) {
           final val = entry.value as Map;
           final statsMap = val['stats'] as Map;
-          // Ensure map is cast to Map<String, dynamic>
           final statsJson = statsMap.map((k, v) => MapEntry(k.toString(), v));
 
           final ts = val['timestamp'] as int;
@@ -427,8 +427,8 @@ class GroupService {
     }
   }
 
-  // Profile cache persistence
   Future<void> _ensureProfileCacheLoaded() async {
+    _dropOtherAccountCaches();
     if (_profileCacheLoaded) return;
     try {
       final data = await Storage.getMemberProfileCache();
@@ -464,7 +464,6 @@ class GroupService {
     }
   }
 
-  /// Returns cached member profile, or null if not cached.
   Future<Map<String, dynamic>?> getCachedMemberProfile({
     required String groupId,
     required String userId,
@@ -475,7 +474,6 @@ class GroupService {
     return cached?.data;
   }
 
-  /// Fetches member profile from Firestore and caches it.
   Future<Map<String, dynamic>?> fetchAndCacheMemberProfile({
     required String groupId,
     required String userId,
@@ -499,8 +497,8 @@ class GroupService {
     }
   }
 
-  /// Check if profile cache is stale (older than TTL)
   bool isMemberProfileStale({required String groupId, required String userId}) {
+    _dropOtherAccountCaches();
     final key = _profileCacheKey(groupId, userId);
     final cached = _memberProfileCache[key];
     if (cached == null) return true;
@@ -529,6 +527,7 @@ class GroupService {
     required String userId,
     required StatisticsPeriod period,
   }) {
+    _dropOtherAccountCaches();
     final key = _cacheKey(groupId, userId, period);
     return _staleSubjectStatsKeys.contains(key);
   }
