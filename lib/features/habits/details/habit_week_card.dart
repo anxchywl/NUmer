@@ -116,15 +116,13 @@ class _HabitWeekCardState extends State<HabitWeekCard> {
     final isDue = widget.habit.isScheduledFor(day);
     final canLog = isDue && !day.isAfter(widget.today);
     final isToday = day == widget.today;
-    final state = isDone
-        ? l10n.habitStateDone
-        : !isDue
-        ? l10n.habitStateRest
-        : habit.type == HabitType.yesNo
-        ? l10n.habitStateNotDone
-        : habitAmount(l10n, habit, amount);
     return NumerPressable(
-      semanticLabel: '${habitDayName(l10n, day)}, $state',
+      semanticLabel: habitDayLabel(
+        l10n,
+        widget.habit,
+        day,
+        today: widget.today,
+      ),
       onTap: canLog ? () => widget.onDay(day) : null,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: NumerSpace.xs),

@@ -103,9 +103,7 @@ counts for it.
   the habit on: it counts for the run at once and shows as done once the day is over. A day may go
   over the limit and is then not kept. Nothing fills it up by itself: a swipe to the right adds one,
   or five minutes, and a tap in the calendar opens the amount. It stays listed on every day it is due.
-- A tap opens the habit: the day, its week, the streak, the best streak and how much of the last
-  30 days was kept.
-- A habit opens with its day and week. The pen turns that sheet into the edit form, which also
+- A tap opens the habit with its day and week. The pen turns that sheet into the edit form, which also
   deletes.
 - A held habit offers edit and delete. Holding on, or dragging it, edits the list: every
   habit shows, moves by dragging and can be removed, and habits that an older
@@ -118,7 +116,7 @@ counts for it.
 - Deleting a habit asks first and cannot be taken back. A new habit that is not due today says its
   first day.
 - A habit is created in steps: name and category, tracking, frequency, dates. A category of one's
-  own takes any colour. The kind of goal is chosen in the edit form.
+  own takes any colour. Names take letters, digits and ordinary punctuation, no emoji. The kind of goal is chosen in the edit form.
 - Everything about a habit can be edited later. An edit counts from today, and earlier days keep
   the goal and the schedule they had. When today is already logged, another way to track or
   another frequency starts tomorrow, and the form says so.
@@ -126,7 +124,9 @@ counts for it.
   not miss the days between. The streak goes on when days turn into weeks or back.
 - A cycle of work and rest days can no longer be made, one made before keeps running until
   another frequency is chosen.
-- The calendar in the header shows the done days of one habit by month, and marks any earlier day.
+- The calendar in the header shows the done days of one habit by month, and marks any earlier
+  day. Its line says how many of the asked days were done, and only the days in a month that asked for
+  a number of days per period.
 
 A habit deleted on one device disappears on the others. A habit that 1.0.3 deleted is gone from
 the server only, so a device that still shows it brings it back when it is edited there.

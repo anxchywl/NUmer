@@ -133,3 +133,21 @@ String habitDayName(AppLocalizations l10n, DateTime day) =>
 
 String habitShortDay(AppLocalizations l10n, DateTime day) =>
     DateFormat('EEE d MMM', l10n.localeName).format(day);
+
+// a day with its name and what came of it, for a screen reader
+String habitDayLabel(
+  AppLocalizations l10n,
+  Habit habit,
+  DateTime day, {
+  required DateTime today,
+}) {
+  final then = habit.asOf(day);
+  final state = habit.isDoneOn(day, today: today)
+      ? l10n.habitStateDone
+      : !habit.isScheduledFor(day)
+      ? l10n.habitStateRest
+      : then.type == HabitType.yesNo
+      ? l10n.habitStateNotDone
+      : habitAmount(l10n, then, habit.amountOn(day));
+  return '${habitDayName(l10n, day)}, $state';
+}

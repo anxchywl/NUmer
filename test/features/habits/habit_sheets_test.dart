@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/shared/widgets/custom_color_picker.dart';
+import 'package:numer_app/features/habits/calendar/habit_day_cell.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/habits/widgets/habit_logging_sheet.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -385,6 +386,52 @@ void main() {
       await tap(tester, find.byTooltip('Calendar'));
       await tap(tester, today());
       expect(habits.named('Laps').last7, isEmpty);
+    });
+
+    testWidgets('a line follows what its own month asked', (tester) async {
+      final now = DateTime.now();
+      final month = DateTime(now.year, now.month);
+      final before = DateTime(now.year, now.month - 1);
+      final length = DateTime(now.year, now.month, 0).day;
+      final habit =
+          make(
+            'Swim',
+            frequency: HabitFrequencyType.repeatsInPeriod,
+            goal: 2,
+            start: before,
+            days: {dateKey(before): 1, dateKey(month): 1},
+          ).copyWith(
+            previousRules: [
+              HabitRule(
+                until: month,
+                type: HabitType.yesNo,
+                target: 1,
+                cycleStart: before,
+              ),
+            ],
+          );
+      await pumpHabits(tester, MemoryHabits([habit]));
+      await tap(tester, find.byTooltip('Calendar'));
+      expect(find.text('1 day'), findsOneWidget);
+      await tap(tester, find.bySemanticsLabel('Previous month'));
+      expect(find.text('1 of $length days'), findsOneWidget);
+    });
+
+    testWidgets('a day says rest and what it holds', (tester) async {
+      final now = DateTime.now();
+      final habit = water(3).copyWith(
+        frequencyType: HabitFrequencyType.specificDays,
+        weekDays: {now.weekday},
+      );
+      await pumpHabits(tester, MemoryHabits([habit]));
+      await tap(tester, find.byTooltip('Calendar'));
+      final cells = tester.widgetList<HabitDayCell>(find.byType(HabitDayCell));
+      String said(int day) => cells
+          .where((cell) => cell.day == day)
+          .map((cell) => cell.label)
+          .firstWhere((label) => label.contains('$day '));
+      expect(said(now.day), endsWith(', 3 of 8 glasses'));
+      expect(said(now.day > 1 ? now.day - 1 : 2), endsWith(', Rest'));
     });
 
     testWidgets('has no month after this one', (tester) async {

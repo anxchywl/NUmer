@@ -144,17 +144,20 @@ class _HabitCalendarSheetState extends State<HabitCalendarSheet> with DayWatch {
     if (habit == null) return '';
     final l10n = AppLocalizations.of(context)!;
     var (done, asked) = (0, 0);
+    var isByPeriod = false;
     final length = DateTime(month.year, month.month + 1, 0).day;
     for (var date = 0; date < length; date++) {
       final day = month.addDays(date);
       if (day.isAfter(_today)) break;
       final isDone = habit.isDoneOn(day, today: _today);
       if (isDone) done++;
-      if (isDone || habit.isScheduledFor(day)) asked++;
+      if (!isDone && !habit.isScheduledFor(day)) continue;
+      asked++;
+      isByPeriod |= habit.ruleOn(day).isByPeriod;
     }
     if (asked == 0) return '';
     // so many times a week asks for no particular day
-    if (habit.rule.isByPeriod) return l10n.homeHabitDays(done);
+    if (isByPeriod) return l10n.homeHabitDays(done);
     return l10n.habitDaysDone(done, asked);
   }
 
@@ -165,7 +168,6 @@ class _HabitCalendarSheetState extends State<HabitCalendarSheet> with DayWatch {
     WeekStart weekStart,
   ) {
     final l10n = AppLocalizations.of(context)!;
-    final name = habitDayName(l10n, day);
     if (habit == null) {
       return HabitDayCell(
         day: day.day,
@@ -175,7 +177,7 @@ class _HabitCalendarSheetState extends State<HabitCalendarSheet> with DayWatch {
         joinsBefore: false,
         joinsAfter: false,
         isToday: day == _today,
-        label: name,
+        label: habitDayName(l10n, day),
         onTap: null,
       );
     }
@@ -194,7 +196,7 @@ class _HabitCalendarSheetState extends State<HabitCalendarSheet> with DayWatch {
       joinsAfter:
           done && column < 6 && day.day < last && isDone(day.addDays(1)),
       isToday: day == _today,
-      label: '$name, ${done ? l10n.habitStateDone : l10n.habitStateNotDone}',
+      label: habitDayLabel(l10n, habit, day, today: _today),
       onTap: canMark
           ? () => unawaited(markHabitDay(context, habit, day))
           : null,
