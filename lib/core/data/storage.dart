@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
-import 'package:hive/hive.dart';
 
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/course_storage.dart';
@@ -360,41 +359,6 @@ class Storage {
     final doc = _userDoc();
     doc.sessionNotificationsEnabled = value;
     await _saveUser(doc, dirty: false);
-  }
-
-  // eisenhower matrix quadrant placements, local-only and not synced
-  static const _metaHabitQuadrants = 'habit_quadrants_v1';
-
-  /// habit → quadrant mapping, 0-3 for quadrants or null when unsorted
-  static Map<String, int> getHabitQuadrantPlacements() {
-    _ensureUser();
-    final raw = _db.getMeta(_metaHabitQuadrants);
-    if (raw is Map) {
-      return raw.map<String, int>(
-        (key, value) => MapEntry(key.toString(), (value as num).toInt()),
-      );
-    }
-    return {};
-  }
-
-  /// save a habit → quadrant placement, quadrant 0-3
-  static Future<void> saveHabitQuadrantPlacement(
-    String habitId,
-    int quadrant,
-  ) async {
-    _ensureUser();
-    final placements = getHabitQuadrantPlacements();
-    placements[habitId] = quadrant.clamp(0, 3);
-    await _db.putMeta(_metaHabitQuadrants, placements);
-  }
-
-  static Future<void> removeHabitFromQuadrant(String habitId) async {
-    _ensureUser();
-    final placements = getHabitQuadrantPlacements();
-    if (placements.containsKey(habitId)) {
-      placements.remove(habitId);
-      await _db.putMeta(_metaHabitQuadrants, placements);
-    }
   }
 
   static Future<String?> getLocale() async {
@@ -1098,18 +1062,6 @@ class Storage {
     return _db.habits(includeDeleted: includeDeleted).toList();
   }
 
-  /// only active, non-archived habits from the local cache
-  static List<LocalHabit> getActiveHabitsFromCache() {
-    _ensureUser();
-    return _db.habits().where((h) => !h.archived).toList();
-  }
-
-  /// only archived habits from the local cache
-  static List<LocalHabit> getArchivedHabitsFromCache() {
-    _ensureUser();
-    return _db.habits().where((h) => h.archived).toList();
-  }
-
   static LocalHabit? getHabitById(String id) {
     _ensureUser();
     return _db.getHabitById(id);
@@ -1128,56 +1080,5 @@ class Storage {
   static Future<void> putHabitHistory(LocalHabitHistory entry) async {
     _ensureUser();
     await _db.putHabitHistory(entry);
-  }
-
-  /// habit history entries for one habit within a date range, local cache only
-  static List<LocalHabitHistory> getHabitHistoryForDateRange(
-    String habitId,
-    DateTime start,
-    DateTime end,
-  ) {
-    _ensureUser();
-    final allHistory = _db.habitHistoryForHabit(habitId);
-    final startKey = _dateKeyFromDateTime(start);
-    final endKey = _dateKeyFromDateTime(end);
-
-    return allHistory.where((entry) {
-      final entryKey = entry.dateKey;
-      return entryKey.compareTo(startKey) >= 0 &&
-          entryKey.compareTo(endKey) <= 0;
-    }).toList();
-  }
-
-  /// habit history entries for all habits within a date range, local cache only
-  static Map<String, List<LocalHabitHistory>> getAllHabitHistoryForDateRange(
-    DateTime start,
-    DateTime end,
-  ) {
-    _ensureUser();
-    final allHistory = _db.habitHistory();
-    final startKey = _dateKeyFromDateTime(start);
-    final endKey = _dateKeyFromDateTime(end);
-
-    final result = <String, List<LocalHabitHistory>>{};
-    for (final entry in allHistory) {
-      final entryKey = entry.dateKey;
-      if (entryKey.compareTo(startKey) >= 0 &&
-          entryKey.compareTo(endKey) <= 0) {
-        result.putIfAbsent(entry.habitId, () => []).add(entry);
-      }
-    }
-    return result;
-  }
-
-  static String _dateKeyFromDateTime(DateTime d) {
-    final y = d.year.toString().padLeft(4, '0');
-    final m = d.month.toString().padLeft(2, '0');
-    final day = d.day.toString().padLeft(2, '0');
-    return '$y-$m-$day';
-  }
-
-  static Box<LocalHabit> getHabitsBox() {
-    _ensureUser();
-    return _db.habitsBox;
   }
 }

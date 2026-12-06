@@ -32,6 +32,10 @@ void main() {
     for (final habit in await service.getHabits(uid())) habit.name,
   ];
 
+  // what an older version did
+  Future<void> archive(String id) =>
+      Storage.putHabit(Storage.getHabitById(id)!..archived = true);
+
   // stands in for a push, which leaves the records clean
   Future<void> pushed() async {
     final db = LocalDatabase.instance;
@@ -89,22 +93,25 @@ void main() {
     await expectLater(add(draft('more')), throwsA(isA<HabitLimitReached>()));
     // the lock is free again
     expect(await names(), hasLength(maxHabits));
-    await service.archiveHabit(uid(), 'h0');
+    await archive('h0');
     await add(draft('more'));
   });
 
-  test('archiving keeps the history and works without a network', () async {
-    final habit = await add(draft('Read'));
-    await log(habit, 0, 1);
+  test(
+    'a habit archived by an older version returns with its history',
+    () async {
+      final habit = await add(draft('Read'));
+      await log(habit, 0, 1);
 
-    await service.archiveHabit(uid(), habit.id);
-    expect(await names(), isEmpty);
-    final archived = await service.archivedHabitsStream(uid()).first;
-    expect(archived.single.last7, hasLength(1));
+      await archive(habit.id);
+      expect(await names(), isEmpty);
+      final archived = await service.archivedHabitsStream(uid()).first;
+      expect(archived.single.last7, hasLength(1));
 
-    await service.unarchiveHabit(uid(), habit.id);
-    expect((await current(habit.id)).currentStreak, 1);
-  });
+      await service.unarchiveHabit(uid(), habit.id);
+      expect((await current(habit.id)).currentStreak, 1);
+    },
+  );
 
   test('a deleted habit takes its days along, also on the server', () async {
     final habit = await add(draft('Read'));

@@ -20,7 +20,7 @@ class HabitLimitReached implements Exception {
   const HabitLimitReached();
 }
 
-// adding, editing, ordering, archiving and removing habits
+// adding, editing, ordering, restoring and removing habits
 mixin HabitLibrary on HabitCourseSync {
   Future<Habit?> createHabit(String userId, Habit habit) => inTurn(() async {
     if (!isOpenFor(userId)) return null;
@@ -112,19 +112,14 @@ mixin HabitLibrary on HabitCourseSync {
     }
   }
 
-  Future<void> archiveHabit(String userId, String habitId) =>
-      _setArchived(userId, habitId, true);
-
+  // only an older version archived habits
   Future<void> unarchiveHabit(String userId, String habitId) =>
-      _setArchived(userId, habitId, false);
-
-  Future<void> _setArchived(String uid, String id, bool archived) =>
       inTurn(() async {
-        final local = stored(uid, id);
-        if (local == null || local.archived == archived) return;
-        local.archived = archived;
-        await save(uid, local);
-        await recalculateStreak(uid, id);
+        final local = stored(userId, habitId);
+        if (local == null || !local.archived) return;
+        local.archived = false;
+        await save(userId, local);
+        await recalculateStreak(userId, habitId);
       });
 
   // habits that are not named, such as ones a sync just brought, follow the named ones
