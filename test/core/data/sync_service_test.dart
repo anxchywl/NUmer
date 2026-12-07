@@ -7,19 +7,24 @@ import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 
 class _FakeConnectivity implements Connectivity {
+  var online = true;
+  final changes = StreamController<List<ConnectivityResult>>.broadcast();
+
   @override
   Future<List<ConnectivityResult>> checkConnectivity() async => [
-    ConnectivityResult.wifi,
+    online ? ConnectivityResult.wifi : ConnectivityResult.none,
   ];
 
   @override
-  Stream<List<ConnectivityResult>> get onConnectivityChanged =>
-      const Stream.empty();
+  Stream<List<ConnectivityResult>> get onConnectivityChanged => changes.stream;
 }
 
 class _FakeDatabase implements LocalDatabase {
   @override
-  Future<void> openForUser(String uid) async {}
+  String? currentUid;
+
+  @override
+  Future<void> openForUser(String uid) async => currentUid = uid;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -27,14 +32,22 @@ class _FakeDatabase implements LocalDatabase {
 
 // ignore: subtype_of_sealed_class
 class _FakeDocument implements DocumentReference<Map<String, dynamic>> {
+  _FakeDocument(this.owner);
+
+  final _FakeFirestore owner;
+
   @override
-  Future<void> set(Map<String, dynamic> data, [SetOptions? options]) async {}
+  Future<void> set(Map<String, dynamic> data, [SetOptions? options]) async =>
+      owner.events.add('claim');
 
   @override
   Stream<DocumentSnapshot<Map<String, dynamic>>> snapshots({
     bool includeMetadataChanges = false,
     ListenSource source = ListenSource.defaultSource,
-  }) => const Stream.empty();
+  }) {
+    owner.events.add('listen');
+    return const Stream.empty();
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -42,18 +55,24 @@ class _FakeDocument implements DocumentReference<Map<String, dynamic>> {
 
 // ignore: subtype_of_sealed_class
 class _FakeCollection implements CollectionReference<Map<String, dynamic>> {
+  _FakeCollection(this.owner);
+
+  final _FakeFirestore owner;
+
   @override
   DocumentReference<Map<String, dynamic>> doc([String? path]) =>
-      _FakeDocument();
+      _FakeDocument(owner);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _FakeFirestore implements FirebaseFirestore {
+  final events = <String>[];
+
   @override
   CollectionReference<Map<String, dynamic>> collection(String collectionPath) =>
-      _FakeCollection();
+      _FakeCollection(this);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -61,12 +80,15 @@ class _FakeFirestore implements FirebaseFirestore {
 
 // keeps the real scheduling and replaces only the remote work
 class _RecordingSyncService extends SyncService {
-  _RecordingSyncService()
+  _RecordingSyncService(this.firestore, this.connectivity)
     : super(
-        firestore: _FakeFirestore(),
-        connectivity: _FakeConnectivity(),
+        firestore: firestore,
+        connectivity: connectivity,
         database: _FakeDatabase(),
       );
+
+  final _FakeFirestore firestore;
+  final _FakeConnectivity connectivity;
 
   final calls = <String>[];
   Completer<void>? pushGate;
@@ -88,7 +110,10 @@ class _RecordingSyncService extends SyncService {
 void main() {
   late _RecordingSyncService service;
 
-  setUp(() => service = _RecordingSyncService());
+  setUp(
+    () =>
+        service = _RecordingSyncService(_FakeFirestore(), _FakeConnectivity()),
+  );
 
   Future<void> startReturningUser() async {
     await service.start(uid: 'user', deviceId: 'device');
@@ -159,6 +184,67 @@ void main() {
     await queued;
     gate.complete();
     await push;
+
+    expect(service.calls, ['push']);
+  });
+
+  test('a stopped service does not save again before stopping', () async {
+    var saves = 0;
+    service.onBeforeStop = () async => saves++;
+
+    await service.stop();
+
+    expect(saves, 0);
+  });
+
+  testWidgets('stop does not wait for a save that never ends', (tester) async {
+    await tester.runAsync(startReturningUser);
+    service.onBeforeStop = () => Completer<void>().future;
+    var stopped = false;
+
+    unawaited(service.stop().then((_) => stopped = true));
+    await tester.pump(const Duration(seconds: 6));
+    await tester.runAsync(pumpEventQueue);
+
+    expect(stopped, isTrue);
+  });
+
+  test(
+    'a reconnect after an offline launch claims, pushes and pulls new changes',
+    () async {
+      service.connectivity.online = false;
+      await startReturningUser();
+      expect(service.firestore.events, isEmpty);
+
+      service.connectivity.changes.add([ConnectivityResult.wifi]);
+      await pumpEventQueue();
+
+      expect(service.firestore.events, ['claim', 'listen']);
+      expect(service.calls, ['push', 'pull']);
+    },
+  );
+
+  test('a later reconnect pushes what was saved offline', () async {
+    await startReturningUser();
+    service.calls.clear();
+
+    service.connectivity.changes.add([ConnectivityResult.none]);
+    service.connectivity.changes.add([ConnectivityResult.wifi]);
+    await pumpEventQueue();
+
+    expect(service.calls, ['push']);
+    expect(service.firestore.events, ['claim', 'listen']);
+  });
+
+  test('a sync stopped during its push does not pull', () async {
+    await startReturningUser();
+    final gate = holdNextPush();
+
+    final sync = service.syncNow(force: true);
+    await pumpEventQueue();
+    await service.stop();
+    gate.complete();
+    await sync;
 
     expect(service.calls, ['push']);
   });

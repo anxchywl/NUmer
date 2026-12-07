@@ -47,14 +47,21 @@ graph TD
 The app stores study data **in Hive first**. Local entities are marked `dirty` on change and
 `SyncService` pushes them to Firestore when online. A local change only pushes. Remote changes
 since the last sync timestamp are pulled on launch, on first bootstrap, on a manual sync and on
-resume when the last pull is at least 10 minutes old (or none has happened yet). A reconnect runs
-a full pull if none has happened in this session or the session began with a bootstrap. There is
-no background timer. A sync requested while another is running runs after it. It also runs a
-heartbeat to claim and verify active timers across devices, which records the app's build number
-as `users/{uid}.appBuild`. It syncs the user document and the `courses`, `courseGrades`,
-`semesters`, `sessions`, `goals` and `habits` (with `history`) subcollections. A removed course,
-grade or semester stays remote as `deleted: true`, and a course's `code` travels on the course
-document that peers may read.
+resume when the last pull is at least 10 minutes old (or none has happened yet). A reconnect
+pushes first, then pulls incrementally on the same schedule; only a first bootstrap pulls in full.
+There is no background timer. A sync requested while another is running runs after it. A record
+stays `dirty` until the server acknowledges its write, and a write not acknowledged within 30 s
+fails the sync, so a network that reports online without reaching the server never holds the
+lock. A record still waiting for that acknowledgement is not sent again until the server answers
+or the record changes. It also runs a heartbeat to claim and verify active timers across devices,
+which records the app's build number as `users/{uid}.appBuild`. The device claims the account
+when it first reaches the network in a session, and only then listens for another device's claim.
+Stopping sync, at sign-out or an account switch, saves running timers and waits at most 5 s for
+one push; records still unsynced stay on the device for the next sign-in. A sync or pull that
+outlives its account writes nothing to the next one. It syncs the user document and the `courses`,
+`courseGrades`, `semesters`, `sessions`, `goals` and `habits` (with `history`) subcollections.
+A removed course, grade or semester stays remote as `deleted: true`, and a course's `code`
+travels on the course document that peers may read.
 
 Data flow, end to end:
 
@@ -628,7 +635,9 @@ The project id is backend configuration. The staging project has its own, so its
 different issuer and audience, and a backend accepts the tokens of one project only.
 
 In the app, modules get tokens only from `ModuleSession` (`lib/core/identity/`), bound to the
-account the module opened for.
+account the module opened for. A refresh that fails on the network or a rate limit only reports
+failure; it signs out only when the token or the user is gone (`user-token-expired`,
+`user-disabled`, `user-not-found`, `invalid-user-token`).
 
 ## Roles
 

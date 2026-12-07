@@ -218,7 +218,9 @@ text field keeps only the field being typed in and one action.
   An unverified account stays on the code screen.
 - **Password reset:** email, 6-digit code, new password, all in the app. A reset signs out the
   account's other sessions once their current token expires (up to an hour).
-- **One device at a time:** signing in on another device signs this one out.
+- **One device at a time:** signing in on another device signs this one out. A device that
+  started offline claims the account when it comes online, which signs out another device that
+  was active in the meantime.
 - Installed 1.0.3 apps keep using link emails.
 - Module access uses the same account; there is no separate module sign-in.
 

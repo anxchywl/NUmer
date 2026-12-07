@@ -106,6 +106,15 @@ void main() {
       expect(signOuts, 1);
     });
 
+    test('a network or rate limit failure keeps the account', () async {
+      for (final code in ['network-request-failed', 'too-many-requests']) {
+        final tokens = _Tokens(() => throw FirebaseAuthException(code: code));
+
+        expect(await session(tokens).renewFor('a'), isFalse);
+      }
+      expect(signOuts, 0);
+    });
+
     test('a signed out user signs out once', () async {
       final tokens = _Tokens(() => throw const SignedOutException());
 
