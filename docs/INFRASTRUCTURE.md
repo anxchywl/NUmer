@@ -212,6 +212,10 @@ not run:
 | `bash infra/deletion-drill/test/run.sh` | the module deletion check (needs Docker) |
 | `./scripts/check_size_budget.sh` | dependencies, assets or a module (needs release signing) |
 
+Do not run `verify.sh` and `test:emulator` at the same time in one checkout: `verify.sh` runs
+`npm ci`, which replaces `functions/node_modules` under the running emulator suite. Each emulator
+suite starts by clearing the Firestore and Auth emulators, and the suites run one at a time.
+
 The functions unit tests alone:
 
 ```bash
@@ -383,16 +387,14 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 
 | Path | Access | Contents |
 |------|--------|----------|
-| `groups/{groupId}` | signed in reads a public group, otherwise members and admins; the creator creates and deletes; admins edit; the count moves by one | group metadata |
-| `groups/{groupId}/members` | members and admins read, anyone for a public group; users add themselves; the creator changes roles; nobody but the creator removes the creator | membership and role |
-| `groups/{groupId}/invites` | the invitee reads; admins read and write | invites |
-| `groups/{groupId}/secrets` | admins | join code |
-| `groups/{groupId}/aggregates` | members read, anyone for a public group; server writes; admins and the member delete | member statistics |
-| `groups/{groupId}/stats` | members read, anyone for a public group; admins delete | group statistics |
-| `groups/{groupId}/leaderboard` | members read, anyone for a public group; admins delete | leaderboard |
+| `groups/{groupId}` | signed in reads a public group, otherwise members and admins; the creator creates and deletes; admins edit; the count moves by one; `name` 1 to 60 characters, `description` at most 500, `visibility` `public` or `private` | group metadata |
+| `groups/{groupId}/members` | members and admins read, any signed-in user for a public group; users add themselves (installed versions only, see below); the creator changes roles; nobody but the creator removes the creator | membership and role |
+| `groups/{groupId}/invites` | no client reads or writes; admins may still delete through the group-wide delete | invites, unused |
+| `groups/{groupId}/secrets` | admins; a new `joinCode` is 8 to 64 letters and digits, an older shorter one may be saved unchanged | join code |
+| `groups/{groupId}/aggregates` | members read, any signed-in user for a public group; server writes; admins and the member delete | member statistics |
 | `users/{userId}` | any signed-in user gets, nobody lists, owner writes | account and profile |
 | `users/{userId}/aggregates` | owner and co-members read; server writes; owner deletes | `statistics` and `courseBreakdown` |
-| `users/{userId}/sessions` | owner writes, `seconds` at most 604800; co-members read | study sessions |
+| `users/{userId}/sessions` | owner writes, `seconds` at most 86400, a new or changed `startUtc` a timestamp from 2024-01-01 UTC to an hour ahead (the app offers days from 2025-01-01 local, and migrated daily totals use their own day); a tombstone (`deleted: true`) changes only session fields and never keeps its start for a session that comes back; co-members read | study sessions |
 | `users/{userId}/courses` | owner writes; co-members read | courses |
 | `users/{userId}/aggState` | server only | aggregate ledger |
 | `users/{userId}/courseGrades` | owner | grade records |
@@ -408,7 +410,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `users/{userId}/stats` | owner | statistics |
 | `users/{userId}/meta` | owner | metadata |
 | `users/{userId}/fcmTokens` | owner | push tokens |
-| `users/{userId}/groupMemberships` | owner reads and creates; owner or group creator updates; owner or admin deletes | the user's groups |
+| `users/{userId}/groupMemberships` | owner reads and creates; owner updates, the group creator only `role` of a member; owner or admin deletes | the user's groups |
 | `users/{userId}/nudgeCooldowns` | owner | nudge cooldowns |
 | `users/{userId}/habits` | owner | habits |
 | `users/{userId}/habits/{habitId}/history` | owner | habit history |
@@ -423,7 +425,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `feed` | signed in gets; server writes | `feed/current` |
 | `mailQueue` | server only | queued mail |
 | `nudgeLimits` | server only | nudge rate limits |
-| `joinAttempts` | server only | join code rate limits |
+| `joinAttempts` | server only | join code attempts and public joins per day |
 | `authCodes` | server only | email codes, as HMACs |
 | `authRateLimits` | server only | email code counters |
 | `authAudit` | server only | email code audit, hashes only |
@@ -432,6 +434,16 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `announcements` | server only | news source |
 | `feedState` | server only | first-seen times of feed events |
 | `roleAudit` | server only | role changes |
+
+Two rules stay looser for installed versions, which cannot be changed:
+
+- A user may still create their own member document in a public group directly, without the
+  daily limit, because 1.0.3 joins that way. 2.0.0 joins through `joinPublicGroup`, so the
+  limit of 10 joins a day binds only 2.0.0 and later clients, and anyone who writes to
+  Firestore directly is not limited, until the stage 2 rules close the direct branch.
+- A tombstone may keep every session field, `notes` included, because installed versions push
+  the whole session with `deleted: true`. Once the versions that write only `uid`, `deleted` and
+  `updatedAt` (H-04) are the ones in use, `validSessionTombstone` becomes that list.
 
 ### Cloud Functions (`functions/src/`)
 
@@ -448,8 +460,9 @@ user, except the three password reset ones.
 | `onGroupMemberWrite` | create or delete of a member, retried | `groups` | maintain `groupIndex` | none |
 | `deleteGroupCallable` | callable | `groups` | delete a group with its members and aggregates | App Check list |
 | `joinPrivateGroup` | callable | `groups` | check the join code in a transaction and add the member | App Check list |
+| `joinPublicGroup` | callable | `groups` | add the member to a public group, at most 10 joins per account per UTC day | App Check list |
 | `onUserProfileWrite` | write of a user, retried | `profiles` | mirror public fields into `publicProfiles` | none |
-| `sendNudge` | callable | `nudges` | store the nudge and send a localized push | App Check list |
+| `sendNudge` | callable | `nudges` | store the nudge and send a localized push to every device token, 500 per request | App Check list |
 | `setUserRoles` | callable | `roles` | an administrator sets module roles ([Roles](#roles)) | App Check list |
 | `deleteAccountCallable` | callable | `account` | disable the auth user and mark it for the purge | App Check list, `DELETE_REQUIRES_RECENT_AUTH` |
 | `onUserDeletionRequested` | write of a deletion marker, retried | `account` | purge the user | none |
@@ -511,8 +524,18 @@ allows 5 attempts and a resend after 60 seconds; it is stored only as an HMAC ke
 `authAudit` row per call that passes the input checks (hashes only). The reset request answers
 the same whether or not the account exists and sends through `mailQueue`; the verification send
 is inline. Errors carry `details.reason` for the client. The per-IP limits are secondary to App
-Check. Verification and reset each have their own cap of 2,000 sends a day, which a caller who
-gets past App Check can use up for that flow only. The three reset callables also consume the App
+Check and key on the last `X-Forwarded-For` entry, the one Google's front end appends; the
+caller can forge the entries before it. Trailing entries that are never the client are skipped: Google's front end
+(`35.191.0.0/16`, `130.211.0.0/22`), private (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`,
+`fc00::/7`), link-local (`169.254.0.0/16`, `fe80::/10`) and loopback (`127.0.0.0/8`, `::1`).
+Each instance logs `forwarded_for_shape` once, with no addresses: `hops` (entries in the
+header), `skippedTail` (entries skipped) and `keyedPublic` (whether the keyed entry is a public
+address). After a deploy, check in the logs that `keyedPublic` is `true` and that a request sent
+with a forged header shows one more hop; if not, the keyed entry is not the client. A send is
+limited to 30 an hour per IP, because a campus shares a few addresses behind its NAT. Verification and reset each have their own cap of 2,000
+sends a day, which a caller who gets past App Check can use up for that flow only. The cap
+is split over 10 counter documents of 200 so a burst does not contend on one document. A send
+starts at a random one and moves to the next when it is full, so only a full set refuses. The three reset callables also consume the App
 Check token and refuse a reused one with reason `app-check`, so the client calls them with
 limited-use tokens.
 
@@ -527,7 +550,7 @@ differs.
 The stats document (`groups/{gid}/aggregates/{uid}` for each of the user's groups and
 `users/{uid}/aggregates/statistics`) holds the profile fields, `totals` (today, the week since
 Monday, the calendar month), `dailyBreakdown` (35 local days, all visible courses together) and
-`lastStudyDate`. A public group's aggregates are readable by anyone, so course names never go
+`lastStudyDate`. A public group's aggregates are readable by any signed-in user, so course names never go
 there: `users/{uid}/aggregates/courseBreakdown`, which only the owner and co-members may read,
 holds `timezoneOffsetMinutes`, `courses` (`id`, `name` cut to 100 characters, `colorValue` of
 each visible course with seconds in the window, sorted by id) and `courseDaily` (`date`,
@@ -663,8 +686,8 @@ the target):
 ```
 
 Without `--dry-run` it writes. Afterwards administrators call `setUserRoles`, which requires
-`numer:admin` in both the caller's token and their current claims, and refuses to remove the
-caller's own `numer:admin`.
+`numer:admin` in both the caller's token and their current claims, refuses to remove the
+caller's own `numer:admin` and answers `not-found` for an unknown uid.
 
 A change reaches a client on its next token refresh. Removing a role also revokes the user's
 refresh tokens, but an ID token issued earlier keeps the role for up to 1 hour in a module
@@ -726,7 +749,9 @@ News (`functions/src/feed/`): the callables require `numer:editor` in both the c
 their current claims, and write `announcements/{id}`, the source of truth: `title` (EN, optional
 RU and KK, at most 100 characters each), optional `body` (400 each), `pinned`, optional `link`
 (`https`, ASCII, at most 300 characters) and `expiresAt` (at most 365 days ahead),
-`publishedAt`, `authorUid` and `retracted`.
+`publishedAt`, `authorUid` and `retracted`. `publishAnnouncement` takes an optional `requestId`
+(8 to 64 letters, digits, `_` or `-`): a call that repeats one for the same editor returns the
+first call's id and writes nothing.
 
 Without the app, an editor script does the same (owner commands, need
 `GOOGLE_APPLICATION_CREDENTIALS` and `GCLOUD_PROJECT`; `--dry-run` is optional):
@@ -738,6 +763,10 @@ Without the app, an editor script does the same (owner commands, need
 ```bash
 (cd functions && GCLOUD_PROJECT=<project id> npm run feed:publish -- --retract <id> --dry-run)
 ```
+
+The script publishes a file once: its request id defaults to a hash of the file, so running the
+same file again prints the first id and writes nothing. `--request-id <id>` publishes the same
+file again under a new id.
 
 The composer writes the one document clients read, `feed/current` (`items`, `composedAt`,
 `eventsOk`): at most 30 items, the newest two pinned announcements first, then newest first by

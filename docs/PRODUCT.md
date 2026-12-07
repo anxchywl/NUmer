@@ -122,7 +122,10 @@ A study module, shown when switched on for you.
 
 ### Study groups and leaderboards — `groups`
 
-- Students create, search and join **public** groups, or join **private** ones with a join code.
+- Students create, search and join **public** groups, at most 10 a day, or join **private** ones
+  with a join code. A new or changed join code has 8 to 64 letters and digits. Since 2.0.0,
+  creating a private group, or switching one to private, with a code of 4 to 7 characters fails,
+  while a group's older shorter code still works and can be saved unchanged.
   A group has an owner, admins and members; admins manage it, and leaving or deleting a group
   asks first.
 - **Leaderboards** compare study time for today, this week (from Monday) and this month. Hidden
@@ -276,8 +279,8 @@ then production runs older, wider rules.
 | Sessions, **including notes** and sessions of hidden courses | read and edit | **can read** | no | no | no |
 | Courses, **including hidden courses** and their names | read and edit | **can read** | no | no | no |
 | Course totals per day (last 35 days), without hidden courses | read | read | no | no | no |
-| Group statistics and leaderboard: name, avatar, time zone, study totals per period and day, without hidden courses or course names | read | read | no | no | public group: **anyone, even signed out**; private group: no |
-| Group member list | read as member | read | no | no | public group: **anyone, even signed out**; private group: no |
+| Group statistics and leaderboard: name, avatar, time zone, study totals per period and day, without hidden courses or course names | read | read | no | no | public group: **any signed-in user**; private group: no |
+| Group member list | read as member | read | no | no | public group: **any signed-in user**; private group: no |
 | Group name and description | read as member | read | no | no | public group: any signed-in user; private group: no |
 | Private group join code | group admins | admins only; other members: no | no | no | no |
 | Grades and semesters (the course itself is in the courses row) | read and edit | no | no | no | no |

@@ -228,7 +228,7 @@ co-members can read sessions and courses.
 - A new collection or subcollection, including one under `/users/{userId}/`, needs a rule and a
   rules test in `functions/test/rules/`.
 - Functions are tested against the emulator; unit tests are in `functions/test/unit/`.
-- A public group's aggregates are readable by anyone, so course names never go there; they go
+- A public group's aggregates are readable by any signed-in user, so course names never go there; they go
   to `users/{uid}/aggregates/courseBreakdown`.
 - Behaviour switches are environment values listed in `functions/.env.example`
   (`APPCHECK_ENFORCED`, `AUTH_ENFORCE_APPCHECK`, `AGG_INCREMENTAL`, `AGG_SHADOW_PERCENT`,
@@ -339,6 +339,8 @@ imperative, no period, subject line only, no trailers.
 ## Agent gotchas
 
 - `dart format` runs over `lib` and `test`, and the check fails on any difference.
+- Never run `./scripts/verify.sh` and `npm run test:emulator` at the same time in one
+  checkout: `verify.sh` reinstalls `functions/node_modules` under the emulator suite.
 - A plain `firebase emulators:start` runs as the production project and can load production
   secrets. Use `./scripts/start_emulators.sh`.
 - `APP_ENV` and the native Firebase config files must be switched together
