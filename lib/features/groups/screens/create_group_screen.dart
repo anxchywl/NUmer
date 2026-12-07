@@ -165,9 +165,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                     borderSide: BorderSide.none,
                   ),
                 ),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
-                ],
+                inputFormatters: joinCodeInputFormatters,
                 validator: (value) {
                   if (_visibility == GroupVisibility.private) {
                     if (value == null || value.trim().isEmpty) {

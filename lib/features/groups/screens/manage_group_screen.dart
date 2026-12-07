@@ -402,11 +402,7 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
                                     vertical: 12,
                                   ),
                                 ),
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.allow(
-                                    RegExp(r'[a-zA-Z0-9]'),
-                                  ),
-                                ],
+                                inputFormatters: joinCodeInputFormatters,
                                 validator: (value) {
                                   if (_visibility == GroupVisibility.private &&
                                       (value == null || value.trim().isEmpty)) {

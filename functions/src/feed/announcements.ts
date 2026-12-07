@@ -5,7 +5,7 @@ import { requireAppCheck } from '../shared/app_check';
 import { updateIfExists } from '../shared/user_writes';
 import { assertId } from '../shared/validation';
 import { hasRole } from '../roles/roles';
-import { parseAnnouncement } from './announcement_input';
+import { announcementId, parseAnnouncement, parseRequestId } from './announcement_input';
 
 async function requireEditor(context: functions.https.CallableContext, name: string): Promise<string> {
   requireAppCheck(context, name);
@@ -23,17 +23,30 @@ async function requireEditor(context: functions.https.CallableContext, name: str
   return uid;
 }
 
+const alreadyExists = 6;
+
+function announcementRef(uid: string, requestId: unknown) {
+  const announcements = db.collection('announcements');
+  if (requestId == null) return announcements.doc();
+  return announcements.doc(announcementId(uid, parseRequestId(requestId)));
+}
+
 export const publishAnnouncement = functions.https.onCall(async (data, context) => {
   const uid = await requireEditor(context, 'publishAnnouncement');
   const { expiresAt, ...input } = parseAnnouncement(data, Date.now());
+  const ref = announcementRef(uid, data?.requestId);
 
-  const ref = await db.collection('announcements').add({
-    ...input,
-    ...(expiresAt !== undefined && { expiresAt: admin.firestore.Timestamp.fromMillis(expiresAt) }),
-    publishedAt: admin.firestore.FieldValue.serverTimestamp(),
-    authorUid: uid,
-    retracted: false,
-  });
+  try {
+    await ref.create({
+      ...input,
+      ...(expiresAt !== undefined && { expiresAt: admin.firestore.Timestamp.fromMillis(expiresAt) }),
+      publishedAt: admin.firestore.FieldValue.serverTimestamp(),
+      authorUid: uid,
+      retracted: false,
+    });
+  } catch (error) {
+    if ((error as { code?: number }).code !== alreadyExists) throw error;
+  }
   return { id: ref.id };
 });
 

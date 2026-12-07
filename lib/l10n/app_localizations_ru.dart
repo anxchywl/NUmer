@@ -755,6 +755,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get publicGroups => 'Публичные группы';
 
   @override
+  String get joinLimitReached =>
+      'В день можно вступить не более чем в 10 групп. Попробуйте завтра.';
+
+  @override
+  String get joinTooManyAttempts =>
+      'Слишком много попыток вступить в эту группу. Попробуйте позже.';
+
+  @override
   String joinError(String error) {
     return 'Не удалось вступить в группу: $error';
   }

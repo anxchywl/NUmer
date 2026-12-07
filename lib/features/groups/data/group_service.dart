@@ -8,6 +8,7 @@ import 'package:numer_app/features/groups/models/group.dart';
 import 'package:numer_app/features/groups/models/group_statistics.dart';
 import 'package:numer_app/features/groups/data/group_aggregation_service.dart';
 import 'package:numer_app/features/groups/data/public_profile_source.dart';
+import 'package:numer_app/features/groups/data/join_failure.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/core/data/entities.dart';
 
@@ -1012,51 +1013,21 @@ class GroupService {
         await joinGroup(groupId);
         return;
       }
-      throw StateError(e.message ?? 'Failed to join group');
+      throw joinFailure(e, privateGroup: true);
     } catch (e) {
       rethrow;
     }
   }
 
+  // the server limits public joins per account per day
   Future<void> joinGroup(String groupId) async {
-    final uid = _requireUserId();
-    final groupRef = _groupsRef.doc(groupId);
-    await _firestore.runTransaction((txn) async {
-      final groupSnap = await txn.get(groupRef);
-      if (!groupSnap.exists) {
-        throw StateError('Group not found');
-      }
-      final visibility =
-          groupSnap.data()?['visibility'] as String? ??
-          GroupVisibility.public.label;
-      if (visibility != GroupVisibility.public.label) {
-        throw StateError('Unable to join a private group without an invite');
-      }
-      final userMembershipRef = _userMembershipRef(uid, groupId);
-      final membershipSnap = await txn.get(userMembershipRef);
-      if (membershipSnap.exists) {
-        return;
-      }
-
-      txn.set(groupRef.collection('members').doc(uid), {
-        'role': GroupRole.member.label,
-        'joinedAt': FieldValue.serverTimestamp(),
+    try {
+      await FirebaseFunctions.instance.httpsCallable('joinPublicGroup').call({
+        'groupId': groupId,
       });
-      txn.set(userMembershipRef, {
-        'role': GroupRole.member.label,
-        'joinedAt': FieldValue.serverTimestamp(),
-      });
-      txn.set(_userDoc(uid), {
-        'groupIds': FieldValue.arrayUnion([groupId]),
-      }, SetOptions(merge: true));
-
-      final currentCount =
-          (groupSnap.data()?['memberCount'] as num?)?.toInt() ?? 0;
-      txn.update(groupRef, {
-        'memberCount': currentCount + 1,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-    });
+    } on FirebaseFunctionsException catch (e) {
+      throw joinFailure(e);
+    }
   }
 
   Future<void> leaveGroup(String groupId) async {
