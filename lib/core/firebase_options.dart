@@ -132,7 +132,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '814724149327',
     projectId: 'numer-60744',
     storageBucket: 'numer-60744.firebasestorage.app',
-    iosBundleId: 'com.example.numerApp',
+    iosBundleId: 'com.maxim.numer',
   );
 
   static FirebaseOptions get stagingAndroid => FirebaseOptions(

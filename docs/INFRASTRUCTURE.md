@@ -54,7 +54,9 @@ stays `dirty` until the server acknowledges its write, and a write not acknowled
 fails the sync, so a network that reports online without reaching the server never holds the
 lock. A record still waiting for that acknowledgement is not sent again until the server answers
 or the record changes. It also runs a heartbeat to claim and verify active timers across devices,
-which records the app's build number as `users/{uid}.appBuild`. The device claims the account
+which records the app's build number as `users/{uid}.appBuild`
+(`functions/scripts/send_update_reminder.js` reads it and marks a reminded user with
+`updateReminderBuild`). The device claims the account
 when it first reaches the network in a session, and only then listens for another device's claim.
 Stopping sync, at sign-out or an account switch, saves running timers and waits at most 5 s for
 one push; records still unsynced stay on the device for the next sign-in. A sync or pull that
@@ -417,7 +419,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `users/{userId}/habit_categories` | owner | habit categories |
 | `users/{userId}/connections` | owner | connections |
 | `users/{userId}/connectionGroups` | owner | connection groups |
-| `email_index` | no reads; a user writes only the entry for their own address | email to uid, written by older app versions |
+| `email_index` | no reads; a user writes only the entry for their own address | email to uid, written by older app versions; `functions/scripts/delete_email_index.js` empties it ([C-7](numer2/USER_ACTIONS.md#c-7-adoption-check-reminder-then-rules-stage-2-p1-08)) |
 | `nudges` | the receiver reads and sets status `delivered`; server creates | nudges |
 | `publicProfiles` | owner and co-members get; server writes | profile fields peers may read |
 | `groupIndex` | owner gets; server writes | groups a user belongs to |

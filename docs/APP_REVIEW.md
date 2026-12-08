@@ -1,6 +1,8 @@
 # App review
 
-Keep Marketplace on the `muto` flag's `allow` list until the owner completes sign-off.
+The owner completes the [sign-off](#sign-off) before 2.0.0 is submitted
+([release plan](numer2/RELEASE.md#4-release-200)). Keep Marketplace on the `muto` flag's `allow`
+list until then.
 
 ## Where to find it
 
@@ -22,12 +24,31 @@ Marketplace is NUmer's campus marketplace for students to sell, swap or give awa
 
 Events coordinators approve event requests before publication.
 
+Paste this with the notes above, and edit it if a module's state differs:
+
+NUmer contains four campus modules that the operator switches on remotely, per account, as each module's server is opened to students: GPA (Study → GPA, grades and GPA calculation, optional syllabus import), Events (Campus → Events, browse campus events, set reminders and submit event requests), Marketplace (Campus → Marketplace) and Piano room (Campus → Piano room, hourly booking of the campus practice room). They are switched off for most accounts at release and are opened later without an app update. The test account has GPA, Events and Marketplace switched on. Piano room is not switched on for it; we can enable it on request.
+
+## Age rating
+
+Answer both questionnaires for the app with every module on.
+
+| Store | Question | Answer |
+|---|---|---|
+| App Store Connect, Age Rating | user-generated content | yes: listings, photos, event requests, group names |
+| App Store Connect, Age Rating | messaging or chat | no: nudges are fixed server texts and sellers are contacted outside the app |
+| App Store Connect, Age Rating | advertising; unrestricted web access; gambling or contests | no |
+| App Store Connect, Age Rating | parental controls; age assurance | no |
+| Play Console, Content ratings | users can interact or exchange content | yes |
+| Play Console, Content ratings | the app shares the user's location; digital purchases | no |
+| Play Console, Content ratings | users can report content and block users | yes, in Marketplace |
+| Play Console, Target audience | age groups | the minimum age in the privacy policy and above |
+
 ## Test account
 
 1. In the production app, sign up with an owner-controlled test university email address. Enter the verification code sent to that address, finish profile setup and confirm the account can sign in with its email and password.
-2. The owner adds the reviewer's Firebase uid to both the `muto` and `events` `allow` lists in `config/app`. Sign in with the test account and confirm both modules appear under Campus. Keep an active test listing from a different account available for the report and block paths.
+2. The owner adds the reviewer's Firebase uid to the `muto`, `events` and `gradus` `allow` lists in `config/app`, with `enabled: true`; `muto` and `events` also need their production `baseUrl`. Sign in with the test account and confirm Marketplace and Events appear under Campus and GPA under Study. Keep an active test listing from a different account available for the report and block paths.
 3. In App Store Connect, enter the test account email and password in App Review Information under Sign-in Information. Paste the review notes and the test listing title in Notes. In Play Console, enter the same email and password in App access and include the review notes and test listing title in the access instructions. Use the already verified account for sign-in.
-4. Remove the reviewer's uid from both `allow` lists after review.
+4. Remove the reviewer's uid from the `allow` lists after both stores have approved.
 
 ## Moderation duty
 

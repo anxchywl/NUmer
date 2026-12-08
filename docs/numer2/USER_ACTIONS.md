@@ -175,8 +175,8 @@ unused project was reused, and an id cannot be renamed.
 4. App Check: confirm both apps are registered (Play Integrity, and App Attest or
    DeviceCheck). Open the metrics for Cloud Functions and note the share of verified
    requests. You will need it for D-1.
-5. Check the iOS bundle id in the Firebase project against the real one; the repo has a
-   placeholder in `lib/core/firebase_options.dart`.
+5. Check the iOS bundle id in the Firebase project against the real one,
+   `com.maxim.numer`. Done: production still carries a placeholder, fixed by R-1.
 
 ---
 
@@ -236,16 +236,23 @@ unused project was reused, and an id cannot be renamed.
    the `deletedUsers` index on `status`, `sweptAt`, `completedAt`.
 
 ### C-7 Adoption check, reminder, then rules stage 2 (P1-08)
-**Why:** stage 2 degrades versions older than 2.0.0 (build 33). **Waits:** P1-08 and H-20,
-which ship the stage 2 rules and the two scripts below.
+**Why:** stage 2 degrades versions older than 2.0.0 (build 33). **Waits:** P1-08, which ships
+the stage 2 rules. The two scripts below need `GOOGLE_APPLICATION_CREDENTIALS`, as in B-3,
+and change nothing without `--apply`.
 1. App Store Connect and Play Console: share of active devices on 2.0.0 or later.
-2. Below 90%: send an update reminder with `functions/scripts/send_update_reminder.js`, which
-   sends one push to users whose last seen build is older than 33. Run it once with
-   `--dry-run`, then for real, with `GCLOUD_PROJECT=numer-60744`. Wait a week.
+2. Below 90%: send an update reminder, one push to the users whose last seen build
+   (`users/{uid}.appBuild`) is older than 33 or was never recorded. Count first:
+   `(cd functions && npm ci && GCLOUD_PROJECT=numer-60744 node scripts/send_update_reminder.js --min-build 33 --dry-run)`,
+   then the same with `--apply` instead of `--dry-run`. It leaves out the devices of users
+   already on 33 or later, and deletes the tokens that messaging reports as dead. A user
+   already reminded is skipped on a second run, and one counted as `failed` is tried again.
+   The reminder ignores `allowNudges`, because it is a service message and not a nudge; the
+   notification permission of the operating system is the opt-out. Wait a week.
 3. At 90% or more, save the live rules from the console, then
    `firebase deploy --only firestore:rules --project numer-60744`.
-4. `(cd functions && GCLOUD_PROJECT=numer-60744 node scripts/delete_email_index.js --dry-run)`,
-   then without `--dry-run`. To rebuild the index:
+4. Only after step 3 has closed `email_index`, or older versions write it again:
+   `(cd functions && GCLOUD_PROJECT=numer-60744 node scripts/delete_email_index.js --dry-run)`,
+   then the same with `--apply` instead of `--dry-run`. To rebuild the index:
    `(cd functions && GCLOUD_PROJECT=numer-60744 FORCE_BACKFILL=1 npm run backfill:email)`,
    which also rewrites `emailVerified` on every user document.
 5. Set `DELETE_REQUIRES_RECENT_AUTH=on`, then
@@ -261,7 +268,7 @@ which ship the stage 2 rules and the two scripts below.
 
 ### C-9 Privacy policy (P1-10)
 Read the draft. It must name the email provider, push tokens and, if O-7 is
-yes, crash reports. Publish it where the store listings point.
+yes, crash reports. It is published before submission, with G-3.
 
 ---
 
@@ -385,10 +392,20 @@ to `ACCOUNT_EVENT_TARGETS` and
 Confirm the S3-compatible bucket, its credentials and its CORS are in Muto's env file;
 production refuses to start without them.
 ### F-6 Muto before App Review (P4-15)
-1. Decide who answers reports and within what time; 24 hours is the usual promise.
-2. Publish a contact address for content complaints.
-3. Write the App Review notes: how to report, how to block, a test account.
-4. Update the age rating answers for user-generated content in both stores.
+**When:** before 2.0.0 is submitted (`RELEASE.md` section 4 step 8), because the binary already
+contains Marketplace and Events. Muto and Events production must be up for the reviewer.
+1. Decide who answers reports and within what time; 24 hours is the usual promise. Write both
+   into [`APP_REVIEW.md`](../APP_REVIEW.md#moderation-duty).
+2. Publish a contact address for content complaints and check that it is monitored.
+3. Set `LISTING_BLOCKED_WORDS` in Muto's production env file and redeploy (F-3).
+4. Create the [test account](../APP_REVIEW.md#test-account), add its uid to the `allow` lists,
+   and keep a test listing from another account.
+5. Paste the [review notes](../APP_REVIEW.md#review-notes) into both stores. They disclose
+   every module in the binary (App Store guideline 2.3.1).
+6. Answer the age rating questions for user-generated content, as listed in
+   [age rating](../APP_REVIEW.md#age-rating).
+7. Walk the paths on iOS and Android and tick every box of the
+   [sign-off](../APP_REVIEW.md#sign-off).
 
 ### F-7 Module base URLs (P4-04, P4-08, P4-11, P4-14)
 In `config/app`, staging first, then production, set `modules.<id>.baseUrl` to the module's
@@ -404,9 +421,24 @@ Run the checklist in `infra/deletion-drill/README.md` on production with a test 
 after F-3, and fill the table in `docs/APP_REVIEW.md`. Its Firebase check is
 `(cd functions && GCLOUD_PROJECT=numer-60744 node scripts/deletion_drill.js --uid <uid>)`.
 ### G-2 Decide O-6 (avatar glyphs). **Done**: keep the glyphs; P5-05 dropped.
-### G-3 Approve the final privacy policy (P6-06).
-Fill the placeholders, approve, regenerate the `gh-pages` page, update the stores' privacy
-answers if the data types changed.
+### G-3 Approve and publish the privacy policy (P6-06)
+**When:** before 2.0.0 is submitted. **Waits on:** `RELEASE.md` section 3 and the module
+backends of section 4 step 8, which the policy's statements describe.
+1. Fill every placeholder in `docs/PRIVACY_POLICY.md` and set the effective date. This command
+   must print nothing:
+
+   ```bash
+   grep -nE "owner (fills|confirms)" docs/PRIVACY_POLICY.md
+   ```
+
+2. Approve the text and commit it on `main`.
+3. Regenerate the page: on the `gh-pages` branch replace the body of `privacy.md` with the new
+   text, keeping its front matter (`title`, `permalink: /privacy/`). Mark the title and the
+   numbered sections as Markdown headings, and keep the `delete-your-account` anchor and its
+   heading as they are. Push the branch.
+4. Open https://anxchywl.github.io/NUmer/privacy/#delete-your-account in a private window. It
+   must jump to "Delete your account".
+5. Update App Privacy and Data safety (R-4).
 ### G-4 Peer stats (P5-04a to P5-04c)
 1. Deploy `onStudySessionWrite` and `onCourseWrite` together with P5-04a to staging, check
    that a member's `users/<uid>/aggregates/courseBreakdown` has `courses` and `courseDaily` and
@@ -436,8 +468,139 @@ commit the first CI-measured size baseline.
 
 ---
 
+## Release 2.0.0 gates
+
+All of them come before submission; `RELEASE.md` section 4 gives the order.
+
+### R-1 Register the production iOS app under the shipped bundle id
+**Why:** the app ships as `com.maxim.numer` (`ios/Runner.xcodeproj`), but the Firebase iOS app
+in `numer-60744` is registered as `com.example.numerApp`. App Attest is tied to the registered
+app, and sign-up requires App Check. A bundle id cannot be edited, so it takes a new Firebase
+app. `lib/core/firebase_options.dart` already names `com.maxim.numer`; its `appId` is still the
+old app's.
+1. Firebase console, `numer-60744`, Project settings, Your apps. If no iOS app has the bundle
+   id `com.maxim.numer`, add one, with the App Store ID `6759787785` and the team id. Keep the
+   old app: installed versions use it.
+2. For the new app: register App Check with App Attest, upload the APNs authentication key
+   under Cloud Messaging (nudges stop on iPhone without it), and enable Crashlytics.
+3. Google Cloud console, Credentials: the iOS API key in the new plist is restricted to
+   `com.maxim.numer` and to the APIs listed in B-11.
+4. Download the new `GoogleService-Info.plist` and copy it over both
+   `ios/Runner/GoogleService-Info.plist` and
+   `ios/Runner/GoogleService-Info.production.plist` (git ignores both, and the switch script
+   refuses two different production files).
+5. Put the new app id in `lib/core/firebase_options.dart` (`ios`, `appId`) and in both iOS
+   entries of `firebase.json`. If the API key changed, build with the new
+   `FIREBASE_IOS_API_KEY`. Commit.
+
+Rollback: restore the old plist and revert the commit.
+
+### R-2 Test sign-up on the store builds
+**Why:** App Attest and Play Integrity only prove themselves on builds the stores deliver; a
+debug or sideloaded build does not test them. **Waits on:** `RELEASE.md` section 3 and R-1.
+1. iPhone: install from TestFlight. Android: install from the Play internal testing track.
+2. On each, sign up with a new university address, receive the code, verify, finish the profile,
+   sign out and sign in, and reset the password.
+3. Send a nudge to each phone from another account.
+4. Delete the test accounts in the app.
+5. An App Check error stops the release; fix the registration and test again.
+
+### R-3 Upload the iOS debug symbols
+**Why:** without them Crashlytics cannot name the frames of an iOS crash. No build phase uploads
+them, and `uploadDebugSymbols` in `firebase.json` is `false`; it acts only when
+`flutterfire configure` rewrites the Xcode project, which would also overwrite the hand-edited
+Firebase options. After every archive you upload, run from the repository root, with the path of
+that archive (Xcode, Organizer, Show in Finder):
+
+```bash
+ios/Pods/FirebaseCrashlytics/upload-symbols -gsp ios/Runner/GoogleService-Info.production.plist -p ios "<archive>.xcarchive/dSYMs"
+```
+
+It must report a successful upload, and the Crashlytics dSYMs tab must list nothing missing for
+the build. Android needs no step: the Gradle plugin handles its build.
+
+### R-4 App Privacy and Data safety
+**Why:** both stores require answers that match the app and the published policy (G-3). The
+answers below describe the current code with all four modules. Check them against the final
+policy before saving.
+
+**App Store Connect, App Privacy.** Privacy policy URL
+`https://anxchywl.github.io/NUmer/privacy/`. "Do you collect data": yes. Nothing is used for
+tracking. Every type below is linked to the user, for the purpose App Functionality only.
+
+| Apple data type | What it is in NUmer |
+|---|---|
+| Contact Info: Name | profile name; sent to module servers |
+| Contact Info: Email Address | the account address; Events and Marketplace store it |
+| Contact Info: Phone Number | the free text contact field asks for a phone number or Telegram name |
+| Contact Info: Other User Contact Info | that contact field; the Telegram name and identifier of a linked account |
+| User Content: Photos or Videos | listing photos, event cover images, avatar photos from earlier versions |
+| User Content: Other User Content | session notes, courses, grades, habits, goals, groups, listings, event requests, reports, an imported syllabus |
+| Identifiers: User ID | account identifier |
+| Identifiers: Device ID | push token, Firebase installation id, Crashlytics installation id, the app's random device id |
+| Diagnostics: Crash Data | Crashlytics reports, which carry the account identifier |
+| Diagnostics: Other Diagnostic Data | device model, system and app version, app state in those reports |
+
+Leave every other type unselected: no location, health, financial information, sensitive
+information, contacts, browsing history, search history (recent searches stay on the device),
+purchases, usage data, audio, or messages (a nudge is a fixed server text).
+
+Check that `ios/Runner/PrivacyInfo.xcprivacy` declares the same ten types as this table
+(`RELEASE.md` section 4 step 3). A type added here is added there before the tag.
+
+**Play Console, App content, Data safety.**
+
+| Question | Answer |
+|---|---|
+| Collects or shares user data | yes |
+| All data encrypted in transit | yes |
+| Account creation | username and password (email address, verified by code) |
+| Delete account URL | `https://anxchywl.github.io/NUmer/privacy/#delete-your-account` |
+| Way to delete some data without deleting the account | no |
+| Shared with third parties | no, for every type (see below) |
+
+Why "Shared: no": Firebase, Resend and the hosting providers process data for you, and Events
+passes to Telegram the requests a user submits. This answer does not mean that only published
+content is visible to others. Group co-members can read a user's session notes and courses, and
+until P1-08 any signed-in user who has an account id can read that account record, with the
+name and email address. Section 5 of the policy says so.
+
+| Play data type | Collected | Processed ephemerally | Required or optional | Purposes |
+|---|---|---|---|---|
+| Personal info: Name | yes | no | required | App functionality, Account management |
+| Personal info: Email address | yes | no | required | App functionality, Account management, Fraud prevention, security and compliance |
+| Personal info: User IDs | yes | no | required | App functionality, Account management, Fraud prevention, security and compliance |
+| Personal info: Phone number | yes | no | optional | App functionality |
+| Personal info: Other info (major, goal, contact) | yes | no | optional | App functionality |
+| Photos and videos: Photos | yes | no | optional | App functionality |
+| Files and docs (syllabus import) | yes | yes, only if the model provider keeps nothing, otherwise no | optional | App functionality |
+| App activity: Other user-generated content | yes | no | optional | App functionality |
+| App info and performance: Crash logs | yes | no | required | App functionality, Analytics |
+| App info and performance: Diagnostics | yes | no | required | App functionality, Analytics |
+| Device or other IDs | yes | no | required | App functionality, Fraud prevention, security and compliance |
+
+Select no other type (no location, financial info, health, messages, audio, contacts, calendar
+or web history; the calendar export is a file the user saves).
+
+Before saving, check the syllabus model provider's terms (the placeholder in section 3 of the
+policy). If the provider may use the text for its own purposes, such as training, answer Shared:
+yes for Files and docs, and say so in the policy.
+
+### R-5 Delete an account on an email request
+**Why:** the published policy offers deletion without the app, and no script does it.
+1. Check that the request came from the account's own address.
+2. Firebase console, `numer-60744`, Authentication: find the address, copy the uid, disable the
+   user.
+3. Firestore: create `deletedUsers/<uid>` with `uid` (string, the same uid), `status` (string,
+   `pending`), `requestedAt` (timestamp, now) and `emailHash` (null). The purge starts by
+   itself.
+4. When the document shows `status: done`, answer the sender.
+
+---
+
 ## Standing duties after launch
 
+- Handle deletion requests sent by email (R-5) within the time the policy promises.
 - Read the monitor's alerts. A restore test older than 8 days is an alert.
 - Once a month: restore one backup from the offsite copy with the offline key.
 - Watch for the retirement of the AI models: `gemini-3.1-flash-lite` (used by Gradus) is
