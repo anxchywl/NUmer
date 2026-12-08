@@ -1344,24 +1344,6 @@
   "newsKindEvent": "Іс-шара",
   "newsOpenLink": "Сілтемені ашу",
   "moduleGradusTitle": "GPA",
-  "homeGpaAboveTarget": "Мақсаттан жоғары: {gap}",
-  "@homeGpaAboveTarget": {
-    "placeholders": {
-      "gap": {
-        "type": "String"
-      }
-    }
-  },
-  "homeGpaBelowTarget": "Мақсаттан төмен: {gap}",
-  "@homeGpaBelowTarget": {
-    "placeholders": {
-      "gap": {
-        "type": "String"
-      }
-    }
-  },
-  "homeGpaOnTarget": "Мақсатқа тең",
-  "homeGpaTarget": "Мақсат",
   "homeGpaCumulative": "CGPA",
   "homeGpaSemester": "Семестр",
   "homeGpaCredits": "{count, plural, one{{value} кредит} other{{value} кредит}}",
@@ -1771,5 +1753,7 @@
   "roomsOpenPortal": "Порталды ашу",
   "roomsOpenFailed": "Сайтты ашу мүмкін болмады. Қайталап көріңіз.",
   "roomsQuietOnly": "Сабақ жоқ, бірақ брондалмайды",
-  "roomsPortalOnly": "Бос уақыты тек порталда көрінеді"
+  "roomsPortalOnly": "Бос уақыты тек порталда көрінеді",
+  "showPassword": "Құпиясөзді көрсету",
+  "hidePassword": "Құпиясөзді жасыру"
 }

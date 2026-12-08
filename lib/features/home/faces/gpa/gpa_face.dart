@@ -57,7 +57,6 @@ GpaFaceData gpaExample(AppLocalizations l10n) {
     semester: l10n.homeExampleSemester,
     gpa: 3.42,
     cgpa: 3.31,
-    target: 3.5,
     credits: 32,
     courses: [
       for (final (i, (letter, credits)) in grades.indexed)

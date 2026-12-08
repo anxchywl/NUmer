@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:numer_app/core/data/entities.dart';
+import 'package:numer_app/core/data/habit_category_entity.dart';
 import 'package:numer_app/core/data/habit_remote.dart';
 import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/sync_batches.dart';
@@ -19,7 +20,21 @@ Future<void> pushHabits(
   PushChunk push, {
   required bool Function() isStale,
 }) async {
-  final all = firestore.collection('users').doc(uid).collection('habits');
+  final user = firestore.collection('users').doc(uid);
+  final categories = db.dirtyHabitCategories();
+  await push<LocalHabitCategory>(
+    categories,
+    (batch, category) async => batch.set(
+      user.collection('habit_categories').doc(category.id),
+      habitCategoryToRemote(category),
+      SetOptions(merge: true),
+    ),
+  );
+  if (isStale()) return;
+  await Future.wait(categories.map(db.putHabitCategory));
+  if (isStale()) return;
+
+  final all = user.collection('habits');
 
   final habits = db.dirtyHabits();
   await push<LocalHabit>(

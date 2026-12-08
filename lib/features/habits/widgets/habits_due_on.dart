@@ -15,7 +15,8 @@ List<Habit> habitsDueOn(
 
 bool isHabitDueOn(Habit habit, DateTime date, WeekStart weekStart) {
   if (!habit.isScheduledFor(date)) return false;
-  if (habit.isDoneOn(date)) return true;
+  // a limit holds on every day, also once enough of them were kept
+  if (habit.ruleOn(date).isLimit || habit.isDoneOn(date)) return true;
   return !habit.isGoalMetForPeriod(
     habit.last7,
     date,

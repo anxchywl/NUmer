@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/storage.dart';
@@ -357,6 +358,153 @@ void main() {
       await sync(phone);
       expect(remote(habit)['deleted'], isTrue);
       expect(await seenOn(phone, habit.id), isNull);
+    });
+  });
+
+  group('the dates of a habit', () {
+    // midnight of that day in a zone five hours further east
+    Timestamp east(DateTime day) =>
+        Timestamp.fromDate(day.startOfDay.subtract(const Duration(hours: 5)));
+
+    Future<Habit> madeInTheEast() async {
+      final habit = await shared(draft('Read', end: day(0)));
+      final (start, end) = (east(day(30)), east(day(0)));
+      server.write('habits/${habit.id}', {
+        'sd': start,
+        'ed': end,
+        'dk': [
+          dateKey(day(30)),
+          start.millisecondsSinceEpoch,
+          dateKey(day(0)),
+          end.millisecondsSinceEpoch,
+        ],
+      });
+      await sync(phone);
+      return (await seenOn(phone, habit.id))!;
+    }
+
+    test('stay the same days further west', () async {
+      final habit = await madeInTheEast();
+      expect(habit.startDate, day(30).startOfDay);
+      expect(habit.endDate, day(0).startOfDay);
+      expect(habit.isScheduledFor(day(0)), isTrue);
+      expect(habit.isScheduledFor(day(-1)), isFalse);
+    });
+
+    test('keep their moments when something else is edited', () async {
+      final habit = await madeInTheEast();
+      await edit(phone, habit, (now) => now.copyWith(name: 'Books'));
+      await sync(phone);
+      expect(remote(habit)['n'], 'Books');
+      expect(remote(habit)['ed'], east(day(0)));
+    });
+
+    test('are sent beside the moments and read on another device', () async {
+      final habit = await shared(draft('Read', end: day(-3)));
+      expect(
+        remote(habit)['dk'],
+        containsAll([dateKey(day(30)), dateKey(day(-3))]),
+      );
+      await edit(phone, habit, (now) => now.copyWith(endDate: day(-5)));
+      await sync(phone);
+      await sync(tablet);
+      expect(remote(habit)['dk'], contains(dateKey(day(-5))));
+      expect(
+        dateKey((await seenOn(tablet, habit.id))!.endDate!),
+        dateKey(day(-5)),
+      );
+    });
+
+    test('follow an older version that changes only the moments', () async {
+      final habit = await madeInTheEast();
+      server.write('habits/${habit.id}', {
+        'ed': Timestamp.fromDate(day(-7).startOfDay),
+      });
+      await sync(phone);
+      final seen = (await seenOn(phone, habit.id))!;
+      expect(seen.endDate, day(-7).startOfDay);
+      expect(seen.startDate, day(30).startOfDay);
+    });
+  });
+
+  group('an own category', () {
+    HabitCategory own(String id, String name) => HabitCategory(
+      id: id,
+      name: name,
+      color: const Color(0xFF123456),
+      iconCodePoint: Icons.star.codePoint,
+    );
+    Future<List<HabitCategory>> onDevice(String device) async {
+      await on(device);
+      return service.getCategories(device).first;
+    }
+
+    Future<List<String>> names(String device) async => [
+      for (final category in await onDevice(device)) category.name,
+    ];
+
+    test('reaches another device in the order it was made', () async {
+      await on(phone);
+      await service.createCategory(phone, own('2', 'Music'));
+      await service.createCategory(phone, own('1', 'Garden'));
+      await sync(phone);
+      await sync(tablet);
+      expect(await names(tablet), ['Music', 'Garden']);
+      final music = (await onDevice(tablet)).first;
+      expect(music.color, const Color(0xFF123456));
+      expect(music.iconCodePoint, Icons.star.codePoint);
+    });
+
+    test('that is deleted goes from every device', () async {
+      await on(phone);
+      await service.createCategory(phone, own('1', 'Garden'));
+      await sync(phone);
+      await sync(tablet);
+      await on(tablet);
+      await service.deleteCategory(tablet, '1');
+      await sync(tablet);
+      await sync(phone);
+      expect(await names(phone), isEmpty);
+      expect(await names(tablet), isEmpty);
+    });
+
+    test('kept by an older version is sent once and not lost', () async {
+      await on(phone);
+      await LocalDatabase.instance.putMeta('habit_categories_v1', [
+        {
+          'id': '1',
+          'name': 'Garden',
+          'color': 0xFF123456,
+          'iconCodePoint': Icons.star.codePoint,
+          'isCustom': true,
+        },
+      ]);
+      await Storage.closeForSignOut();
+      expect(await names(phone), ['Garden']);
+      expect(LocalDatabase.instance.getMeta('habit_categories_v1'), isNull);
+      await sync(phone);
+      expect(await names(tablet), isEmpty);
+      await sync(tablet);
+      expect(await names(tablet), ['Garden']);
+    });
+
+    test('shows in an open form when a sync brings it', () async {
+      await on(phone);
+      final seen = <int>[];
+      final watch = service
+          .getCategories(phone)
+          .listen((all) => seen.add(all.length));
+      server.write('habit_categories/1', {
+        'name': 'Garden',
+        'color': 0xFF123456,
+        'iconCodePoint': 1,
+        'createdAt': 1,
+        'deleted': false,
+      });
+      await sync(phone);
+      await pumpEventQueue();
+      expect(seen.last, 1);
+      await watch.cancel();
     });
   });
 }

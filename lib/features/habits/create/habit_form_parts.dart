@@ -8,11 +8,11 @@ import '../widgets/habit_colors.dart';
 
 const _firstRepeat = Duration(milliseconds: 250);
 
-// letters and digits of any language, spaces, apostrophes and hyphens
+// letters and digits of any language, punctuation and signs such as a plus, no emoji
 final habitNameFormatters = [
   LengthLimitingTextInputFormatter(32),
   FilteringTextInputFormatter.allow(
-    RegExp(r"[\p{L}\p{N}\s'\-]", unicode: true),
+    RegExp(r'[\p{L}\p{N}\p{P}\p{Sm}\p{Sc}\s]', unicode: true),
   ),
 ];
 

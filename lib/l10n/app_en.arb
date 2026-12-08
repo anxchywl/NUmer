@@ -1351,24 +1351,6 @@
   "newsKindEvent": "Event",
   "newsOpenLink": "Open link",
   "moduleGradusTitle": "GPA",
-  "homeGpaAboveTarget": "{gap} above target",
-  "@homeGpaAboveTarget": {
-    "placeholders": {
-      "gap": {
-        "type": "String"
-      }
-    }
-  },
-  "homeGpaBelowTarget": "{gap} below target",
-  "@homeGpaBelowTarget": {
-    "placeholders": {
-      "gap": {
-        "type": "String"
-      }
-    }
-  },
-  "homeGpaOnTarget": "On target",
-  "homeGpaTarget": "Target",
   "homeGpaCumulative": "CGPA",
   "homeGpaSemester": "Semester",
   "homeGpaCredits": "{count, plural, one{{value} credit} other{{value} credits}}",
@@ -1920,5 +1902,7 @@
   "roomsOpenPortal": "Open portal",
   "roomsOpenFailed": "Could not open the site. Try again.",
   "roomsQuietOnly": "No classes, but not for booking",
-  "roomsPortalOnly": "Only the portal shows when these are free"
+  "roomsPortalOnly": "Only the portal shows when these are free",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password"
 }

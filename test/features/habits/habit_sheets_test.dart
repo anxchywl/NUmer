@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/shared/widgets/custom_color_picker.dart';
+import 'package:numer_app/features/habits/calendar/habit_day_cell.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/habits/widgets/habit_logging_sheet.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -40,6 +41,22 @@ Habit water([double amount = 0]) => make(
   days: {if (amount > 0) key(): amount},
 );
 
+Habit limit([double amount = 0]) => make(
+  'Coffee',
+  type: HabitType.numeric,
+  target: 2,
+  comparator: HabitComparator.lessThan,
+  days: {if (amount > 0) key(): amount},
+);
+
+Habit exact(double amount) => make(
+  'Laps',
+  type: HabitType.numeric,
+  target: 5,
+  comparator: HabitComparator.exactly,
+  days: {if (amount > 0) key(): amount},
+);
+
 void main() {
   group('details', () {
     testWidgets('quick taps on plus count each one', (tester) async {
@@ -60,7 +77,7 @@ void main() {
       expect(inDetails('5'), findsOneWidget);
     });
 
-    testWidgets('less than stops at its limit', (tester) async {
+    testWidgets('a limit can be passed', (tester) async {
       final habits = MemoryHabits([
         make(
           'Coffee',
@@ -76,7 +93,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.add_rounded).last);
       await tester.pumpAndSettle();
 
-      expect(habits.logs, isEmpty);
+      expect(habits.named('Coffee').last7[key()], 3);
     });
 
     group('a passed limit', () {
@@ -102,11 +119,11 @@ void main() {
         expect(habits.named('Games').last7[key()], 10500);
       });
 
-      testWidgets('is not finished by a swipe', (tester) async {
+      testWidgets('takes one more step by a swipe', (tester) async {
         final habits = await open(tester);
         await tester.drag(find.text('Games'), const Offset(200, 0));
         await tester.pumpAndSettle();
-        expect(habits.logs, isEmpty);
+        expect(habits.named('Games').last7[key()], 11100);
       });
 
       testWidgets('is kept by an update without a change', (tester) async {
@@ -147,6 +164,40 @@ void main() {
 
       expect(find.byType(HabitDetailsSheet), findsNothing);
       expect(find.text('Read'), findsOneWidget);
+    });
+
+    testWidgets('a typed amount may pass a limit', (tester) async {
+      final habits = MemoryHabits([limit(1)]);
+      await pumpHabits(tester, habits);
+      await showSheetOf(tester, habits.named('Coffee'));
+      await tester.enterText(find.byType(TextField), '4');
+      await tap(tester, find.text('Update progress'));
+      expect(habits.named('Coffee').last7[key()], 4);
+    });
+
+    testWidgets('the row and the day say what kind of goal it is', (
+      tester,
+    ) async {
+      await pumpHabits(
+        tester,
+        MemoryHabits([limit(1), exact(0), water(3)]),
+        size: const Size(320, 844),
+      );
+      expect(find.text('1 · at most 2'), findsOneWidget);
+      expect(find.text('Exactly 5'), findsOneWidget);
+      expect(find.text('3 of 8 glasses'), findsOneWidget);
+
+      await tap(tester, find.text('Coffee'));
+      expect(inDetails('at most 2'), findsOneWidget);
+    });
+
+    testWidgets('a met exact goal says that it can be taken back', (
+      tester,
+    ) async {
+      final habits = MemoryHabits([exact(5)]);
+      await pumpHabits(tester, habits);
+      await tap(tester, find.bySemanticsLabel('Undo Laps'));
+      expect(habits.named('Laps').last7, isEmpty);
     });
 
     testWidgets('a past day of the week can be marked', (tester) async {
@@ -318,6 +369,69 @@ void main() {
       await tap(tester, today());
       expect(habits.named('Water').last7[key()], 8);
       expect(find.byType(HabitLoggingSheet), findsOneWidget);
+    });
+
+    testWidgets('a limit is never filled by a tap', (tester) async {
+      final habits = MemoryHabits([limit()]);
+      await pumpHabits(tester, habits);
+      await tap(tester, find.byTooltip('Calendar'));
+      await tap(tester, today());
+      expect(habits.logs, isEmpty);
+      expect(find.byType(HabitLoggingSheet), findsOneWidget);
+    });
+
+    testWidgets('an exact goal is taken back by a tap', (tester) async {
+      final habits = MemoryHabits([exact(5)]);
+      await pumpHabits(tester, habits);
+      await tap(tester, find.byTooltip('Calendar'));
+      await tap(tester, today());
+      expect(habits.named('Laps').last7, isEmpty);
+    });
+
+    testWidgets('a line follows what its own month asked', (tester) async {
+      final now = DateTime.now();
+      final month = DateTime(now.year, now.month);
+      final before = DateTime(now.year, now.month - 1);
+      final length = DateTime(now.year, now.month, 0).day;
+      final habit =
+          make(
+            'Swim',
+            frequency: HabitFrequencyType.repeatsInPeriod,
+            goal: 2,
+            start: before,
+            days: {dateKey(before): 1, dateKey(month): 1},
+          ).copyWith(
+            previousRules: [
+              HabitRule(
+                until: month,
+                type: HabitType.yesNo,
+                target: 1,
+                cycleStart: before,
+              ),
+            ],
+          );
+      await pumpHabits(tester, MemoryHabits([habit]));
+      await tap(tester, find.byTooltip('Calendar'));
+      expect(find.text('1 day'), findsOneWidget);
+      await tap(tester, find.bySemanticsLabel('Previous month'));
+      expect(find.text('1 of $length days'), findsOneWidget);
+    });
+
+    testWidgets('a day says rest and what it holds', (tester) async {
+      final now = DateTime.now();
+      final habit = water(3).copyWith(
+        frequencyType: HabitFrequencyType.specificDays,
+        weekDays: {now.weekday},
+      );
+      await pumpHabits(tester, MemoryHabits([habit]));
+      await tap(tester, find.byTooltip('Calendar'));
+      final cells = tester.widgetList<HabitDayCell>(find.byType(HabitDayCell));
+      String said(int day) => cells
+          .where((cell) => cell.day == day)
+          .map((cell) => cell.label)
+          .firstWhere((label) => label.contains('$day '));
+      expect(said(now.day), endsWith(', 3 of 8 glasses'));
+      expect(said(now.day > 1 ? now.day - 1 : 2), endsWith(', Rest'));
     });
 
     testWidgets('has no month after this one', (tester) async {

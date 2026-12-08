@@ -16,6 +16,10 @@ import 'upcoming_face_data.dart';
 import 'upcoming_face_view.dart';
 
 const _events = 'events';
+const _piano = 'clavis';
+
+// what can put something on the tile, events lead when both are there
+const upcomingModules = [_events, _piano];
 
 class UpcomingFace extends StatefulWidget {
   const UpcomingFace({
@@ -77,12 +81,14 @@ class _UpcomingFaceState extends State<UpcomingFace> with DayWatch {
   }
 
   // the module needs no item to open, only to know that it is meant
-  void _browse() => widget.actions.openUpcoming(
+  void _browse(String moduleId) => widget.actions.openUpcoming(
     context,
     UpcomingItem(
       id: '',
-      moduleId: _events,
-      kind: UpcomingKind.eventReminder,
+      moduleId: moduleId,
+      kind: moduleId == _events
+          ? UpcomingKind.eventReminder
+          : UpcomingKind.pianoBooking,
       title: '',
       startsAt: clock(),
       route: '',
@@ -91,7 +97,9 @@ class _UpcomingFaceState extends State<UpcomingFace> with DayWatch {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final openable = widget.actions.openableModules;
+    final module = upcomingModules.where(openable.contains).firstOrNull;
     return UpcomingFaceView(
       data: UpcomingFaceData(
         items: _data.items,
@@ -100,7 +108,10 @@ class _UpcomingFaceState extends State<UpcomingFace> with DayWatch {
       ),
       size: widget.size,
       onOpen: (item) => widget.actions.openUpcoming(context, item),
-      onBrowse: openable.contains(_events) ? _browse : null,
+      onBrowse: module == null ? null : () => _browse(module),
+      browseLabel: module == _piano
+          ? l10n.moduleClavisTitle
+          : l10n.homeUpcomingBrowse,
     );
   }
 }
@@ -124,7 +135,7 @@ UpcomingFaceData upcomingExample(AppLocalizations l10n, DateTime now) {
   final today = now.startOfDay;
   UpcomingItem item(int day, int hour, {bool isEvent = false}) => UpcomingItem(
     id: '$day-$hour',
-    moduleId: isEvent ? _events : 'clavis',
+    moduleId: isEvent ? _events : _piano,
     kind: isEvent ? UpcomingKind.eventReminder : UpcomingKind.pianoBooking,
     title: isEvent ? l10n.homeExampleEvent : l10n.moduleClavisTitle,
     startsAt: _at(today.addDays(day), hour),

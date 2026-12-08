@@ -4,6 +4,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/duration_format.dart';
 
 import '../models/habit.dart';
+import '../models/habit_progress.dart';
 
 String habitNumber(AppLocalizations l10n, double value) =>
     NumberFormat.decimalPattern(l10n.localeName).format(value);
@@ -27,6 +28,13 @@ String habitTarget(AppLocalizations l10n, Habit habit) {
 
 String habitAmount(AppLocalizations l10n, Habit habit, double amount) {
   final target = habitTarget(l10n, habit);
+  if (habitLimit(l10n, habit) case final limit?) {
+    if (amount <= 0) return upperFirst(limit);
+    final done = habit.type == HabitType.time
+        ? habitDuration(l10n, amount)
+        : habitNumber(l10n, amount);
+    return '$done · $limit';
+  }
   return switch (habit.type) {
     HabitType.yesNo =>
       amount > 0 ? l10n.habitStateDone : l10n.habitRequirementMarkDone,
@@ -37,6 +45,17 @@ String habitAmount(AppLocalizations l10n, Habit habit, double amount) {
           : target,
   };
 }
+
+// what a tap on the ring does
+String habitRingLabel(
+  AppLocalizations l10n,
+  Habit habit, {
+  required bool isDone,
+}) => habitTapTakesBack(habit, isDone: isDone)
+    ? l10n.habitUnmarkNamed(habit.name)
+    : habit.type == HabitType.yesNo
+    ? l10n.habitMarkNamed(habit.name)
+    : l10n.habitLogNamed(habit.name);
 
 // at least is what a target means anyway, the other two are said
 String? habitLimit(AppLocalizations l10n, Habit habit) {
@@ -114,3 +133,21 @@ String habitDayName(AppLocalizations l10n, DateTime day) =>
 
 String habitShortDay(AppLocalizations l10n, DateTime day) =>
     DateFormat('EEE d MMM', l10n.localeName).format(day);
+
+// a day with its name and what came of it, for a screen reader
+String habitDayLabel(
+  AppLocalizations l10n,
+  Habit habit,
+  DateTime day, {
+  required DateTime today,
+}) {
+  final then = habit.asOf(day);
+  final state = habit.isDoneOn(day, today: today)
+      ? l10n.habitStateDone
+      : !habit.isScheduledFor(day)
+      ? l10n.habitStateRest
+      : then.type == HabitType.yesNo
+      ? l10n.habitStateNotDone
+      : habitAmount(l10n, then, habit.amountOn(day));
+  return '${habitDayName(l10n, day)}, $state';
+}

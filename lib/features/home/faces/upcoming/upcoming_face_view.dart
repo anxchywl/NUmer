@@ -19,14 +19,16 @@ class UpcomingFaceView extends StatelessWidget {
     required this.size,
     this.onOpen,
     this.onBrowse,
+    this.browseLabel,
   });
 
   final UpcomingFaceData data;
   final HomeWidgetSize size;
   final ValueChanged<UpcomingItem>? onOpen;
 
-  // null while there is no module to find events in
+  // null while there is no module to find something in
   final VoidCallback? onBrowse;
+  final String? browseLabel;
 
   VoidCallback? get _open {
     final next = data.next;
@@ -48,7 +50,7 @@ class UpcomingFaceView extends StatelessWidget {
                 : null
           : [
               texts.l10n.homeUpcomingNone,
-              if (onBrowse != null) texts.l10n.homeUpcomingBrowse,
+              if (onBrowse != null) ?browseLabel,
             ].join(', '),
       child: switch (size) {
         HomeWidgetSize.small => Padding(
@@ -68,7 +70,7 @@ class UpcomingFaceView extends StatelessWidget {
     );
   }
 
-  // the whole tile leads to the events, there is no button for it
+  // the whole tile leads to the module, there is no button for it
   Widget _empty(BuildContext context, UpcomingTexts texts) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [

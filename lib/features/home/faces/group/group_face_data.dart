@@ -23,7 +23,9 @@ class GroupMate {
 
   // the first word only, empty when the member never set one
   final String name;
-  final int rank;
+
+  // null for you below a list that holds only the first hundred
+  final int? rank;
   final int seconds;
   final bool isYou;
   final bool acceptsNudges;
@@ -58,13 +60,19 @@ class GroupFaceData {
     int ownSeconds = 0,
     bool hasNudges = true,
   }) {
-    final members = rankedWithYou(stats.members, _you(uid, ownSeconds));
+    final own = _you(uid, ownSeconds);
+    final isPlaced =
+        isListed(stats.members, uid) || stats.members.length < leaderboardLimit;
+    final members = isPlaced
+        ? rankedWithYou(stats.members, own)
+        : stats.members;
     return GroupFaceData(
       status: GroupFaceStatus.ready,
       name: name,
       mates: [
         for (final (i, member) in members.indexed)
           _mate(member, i + 1, uid, now, hasNudges),
+        if (!isPlaced) _mate(own, null, uid, now, hasNudges),
       ],
     );
   }
@@ -72,7 +80,7 @@ class GroupFaceData {
   final GroupFaceStatus status;
   final String name;
 
-  // ranked, and always with you in it
+  // ranked, and always with you in it, last without a place
   final List<GroupMate> mates;
 
   GroupMate get you => mates.firstWhere((mate) => mate.isYou);
@@ -100,16 +108,16 @@ class GroupFaceData {
       ...rest.where((mate) => mate.isYou),
       ...rest.where((mate) => mate.canNudge).take(1),
       ...rest,
-    }.take(_listedBelow).toList();
-    return chosen..sort((a, b) => a.rank.compareTo(b.rank));
+    }.take(_listedBelow).toSet();
+    return rest.where(chosen.contains).toList();
   }
 
   GroupMate? get nudgeable => below.where((mate) => mate.canNudge).firstOrNull;
 
   // the first five, with you in the last place when you are further down
   List<GroupMate> get row {
-    if (you.rank <= _shownInRow) return mates.take(_shownInRow).toList();
-    return [...mates.take(_shownInRow - 1), you];
+    final first = mates.take(_shownInRow).toList();
+    return first.contains(you) ? first : [...first.take(_shownInRow - 1), you];
   }
 }
 
@@ -127,7 +135,7 @@ MemberStudyData _you(String uid, int seconds) => MemberStudyData(
 
 GroupMate _mate(
   MemberStudyData member,
-  int rank,
+  int? rank,
   String uid,
   DateTime now,
   bool hasNudges,

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -156,12 +158,20 @@ class _HabitsScreenState extends State<HabitsScreen>
 
   void _finish(Habit habit) {
     final amount = habit.amountOn(_selected);
-    // what passed a limit is not finished by taking it back
     final then = habit.asOf(_selected);
+    if (then.rule.isLimit) {
+      return _addOne(habit, min(then.most, amount + then.step));
+    }
     if (then.isMet(amount) || amount > then.targetValue) return;
     NumerFeedback.play(NumerTouch.done);
     _before[_slot(habit)] = amount;
     logHabit(context, habit, _selected, then.targetValue);
+  }
+
+  // a limit has nothing to finish, a swipe says that it happened once more
+  void _addOne(Habit habit, double amount) {
+    NumerFeedback.play(NumerTouch.pick);
+    logHabit(context, habit, _selected, amount);
   }
 
   void _takeBack(Habit habit) {
@@ -173,7 +183,10 @@ class _HabitsScreenState extends State<HabitsScreen>
   double _takenBack(Habit habit) {
     final amount = habit.amountOn(_selected);
     final then = habit.asOf(_selected);
-    if (then.type == HabitType.numeric) return amount > 1 ? amount - 1 : 0;
+    final isExact = then.comparator == HabitComparator.exactly;
+    if (then.type == HabitType.numeric && !isExact || then.rule.isLimit) {
+      return max(0, amount - then.step);
+    }
     final before = _before[_slot(habit)] ?? 0;
     return then.isMet(amount) && !then.isMet(before) ? before : 0;
   }

@@ -142,6 +142,17 @@ class _Small extends StatelessWidget {
       );
     }
     final rank = data.you.rank;
+    if (rank == null) {
+      return FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: BigDuration(
+          formatDuration(l10n, data.you.seconds),
+          digits: context.text.figureLarge.copyWith(color: scheme.primary),
+          units: context.text.figure.copyWith(color: scheme.onSurfaceVariant),
+        ),
+      );
+    }
     return Text.rich(
       TextSpan(
         text: '$rank',

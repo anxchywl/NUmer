@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:numer_app/core/data/entities.dart';
+import 'package:numer_app/core/data/habit_category_entity.dart';
 import 'package:numer_app/core/data/local_database.dart';
 
 const _days = 'l7';
@@ -37,6 +38,7 @@ Map<String, Object?> _fields(LocalHabit habit) => {
   'fg': habit.frequencyGoal,
   'sd': habit.startDateMs,
   'ed': habit.endDateMs,
+  if (habit.datesJson.isNotEmpty) 'dk': _decodeList(habit.datesJson),
   'st': {
     'tc': habit.totalCompletions,
     'cs': habit.currentStreak,
@@ -111,6 +113,15 @@ String habitSynced(LocalHabit habit) =>
     }),
   );
 }
+
+Map<String, dynamic> habitCategoryToRemote(LocalHabitCategory category) => {
+  'name': category.name,
+  'color': category.colorValue,
+  'iconCodePoint': category.iconCodePoint,
+  'createdAt': category.createdAtMs,
+  'deleted': category.deleted,
+  'updatedAt': FieldValue.serverTimestamp(),
+};
 
 // the server orders the keys of a map its own way and may send 1.0 as 1
 bool _isSame(Object? a, Object? b) => switch ((a, b)) {

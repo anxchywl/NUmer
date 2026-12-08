@@ -58,6 +58,7 @@ class HomeHarness {
     Brightness brightness = Brightness.light,
     bool reduceMotion = false,
     bool hasGpa = true,
+    Set<String> modules = const {'clavis'},
     Map<String, Object> stored = const {},
     HomeFaceBuilder? face,
     HomeFaceBuilder? preview,
@@ -67,7 +68,7 @@ class HomeHarness {
     final prefs = await SharedPreferences.getInstance();
     upcoming = UpcomingStore(prefs, cancelNotification: (_) async {});
     layout = HomeLayoutStore(prefs);
-    actions = _actions(hasGpa: hasGpa);
+    actions = _actions(hasGpa: hasGpa, modules: modules);
     final home = HomeScreen(
       actions: actions,
       faceBuilder: face ?? fakeFace,
@@ -111,18 +112,19 @@ class HomeHarness {
     );
   }
 
-  HomeActions _actions({required bool hasGpa}) => HomeActions(
-    openStudy: () => opened.add('study'),
-    openHabits: () => opened.add('habits'),
-    openGroups: () => opened.add('groups'),
-    openGpa: hasGpa ? () => opened.add('gpa') : null,
-    openableModules: const {'clavis'},
-    openMarket: (_, id) => opened.add('market ${id ?? 'all'}'),
-    openUpcoming: (_, item) {
-      upcomingOpened.add(item);
-      return true;
-    },
-  );
+  HomeActions _actions({required bool hasGpa, required Set<String> modules}) =>
+      HomeActions(
+        openStudy: () => opened.add('study'),
+        openHabits: () => opened.add('habits'),
+        openGroups: () => opened.add('groups'),
+        openGpa: hasGpa ? () => opened.add('gpa') : null,
+        openableModules: modules,
+        openMarket: (_, id) => opened.add('market ${id ?? 'all'}'),
+        openUpcoming: (_, item) {
+          upcomingOpened.add(item);
+          return true;
+        },
+      );
 
   // a face that counts how often it is built
   final faceBuilds = <HomeWidgetKind, int>{};

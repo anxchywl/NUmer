@@ -6,6 +6,7 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/muto/muto.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
@@ -14,6 +15,7 @@ import 'package:numer_app/shared/widgets/tab_place.dart';
 import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 
 import 'faces/home_face.dart';
+import 'faces/upcoming/upcoming_face.dart' show upcomingModules;
 import 'gallery/home_floater.dart';
 import 'gallery/home_gallery_sheet.dart';
 import 'grid/home_grid_announcer.dart';
@@ -68,11 +70,18 @@ class HomeScreenState extends State<HomeScreen>
   HomeMenuLink? _menuLink;
   ScrollPosition? _tabs;
   int _place = 0;
+  String _uid = '';
 
   Set<HomeWidgetKind> get _hidden => {
     if (widget.actions.openGpa == null) HomeWidgetKind.gpa,
     if (widget.actions.openMarket == null) HomeWidgetKind.market,
+    if (!_hasUpcoming) HomeWidgetKind.upcoming,
   };
+
+  // what is already planned stays in sight whatever is switched off
+  bool get _hasUpcoming =>
+      upcomingModules.any(widget.actions.openableModules.contains) ||
+      context.read<UpcomingStore>().upcoming(_uid).isNotEmpty;
 
   @override
   void initState() {
@@ -189,6 +198,8 @@ class HomeScreenState extends State<HomeScreen>
     final uid = context.select<AuthController, String>(
       (auth) => auth.currentUser?.uid ?? '',
     );
+    _uid = uid;
+    context.watch<UpcomingStore>();
     followTourAccount(uid);
     _grid.bind(
       uid: uid,

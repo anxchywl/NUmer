@@ -6,6 +6,7 @@ import 'package:numer_app/core/day_watch.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
+import 'package:numer_app/features/study/study.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../../grid/home_widget.dart';
@@ -44,8 +45,9 @@ class _TodayFaceState extends State<TodayFace> with DayWatch {
     final state = context.watch<AppState>();
     // signing out empties the state while home is still fading away
     final completed = watchCompletedCourses(context);
+    final earlier = StudyGrades.watch(context, state.courses).earlier;
     if (state.isHydrated || _last == null) {
-      _last = todayFaceDataOf(state, completed: completed);
+      _last = todayFaceDataOf(state, completed: completed, earlier: earlier);
     }
     return TodayFaceView(
       data: _last!,
@@ -58,11 +60,13 @@ class _TodayFaceState extends State<TodayFace> with DayWatch {
 TodayFaceData todayFaceDataOf(
   AppState state, {
   Set<String> completed = const {},
+  Set<String> earlier = const {},
 }) {
-  // the statistics screen leaves out sessions of deleted courses too
+  // the statistics screen leaves out deleted courses and other semesters too
   final studied = [
     for (final course in state.courses)
-      if (state.todaySecondsFor(course.id) case final seconds && > 0)
+      if (state.todaySecondsFor(course.id) case final seconds
+          when seconds > 0 && !earlier.contains(course.id))
         TodayCourse(
           id: course.id,
           name: courseNameWithoutParentheses(course.name),
@@ -72,7 +76,7 @@ TodayFaceData todayFaceDataOf(
   ]..sort((a, b) => b.seconds.compareTo(a.seconds));
   return TodayFaceData(
     studied: studied,
-    goalSeconds: dailyGoalSeconds(state, completed: completed),
+    goalSeconds: dailyGoalSeconds(state, without: completed.union(earlier)),
     hasCourses: state.courses.isNotEmpty,
     session: _sessionOf(state),
   );

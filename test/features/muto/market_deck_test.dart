@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/features/muto/deck/market_deck.dart'
+    show marketHiddenKey;
 import 'package:numer_app/features/muto/muto.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -78,6 +80,36 @@ void main() {
     expect(next.isLoaded, isTrue);
     next.watch('u2');
     expect((_ids(next), next.saved, next.hidden), ('', 0, 0));
+  });
+
+  test('a hidden listing returns after thirty days', () async {
+    SharedPreferences.setMockInitialValues({
+      marketHiddenKey('u1'): ['a'],
+    });
+    var now = DateTime(2026);
+    final market = FakeMarket([
+      ['a', 'b', 'c'],
+    ]);
+    Future<MarketDeck> open() async {
+      final deck = await marketDeck(market, now: () => now)
+        ..watch('u1');
+      await deck.refresh();
+      return deck;
+    }
+
+    // one kept by an older version has no date and counts from its first reading
+    final deck = await open();
+    expect((_ids(deck), deck.hidden), ('bc', 1));
+    now = DateTime(2026, 1, 20);
+    deck.hide(offer('b'));
+    now = DateTime(2026, 1, 30);
+    expect(_ids(await open()), 'c');
+    now = DateTime(2026, 2);
+    await deck.refresh();
+    expect((_ids(deck), deck.hidden), ('ac', 1));
+    expect(_ids(await open()), 'ac');
+    now = DateTime(2026, 2, 20);
+    expect(_ids(await open()), 'abc');
   });
 
   test('a card that could not be saved comes back', () async {

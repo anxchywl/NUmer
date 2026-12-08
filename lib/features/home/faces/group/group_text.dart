@@ -32,7 +32,7 @@ String shortTime(AppLocalizations l10n, GroupMate mate) {
 
 String mateLabel(AppLocalizations l10n, GroupMate mate) => [
   mateName(l10n, mate),
-  rankText(l10n, mate.rank),
+  if (mate.rank case final rank?) rankText(l10n, rank),
   formatDuration(l10n, mate.seconds),
 ].join(', ');
 

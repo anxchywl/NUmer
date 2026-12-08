@@ -63,6 +63,28 @@ void main() {
     ),
   );
 
+  testWidgets('below a full list the time stands in for the place', (
+    tester,
+  ) async {
+    final data = GroupFaceData.of(
+      name: 'Calc',
+      stats: statistics([for (var i = 0; i < 100; i++) member('m$i', 200)]),
+      uid: 'me',
+      now: DateTime(2026, 12, 4),
+      ownSeconds: 80 * 60,
+    );
+    for (final size in HomeWidgetSize.values) {
+      await pumpFace(tester, GroupFaceView(size: size, data: data));
+      expect(find.textContaining('101'), findsNothing);
+    }
+    await pumpFace(
+      tester,
+      GroupFaceView(size: HomeWidgetSize.small, data: data),
+    );
+    expect(find.text('1 h 20 min'), findsOneWidget);
+    expect(find.text('2 h behind m0'), findsOneWidget);
+  });
+
   testWidgets('shows the first group and only its week', (tester) async {
     final groups = FakeGroups();
     await _pump(tester, groups, size: HomeWidgetSize.small);

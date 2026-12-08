@@ -113,8 +113,8 @@ when it first reaches the network in a session, and only then listens for anothe
 Stopping sync, at sign-out or an account switch, saves running timers and waits at most 5 s for
 one push; records still unsynced stay on the device for the next sign-in. A sync or pull that
 outlives its account writes nothing to the next one. It syncs the user document and the `courses`,
-`courseGrades`, `semesters`, `sessions`, `goals` and `habits` (with `history`) subcollections.
-A removed course, grade, semester, goal or habit stays remote as `deleted: true`, so other
+`courseGrades`, `semesters`, `sessions`, `goals`, `habits` (with `history`) and `habit_categories` subcollections.
+A removed course, grade, semester, goal, habit or habit category stays remote as `deleted: true`, so other
 devices see the removal and do not write the record back. A removed session is pushed as
 `uid`, `deleted: true` and `updatedAt` only, a merge that deletes every other session field,
 because co-members can read sessions; a pulled tombstone keeps the device's own copy of the
@@ -491,7 +491,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `users/{userId}/fcmTokens` | owner | push tokens; the document id and its `token` field are the token, which stays only under the user who wrote it last, and sign-out deletes it |
 | `users/{userId}/groupMemberships` | owner reads and creates; owner updates, the group creator only `role` of a member; the owner deletes, and whoever may remove the member from the group | the user's groups |
 | `users/{userId}/nudgeCooldowns` | owner | nudge cooldowns |
-| `users/{userId}/habits` | owner | habits |
+| `users/{userId}/habits` | owner | habits; `dk` holds the start and end as days, each with the moment in `sd` or `ed` it belongs to, and counts only while that moment is unchanged |
 | `users/{userId}/habits/{habitId}/history` | owner | habit history |
 | `users/{userId}/habit_categories` | owner | habit categories |
 | `users/{userId}/connections` | owner | connections |

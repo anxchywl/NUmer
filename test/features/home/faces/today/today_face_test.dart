@@ -126,6 +126,25 @@ void main() {
     expect(find.text('Algebra'), findsOneWidget);
   });
 
+  testWidgets('only the current semester counts, also in the goal', (
+    tester,
+  ) async {
+    final state = _State(
+      courses: [course('a', 'Algebra'), course('b', 'Biology')],
+      seconds: {'a': 1800, 'b': 600},
+    );
+    TodayFaceData shown() =>
+        tester.widget<TodayFaceView>(find.byType(TodayFaceView)).data;
+    await pump(tester, state);
+    final both = shown();
+    expect(both.totalSeconds, 2400);
+    await tester.pumpWidget(const SizedBox());
+
+    await pump(tester, state, HomeWidgetSize.medium, twoSemesters('a', 'b'));
+    expect(shown().totalSeconds, 1800);
+    expect(shown().goalSeconds, closeTo(both.goalSeconds / 2, 1));
+  });
+
   testWidgets('a night asleep asks the state for the new day', (tester) async {
     var now = DateTime(2026, 12, 2, 23);
     final state = _State();

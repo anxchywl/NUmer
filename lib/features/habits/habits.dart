@@ -2,7 +2,7 @@
 export 'board/habit_row_view.dart' show HabitIconDisc;
 export 'create/habit_date_pane.dart' show HabitDatePane;
 export 'create/habit_month_grid.dart' show HabitArrow;
-export 'data/habit_facts.dart' show habitDoneKeys;
+export 'data/habit_facts.dart' show habitKeptKeys;
 export 'data/habit_service.dart';
 export 'data/habit_streaks.dart' show habitStreaks, nextPeriod, periodStart;
 export 'habit_actions.dart';

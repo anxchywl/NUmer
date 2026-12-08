@@ -84,6 +84,26 @@ void main() {
     expect(find.byType(TextField), findsNWidgets(3));
   });
 
+  testWidgets('every button without words has a name', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _open(tester);
+    for (final label in ['Appearance, Light', 'Language, English']) {
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(label)),
+        containsSemantics(isButton: true, hasTapAction: true),
+        reason: label,
+      );
+    }
+    await tester.tap(find.byTooltip('Show password'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Hide password'), findsOneWidget);
+
+    await tester.tap(find.text('Register'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Show password'), findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('a name in Kazakh letters can be registered', (tester) async {
     await _open(tester);
     await tester.tap(find.text('Register'));

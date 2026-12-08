@@ -2355,22 +2355,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get moduleGradusTitle => 'GPA';
 
   @override
-  String homeGpaAboveTarget(String gap) {
-    return 'На $gap выше цели';
-  }
-
-  @override
-  String homeGpaBelowTarget(String gap) {
-    return 'На $gap ниже цели';
-  }
-
-  @override
-  String get homeGpaOnTarget => 'Ровно по цели';
-
-  @override
-  String get homeGpaTarget => 'Цель';
-
-  @override
   String get homeGpaCumulative => 'CGPA';
 
   @override
@@ -3178,4 +3162,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get roomsPortalOnly => 'Занятость видна только на портале';
+
+  @override
+  String get showPassword => 'Показать пароль';
+
+  @override
+  String get hidePassword => 'Скрыть пароль';
 }

@@ -5,6 +5,7 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/home/faces/week/week_face.dart';
 import 'package:numer_app/features/home/faces/week/week_face_data.dart';
 import 'package:numer_app/features/home/faces/week/week_face_loader.dart';
@@ -16,6 +17,7 @@ import 'package:numer_app/features/stats/models/stats_models.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../time_zones/session_storage.dart';
+import '../../../gradus/grades_screen_fakes.dart';
 import '../../home_fakes.dart';
 import '../face_harness.dart';
 
@@ -79,6 +81,7 @@ void main() {
     WidgetTester tester,
     AppState state, [
     HomeWidgetSize size = HomeWidgetSize.small,
+    FakeGrades? grades,
   ]) async {
     await pumpFace(
       tester,
@@ -86,6 +89,8 @@ void main() {
       providers: [
         ChangeNotifierProvider<AppState>.value(value: state),
         ChangeNotifierProvider<SyncService>.value(value: sync),
+        ChangeNotifierProvider<AuthController>(create: (_) => FakeAuth()),
+        ...gradeProviders(grades: grades),
       ],
     );
     await tester.pump();
@@ -121,6 +126,26 @@ void main() {
       expect(face.topCourse?.seconds, face.total);
     });
   }
+
+  testWidgets('counts the courses of the current semester', (tester) async {
+    int week() =>
+        tester.widget<WeekFaceView>(find.byType(WeekFaceView)).data.total;
+    final state = _State(courses: [course('now', 'Now'), course('math', 'M')])
+      ..days = List.filled(91, 60);
+    await pump(tester, state);
+    expect(week(), 7 * 60);
+    await tester.pumpWidget(const SizedBox());
+
+    final grades = twoSemesters('now', 'math');
+    await pump(tester, state, HomeWidgetSize.small, grades);
+    expect(week(), 0);
+    // the figures follow a change of the semester
+    await grades.placeCourse('u1', 'math', 'fall');
+    await tester.pump();
+    await tester.pump();
+    expect(week(), 7 * 60);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   test('best day is the first of the longest, none without study', () {
     expect(_weeks([0, 60, 0, 60, 0, 0, 0]).bestDay, 1);

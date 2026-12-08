@@ -7,6 +7,7 @@ export 'data/group_invites.dart';
 export 'data/group_service.dart';
 export 'data/group_aggregation_service.dart';
 export 'data/public_profile_source.dart';
+export 'data/member_ranking.dart' show leaderboardLimit;
 export 'data/unlisted_member.dart'
     show isListed, ownStudySeconds, rankedWithYou;
 export 'invites/join_invite_sheet.dart';

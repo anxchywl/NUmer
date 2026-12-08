@@ -213,7 +213,7 @@ Rules for every module host:
   mapping if it syncs) and stays compatible with stored data.
 - Hive adapters are hand-written and positional. There is no `build_runner`, and
   `hive_generator` is not a dependency. Never renumber a `typeId` or reorder writes. A new
-  field is an appended write and a guarded read. A new type takes the next free id, **21**,
+  field is an appended write and a guarded read. A new type takes the next free id, **22**,
   and a line in `test/core/data/type_ids_test.dart`.
 
 | typeId | Class | File under `lib/core/data/` |
@@ -229,6 +229,7 @@ Rules for every module host:
 | 18 | `LocalCourseGrade` | `grade_entities.dart` |
 | 19 | `LocalAssignment` (embedded in `LocalCourseGrade`) | `grade_entities.dart` |
 | 20 | `LocalSemester` | `grade_entities.dart` |
+| 21 | `LocalHabitCategory` | `habit_category_entity.dart` |
 
 ## Backend and rules
 
@@ -348,7 +349,7 @@ imperative, no period, subject line only, no trailers.
 
 ## Known debt
 
-- **Layer violations**: the 10 lines of `test/boundaries/allowlist.txt`.
+- **Layer violations**: the 9 lines of `test/boundaries/allowlist.txt`.
 - **Files over the size limit**: the 11 entries of `scripts/file_size_baseline.txt`. The
   largest are `lib/app/app_state.dart`, `lib/core/data/storage.dart`,
   `lib/features/groups/data/group_service.dart` and `lib/core/data/sync_service.dart`.

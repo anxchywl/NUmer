@@ -42,9 +42,11 @@ the server deploys that go with it ([status](numer2/STATUS.md),
   its bar.
 - Below it is a grid of widgets: today's study, habits, upcoming, this week, study group,
   GPA and Marketplace, each in three sizes. A new account starts with the first four. GPA and
-  Marketplace are there only while their module is visible.
+  Marketplace are there only while their module is visible, Upcoming while Events or Piano room is,
+  or while it still holds something.
+- Today with its goal and this week count the courses of the current semester, as Statistics does.
 - The Marketplace widget is a loose pile of price tags with the newest listings of others. A swipe
-  to the right saves a listing, one to the left hides it from the widget on this device; a tap
+  to the right saves a listing, one to the left hides it from the widget on this device for 30 days; a tap
   opens it. The medium and the large one count both. A listing that could not be saved comes back.
 - Holding a widget changes its size, removes it or moves it. "Edit Home" does the same for all of
   them and adds new ones from a sheet. A widget can be on Home more than once.
@@ -61,8 +63,10 @@ the server deploys that go with it ([status](numer2/STATUS.md),
 
 ### Upcoming
 
-The next three piano bookings and events you go to, kept on this device, hidden while there are
-none. A row opens its module when that module is visible, and an event opens itself. Times are
+The next piano bookings and events you go to, kept on this device: the first alone in the small
+widget, with the one after it in the medium one, and more of them in the large one. "Nothing planned"
+stands there while there are none, and a tap then opens Events, or Piano room without
+it. A row opens its module when that module is visible, and an event opens itself. Times are
 device-local, while the piano room itself shows Almaty time. A booking made outside this device
 appears once the piano room has loaded its week here. An answer to an event made outside this
 device does not appear. While Events is open, an event that moved gets its new time and title, and
@@ -86,7 +90,7 @@ Hidden for now: nothing in the app opens it or loads it. When shown:
 ### Habit tracker — `habits`
 
 The tab is one screen: a strip of days, and under it the habits due on the chosen day. A habit is
-yes or no, a count or a time, with a goal of at least, less than or exactly an amount. It repeats
+yes or no, a count or a time, with a goal of at least, at most or exactly an amount. It repeats
 every day, on chosen days of a week, month or year, a number of times per period, or in a cycle
 of work and rest days, between a start date and an optional end date. A month shorter than its
 goal is met by every day of it. A yes or no or time habit can follow courses, so studying them
@@ -94,28 +98,38 @@ counts for it.
 
 - The ring marks a habit or opens its amounts. A swipe to the right finishes it, one to the left
   takes it back. Days to come take no marks.
-- A tap opens the habit: the day, its week, the streak, the best streak and how much of the last
-  30 days was kept.
-- A habit opens with its day and week. The pen turns that sheet into the edit form, which also
+- A goal of "exactly" is met or not: a swipe to the left or a tap on a met day takes all of it back.
+- A goal of "at most" is a limit. A day that is due and holds nothing keeps it, from the start of
+  the habit on: it counts for the run at once and shows as done once the day is over. A day may go
+  over the limit and is then not kept. Nothing fills it up by itself: a swipe to the right adds one,
+  or five minutes, and a tap in the calendar opens the amount. It stays listed on every day it is due.
+- A tap opens the habit with its day and week. The pen turns that sheet into the edit form, which also
   deletes.
 - A held habit offers edit and delete. Holding on, or dragging it, edits the list: every
   habit shows, moves by dragging and can be removed, and habits that an older
   version archived are listed below with Restore. Those also show when there is no other. On a day with nothing due, holding
   the empty page edits the list.
-- Time studied in a connected course stays counted, whatever total is set. It counts for the day it
-  was studied on, and a session over midnight gives each day its part.
+- Time studied in a connected course stays counted, whatever total is set. Connecting a course counts
+  what was already studied in it today. It counts for the day it
+  was studied on, and a session over midnight gives each day its part. Deleting a session takes back
+  the mark it made, never one made by hand.
 - Deleting a habit asks first and cannot be taken back. A new habit that is not due today says its
   first day.
 - A habit is created in steps: name and category, tracking, frequency, dates. A category of one's
-  own takes any colour. The kind of goal is chosen in the edit form.
+  own takes any colour and is there on every device. Names take letters, digits and ordinary
+  punctuation, no emoji. The kind of goal is chosen in the edit form.
 - Everything about a habit can be edited later. An edit counts from today, and earlier days keep
   the goal and the schedule they had. When today is already logged, another way to track or
   another frequency starts tomorrow, and the form says so.
+- The start and the end stay the same days in another time zone. A habit made before 2.0.0 gets this
+  with its next edit.
 - No logged day falls outside the start and end dates. A habit that was over and begins again does
   not miss the days between. The streak goes on when days turn into weeks or back.
 - A cycle of work and rest days can no longer be made, one made before keeps running until
   another frequency is chosen.
-- The calendar in the header shows the done days of one habit by month, and marks any earlier day.
+- The calendar in the header shows the done days of one habit by month, and marks any earlier
+  day. Its line says how many of the asked days were done, and only the days in a month that asked for
+  a number of days per period.
 
 A habit deleted on one device disappears on the others. A habit that 1.0.3 deleted is gone from
 the server only, so a device that still shows it brings it back when it is edited there.

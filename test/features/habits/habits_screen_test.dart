@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/habits/board/habit_board_row.dart';
 import 'package:numer_app/features/habits/board/habit_day_strip.dart';
+import 'package:numer_app/features/habits/board/habit_row_view.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_ui/numer_ui.dart';
 
@@ -95,6 +96,68 @@ void main() {
       await swipe(tester, 'Swim', -160);
 
       expect(habits.named('Swim').last7[key()], 2100);
+    });
+
+    testWidgets('a limit takes one more by each swipe', (tester) async {
+      final habits = MemoryHabits([
+        make(
+          'Coffee',
+          type: HabitType.numeric,
+          target: 2,
+          comparator: HabitComparator.lessThan,
+        ),
+      ]);
+      await pumpHabits(tester, habits);
+      HabitRowView row() => tester.widget(find.byType(HabitRowView));
+      expect(row().isDone, isFalse);
+
+      await swipe(tester, 'Coffee', 160);
+      expect(habits.named('Coffee').last7[key()], 1);
+      expect(row().isDone, isTrue);
+      await swipe(tester, 'Coffee', 160);
+      await swipe(tester, 'Coffee', 160);
+      expect(habits.named('Coffee').last7[key()], 3);
+      expect(row().isDone, isFalse);
+
+      await swipe(tester, 'Coffee', -160);
+      expect(habits.named('Coffee').last7[key()], 2);
+    });
+
+    testWidgets('an empty day of a limit is kept once it is over', (
+      tester,
+    ) async {
+      await pumpHabits(
+        tester,
+        MemoryHabits([
+          make(
+            'Coffee',
+            type: HabitType.numeric,
+            target: 2,
+            comparator: HabitComparator.lessThan,
+          ),
+        ]),
+      );
+      final now = DateTime.now();
+      final yesterday = DateTime(now.year, now.month, now.day - 1);
+      await tester.tap(find.text('${yesterday.day}').hitTestable().first);
+      await tester.pumpAndSettle();
+      final row = tester.widget<HabitRowView>(find.byType(HabitRowView));
+      expect(row.isDone, isTrue);
+    });
+
+    testWidgets('an exact goal goes back as a whole', (tester) async {
+      final habits = MemoryHabits([
+        make(
+          'Laps',
+          type: HabitType.numeric,
+          target: 5,
+          comparator: HabitComparator.exactly,
+          days: {key(): 5},
+        ),
+      ]);
+      await pumpHabits(tester, habits);
+      await swipe(tester, 'Laps', -160);
+      expect(habits.named('Laps').last7, isEmpty);
     });
 
     testWidgets('a short swipe changes nothing', (tester) async {

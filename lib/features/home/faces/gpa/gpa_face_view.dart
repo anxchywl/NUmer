@@ -81,7 +81,6 @@ class _Small extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final note = _targetNote(context, data);
     return Padding(
       padding: const EdgeInsets.all(NumerSpace.lg),
       child: Column(
@@ -89,18 +88,12 @@ class _Small extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           FaceName(_semester(context, data), _quiet(context)),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _Figure(
-                gpa: data.gpa!,
-                style: context.text.figureLarge.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                letterStyle: context.text.figureSmall,
-              ),
-              if (note != null) FaceLine(note, _quiet(context)),
-            ],
+          _Figure(
+            gpa: data.gpa!,
+            style: context.text.figureLarge.copyWith(
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            letterStyle: context.text.figureSmall,
           ),
           if (data.cgpa != null) _Cumulative(data: data),
         ],
@@ -122,7 +115,6 @@ class _Medium extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final note = _targetNote(context, data);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: NumerSpace.lg),
       child: Column(
@@ -140,9 +132,7 @@ class _Medium extends StatelessWidget {
                     style: context.text.figure,
                     letterStyle: context.text.heading,
                   ),
-                  if (note != null)
-                    FaceLine(note, _quiet(context))
-                  else if (data.cgpa != null)
+                  if (data.cgpa != null)
                     _Cumulative(data: data, style: context.text.labelStrong),
                 ],
               ),
@@ -181,7 +171,6 @@ class _Large extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final note = _targetNote(context, data);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: NumerSpace.lg),
       child: Column(
@@ -198,7 +187,6 @@ class _Large extends StatelessWidget {
                   style: context.text.figureLarge,
                   letterStyle: context.text.figureSmall,
                 ),
-                if (note != null) FaceLine(note, _quiet(context)),
               ],
             ),
           ),
@@ -246,13 +234,12 @@ class _Large extends StatelessWidget {
   Widget _facts(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final locale = l10n.localeName;
-    final (target, cgpa) = (data.target, data.cgpa);
+    final cgpa = data.cgpa;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       spacing: NumerSpace.sm,
       children: [
         for (final (label, value) in [
-          if (target != null) (l10n.homeGpaTarget, formatGpa(locale, target)),
           if (cgpa != null) (l10n.homeGpaCumulative, formatGpa(locale, cgpa)),
           (l10n.homeGpaSemester, gpaCredits(context, data.credits)),
         ])
@@ -342,12 +329,3 @@ String _semester(BuildContext context, GpaFaceData data) =>
     data.semester.isEmpty
     ? AppLocalizations.of(context)!.moduleGradusTitle
     : data.semester;
-
-String? _targetNote(BuildContext context, GpaFaceData data) {
-  final over = data.overTarget;
-  if (over == null) return null;
-  final l10n = AppLocalizations.of(context)!;
-  if (over == 0) return l10n.homeGpaOnTarget;
-  final gap = formatGpa(l10n.localeName, over.abs() / 100);
-  return over > 0 ? l10n.homeGpaAboveTarget(gap) : l10n.homeGpaBelowTarget(gap);
-}

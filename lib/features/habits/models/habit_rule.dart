@@ -38,6 +38,9 @@ class HabitRule {
   bool get isByPeriod =>
       frequency == HabitFrequencyType.repeatsInPeriod && (goal ?? 0) > 0;
 
+  bool get isLimit =>
+      type != HabitType.yesNo && comparator == HabitComparator.lessThan;
+
   // a month asks for no more days than it has
   int? goalOn(DateTime day) {
     final goal = this.goal;

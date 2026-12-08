@@ -92,6 +92,9 @@ class _LoginFormState extends State<LoginForm> {
                   label: AppLocalizations.of(context)!.password,
                   icon: Icons.lock_outline,
                   suffix: IconButton(
+                    tooltip: _obscurePassword
+                        ? AppLocalizations.of(context)!.showPassword
+                        : AppLocalizations.of(context)!.hidePassword,
                     onPressed: () =>
                         setState(() => _obscurePassword = !_obscurePassword),
                     icon: Icon(

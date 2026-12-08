@@ -15,6 +15,7 @@ import '../data/habit_service.dart';
 import '../details/habit_day_card.dart';
 import '../details/habit_week_card.dart';
 import '../habit_actions.dart';
+import '../habit_dates.dart';
 import '../models/habit.dart';
 import '../models/habit_progress.dart';
 import '../widgets/habit_text.dart';
@@ -187,6 +188,10 @@ class _HabitDetailsSheetState extends State<HabitDetailsSheet> with DayWatch {
     return HabitDayCard(
       habit: _habit.asOf(day),
       amount: amount,
+      // the shown amount may be ahead of the stored one
+      isDone: _habit
+          .copyWith(last7: {dateKey(day): amount})
+          .isDoneOn(day, today: _today),
       dayName: day == _today ? l10n.habitStateToday : habitShortDay(l10n, day),
       isScheduled: isScheduled,
       canLog: !day.isAfter(_today) && (isScheduled || amount > 0),

@@ -32,6 +32,10 @@ void main() {
     for (final habit in await service.getHabits(uid())) habit.name,
   ];
 
+  // what an older version did
+  Future<void> archive(String id) =>
+      Storage.putHabit(Storage.getHabitById(id)!..archived = true);
+
   // stands in for a push, which leaves the records clean
   Future<void> pushed() async {
     final db = LocalDatabase.instance;
@@ -89,22 +93,25 @@ void main() {
     await expectLater(add(draft('more')), throwsA(isA<HabitLimitReached>()));
     // the lock is free again
     expect(await names(), hasLength(maxHabits));
-    await service.archiveHabit(uid(), 'h0');
+    await archive('h0');
     await add(draft('more'));
   });
 
-  test('archiving keeps the history and works without a network', () async {
-    final habit = await add(draft('Read'));
-    await log(habit, 0, 1);
+  test(
+    'a habit archived by an older version returns with its history',
+    () async {
+      final habit = await add(draft('Read'));
+      await log(habit, 0, 1);
 
-    await service.archiveHabit(uid(), habit.id);
-    expect(await names(), isEmpty);
-    final archived = await service.archivedHabitsStream(uid()).first;
-    expect(archived.single.last7, hasLength(1));
+      await archive(habit.id);
+      expect(await names(), isEmpty);
+      final archived = await service.archivedHabitsStream(uid()).first;
+      expect(archived.single.last7, hasLength(1));
 
-    await service.unarchiveHabit(uid(), habit.id);
-    expect((await current(habit.id)).currentStreak, 1);
-  });
+      await service.unarchiveHabit(uid(), habit.id);
+      expect((await current(habit.id)).currentStreak, 1);
+    },
+  );
 
   test('a deleted habit takes its days along, also on the server', () async {
     final habit = await add(draft('Read'));
@@ -232,6 +239,48 @@ void main() {
     unawaited(watch.cancel());
   });
 
+  group('a removed session', () {
+    Future<Habit> studied() async {
+      final habit = await add(draft('Study', courses: ['c']));
+      await service.updateHabitProgressFromCourse(
+        userId: uid(),
+        courseId: 'c',
+        date: day(0),
+        deltaSeconds: 600,
+      );
+      return habit;
+    }
+
+    Future<void> remove() =>
+        service.checkAndRevertHabitCompletion(uid(), 'c', day(0));
+
+    test('takes back the mark it made', () async {
+      final habit = await studied();
+      expect((await current(habit.id)).amountOn(day(0)), 1);
+      await remove();
+      expect((await current(habit.id)).amountOn(day(0)), 0);
+    });
+
+    test('leaves a mark made by hand', () async {
+      final habit = await add(draft('Study', courses: ['c']));
+      await log(habit, 0, 1);
+      await remove();
+      expect((await current(habit.id)).amountOn(day(0)), 1);
+    });
+
+    test(
+      'takes back a mark whose maker an older version did not keep',
+      () async {
+        final habit = await studied();
+        final db = LocalDatabase.instance;
+        final entry = db.habitHistory().single..manualValue = null;
+        await db.putHabitHistory(entry);
+        await remove();
+        expect((await current(habit.id)).amountOn(day(0)), 0);
+      },
+    );
+  });
+
   test('studied time stays when less is set', () async {
     final habit = await add(
       draft('Study', type: HabitType.time, target: 7200, courses: ['c']),
@@ -268,6 +317,21 @@ void main() {
     await service.syncTimeHabitsForCourse(uid(), 'c', day(0), knownDelta: 7200);
 
     expect((await current(habit.id)).amountOn(day(0)), 3600);
+  });
+
+  test('a limit counts its empty days in the stored streak', () async {
+    final habit = await add(
+      draft(
+        'Coffee',
+        type: HabitType.numeric,
+        target: 2,
+        comparator: HabitComparator.lessThan,
+        start: day(3),
+      ),
+    );
+    expect((await current(habit.id)).currentStreak, 4);
+    await log(habit, 1, 3);
+    expect((await current(habit.id)).currentStreak, 1);
   });
 
   test('a rename keeps a streak of weeks that start on sunday', () async {

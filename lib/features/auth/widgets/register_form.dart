@@ -116,6 +116,9 @@ class _RegisterFormState extends State<RegisterForm> {
                   icon: Icons.lock_outline,
                   helperText: AppLocalizations.of(context)!.min8Chars,
                   suffix: IconButton(
+                    tooltip: _obscurePassword
+                        ? AppLocalizations.of(context)!.showPassword
+                        : AppLocalizations.of(context)!.hidePassword,
                     onPressed: () =>
                         setState(() => _obscurePassword = !_obscurePassword),
                     icon: Icon(

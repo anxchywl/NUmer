@@ -31,8 +31,9 @@ mixin HabitLog on HabitStore {
     final given = value ?? 0;
     // some progress is kept even when the target is not reached
     var amount = completed || given > 0 ? value ?? 1.0 : 0.0;
-    double? manual;
-    if (current.ruleOn(day).type == HabitType.time) {
+    final type = current.ruleOn(day).type;
+    double? manual = type == HabitType.yesNo ? amount : null;
+    if (type == HabitType.time) {
       // the next session would bring back studied time that was taken away
       final studied = await studiedSeconds(current.connectedCourseIds, day);
       amount = max(amount, studied.toDouble());

@@ -133,7 +133,6 @@ class HabitRowView extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
     final fast = NumerMotion.of(context, NumerMotion.base);
-    final name = habit.name;
     final ring = SizedBox.square(
       dimension: _ringTarget,
       child: Center(
@@ -160,11 +159,7 @@ class HabitRowView extends StatelessWidget {
         child: isEditing || isFuture || !isDue
             ? ExcludeSemantics(child: ring)
             : NumerPressable(
-                semanticLabel: habit.type != HabitType.yesNo
-                    ? l10n.habitLogNamed(name)
-                    : isDone
-                    ? l10n.habitUnmarkNamed(name)
-                    : l10n.habitMarkNamed(name),
+                semanticLabel: habitRingLabel(l10n, habit, isDone: isDone),
                 onTap: onRing,
                 child: ring,
               ),

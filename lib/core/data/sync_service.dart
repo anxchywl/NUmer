@@ -97,7 +97,6 @@ class SyncService extends ChangeNotifier {
   static const _semestersStateKey = 'semesters';
   static const _sessionsStateKey = 'sessions';
   static const _goalsStateKey = 'goals';
-  static const _habitsStateKey = 'habits';
   static const _beforeStopTimeout = Duration(seconds: 5);
 
   Future<void> start({
@@ -478,7 +477,8 @@ class SyncService extends ChangeNotifier {
       ('courseGrades', _courseGradesStateKey, 250, applyRemoteCourseGrade),
       ('sessions', _sessionsStateKey, 200, applyRemoteSession),
       ('goals', _goalsStateKey, 200, applyRemoteGoal),
-      ('habits', _habitsStateKey, 200, applyRemoteHabit),
+      ('habits', 'habits', 200, applyRemoteHabit),
+      ('habit_categories', 'habit_categories', 200, applyRemoteHabitCategory),
     ];
     for (final (collection, stateKey, limit, apply) in pulls) {
       readCount += await pullCollection(

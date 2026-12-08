@@ -8,6 +8,7 @@ import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/storage.dart';
 
 import '../models/habit.dart';
+import 'habit_facts.dart';
 import 'habit_local.dart';
 import 'habit_streaks.dart';
 
@@ -93,7 +94,8 @@ abstract class HabitStore {
     final local = stored(userId, habitId);
     if (local == null) return changed();
     final habit = habitOf(local);
-    final done = <String>{};
+    final today = DateTime.now().startOfDay;
+    final done = {...habitFreeKeys(habit, today)};
     for (final entry in Storage.getHabitHistoryFromCache(habitId)) {
       final day = DateTime.tryParse(entry.dateKey);
       if (day == null) continue;
@@ -102,7 +104,7 @@ abstract class HabitStore {
     final streaks = habitStreaks(
       habit,
       done,
-      DateTime.now().startOfDay,
+      today,
       mondayFirst: startsOnMonday(),
     );
     local

@@ -301,6 +301,44 @@ void main() {
     expect(next.category, 'Home');
   });
 
+  group('a course connected after studying it', () {
+    for (final (type, target, amount) in [
+      (HabitType.time, 7200.0, 3600),
+      (HabitType.yesNo, 1.0, 1),
+    ]) {
+      test('counts today for a new ${type.name} habit', () async {
+        await study('a', 0, const Duration(hours: 1));
+        await study('a', 1, const Duration(hours: 1));
+        await make(draft('Study', type: type, target: target, courses: ['a']));
+        expect((await current()).last7, {dateKey(day(0)): amount});
+      });
+
+      test('counts today for a changed ${type.name} habit', () async {
+        await study('a', 0, const Duration(hours: 1));
+        final habit = await make(draft('Study', type: type, target: target));
+        await edit(habit, habit.copyWith(connectedCourseIds: ['a']));
+        expect((await current()).last7, {dateKey(day(0)): amount});
+      });
+    }
+
+    test('adds to what was typed in', () async {
+      await study('a', 0, const Duration(hours: 1));
+      final habit = await make(
+        draft('Study', type: HabitType.time, target: 7200),
+        [1800],
+      );
+      await edit(habit, habit.copyWith(connectedCourseIds: ['a']));
+      expect((await current()).amountOn(day(0)), 5400);
+    });
+
+    test('leaves a cleared day alone when the name changes', () async {
+      final habit = await make(draft('Study', courses: ['a']));
+      await study('a', 0, const Duration(hours: 1));
+      await edit(habit, habit.copyWith(name: 'Maths'));
+      expect((await current()).last7, isEmpty);
+    });
+  });
+
   test('time studied in a course that is let go stays', () async {
     await study('a', 1, const Duration(hours: 1));
     final habit = await make(

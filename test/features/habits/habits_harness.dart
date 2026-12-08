@@ -124,10 +124,6 @@ class MemoryHabits implements HabitService {
   }
 
   @override
-  Future<void> archiveHabit(String userId, String habitId) async =>
-      put(habitId, (habit) => habit.copyWith(archived: true));
-
-  @override
   Future<void> unarchiveHabit(String userId, String habitId) async =>
       put(habitId, (habit) => habit.copyWith(archived: false));
 

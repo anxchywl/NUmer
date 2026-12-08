@@ -203,14 +203,21 @@ void main() {
     }
   });
 
-  testWidgets('an empty tile opens the events while there are any', (
+  testWidgets('an empty tile opens the events, or else the piano room', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     for (final size in HomeWidgetSize.values) {
       await pump(tester, size: size, openable: {'clavis'});
       await tester.tap(find.textContaining('Nothing planned'));
-      expect(calls.opened, isEmpty);
+      expect(calls.opened, ['clavis:']);
+      expect(
+        find.bySemanticsLabel(RegExp('Nothing planned.*Piano room')),
+        findsOneWidget,
+      );
+      calls.opened.clear();
     }
+    semantics.dispose();
     for (final size in HomeWidgetSize.values) {
       await pump(tester, size: size);
       expect(find.text('Browse events'), findsNothing);

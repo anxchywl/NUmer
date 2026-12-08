@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/widgets.dart' show ChangeNotifier, ImageProvider;
 import 'package:muto_feature/muto_feature.dart';
@@ -13,6 +14,8 @@ const _low = 4;
 const _pagesAtOnce = 3;
 const _kept = 20;
 const _hiddenKept = 500;
+const _since = '@';
+const _hiddenFor = Duration(days: 30);
 
 String marketDeckKey(String uid) => 'muto_v1_${uid}_deck';
 
@@ -39,7 +42,8 @@ class MarketDeck extends ChangeNotifier {
   MarketSource? _source;
   int _watchers = 0;
   List<MutoOffer> _offers = const [];
-  List<String> _hidden = const [];
+  // when each one was hidden, the oldest first
+  Map<String, DateTime> _hidden = const {};
   // saved here while the server may still not list them
   final _taken = <String>{};
   int _saved = 0;
@@ -76,7 +80,7 @@ class MarketDeck extends ChangeNotifier {
     _next = _readAt = _reading = null;
     _taken.clear();
     _hasFailed = false;
-    _hidden = _prefs.getStringList(marketHiddenKey(uid)) ?? const [];
+    _hidden = _readHidden(uid);
     final (offers, saved) = _stored(uid);
     _offers = offers;
     _saved = saved;
@@ -121,6 +125,7 @@ class MarketDeck extends ChangeNotifier {
         if (next == null || _unseen(read.values).length >= _enough) break;
       }
       if (_isGone(uid, source)) return;
+      _forgetHidden();
       _next = next;
       _offers = _unseen(read.values);
       _taken.removeAll(savedIds);
@@ -144,17 +149,56 @@ class MarketDeck extends ChangeNotifier {
 
   List<MutoOffer> _unseen(Iterable<MutoOffer> offers) => [
     for (final offer in offers)
-      if (!_hidden.contains(offer.id) && !_taken.contains(offer.id)) offer,
+      if (!_isHidden(offer.id) && !_taken.contains(offer.id)) offer,
   ];
 
   void hide(MutoOffer offer) {
     if (!_remove(offer)) return;
-    final next = [..._hidden, offer.id];
-    _hidden = next.length > _hiddenKept
-        ? next.sublist(next.length - _hiddenKept)
-        : next;
-    unawaited(_prefs.setStringList(marketHiddenKey(_uid), _hidden));
+    final next = {..._hidden, offer.id: now()};
+    _hidden = Map.fromEntries(
+      next.entries.skip(max(0, next.length - _hiddenKept)),
+    );
+    _storeHidden();
     _changed();
+  }
+
+  bool _isHidden(String id) {
+    final since = _hidden[id];
+    return since != null && now().difference(since) < _hiddenFor;
+  }
+
+  void _forgetHidden() {
+    final before = _hidden.length;
+    _hidden = {
+      for (final MapEntry(:key, :value) in _hidden.entries)
+        if (_isHidden(key)) key: value,
+    };
+    if (_hidden.length != before) _storeHidden();
+  }
+
+  void _storeHidden() => unawaited(
+    _prefs.setStringList(marketHiddenKey(_uid), [
+      for (final MapEntry(:key, :value) in _hidden.entries)
+        '$key$_since${value.millisecondsSinceEpoch}',
+    ]),
+  );
+
+  Map<String, DateTime> _readHidden(String uid) {
+    final stored = _prefs.getStringList(marketHiddenKey(uid)) ?? const [];
+    var isOld = false;
+    final hidden = <String, DateTime>{};
+    for (final entry in stored) {
+      final [id, ...rest] = entry.split(_since);
+      final ms = int.tryParse(rest.firstOrNull ?? '');
+      // older versions kept the id alone, such a listing counts from now
+      if (ms == null) isOld = true;
+      hidden[id] = ms == null ? now() : DateTime.fromMillisecondsSinceEpoch(ms);
+    }
+    if (isOld) {
+      _hidden = hidden;
+      _storeHidden();
+    }
+    return hidden;
   }
 
   // a card that could not be saved comes back on top

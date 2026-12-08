@@ -8,29 +8,18 @@ import 'package:provider/single_child_widget.dart';
 
 // keeps a transcript in memory and answers the way the store does
 class FakeGrades extends ChangeNotifier implements GradesStore {
-  FakeGrades(this.transcript, {this.goal});
+  FakeGrades(this.transcript);
 
   gradus.Transcript transcript;
   final placed = <String, String>{};
   final halves = <String, CourseHalf>{};
-  double? goal;
 
   @override
   GradesOverview overview(String uid) => GradesOverview.of(
     transcript,
-    target: goal,
     semesterIds: placed,
     colors: const {'Calculus II': 0xFF3B82F6, 'General Physics I': 0xFFF59E0B},
   );
-
-  @override
-  double? target(String uid) => goal;
-
-  @override
-  Future<void> setTarget(String uid, double? target) async {
-    goal = target;
-    notifyListeners();
-  }
 
   @override
   Future<String?> addSemester(String uid, Term term, String name) async {
@@ -187,6 +176,20 @@ class FakeSyllabus implements SyllabusReader {
 
 FakeGrades noGrades() =>
     FakeGrades(gradus.Transcript(semesters: const [], courses: const []));
+
+// the first course is studied now, the other one was a semester ago
+FakeGrades twoSemesters(String current, String earlier) => FakeGrades(
+  gradus.Transcript(
+    semesters: [
+      gradus.Semester(id: 'fall', name: 'Fall', position: 2),
+      gradus.Semester(id: 'spring', name: 'Spring', position: 1),
+    ],
+    courses: [
+      gradedCourse(current),
+      gradedCourse(earlier, semester: 'spring'),
+    ],
+  ),
+);
 
 // what a widget needs to know which courses are completed
 List<SingleChildWidget> gradeProviders({
