@@ -249,6 +249,23 @@ void main() {
     expect(tz.local.name, 'Europe/Berlin');
   });
 
+  testWidgets('a silent clock holds the week up for five seconds only', (
+    tester,
+  ) async {
+    final never = Completer<void>();
+    final pumping = _pumpBody(
+      tester,
+      (_, _, _) => SampleRemote(clockGate: never.future),
+    );
+    await pumping;
+    expect(find.byType(PianoRoomFeature), findsNothing);
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump();
+    expect(find.byType(PianoRoomFeature), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('a signed out clock sync still mounts the module', (
     tester,
   ) async {
