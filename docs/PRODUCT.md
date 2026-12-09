@@ -351,7 +351,8 @@ Sync has no button here: it runs at the start, after changes and when the networ
 - Campus reminders default to on for each account on this device, and signing out resets that
   choice. Turning them off cancels scheduled campus notifications, the piano bell among them,
   and keeps the items in Upcoming. Turning them on brings back the reminders of events still ahead,
-  and those of piano bookings once the piano room has loaded their week.
+  and those of piano bookings once the piano room has loaded their week. After a change of language
+  the piano notifications already planned are planned again in the new one.
 - Session completion and goal notifications stay on. Habits and announcements send none.
 - The app never asks for notification permission before sign-in. On the first app screen after
   the terms, a sheet says what notifications are for, and only "Turn on" shows the system prompt.

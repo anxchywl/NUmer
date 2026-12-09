@@ -47,6 +47,7 @@ Future<void> _clearUserPreferences(String uid) async {
   await prefs.remove('muto_rules_accepted_v1_$uid');
   await prefs.remove('notifications_campus_v1_$uid');
   await prefs.remove('clavis_opening_v1_$uid');
+  await prefs.remove('campus_language_v1_$uid');
   await prefs.remove('fcm_saved_at_$uid');
   // older versions saved the address under this key
   await prefs.remove('email_index_written_$uid');

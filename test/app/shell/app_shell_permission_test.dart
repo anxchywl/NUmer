@@ -1,9 +1,10 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
+import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/core/notifications/notification_permission.dart';
+import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/notifications/permission_fakes.dart';
@@ -48,6 +49,30 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('the shell tells campus reminders its language', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final said = <(String, String)>[];
+    final campus = CampusReminderSetting(
+      prefs,
+      upcoming: UpcomingStore(prefs, cancelNotification: (_) async {}),
+      sayAgain: (uid, language) async => said.add((uid, language)),
+    );
+    final config = AppConfigService(
+      prefs: prefs,
+      fetch: () async => null,
+      build: 10,
+    );
+    await pumpShell(tester, config, campus: campus);
+    await tester.pumpAndSettle();
+    expect(said, [('u1', 'en')]);
+
+    tester.platformDispatcher.localesTestValue = const [Locale('ru')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await tester.pumpAndSettle();
+    expect(said, [('u1', 'en'), ('u1', 'ru')]);
+  });
 
   testWidgets('the shell explains notifications before the system asks', (
     tester,

@@ -71,6 +71,16 @@ mixin ShellHooks on State<AppShell> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final language = Localizations.localeOf(context).languageCode;
+    final uid = context.read<AuthController>().currentUser?.uid;
+    if (uid == null) return;
+    final campus = context.read<CampusReminderSetting?>();
+    if (campus != null) unawaited(campus.speak(uid, language));
+  }
+
+  @override
   void dispose() {
     _appState?.removeListener(_handleAppStateChanged);
     _authController?.removeListener(_handleAuthChanged);

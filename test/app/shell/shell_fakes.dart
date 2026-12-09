@@ -11,6 +11,7 @@ import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/identity/module_session.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
+import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/core/notifications/notification_permission.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/auth/auth.dart';
@@ -199,6 +200,7 @@ Future<void> pumpShell(
   List<ModuleDescriptor> registry = const [],
   AppState? state,
   NotificationPermission? permission,
+  CampusReminderSetting? campus,
   GroupInvites invites = const GroupInvites(),
   void Function(BuildContext context, Course course)? openCourse,
 }) async {
@@ -213,6 +215,8 @@ Future<void> pumpShell(
         ),
         Provider<GroupInvites>.value(value: invites),
         ...shellProviders(prefs),
+        if (campus != null)
+          ChangeNotifierProvider<CampusReminderSetting>.value(value: campus),
         if (permission != null)
           Provider<NotificationPermission>.value(value: permission),
       ],

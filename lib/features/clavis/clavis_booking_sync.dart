@@ -65,6 +65,21 @@ class ClavisBookingSync {
   Future<void> weekLoaded(PianoRoomWeek week) =>
       _reportingFailures(() => _match(week));
 
+  // the title and the reminders as they read in the language of this sync
+  Future<void> sayAgain() => _reportingFailures(() async {
+    if (!isAccountCurrent()) return;
+    final items = store
+        .upcoming(uid)
+        .where((item) => item.kind == UpcomingKind.pianoBooking);
+    for (final item in items) {
+      if (!_isWanted(item.id)) continue;
+      // stored in utc, the evening and the words are of the device's day
+      final start = item.startsAt.toLocal();
+      await _put(item.id, start);
+      await _schedule(item.id, start);
+    }
+  });
+
   // the feature drops these futures, so a platform failure ends here
   Future<void> _reportingFailures(Future<void> Function() change) async {
     try {
@@ -80,7 +95,7 @@ class ClavisBookingSync {
     _keeping.add(id);
     try {
       await _list(booking);
-      await _schedule(booking);
+      await _schedule(id, _startOf(booking));
     } finally {
       _keeping.remove(id);
     }
@@ -122,7 +137,7 @@ class ClavisBookingSync {
     for (final booking in held) {
       final id = _itemId(booking.id);
       if (_keeping.contains(id) || !_isWanted(id) || !remindersOn()) continue;
-      await _schedule(booking, scheduled: scheduled);
+      await _schedule(id, _startOf(booking), scheduled: scheduled);
     }
   }
 
@@ -130,24 +145,26 @@ class ClavisBookingSync {
   static DateTime _startOf(PianoRoomBooking booking) =>
       DateTime.fromMillisecondsSinceEpoch(booking.start.millisecondsSinceEpoch);
 
-  Future<void> _list(PianoRoomBooking booking) => store.put(
+  Future<void> _list(PianoRoomBooking booking) =>
+      _put(_itemId(booking.id), _startOf(booking));
+
+  Future<void> _put(String id, DateTime start) => store.put(
     uid,
     UpcomingItem(
-      id: _itemId(booking.id),
+      id: id,
       moduleId: 'clavis',
       kind: UpcomingKind.pianoBooking,
       title: title,
-      startsAt: _startOf(booking),
+      startsAt: start,
       route: '/module/clavis',
     ),
   );
 
   Future<void> _schedule(
-    PianoRoomBooking booking, {
+    String id,
+    DateTime start, {
     Set<int> scheduled = const {},
   }) async {
-    final id = _itemId(booking.id);
-    final start = _startOf(booking);
     final time = DateFormat.Hm(localeName).format(start);
     final evening = DateTime(
       start.year,

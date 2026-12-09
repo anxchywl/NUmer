@@ -104,7 +104,8 @@ class _ClavisModuleBodyState extends State<ClavisModuleBody> {
       reportError: context.read<CrashReporter>().recordError,
       now: remote.now,
     );
-    // made once, the words are only read when the bell is turned on
+    _opening?.title = l10n.moduleClavisTitle;
+    _opening?.body = l10n.clavisOpeningBody;
     _opening ??= ClavisOpeningReminder(
       uid: uid,
       isAccountCurrent: () => session.isCurrent(uid),
