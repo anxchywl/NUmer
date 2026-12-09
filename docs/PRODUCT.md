@@ -281,7 +281,7 @@ Shown when switched on for you.
 - The community rules must be accepted before the first listing after signing in on a device.
 - A student can report a listing or block a seller. Blocked sellers and the community rules are in
   Settings, Marketplace.
-- Marketplace administrators get a Reports tab where they hide listings, suspend sellers or
+- Marketplace administrators get a reports icon in the header, where they hide listings, suspend sellers or
   dismiss reports. Listing text is checked against an operator's word list, which filters
   nothing while it is empty.
 
