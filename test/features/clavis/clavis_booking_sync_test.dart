@@ -60,13 +60,16 @@ void main() {
     );
   });
 
-  ClavisBookingSync sync() => ClavisBookingSync(
+  ClavisBookingSync sync({
+    String title = 'Piano room',
+    String starts = 'starts at',
+  }) => ClavisBookingSync(
     uid: 'u1',
     isAccountCurrent: () => current,
     remindersOn: () => remindersOn,
     store: store,
-    title: 'Piano room',
-    reminderBody: (time) => 'starts at $time',
+    title: title,
+    reminderBody: (time) => '$starts $time',
     eveningBody: (time) => 'tomorrow at $time',
     localeName: 'en',
     reportError: (error, _) => errors.add(error),
@@ -114,6 +117,20 @@ void main() {
       status: status,
     );
   }
+
+  test('another language replaces what is planned', () async {
+    await sync().booked(booking(const Duration(hours: 3)));
+    reminders.clear();
+
+    await sync(title: 'Фортепиано', starts: 'начало в').sayAgain();
+
+    expect(store.upcoming('u1').single.title, 'Фортепиано');
+    final reminder = reminders.single;
+    expect(reminder.id, UpcomingStore.notificationIdOf(_itemId));
+    expect(reminder.title, 'Фортепиано');
+    expect(reminder.body, 'начало в 15:00');
+    expect(reminder.whenLocal, DateTime(2026, 11, 28, 14, 30));
+  });
 
   test('a booking becomes an upcoming item with one reminder', () async {
     await sync().booked(booking(const Duration(hours: 3)));

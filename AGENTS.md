@@ -159,7 +159,8 @@ Rules for every module host:
   scheduling, and adds its id to the cancel set in
   `lib/core/notifications/campus_reminder_setting.dart`. What it schedules again when they are
   switched back on is wired in `lib/app/campus_reminders.dart` for events, while piano bookings
-  follow the next loaded week. The setting also keeps the weekly piano opening reminder, which is
+  follow the next loaded week. After a change of language it plans the piano reminders again
+  (`speak`). The setting also keeps the weekly piano opening reminder, which is
   no Upcoming item.
 - Each reminder carries a `NotificationPayload` with the module route and the account's `uid`
   ([notification taps](docs/INFRASTRUCTURE.md#notification-taps)). Routing is in

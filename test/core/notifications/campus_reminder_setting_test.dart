@@ -63,6 +63,25 @@ void main() {
     expect(setting.remindsOfEvents('u1'), isTrue);
   });
 
+  test('a new language is told once and stays for the account', () async {
+    final said = <(String, String)>[];
+    CampusReminderSetting make() => CampusReminderSetting(
+      prefs,
+      upcoming: upcoming,
+      sayAgain: (uid, language) async => said.add((uid, language)),
+    );
+    setting = make();
+    await Future.wait([setting.speak('u1', 'en'), setting.speak('u1', 'en')]);
+    await make().speak('u1', 'en');
+    await setting.speak('u1', 'ru');
+    expect(said, [('u1', 'en'), ('u1', 'ru')]);
+
+    // nothing is planned while they are off
+    await setting.set('u1', false);
+    await setting.speak('u1', 'kk');
+    expect(said, hasLength(2));
+  });
+
   test('campus reminders default to on', () {
     expect(setting.isOn('u1'), isTrue);
   });

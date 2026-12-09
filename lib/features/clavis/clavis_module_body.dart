@@ -17,6 +17,9 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'clavis_booking_sync.dart';
 import 'clavis_opening_reminder.dart';
 
+// the week has a limit of its own and brings the time as well
+const _clockWait = Duration(seconds: 5);
+
 typedef ClavisRemoteBuilder =
     PianoRoomRemote Function(Uri baseUri, String uid, ModuleSession session);
 
@@ -61,10 +64,14 @@ class _ClavisModuleBodyState extends State<ClavisModuleBody> {
     _uid = uid;
     _remote = remote;
     // the first week shown depends on the time, a failure is the feature's to report
-    _clock = remote.repository.synchronizeClock().catchError(
-      (_) {},
-      test: (error) => error is PianoRoomFailure || error is SignedOutException,
-    );
+    _clock = remote.repository
+        .synchronizeClock()
+        .catchError(
+          (_) {},
+          test: (error) =>
+              error is PianoRoomFailure || error is SignedOutException,
+        )
+        .timeout(_clockWait, onTimeout: () {});
   }
 
   // the package reloads the zone database, which resets the local zone to utc
@@ -97,7 +104,8 @@ class _ClavisModuleBodyState extends State<ClavisModuleBody> {
       reportError: context.read<CrashReporter>().recordError,
       now: remote.now,
     );
-    // made once, the words are only read when the bell is turned on
+    _opening?.title = l10n.moduleClavisTitle;
+    _opening?.body = l10n.clavisOpeningBody;
     _opening ??= ClavisOpeningReminder(
       uid: uid,
       isAccountCurrent: () => session.isCurrent(uid),

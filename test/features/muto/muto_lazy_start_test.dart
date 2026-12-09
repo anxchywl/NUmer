@@ -13,6 +13,7 @@ import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/identity/module_session.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/campus/campus.dart';
+import 'package:numer_app/features/muto/muto.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
@@ -44,6 +45,7 @@ class _MutoClient extends http.BaseClient {
   final requests = <http.BaseRequest>[];
   List<Map<String, Object>> listings = const [];
   Future<void>? loadingListings;
+  Map<String, Object> contacts = const {};
   bool offline = false;
   bool verified = true;
   bool rejectFirstToken = false;
@@ -67,6 +69,7 @@ class _MutoClient extends http.BaseClient {
           'display_name': 'Student',
           'is_verified': verified,
           'is_admin': false,
+          ...contacts,
         },
       },
       _listingsPath => {
@@ -124,6 +127,9 @@ Future<void> _pumpCampus(
       providers: [
         ChangeNotifierProvider<AppState>(create: (_) => FakeAppState()),
         ChangeNotifierProvider<AppConfigService>.value(value: config),
+        ChangeNotifierProvider<MarketplaceContacts>(
+          create: (_) => MarketplaceContacts(prefs),
+        ),
         Provider<ModuleSession>(
           create: (_) =>
               createSession?.call() ??
@@ -168,6 +174,18 @@ void _testMarketplace(
 }
 
 void main() {
+  _testMarketplace('the contacts of the account reach the settings', (
+    tester,
+    client,
+  ) async {
+    client.contacts = {'telegram_username': 'student'};
+    await _pumpCampus(tester);
+    await _openMarketplace(tester);
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getStringList('muto_v1_u1_contacts'), ['telegram']);
+  });
+
   _testMarketplace('muto starts only after its campus row is tapped', (
     tester,
     client,

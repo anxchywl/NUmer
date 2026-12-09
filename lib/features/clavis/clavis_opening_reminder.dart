@@ -10,6 +10,15 @@ import 'package:numer_app/core/upcoming/upcoming_store.dart';
 
 const _lead = Duration(minutes: 5);
 
+typedef ScheduleWeekly =
+    Future<void> Function({
+      required int id,
+      required String title,
+      required String body,
+      required DateTime first,
+      NotificationPayload? payload,
+    });
+
 // early enough to open the page before the booking starts
 DateTime nextOpeningRing(PianoRoomPolicy policy, DateTime now) {
   DateTime ringOf(int days) => policy
@@ -18,6 +27,20 @@ DateTime nextOpeningRing(PianoRoomPolicy policy, DateTime now) {
   final ring = ringOf(7);
   return ring.isAfter(now) ? ring : ringOf(14);
 }
+
+Future<void> scheduleOpening({
+  required String uid,
+  required String title,
+  required String body,
+  required DateTime first,
+  ScheduleWeekly schedule = Notifs.scheduleWeekly,
+}) => schedule(
+  id: UpcomingStore.notificationIdOf(pianoOpeningReminder),
+  title: title,
+  body: body,
+  first: first,
+  payload: NotificationPayload(moduleRoute('clavis'), {'uid': uid}),
+);
 
 // the bell on the piano room page, it rings every week until it is turned off
 class ClavisOpeningReminder extends ValueNotifier<bool> {
@@ -31,38 +54,45 @@ class ClavisOpeningReminder extends ValueNotifier<bool> {
     required this.askPermission,
     required this.reportError,
     this.schedule = Notifs.scheduleWeekly,
-  }) : super(setting.isPianoOpeningOn(uid));
+  }) : super(setting.isPianoOpeningOn(uid)) {
+    setting.addListener(_follow);
+  }
 
   final String uid;
   final bool Function() isAccountCurrent;
   final CampusReminderSetting setting;
-  final String title;
-  final String body;
+  String title;
+  String body;
   final DateTime Function() firstRing;
   final Future<void> Function()? askPermission;
   final void Function(Object error, StackTrace stack) reportError;
-  final Future<void> Function({
-    required int id,
-    required String title,
-    required String body,
-    required DateTime first,
-    NotificationPayload? payload,
-  })
-  schedule;
+  final ScheduleWeekly schedule;
 
   Future<void> _last = Future.value();
+  int _changes = 0;
   bool _isDisposed = false;
 
   // one change after the other, so the last tap decides
   Future<void> set(bool isOn) {
     if (!isAccountCurrent()) return Future.value();
     value = isOn;
-    return _last = _last.then((_) => _apply(isOn));
+    _changes++;
+    return _last = _last.then((_) => _apply(isOn)).whenComplete(() {
+      _changes--;
+      _follow();
+    });
+  }
+
+  // campus reminders are switched off in the settings, the bell with them
+  void _follow() {
+    if (_isDisposed || _changes > 0 || !isAccountCurrent()) return;
+    value = setting.isPianoOpeningOn(uid);
   }
 
   @override
   void dispose() {
     _isDisposed = true;
+    setting.removeListener(_follow);
     super.dispose();
   }
 
@@ -79,12 +109,12 @@ class ClavisOpeningReminder extends ValueNotifier<bool> {
 
   Future<void> _ring() async {
     await _ask();
-    await schedule(
-      id: UpcomingStore.notificationIdOf(pianoOpeningReminder),
+    await scheduleOpening(
+      uid: uid,
       title: title,
       body: body,
       first: firstRing(),
-      payload: NotificationPayload(moduleRoute('clavis'), {'uid': uid}),
+      schedule: schedule,
     );
     // a sign out or the campus switch can come before scheduling finishes
     if (!isAccountCurrent() || !setting.isPianoOpeningOn(uid)) {
