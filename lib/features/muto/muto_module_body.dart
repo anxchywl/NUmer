@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:muto_feature/muto_feature.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +9,7 @@ import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/identity/module_session.dart';
 
 import 'community_rules_gate.dart';
+import 'settings/marketplace_contacts.dart';
 
 class MutoModuleBody extends StatefulWidget {
   const MutoModuleBody({super.key, this.initialListingId});
@@ -47,6 +50,14 @@ class _MutoModuleBodyState extends State<MutoModuleBody> {
       dependencies: _dependencies,
       config: _config,
       initialListingId: widget.initialListingId,
+      onContacts: (shown) {
+        final isCurrent = context.read<ModuleSession>().isCurrent(
+          host.accountId,
+        );
+        if (!isCurrent) return;
+        final contacts = context.read<MarketplaceContacts>();
+        unawaited(contacts.remember(host.accountId, shown));
+      },
       beforeFirstListing: () async {
         final session = context.read<ModuleSession>();
         final prefs = await SharedPreferences.getInstance();
