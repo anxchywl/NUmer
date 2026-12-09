@@ -125,6 +125,30 @@ void main() {
     expect(setting.isPianoOpeningOn('u1'), isFalse);
   });
 
+  test('the bell goes off with the campus reminders', () async {
+    final bell = reminder();
+    await bell.set(true);
+    var changes = 0;
+    bell.addListener(() => changes++);
+
+    await setting.set('u1', false);
+
+    expect(bell.value, isFalse);
+    expect(changes, 1);
+  });
+
+  test('the bell turns campus reminders on and stays on', () async {
+    await setting.set('u1', false);
+    final bell = reminder();
+    final seen = <bool>[];
+    bell.addListener(() => seen.add(bell.value));
+
+    await bell.set(true);
+
+    expect(setting.isOn('u1'), isTrue);
+    expect(seen, [true]);
+  });
+
   test('another account changes nothing', () async {
     final bell = reminder();
     isCurrent = false;

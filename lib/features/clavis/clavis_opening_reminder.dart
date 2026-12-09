@@ -31,7 +31,9 @@ class ClavisOpeningReminder extends ValueNotifier<bool> {
     required this.askPermission,
     required this.reportError,
     this.schedule = Notifs.scheduleWeekly,
-  }) : super(setting.isPianoOpeningOn(uid));
+  }) : super(setting.isPianoOpeningOn(uid)) {
+    setting.addListener(_follow);
+  }
 
   final String uid;
   final bool Function() isAccountCurrent;
@@ -51,18 +53,30 @@ class ClavisOpeningReminder extends ValueNotifier<bool> {
   schedule;
 
   Future<void> _last = Future.value();
+  int _changes = 0;
   bool _isDisposed = false;
 
   // one change after the other, so the last tap decides
   Future<void> set(bool isOn) {
     if (!isAccountCurrent()) return Future.value();
     value = isOn;
-    return _last = _last.then((_) => _apply(isOn));
+    _changes++;
+    return _last = _last.then((_) => _apply(isOn)).whenComplete(() {
+      _changes--;
+      _follow();
+    });
+  }
+
+  // campus reminders are switched off in the settings, the bell with them
+  void _follow() {
+    if (_isDisposed || _changes > 0 || !isAccountCurrent()) return;
+    value = setting.isPianoOpeningOn(uid);
   }
 
   @override
   void dispose() {
     _isDisposed = true;
+    setting.removeListener(_follow);
     super.dispose();
   }
 
