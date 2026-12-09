@@ -38,6 +38,11 @@ Status: ⏳ to do, 🔄 in progress, ✅ merged.
 | ✅ | H-15 Clavis guards | Clavis | production refuses `host` (config, preflight, example env); `@nu.edu.kz` only; backup before deploy and `user_version` reset on rollback | high | S |
 | ⏳ | H-16 Events guards | EventsBot | explicit `APP_ENV`; no console mail or addresses in logs outside development; a verified email to write; streamed body cap on every path; Pillow upgrade; admin rechecks in the bot; backup before deploy and a working rollback; realtime retries once (D-42) | medium | M |
 
+Small follow-ups from the H-14 and H-15 reviews, to run with the next module round:
+- Gradus: the per-account daily cap still answers `rate_limited`, and the client says "try again shortly" for a wait of up to 24 hours. Give it its own code and a "try again tomorrow" string.
+- Clavis: an unverified email still gets 401 `token_invalid` instead of the campus 403. Check `email_verified` in the campus check, as Gradus does.
+- Both: the new 403 message reaches NUmer only after a new module tag and a pin bump in `pubspec.yaml`.
+
 ## Release and stores
 
 | | Task | Closes | Sev | Size |
