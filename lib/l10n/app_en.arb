@@ -1270,5 +1270,22 @@
   "communityRule5": "Meet in public places on campus and check items before you pay.",
   "communityRulesFooter": "We remove listings that break these rules and may suspend accounts. Report a listing from its menu.",
   "communityRulesAccept": "Accept",
-  "mutoCommunityRules": "Community rules"
+  "mutoCommunityRules": "Community rules",
+  "termsTitle": "Terms of use",
+  "termsIntro": "NUmer has zero tolerance for objectionable or abusive content.",
+  "termsRuleContent": "Do not post anything offensive, hateful, harassing, sexual, violent or illegal.",
+  "termsRuleMarketplace": "In Marketplace you can report a listing and block its seller.",
+  "termsRuleGroups": "To complain about a group, email {email}.",
+  "@termsRuleGroups": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "termsRuleEnforcement": "Content that breaks the rules is removed, and accounts can be suspended.",
+  "termsAgreement": "By accepting, you agree to the terms of use.",
+  "termsReadFull": "Full terms of use",
+  "termsAccept": "Accept",
+  "termsAcceptFailed": "Could not save your answer. Try again."
 }

@@ -2526,4 +2526,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mutoCommunityRules => 'Community rules';
+
+  @override
+  String get termsTitle => 'Terms of use';
+
+  @override
+  String get termsIntro =>
+      'NUmer has zero tolerance for objectionable or abusive content.';
+
+  @override
+  String get termsRuleContent =>
+      'Do not post anything offensive, hateful, harassing, sexual, violent or illegal.';
+
+  @override
+  String get termsRuleMarketplace =>
+      'In Marketplace you can report a listing and block its seller.';
+
+  @override
+  String termsRuleGroups(String email) {
+    return 'To complain about a group, email $email.';
+  }
+
+  @override
+  String get termsRuleEnforcement =>
+      'Content that breaks the rules is removed, and accounts can be suspended.';
+
+  @override
+  String get termsAgreement => 'By accepting, you agree to the terms of use.';
+
+  @override
+  String get termsReadFull => 'Full terms of use';
+
+  @override
+  String get termsAccept => 'Accept';
+
+  @override
+  String get termsAcceptFailed => 'Could not save your answer. Try again.';
 }

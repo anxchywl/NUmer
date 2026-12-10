@@ -4635,6 +4635,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Community rules'**
   String get mutoCommunityRules;
+
+  /// No description provided for @termsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get termsTitle;
+
+  /// No description provided for @termsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'NUmer has zero tolerance for objectionable or abusive content.'**
+  String get termsIntro;
+
+  /// No description provided for @termsRuleContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not post anything offensive, hateful, harassing, sexual, violent or illegal.'**
+  String get termsRuleContent;
+
+  /// No description provided for @termsRuleMarketplace.
+  ///
+  /// In en, this message translates to:
+  /// **'In Marketplace you can report a listing and block its seller.'**
+  String get termsRuleMarketplace;
+
+  /// No description provided for @termsRuleGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'To complain about a group, email {email}.'**
+  String termsRuleGroups(String email);
+
+  /// No description provided for @termsRuleEnforcement.
+  ///
+  /// In en, this message translates to:
+  /// **'Content that breaks the rules is removed, and accounts can be suspended.'**
+  String get termsRuleEnforcement;
+
+  /// No description provided for @termsAgreement.
+  ///
+  /// In en, this message translates to:
+  /// **'By accepting, you agree to the terms of use.'**
+  String get termsAgreement;
+
+  /// No description provided for @termsReadFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full terms of use'**
+  String get termsReadFull;
+
+  /// No description provided for @termsAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get termsAccept;
+
+  /// No description provided for @termsAcceptFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your answer. Try again.'**
+  String get termsAcceptFailed;
 }
 
 class _AppLocalizationsDelegate
