@@ -76,24 +76,17 @@ mixin ShellHooks on State<AppShell> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    unawaited(_shareLanguage(Localizations.localeOf(context).languageCode));
-  }
-
-  Future<void> _shareLanguage(String language) async {
-    final uid = context.read<AuthController>().currentUser?.uid;
-    final sync = context.read<SyncService?>();
-    if (uid == null || !await saveUserLanguage(uid, language)) return;
-    await sync?.pushNow();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final language = Localizations.localeOf(context).languageCode;
     final uid = context.read<AuthController>().currentUser?.uid;
     if (uid == null) return;
+    final language = Localizations.localeOf(context).languageCode;
+    unawaited(_shareLanguage(uid, language));
     final campus = context.read<CampusReminderSetting?>();
     if (campus != null) unawaited(campus.speak(uid, language));
+  }
+
+  Future<void> _shareLanguage(String uid, String language) async {
+    final sync = context.read<SyncService?>();
+    if (await saveUserLanguage(uid, language)) await sync?.pushNow();
   }
 
   @override
