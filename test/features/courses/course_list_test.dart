@@ -149,6 +149,21 @@ void main() {
     expect(find.byType(BottomSheet), findsNothing);
   });
 
+  testWidgets('the course that is studied now cannot be swiped away', (
+    tester,
+  ) async {
+    final state = _state()..stopwatchRunning = {'a': true};
+    await _pump(tester, state);
+
+    await tester.drag(find.text('Algebra'), const Offset(500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete'), findsNothing);
+
+    await tester.drag(find.text('Biology'), const Offset(500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete'), findsOneWidget);
+  });
+
   testWidgets('hold and drag reorders the courses', (tester) async {
     final state = _state();
     await _pump(tester, state);
