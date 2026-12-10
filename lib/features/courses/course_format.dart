@@ -36,13 +36,6 @@ double hoursPerCreditForLevel(int level) {
   }
 }
 
-String formatHms(int s) {
-  final h = (s ~/ 3600).toString().padLeft(2, '0');
-  final m = ((s % 3600) ~/ 60).toString().padLeft(2, '0');
-  final sec = (s % 60).toString().padLeft(2, '0');
-  return '$h:$m:$sec';
-}
-
 String courseNameWithoutParentheses(String value) {
   return value.replaceAll(RegExp(r'\s*\([^)]*\)'), '').trim();
 }

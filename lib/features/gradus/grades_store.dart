@@ -18,8 +18,6 @@ import 'term.dart';
 // a pull writes many records at once and should redraw a widget once
 const _batchWindow = Duration(milliseconds: 50);
 
-const double _maximumGpa = 4;
-
 // the grades of the open account, with the gpa target it chose
 class GradesStore extends ChangeNotifier {
   GradesStore(this._prefs, this._state) {
@@ -53,19 +51,6 @@ class GradesStore extends ChangeNotifier {
   }
 
   double? target(String uid) => _prefs.getDouble(_goalKey(uid));
-
-  // null clears it
-  Future<void> setTarget(String uid, double? target) async {
-    if (target != null && !(target > 0 && target <= _maximumGpa)) {
-      throw ArgumentError.value(target, 'target');
-    }
-    if (GradeStorage.openUid != uid) return;
-    final written = target == null
-        ? _prefs.remove(_goalKey(uid))
-        : _prefs.setDouble(_goalKey(uid), target);
-    _refresh();
-    await written;
-  }
 
   // null takes the letter away, a refused change writes nothing
   Future<GradeSaved> setLetter(

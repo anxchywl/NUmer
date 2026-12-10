@@ -8,12 +8,9 @@ import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/features/auth/data/local_user_data.dart';
 import 'package:numer_app/features/courses/courses.dart';
-import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/home/grid/home_widget.dart';
 import 'package:numer_app/features/home/home.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../../support/module_fakes.dart';
 
 const _boxes = [
   'user',
@@ -120,17 +117,14 @@ void main() {
       final uid = await signedIn();
       final prefs = await SharedPreferences.getInstance();
       await prefs.clear();
-      final state = FakeAppState();
       final layout = HomeLayoutStore(prefs);
-      final grades = GradesStore(prefs, state);
       for (final account in [uid, 'someone']) {
         layout.add(account, HomeWidgetKind.gpa, HomeWidgetSize.small);
         await layout.finishTour(account);
         await prefs.setStringList('home_news_read_v1_$account', ['a']);
       }
-      await grades.setTarget(uid, 3.5);
+      await prefs.setDouble('gpa_target_v1_$uid', 3.5);
       await prefs.setString('gpa_semester_v1_$uid', 's1');
-      // the store refuses an account that is not open
       await prefs.setDouble('gpa_target_v1_someone', 3.5);
       await prefs.setString('gpa_semester_v1_someone', 's1');
       Iterable<String> keysOf(String account) =>

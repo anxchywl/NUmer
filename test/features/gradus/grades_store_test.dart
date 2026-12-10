@@ -87,17 +87,10 @@ void main() {
     expect(store.overview('u1').current!.gpa, 3);
   });
 
-  test('the target is kept per account and can be cleared', () async {
-    store.overview('u1');
-    await store.setTarget('u1', 3.5);
-    expect(changes, 1);
+  test('the target of an older version is read per account', () async {
+    await prefs.setDouble('gpa_target_v1_u1', 3.5);
     expect(store.overview('u1').target, 3.5);
     expect(store.target('u2'), isNull);
-    expect(GradesStore(prefs, state).target('u1'), 3.5);
-
-    await store.setTarget('u1', null);
-    expect(store.overview('u1').target, isNull);
-    await expectLater(store.setTarget('u1', 4.5), throwsArgumentError);
   });
 
   test('another account sees nothing until its storage opens', () async {

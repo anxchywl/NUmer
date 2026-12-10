@@ -22,7 +22,6 @@ class Storage {
   static const _metaDailyState = 'daily_state_v1';
   static const _metaCourseMinutes = courseMinutesMetaKey;
   static const _metaActiveSession = 'active_session_v1';
-  static const _metaTimerState = 'timer_state_v1';
   static const _metaLegacyDailyMigrated = 'legacy_daily_state_migrated_v1';
   static const _metaAlarms = 'alarms_v1';
   static const _metaProfileComplete = 'profile_complete_v1';
@@ -582,31 +581,6 @@ class Storage {
     await _db.clearMetaKey(_metaActiveSession);
   }
 
-  static Future<Map<String, dynamic>?> getTimerState() async {
-    _ensureUser();
-    final raw = _db.getMeta(_metaTimerState);
-    if (raw is Map) {
-      return Map<String, dynamic>.from(raw);
-    }
-    return null;
-  }
-
-  static Future<void> saveTimerState(Map<String, dynamic> data) async {
-    _ensureUser();
-    await _db.putMeta(_metaTimerState, data);
-  }
-
-  static Future<void> clearTimerState() async {
-    _ensureUser();
-    await _db.clearMetaKey(_metaTimerState);
-    final doc = _userDoc();
-    doc.profileName = null;
-    doc.profileGoal = null;
-    doc.avatarIndex = null;
-    doc.avatarImage = null;
-    await _saveUser(doc);
-  }
-
   static DateTime? getLastExportMonth() {
     _ensureUser();
     final raw = LocalDatabase.instance.getMeta(_metaLastExportMonth);
@@ -762,16 +736,6 @@ class Storage {
     return false;
   }
 
-  static Future<void> clearSessions() async {
-    _ensureUser();
-    for (final session in _db.sessions(includeDeleted: true)) {
-      session.deleted = true;
-      session.dirty = true;
-      session.updatedAtMs = _now();
-      await session.save();
-    }
-  }
-
   static Future<List<LocalSession>> getPeerSessions(String targetUid) async {
     _ensureUser();
     return _db.peerSessions(targetUid).toList();
@@ -852,14 +816,6 @@ class Storage {
       );
     }
     return result;
-  }
-
-  static Future<Map<DateTime, int>> getDailyTotals(
-    DateTime start,
-    DateTime end,
-  ) async {
-    _ensureUser();
-    return dailyMinuteTotals(_db.sessions(), start, end);
   }
 
   static Future<List<Map<String, int>>> dailySeries(

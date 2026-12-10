@@ -37,12 +37,11 @@ void main() {
       await study(DateTime(2026, 3, 31, 23, 15));
       await study(DateTime(2026, 4, 1, 0, 30));
 
-      final totals = await Storage.getDailyTotals(
-        DateTime(2026, 3, 1),
-        DateTime(2026, 3, 31, 23, 59, 59),
-      );
+      final series = await Storage.dailySeries(DateTime(2026, 3, 1), 31);
 
-      expect(totals, {DateTime(2026, 3, 1): 30, DateTime(2026, 3, 31): 30});
+      expect(series.first, {'math': 1800});
+      expect(series.last, {'math': 1800});
+      expect(series.expand((day) => day.values), hasLength(2));
     });
   }, skip: skipUnlessOffsets(5, 5));
 }

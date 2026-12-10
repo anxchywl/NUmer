@@ -21,25 +21,6 @@ List<DayPart> splitByDay(DateTime start, DateTime end) {
   return parts;
 }
 
-// a session counts whole for the local day it started on
-Map<DateTime, int> dailyMinuteTotals(
-  Iterable<LocalSession> sessions,
-  DateTime start,
-  DateTime end,
-) {
-  final first = start.startOfDay;
-  final afterLast = end.addDays(1);
-  final result = <DateTime, int>{};
-  for (final session in sessions) {
-    final day = _localTime(session.startUtcMs).startOfDay;
-    if (day.isBefore(first) || !day.isBefore(afterLast)) continue;
-    final minutes = session.seconds ~/ 60;
-    if (minutes <= 0) continue;
-    result.update(day, (value) => value + minutes, ifAbsent: () => minutes);
-  }
-  return result;
-}
-
 // seconds per course for each local day, a session over midnight is split
 List<Map<String, int>> dailyCourseSeconds(
   Iterable<LocalSession> sessions,

@@ -153,7 +153,7 @@ Data flow, end to end:
 | Local persistence | `hive`, `hive_flutter`, `shared_preferences` |
 | Calendar | `table_calendar` |
 | Notifications | `flutter_local_notifications`, `firebase_messaging`, `timezone` |
-| Export | `excel` (`.xlsx`), plus generated `.csv` and `.ics` |
+| Export | generated `.ics` |
 | Firebase SDKs | `firebase_core`, `firebase_auth`, `cloud_firestore`, `cloud_functions`, `firebase_messaging`, `firebase_app_check`, `firebase_crashlytics` |
 | Module packages | pinned by git tag in `pubspec.yaml` |
 

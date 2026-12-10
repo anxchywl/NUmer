@@ -22,7 +22,6 @@ import 'package:numer_app/core/data/session_sync.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:numer_app/l10n/app_localizations.dart';
 
 // which day the week starts on for calendars and stats
 enum WeekStart { monday, sunday }
@@ -929,7 +928,6 @@ class AppState extends ChangeNotifier {
   }
 
   int minutesFor(String id) => courseMinutes[id] ?? 0;
-  int totalMinutesAll() => courseMinutes.values.fold(0, (a, b) => a + b);
 
   Future<void> addMinutesToCourse(String id, int m) async {
     if (m <= 0) return;
@@ -1242,15 +1240,6 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> skipPomodoroWork(String id) async {
-    if (pomodoroRunning[id] != true && pomodoroPaused[id] != true) return;
-    if ((pomodoroPhase[id] ?? PomodoroPhase.work) != PomodoroPhase.work) return;
-    _beginPomodoroPhase(id, PomodoroPhase.shortBreak);
-    await _saveActiveSession();
-    _showPomodoroRecordingNotification(id);
-    notifyListeners();
-  }
-
   Future<void> resetPomodoro(String id) async {
     _clearPomodoroState(id);
     _stopPomodoroTickerIfIdle();
@@ -1260,11 +1249,11 @@ class AppState extends ChangeNotifier {
     await _saveActiveSession();
   }
 
-  Future<bool> saveWorkAndQuitPomodoro(String id) async {
+  Future<void> resetPomodoroAndSave(String id) async {
     // rounds that ended while the app slept are saved as they were
     await _catchUpPomodoros();
     final running = pomodoroRunning[id] == true || pomodoroPaused[id] == true;
-    if (!running) return false;
+    if (!running) return;
     final phase = pomodoroPhase[id] ?? PomodoroPhase.work;
     bool saved = false;
     if (phase == PomodoroPhase.work) {
@@ -1282,11 +1271,6 @@ class AppState extends ChangeNotifier {
       _triggerSync();
     }
     notifyListeners();
-    return saved;
-  }
-
-  Future<void> resetPomodoroAndSave(String id) async {
-    await saveWorkAndQuitPomodoro(id);
   }
 
   DateTime _pomodoroWorkEnd(String id) =>
@@ -1436,19 +1420,6 @@ class AppState extends ChangeNotifier {
     pomodoroPhaseStart[id] = null;
     pomodoroPhaseElapsed[id] = Duration.zero;
     pomodoroCompletedWork[id] = 0;
-  }
-
-  Future<void> stopActiveSessionIfAny() async {
-    final cid = activeSessionCourseId;
-    final kind = activeSessionKind;
-    if (cid == null || kind == null) return;
-    if (kind == 'timer') {
-      await stopTimer(cid);
-    } else if (kind == 'stopwatch') {
-      await stopStopwatch(cid);
-    } else if (kind == 'pomodoro') {
-      await resetPomodoro(cid);
-    }
   }
 
   String _courseName(String id) {
@@ -1989,20 +1960,6 @@ class AppState extends ChangeNotifier {
     final trimmed = value?.trim();
     if (trimmed == null || trimmed.isEmpty) return null;
     return trimmed;
-  }
-
-  String localizeSessionType(BuildContext context, String? sessionType) {
-    if (sessionType == null) return AppLocalizations.of(context)!.session;
-    switch (sessionType.toLowerCase()) {
-      case 'timer':
-        return AppLocalizations.of(context)!.timer;
-      case 'stopwatch':
-        return AppLocalizations.of(context)!.stopwatch;
-      case 'pomodoro':
-        return AppLocalizations.of(context)!.pomodoro;
-      default:
-        return AppLocalizations.of(context)!.session;
-    }
   }
 
   Future<void> addManualSession({

@@ -27,11 +27,6 @@ class FakeGrades extends ChangeNotifier implements GradesStore {
   double? target(String uid) => goal;
 
   @override
-  Future<void> setTarget(String uid, double? target) async {
-    goal = target;
-    notifyListeners();
-  }
-
   @override
   Future<String?> addSemester(String uid, Term term, String name) async {
     transcript = gradus.Transcript(
