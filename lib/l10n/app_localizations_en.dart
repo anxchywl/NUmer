@@ -3159,4 +3159,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sessionPaused => 'Paused';
+
+  @override
+  String get pomodoroBreakNow => 'Time for a break';
+
+  @override
+  String get pomodoroLongBreakNow => 'Time for a long break';
+
+  @override
+  String get pomodoroWorkNow => 'Break is over';
+
+  @override
+  String get pomodoroDone => 'Pomodoro finished';
 }

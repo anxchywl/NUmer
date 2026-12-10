@@ -1943,5 +1943,9 @@
   "goalWeekReached": "Weekly goal reached",
   "timerRunning": "Timer running",
   "sessionRunning": "Session running",
-  "sessionPaused": "Paused"
+  "sessionPaused": "Paused",
+  "pomodoroBreakNow": "Time for a break",
+  "pomodoroLongBreakNow": "Time for a long break",
+  "pomodoroWorkNow": "Break is over",
+  "pomodoroDone": "Pomodoro finished"
 }

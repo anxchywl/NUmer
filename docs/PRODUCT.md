@@ -352,7 +352,8 @@ Sync has no button here: it runs at the start, after changes and when the networ
   choice. Turning them off cancels scheduled campus notifications, the piano bell among them,
   and keeps the items in Upcoming. Turning them on brings back the reminders of events still ahead,
   and those of piano bookings once the piano room has loaded their week.
-- Session completion and goal notifications stay on, a goal is only told while the progress bar is on. Habits and announcements send none.
+- Session completion, the end of each Pomodoro phase and goal notifications stay on, a goal is
+  only told while the progress bar is on. Habits and announcements send none.
 - The app never asks for notification permission before sign-in. On the first app screen after
   the terms, a sheet says what notifications are for, and only "Turn on" shows the system prompt.
   After Cancel the sheet comes back once, on a later launch. Turning on any of the three

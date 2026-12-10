@@ -3,11 +3,16 @@ import 'package:numer_app/core/notifications/notifications.dart';
 import 'package:numer_app/core/notifications/session_notification_ids.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
+import 'models/pomodoro_phase.dart';
+
 // scheduled ahead, so they come while the app sleeps
 class SessionMessages {
   SessionMessages(this._now);
 
   final DateTime Function() _now;
+
+  // a pause right after the start must not overtake it
+  Future<void> _pomodoro = Future.value();
 
   Future<void> timerEnds(
     AppLocalizations l10n,
@@ -38,6 +43,41 @@ class SessionMessages {
 
   Future<void> cancelStopwatch(String courseId) =>
       Notifs.cancel(sessionNotificationId('stopwatch', courseId));
+
+  Future<void> pomodoroEnds(
+    AppLocalizations l10n,
+    String courseId,
+    String course,
+    List<PhaseEnd> ends,
+  ) => _inTurn(() async {
+    for (var slot = 0; slot < maxPhaseEnds; slot++) {
+      final id = _pomodoroId(slot, courseId);
+      await Notifs.cancel(id);
+      if (slot >= ends.length) continue;
+      final (:at, :next) = ends[slot];
+      await _schedule(id, _phaseTitle(l10n, next), _short(course), at);
+    }
+  });
+
+  Future<void> cancelPomodoro(String courseId) => _inTurn(() async {
+    for (var slot = 0; slot < maxPhaseEnds; slot++) {
+      await Notifs.cancel(_pomodoroId(slot, courseId));
+    }
+  });
+
+  Future<void> _inTurn(Future<void> Function() change) =>
+      _pomodoro = _pomodoro.then((_) => change(), onError: (_) => change());
+
+  int _pomodoroId(int slot, String courseId) =>
+      sessionNotificationId('pomodoro_$slot', courseId);
+
+  String _phaseTitle(AppLocalizations l10n, PomodoroPhase? next) =>
+      switch (next) {
+        PomodoroPhase.work => l10n.pomodoroWorkNow,
+        PomodoroPhase.shortBreak => l10n.pomodoroBreakNow,
+        PomodoroPhase.longBreak => l10n.pomodoroLongBreakNow,
+        null => l10n.pomodoroDone,
+      };
 
   Future<void> goalReached(
     AppLocalizations l10n,

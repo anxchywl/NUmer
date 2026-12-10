@@ -5391,6 +5391,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paused'**
   String get sessionPaused;
+
+  /// No description provided for @pomodoroBreakNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for a break'**
+  String get pomodoroBreakNow;
+
+  /// No description provided for @pomodoroLongBreakNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for a long break'**
+  String get pomodoroLongBreakNow;
+
+  /// No description provided for @pomodoroWorkNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Break is over'**
+  String get pomodoroWorkNow;
+
+  /// No description provided for @pomodoroDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Pomodoro finished'**
+  String get pomodoroDone;
 }
 
 class _AppLocalizationsDelegate

@@ -16,6 +16,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final scheduled = <int, (String, String)>{};
   final shown = <int, (String, String)>{};
+  final times = <int, DateTime>{};
 
   setUpAll(() {
     AndroidFlutterLocalNotificationsPlugin.registerWith();
@@ -28,6 +29,10 @@ void main() {
               switch (call.method) {
                 case 'zonedSchedule' || 'show':
                   final list = call.method == 'show' ? shown : scheduled;
+                  if (call.arguments['scheduledDateTime']
+                      case final String at) {
+                    times[id] = DateTime.parse(at);
+                  }
                   list[id] = (
                     call.arguments['title'] as String,
                     call.arguments['body'] as String,
@@ -51,6 +56,7 @@ void main() {
     await state.load();
     scheduled.clear();
     shown.clear();
+    times.clear();
   });
   tearDown(() => state.dispose());
 
@@ -78,6 +84,81 @@ void main() {
       expect(scheduled, isEmpty);
     });
   }
+
+  List<String> titles() {
+    final ids = scheduled.keys.toList()
+      ..sort((a, b) => times[a]!.compareTo(times[b]!));
+    return [for (final id in ids) scheduled[id]!.$1];
+  }
+
+  const work = 'Break is over';
+  const pause = 'Time for a break';
+  const rounds = [
+    pause, work, pause, work, pause, work, //
+    'Time for a long break', 'Pomodoro finished',
+  ];
+
+  test('a pomodoro tells the end of each phase ahead', () async {
+    state.startPomodoro('math');
+    await settled();
+    expect(titles(), rounds);
+    expect(scheduled.values.first.$2, 'Calculus II');
+    final first = times.values.reduce((a, b) => a.isBefore(b) ? a : b);
+    final last = times.values.reduce((a, b) => a.isAfter(b) ? a : b);
+    expect(last.difference(first), const Duration(minutes: 105));
+
+    await state.pausePomodoro('math');
+    await settled();
+    expect(scheduled, isEmpty);
+
+    await state.resumePomodoro('math');
+    await settled();
+    expect(titles(), rounds);
+
+    await state.resetPomodoroAndSave('math');
+    await settled();
+    expect(scheduled, isEmpty);
+  });
+
+  test('a start and a pause at once leave nothing behind', () async {
+    state.startPomodoro('math');
+    await state.pausePomodoro('math');
+    await settled();
+    expect(scheduled, isEmpty);
+    await state.resetPomodoro('math');
+  });
+
+  test('a skipped break moves what is left', () async {
+    state.startPomodoro('math');
+    await settled();
+    state.pomodoroPhaseStart['math'] = DateTime.now().subtract(
+      const Duration(minutes: 26),
+    );
+    await state.enforceActiveSessionBounds();
+    await settled();
+    // passed on by itself, the messages stand as they were
+    expect(titles(), rounds);
+
+    await state.skipPomodoroBreak('math');
+    await settled();
+    expect(titles(), rounds.sublist(2));
+
+    await state.removeCourse('math');
+    await settled();
+    expect(scheduled, isEmpty);
+  });
+
+  test('a pomodoro that ended by itself keeps its last message', () async {
+    state.startPomodoro('math');
+    await settled();
+    state.pomodoroPhaseStart['math'] = DateTime.now().subtract(
+      const Duration(hours: 5),
+    );
+    await state.enforceActiveSessionBounds();
+    await settled();
+    expect(state.hasAnyActiveSession, isFalse);
+    expect(titles().last, 'Pomodoro finished');
+  });
 
   test('a changed language reaches a running session', () async {
     await state.setLocale(const Locale('en'));

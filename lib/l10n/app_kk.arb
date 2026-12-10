@@ -1780,5 +1780,9 @@
   "goalWeekReached": "Апталық мақсат орындалды",
   "timerRunning": "Таймер жүріп тұр",
   "sessionRunning": "Сеанс жүріп тұр",
-  "sessionPaused": "Кідіртілді"
+  "sessionPaused": "Кідіртілді",
+  "pomodoroBreakNow": "Үзіліс уақыты",
+  "pomodoroLongBreakNow": "Ұзын үзіліс уақыты",
+  "pomodoroWorkNow": "Үзіліс аяқталды",
+  "pomodoroDone": "Помодоро аяқталды"
 }

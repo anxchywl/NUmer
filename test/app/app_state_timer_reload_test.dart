@@ -231,7 +231,7 @@ void main() {
     await state.load();
     expect(state.startPomodoro('c1'), isTrue);
     state.pomodoroPhaseStart['c1'] = DateTime.now().subtract(
-      AppState.pomodoroWorkDuration + const Duration(minutes: 5),
+      PomodoroPhase.work.length + const Duration(minutes: 5),
     );
     await state.pausePomodoro('c1');
     // paused an hour ago, the app was killed and starts now

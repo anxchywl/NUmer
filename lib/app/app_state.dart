@@ -4,7 +4,7 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'package:numer_app/app/account_name.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
-import 'package:numer_app/features/courses/course.dart';
+import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/core/data/study_days.dart';
@@ -23,14 +23,13 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
+export 'package:numer_app/features/sessions/sessions.dart' show PomodoroPhase;
+
 // which day the week starts on for calendars and stats
 enum WeekStart { monday, sunday }
 
 // how study progress is displayed on the home screen
 enum ProgressView { day, week, off }
-
-// current phase of a running pomodoro session
-enum PomodoroPhase { work, shortBreak, longBreak }
 
 // thrown when a new study session would overlap an existing one
 class SessionOverlapException implements Exception {
@@ -120,10 +119,6 @@ class AppState extends ChangeNotifier {
   Map<String, Duration> stopwatchElapsed = {};
 
   static const int kMaxSecs = 10800;
-  static const Duration pomodoroWorkDuration = Duration(minutes: 25);
-  static const Duration pomodoroShortBreakDuration = Duration(minutes: 5);
-  static const Duration pomodoroLongBreakDuration = Duration(minutes: 15);
-  static const int _pomodoroLongBreakEvery = 4;
 
   Map<String, bool> pomodoroRunning = {};
   Map<String, bool> pomodoroPaused = {};
@@ -258,6 +253,7 @@ class AppState extends ChangeNotifier {
     if (id == null) return;
     if (timerRunning[id] == true) await _scheduleTimerNotification(id);
     if (stopwatchRunning[id] == true) await _scheduleStopwatchNotification(id);
+    await _schedulePomodoroNotifications(id);
     await _syncRecordingNotificationForCurrentSession();
   }
 
@@ -762,6 +758,7 @@ class AppState extends ChangeNotifier {
           keptCourse = e.key;
           keptKind = 'pomodoro';
         } else if (keptKind != 'pomodoro' || e.key != keptCourse) {
+          unawaited(_messages.cancelPomodoro(e.key));
           _clearPomodoroState(e.key);
         }
       }
@@ -1211,6 +1208,7 @@ class AppState extends ChangeNotifier {
     pomodoroPhaseStart[id] = _now();
     pomodoroPaused[id] = false;
     _ensurePomodoroTicker();
+    unawaited(_schedulePomodoroNotifications(id));
     _saveActiveSession();
     notifyListeners();
 
@@ -1227,6 +1225,7 @@ class AppState extends ChangeNotifier {
     // while paused it holds the pause, so a work phase saved twice ends at the same time
     pomodoroPhaseStart[id] = _now();
     pomodoroPaused[id] = true;
+    unawaited(_messages.cancelPomodoro(id));
     RecordingNotifService.instance.pause();
     notifyListeners();
     await _saveActiveSession();
@@ -1238,6 +1237,7 @@ class AppState extends ChangeNotifier {
     pomodoroPaused[id] = false;
     pomodoroPhaseStart[id] = _now();
     _ensurePomodoroTicker();
+    unawaited(_schedulePomodoroNotifications(id));
     RecordingNotifService.instance.resume();
     notifyListeners();
     await _saveActiveSession();
@@ -1248,12 +1248,19 @@ class AppState extends ChangeNotifier {
     if (pomodoroRunning[id] != true) return;
     if ((pomodoroPhase[id] ?? PomodoroPhase.work) == PomodoroPhase.work) return;
     _beginPomodoroPhase(id, PomodoroPhase.work);
+    unawaited(_schedulePomodoroNotifications(id));
     await _saveActiveSession();
     _showPomodoroRecordingNotification(id);
     notifyListeners();
   }
 
-  Future<void> resetPomodoro(String id) async {
+  Future<void> resetPomodoro(String id) {
+    unawaited(_messages.cancelPomodoro(id));
+    return _endPomodoro(id);
+  }
+
+  // over by itself it keeps the message that has just come
+  Future<void> _endPomodoro(String id) async {
     _clearPomodoroState(id);
     _stopPomodoroTickerIfIdle();
     RecordingNotifService.instance.cancel();
@@ -1267,6 +1274,7 @@ class AppState extends ChangeNotifier {
     await _catchUpPomodoros();
     final running = pomodoroRunning[id] == true || pomodoroPaused[id] == true;
     if (!running) return;
+    unawaited(_messages.cancelPomodoro(id));
     final phase = pomodoroPhase[id] ?? PomodoroPhase.work;
     bool saved = false;
     if (phase == PomodoroPhase.work) {
@@ -1289,17 +1297,8 @@ class AppState extends ChangeNotifier {
   DateTime _pomodoroWorkEnd(String id) =>
       pomodoroPaused[id] == true ? pomodoroPhaseStart[id] ?? _now() : _now();
 
-  Duration _pomodoroPhaseDuration(String id) {
-    final phase = pomodoroPhase[id] ?? PomodoroPhase.work;
-    switch (phase) {
-      case PomodoroPhase.work:
-        return pomodoroWorkDuration;
-      case PomodoroPhase.shortBreak:
-        return pomodoroShortBreakDuration;
-      case PomodoroPhase.longBreak:
-        return pomodoroLongBreakDuration;
-    }
-  }
+  Duration _pomodoroPhaseDuration(String id) =>
+      (pomodoroPhase[id] ?? PomodoroPhase.work).length;
 
   Duration _currentPomodoroElapsedInternal(String id, {DateTime? now}) {
     final base = pomodoroPhaseElapsed[id] ?? Duration.zero;
@@ -1320,21 +1319,17 @@ class AppState extends ChangeNotifier {
     final phase = pomodoroPhase[id] ?? PomodoroPhase.work;
     final elapsed = _currentPomodoroElapsedInternal(id, now: end);
 
+    final next = phaseAfter(phase, pomodoroCompletedWork[id] ?? 0);
+    if (next == null) return _endPomodoro(id);
+    final wasPaused = pomodoroPaused[id] == true;
+
     // the phase changes before the slow save, or the next tick would end it again
+    pomodoroCompletedWork[id] = next.completed;
+    _beginPomodoroPhase(id, next.phase, startAt: end);
+    // messages of a running one are already on their way
+    if (wasPaused) unawaited(_schedulePomodoroNotifications(id));
     if (phase == PomodoroPhase.work) {
-      final completed = (pomodoroCompletedWork[id] ?? 0) + 1;
-      final needsLongBreak = completed >= _pomodoroLongBreakEvery;
-      pomodoroCompletedWork[id] = needsLongBreak ? 0 : completed;
-      final nextPhase = needsLongBreak
-          ? PomodoroPhase.longBreak
-          : PomodoroPhase.shortBreak;
-      _beginPomodoroPhase(id, nextPhase, startAt: end);
       await _persistPomodoroWork(id, elapsed, end);
-    } else if (phase == PomodoroPhase.longBreak) {
-      // a forgotten pomodoro would count study time all night
-      return resetPomodoro(id);
-    } else {
-      _beginPomodoroPhase(id, PomodoroPhase.work, startAt: end);
     }
 
     await _saveActiveSession();
@@ -1361,7 +1356,7 @@ class AppState extends ChangeNotifier {
     Duration elapsed,
     DateTime end,
   ) async {
-    final secs = min(elapsed.inSeconds, pomodoroWorkDuration.inSeconds);
+    final secs = min(elapsed.inSeconds, PomodoroPhase.work.length.inSeconds);
     if (secs <= 0) return;
     final start = end.subtract(Duration(seconds: secs));
     await _saveRun(id, start, end, 'pomodoro');
@@ -1452,6 +1447,14 @@ class AppState extends ChangeNotifier {
     await _messages.stopwatchEnds(_l10n, id, _courseName(id), end);
   }
 
+  Future<void> _schedulePomodoroNotifications(String id) async {
+    if (pomodoroRunning[id] != true || pomodoroPaused[id] == true) return;
+    final phase = pomodoroPhase[id] ?? PomodoroPhase.work;
+    final completed = pomodoroCompletedWork[id] ?? 0;
+    final ends = phaseEnds(phase, completed, _pomodoroPhaseFinishAt(id));
+    await _messages.pomodoroEnds(_l10n, id, _courseName(id), ends);
+  }
+
   Future<void> _maybeCelebrateProgress(String courseId) async {
     if (_progressView == ProgressView.off) return;
     final course = courses.where((c) => c.id == courseId).firstOrNull;
@@ -1463,7 +1466,7 @@ class AppState extends ChangeNotifier {
     } else {
       final credits = course.credits;
       if (credits == null || credits <= 0) return;
-      final perCredit = _hoursPerCredit(course.expLevel ?? 3);
+      final perCredit = hoursPerCreditForLevel(course.expLevel ?? 3);
       weeklyHours = credits * perCredit;
     }
     final weeklyGoalSecs = (weeklyHours * 3600).clamp(1, 1 << 31).toInt();
@@ -1476,7 +1479,7 @@ class AppState extends ChangeNotifier {
       if (!await _markProgressCelebrated('day', courseId, token)) return;
       await _messages.goalReached(_l10n, courseId, course.name, isDaily: true);
     } else {
-      final (start, end) = _currentWeekBounds();
+      final (start, end) = weekBoundsAround(_now(), _weekStart);
       final elapsedMap = await secondsByCourseBetween(start, end);
       final elapsed = elapsedMap[courseId] ?? 0;
       if (elapsed < weeklyGoalSecs) return;
@@ -1496,39 +1499,6 @@ class AppState extends ChangeNotifier {
     if (prefs.getString(key) == token) return false;
     await prefs.setString(key, token);
     return true;
-  }
-
-  (DateTime, DateTime) _currentWeekBounds() {
-    final now = _now();
-    final midnight = DateTime(now.year, now.month, now.day);
-    final offset = (_progressWeekOffset(midnight));
-    final start = midnight.addDays(-offset);
-    final end = start.addDays(7);
-    return (start, end);
-  }
-
-  int _progressWeekOffset(DateTime midnight) {
-    if (_weekStart == WeekStart.monday) {
-      return (midnight.weekday - DateTime.monday).clamp(0, 6);
-    }
-    return midnight.weekday % 7;
-  }
-
-  double _hoursPerCredit(int level) {
-    switch (level) {
-      case 1:
-        return 3.0;
-      case 2:
-        return 2.5;
-      case 3:
-        return 2.0;
-      case 4:
-        return 1.5;
-      case 5:
-        return 1.0;
-      default:
-        return 2.0;
-    }
   }
 
   Future<void> _saveActiveSession() async {

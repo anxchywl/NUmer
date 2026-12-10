@@ -3209,4 +3209,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sessionPaused => 'Пауза';
+
+  @override
+  String get pomodoroBreakNow => 'Пора сделать перерыв';
+
+  @override
+  String get pomodoroLongBreakNow => 'Пора сделать длинный перерыв';
+
+  @override
+  String get pomodoroWorkNow => 'Перерыв окончен';
+
+  @override
+  String get pomodoroDone => 'Помодоро завершён';
 }

@@ -3107,4 +3107,16 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get sessionPaused => 'Кідіртілді';
+
+  @override
+  String get pomodoroBreakNow => 'Үзіліс уақыты';
+
+  @override
+  String get pomodoroLongBreakNow => 'Ұзын үзіліс уақыты';
+
+  @override
+  String get pomodoroWorkNow => 'Үзіліс аяқталды';
+
+  @override
+  String get pomodoroDone => 'Помодоро аяқталды';
 }

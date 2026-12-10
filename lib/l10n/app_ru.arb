@@ -1718,5 +1718,9 @@
   "goalWeekReached": "Цель недели достигнута",
   "timerRunning": "Таймер идёт",
   "sessionRunning": "Сеанс идёт",
-  "sessionPaused": "Пауза"
+  "sessionPaused": "Пауза",
+  "pomodoroBreakNow": "Пора сделать перерыв",
+  "pomodoroLongBreakNow": "Пора сделать длинный перерыв",
+  "pomodoroWorkNow": "Перерыв окончен",
+  "pomodoroDone": "Помодоро завершён"
 }
