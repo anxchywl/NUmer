@@ -698,13 +698,12 @@ class AppState extends ChangeNotifier {
       l10n: l10n,
       courseId: id,
       courseName: _courseName(id),
-      pomodoroReader: () {
-        final phase = pomodoroPhase[id] ?? PomodoroPhase.work;
-        return (
-          phase: pomodoroPhaseLabel(l10n, phase),
-          remaining: currentPomodoroRemaining(id),
-        );
-      },
+      pomodoroReader: () => livePomodoro(
+        l10n,
+        pomodoroPhase[id] ?? PomodoroPhase.work,
+        pomodoroCompletedWork[id] ?? 0,
+        currentPomodoroRemaining(id),
+      ),
       phaseEndsAt: phaseEndsAt,
       paused: paused,
     );

@@ -17,7 +17,11 @@ enum _SessionKind { timer, stopwatch, pomodoro }
 
 // callback types so the service can read live state from appstate without a hard cycle
 typedef ElapsedCallback = Duration Function();
-typedef PomodoroInfoCallback = ({String phase, Duration remaining});
+typedef PomodoroInfoCallback = ({
+  String phase,
+  String ended,
+  Duration remaining,
+});
 typedef PomodoroQueryCallback = PomodoroInfoCallback Function();
 
 // singleton that manages the live study-session notification and ios live activity
@@ -229,20 +233,18 @@ class RecordingNotifService {
         if (_kind == null) break;
         _recomputeTimeAnchors();
 
-        final title = '${_kindLabel()} - ${_courseName ?? ''}';
-        final body = _buildBody();
         final details = _buildDetails();
         final payload = const NotificationPayload(routeTabStudy).encode();
 
         if (Platform.isIOS) {
-          await _refreshLiveActivity(title: title, body: body);
+          await _refreshLiveActivity();
           continue;
         }
 
         await _plugin.show(
           id: _notifId,
-          title: title,
-          body: body,
+          title: _buildTitle(),
+          body: _buildBody(),
           notificationDetails: details,
           payload: payload,
         );
@@ -252,17 +254,9 @@ class RecordingNotifService {
     }
   }
 
-  Future<void> _refreshLiveActivity({
-    required String title,
-    required String body,
-  }) async {
-    final kind = _kind;
-    if (kind == null) return;
-    final data = _buildLiveActivityPayload(
-      title: title,
-      body: body,
-      kind: kind,
-    );
+  Future<void> _refreshLiveActivity() async {
+    if (_kind == null) return;
+    final data = liveActivityState();
     try {
       if (!_liveActivityStarted) {
         final started =
@@ -303,53 +297,34 @@ class RecordingNotifService {
     }
   }
 
-  Map<String, Object?> _buildLiveActivityPayload({
-    required String title,
-    required String body,
-    required _SessionKind kind,
-  }) {
-    String kindName;
-    String? phase;
-    int elapsedSeconds = 0;
-    int remainingSeconds = 0;
-
-    switch (kind) {
-      case _SessionKind.timer:
-        kindName = 'timer';
-        elapsedSeconds = (_elapsedReader?.call() ?? Duration.zero).inSeconds;
-        break;
-      case _SessionKind.stopwatch:
-        kindName = 'stopwatch';
-        elapsedSeconds = (_elapsedReader?.call() ?? Duration.zero).inSeconds;
-        break;
-      case _SessionKind.pomodoro:
-        kindName = 'pomodoro';
-        final info = _pomodoroReader?.call();
-        phase = info?.phase;
-        remainingSeconds = (info?.remaining ?? Duration.zero).inSeconds;
-        break;
-    }
-
-    final showChronometer = _shouldUseSystemChronometer();
-
+  @visibleForTesting
+  Map<String, Object?> liveActivityState() {
+    final pomodoro = _pomodoroReader?.call();
     return <String, Object?>{
       'sessionId': _courseId ?? 'active-session',
-      'kind': kindName,
+      'kind': _kind!.name,
       'kindLabel': _kindLabel(),
       'courseName': _courseName,
-      'title': title,
-      'body': body,
-      'phase': phase,
+      'title': _buildTitle(),
+      'body': _buildBody(),
+      'phase': pomodoro?.phase,
       'paused': _paused,
-      'elapsedSeconds': elapsedSeconds,
-      'remainingSeconds': remainingSeconds,
-      'showChronometer': showChronometer,
+      'elapsedSeconds': _elapsedReader?.call().inSeconds ?? 0,
+      'remainingSeconds': pomodoro?.remaining.inSeconds ?? 0,
+      'showChronometer': _shouldUseSystemChronometer(),
       'countsDown': _countsDown,
       'startedAtMs': _startedAt?.millisecondsSinceEpoch,
       'endsAtMs': _expectedEndAt?.millisecondsSinceEpoch,
       'updatedAtMs': DateTime.now().millisecondsSinceEpoch,
+      'endedText': switch (_kind!) {
+        _SessionKind.timer => _l10n.timerDoneTitle,
+        _SessionKind.stopwatch => _l10n.stopwatchDoneTitle,
+        _SessionKind.pomodoro => pomodoro?.ended,
+      },
     };
   }
+
+  String _buildTitle() => '${_kindLabel()} - ${_courseName ?? ''}';
 
   String _kindLabel() => switch (_kind!) {
     _SessionKind.timer => _l10n.timerTab,

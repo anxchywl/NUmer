@@ -26,6 +26,7 @@ struct SessionLiveActivityWidget: Widget {
   private func displaySubtitle(
     _ context: ActivityViewContext<SessionActivityAttributes>
   ) -> String? {
+    if let ended = endedText(context) { return ended }
     if let phase = context.state.phase?.trimmingCharacters(in: .whitespacesAndNewlines),
        !phase.isEmpty {
       return phase
@@ -33,6 +34,13 @@ struct SessionLiveActivityWidget: Widget {
 
     let body = context.state.body.trimmingCharacters(in: .whitespacesAndNewlines)
     return body.isEmpty ? nil : body
+  }
+
+  private func endedText(
+    _ context: ActivityViewContext<SessionActivityAttributes>
+  ) -> String? {
+    guard #available(iOSApplicationExtension 16.2, *), context.isStale else { return nil }
+    return context.state.endedText
   }
 
   private func compactTime(_ context: ActivityViewContext<SessionActivityAttributes>) -> String {
@@ -124,9 +132,11 @@ struct SessionLiveActivityWidget: Widget {
                   .minimumScaleFactor(0.8)
                   .foregroundStyle(.secondary)
               }
-              timeText(context, font: .caption)
-                .lineLimit(1)
-                .foregroundStyle(.secondary)
+              if endedText(context) == nil {
+                timeText(context, font: .caption)
+                  .lineLimit(1)
+                  .foregroundStyle(.secondary)
+              }
             }
           }
         }

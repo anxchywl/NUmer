@@ -158,7 +158,8 @@ leaderboards; see [Who can see what](#who-can-see-what) for what hiding covers.
   round not longer than planned, however late it is stopped.
 - Time counts for the day it was studied on, also when the session is closed on a later day.
 - A running session shows a bar on Home and Study, plus an iOS Live Activity or a recording
-  notification with elapsed time.
+  notification with elapsed time. A Live Activity whose end passes while the app sleeps says
+  that it ended instead of a stopped clock.
 
 ### Statistics — `stats`
 

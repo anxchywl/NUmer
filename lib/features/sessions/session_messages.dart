@@ -1,9 +1,30 @@
 import 'package:numer_app/core/notifications/notification_payload.dart';
 import 'package:numer_app/core/notifications/notifications.dart';
+import 'package:numer_app/core/notifications/recording_notification_service.dart';
 import 'package:numer_app/core/notifications/session_notification_ids.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
+import 'models/active_session_info.dart';
 import 'models/pomodoro_phase.dart';
+
+String phaseEndTitle(AppLocalizations l10n, PomodoroPhase? next) =>
+    switch (next) {
+      PomodoroPhase.work => l10n.pomodoroWorkNow,
+      PomodoroPhase.shortBreak => l10n.pomodoroBreakNow,
+      PomodoroPhase.longBreak => l10n.pomodoroLongBreakNow,
+      null => l10n.pomodoroDone,
+    };
+
+PomodoroInfoCallback livePomodoro(
+  AppLocalizations l10n,
+  PomodoroPhase phase,
+  int completed,
+  Duration remaining,
+) => (
+  phase: pomodoroPhaseLabel(l10n, phase),
+  ended: phaseEndTitle(l10n, phaseAfter(phase, completed)?.phase),
+  remaining: remaining,
+);
 
 // scheduled ahead, so they come while the app sleeps
 class SessionMessages {
@@ -55,7 +76,7 @@ class SessionMessages {
       await Notifs.cancel(id);
       if (slot >= ends.length) continue;
       final (:at, :next) = ends[slot];
-      await _schedule(id, _phaseTitle(l10n, next), _short(course), at);
+      await _schedule(id, phaseEndTitle(l10n, next), _short(course), at);
     }
   });
 
@@ -70,14 +91,6 @@ class SessionMessages {
 
   int _pomodoroId(int slot, String courseId) =>
       sessionNotificationId('pomodoro_$slot', courseId);
-
-  String _phaseTitle(AppLocalizations l10n, PomodoroPhase? next) =>
-      switch (next) {
-        PomodoroPhase.work => l10n.pomodoroWorkNow,
-        PomodoroPhase.shortBreak => l10n.pomodoroBreakNow,
-        PomodoroPhase.longBreak => l10n.pomodoroLongBreakNow,
-        null => l10n.pomodoroDone,
-      };
 
   Future<void> goalReached(
     AppLocalizations l10n,
