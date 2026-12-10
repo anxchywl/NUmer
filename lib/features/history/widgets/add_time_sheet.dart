@@ -20,6 +20,10 @@ import 'focus_row.dart';
 
 const _usualMinutes = 60;
 const _noon = 12 * 60;
+const _minutesOfDay = 24 * 60;
+
+// more over midnight is a mistake
+const _longestNight = 12 * 60;
 
 // far enough back for any forgotten session
 const _daysBack = 366;
@@ -92,7 +96,14 @@ class _AddTimeSheetState extends State<AddTimeSheet> {
   DateTime _at(int minutes) =>
       DateTime(_day.year, _day.month, _day.day, 0, minutes);
 
-  bool get _isValid => _end > _start && !_at(_end).isAfter(widget.clock());
+  // an end before the start is one of the next day
+  DateTime get _endAt => _at(_end < _start ? _end + _minutesOfDay : _end);
+
+  bool get _isValid {
+    final minutes = (_end - _start) % _minutesOfDay;
+    final isNightTooLong = _end < _start && minutes > _longestNight;
+    return minutes > 0 && !isNightTooLong && !_endAt.isAfter(widget.clock());
+  }
 
   void _toggle(_Open part) {
     NumerFeedback.play(NumerTouch.pick);
@@ -113,7 +124,7 @@ class _AddTimeSheetState extends State<AddTimeSheet> {
     final navigator = Navigator.of(context);
     final state = context.read<AppState>();
     final running = runningSince(state);
-    if (running != null && _at(_end).isAfter(running)) {
+    if (running != null && _endAt.isAfter(running)) {
       _refuse(l10n.alreadyStudiedThisPeriod);
       return;
     }
@@ -122,7 +133,7 @@ class _AddTimeSheetState extends State<AddTimeSheet> {
       await state.addManualSession(
         courseId: course.id,
         start: _at(_start),
-        end: _at(_end),
+        end: _endAt,
       );
     } on SessionOverlapException {
       _refuse(l10n.alreadyStudiedThisPeriod);

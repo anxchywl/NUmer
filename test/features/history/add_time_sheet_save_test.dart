@@ -155,6 +155,48 @@ void main() {
     expect(_maySave(tester), isFalse);
   });
 
+  testWidgets('an end past midnight belongs to the next day', (tester) async {
+    for (final (end, day, minute) in [(0, 5, 0), (45, 5, 45)]) {
+      final state = _Sessions();
+      await _open(tester, state, day: _day);
+      await _turn(tester, 'Start', 23 * 60);
+      await _turn(tester, 'End', end);
+      await _save(tester);
+
+      expect(state.saved, [
+        ('a', DateTime(2026, 5, 4, 23), DateTime(2026, 5, day, 0, minute)),
+      ]);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a night is not longer than twelve hours nor ahead of now', (
+    tester,
+  ) async {
+    await _open(tester, _Sessions(), day: _day);
+    await _turn(tester, 'Start', 20 * 60);
+    await _turn(tester, 'End', 8 * 60);
+    expect(_maySave(tester), isTrue);
+    await _turn(tester, 'End', 8 * 60 + 1);
+    expect(_maySave(tester), isFalse);
+    await _turn(tester, 'End', 20 * 60);
+    expect(_maySave(tester), isFalse);
+    await tester.pumpWidget(const SizedBox());
+
+    // the next morning is still to come
+    await _open(
+      tester,
+      _Sessions(),
+      day: DateTime(2026, 5, 5),
+      now: DateTime(2026, 5, 6, 6),
+    );
+    await _turn(tester, 'Start', 22 * 60);
+    await _turn(tester, 'End', 7 * 60);
+    expect(_maySave(tester), isFalse);
+    await _turn(tester, 'End', 6 * 60);
+    expect(_maySave(tester), isTrue);
+  });
+
   testWidgets('a changed value stands alone with its name in the middle', (
     tester,
   ) async {
