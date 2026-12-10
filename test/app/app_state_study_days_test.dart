@@ -211,6 +211,18 @@ void main() {
     expect(messages, isEmpty);
   });
 
+  test('without a progress bar a reached goal is not told', () async {
+    await Storage.setProgressView('off');
+    final state = await loaded();
+    await state.addManualSession(
+      courseId: 'math',
+      start: at(today, 7),
+      end: at(today, 8),
+    );
+    await settled();
+    expect(messages, isEmpty);
+  });
+
   test('deleting an old session over midnight takes from both days', () async {
     // versions before the split stored it whole
     await Storage.addSession(

@@ -1484,6 +1484,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _maybeCelebrateProgress(String courseId) async {
+    if (_progressView == ProgressView.off) return;
     final course = courses.firstWhere(
       (Course c) => c.id == courseId,
       orElse: () => Course(
@@ -1524,7 +1525,7 @@ class AppState extends ChangeNotifier {
       final elapsedMap = await secondsByCourseBetween(start, end);
       final elapsed = elapsedMap[courseId] ?? 0;
       if (elapsed < weeklyGoalSecs) return;
-      final token = _weekKey(start);
+      final token = _dateKey(start);
       if (!await _markProgressCelebrated('week', courseId, token)) return;
       await Notifs.showImmediate(
         id: sessionNotificationId('progress_week', courseId),
@@ -1562,9 +1563,6 @@ class AppState extends ChangeNotifier {
     }
     return midnight.weekday % 7;
   }
-
-  String _weekKey(DateTime start) =>
-      '${start.year.toString().padLeft(4, '0')}-${start.month.toString().padLeft(2, '0')}-${start.day.toString().padLeft(2, '0')}';
 
   double _hoursPerCredit(int level) {
     switch (level) {
