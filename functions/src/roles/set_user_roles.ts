@@ -5,6 +5,8 @@ import { requireAppCheck } from '../shared/app_check';
 import { assertId } from '../shared/validation';
 import { hasRole, mergeRoles, normalizeRoles, rolesOf } from './roles';
 
+const auditTtlMs = 365 * 24 * 3600 * 1000;
+
 async function targetUser(uid: string) {
   try {
     return await auth.getUser(uid);
@@ -49,6 +51,7 @@ export const setUserRoles = functions.https.onCall(async (data, context) => {
     before,
     after: roles,
     at: admin.firestore.FieldValue.serverTimestamp(),
+    expiresAt: admin.firestore.Timestamp.fromMillis(Date.now() + auditTtlMs),
   });
 
   return { roles };

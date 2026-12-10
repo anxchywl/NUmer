@@ -335,6 +335,14 @@
   "publicGroups": "Ашық топтар",
   "joinLimitReached": "Күніне 10 топқа дейін қосылуға болады. Ертең қайталап көріңіз.",
   "joinTooManyAttempts": "Бұл топқа қосылу әрекеттері тым көп. Кейінірек қайталаңыз.",
+  "groupComplaint": "Топқа шағымдану: {email}",
+  "@groupComplaint": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "joinError": "Топқа қосылу мүмкін болмады: {error}",
   "@joinError": {
     "placeholders": {

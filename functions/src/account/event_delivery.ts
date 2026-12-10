@@ -7,6 +7,7 @@ const loopbackHosts = ['127.0.0.1', 'localhost'];
 const timeoutMs = 10_000;
 const retryWindowMs = 72 * 3600 * 1000;
 const dueLimit = 20;
+const deliveredTtlMs = 90 * 24 * 3600 * 1000;
 
 export type ModuleName = (typeof modules)[number];
 
@@ -107,6 +108,11 @@ function mergeAttempt(stored: Delivery | undefined, httpStatus: number, expired:
   };
 }
 
+// set once, by the run that finds every target delivered, so pending and failed events never expire
+function expiry(event: DocumentData, now: Date) {
+  return event.expiresAt ? {} : { expiresAt: Timestamp.fromMillis(now.getTime() + deliveredTtlMs) };
+}
+
 // a requeued event gets a new window, while occurredAt stays as sent
 function eventUpdate(event: DocumentData, targets: EventTarget[], attempts: Attempt[], now: Date) {
   const windowStart = (event.requeuedAt ?? event.occurredAt) as Timestamp;
@@ -125,7 +131,7 @@ function eventUpdate(event: DocumentData, targets: EventTarget[], attempts: Atte
   }
   const records = targets.map(({ module }) => deliveries[module]);
   if (records.every((record) => record?.status === 'delivered')) {
-    return { newlyFailed, changes: { deliveries, status: 'delivered' } };
+    return { newlyFailed, changes: { deliveries, status: 'delivered', ...expiry(event, now) } };
   }
   if (event.status !== 'pending') return { newlyFailed, changes: { deliveries } };
   if (expired) return { newlyFailed, changes: { deliveries, status: 'failed' } };

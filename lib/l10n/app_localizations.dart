@@ -1474,6 +1474,12 @@ abstract class AppLocalizations {
   /// **'Too many join attempts for this group. Try again later.'**
   String get joinTooManyAttempts;
 
+  /// No description provided for @groupComplaint.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a group to {email}'**
+  String groupComplaint(String email);
+
   /// No description provided for @joinError.
   ///
   /// In en, this message translates to:

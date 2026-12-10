@@ -9,6 +9,7 @@ import 'package:numer_app/features/groups/models/group.dart';
 import 'package:numer_app/features/auth/data/auth_service.dart';
 import 'package:numer_app/features/groups/data/group_service.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/features/groups/widgets/group_complaint_footer.dart';
 import 'package:numer_app/features/groups/widgets/group_leaderboard.dart';
 import 'package:numer_app/features/groups/widgets/groups_status_view.dart';
 import 'package:numer_app/features/groups/widgets/join_error_text.dart';
@@ -252,11 +253,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                   },
                 ),
               ],
-              SliverPadding(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).padding.bottom + 24,
-                ),
-              ),
+              const SliverToBoxAdapter(child: GroupComplaintFooter()),
             ],
           );
         },

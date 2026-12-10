@@ -763,6 +763,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'Слишком много попыток вступить в эту группу. Попробуйте позже.';
 
   @override
+  String groupComplaint(String email) {
+    return 'Пожаловаться на группу: $email';
+  }
+
+  @override
   String joinError(String error) {
     return 'Не удалось вступить в группу: $error';
   }
