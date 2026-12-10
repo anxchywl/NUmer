@@ -79,6 +79,14 @@ void main() {
     expect(find.byType(AddCourseSheet), findsNothing);
   });
 
+  testWidgets('a name takes every character', (tester) async {
+    final state = await _open(tester);
+    await _name(tester, 'C++ & "Data", part 2 (lab)');
+    await _press(tester, find.byTooltip('Save'));
+
+    expect(state.added.single.name, 'C++ & "Data", part 2 (lab)');
+  });
+
   testWidgets('colour and credits are kept', (tester) async {
     final state = await _open(tester);
     await _name(tester, 'Algebra');
