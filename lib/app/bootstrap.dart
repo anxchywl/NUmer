@@ -220,6 +220,7 @@ Future<void> _initializeApp({
   }
 
   await LocalDatabase.instance.initCore();
+  Notifs.crashReporter = crashReporter;
   await Notifs.init();
   // not awaited, the tap queue accepts a launch message that arrives late
   unawaited(startPushTaps());

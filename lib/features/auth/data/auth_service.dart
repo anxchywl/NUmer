@@ -7,7 +7,6 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:numer_app/core/notifications/notifications.dart';
-import 'package:numer_app/core/notifications/push_taps.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/data/user_storage.dart';
@@ -16,15 +15,16 @@ import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'account_deletion.dart';
 import 'auth_code_api.dart';
 import 'auth_error_kind.dart';
+import 'auth_input.dart';
 import 'bootstrap_wait.dart';
 import 'email_verification.dart';
 import 'local_user_data.dart';
-import 'nudge_title.dart';
 import 'password_reset.dart';
 import 'device_id.dart';
 import 'profile_document.dart';
 import 'pending_nudges.dart';
 import 'push_token.dart';
+import 'sign_out.dart';
 
 export 'account_deletion.dart';
 export 'auth_error_kind.dart';
@@ -38,16 +38,19 @@ class AuthController extends ChangeNotifier
     FirebaseFunctions? functions,
     AuthCodeApi? codeApi,
     CrashReporter? crashReporter,
+    FirebaseMessaging? messaging,
   }) : _auth = auth ?? FirebaseAuth.instance,
        _firestore = firestore ?? FirebaseFirestore.instance,
        _functionsOverride = functions,
        _crash = crashReporter ?? NoopCrashReporter(),
        codeApi = codeApi ?? FunctionsAuthCodeApi() {
+    _push = PushRegistration(_firestore, _crash, messaging);
     _subscription = _auth.authStateChanges().listen(_handleAuthState);
   }
 
   final FirebaseAuth _auth;
   final CrashReporter _crash;
+  late final PushRegistration _push;
   final FirebaseFirestore _firestore;
   final FirebaseFunctions? _functionsOverride;
   @override
@@ -55,8 +58,6 @@ class AuthController extends ChangeNotifier
   SyncService? _syncService;
   late final StreamSubscription<User?> _subscription;
   StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _profileSub;
-  StreamSubscription<String>? _fcmTokenSub;
-  StreamSubscription<RemoteMessage>? _fcmMessageSub;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _nudgesSub;
 
   User? _currentUser;
@@ -153,8 +154,7 @@ class AuthController extends ChangeNotifier
       _profileSub?.cancel();
       _profileSub = null;
       _localProfile = null;
-      _fcmTokenSub?.cancel();
-      _fcmMessageSub?.cancel();
+      _push.stop();
       _nudgesSub?.cancel();
       UserStorage.setCurrentUser(null);
       _performSignOutCleanup(previousUid);
@@ -180,8 +180,8 @@ class AuthController extends ChangeNotifier
     // creating the profile writes fcmEnabled false, so the token must be saved after it
     unawaited(
       ensureProfileDocument(_firestore, user).whenComplete(() async {
-        if (_currentUser?.uid != user.uid) return;
-        await _registerPushToken(user);
+        if (_currentUser?.uid != user.uid || _isSigningOut) return;
+        await _push.register(user.uid);
       }),
     );
     _listenToProfile(user);
@@ -287,40 +287,6 @@ class AuthController extends ChangeNotifier
     }
   }
 
-  Future<void> _registerPushToken(User user) async {
-    try {
-      final messaging = FirebaseMessaging.instance;
-      await messaging.setAutoInitEnabled(true);
-      await messaging.requestPermission(alert: true, badge: true, sound: true);
-      await messaging.setForegroundNotificationPresentationOptions(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-
-      final token = await messaging.getToken();
-      if (token != null && token.isNotEmpty) {
-        await saveFcmToken(_firestore, user.uid, token);
-      }
-
-      _fcmTokenSub?.cancel();
-      _fcmTokenSub = messaging.onTokenRefresh.listen((newToken) async {
-        if (newToken.isEmpty) return;
-        await saveFcmToken(_firestore, user.uid, newToken);
-      });
-
-      _fcmMessageSub?.cancel();
-      _fcmMessageSub = FirebaseMessaging.onMessage.listen(
-        (message) =>
-            showForegroundPush(message, fallbackTitle: fallbackNudgeTitle),
-      );
-    } catch (e) {
-      if (kDebugMode) {
-        print('Failed to register push notifications: $e');
-      }
-    }
-  }
-
   Future<void> _handleForcedLogout() async {
     if (_forcedLoggedOut) return;
     _forcedLoggedOut = true;
@@ -347,18 +313,12 @@ class AuthController extends ChangeNotifier
     final trimmedEmail = email.trim();
     final trimmedDisplayName = displayName.trim();
 
-    if (trimmedEmail.isEmpty) {
-      return AuthErrorKind.emailRequired;
-    }
-    if (!trimmedEmail.contains('@')) {
-      return AuthErrorKind.invalidEmail;
-    }
-    if (trimmedDisplayName.isEmpty) {
-      return AuthErrorKind.displayNameRequired;
-    }
-    if (password.length < 8) {
-      return AuthErrorKind.weakPassword;
-    }
+    final invalid = registrationInputError(
+      trimmedEmail,
+      trimmedDisplayName,
+      password,
+    );
+    if (invalid != null) return invalid;
 
     _setBusy(true);
     try {
@@ -418,15 +378,8 @@ class AuthController extends ChangeNotifier
     required String password,
   }) async {
     final trimmedEmail = email.trim();
-    if (trimmedEmail.isEmpty) {
-      return AuthErrorKind.emailRequired;
-    }
-    if (!trimmedEmail.contains('@')) {
-      return AuthErrorKind.invalidEmail;
-    }
-    if (password.isEmpty) {
-      return AuthErrorKind.passwordRequired;
-    }
+    final invalid = signInInputError(trimmedEmail, password);
+    if (invalid != null) return invalid;
 
     _setBusy(true);
     try {
@@ -450,10 +403,16 @@ class AuthController extends ChangeNotifier
     _initializingUser = null;
     _requiresEmailVerification = false;
     _isBootstrapping = false;
-    await _syncService?.stop();
-    UserStorage.setCurrentUser(null);
-    await _auth.signOut();
-    notifyListeners();
+    final uid = _currentUser?.uid;
+    try {
+      // side by side, so removing the token adds nothing to the wait
+      await signOutAfter(_auth, [
+        ?_syncService?.stop(),
+        if (uid != null) _push.release(uid),
+      ], onFailure: () => _isSigningOut = false);
+    } finally {
+      notifyListeners();
+    }
   }
 
   // re-authentication comes first so a wrong password leaves sync and local data untouched
@@ -553,8 +512,7 @@ class AuthController extends ChangeNotifier
     _subscription.cancel();
     _syncService?.removeListener(_retryWhenOnline);
     _profileSub?.cancel();
-    _fcmTokenSub?.cancel();
-    _fcmMessageSub?.cancel();
+    _push.stop();
     super.dispose();
   }
 }

@@ -802,7 +802,7 @@ class GroupService {
 
     // Filter by period
     final now = DateTime.now();
-    final start = _getStartDate(now, period);
+    final start = period.getDateRange(now).$1;
 
     int totalSeconds = 0;
     final subjectMap = <String, SubjectStat>{};
@@ -842,24 +842,6 @@ class GroupService {
       totalSeconds: totalSeconds,
       subjectStats: subjectMap,
     );
-  }
-
-  DateTime _getStartDate(DateTime now, StatisticsPeriod period) {
-    final today = DateTime(now.year, now.month, now.day);
-    switch (period) {
-      case StatisticsPeriod.today:
-        return today;
-      case StatisticsPeriod.last7Days:
-        // Match GroupAggregationService: Current Week (Mon -> Sun)
-        // If we strictly want "Last 7 Days" sliding, we use subtract(6 days).
-        // But to match leaderboard "This Week":
-        final weekday = now.weekday; // Mon=1
-        final daysFromMonday = weekday - 1;
-        return today.subtract(Duration(days: daysFromMonday));
-      case StatisticsPeriod.lastMonth:
-        // Match GroupAggregationService: Current Month (1st -> Now)
-        return DateTime(now.year, now.month, 1);
-    }
   }
 
   // Preservation of old method for now, but deprecated

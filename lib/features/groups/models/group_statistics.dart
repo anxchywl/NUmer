@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:numer_app/core/data/calendar_days.dart';
 
 class GroupStatistics {
   final String groupId;
@@ -282,8 +283,8 @@ extension StatisticsPeriodX on StatisticsPeriod {
     StatisticsPeriod.lastMonth => 'Month',
   };
 
-  (DateTime start, DateTime end) getDateRange() {
-    final now = DateTime.now();
+  (DateTime start, DateTime end) getDateRange([DateTime? at]) {
+    final now = at ?? DateTime.now();
 
     return switch (this) {
       StatisticsPeriod.today => (
@@ -302,14 +303,7 @@ extension StatisticsPeriodX on StatisticsPeriod {
     final weekday = now.weekday;
     final daysFromMonday = weekday - 1;
 
-    final monday = DateTime(
-      now.year,
-      now.month,
-      now.day,
-      0,
-      0,
-      0,
-    ).subtract(Duration(days: daysFromMonday));
+    final monday = now.addDays(-daysFromMonday);
 
     return (monday, now);
   }

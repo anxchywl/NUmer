@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:provider/provider.dart';
 
 import '../habit_dates.dart';
@@ -36,9 +37,7 @@ class _HabitWeekStripState extends State<HabitWeekStrip> {
     final weekStart = context.read<AppState>().weekStart;
     final today = DateTime(now.year, now.month, now.day);
     final currentWeekStartOffset = weekStartOffset(today, weekStart);
-    final currentWeekStart = today.subtract(
-      Duration(days: currentWeekStartOffset),
-    );
+    final currentWeekStart = today.addDays(-currentWeekStartOffset);
 
     // Find start of the week containing start date
     final startDate = DateTime(
@@ -47,13 +46,11 @@ class _HabitWeekStripState extends State<HabitWeekStrip> {
       widget.habit.startDate.day,
     );
     final startWeekStartOffset = weekStartOffset(startDate, weekStart);
-    final startWeekStart = startDate.subtract(
-      Duration(days: startWeekStartOffset),
-    );
+    final startWeekStart = startDate.addDays(-startWeekStartOffset);
 
     // Calculate weeks between these two boundaries
-    final daysDiff = currentWeekStart.difference(startWeekStart).inDays;
-    final weeksDiff = (daysDiff / 7).round();
+    final daysDiff = currentWeekStart.calendarDaysSince(startWeekStart);
+    final weeksDiff = daysDiff ~/ 7;
 
     // Minimum offset is negative (going back in time)
     return -weeksDiff;
@@ -67,9 +64,7 @@ class _HabitWeekStripState extends State<HabitWeekStrip> {
     if (_weekOffset == 0) {
       return widget.weekDates;
     }
-    return widget.weekDates
-        .map((d) => d.add(Duration(days: _weekOffset * 7)))
-        .toList();
+    return widget.weekDates.map((d) => d.addDays(_weekOffset * 7)).toList();
   }
 
   void _handleSwipe(DragEndDetails details) {

@@ -98,9 +98,7 @@ class _HabitsScreenState extends State<HabitsScreen>
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     _lastWeekStart = weekStart;
-    final offset = weekStartOffset(today, weekStart);
-    final start = today.subtract(Duration(days: offset));
-    _weekDates = List.generate(7, (i) => start.add(Duration(days: i)));
+    _weekDates = weekDatesFor(today, weekStart);
   }
 
   @override
@@ -345,8 +343,7 @@ class _HabitsScreenState extends State<HabitsScreen>
     }
 
     return HabitsDatePicker(
-      // 30 days back + today + 30 days forward
-      dates: List.generate(61, (i) => today.add(Duration(days: i - 30))),
+      dates: datePickerDates(today),
       selectedDate: _selectedDate,
       scrollController: _dateScrollController,
       onSelect: (date) => setState(() => _selectedDate = date),
