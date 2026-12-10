@@ -121,7 +121,7 @@ void main() {
       await run(state, kind, at(yesterday, 22, 30));
       await expectDays(state, before: 3 * _hour ~/ 2, after: _hour);
       expect(state.minutesFor('math'), 150);
-      expect(messages, ['Daily goal crushed!']);
+      expect(messages, ['Daily goal reached']);
     });
 
     test('a $kind of yesterday closed today counts for yesterday', () async {
@@ -199,7 +199,7 @@ void main() {
       end: at(today, 8),
     );
     await settled();
-    expect(messages, ['Daily goal crushed!']);
+    expect(messages, ['Daily goal reached']);
     messages.clear();
     SharedPreferences.setMockInitialValues({});
     await state.addManualSession(

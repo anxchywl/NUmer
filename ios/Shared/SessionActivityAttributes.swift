@@ -5,6 +5,8 @@ import ActivityKit
 public struct SessionActivityAttributes: ActivityAttributes {
   public struct ContentState: Codable, Hashable {
     public var kind: String
+    // an activity started by an older version has none
+    public var kindLabel: String?
     public var courseName: String
     public var title: String
     public var body: String
@@ -20,6 +22,7 @@ public struct SessionActivityAttributes: ActivityAttributes {
 
     public init(
       kind: String,
+      kindLabel: String?,
       courseName: String,
       title: String,
       body: String,
@@ -34,6 +37,7 @@ public struct SessionActivityAttributes: ActivityAttributes {
       updatedAtMs: Int64
     ) {
       self.kind = kind
+      self.kindLabel = kindLabel
       self.courseName = courseName
       self.title = title
       self.body = body

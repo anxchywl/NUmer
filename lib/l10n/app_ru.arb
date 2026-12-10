@@ -1709,5 +1709,14 @@
   "roomsOpenPortal": "Открыть портал",
   "roomsOpenFailed": "Не удалось открыть сайт. Попробуйте ещё раз.",
   "roomsQuietOnly": "Без пар, но забронировать нельзя",
-  "roomsPortalOnly": "Занятость видна только на портале"
+  "roomsPortalOnly": "Занятость видна только на портале",
+  "timerDoneTitle": "Таймер завершён",
+  "timerDoneBody": "Время для {course} сохранено",
+  "stopwatchDoneTitle": "Секундомер остановлен",
+  "stopwatchDoneBody": "{course}: достигнут предел в 3 часа",
+  "goalDayReached": "Цель дня достигнута",
+  "goalWeekReached": "Цель недели достигнута",
+  "timerRunning": "Таймер идёт",
+  "sessionRunning": "Сеанс идёт",
+  "sessionPaused": "Пауза"
 }

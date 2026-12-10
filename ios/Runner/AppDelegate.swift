@@ -60,6 +60,7 @@ import UserNotifications
 
     return SessionActivityAttributes.ContentState(
       kind: args["kind"] as? String ?? "session",
+      kindLabel: args["kindLabel"] as? String,
       courseName: args["courseName"] as? String ?? "Session",
       title: args["title"] as? String ?? "Session",
       body: args["body"] as? String ?? "Running",

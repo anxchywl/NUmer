@@ -5337,6 +5337,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only the portal shows when these are free'**
   String get roomsPortalOnly;
+
+  /// No description provided for @timerDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer finished'**
+  String get timerDoneTitle;
+
+  /// No description provided for @timerDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for {course} is saved'**
+  String timerDoneBody(String course);
+
+  /// No description provided for @stopwatchDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopwatch stopped'**
+  String get stopwatchDoneTitle;
+
+  /// No description provided for @stopwatchDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{course} reached the 3 hour limit'**
+  String stopwatchDoneBody(String course);
+
+  /// No description provided for @goalDayReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily goal reached'**
+  String get goalDayReached;
+
+  /// No description provided for @goalWeekReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly goal reached'**
+  String get goalWeekReached;
+
+  /// No description provided for @timerRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer running'**
+  String get timerRunning;
+
+  /// No description provided for @sessionRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Session running'**
+  String get sessionRunning;
+
+  /// No description provided for @sessionPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get sessionPaused;
 }
 
 class _AppLocalizationsDelegate

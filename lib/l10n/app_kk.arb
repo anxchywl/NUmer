@@ -1771,5 +1771,14 @@
   "roomsOpenPortal": "Порталды ашу",
   "roomsOpenFailed": "Сайтты ашу мүмкін болмады. Қайталап көріңіз.",
   "roomsQuietOnly": "Сабақ жоқ, бірақ брондалмайды",
-  "roomsPortalOnly": "Бос уақыты тек порталда көрінеді"
+  "roomsPortalOnly": "Бос уақыты тек порталда көрінеді",
+  "timerDoneTitle": "Таймер аяқталды",
+  "timerDoneBody": "{course} уақыты сақталды",
+  "stopwatchDoneTitle": "Секундомер тоқтады",
+  "stopwatchDoneBody": "{course}: 3 сағаттық шекке жетті",
+  "goalDayReached": "Күндік мақсат орындалды",
+  "goalWeekReached": "Апталық мақсат орындалды",
+  "timerRunning": "Таймер жүріп тұр",
+  "sessionRunning": "Сеанс жүріп тұр",
+  "sessionPaused": "Кідіртілді"
 }

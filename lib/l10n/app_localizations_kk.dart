@@ -3076,4 +3076,35 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get roomsPortalOnly => 'Бос уақыты тек порталда көрінеді';
+
+  @override
+  String get timerDoneTitle => 'Таймер аяқталды';
+
+  @override
+  String timerDoneBody(String course) {
+    return '$course уақыты сақталды';
+  }
+
+  @override
+  String get stopwatchDoneTitle => 'Секундомер тоқтады';
+
+  @override
+  String stopwatchDoneBody(String course) {
+    return '$course: 3 сағаттық шекке жетті';
+  }
+
+  @override
+  String get goalDayReached => 'Күндік мақсат орындалды';
+
+  @override
+  String get goalWeekReached => 'Апталық мақсат орындалды';
+
+  @override
+  String get timerRunning => 'Таймер жүріп тұр';
+
+  @override
+  String get sessionRunning => 'Сеанс жүріп тұр';
+
+  @override
+  String get sessionPaused => 'Кідіртілді';
 }

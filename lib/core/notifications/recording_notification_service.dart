@@ -4,6 +4,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 
+import 'package:numer_app/l10n/app_localizations.dart';
+
 import 'notification_payload.dart';
 import 'notifications.dart';
 
@@ -39,6 +41,7 @@ class RecordingNotifService {
 
   // state ────────────────────────────────────────────────────────────────
   _SessionKind? _kind;
+  late AppLocalizations _l10n;
   String? _courseId;
   String? _courseName;
   bool _paused = false;
@@ -89,6 +92,7 @@ class RecordingNotifService {
 
   /// show or replace the persistent notification for a timer session
   void showTimer({
+    required AppLocalizations l10n,
     required String courseId,
     required String courseName,
     required ElapsedCallback elapsedReader,
@@ -97,6 +101,7 @@ class RecordingNotifService {
     bool countsDown = false,
   }) {
     _kind = _SessionKind.timer;
+    _l10n = l10n;
     _courseId = courseId;
     _courseName = courseName;
     _elapsedReader = elapsedReader;
@@ -111,6 +116,7 @@ class RecordingNotifService {
 
   /// show or replace the persistent notification for a stopwatch session
   void showStopwatch({
+    required AppLocalizations l10n,
     required String courseId,
     required String courseName,
     required ElapsedCallback elapsedReader,
@@ -118,6 +124,7 @@ class RecordingNotifService {
     DateTime? expectedEndAt,
   }) {
     _kind = _SessionKind.stopwatch;
+    _l10n = l10n;
     _courseId = courseId;
     _courseName = courseName;
     _elapsedReader = elapsedReader;
@@ -132,6 +139,7 @@ class RecordingNotifService {
 
   /// show or replace the persistent notification for a pomodoro session
   void showPomodoro({
+    required AppLocalizations l10n,
     required String courseId,
     required String courseName,
     required PomodoroQueryCallback pomodoroReader,
@@ -139,6 +147,7 @@ class RecordingNotifService {
     bool paused = false,
   }) {
     _kind = _SessionKind.pomodoro;
+    _l10n = l10n;
     _courseId = courseId;
     _courseName = courseName;
     _elapsedReader = null;
@@ -220,7 +229,7 @@ class RecordingNotifService {
         if (_kind == null) break;
         _recomputeTimeAnchors();
 
-        final title = _buildTitle();
+        final title = '${_kindLabel()} - ${_courseName ?? ''}';
         final body = _buildBody();
         final details = _buildDetails();
         final payload = const NotificationPayload(routeTabStudy).encode();
@@ -326,7 +335,8 @@ class RecordingNotifService {
     return <String, Object?>{
       'sessionId': _courseId ?? 'active-session',
       'kind': kindName,
-      'courseName': _courseName ?? 'Session',
+      'kindLabel': _kindLabel(),
+      'courseName': _courseName,
       'title': title,
       'body': body,
       'phase': phase,
@@ -341,56 +351,21 @@ class RecordingNotifService {
     };
   }
 
-  String _buildTitle() {
-    switch (_kind!) {
-      case _SessionKind.timer:
-        return 'Timer - ${_courseName ?? ''}';
-      case _SessionKind.stopwatch:
-        return 'Stopwatch - ${_courseName ?? ''}';
-      case _SessionKind.pomodoro:
-        return 'Pomodoro - ${_courseName ?? ''}';
-    }
-  }
+  String _kindLabel() => switch (_kind!) {
+    _SessionKind.timer => _l10n.timerTab,
+    _SessionKind.stopwatch => _l10n.stopwatchTab,
+    _SessionKind.pomodoro => _l10n.pomodoroTab,
+  };
 
+  // the time itself is counted by the system next to it
   String _buildBody() {
-    if (_paused) {
-      return 'Session paused';
-    }
-    switch (_kind!) {
-      case _SessionKind.timer:
-        if (_shouldUseSystemChronometer()) {
-          return _countsDown ? 'Timer running' : 'Session running';
-        }
-        final elapsed = _elapsedReader?.call() ?? Duration.zero;
-        return 'Elapsed: ${_fmt(elapsed)}';
-      case _SessionKind.stopwatch:
-        if (_shouldUseSystemChronometer()) {
-          return 'Session running';
-        }
-        final elapsed = _elapsedReader?.call() ?? Duration.zero;
-        return 'Elapsed: ${_fmt(elapsed)}';
-      case _SessionKind.pomodoro:
-        final info = _pomodoroReader?.call();
-        if (info == null) return 'Starting…';
-        if (_shouldUseSystemChronometer()) {
-          return '${info.phase} running';
-        }
-        return '${info.phase} - ${_fmt(info.remaining)} remaining';
-    }
+    if (_paused) return _l10n.sessionPaused;
+    return switch (_kind!) {
+      _SessionKind.timer when _countsDown => _l10n.timerRunning,
+      _SessionKind.timer || _SessionKind.stopwatch => _l10n.sessionRunning,
+      _SessionKind.pomodoro => _pomodoroReader!().phase,
+    };
   }
-
-  static String _fmt(Duration d) {
-    if (d.isNegative) d = Duration.zero;
-    final h = d.inHours;
-    final m = d.inMinutes % 60;
-    final s = d.inSeconds % 60;
-    if (h > 0) {
-      return '${_p(h)}:${_p(m)}:${_p(s)}';
-    }
-    return '${_p(m)}:${_p(s)}';
-  }
-
-  static String _p(int n) => n.toString().padLeft(2, '0');
 
   NotificationDetails _buildDetails() {
     const iosDetails = DarwinNotificationDetails(

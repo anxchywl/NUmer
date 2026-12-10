@@ -169,7 +169,7 @@ struct SessionLiveActivityWidget: Widget {
                 .lineLimit(1)
 
               HStack {
-                Text(context.state.kind.capitalized)
+                Text(context.state.kindLabel ?? context.state.kind.capitalized)
                   .font(.subheadline)
                   .foregroundColor(.secondary)
 

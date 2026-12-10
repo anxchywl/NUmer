@@ -3128,4 +3128,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roomsPortalOnly => 'Only the portal shows when these are free';
+
+  @override
+  String get timerDoneTitle => 'Timer finished';
+
+  @override
+  String timerDoneBody(String course) {
+    return 'Time for $course is saved';
+  }
+
+  @override
+  String get stopwatchDoneTitle => 'Stopwatch stopped';
+
+  @override
+  String stopwatchDoneBody(String course) {
+    return '$course reached the 3 hour limit';
+  }
+
+  @override
+  String get goalDayReached => 'Daily goal reached';
+
+  @override
+  String get goalWeekReached => 'Weekly goal reached';
+
+  @override
+  String get timerRunning => 'Timer running';
+
+  @override
+  String get sessionRunning => 'Session running';
+
+  @override
+  String get sessionPaused => 'Paused';
 }

@@ -8,9 +8,8 @@ import 'package:numer_app/features/courses/course.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/core/data/study_days.dart';
-import 'package:numer_app/core/notifications/notification_payload.dart';
+import 'package:numer_app/core/notifications/notification_texts.dart';
 import 'package:numer_app/core/notifications/notifications.dart';
-import 'package:numer_app/core/notifications/session_notification_ids.dart';
 import 'package:numer_app/core/notifications/stored_alarms.dart';
 import 'package:numer_app/core/notifications/recording_notification_service.dart';
 import 'package:numer_app/core/data/sync_service.dart';
@@ -22,6 +21,7 @@ import 'package:numer_app/core/data/session_sync.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:numer_app/l10n/app_localizations.dart';
 
 // which day the week starts on for calendars and stats
 enum WeekStart { monday, sunday }
@@ -247,6 +247,18 @@ class AppState extends ChangeNotifier {
     _locale = l;
     notifyListeners();
     await Storage.setLocale(l?.languageCode);
+    await _translateMessages();
+  }
+
+  late final SessionMessages _messages = SessionMessages(_now);
+  AppLocalizations get _l10n => notificationTexts(_locale);
+
+  Future<void> _translateMessages() async {
+    final id = activeSessionCourseId;
+    if (id == null) return;
+    if (timerRunning[id] == true) await _scheduleTimerNotification(id);
+    if (stopwatchRunning[id] == true) await _scheduleStopwatchNotification(id);
+    await _syncRecordingNotificationForCurrentSession();
   }
 
   Future<void> loadWeekStart() async {
@@ -650,6 +662,7 @@ class AppState extends ChangeNotifier {
     }
 
     RecordingNotifService.instance.showTimer(
+      l10n: _l10n,
       courseId: id,
       courseName: _courseName(id),
       elapsedReader: () => currentElapsedTimer(id),
@@ -666,6 +679,7 @@ class AppState extends ChangeNotifier {
 
     final start = stopwatchStart[id];
     RecordingNotifService.instance.showStopwatch(
+      l10n: _l10n,
       courseId: id,
       courseName: _courseName(id),
       elapsedReader: () => currentElapsedStopwatch(id),
@@ -682,19 +696,18 @@ class AppState extends ChangeNotifier {
 
     final paused = pomodoroPaused[id] == true;
     final now = _now();
+    final l10n = _l10n;
     final phaseEndsAt = paused ? null : now.add(currentPomodoroRemaining(id));
     RecordingNotifService.instance.showPomodoro(
+      l10n: l10n,
       courseId: id,
       courseName: _courseName(id),
       pomodoroReader: () {
         final phase = pomodoroPhase[id] ?? PomodoroPhase.work;
-        final remaining = currentPomodoroRemaining(id);
-        final phaseLabel = switch (phase) {
-          PomodoroPhase.work => 'Focus',
-          PomodoroPhase.shortBreak => 'Short Break',
-          PomodoroPhase.longBreak => 'Long Break',
-        };
-        return (phase: phaseLabel, remaining: remaining);
+        return (
+          phase: pomodoroPhaseLabel(l10n, phase),
+          remaining: currentPomodoroRemaining(id),
+        );
       },
       phaseEndsAt: phaseEndsAt,
       paused: paused,
@@ -1059,7 +1072,7 @@ class AppState extends ChangeNotifier {
     // cleared only now, so a kill before this point stops it again on the next start
     await _saveActiveSession();
 
-    unawaited(_cancelTimerNotification(id));
+    unawaited(_messages.cancelTimer(id));
 
     notifyListeners();
     return end.difference(start).inSeconds;
@@ -1108,7 +1121,7 @@ class AppState extends ChangeNotifier {
     // cleared only now, so a kill before this point stops it again on the next start
     await _saveActiveSession();
 
-    unawaited(_cancelStopwatchNotification(id));
+    unawaited(_messages.cancelStopwatch(id));
 
     notifyListeners();
     return end.difference(start).inSeconds;
@@ -1422,80 +1435,27 @@ class AppState extends ChangeNotifier {
     pomodoroCompletedWork[id] = 0;
   }
 
-  String _courseName(String id) {
-    return courses
-        .firstWhere(
-          (Course c) => c.id == id,
-          orElse: () => Course(
-            id: id,
-            name: 'Course',
-            day: '',
-            start: '',
-            end: '',
-            colorValue: 0xFF94A3B8,
-          ),
-        )
-        .name;
-  }
-
-  String _courseNameForMessages(String id) {
-    return _courseName(id)
-        .replaceAll(RegExp(r'\s*\([^)]*\)'), '')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
-  }
+  String _courseName(String id) =>
+      courses.where((course) => course.id == id).firstOrNull?.name ??
+      _l10n.courseFallback;
 
   Future<void> _scheduleTimerNotification(String id) async {
     final start = timerStart[id];
     if (start == null) return;
-    final fireAt = start.add(Duration(seconds: await _timerLimit(id)));
-    if (!fireAt.isAfter(_now())) return;
-    final name = _courseNameForMessages(id);
-    await Notifs.scheduleOnce(
-      id: sessionNotificationId('timer', id),
-      title: 'Timer finished',
-      body: 'Time for $name is saved',
-      whenLocal: fireAt,
-      payload: const NotificationPayload(routeTabStudy),
-    );
-  }
-
-  Future<void> _cancelTimerNotification(String id) async {
-    await Notifs.cancel(sessionNotificationId('timer', id));
+    final end = start.add(Duration(seconds: await _timerLimit(id)));
+    await _messages.timerEnds(_l10n, id, _courseName(id), end);
   }
 
   Future<void> _scheduleStopwatchNotification(String id) async {
-    final start = stopwatchStart[id];
-    if (start == null) return;
-    final fireAt = start.add(const Duration(seconds: kMaxSecs));
-    if (!fireAt.isAfter(_now())) return;
-    final name = _courseNameForMessages(id);
-    await Notifs.scheduleOnce(
-      id: sessionNotificationId('stopwatch', id),
-      title: 'Stopwatch auto-stopped',
-      body: '"$name" reached the 3 hour limit.',
-      whenLocal: fireAt,
-      payload: const NotificationPayload(routeTabStudy),
-    );
-  }
-
-  Future<void> _cancelStopwatchNotification(String id) async {
-    await Notifs.cancel(sessionNotificationId('stopwatch', id));
+    final end = stopwatchStart[id]?.add(const Duration(seconds: kMaxSecs));
+    if (end == null) return;
+    await _messages.stopwatchEnds(_l10n, id, _courseName(id), end);
   }
 
   Future<void> _maybeCelebrateProgress(String courseId) async {
     if (_progressView == ProgressView.off) return;
-    final course = courses.firstWhere(
-      (Course c) => c.id == courseId,
-      orElse: () => Course(
-        id: courseId,
-        name: 'Course',
-        day: '',
-        start: '',
-        end: '',
-        colorValue: 0,
-      ),
-    );
+    final course = courses.where((c) => c.id == courseId).firstOrNull;
+    if (course == null) return;
     final customGoal = goalHoursForCourse(courseId);
     double? weeklyHours;
     if (customGoal != null && customGoal > 0) {
@@ -1514,12 +1474,7 @@ class AppState extends ChangeNotifier {
       if (elapsed < dailyGoal) return;
       final token = _dateKey(_now());
       if (!await _markProgressCelebrated('day', courseId, token)) return;
-      await Notifs.showImmediate(
-        id: sessionNotificationId('progress_day', courseId),
-        title: 'Daily goal crushed!',
-        body: '"${course.name}" reached today\'s target. Nice work!',
-        payload: const NotificationPayload(routeTabStudy),
-      );
+      await _messages.goalReached(_l10n, courseId, course.name, isDaily: true);
     } else {
       final (start, end) = _currentWeekBounds();
       final elapsedMap = await secondsByCourseBetween(start, end);
@@ -1527,12 +1482,7 @@ class AppState extends ChangeNotifier {
       if (elapsed < weeklyGoalSecs) return;
       final token = _dateKey(start);
       if (!await _markProgressCelebrated('week', courseId, token)) return;
-      await Notifs.showImmediate(
-        id: sessionNotificationId('progress_week', courseId),
-        title: 'Weekly goal complete!',
-        body: '"${course.name}" met this week\'s target. Keep it up!',
-        payload: const NotificationPayload(routeTabStudy),
-      );
+      await _messages.goalReached(_l10n, courseId, course.name, isDaily: false);
     }
   }
 

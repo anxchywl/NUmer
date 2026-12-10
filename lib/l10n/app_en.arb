@@ -1920,5 +1920,28 @@
   "roomsOpenPortal": "Open portal",
   "roomsOpenFailed": "Could not open the site. Try again.",
   "roomsQuietOnly": "No classes, but not for booking",
-  "roomsPortalOnly": "Only the portal shows when these are free"
+  "roomsPortalOnly": "Only the portal shows when these are free",
+  "timerDoneTitle": "Timer finished",
+  "timerDoneBody": "Time for {course} is saved",
+  "@timerDoneBody": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "stopwatchDoneTitle": "Stopwatch stopped",
+  "stopwatchDoneBody": "{course} reached the 3 hour limit",
+  "@stopwatchDoneBody": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "goalDayReached": "Daily goal reached",
+  "goalWeekReached": "Weekly goal reached",
+  "timerRunning": "Timer running",
+  "sessionRunning": "Session running",
+  "sessionPaused": "Paused"
 }

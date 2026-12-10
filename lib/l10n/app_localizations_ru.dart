@@ -3178,4 +3178,35 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get roomsPortalOnly => 'Занятость видна только на портале';
+
+  @override
+  String get timerDoneTitle => 'Таймер завершён';
+
+  @override
+  String timerDoneBody(String course) {
+    return 'Время для $course сохранено';
+  }
+
+  @override
+  String get stopwatchDoneTitle => 'Секундомер остановлен';
+
+  @override
+  String stopwatchDoneBody(String course) {
+    return '$course: достигнут предел в 3 часа';
+  }
+
+  @override
+  String get goalDayReached => 'Цель дня достигнута';
+
+  @override
+  String get goalWeekReached => 'Цель недели достигнута';
+
+  @override
+  String get timerRunning => 'Таймер идёт';
+
+  @override
+  String get sessionRunning => 'Сеанс идёт';
+
+  @override
+  String get sessionPaused => 'Пауза';
 }
