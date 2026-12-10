@@ -57,6 +57,7 @@ Device, app and security data
 - A randomly generated device identifier used to keep one active device per account.
 - Whether you are studying now: course identifier, session type, start and expected end time, device identifier and the time you were last active.
 - Your time zone offset and app settings.
+- The version of the terms of use you accepted and when you accepted it.
 - A push notification token, the device platform and the time the token was saved.
 - Sign-in and verification records: scrambled (hashed) forms of verification codes, email address and network (IP) address, attempt counts, and a log of sign-in related actions with your account identifier.
 - Server logs, which can include your account identifier.
