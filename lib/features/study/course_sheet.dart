@@ -250,7 +250,6 @@ class _CourseSheetState extends State<CourseSheet> {
           key: key,
           result: result,
           onPick: _setLetter,
-          // a course completed without marks has its own button for it
           onRemove: result != null && result.canLoseLetter
               ? () => _setLetter(null)
               : null,

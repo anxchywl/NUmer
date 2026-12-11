@@ -4,6 +4,9 @@ import 'package:numer_app/core/data/grade_entities.dart';
 import 'package:numer_app/core/data/grade_storage.dart';
 import 'package:numer_app/features/courses/courses.dart';
 
+import 'course_work.dart';
+import 'grades_overview.dart';
+
 // numer's course, grade and semester records as gradus understands them
 class HiveTranscriptReader {
   const HiveTranscriptReader(this.scale);
@@ -38,13 +41,16 @@ class HiveTranscriptReader {
   }
 
   gradus.Course readCourse(Course course, LocalCourseGrade record) {
-    gradus.Course build(List<gradus.Assignment> assignments) => gradus.Course(
+    gradus.Course build(
+      List<gradus.Assignment> assignments, [
+      gradus.Grade? grade,
+    ]) => gradus.Course(
       id: course.id,
       semesterId: record.semesterId,
       title: course.name,
       credits: course.credits!,
       code: GradeStorage.courseCode(course.id) ?? '',
-      grade: _gradeFor(record.gradeLetter),
+      grade: grade,
       assignments: assignments,
     );
 
@@ -59,8 +65,16 @@ class HiveTranscriptReader {
         continue;
       }
     }
-    return result;
+    return isAutomatic(record, workOf(result))
+        ? result
+        : build(result.assignments, _gradeFor(record.gradeLetter));
   }
+
+  // older versions stored the letter of full marks, which nobody picked
+  bool isAutomatic(LocalCourseGrade record, List<WorkItem> work) =>
+      record.gradeLetter != record.chosenLetter &&
+      (_gradeFor(record.gradeLetter)?.countsTowardGpa ?? false) &&
+      isFullyMarked(work);
 
   gradus.Grade? _gradeFor(String? letter) {
     if (letter == null) return null;

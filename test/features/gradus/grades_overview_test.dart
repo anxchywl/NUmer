@@ -75,16 +75,21 @@ void main() {
     expect(overview.current!.credits, 24);
   });
 
-  test('marked work gives the letter', () {
+  test('marked work gives the letter unless one is chosen', () {
     final overview = GradesOverview.of(
       gradus.Transcript(
         semesters: [_fall],
-        courses: [_course('Calculus', letter: 'C', earned: 91)],
+        courses: [
+          _course('Calculus', earned: 91),
+          _course('Physics', letter: 'C', earned: 91),
+        ],
       ),
     );
-    final course = overview.current!.courses.single;
-    expect(course.letter, 'A-');
-    expect(course.points, 3.67);
+    final [marked, chosen] = overview.current!.courses;
+    expect((marked.letter, marked.points), ('A-', 3.67));
+    expect((chosen.letter, chosen.points), ('C', 2.0));
+    expect(chosen.percentage, closeTo(91, 1e-9));
+    expect(overview.cgpa, closeTo((3.67 + 2) / 2, 1e-9));
   });
 
   test('a pass has a letter and no points', () {

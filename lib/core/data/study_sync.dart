@@ -130,8 +130,10 @@ Map<String, dynamic> courseGradeToRemote(LocalCourseGrade grade) {
   return {
     'uid': grade.uid,
     'semesterId': grade.semesterId,
-    if (!keepsRemoteMarks || grade.gradeLetter != null)
+    if (!keepsRemoteMarks || grade.gradeLetter != null) ...{
       'gradeLetter': grade.gradeLetter,
+      'chosenLetter': grade.chosenLetter,
+    },
     if (!keepsRemoteMarks)
       'assignments': [
         for (final a in grade.assignments)
@@ -174,6 +176,7 @@ Future<void> applyRemoteCourseGrade(
         updatedAtMs: updatedAt,
         semesterId: data['semesterId'] as String? ?? '',
         gradeLetter: data['gradeLetter'] as String?,
+        chosenLetter: data['chosenLetter'] as String?,
         assignments: _assignmentsFromRemote(data['assignments']),
         dirty: false,
         deleted: data['deleted'] == true,
@@ -189,6 +192,9 @@ Future<void> applyRemoteCourseGrade(
     if (grade.assignments.isEmpty) {
       grade
         ..semesterId = data['semesterId'] as String? ?? grade.semesterId
+        ..chosenLetter = grade.gradeLetter == null
+            ? data['chosenLetter'] as String?
+            : grade.chosenLetter
         ..gradeLetter = grade.gradeLetter ?? data['gradeLetter'] as String?
         ..assignments = _assignmentsFromRemote(data['assignments']);
       await grade.save();
@@ -201,6 +207,7 @@ Future<void> applyRemoteCourseGrade(
   grade
     ..semesterId = data['semesterId'] as String? ?? grade.semesterId
     ..gradeLetter = data['gradeLetter'] as String?
+    ..chosenLetter = data['chosenLetter'] as String?
     ..assignments = _assignmentsFromRemote(data['assignments'])
     ..deleted = data['deleted'] == true
     ..updatedAtMs = updatedAt

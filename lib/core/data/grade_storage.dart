@@ -41,6 +41,7 @@ abstract final class GradeStorage {
     required String semesterId,
     required String? gradeLetter,
     required List<LocalAssignment> assignments,
+    String? chosenLetter,
   }) async {
     _ensureUser();
     final existing = _db.getCourseGradeById(courseId);
@@ -53,6 +54,7 @@ abstract final class GradeStorage {
           updatedAtMs: _now(),
           semesterId: semesterId,
           gradeLetter: gradeLetter,
+          chosenLetter: chosenLetter,
           assignments: _copyAssignments(assignments),
         ),
       );
@@ -62,6 +64,7 @@ abstract final class GradeStorage {
         existing.deleted ||
         existing.semesterId != semesterId ||
         existing.gradeLetter != gradeLetter ||
+        existing.chosenLetter != chosenLetter ||
         !_sameAssignments(existing.assignments, assignments);
     if (!changed) return;
     // from here on the marked work is known, also when all of it goes again
@@ -69,6 +72,7 @@ abstract final class GradeStorage {
     existing
       ..semesterId = semesterId
       ..gradeLetter = gradeLetter
+      ..chosenLetter = chosenLetter
       ..assignments = _copyAssignments(assignments)
       ..deleted = false
       ..dirty = true
@@ -154,6 +158,7 @@ abstract final class GradeStorage {
     updatedAtMs: g.updatedAtMs,
     semesterId: g.semesterId,
     gradeLetter: g.gradeLetter,
+    chosenLetter: g.chosenLetter,
     assignments: _copyAssignments(g.assignments),
     dirty: g.dirty,
     deleted: g.deleted,

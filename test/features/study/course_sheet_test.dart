@@ -134,9 +134,7 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
   });
 
-  testWidgets('marked work leaves only its letter and those without points', (
-    tester,
-  ) async {
+  testWidgets('any letter can be chosen above marked work', (tester) async {
     final marked = grades(
       current: [
         gradedCourse('a', work: [('Final', 50, 91)]),
@@ -147,11 +145,11 @@ void main() {
 
     await tester.tap(find.text('B'));
     await tester.pumpAndSettle();
-    expect(find.byType(GradeLetters), findsOneWidget);
-    await tester.tap(find.text('A-'));
-    await tester.pumpAndSettle();
+    expect(find.byType(GradeLetters), findsNothing);
     expect(find.byTooltip('Timer'), findsNothing);
-    expect(find.text('A-'), findsNWidgets(2));
+    expect(find.text('B'), findsNWidgets(2));
+    expect(find.text('Final'), findsOneWidget);
+    expect(find.textContaining('91%'), findsOneWidget);
   });
 
   testWidgets('a fully marked course is completed without a tap', (
