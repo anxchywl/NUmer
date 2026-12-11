@@ -16,6 +16,7 @@ bash scripts/check_doc_paths_test.sh
 bash scripts/check_doc_paths.sh
 flutter test --coverage
 bash scripts/coverage_floor.sh coverage/lcov.info "$(cat scripts/coverage_floor.txt)"
+bash scripts/check_time_zones.sh
 (cd functions && npm ci && npm run build && npm test)
 if command -v shellcheck >/dev/null; then
   find infra -name '*.sh' -exec shellcheck {} +
