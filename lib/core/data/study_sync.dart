@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/grade_entities.dart';
 import 'package:numer_app/core/data/local_database.dart';
+import 'package:numer_app/core/data/sync_parking.dart';
 
 int timestampToMs(Object? value) {
   if (value is Timestamp) {
@@ -69,11 +70,12 @@ Future<void> applyRemoteCourse(
       deleted: data['deleted'] == true,
     );
     await db.putCourse(course);
+    await _mergeCourseMinutes(db, course);
     if (course.deleted) await _retireCourseGrade(db, id);
     return;
   }
 
-  if (!await _takesRemote(db, course, 'courses', updatedAt)) return;
+  if (!await takesRemote(db, course, 'courses', updatedAt)) return;
 
   course
     ..name = data['name'] as String? ?? course.name
@@ -84,6 +86,8 @@ Future<void> applyRemoteCourse(
     ..credits = (data['credits'] as num?)?.toDouble()
     ..expLevel = (data['expLevel'] as num?)?.toInt()
     ..goalHours = (data['goalHours'] as num?)?.toDouble()
+    ..totalMinutes =
+        (data['totalMinutes'] as num?)?.toInt() ?? course.totalMinutes
     ..sortOrder = (data['sortOrder'] as num?)?.toInt() ?? course.sortOrder
     ..hiddenFromLeaderboard = data['hiddenFromLeaderboard'] == true
     ..code = data['code'] as String?
@@ -91,7 +95,19 @@ Future<void> applyRemoteCourse(
     ..updatedAtMs = updatedAt
     ..dirty = false;
   await course.save();
+  await _mergeCourseMinutes(db, course);
   if (course.deleted) await _retireCourseGrade(db, id);
+}
+
+// a course missing from the map would enter it as 0 and push that back over the remote total
+Future<void> _mergeCourseMinutes(LocalDatabase db, LocalCourse course) async {
+  final minutes = db.getMeta(courseMinutesMetaKey);
+  // without a map the minutes are read from the courses themselves
+  if (minutes is! Map) return;
+  await db.putMeta(courseMinutesMetaKey, {
+    ...minutes,
+    course.id: course.totalMinutes,
+  });
 }
 
 // older builds delete a course without its grade, so the receiving device retires it
@@ -159,7 +175,7 @@ Future<void> applyRemoteCourseGrade(
     return;
   }
 
-  if (!await _takesRemote(db, grade, 'courseGrades', updatedAt)) return;
+  if (!await takesRemote(db, grade, 'courseGrades', updatedAt)) return;
 
   grade
     ..semesterId = data['semesterId'] as String? ?? grade.semesterId
@@ -194,7 +210,7 @@ Future<void> applyRemoteSemester(
     return;
   }
 
-  if (!await _takesRemote(db, semester, 'semesters', updatedAt)) return;
+  if (!await takesRemote(db, semester, 'semesters', updatedAt)) return;
 
   semester
     ..name = data['name'] as String? ?? semester.name
@@ -205,23 +221,35 @@ Future<void> applyRemoteSemester(
   await semester.save();
 }
 
-Future<bool> _takesRemote(
+// unsynced local edits win, a time from the device clock cannot be ordered against the server's
+Future<bool> takesRemote(
   LocalDatabase db,
   SyncEntity local,
   String collection,
   int remoteUpdatedAtMs,
 ) async {
   if (!local.dirty) return true;
-  if (remoteUpdatedAtMs <= local.updatedAtMs) return false;
-  await db.logConflict(
-    collection: collection,
-    entityId: local.id,
-    localUpdatedAtMs: local.updatedAtMs,
-    remoteUpdatedAtMs: remoteUpdatedAtMs,
-    resolvedWithRemote: true,
-  );
-  return true;
+  if (await ParkedWrites.healedByRemote(db, local, remoteUpdatedAtMs)) {
+    return true;
+  }
+  if (remoteUpdatedAtMs > local.updatedAtMs) {
+    await logLocalWins(db, local, collection, remoteUpdatedAtMs);
+  }
+  return false;
 }
+
+Future<void> logLocalWins(
+  LocalDatabase db,
+  SyncEntity local,
+  String collection,
+  int remoteUpdatedAtMs,
+) => db.logConflict(
+  collection: collection,
+  entityId: local.id,
+  localUpdatedAtMs: local.updatedAtMs,
+  remoteUpdatedAtMs: remoteUpdatedAtMs,
+  resolvedWithRemote: false,
+);
 
 List<LocalAssignment> _assignmentsFromRemote(Object? value) {
   if (value is! List) return [];

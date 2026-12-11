@@ -40,3 +40,16 @@ Future<bool> writeActiveSession(
     return false;
   }
 }
+
+// called on app start, just claims the device, active-session restore happens in appstate
+Future<void> writeDeviceClaim(
+  DocumentReference<Map<String, dynamic>> ref, {
+  required String deviceId,
+  int? appBuild,
+}) => ref.set({
+  'activeSession': {
+    'deviceId': deviceId,
+    'updatedAt': FieldValue.serverTimestamp(),
+  },
+  'appBuild': ?appBuild,
+}, SetOptions(merge: true));

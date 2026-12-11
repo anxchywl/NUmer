@@ -2377,6 +2377,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not sync. Your changes are saved on this device.';
 
   @override
+  String get homeSyncParked =>
+      'Some changes could not sync. They are kept on this device.';
+
+  @override
   String homeGoalProgress(String done, String goal) {
     return 'Goal: $done of $goal';
   }

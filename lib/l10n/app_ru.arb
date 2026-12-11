@@ -1011,6 +1011,7 @@
   "campusClearSearch": "Очистить",
   "homeOffline": "Нет соединения. Изменения сохранены на устройстве.",
   "homeSyncFailed": "Не удалось синхронизировать. Изменения сохранены на устройстве.",
+  "homeSyncParked": "Часть изменений не синхронизировалась. Они сохранены на устройстве.",
   "homeGoalProgress": "Цель: {done} из {goal}",
   "@homeGoalProgress": {
     "placeholders": {

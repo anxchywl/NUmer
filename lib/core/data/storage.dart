@@ -20,7 +20,7 @@ class Storage {
   static final LocalDatabase _db = LocalDatabase.instance;
 
   static const _metaDailyState = 'daily_state_v1';
-  static const _metaCourseMinutes = 'course_minutes_v1';
+  static const _metaCourseMinutes = courseMinutesMetaKey;
   static const _metaActiveSession = 'active_session_v1';
   static const _metaTimerState = 'timer_state_v1';
   static const _metaLegacyDailyMigrated = 'legacy_daily_state_migrated_v1';
@@ -791,6 +791,7 @@ class Storage {
 
     final id = '${startUtc.microsecondsSinceEpoch}_$courseId';
     final now = _now();
+    final kept = _db.getSessionById(id);
     final session = LocalSession(
       id: id,
       uid: _db.currentUid!,
@@ -799,10 +800,9 @@ class Storage {
       endUtcMs: endUtc.millisecondsSinceEpoch,
       seconds: seconds,
       kind: kind,
-      createdAtMs: now,
+      notes: kept?.notes,
+      createdAtMs: kept?.createdAtMs ?? now,
       updatedAtMs: now,
-      dirty: true,
-      deleted: false,
     );
     await _db.putSession(session);
     _sessionUpdateController.add([

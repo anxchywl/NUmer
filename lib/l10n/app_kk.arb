@@ -1140,6 +1140,7 @@
   "campusClearSearch": "Тазалау",
   "homeOffline": "Байланыс жоқ. Өзгерістер құрылғыда сақталды.",
   "homeSyncFailed": "Синхрондау мүмкін болмады. Өзгерістер құрылғыда сақталды.",
+  "homeSyncParked": "Кейбір өзгерістер синхрондалмады. Олар құрылғыда сақталды.",
   "homeGoalProgress": "Мақсат: {goal} ішінен {done}",
   "@homeGoalProgress": {
     "placeholders": {
