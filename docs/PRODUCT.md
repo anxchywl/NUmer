@@ -140,7 +140,8 @@ when the course is deleted on another device.
 
 While GPA is visible, the list leaves out courses of another semester than the current one.
 The title leads to them. A course without a semester counts to the current one, and stays there
-when a new semester is added. The current semester is the newest one that has courses.
+when a new semester is added. The current semester is the newest one with courses that
+has begun by the calendar, and the newest of all while none has begun.
 
 ### Courses and goals — `courses`
 

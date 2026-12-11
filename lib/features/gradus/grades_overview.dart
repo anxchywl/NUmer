@@ -3,6 +3,7 @@ import 'package:gradus_feature/gradus_feature.dart' as gradus;
 import 'package:intl/intl.dart';
 
 import 'course_work.dart';
+import 'term.dart';
 
 const gradus.GradeScale gradusScale = _Scale();
 
@@ -163,10 +164,7 @@ class GradesOverview {
     final all = gradus.calculateGpa(transcript.courses, gradusScale);
     return GradesOverview(
       semesters: semesters,
-      // one prepared early has no courses yet
-      current:
-          semesters.where((s) => placed.containsValue(s.id)).firstOrNull ??
-          semesters.firstOrNull,
+      current: _current(semesters, placed.values.toSet()),
       cgpa: all.value,
       credits: all.attemptedCredits,
       target: target,
@@ -175,6 +173,9 @@ class GradesOverview {
   }
 
   static const GradesOverview empty = GradesOverview();
+
+  @visibleForTesting
+  static DateTime Function() clock = DateTime.now;
 
   // newest first
   final List<SemesterResult> semesters;
@@ -226,6 +227,18 @@ class GradesOverview {
     target,
     semesterIds.length,
   );
+}
+
+// newest first, one that is only prepared waits for its time or its courses
+SemesterResult? _current(List<SemesterResult> semesters, Set<String> used) {
+  final today = Term.on(GradesOverview.clock());
+  // a name somebody made up tells no time
+  bool hasBegun(SemesterResult semester) =>
+      (Term.parse(semester.name) ?? today).compareTo(today) <= 0;
+  final begun = semesters.where(hasBegun);
+  final candidates = begun.isEmpty ? semesters : begun;
+  return candidates.where((s) => used.contains(s.id)).firstOrNull ??
+      candidates.firstOrNull;
 }
 
 // marks count as final wherever they came from, a stored letter is not needed

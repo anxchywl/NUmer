@@ -104,6 +104,46 @@ void main() {
     );
   });
 
+  group('the current semester', () {
+    tearDown(() => GradesOverview.clock = DateTime.now);
+
+    final spring27 = gradus.Semester(id: 's2', name: 'Весна 2027', position: 3);
+    String? currentOn(
+      DateTime day,
+      List<gradus.Semester> semesters,
+      List<gradus.Course> courses,
+    ) {
+      GradesOverview.clock = () => day;
+      return GradesOverview.of(
+        gradus.Transcript(semesters: semesters, courses: courses),
+      ).current?.id;
+    }
+
+    test('has begun, a prepared one waits for its time', () {
+      final courses = [_course('Now'), _course('Next', semester: 's2')];
+      final all = [_spring, _fall, spring27];
+      expect(currentOn(DateTime(2026, 12, 27), all, courses), 's1');
+      expect(currentOn(DateTime(2027, 1, 10), all, courses), 's2');
+    });
+
+    test('is the newest one while none has begun', () {
+      final courses = [_course('Now'), _course('Next', semester: 's2')];
+      expect(currentOn(DateTime(2026, 3), [_fall, spring27], courses), 's2');
+    });
+
+    test('is not told by a name without a time', () {
+      final exchange = gradus.Semester(id: 'x', name: 'Exchange', position: 4);
+      expect(
+        currentOn(
+          DateTime(2026, 12),
+          [_fall, exchange],
+          [_course('Now'), _course('Away', semester: 'x')],
+        ),
+        'x',
+      );
+    });
+  });
+
   test('no grades means no gpa rather than zero', () {
     final overview = GradesOverview.of(
       gradus.Transcript(semesters: [_fall], courses: [_course('Calculus')]),
