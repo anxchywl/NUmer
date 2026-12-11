@@ -91,7 +91,11 @@ Charts, calendars and heatmaps of study time and habit progress. Habit reports e
 `.csv` or `.xlsx`.
 
 Shared statistics count a session only from its own day, at most 24 hours a day and the newest
-2,000 sessions of the last 35 days.
+2,000 sessions of the last 35 days. A session that spans midnight counts whole on the day it
+started in shared statistics and the calendar, and is split at midnight in the statistics bars.
+Shared statistics place all 35 days with the time zone offset the device has now, so in a zone
+with daylight saving time a session near midnight on the far side of a clock change can count on
+the neighbouring day.
 
 ### History and export — `history`
 
@@ -133,7 +137,8 @@ A study module, shown when switched on for you.
 - **Member stats:** tapping a member shows their avatar, major, study goal, contact if they
   filled it in, and time per course for the chosen period, without hidden courses.
 - **Nudges:** a member can send another a push message in the recipient's language, at most one
-  per person per hour and 30 a day. Recipients can turn nudges off in Settings.
+  per person per hour and 30 a day. Recipients can turn nudges off in Settings. Signing out removes
+  the phone's push token, and a token stays only with the account that registered it last.
 - A group name or description with a word on the operator's list is replaced by the server
   shortly after it is saved: it returns to its earlier text, or the name becomes "Group" and
   the description is emptied. The Groups tab shows the support address for complaints.

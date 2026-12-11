@@ -200,7 +200,8 @@ Then start the Auth, Firestore and Functions emulators:
 ```
 
 It gets dependencies, regenerates localizations, checks formatting, analysis, ARB parity, copy,
-design, file size and doc paths, runs the Flutter tests with the coverage floor, builds and unit
+design, file size and doc paths, runs the Flutter tests with the coverage floor, repeats the
+local day tests under fixed time zones (`scripts/check_time_zones.sh`), builds and unit
 tests the functions, lints the `infra/` scripts and verifies `packages/numer_ui`. What it does
 not run:
 
@@ -412,7 +413,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `users/{userId}/aiLogs` | owner | course analysis logs |
 | `users/{userId}/stats` | owner | statistics |
 | `users/{userId}/meta` | owner | metadata |
-| `users/{userId}/fcmTokens` | owner | push tokens |
+| `users/{userId}/fcmTokens` | owner | push tokens; the document id and its `token` field are the token, which stays only under the user who wrote it last, and sign-out deletes it |
 | `users/{userId}/groupMemberships` | owner reads and creates; owner updates, the group creator only `role` of a member; owner or admin deletes | the user's groups |
 | `users/{userId}/nudgeCooldowns` | owner | nudge cooldowns |
 | `users/{userId}/habits` | owner | habits |
@@ -467,6 +468,7 @@ user, except the three password reset ones.
 | `joinPublicGroup` | callable | `groups` | add the member to a public group, at most 10 joins per account per UTC day | App Check list |
 | `onUserProfileWrite` | write of a user, retried | `profiles` | mirror public fields into `publicProfiles` | none |
 | `sendNudge` | callable | `nudges` | store the nudge and send a localized push to every device token, 500 per request | App Check list |
+| `onPushTokenWrite` | write of a push token, retried | `nudges` | remove the same token from other users, at most 20 documents looked at per event (collection group index on `fcmTokens.token`) | none |
 | `setUserRoles` | callable | `roles` | an administrator sets module roles ([Roles](#roles)) | App Check list |
 | `deleteAccountCallable` | callable | `account` | disable the auth user and mark it for the purge | App Check list, `DELETE_REQUIRES_RECENT_AUTH` |
 | `onUserDeletionRequested` | write of a deletion marker, retried | `account` | purge the user | none |
