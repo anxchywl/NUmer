@@ -42,6 +42,8 @@ Small follow-ups from the H-14 and H-15 reviews, to run with the next module rou
 - Gradus: the per-account daily cap still answers `rate_limited`, and the client says "try again shortly" for a wait of up to 24 hours. Give it its own code and a "try again tomorrow" string.
 - Clavis: an unverified email still gets 401 `token_invalid` instead of the campus 403. Check `email_verified` in the campus check, as Gradus does.
 - Both: the new 403 message reaches NUmer only after a new module tag and a pin bump in `pubspec.yaml`.
+- Muto: one H-24 test proves nothing (it uses a listing without an email), sample mode still shows emails without the opt-in, and an image older than H-24 sends the email without consent on rollback.
+- NUmer monitor: add the `clavis-offsite` line to `infra/monitor/monitor.env.example` once H-21 lands.
 - Muto: cap queued uploads (each waiting request holds up to 5 MB for 5 s), delete a staged file when an upload is cancelled between write and commit, add `Retry-After` to the 503 `busy`, and a race test for two uploads to one slot.
 
 ## Release and stores
@@ -67,7 +69,7 @@ Notes on H-20:
 |---|---|---|---|---|
 | ✅ | H-22 Terms at sign-up | a short terms of use with zero tolerance for objectionable content, accepted once at sign-up and stored per account (H-O1) | high | M |
 | ✅ | H-23 Group content filter | group names and descriptions checked against the word list on the server; support email shown for complaints about a group (H-O2) | medium | S |
-| ⏳ | H-24 Muto email opt-in | the seller's email is shown to buyers only when the seller turns it on (H-O4) | low | S |
+| ✅ | H-24 Muto email opt-in | the seller's email is shown to buyers only when the seller turns it on (H-O4) | low | S |
 | ✅ | H-25 Audit retention | `expiresAt` and TTL policies: `accountEvents` 90 days after delivery, `roleAudit` one year (H-O5) | low | S |
 
 The public group join limit (H-O3) is part of H-10.
