@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/features/study/statistics_screen.dart';
+import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/bar_row.dart';
 
 import '../../time_zones/session_storage.dart';
@@ -245,7 +247,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       final bar = tester.getRect(find.byType(AppBar));
-      final scope = tester.getRect(find.text('Fall 2026').last);
+      final name = const Term(
+        2026,
+        Season.fall,
+      ).name(lookupAppLocalizations(Locale(language)));
+      final scope = tester.getRect(find.text(name).last);
       expect(scope.bottom, lessThanOrEqualTo(bar.bottom));
       expect(scope.right, lessThanOrEqualTo(bar.right));
     });

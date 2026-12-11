@@ -12,6 +12,7 @@ import 'package:numer_app/features/courses/courses.dart';
 import 'course_work.dart';
 import 'grades_overview.dart';
 import 'hive_transcript_reader.dart';
+import 'term.dart';
 
 enum GradeSaved { done, stillSyncing, failed }
 
@@ -173,13 +174,16 @@ class GradeWriter {
       LocalDatabase.instance.getSemesterById(record.semesterId) == null;
 
   // the semester of today may be prepared and still without courses
-  String? _semesterNamed(String name) => GradeStorage.semesters()
-      .where(
-        (semester) =>
-            semester.name.trim().toLowerCase() == name.trim().toLowerCase(),
-      )
-      .firstOrNull
-      ?.id;
+  String? _semesterNamed(String name) {
+    final term = Term.parse(name);
+    bool isSame(String other) => term == null
+        ? other.trim().toLowerCase() == name.trim().toLowerCase()
+        : Term.parse(other) == term;
+    return GradeStorage.semesters()
+        .where((semester) => isSame(semester.name))
+        .firstOrNull
+        ?.id;
+  }
 
   bool _hasSemester(String id) =>
       GradeStorage.semesters().any((semester) => semester.id == id);

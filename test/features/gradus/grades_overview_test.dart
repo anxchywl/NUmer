@@ -1,7 +1,9 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gradus_feature/gradus_feature.dart' as gradus;
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
+import 'package:numer_app/l10n/app_localizations.dart';
 
 gradus.Course _course(
   String id, {
@@ -47,6 +49,21 @@ void main() {
       _course('Algebra', semester: 's0', letter: 'C'),
     ],
   );
+
+  test('a semester is named in the language of the app', () {
+    SemesterResult named(String name) => SemesterResult(
+      id: 's',
+      name: name,
+      gpa: null,
+      credits: 0,
+      courses: const [],
+    );
+    final ru = lookupAppLocalizations(const Locale('ru'));
+    expect(semesterTitle(ru, named('Fall 2026')), 'Осень 2026');
+    expect(semesterTitle(ru, named('Күз 2026')), 'Осень 2026');
+    expect(semesterTitle(ru, named('Exchange 2026')), 'Exchange 2026');
+    expect(semesterTitle(ru, named('')), 'Семестр');
+  });
 
   test('credits weigh the semester gpa and every semester the cumulative', () {
     final overview = GradesOverview.of(transcript);

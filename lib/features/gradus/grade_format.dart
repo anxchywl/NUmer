@@ -12,7 +12,9 @@ String formatCredits(AppLocalizations l10n, double credits) =>
     );
 
 String semesterTitle(AppLocalizations l10n, SemesterResult semester) =>
-    semester.name.isEmpty ? l10n.homeGpaSemester : semester.name;
+    semester.name.isEmpty
+    ? l10n.homeGpaSemester
+    : Term.parse(semester.name)?.name(l10n) ?? semester.name;
 
 String semesterNameOn(AppLocalizations l10n, DateTime day) =>
     Term.on(day).name(l10n);

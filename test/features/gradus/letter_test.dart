@@ -134,6 +134,17 @@ void main() {
     );
   });
 
+  test('a semester named in another language is the same one', () async {
+    await GradeStorage.putSemester(
+      id: 'осень',
+      name: 'Осень 2026',
+      position: 2,
+    );
+    await set('A');
+    expect(GradeStorage.courseGrades().single.semesterId, 'осень');
+    expect(GradeStorage.semesters(), hasLength(1));
+  });
+
   test('a new semester leaves the courses where they are', () async {
     await set('A');
     final first = store.overview('u1').current!.id;
