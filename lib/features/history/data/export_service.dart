@@ -2,6 +2,9 @@ import 'dart:io';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:numer_app/core/data/storage.dart';
+import 'package:numer_app/l10n/app_localizations.dart';
+
+import 'sessions_calendar.dart';
 
 class ExportService {
   ExportService._();
@@ -50,14 +53,12 @@ class ExportService {
     required DateTime sinceDate,
     required DateTime untilDate,
     required Map<String, String> courseNames,
-    required String studiedLabel,
+    required AppLocalizations l10n,
   }) async {
     await _cleanupOldFiles();
 
-    // 1. Fetch sessions
     final allSessions = await Storage.getSessions();
 
-    // 2. Filter sessions
     final sessions = allSessions.where((s) {
       if (courseId != null && s['courseId'] != courseId) return false;
       final start = s['startUtc'] as DateTime;
@@ -66,53 +67,8 @@ class ExportService {
           (s['seconds'] as int) > 0;
     }).toList();
 
-    if (sessions.isEmpty) {
-      throw Exception('No sessions found for this period.');
-    }
+    if (sessions.isEmpty) throw Exception(l10n.sessionsFound(0));
 
-    // 3. Generate ICS content
-    final buffer = StringBuffer();
-    buffer.writeln('BEGIN:VCALENDAR');
-    buffer.writeln('VERSION:2.0');
-    buffer.writeln('PRODID:-//Numer App//NONSGML//EN');
-    buffer.writeln('CALSCALE:GREGORIAN');
-    buffer.writeln('METHOD:PUBLISH');
-
-    final dateFormat = DateFormat("yyyyMMdd'T'HHmmss'Z'");
-
-    for (final session in sessions) {
-      final start = (session['startUtc'] as DateTime).toUtc();
-      final end = (session['endUtc'] as DateTime).toUtc();
-      final id = session['id'] as String;
-      final seconds = session['seconds'] as int;
-      final kind = session['kind'] as String? ?? 'session';
-      final sCourseId = session['courseId'] as String;
-      final sCourseName = courseNames[sCourseId] ?? 'Unknown Course';
-
-      // Calculate duration string
-      final d = Duration(seconds: seconds);
-      final h = d.inHours;
-      final m = d.inMinutes % 60;
-      final durationStr = h > 0 ? '$h hr $m min' : '$m min';
-
-      buffer.writeln('BEGIN:VEVENT');
-      buffer.writeln('UID:$id');
-      buffer.writeln('DTSTAMP:${dateFormat.format(DateTime.now().toUtc())}');
-      buffer.writeln('DTSTART:${dateFormat.format(start)}');
-      buffer.writeln('DTEND:${dateFormat.format(end)}');
-      buffer.writeln('SUMMARY:$studiedLabel $sCourseName');
-
-      String description =
-          'Course: $sCourseName\\nDuration: $durationStr\\nType: $kind';
-
-      buffer.writeln('DESCRIPTION:$description');
-      buffer.writeln('STATUS:CONFIRMED');
-      buffer.writeln('END:VEVENT');
-    }
-
-    buffer.writeln('END:VCALENDAR');
-
-    // 4. Save to directory
     final directory = await _getTargetDirectory();
 
     final timestamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
@@ -122,7 +78,14 @@ class ExportService {
     final fileName = 'numer_sessions_${safeName}_$timestamp.ics';
     final path = '${directory.path}/$fileName';
     final file = File(path);
-    await file.writeAsString(buffer.toString());
+    await file.writeAsString(
+      sessionsCalendar(
+        l10n,
+        sessions: sessions,
+        courseNames: courseNames,
+        writtenAt: DateTime.now(),
+      ),
+    );
 
     return path;
   }

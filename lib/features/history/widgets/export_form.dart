@@ -93,7 +93,7 @@ class _ExportFormState extends State<ExportForm> {
         sinceDate: _month,
         untilDate: _nextMonth,
         courseNames: names,
-        studiedLabel: l10n.studiedLabel,
+        l10n: l10n,
       );
       if (!mounted || !button.mounted) return;
       setState(() => _file = file);
