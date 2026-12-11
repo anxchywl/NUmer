@@ -1901,6 +1901,8 @@ class AppState extends ChangeNotifier {
     required DateTime startLocal,
     required DateTime endLocal,
   }) async {
+    final db = LocalDatabase.instance;
+    final minutes = minutesLostWith(db, id, startLocal, endLocal);
     await Storage.deleteSession(
       id,
       courseId: courseId,
@@ -1908,14 +1910,10 @@ class AppState extends ChangeNotifier {
       endUtc: endLocal.toUtc(),
     );
 
-    final duration = endLocal.difference(startLocal).inSeconds;
-    if (duration > 0) {
-      final minutes = duration ~/ 60;
-      if (minutes > 0 && courseMinutes.containsKey(courseId)) {
-        final updated = (courseMinutes[courseId] ?? 0) - minutes;
-        courseMinutes[courseId] = updated <= 0 ? 0 : updated;
-        await Storage.saveCourseMinutes(courseMinutes);
-      }
+    final counted = courseMinutes[courseId];
+    if (minutes > 0 && counted != null) {
+      courseMinutes[courseId] = max(0, counted - minutes);
+      await Storage.saveCourseMinutes(courseMinutes);
     }
 
     await _countDays(

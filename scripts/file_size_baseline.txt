@@ -1,4 +1,4 @@
-1929 lib/app/app_state.dart
+1927 lib/app/app_state.dart
 1139 lib/core/data/storage.dart
 748 lib/core/data/sync_service.dart
 489 lib/core/notifications/recording_notification_service.dart
