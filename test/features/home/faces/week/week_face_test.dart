@@ -112,7 +112,7 @@ void main() {
         range: Range.week,
         shift: 0,
         weekStart: weekStart,
-        courseIds: {for (final course in state.courses) course.id},
+        includes: {for (final course in state.courses) course.id}.contains,
         now: now,
       );
       expect(face.total, stats.total);

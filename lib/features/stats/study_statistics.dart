@@ -69,10 +69,7 @@ class _StudyStatisticsState extends State<StudyStatistics>
     range: _range,
     shift: _shift,
     weekStart: state.weekStart,
-    courseIds: {
-      for (final course in state.courses)
-        if (widget.includes?.call(course.id) ?? true) course.id,
-    },
+    includes: widget.includes ?? (_) => true,
     now: widget.clock(),
   );
 

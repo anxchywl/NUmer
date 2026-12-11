@@ -85,6 +85,20 @@ void main() {
     expect(opened, ['a']);
   });
 
+  testWidgets('time of a missing course is counted and listed', (tester) async {
+    await addStudy(tester, 'a', DateTime(2026, 6, 15, 10), minutes: 30);
+    await addStudy(tester, 'gone', DateTime(2026, 6, 16, 10), minutes: 90);
+    final opened = <String>[];
+    await _pump(tester, opened: opened);
+
+    expect(tester.widget<BarRow>(find.byType(BarRow)).values, [
+      1800, 5400, 0, 0, 0, 0, 0, //
+    ]);
+    expect(find.text('1 h 30 min'), findsOneWidget);
+    await tester.tap(find.text('Course'));
+    expect(opened, isEmpty);
+  });
+
   testWidgets('the periods change and go back and forward', (tester) async {
     await addStudy(tester, 'a', DateTime(2026, 6, 9, 10));
     await _pump(tester);

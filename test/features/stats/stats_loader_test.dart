@@ -25,7 +25,7 @@ Future<StatsPeriod> _load(Range range, {int shift = 0, DateTime? now}) =>
       range: range,
       shift: shift,
       weekStart: WeekStart.monday,
-      courseIds: const {'a', 'b'},
+      includes: const {'a', 'b'}.contains,
       now: now ?? _now,
     );
 

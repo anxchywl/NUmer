@@ -178,7 +178,7 @@ the neighbouring day.
 
 Past sessions of the same semester, opened from Statistics. Sessions can be added by
 hand or deleted. Notes from earlier versions stay stored with their sessions and are not shown. Adding is gone once every course of the semester is completed. A session whose
-course is missing is listed in the current semester. Sessions export to an `.ics` calendar file from Settings.
+course is missing is listed in the current semester and counts in its statistics. Sessions export to an `.ics` calendar file from Settings.
 
 ### Course analysis — `ai_analysis`
 

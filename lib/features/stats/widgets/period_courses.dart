@@ -31,27 +31,31 @@ class PeriodCourses extends StatelessWidget {
     final shown = bar?.byCourse ?? whole;
     final most = shown.values.fold(1, math.max);
     // the order of the period stays, so the rows do not jump under the finger
-    final studied = courses.where((course) => whole[course.id] != null).toList()
-      ..sort((a, b) => whole[b.id]!.compareTo(whole[a.id]!));
+    final known = {for (final course in courses) course.id: course};
+    final studied = whole.keys.toList()
+      ..sort((a, b) => whole[b]!.compareTo(whole[a]!));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final course in studied)
+        for (final id in studied)
           _Folding(
-            key: ValueKey(course.id),
-            isOpen: shown[course.id] != null,
-            child: _row(context, course, shown[course.id] ?? 0, most),
+            key: ValueKey(id),
+            isOpen: shown[id] != null,
+            child: _row(context, known[id], shown[id] ?? 0, most),
           ),
       ],
     );
   }
 
-  Widget _row(BuildContext context, Course course, int seconds, int most) {
-    final time = formatDuration(AppLocalizations.of(context)!, seconds);
+  // null for a session that reached this device before its course
+  Widget _row(BuildContext context, Course? course, int seconds, int most) {
+    final l10n = AppLocalizations.of(context)!;
+    final time = formatDuration(l10n, seconds);
+    final name = course?.name ?? l10n.courseFallback;
     final text = context.text.itemStrong;
     return NumerPressable(
-      onTap: () => onOpen(course),
-      semanticLabel: '${course.name}, $time',
+      onTap: course == null ? null : () => onOpen(course),
+      semanticLabel: '$name, $time',
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Column(
@@ -62,7 +66,7 @@ class PeriodCourses extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: NumerSpace.md,
               children: [
-                Expanded(child: Text(course.name, style: text)),
+                Expanded(child: Text(name, style: text)),
                 Text(
                   time,
                   style: text.copyWith(
@@ -73,7 +77,7 @@ class PeriodCourses extends StatelessWidget {
             ),
             ProgressBar(
               value: seconds / most,
-              color: course.color,
+              color: course?.color ?? Theme.of(context).colorScheme.outline,
               hasTrack: false,
             ),
           ],
