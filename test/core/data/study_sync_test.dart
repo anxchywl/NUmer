@@ -77,10 +77,7 @@ class _FakeBatch implements WriteBatch {
   @override
   Future<void> commit() async {
     if (fails) {
-      throw FirebaseException(
-        plugin: 'cloud_firestore',
-        code: 'permission-denied',
-      );
+      throw FirebaseException(plugin: 'cloud_firestore', code: 'unavailable');
     }
   }
 
@@ -326,17 +323,19 @@ void main() {
     expect(db().getConflicts(), isEmpty);
   });
 
-  test('a dirty local grade older than the remote takes it', () async {
+  // the local time comes from the device clock, so a newer server time proves nothing
+  test('a dirty local grade keeps its edit over a newer remote', () async {
     await db().putCourseGrade(grade(updatedAtMs: 1000));
 
     await applyGrade(remoteGrade(2000));
 
     final local = db().getCourseGradeById('c1')!;
-    expect(local.gradeLetter, 'B+');
-    expect(local.dirty, isFalse);
+    expect(local.gradeLetter, 'A-');
+    expect(local.dirty, isTrue);
     final conflict = db().getConflicts().single;
     expect(conflict.collection, 'courseGrades');
     expect(conflict.entityId, 'c1');
+    expect(conflict.resolvedWithRemote, isFalse);
   });
 
   test('a remote deleted grade marks the local one deleted', () async {
@@ -415,12 +414,13 @@ void main() {
     expect(db().getConflicts(), isEmpty);
   });
 
-  test('a dirty local semester older than the remote takes it', () async {
+  test('a dirty local semester keeps its edit over a newer remote', () async {
     await db().putSemester(semester(updatedAtMs: 1000));
 
     await applySemester(remoteSemester(2000));
 
-    expect(db().getSemesterById('s1')!.name, 'Spring 2027');
+    expect(db().getSemesterById('s1')!.name, 'Fall 2026');
+    expect(db().getSemesterById('s1')!.dirty, isTrue);
     expect(db().getConflicts().single.collection, 'semesters');
   });
 

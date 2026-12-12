@@ -96,8 +96,11 @@ class _FakeDocument implements DocumentReference<Map<String, dynamic>> {
   @override
   Future<void> set(Map<String, dynamic> data, [SetOptions? options]) {
     if (data.containsKey('profileName')) owner.userSets++;
-    // only the user doc carries this flag
-    if (data.containsKey('profileComplete')) owner.userDocs.add(data);
+    // a user doc push, not the heartbeat, which writes the same document
+    final isUserDoc = path.split('/').length == 2;
+    if (isUserDoc && !data.containsKey('activeSession')) {
+      owner.userDocs.add(data);
+    }
     return owner.userWrite?.future ?? Future.value();
   }
 
