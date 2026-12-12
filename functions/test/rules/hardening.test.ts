@@ -211,11 +211,55 @@ describe('firestore rules hardening', () => {
       );
     });
 
+    // what 2.0.0 sends: a merge that removes every session field, so a stray field stays
+    const strictTombstone = () => ({
+      uid: 'self',
+      deleted: true,
+      updatedAt: FieldValue.serverTimestamp(),
+      ...Object.fromEntries(
+        ['courseId', 'startUtc', 'endUtc', 'seconds', 'kind', 'notes', 'createdAt'].map((key) => [key, FieldValue.delete()]),
+      ),
+    });
+
+    it('accepts the stripped tombstone over a live session and leaves no notes', async () => {
+      await seedOld();
+      await assertSucceeds(ref(as('self'), 'old').set(strictTombstone(), { merge: true }));
+      let stored: Record<string, unknown> | undefined;
+      await env.withSecurityRulesDisabled(async (context) => {
+        stored = (await context.firestore().doc('users/self/sessions/old').get()).data();
+      });
+      expect(Object.keys(stored ?? {}).sort()).toEqual(['deleted', 'uid', 'updatedAt']);
+    });
+
+    it('accepts the stripped tombstone for a session the server never had', async () => {
+      await assertSucceeds(ref(as('self'), 'never').set(strictTombstone(), { merge: true }));
+    });
+
+    it('accepts the stripped tombstone over a session with a stray field', async () => {
+      await env.withSecurityRulesDisabled(async (context) => {
+        await context.firestore().doc('users/self/sessions/stray').set({ ...session(oldStart), legacyField: 1 });
+      });
+      await assertSucceeds(ref(as('self'), 'stray').set(strictTombstone(), { merge: true }));
+    });
+
     it('denies a tombstone that carries fields a session never has', async () => {
       await seedOld();
       await assertFails(
         ref(as('self'), 'old').set({ uid: 'self', deleted: true, updatedAt: FieldValue.serverTimestamp(), extra: 'x' }),
       );
+    });
+  });
+
+  describe('habit and goal tombstones', () => {
+    it('lets the owner keep a deleted habit and goal as deleted', async () => {
+      const db = as('creator');
+      await assertSucceeds(db.doc('users/creator/habits/h1').set({ deleted: true, updatedAt: FieldValue.serverTimestamp() }, { merge: true }));
+      await assertSucceeds(db.doc('users/creator/goals/c1').set({ uid: 'creator', hours: 2, deleted: true, updatedAt: FieldValue.serverTimestamp() }, { merge: true }));
+    });
+
+    it('denies a co-member the habit and goal tombstones', async () => {
+      await assertFails(as('mem').doc('users/creator/habits/h1').set({ deleted: true }, { merge: true }));
+      await assertFails(as('mem').doc('users/creator/goals/c1').get());
     });
   });
 

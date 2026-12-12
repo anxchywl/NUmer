@@ -309,6 +309,29 @@ Then delete:
 (cd functions && GCLOUD_PROJECT=numer-60744 node scripts/delete_course_breakdowns.js --apply)
 ```
 
+### Step 5a: strip deleted sessions (H-04)
+
+Older versions pushed a deleted session with its notes, course and seconds, which co-members
+can read. With `GOOGLE_APPLICATION_CREDENTIALS` set, count first (it prints the project and
+changes nothing):
+
+```bash
+(cd functions && GCLOUD_PROJECT=numer-60744 node scripts/strip_deleted_sessions.js)
+```
+
+Then strip, in pages of 300, keeping `updatedAt` so devices do not pull the tombstones again:
+
+```bash
+(cd functions && GCLOUD_PROJECT=numer-60744 node scripts/strip_deleted_sessions.js --apply)
+```
+
+Each stripped session runs `onStudySessionWrite` once; a deleted session counts for nothing
+before or after, so aggregates do not change. A second run strips 0. Run it again in
+[§6](#6-after-adoption), since older versions keep sending full tombstones
+([B-12](USER_ACTIONS.md#b-12-strip-deleted-sessions-h-04)).
+
+Rollback: none needed, the removed fields belonged to deleted sessions.
+
 ### Step 6: after 3 days, incremental aggregates on (B-6)
 
 Search the function logs for `aggregate_shadow_mismatch`. With none, set `AGG_INCREMENTAL=on`
@@ -470,6 +493,8 @@ When at least 90% of active devices run 2.0.0:
    has; until then the daily join limit binds 2.0.0 and later only.
 2. P5-04b in the next app release, then P5-04c and its rules (G-4).
 3. C-8: App Check, one callable at a time.
+4. Run [step 5a](#step-5a-strip-deleted-sessions-h-04) once more, then narrow
+   `validSessionTombstone` to the three tombstone keys ([data model](../INFRASTRUCTURE.md#data-model)).
 
 Rollback:
 

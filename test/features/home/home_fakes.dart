@@ -125,12 +125,18 @@ class FakeState extends ChangeNotifier implements AppState {
 }
 
 class FakeSync extends ChangeNotifier implements SyncService {
-  FakeSync({this.status = SyncStatus.upToDate, this.lastError});
+  FakeSync({
+    this.status = SyncStatus.upToDate,
+    this.lastError,
+    this.hasParkedRecords = false,
+  });
 
   @override
   SyncStatus status;
   @override
   String? lastError;
+  @override
+  bool hasParkedRecords;
   final forced = <bool>[];
   final listeners = <Future<void> Function()>[];
 
