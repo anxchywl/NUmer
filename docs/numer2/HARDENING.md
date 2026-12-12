@@ -44,6 +44,7 @@ Small follow-ups from the H-14 and H-15 reviews, to run with the next module rou
 - Both: the new 403 message reaches NUmer only after a new module tag and a pin bump in `pubspec.yaml`.
 - Sync (from the last H-06 review): resend a refused device claim only once its previous retry is answered, retry a claim that fails with a code other than `permission-denied`, check the generation on a late claim answer, treat `TimeoutException` and `aborted` as transient so the pull still runs, give `ParkedWrites` the injected clock, and add tests for the claim ordering and a 24 h expiry followed by a re-park.
 - Clavis off-site (H-21 review): print a line when pruning is skipped, document deleting future-dated keys, catch `ValueError` in `backup.py`, reuse the shared-host detection in `restore_offsite.sh`, keep a redacted `aws` stderr tail in `prepare`, and clean up `.offsite-*` folders left by a killed run.
+- Events off-site (H-21 review): add tests for the age cutoff beyond keep-N and for the `check_dump_revisions` call in `restore()`, decrypt-check the snapshot before `prepare` stops the writers, print `ERROR` when pruning is skipped, give the restart command after `install`, prune old per-commit images, and load recovery credentials without shell history.
 - Muto: one H-24 test proves nothing (it uses a listing without an email), sample mode still shows emails without the opt-in, and an image older than H-24 sends the email without consent on rollback.
 - NUmer monitor: add the `clavis-offsite` line to `infra/monitor/monitor.env.example` once H-21 lands.
 - Muto: cap queued uploads (each waiting request holds up to 5 MB for 5 s), delete a staged file when an upload is cancelled between write and commit, add `Retry-After` to the 503 `busy`, and a race test for two uploads to one slot.
@@ -56,7 +57,7 @@ Small follow-ups from the H-14 and H-15 reviews, to run with the next module rou
 | ✅ | H-18 Store builds | iOS `PrivacyInfo.xcprivacy`; extension version from the app; release builds refuse an empty Firebase key; remove unused foreground service permissions; stale entitlement and display name | critical | S |
 | ✅ | H-19 Store compliance steps | publish the policy, App Privacy and Data safety, a deletion link outside the app, App Review notes and modules disclosed with 2.0.0, a production App Check and bundle id gate | high | M |
 | ✅ | H-20 Missing owner scripts | `send_update_reminder.js` and `delete_email_index.js`, which C-7 refers to | medium | M |
-| ⏳ | H-21 Backups off the host | Clavis and Events copy backups off the server; restore replays newer account events | medium | M |
+| ✅ | H-21 Backups off the host | Clavis and Events copy backups off the server; restore replays newer account events | medium | M |
 
 Notes on H-04:
 
