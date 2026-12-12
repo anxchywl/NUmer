@@ -1,0 +1,241 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/data/entities.dart';
+import 'package:numer_app/core/data/local_database.dart';
+import 'package:numer_app/core/data/storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late Directory directory;
+
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    // timers show and cancel a recording notification
+    AndroidFlutterLocalNotificationsPlugin.registerWith();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('dexterous.com/flutter/local_notifications'),
+          (call) async => call.method == 'initialize' ? true : null,
+        );
+    directory = await Directory.systemTemp.createTemp('app_state_timers');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          (call) async => directory.path,
+        );
+    await Storage.configureForUser('timers');
+    await LocalDatabase.instance.putCourse(
+      LocalCourse(
+        id: 'c1',
+        uid: 'timers',
+        name: 'Math',
+        day: '',
+        start: '',
+        end: '',
+        colorValue: 0,
+        updatedAtMs: 1,
+      ),
+    );
+  });
+
+  tearDownAll(() async {
+    await Storage.closeForSignOut();
+    await directory.delete(recursive: true);
+  });
+
+  test(
+    'a remote refresh during a stop does not start the timer again',
+    () async {
+      final state = AppState();
+      await state.load();
+      expect(state.startTimer('c1'), isTrue);
+      // the start saves without waiting
+      await pumpEventQueue();
+
+      final stopping = state.stopTimer(
+        'c1',
+        forcedEnd: DateTime.now().add(const Duration(minutes: 2)),
+        suppressReflection: true,
+      );
+      // what a pull finishing in the middle of the stop runs
+      await state.load(force: true);
+      await stopping;
+
+      expect(state.timerRunning['c1'], isNot(isTrue));
+      final saved = await Storage.getActiveSession();
+      final timers = (saved?['timers'] as Map?) ?? const {};
+      expect((timers['c1'] as Map?)?['running'], isNot(isTrue));
+      expect(LocalDatabase.instance.sessions(), hasLength(1));
+    },
+  );
+
+  test('a remote refresh keeps a running timer as it is in memory', () async {
+    final state = AppState();
+    await state.load();
+    expect(state.startTimer('c1'), isTrue);
+    await pumpEventQueue();
+    final start = state.timerStart['c1'];
+    // not saved yet, as between two saves of a running timer
+    state.timerElapsed['c1'] = const Duration(minutes: 5);
+
+    await state.load(force: true);
+
+    expect(state.timerRunning['c1'], isTrue);
+    expect(state.timerStart['c1'], start);
+    expect(state.timerElapsed['c1'], const Duration(minutes: 5));
+    await state.stopTimer('c1', suppressReflection: true);
+  });
+
+  test('a stop repeated after a kill adds only the time since', () async {
+    final state = AppState();
+    await state.load();
+    final start = DateTime.now().subtract(const Duration(minutes: 30));
+    final before = state.minutesFor('c1');
+    // what a start after a kill finds: the saved active session still running
+    void running() {
+      state.timerRunning['c1'] = true;
+      state.timerStart['c1'] = start;
+    }
+
+    running();
+    await state.stopTimer(
+      'c1',
+      forcedEnd: start.add(const Duration(minutes: 10)),
+      suppressReflection: true,
+    );
+    running();
+    await state.stopTimer(
+      'c1',
+      forcedEnd: start.add(const Duration(minutes: 12)),
+      suppressReflection: true,
+    );
+
+    final sessions = LocalDatabase.instance.sessions().where(
+      (s) => s.startUtcMs == start.toUtc().millisecondsSinceEpoch,
+    );
+    expect(sessions.single.seconds, 12 * 60);
+    expect(state.minutesFor('c1') - before, 12);
+  });
+
+  Iterable<LocalSession> startingAt(DateTime start) => LocalDatabase.instance
+      .sessions()
+      .where((s) => s.startUtcMs == start.toUtc().millisecondsSinceEpoch);
+
+  test(
+    'a stopwatch stop repeated after a kill adds only the time since',
+    () async {
+      final state = AppState();
+      await state.load();
+      final start = DateTime.now().subtract(const Duration(minutes: 40));
+      final before = state.minutesFor('c1');
+      void running() {
+        state.stopwatchRunning['c1'] = true;
+        state.stopwatchStart['c1'] = start;
+      }
+
+      running();
+      await state.stopStopwatch(
+        'c1',
+        forcedEnd: start.add(const Duration(minutes: 10)),
+        suppressReflection: true,
+      );
+      await Storage.setSessionNotes(startingAt(start).single.id, 'kept');
+      running();
+      await state.stopStopwatch(
+        'c1',
+        forcedEnd: start.add(const Duration(minutes: 15)),
+        suppressReflection: true,
+      );
+
+      expect(startingAt(start).single.seconds, 15 * 60);
+      expect(startingAt(start).single.notes, 'kept');
+      expect(state.minutesFor('c1') - before, 15);
+    },
+  );
+
+  test('a paused pomodoro saved again after a kill is counted once', () async {
+    final state = AppState();
+    await state.load();
+    final before = state.minutesFor('c1');
+    expect(state.startPomodoro('c1'), isTrue);
+    // ten minutes of work, then a pause
+    state.pomodoroPhaseStart['c1'] = DateTime.now().subtract(
+      const Duration(minutes: 10),
+    );
+    await state.pausePomodoro('c1');
+    final paused = (
+      start: state.pomodoroPhaseStart['c1'],
+      elapsed: state.pomodoroPhaseElapsed['c1'],
+    );
+
+    await state.saveWorkAndQuitPomodoro('c1');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    // what a start after a kill finds: the paused phase still saved
+    state.pomodoroRunning['c1'] = true;
+    state.pomodoroPaused['c1'] = true;
+    state.pomodoroPhaseStart['c1'] = paused.start;
+    state.pomodoroPhaseElapsed['c1'] = paused.elapsed!;
+    await state.saveWorkAndQuitPomodoro('c1');
+
+    final pomodoros = LocalDatabase.instance.sessions().where(
+      (s) => s.kind == 'pomodoro',
+    );
+    expect(pomodoros, hasLength(1));
+    expect(state.minutesFor('c1') - before, 10);
+  });
+
+  test(
+    'a later session in the same window is not taken for this run',
+    () async {
+      final state = AppState();
+      await state.load();
+      final start = DateTime.now().subtract(const Duration(hours: 2));
+      // a manual entry inside the run, which is not part of it
+      await Storage.addSession(
+        courseId: 'c1',
+        startLocal: start.add(const Duration(minutes: 20)),
+        endLocal: start.add(const Duration(minutes: 50)),
+        kind: 'manual',
+      );
+      final before = state.minutesFor('c1');
+      state.timerRunning['c1'] = true;
+      state.timerStart['c1'] = start;
+
+      await state.stopTimer(
+        'c1',
+        forcedEnd: start.add(const Duration(minutes: 60)),
+        suppressReflection: true,
+      );
+
+      expect(state.minutesFor('c1') - before, 60);
+    },
+  );
+
+  test('a paused pomodoro past its phase ends its work at the pause', () async {
+    final state = AppState();
+    await state.load();
+    expect(state.startPomodoro('c1'), isTrue);
+    state.pomodoroPhaseStart['c1'] = DateTime.now().subtract(
+      AppState.pomodoroWorkDuration + const Duration(minutes: 5),
+    );
+    await state.pausePomodoro('c1');
+    // paused an hour ago, the app was killed and starts now
+    final pausedAt = DateTime.now().subtract(const Duration(hours: 1));
+    state.pomodoroPhaseStart['c1'] = pausedAt;
+
+    await state.enforceActiveSessionBounds();
+
+    final work = LocalDatabase.instance.sessions().where(
+      (s) =>
+          s.kind == 'pomodoro' &&
+          s.endUtcMs == pausedAt.toUtc().millisecondsSinceEpoch,
+    );
+    expect(work, hasLength(1));
+  });
+}
