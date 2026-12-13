@@ -295,6 +295,18 @@ void main() {
     expect(find.byType(TextField), findsNothing);
   });
 
+  testWidgets('a screen reader confirms with one action', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _open(tester, 'Delete account');
+
+    final button = find.semantics.byLabel('Hold to delete');
+    expect(button, findsOne);
+    tester.semantics.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('only the phrase leads to the password', (tester) async {
     await _open(tester, 'Delete account');
     await _hold(tester, const Duration(seconds: 5));

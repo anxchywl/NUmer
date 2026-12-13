@@ -580,7 +580,8 @@ Version
 - **Language, week start, progress bar** (`ChoiceStep`): the choices under each other with a check
   on the chosen one. A tap chooses and closes.
 - **Notifications**: a `Switch` in each row, and the whole row flips it.
-- Signing out asks first. Deleting takes a hold of five seconds, a typed phrase and the password.
+- Signing out asks first. Deleting takes a hold of five seconds (one action for a screen
+  reader), a typed phrase and the password.
   Nothing closes the pop-up meanwhile.
 - No row for sync: it runs by itself, and Home says when it could not.
 
