@@ -25,7 +25,6 @@ class Storage {
   static const _metaLegacyDailyMigrated = 'legacy_daily_state_migrated_v1';
   static const _metaAlarms = 'alarms_v1';
   static const _metaProfileComplete = 'profile_complete_v1';
-  static const _metaProfilePromptShown = 'profile_prompt_shown_v1';
   static const _metaLocale = 'locale_v1';
   static const _metaHabitCategories = 'habit_categories_v1';
   static const _metaLastExportMonth = 'last_export_month_v1';
@@ -241,16 +240,6 @@ class Storage {
       return raw.map((item) => Map<String, dynamic>.from(item as Map)).toList();
     }
     return [];
-  }
-
-  static Future<bool> getProfilePromptShown() async {
-    _ensureUser();
-    return _db.getMeta(_metaProfilePromptShown) == true;
-  }
-
-  static Future<void> setProfilePromptShown(bool value) async {
-    _ensureUser();
-    await _db.putMeta(_metaProfilePromptShown, value);
   }
 
   static Future<bool> getPendingCoursePrompt() async =>

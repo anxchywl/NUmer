@@ -1035,7 +1035,7 @@ with another account signed in the tap opens Home. The routes are
 `eventToken`. Any other payload only opens the app.
 
 `NotificationTaps` (`lib/core/notifications/`) keeps the latest tap until the shell is mounted and
-no profile prompt or notification permission sheet is open, then
+no notification permission sheet is open, then
 `lib/app/shell/notification_routing.dart` opens it. Every account change drops it, except the session restore at launch. A module that is
 not visible opens its section's tab. Only `Notifs.init` initialises the local notifications
 plugin, a second call would replace the tap callback. On iOS `AppDelegate` is the notification

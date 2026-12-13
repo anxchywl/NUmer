@@ -79,10 +79,6 @@ class AppState extends ChangeNotifier {
   HabitService? _habitService; // injected
   bool _hydrated = false;
   bool get isHydrated => _hydrated;
-  bool _profilePromptCompleted = false;
-  bool get profilePromptCompleted => _profilePromptCompleted;
-  bool get shouldShowProfilePrompt =>
-      requiresProfileSetup && !_profilePromptCompleted;
 
   String? major;
   String? profileName;
@@ -362,15 +358,14 @@ class AppState extends ChangeNotifier {
       Storage.getProfileAvatarIndex(), // 4
       Storage.getProfileAvatarColor(), // 5
       Storage.getProfileAvatarImageBytes(), // 6
-      Storage.getProfilePromptShown(), // 7
-      Storage.getCourses(), // 8
-      Storage.getAlarms(), // 9
-      Storage.getCourseMinutes(), // 10
-      Storage.getCourseGoalHours(), // 11
-      Storage.getOnboardingCompleted(), // 12
-      Storage.getBootstrapVersionFlag(), // 13
-      Storage.getAccentColor(), // 14
-      Storage.getDailyState(), // 15
+      Storage.getCourses(), // 7
+      Storage.getAlarms(), // 8
+      Storage.getCourseMinutes(), // 9
+      Storage.getCourseGoalHours(), // 10
+      Storage.getOnboardingCompleted(), // 11
+      Storage.getBootstrapVersionFlag(), // 12
+      Storage.getAccentColor(), // 13
+      Storage.getDailyState(), // 14
     ]);
 
     major = results[0] as String?;
@@ -380,20 +375,19 @@ class AppState extends ChangeNotifier {
     profileAvatarIndex = results[4] as int?;
     profileAvatarColorValue = results[5] as int?;
     profileAvatarImage = results[6] as Uint8List?;
-    _profilePromptCompleted = results[7] as bool;
-    courses = results[8] as List<Course>;
-    courseMinutes = results[10] as Map<String, int>;
-    _courseGoalHours = results[11] as Map<String, double>;
-    onboardingCompleted = (results[12] as bool?) ?? false;
-    bootstrapVersion = results[13] as int?;
+    courses = results[7] as List<Course>;
+    courseMinutes = results[9] as Map<String, int>;
+    _courseGoalHours = results[10] as Map<String, double>;
+    onboardingCompleted = (results[11] as bool?) ?? false;
+    bootstrapVersion = results[12] as int?;
 
-    final accentVal = results[14] as int?;
+    final accentVal = results[13] as int?;
     if (accentVal != null) {
       _accentColor = Color(accentVal);
     }
 
     profileComplete = Storage.getProfileComplete();
-    _hydrateDailyState(results[15] as Map<String, Object?>?);
+    _hydrateDailyState(results[14] as Map<String, Object?>?);
     _hydrateStreakFromCache();
 
     _courseGoalHours.removeWhere(
@@ -415,7 +409,7 @@ class AppState extends ChangeNotifier {
     }
 
     await cancelStoredAlarms(
-      (results[9] as List<AlarmItem>).map((a) => a.id),
+      (results[8] as List<AlarmItem>).map((a) => a.id),
       cancel: Notifs.cancel,
       clear: () => Storage.saveAlarms(const []),
     );
@@ -832,8 +826,6 @@ class AppState extends ChangeNotifier {
       Storage.setProfileComplete(profileComplete),
       Storage.setOnboardingCompleted(onboardingCompleted),
     ]);
-    await Storage.setProfilePromptShown(true);
-    _profilePromptCompleted = true;
 
     _triggerSync();
     notifyListeners();
@@ -1720,12 +1712,6 @@ class AppState extends ChangeNotifier {
     }
 
     final profileCompleteFlag = remoteOnboardingCompleted;
-    if (profileCompleteFlag && !_profilePromptCompleted) {
-      _profilePromptCompleted = true;
-      await Storage.setProfilePromptShown(true);
-      changed = true;
-    }
-
     if (profileCompleteFlag != profileComplete) {
       profileComplete = profileCompleteFlag;
       await Storage.setProfileComplete(profileCompleteFlag);
@@ -1780,7 +1766,6 @@ class AppState extends ChangeNotifier {
     profileComplete = false;
     onboardingCompleted = false;
     bootstrapVersion = null;
-    _profilePromptCompleted = false;
     _courseGoalHours = {};
     courses = [];
     courseMinutes = {};
