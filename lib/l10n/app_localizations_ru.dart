@@ -3221,4 +3221,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pomodoroDone => 'Помодоро завершён';
+
+  @override
+  String get languageSystem => 'Системный';
 }

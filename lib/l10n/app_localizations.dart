@@ -5415,6 +5415,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pomodoro finished'**
   String get pomodoroDone;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get languageSystem;
 }
 
 class _AppLocalizationsDelegate

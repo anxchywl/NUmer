@@ -3171,4 +3171,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pomodoroDone => 'Pomodoro finished';
+
+  @override
+  String get languageSystem => 'System';
 }

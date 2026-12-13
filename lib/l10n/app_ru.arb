@@ -1722,5 +1722,6 @@
   "pomodoroBreakNow": "Пора сделать перерыв",
   "pomodoroLongBreakNow": "Пора сделать длинный перерыв",
   "pomodoroWorkNow": "Перерыв окончен",
-  "pomodoroDone": "Помодоро завершён"
+  "pomodoroDone": "Помодоро завершён",
+  "languageSystem": "Системный"
 }

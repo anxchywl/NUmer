@@ -3119,4 +3119,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get pomodoroDone => 'Помодоро аяқталды';
+
+  @override
+  String get languageSystem => 'Жүйелік';
 }

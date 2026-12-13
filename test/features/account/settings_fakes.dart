@@ -175,6 +175,17 @@ class SettingsState extends ChangeNotifier implements AppState {
   @override
   Null get profileAvatarImage => null;
 
+  final locales = <Locale?>[];
+
+  @override
+  Locale? get locale => locales.lastOrNull;
+
+  @override
+  Future<void> setLocale(Locale? value) async {
+    locales.add(value);
+    notifyListeners();
+  }
+
   @override
   Future<void> setProgressView(ProgressView value) async {
     views.add(value);

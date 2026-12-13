@@ -1947,5 +1947,6 @@
   "pomodoroBreakNow": "Time for a break",
   "pomodoroLongBreakNow": "Time for a long break",
   "pomodoroWorkNow": "Break is over",
-  "pomodoroDone": "Pomodoro finished"
+  "pomodoroDone": "Pomodoro finished",
+  "languageSystem": "System"
 }

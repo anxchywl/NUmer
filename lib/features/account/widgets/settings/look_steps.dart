@@ -157,11 +157,12 @@ class LanguageStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return ChoiceStep(
+    final state = context.watch<AppState>();
+    return ChoiceStep<String?>(
       title: l10n.language,
-      choices: _languages,
-      selected: l10n.localeName,
-      onSelected: (code) => context.read<AppState>().setLocale(Locale(code)),
+      choices: [(null, l10n.languageSystem), ..._languages],
+      selected: state.locale?.languageCode,
+      onSelected: (code) => state.setLocale(code == null ? null : Locale(code)),
     );
   }
 }

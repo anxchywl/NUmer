@@ -8,6 +8,7 @@ import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/account/monster/monster_index.dart';
 import 'package:numer_app/features/account/widgets/settings/settings_hold_button.dart';
 import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/shared/widgets/choice_row.dart';
 import 'package:numer_app/shared/widgets/color_swatches.dart';
 import 'package:numer_app/shared/widgets/custom_color_picker.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -268,6 +269,21 @@ void main() {
     expect(find.byTooltip('Save'), findsNothing);
     expect(find.text('Generate'), findsNothing);
     expect(find.widgetWithText(FilledButton, 'Done'), findsOneWidget);
+  });
+
+  testWidgets('the language can follow the phone again', (tester) async {
+    final state = await _open(tester, 'Language');
+    await _tap(tester, find.widgetWithText(ChoiceRow, 'Русский'));
+    await _tap(tester, find.text('Language'));
+    bool isChosen(String label) => tester
+        .widget<ChoiceRow>(find.widgetWithText(ChoiceRow, label))
+        .isChosen;
+    expect((isChosen('Русский'), isChosen('System')), (true, false));
+    await _tap(tester, find.text('System'));
+    expect(state.locales, [const Locale('ru'), null]);
+
+    await _tap(tester, find.text('Language'));
+    expect((isChosen('English'), isChosen('System')), (false, true));
   });
 
   testWidgets('letting go before five seconds deletes nothing', (tester) async {

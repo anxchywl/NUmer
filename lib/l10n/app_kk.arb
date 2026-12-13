@@ -1784,5 +1784,6 @@
   "pomodoroBreakNow": "Үзіліс уақыты",
   "pomodoroLongBreakNow": "Ұзын үзіліс уақыты",
   "pomodoroWorkNow": "Үзіліс аяқталды",
-  "pomodoroDone": "Помодоро аяқталды"
+  "pomodoroDone": "Помодоро аяқталды",
+  "languageSystem": "Жүйелік"
 }
