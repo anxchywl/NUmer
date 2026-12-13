@@ -136,7 +136,7 @@ removed. Its past sessions stay. A final grade that was chosen wins over the mar
 listed below it, and no later mark changes it. Without one, assignments that all have a score and
 together weigh 100% give the final grade, and only taking a score back opens the course again.
 Until then the letter of marked work does not complete a course. The
-pop-up also edits and deletes the course, except while it is running, and closes by itself
+pop-up also edits the course, moves it to another semester with its time and grades, and deletes it, except while it is running, and closes by itself
 when the course is deleted on another device.
 
 While GPA is visible, the list leaves out courses of another semester than the current one.

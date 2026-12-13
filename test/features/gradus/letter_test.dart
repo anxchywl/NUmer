@@ -163,6 +163,28 @@ void main() {
     expect(store.overview('u1').isIn(first, 'c2'), isTrue);
   });
 
+  test('a moved course takes its grades along and no other one', () async {
+    await set('A');
+    final fall = store.overview('u1').current!.id;
+    final work = [const WorkItem(id: 'q', name: 'Quiz', weight: 40, score: 60)];
+    await store.saveWork('u1', 'c1', put: work, newSemesterName: 'Fall 2026');
+    await GradeStorage.putSemester(id: 'old', name: 'Fall 2025', position: 0);
+    await Future<void>.delayed(const Duration(milliseconds: 120));
+
+    await store.moveCourse('u1', 'c1', 'old');
+    var grades = store.overview('u1');
+    expect(grades.isIn('old', 'c1'), isTrue);
+    expect((result()!.letter, result()!.isChosen), ('A', true));
+    expect(result()!.work, work);
+    // c2 had no record and would follow the current semester
+    expect(grades.isIn(fall, 'c2'), isTrue);
+
+    await store.moveCourse('u1', 'c2', 'old');
+    await store.moveCourse('u1', 'c1', 'gone');
+    grades = store.overview('u1');
+    expect(grades.semesterIds, {'c1': 'old', 'c2': 'old'});
+  });
+
   test('a removed semester takes only its own courses', () async {
     await set('A');
     final first = store.overview('u1').current!.id;

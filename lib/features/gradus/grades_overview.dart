@@ -202,8 +202,10 @@ class GradesOverview {
   };
 
   // a course without a record is studied now
+  String? semesterOf(String courseId) => semesterIds[courseId] ?? current?.id;
+
   bool isIn(String semesterId, String courseId) =>
-      (semesterIds[courseId] ?? current?.id) == semesterId;
+      semesterOf(courseId) == semesterId;
 
   @override
   bool operator ==(Object other) =>

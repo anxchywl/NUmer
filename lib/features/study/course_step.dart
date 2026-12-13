@@ -15,6 +15,11 @@ class GoalStep extends CourseStep {
   const GoalStep();
 }
 
+// opened from the edit form as well
+class SemesterStep extends CourseStep {
+  const SemesterStep();
+}
+
 class LettersStep extends CourseStep {
   const LettersStep();
 }

@@ -36,6 +36,22 @@ abstract final class SemesterWriter {
     return id;
   }
 
+  // its marks and its letter go along
+  static Future<void> move(String courseId, String semesterId) async {
+    if (!GradeStorage.semesters().any((s) => s.id == semesterId)) return;
+    final record = GradeStorage.courseGrades()
+        .where((record) => record.id == courseId)
+        .firstOrNull;
+    if (record == null) return pin([courseId], semesterId);
+    await GradeStorage.putCourseGrade(
+      courseId: courseId,
+      semesterId: semesterId,
+      gradeLetter: record.gradeLetter,
+      chosenLetter: record.chosenLetter,
+      assignments: record.assignments,
+    );
+  }
+
   // courses without a record follow the current semester, this keeps them where they are
   static Future<void> pin(Iterable<String> courseIds, String semesterId) async {
     final records = {for (final r in GradeStorage.courseGrades()) r.id: r};
