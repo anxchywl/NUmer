@@ -27,6 +27,9 @@ class MorePanel extends StatelessWidget {
     if (!await launch(uri)) onNoMail();
   }
 
+  Future<void> _open(String url) =>
+      launch(Uri.parse(url), mode: LaunchMode.externalApplication);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -46,11 +49,13 @@ class MorePanel extends StatelessWidget {
           SettingsRow(
             icon: Icons.lock_outline,
             title: l10n.privacyPolicy,
-            onTap: () => launch(
-              Uri.parse(privacyUrl),
-              mode: LaunchMode.externalApplication,
-            ),
+            onTap: () => _open(privacyUrl),
           ),
+        SettingsRow(
+          icon: Icons.description_outlined,
+          title: l10n.termsTitle,
+          onTap: () => _open(termsOfUseUrl),
+        ),
       ],
     );
   }

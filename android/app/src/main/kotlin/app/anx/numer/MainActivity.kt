@@ -14,15 +14,20 @@ import io.flutter.embedding.engine.FlutterEngine
 
 class MainActivity : FlutterActivity() {
   private var touchSounds: TouchSounds? = null
+  private var phoneSettings: PhoneSettings? = null
 
   override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
     super.configureFlutterEngine(flutterEngine)
-    touchSounds = TouchSounds(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+    val messenger = flutterEngine.dartExecutor.binaryMessenger
+    touchSounds = TouchSounds(applicationContext, messenger)
+    phoneSettings = PhoneSettings(this, messenger)
   }
 
   override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
     touchSounds?.release()
     touchSounds = null
+    phoneSettings?.release()
+    phoneSettings = null
     super.cleanUpFlutterEngine(flutterEngine)
   }
 

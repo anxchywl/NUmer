@@ -12,21 +12,17 @@ import 'package:numer_app/core/data/user_language.dart';
 import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/core/notifications/notification_permission.dart';
 import 'package:numer_app/core/observability/crash_reporter.dart';
-import 'package:numer_app/features/account/account.dart';
+import 'package:numer_app/features/account/account.dart' show StreakFlight;
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 
 mixin ShellHooks on State<AppShell> {
   AppState? _appState;
-  AuthController? _authController;
-  bool _profileDialogActive = false;
   bool _permissionPromptActive = false;
   CampusReminderSetting? _campus;
   NotificationSwitchWatch? _switchWatch;
-  bool _missedChange = false;
 
-  // holds back the prompts, one over the invite would take its answer
   bool isInviteOpen = false;
 
   // home opens it when its tour is over or there is none
@@ -35,7 +31,7 @@ mixin ShellHooks on State<AppShell> {
   // the prompts wait until the streak has landed
   final streakFlight = StreakFlight();
 
-  bool get isPromptOpen => _profileDialogActive || _permissionPromptActive;
+  bool get isPromptOpen => _permissionPromptActive;
 
   void onPromptClosed();
 
@@ -49,24 +45,19 @@ mixin ShellHooks on State<AppShell> {
       if (!mounted) return;
       final appState = context.read<AppState>();
       _appState = appState;
-      appState.addListener(_handleAppStateChanged);
-      final auth = context.read<AuthController>();
-      _authController = auth;
-      auth.addListener(_handleAuthChanged);
-      _watchNotificationSwitches(appState, auth);
+      appState.addListener(_checkNotificationSwitches);
+      _watchNotificationSwitches(appState, context.read<AuthController>());
       // a prompt opened under the launch picture could not be seen
       final launch = LaunchScope.read(context);
       if (launch != null) await launch.finished;
       await streakFlight.landed;
       await tourGate.opened;
       if (!mounted) return;
-      await _maybeShowProfileDialog(appState);
-      if (mounted) await _maybeAskForNotifications();
+      await _maybeAskForNotifications();
       if (mounted) {
         await _maybeReopenActivePomodoro();
       }
       if (!mounted) return;
-      if (_missedChange) _handleAppStateChanged();
       isSettled = true;
       onPromptClosed();
     });
@@ -91,125 +82,9 @@ mixin ShellHooks on State<AppShell> {
 
   @override
   void dispose() {
-    _appState?.removeListener(_handleAppStateChanged);
-    _authController?.removeListener(_handleAuthChanged);
+    _appState?.removeListener(_checkNotificationSwitches);
     _campus?.removeListener(_checkNotificationSwitches);
     super.dispose();
-  }
-
-  void onInviteClosed() {
-    isInviteOpen = false;
-    _handleAppStateChanged();
-  }
-
-  void _handleAppStateChanged() {
-    if (!mounted) return;
-    final state = _appState ?? context.read<AppState>();
-    _checkNotificationSwitches();
-    if (!tourGate.isOpen) {
-      _missedChange = true;
-      return;
-    }
-    unawaited(_maybeShowProfileDialog(state));
-  }
-
-  void _handleAuthChanged() {
-    if (!mounted || !tourGate.isOpen) return;
-    final state = _appState ?? context.read<AppState>();
-    unawaited(_maybeShowProfileDialog(state));
-  }
-
-  Future<void> _maybeShowProfileDialog(AppState appState) async {
-    if (_profileDialogActive || isInviteOpen || !mounted) return;
-    final auth = context.read<AuthController>();
-    if (!auth.isProfileReady) return;
-    final profileData = auth.profile;
-    if (profileData == null) return;
-    final remoteComplete = profileData['profileComplete'] == true;
-    final remoteName = (profileData['profileName'] as String?)?.trim() ?? '';
-    final remoteMajor = (profileData['major'] as String?)?.trim() ?? '';
-    final remoteContact =
-        (profileData['profileContact'] as String?)?.trim() ?? '';
-    final remoteHasRequired = remoteName.isNotEmpty;
-    final remoteIncomplete = !remoteComplete && !remoteHasRequired;
-    final localName = appState.profileName?.trim() ?? '';
-    final localHasRequired = localName.isNotEmpty;
-    if (appState.profileComplete || localHasRequired) return;
-    if (!remoteIncomplete) return;
-    _profileDialogActive = true;
-
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final rootContext = context;
-
-    try {
-      await showGeneralDialog(
-        context: context,
-        barrierDismissible: false,
-        barrierLabel: 'Profile setup',
-        barrierColor: colorScheme.scrim.withAlpha((0.7 * 255).round()),
-        transitionDuration: const Duration(milliseconds: 300),
-        pageBuilder: (dialogContext, _, _) {
-          return ProfileSetupDialog(
-            formBuilder: (focus) => ProfileForm(
-              focusMode: focus,
-              initialName: appState.profileName?.isNotEmpty == true
-                  ? appState.profileName!
-                  : remoteName,
-              initialMajor: appState.major?.isNotEmpty == true
-                  ? appState.major
-                  : remoteMajor,
-              initialContact: appState.profileContact?.isNotEmpty == true
-                  ? appState.profileContact
-                  : remoteContact,
-              initialGoal: appState.profileGoal,
-              initialAvatarIndex: appState.profileAvatarIndex,
-              primaryButtonLabel: 'Save profile',
-              autofocusName: true,
-              onSubmit: (data) async {
-                final state = rootContext.read<AppState>();
-                rootContext.read<AuthController>().updateDisplayName(data.name);
-                await state.saveProfile(
-                  name: data.name,
-                  goal: data.goal,
-                  majorText: data.major,
-                  contact: data.contact,
-                  avatarIndex: data.avatarIndex,
-                  avatarColorValue: data.avatarColorValue,
-                );
-
-                if (dialogContext.mounted) {
-                  Navigator.of(dialogContext).pop();
-                }
-              },
-            ),
-          );
-        },
-        transitionBuilder: (_, animation, _, child) {
-          final curved = CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutBack,
-            reverseCurve: Curves.easeIn,
-          );
-          return FadeTransition(
-            opacity: animation,
-            child: ScaleTransition(
-              scale: Tween<double>(begin: 0.92, end: 1).animate(curved),
-              child: child,
-            ),
-          );
-        },
-      );
-    } finally {
-      _profileDialogActive = false;
-    }
-
-    if (!mounted) return;
-    onPromptClosed();
-    final latestState = _appState ?? context.read<AppState>();
-    if (!latestState.shouldShowProfilePrompt) {
-      unawaited(_maybeReopenActivePomodoro());
-    }
   }
 
   // never before sign-in: the shell exists only for an account past the terms

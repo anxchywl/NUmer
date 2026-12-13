@@ -44,6 +44,26 @@ class FakeGrades extends ChangeNotifier implements GradesStore {
     notifyListeners();
   }
 
+  final moved = <String, String>{};
+
+  @override
+  Future<void> moveCourse(
+    String uid,
+    String courseId,
+    String semesterId,
+  ) async {
+    moved[courseId] = semesterId;
+    transcript = transcript.copyWith(
+      courses: [
+        for (final course in transcript.courses)
+          course.id == courseId
+              ? course.copyWith(semesterId: semesterId)
+              : course,
+      ],
+    );
+    notifyListeners();
+  }
+
   final removedSemesters = <String>[];
 
   @override

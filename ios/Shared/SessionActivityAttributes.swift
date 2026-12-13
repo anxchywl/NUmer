@@ -5,6 +5,8 @@ import ActivityKit
 public struct SessionActivityAttributes: ActivityAttributes {
   public struct ContentState: Codable, Hashable {
     public var kind: String
+    // an activity started by an older version has none
+    public var kindLabel: String?
     public var courseName: String
     public var title: String
     public var body: String
@@ -17,9 +19,12 @@ public struct SessionActivityAttributes: ActivityAttributes {
     public var startedAtMs: Int64?
     public var endsAtMs: Int64?
     public var updatedAtMs: Int64
+    // shown once the end has passed while the app sleeps
+    public var endedText: String?
 
     public init(
       kind: String,
+      kindLabel: String?,
       courseName: String,
       title: String,
       body: String,
@@ -31,9 +36,11 @@ public struct SessionActivityAttributes: ActivityAttributes {
       countsDown: Bool,
       startedAtMs: Int64?,
       endsAtMs: Int64?,
-      updatedAtMs: Int64
+      updatedAtMs: Int64,
+      endedText: String?
     ) {
       self.kind = kind
+      self.kindLabel = kindLabel
       self.courseName = courseName
       self.title = title
       self.body = body
@@ -46,6 +53,7 @@ public struct SessionActivityAttributes: ActivityAttributes {
       self.startedAtMs = startedAtMs
       self.endsAtMs = endsAtMs
       self.updatedAtMs = updatedAtMs
+      self.endedText = endedText
     }
   }
 

@@ -153,7 +153,7 @@ Data flow, end to end:
 | Local persistence | `hive`, `hive_flutter`, `shared_preferences` |
 | Calendar | `table_calendar` |
 | Notifications | `flutter_local_notifications`, `firebase_messaging`, `timezone` |
-| Export | `excel` (`.xlsx`), plus generated `.csv` and `.ics` |
+| Export | generated `.ics` |
 | Firebase SDKs | `firebase_core`, `firebase_auth`, `cloud_firestore`, `cloud_functions`, `firebase_messaging`, `firebase_app_check`, `firebase_crashlytics` |
 | Module packages | pinned by git tag in `pubspec.yaml` |
 
@@ -1050,7 +1050,7 @@ with another account signed in the tap opens Home. The routes are
 `eventToken`. Any other payload only opens the app.
 
 `NotificationTaps` (`lib/core/notifications/`) keeps the latest tap until the shell is mounted and
-no profile prompt or notification permission sheet is open, then
+no notification permission sheet is open, then
 `lib/app/shell/notification_routing.dart` opens it. Every account change drops it, except the session restore at launch. A module that is
 not visible opens its section's tab. Only `Notifs.init` initialises the local notifications
 plugin, a second call would replace the tap callback. On iOS `AppDelegate` is the notification

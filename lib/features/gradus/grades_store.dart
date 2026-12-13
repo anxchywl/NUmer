@@ -101,13 +101,8 @@ class GradesStore extends ChangeNotifier {
   // null once another account is open
   Future<String?> addSemester(String uid, Term term, String name) async {
     if (GradeStorage.openUid != uid) return null;
-    if (overview(uid).current case final current?) {
-      await SemesterWriter.pin(
-        _state.courses.map((course) => course.id),
-        current.id,
-      );
-      if (GradeStorage.openUid != uid) return null;
-    }
+    await _pinToCurrent(uid);
+    if (GradeStorage.openUid != uid) return null;
     final id = await SemesterWriter.add(term, name);
     _refresh();
     return id;
@@ -121,6 +116,28 @@ class GradesStore extends ChangeNotifier {
     if (GradeStorage.openUid != uid) return;
     await SemesterWriter.pin([courseId], semesterId);
     _refresh();
+  }
+
+  Future<void> moveCourse(
+    String uid,
+    String courseId,
+    String semesterId,
+  ) async {
+    if (GradeStorage.openUid != uid) return;
+    await _pinToCurrent(uid, except: courseId);
+    if (GradeStorage.openUid != uid) return;
+    await SemesterWriter.move(courseId, semesterId);
+    _refresh();
+  }
+
+  // another semester may become the current one, the courses stay in theirs
+  Future<void> _pinToCurrent(String uid, {String? except}) async {
+    final current = overview(uid).current;
+    if (current == null) return;
+    await SemesterWriter.pin([
+      for (final course in _state.courses)
+        if (course.id != except) course.id,
+    ], current.id);
   }
 
   // takes the courses of the semester with it

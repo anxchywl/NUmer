@@ -78,8 +78,12 @@ class _HoldToConfirmButtonState extends State<HoldToConfirmButton>
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    // a screen reader cannot hold, its double tap is the whole answer
     return Semantics(
       button: true,
+      label: widget.label,
+      onTap: _confirmed ? null : _confirm,
+      excludeSemantics: true,
       child: Material(
         color: scheme.errorContainer,
         borderRadius: BorderRadius.circular(NumerRadius.full),
@@ -108,13 +112,11 @@ class _HoldToConfirmButtonState extends State<HoldToConfirmButton>
 
   // a second copy in the on colour, so the label stays readable as the fill passes
   Widget _progress(BuildContext context, ColorScheme scheme) {
-    return ExcludeSemantics(
-      child: ClipRect(
-        clipper: _ProgressClipper(_controller.value),
-        child: ColoredBox(
-          color: scheme.error,
-          child: _content(context, scheme.onError),
-        ),
+    return ClipRect(
+      clipper: _ProgressClipper(_controller.value),
+      child: ColoredBox(
+        color: scheme.error,
+        child: _content(context, scheme.onError),
       ),
     );
   }

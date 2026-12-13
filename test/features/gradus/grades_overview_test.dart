@@ -1,7 +1,9 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gradus_feature/gradus_feature.dart' as gradus;
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
+import 'package:numer_app/l10n/app_localizations.dart';
 
 gradus.Course _course(
   String id, {
@@ -48,6 +50,21 @@ void main() {
     ],
   );
 
+  test('a semester is named in the language of the app', () {
+    SemesterResult named(String name) => SemesterResult(
+      id: 's',
+      name: name,
+      gpa: null,
+      credits: 0,
+      courses: const [],
+    );
+    final ru = lookupAppLocalizations(const Locale('ru'));
+    expect(semesterTitle(ru, named('Fall 2026')), 'Осень 2026');
+    expect(semesterTitle(ru, named('Күз 2026')), 'Осень 2026');
+    expect(semesterTitle(ru, named('Exchange 2026')), 'Exchange 2026');
+    expect(semesterTitle(ru, named('')), 'Семестр');
+  });
+
   test('credits weigh the semester gpa and every semester the cumulative', () {
     final overview = GradesOverview.of(transcript);
     // (3.67 * 6 + 3.33 * 6 + 4 * 6 + 3 * 4) / 22
@@ -58,16 +75,21 @@ void main() {
     expect(overview.current!.credits, 24);
   });
 
-  test('marked work gives the letter', () {
+  test('marked work gives the letter unless one is chosen', () {
     final overview = GradesOverview.of(
       gradus.Transcript(
         semesters: [_fall],
-        courses: [_course('Calculus', letter: 'C', earned: 91)],
+        courses: [
+          _course('Calculus', earned: 91),
+          _course('Physics', letter: 'C', earned: 91),
+        ],
       ),
     );
-    final course = overview.current!.courses.single;
-    expect(course.letter, 'A-');
-    expect(course.points, 3.67);
+    final [marked, chosen] = overview.current!.courses;
+    expect((marked.letter, marked.points), ('A-', 3.67));
+    expect((chosen.letter, chosen.points), ('C', 2.0));
+    expect(chosen.percentage, closeTo(91, 1e-9));
+    expect(overview.cgpa, closeTo((3.67 + 2) / 2, 1e-9));
   });
 
   test('a pass has a letter and no points', () {
@@ -85,6 +107,46 @@ void main() {
       ).current!.id,
       's1',
     );
+  });
+
+  group('the current semester', () {
+    tearDown(() => GradesOverview.clock = DateTime.now);
+
+    final spring27 = gradus.Semester(id: 's2', name: 'Весна 2027', position: 3);
+    String? currentOn(
+      DateTime day,
+      List<gradus.Semester> semesters,
+      List<gradus.Course> courses,
+    ) {
+      GradesOverview.clock = () => day;
+      return GradesOverview.of(
+        gradus.Transcript(semesters: semesters, courses: courses),
+      ).current?.id;
+    }
+
+    test('has begun, a prepared one waits for its time', () {
+      final courses = [_course('Now'), _course('Next', semester: 's2')];
+      final all = [_spring, _fall, spring27];
+      expect(currentOn(DateTime(2026, 12, 27), all, courses), 's1');
+      expect(currentOn(DateTime(2027, 1, 10), all, courses), 's2');
+    });
+
+    test('is the newest one while none has begun', () {
+      final courses = [_course('Now'), _course('Next', semester: 's2')];
+      expect(currentOn(DateTime(2026, 3), [_fall, spring27], courses), 's2');
+    });
+
+    test('is not told by a name without a time', () {
+      final exchange = gradus.Semester(id: 'x', name: 'Exchange', position: 4);
+      expect(
+        currentOn(
+          DateTime(2026, 12),
+          [_fall, exchange],
+          [_course('Now'), _course('Away', semester: 'x')],
+        ),
+        'x',
+      );
+    });
   });
 
   test('no grades means no gpa rather than zero', () {

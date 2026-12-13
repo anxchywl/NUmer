@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/core/config/about_links.dart';
 import 'package:numer_app/features/account/widgets/settings/more_panel.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -45,10 +46,16 @@ void main() {
     final calls = await _pump(tester, _policy);
 
     await tester.tap(find.text('Privacy policy'));
+    await tester.tap(find.text('Terms of use'));
     await tester.tap(find.text('Contact support'));
     await tester.pump();
 
+    expect(calls, hasLength(3));
     expect(calls.first, (Uri.parse(_policy), LaunchMode.externalApplication));
+    expect(calls[1], (
+      Uri.parse(termsOfUseUrl),
+      LaunchMode.externalApplication,
+    ));
     expect(calls.last.$1.scheme, 'mailto');
   });
 

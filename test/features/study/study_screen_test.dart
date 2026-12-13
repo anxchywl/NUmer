@@ -426,7 +426,12 @@ void main() {
         textScale: 1.3,
         size: const Size(320, 700),
       );
-      await tester.tap(title);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(SemesterTitle),
+          matching: find.text('Күз 2026'),
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.add).last);
       await tester.pumpAndSettle();

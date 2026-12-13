@@ -3168,4 +3168,53 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get hidePassword => 'Скрыть пароль';
+
+  @override
+  String get timerDoneTitle => 'Таймер завершён';
+
+  @override
+  String timerDoneBody(String course) {
+    return 'Время для $course сохранено';
+  }
+
+  @override
+  String get stopwatchDoneTitle => 'Секундомер остановлен';
+
+  @override
+  String stopwatchDoneBody(String course) {
+    return '$course: достигнут предел в 3 часа';
+  }
+
+  @override
+  String get goalDayReached => 'Цель дня достигнута';
+
+  @override
+  String get goalWeekReached => 'Цель недели достигнута';
+
+  @override
+  String get timerRunning => 'Таймер идёт';
+
+  @override
+  String get sessionRunning => 'Сеанс идёт';
+
+  @override
+  String get sessionPaused => 'Пауза';
+
+  @override
+  String get pomodoroBreakNow => 'Пора сделать перерыв';
+
+  @override
+  String get pomodoroLongBreakNow => 'Пора сделать длинный перерыв';
+
+  @override
+  String get pomodoroWorkNow => 'Перерыв окончен';
+
+  @override
+  String get pomodoroDone => 'Помодоро завершён';
+
+  @override
+  String get languageSystem => 'Системный';
+
+  @override
+  String get notificationsBlocked => 'Выключены в настройках телефона';
 }

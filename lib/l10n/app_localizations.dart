@@ -5325,6 +5325,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide password'**
   String get hidePassword;
+
+  /// No description provided for @timerDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer finished'**
+  String get timerDoneTitle;
+
+  /// No description provided for @timerDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for {course} is saved'**
+  String timerDoneBody(String course);
+
+  /// No description provided for @stopwatchDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopwatch stopped'**
+  String get stopwatchDoneTitle;
+
+  /// No description provided for @stopwatchDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{course} reached the 3 hour limit'**
+  String stopwatchDoneBody(String course);
+
+  /// No description provided for @goalDayReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily goal reached'**
+  String get goalDayReached;
+
+  /// No description provided for @goalWeekReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly goal reached'**
+  String get goalWeekReached;
+
+  /// No description provided for @timerRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer running'**
+  String get timerRunning;
+
+  /// No description provided for @sessionRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Session running'**
+  String get sessionRunning;
+
+  /// No description provided for @sessionPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get sessionPaused;
+
+  /// No description provided for @pomodoroBreakNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for a break'**
+  String get pomodoroBreakNow;
+
+  /// No description provided for @pomodoroLongBreakNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for a long break'**
+  String get pomodoroLongBreakNow;
+
+  /// No description provided for @pomodoroWorkNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Break is over'**
+  String get pomodoroWorkNow;
+
+  /// No description provided for @pomodoroDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Pomodoro finished'**
+  String get pomodoroDone;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get languageSystem;
+
+  /// No description provided for @notificationsBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Off in the phone\'s settings'**
+  String get notificationsBlocked;
 }
 
 class _AppLocalizationsDelegate

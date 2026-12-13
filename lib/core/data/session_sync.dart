@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/study_days.dart';
@@ -141,4 +142,26 @@ int recordedSeconds(LocalDatabase db, String courseId, List<DayPart> parts) {
       .sessions()
       .where((s) => s.courseId == courseId && starts.contains(s.startUtcMs))
       .fold(0, (total, session) => total + session.seconds);
+}
+
+// a run cut at midnight was counted as one, so its parts give back together what it added
+int minutesLostWith(LocalDatabase db, String id, DateTime start, DateTime end) {
+  final own = end.difference(start).inSeconds;
+  final session = db.getSessionById(id);
+  if (session == null) return own ~/ 60;
+  final cuts = [
+    if (start == start.startOfDay) start.millisecondsSinceEpoch,
+    if (end == end.startOfDay) end.millisecondsSinceEpoch,
+  ];
+  final rest = db
+      .sessions()
+      .where(
+        (other) =>
+            other.id != id &&
+            other.courseId == session.courseId &&
+            other.kind == session.kind &&
+            (cuts.contains(other.startUtcMs) || cuts.contains(other.endUtcMs)),
+      )
+      .fold(0, (total, other) => total + other.seconds);
+  return (own + rest) ~/ 60 - rest ~/ 60;
 }

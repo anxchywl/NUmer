@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/sessions/session_actions.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 

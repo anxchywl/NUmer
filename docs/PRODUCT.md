@@ -146,15 +146,17 @@ belongs to it. Other visible study modules are rows at the bottom.
 A course opens as a pop-up with its timer and its grades. A new one asks which of the two to start
 with, and the other stays one tap away. A course with a final grade is
 completed: it takes no timer, no added time and no part of the daily goal until the grade is
-removed. Its past sessions stay. Once every assignment has a score and
-together they weigh 100%, that is the final grade, and only taking a score back opens the course again.
+removed. Its past sessions stay. A final grade that was chosen wins over the marks, which stay
+listed below it, and no later mark changes it. Without one, assignments that all have a score and
+together weigh 100% give the final grade, and only taking a score back opens the course again.
 Until then the letter of marked work does not complete a course. The
-pop-up also edits and deletes the course, except while it is running, and closes by itself
+pop-up also edits the course, moves it to another semester with its time and grades, and deletes it, except while it is running, and closes by itself
 when the course is deleted on another device.
 
 While GPA is visible, the list leaves out courses of another semester than the current one.
 The title leads to them. A course without a semester counts to the current one, and stays there
-when a new semester is added. The current semester is the newest one that has courses.
+when a new semester is added. The current semester is the newest one with courses that
+has begun by the calendar, and the newest of all while none has begun.
 
 ### Courses and goals — `courses`
 
@@ -172,7 +174,8 @@ leaderboards; see [Who can see what](#who-can-see-what) for what hiding covers.
   round not longer than planned, however late it is stopped.
 - Time counts for the day it was studied on, also when the session is closed on a later day.
 - A running session shows a bar on Home and Study, plus an iOS Live Activity or a recording
-  notification with elapsed time.
+  notification with elapsed time. A Live Activity whose end passes while the app sleeps says
+  that it ended instead of a stopped clock.
 
 ### Statistics — `stats`
 
@@ -191,7 +194,7 @@ the neighbouring day.
 
 Past sessions of the same semester, opened from Statistics. Sessions can be added by
 hand or deleted. Notes from earlier versions stay stored with their sessions and are not shown. Adding is gone once every course of the semester is completed. A session whose
-course is missing is listed in the current semester. Sessions export to an `.ics` calendar file from Settings.
+course is missing is listed in the current semester and counts in its statistics. Sessions export to an `.ics` calendar file from Settings.
 
 ### Course analysis — `ai_analysis`
 
@@ -355,22 +358,24 @@ that open pop-ups, and under them delete account and the app version:
   list; new ones are not saved by name.
 - Tabs: which of them stand in the bar and in what order.
 - Marketplace, while the module is shown: contacts, blocked sellers and the community rules.
-- Language, week start and progress bar.
+- Language, which can follow the phone, week start and progress bar.
 - Notifications: study sessions, group nudges and campus reminders.
-- Calendar export, contact support and the privacy policy.
+- Calendar export, contact support, the privacy policy and the terms of use.
 
 Sync has no button here: it runs at the start, after changes and when the network returns.
 
 ### Notifications
 
 - The Notifications pop-up turns three things on and off: live study session controls, nudges from groups,
-  and campus notifications for piano room bookings and followed events.
+  and campus notifications for piano room bookings and followed events. While one is on and the
+  phone blocks notifications, a line under them says so and opens the phone's settings.
 - Campus reminders default to on for each account on this device, and signing out resets that
   choice. Turning them off cancels scheduled campus notifications, the piano bell among them,
   and keeps the items in Upcoming. Turning them on brings back the reminders of events still ahead,
   and those of piano bookings once the piano room has loaded their week. After a change of language
   the piano notifications already planned are planned again in the new one.
-- Session completion and goal notifications stay on. Habits and announcements send none.
+- Session completion, the end of each Pomodoro phase and goal notifications stay on, a goal is
+  only told while the progress bar is on. Habits and announcements send none.
 - The app never asks for notification permission before sign-in. On the first app screen after
   the terms, a sheet says what notifications are for, and only "Turn on" shows the system prompt.
   After Cancel the sheet comes back once, on a later launch. Turning on any of the three
@@ -414,7 +419,8 @@ text field keeps only the field being typed in and one action.
 ### Deleting the account
 
 Settings asks for a warning confirmation (hold, then type a phrase) and the password. The
-account is disabled at once and its data purged by the server.
+account is disabled at once and its data purged by the server. When the answer of the server is
+lost, the app looks whether the account is gone before it reports a failure.
 
 | Where | Removed | Kept |
 |---|---|---|

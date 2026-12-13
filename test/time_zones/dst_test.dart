@@ -35,12 +35,11 @@ void main() {
         await study(DateTime(2026, 10, 25, 23, 15));
         await study(DateTime(2026, 10, 26, 0, 15));
 
-        final totals = await Storage.getDailyTotals(
-          DateTime(2026, 10, 25),
-          DateTime(2026, 10, 25),
-        );
+        final series = await Storage.dailySeries(DateTime(2026, 10, 25), 1);
 
-        expect(totals, {DateTime(2026, 10, 25): 60});
+        expect(series, [
+          {'math': 3600},
+        ]);
       },
     );
 

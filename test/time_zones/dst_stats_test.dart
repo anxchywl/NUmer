@@ -44,7 +44,7 @@ Future<StatsPeriod> _week(DateTime now, {int shift = 0, WeekStart? start}) =>
       range: Range.week,
       shift: shift,
       weekStart: start ?? WeekStart.monday,
-      courseIds: const {'math'},
+      includes: (_) => true,
       now: now,
     );
 

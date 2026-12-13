@@ -1,7 +1,7 @@
-2055 lib/app/app_state.dart
-1058 lib/core/data/storage.dart
+1912 lib/app/app_state.dart
+1003 lib/core/data/storage.dart
 748 lib/core/data/sync_service.dart
-539 lib/core/notifications/recording_notification_service.dart
+489 lib/core/notifications/recording_notification_service.dart
 708 lib/features/account/models/profile_avatar.dart
 454 lib/features/auth/data/auth_service.dart
 450 lib/features/auth/screens/auth_screen.dart

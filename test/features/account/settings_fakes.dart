@@ -9,6 +9,7 @@ import 'package:numer_app/core/identity/module_session.dart';
 import 'package:numer_app/core/navigation/tab_order.dart';
 import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
+import 'package:numer_app/core/notifications/notification_permission.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
@@ -175,6 +176,17 @@ class SettingsState extends ChangeNotifier implements AppState {
   @override
   Null get profileAvatarImage => null;
 
+  final locales = <Locale?>[];
+
+  @override
+  Locale? get locale => locales.lastOrNull;
+
+  @override
+  Future<void> setLocale(Locale? value) async {
+    locales.add(value);
+    notifyListeners();
+  }
+
   @override
   Future<void> setProgressView(ProgressView value) async {
     views.add(value);
@@ -232,6 +244,7 @@ Future<SettingsState> pumpSettings(
   bool settles = true,
   Uri? marketplace,
   ModuleSession? session,
+  NotificationPermission? permission,
   Map<String, Object> stored = const {},
 }) async {
   tester.view.devicePixelRatio = 1;
@@ -267,6 +280,8 @@ Future<SettingsState> pumpSettings(
         ChangeNotifierProvider<SyncService>(
           create: (_) => sync ?? SettingsSync(),
         ),
+        if (permission != null)
+          Provider<NotificationPermission>.value(value: permission),
         Provider<TabCatalog>.value(value: TabCatalog((_) => fiveTabs)),
         ChangeNotifierProvider<TabOrder>(create: (_) => TabOrder(prefs)),
         ChangeNotifierProvider<UpcomingStore>.value(value: upcoming),

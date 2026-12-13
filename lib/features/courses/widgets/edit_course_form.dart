@@ -20,6 +20,8 @@ class EditCourseForm extends StatefulWidget {
     required this.course,
     this.draft,
     required this.onGoal,
+    this.semester,
+    this.onSemester,
     required this.onBack,
     required this.onSaved,
   });
@@ -29,6 +31,10 @@ class EditCourseForm extends StatefulWidget {
   // what it held before the goal took its place
   final EditDraft? draft;
   final ValueChanged<EditDraft> onGoal;
+
+  // null where there is nothing to choose from
+  final String? semester;
+  final ValueChanged<EditDraft>? onSemester;
   final VoidCallback onBack;
   final VoidCallback onSaved;
 
@@ -76,6 +82,13 @@ class _EditCourseFormState extends State<EditCourseForm> {
         course: _opened,
         onTap: () => widget.onGoal((course: draft, isHidden: _isHidden)),
       ),
+      if (widget.semester case final semester?)
+        NumerValueRow(
+          title: AppLocalizations.of(context)!.homeGpaSemester,
+          value: semester,
+          onTap: () =>
+              widget.onSemester?.call((course: draft, isHidden: _isHidden)),
+        ),
       _HiddenRow(
         isHidden: _isHidden,
         onChanged: (next) => setState(() => _isHidden = next),

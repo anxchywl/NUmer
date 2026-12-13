@@ -1693,5 +1693,20 @@
   "roomsQuietOnly": "Без пар, но забронировать нельзя",
   "roomsPortalOnly": "Занятость видна только на портале",
   "showPassword": "Показать пароль",
-  "hidePassword": "Скрыть пароль"
+  "hidePassword": "Скрыть пароль",
+  "timerDoneTitle": "Таймер завершён",
+  "timerDoneBody": "Время для {course} сохранено",
+  "stopwatchDoneTitle": "Секундомер остановлен",
+  "stopwatchDoneBody": "{course}: достигнут предел в 3 часа",
+  "goalDayReached": "Цель дня достигнута",
+  "goalWeekReached": "Цель недели достигнута",
+  "timerRunning": "Таймер идёт",
+  "sessionRunning": "Сеанс идёт",
+  "sessionPaused": "Пауза",
+  "pomodoroBreakNow": "Пора сделать перерыв",
+  "pomodoroLongBreakNow": "Пора сделать длинный перерыв",
+  "pomodoroWorkNow": "Перерыв окончен",
+  "pomodoroDone": "Помодоро завершён",
+  "languageSystem": "Системный",
+  "notificationsBlocked": "Выключены в настройках телефона"
 }

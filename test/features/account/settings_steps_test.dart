@@ -8,6 +8,7 @@ import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/account/monster/monster_index.dart';
 import 'package:numer_app/features/account/widgets/settings/settings_hold_button.dart';
 import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/shared/widgets/choice_row.dart';
 import 'package:numer_app/shared/widgets/color_swatches.dart';
 import 'package:numer_app/shared/widgets/custom_color_picker.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -30,6 +31,12 @@ Future<SettingsState> _open(
     const SettingsScreen(),
     auth: auth,
     sync: sync,
+  );
+  // the last rows are built once they are scrolled to
+  await tester.scrollUntilVisible(
+    find.text(row),
+    200,
+    scrollable: find.byType(Scrollable).first,
   );
   await _tap(tester, find.text(row));
   return state;
@@ -230,6 +237,26 @@ void main() {
     expect(find.byType(NumerSheetBar), findsNothing);
   });
 
+  testWidgets('the profile takes every character', (tester) async {
+    final state = await _open(tester, 'Aru Bek');
+    for (final (index, text) in [
+      (1, 'Bio-chemistry & maths'),
+      (2, 't.me/aru.bek+1'),
+      (3, 'Read (more)! "Why?"'),
+    ]) {
+      await tester.enterText(find.byType(TextFormField).at(index), text);
+      await tester.pump();
+    }
+    await _tap(tester, find.byTooltip('Save'));
+
+    expect(state.saved.single, {
+      ...state.saved.single,
+      'major': 'Bio-chemistry & maths',
+      'contact': 't.me/aru.bek+1',
+      'goal': 'Read (more)! "Why?"',
+    });
+  });
+
   testWidgets('typing in the profile leaves one field and done', (
     tester,
   ) async {
@@ -244,6 +271,21 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Done'), findsOneWidget);
   });
 
+  testWidgets('the language can follow the phone again', (tester) async {
+    final state = await _open(tester, 'Language');
+    await _tap(tester, find.widgetWithText(ChoiceRow, 'Русский'));
+    await _tap(tester, find.text('Language'));
+    bool isChosen(String label) => tester
+        .widget<ChoiceRow>(find.widgetWithText(ChoiceRow, label))
+        .isChosen;
+    expect((isChosen('Русский'), isChosen('System')), (true, false));
+    await _tap(tester, find.text('System'));
+    expect(state.locales, [const Locale('ru'), null]);
+
+    await _tap(tester, find.text('Language'));
+    expect((isChosen('English'), isChosen('System')), (false, true));
+  });
+
   testWidgets('letting go before five seconds deletes nothing', (tester) async {
     await _open(tester, 'Delete account');
 
@@ -251,6 +293,18 @@ void main() {
 
     expect(find.byType(HoldToConfirmButton), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
+  });
+
+  testWidgets('a screen reader confirms with one action', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _open(tester, 'Delete account');
+
+    final button = find.semantics.byLabel('Hold to delete');
+    expect(button, findsOne);
+    tester.semantics.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('only the phrase leads to the password', (tester) async {

@@ -1,4 +1,3 @@
-lib/app/app_state.dart -> lib/features/courses/course.dart
 lib/app/app_state.dart -> lib/features/habits/data/habit_service.dart
 lib/core/data/course_storage.dart -> lib/features/courses/course.dart
 lib/core/data/storage.dart -> lib/features/courses/course.dart

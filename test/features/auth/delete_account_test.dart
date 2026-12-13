@@ -47,6 +47,18 @@ class _WillingUser extends _FakeUser {
   Future<String?> getIdToken([bool forceRefresh = false]) async => 'token';
 }
 
+// the server deleted the account and its answer was lost
+class _GoneUser extends _WillingUser {
+  _GoneUser(this.code);
+
+  final String? code;
+
+  @override
+  Future<void> reload() async {
+    if (code case final code?) throw FirebaseAuthException(code: code);
+  }
+}
+
 class _FakeCredential implements UserCredential {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -58,9 +70,15 @@ class _FakeResult<T> implements HttpsCallableResult<T> {
 }
 
 class _FakeCallable implements HttpsCallable {
+  _FakeCallable(this.failure);
+
+  final FirebaseFunctionsException? failure;
+
   @override
-  Future<HttpsCallableResult<T>> call<T>([dynamic parameters]) async =>
-      _FakeResult<T>();
+  Future<HttpsCallableResult<T>> call<T>([dynamic parameters]) async {
+    if (failure case final failure?) throw failure;
+    return _FakeResult<T>();
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -83,11 +101,12 @@ class _FakeAuth implements FirebaseAuth {
 class _FakeFunctions implements FirebaseFunctions {
   final called = <String>[];
   bool answers = false;
+  FirebaseFunctionsException? failure;
 
   @override
   HttpsCallable httpsCallable(String name, {HttpsCallableOptions? options}) {
     called.add(name);
-    if (answers) return _FakeCallable();
+    if (answers || failure != null) return _FakeCallable(failure);
     throw UnimplementedError();
   }
 
@@ -175,7 +194,7 @@ void main() {
       expect(functions.called, isEmpty);
     });
 
-    test('a deleted account leaves no choices on this device', () async {
+    Future<Directory> prepareStorage() async {
       TestWidgetsFlutterBinding.ensureInitialized();
       AndroidFlutterLocalNotificationsPlugin.registerWith();
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -189,6 +208,11 @@ void main() {
             const MethodChannel('plugins.flutter.io/path_provider'),
             (call) async => directory.path,
           );
+      return directory;
+    }
+
+    test('a deleted account leaves no choices on this device', () async {
+      final directory = await prepareStorage();
       SharedPreferences.setMockInitialValues({
         'gpa_target_v1_deleting-user': 3.5,
         'home_layout_v1_deleting-user': '[]',
@@ -202,6 +226,32 @@ void main() {
 
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getKeys(), {'home_layout_v1_someone'});
+      await directory.delete(recursive: true);
+    });
+
+    test('an account that is gone counts as deleted', () async {
+      final directory = await prepareStorage();
+      SharedPreferences.setMockInitialValues({});
+      functions.failure = FirebaseFunctionsException(
+        code: 'unavailable',
+        message: '',
+      );
+      for (final (code, failure) in [
+        (null, DeleteAccountFailure.failed),
+        ('network-request-failed', DeleteAccountFailure.failed),
+        ('user-not-found', null),
+        ('user-disabled', null),
+      ]) {
+        await Storage.configureForUser('deleting-user');
+        await signIn(_GoneUser(code));
+        expect(
+          await controller.deleteAccount(password: 'right'),
+          failure,
+          reason: code,
+        );
+        expect(controller.currentUser, failure == null ? isNull : isNotNull);
+      }
+      expect(auth.signOuts, 2);
       await directory.delete(recursive: true);
     });
   });

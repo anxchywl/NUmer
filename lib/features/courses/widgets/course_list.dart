@@ -6,6 +6,7 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../course.dart';
@@ -84,6 +85,7 @@ class _CourseListSliverState extends State<CourseListSliver> {
       child: SlideTransition(
         position: widget.slide,
         child: SwipeableCourseItem(
+          isLocked: activeSessionInfo(state)?.id == course.id,
           confirmDelete: () => confirmDeleteCourse(context, course),
           onDelete: () => state.removeCourse(course.id),
           child: CourseRow(

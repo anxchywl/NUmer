@@ -12,11 +12,15 @@ class SwipeableCourseItem extends StatefulWidget {
     required this.child,
     required this.confirmDelete,
     required this.onDelete,
+    this.isLocked = false,
   });
 
   final Widget child;
   final Future<bool> Function() confirmDelete;
   final VoidCallback onDelete;
+
+  // stays where it is
+  final bool isLocked;
 
   @override
   State<SwipeableCourseItem> createState() => _SwipeableCourseItemState();
@@ -38,7 +42,7 @@ class _SwipeableCourseItemState extends State<SwipeableCourseItem>
   }
 
   void _update(DragUpdateDetails details) {
-    if (_isAsking) return;
+    if (_isAsking || widget.isLocked) return;
     final limit = _width * _askAt;
     _offset.value = (_offset.value + details.primaryDelta!).clamp(
       -limit,

@@ -210,7 +210,7 @@ class _ShellState extends State<AppShell>
     );
     if (!mounted) return;
     if (outcome != null) showInvitedGroup(context, _selectDestination);
-    onInviteClosed();
+    isInviteOpen = false;
     unawaited(_openInvite());
   }
 

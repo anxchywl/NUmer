@@ -15,8 +15,10 @@ import 'package:numer_app/shared/widgets/app_toast.dart';
 import 'course_body.dart';
 import 'course_grade.dart';
 import 'course_half_shown.dart';
+import 'course_semester.dart';
 import 'course_sheet_header.dart';
 import 'course_step.dart';
+import 'grade_saving.dart';
 import 'marks/course_marks.dart';
 import 'marks/mark_form.dart';
 import 'marks/syllabus_import.dart';
@@ -39,17 +41,20 @@ class CourseSheet extends StatefulWidget {
   State<CourseSheet> createState() => _CourseSheetState();
 }
 
-class _CourseSheetState extends State<CourseSheet> {
+class _CourseSheetState extends State<CourseSheet>
+    with GradeSaving<CourseSheet> {
   late Course _course = widget.course;
   final _steps = <CourseStep>[];
 
   // what the edit form held when the goal took its place
   EditDraft? _edit;
 
+  // picked in the edit form and not saved yet
+  String? _semesterId;
+
   // read from a file and not saved yet
   List<WorkItem> _draft = const [];
   bool _isClosing = false;
-  bool _isSaving = false;
 
   // deleted on another device, or the account that owns it is gone
   void _closeLater() {
@@ -84,7 +89,24 @@ class _CourseSheetState extends State<CourseSheet> {
 
   void _openEdit() {
     _edit = null;
+    _semesterId = null;
     _go(const EditStep());
+  }
+
+  void _leaveEdit(CourseStep step, EditDraft draft) {
+    _edit = draft;
+    _go(step);
+  }
+
+  Future<void> _saved() async {
+    if (_semesterId case final id?) {
+      await context.read<GradesStore>().moveCourse(
+        readGradesUid(context),
+        _course.id,
+        id,
+      );
+    }
+    if (mounted) _back();
   }
 
   void _back() => setState(() {
@@ -111,37 +133,9 @@ class _CourseSheetState extends State<CourseSheet> {
     setState(() {});
   }
 
-  // the way back is the caller's, it stays on the step when nothing was saved
-  Future<bool> _save(
-    Future<GradeSaved> Function(GradesStore store, String uid, String semester)
-    write, {
-    required String failure,
-  }) async {
-    if (_isSaving) return false;
-    final l10n = AppLocalizations.of(context)!;
-    setState(() => _isSaving = true);
-    final saved = await write(
-      context.read<GradesStore>(),
-      readGradesUid(context),
-      semesterNameOn(l10n, DateTime.now()),
-    );
-    if (!mounted) return false;
-    setState(() => _isSaving = false);
-    if (saved == GradeSaved.done) {
-      NumerFeedback.play(NumerTouch.done);
-      return true;
-    }
-    showAppMessage(
-      context,
-      saved == GradeSaved.stillSyncing ? l10n.gradesStillSyncing : failure,
-      isError: true,
-    );
-    return false;
-  }
-
   // null takes the grade away and the course can be studied again
   Future<void> _setLetter(String? letter) async {
-    final isSaved = await _save(
+    final isSaved = await saveGrades(
       (store, uid, semester) =>
           store.setLetter(uid, _course.id, letter, newSemesterName: semester),
       failure: AppLocalizations.of(context)!.gradesSaveFailed,
@@ -152,7 +146,7 @@ class _CourseSheetState extends State<CourseSheet> {
   Future<bool> _saveWork({
     List<WorkItem> put = const [],
     Set<String> remove = const {},
-  }) => _save(
+  }) => saveGrades(
     (store, uid, semester) => store.saveWork(
       uid,
       _course.id,
@@ -209,34 +203,45 @@ class _CourseSheetState extends State<CourseSheet> {
         (step == null ||
                 (grades == null && step is! EditStep && step is! GoalStep)
             ? null
-            : _step(step, result)) ??
+            : _step(step, result, grades)) ??
         _main(state, result, isRunning: isRunning, hasGrades: grades != null);
     final isStep = page.key is ValueKey<CourseStep>;
     return NumerSheetStepsScope(
       onBack: isStep ? _back : null,
-      isBusy: _isSaving,
+      isBusy: isSaving,
       child: NumerSheetFrame(child: NumerStepMorph(child: page)),
     );
   }
 
   // null once what it was about is gone
-  Widget? _step(CourseStep step, CourseResult? result) {
+  Widget? _step(CourseStep step, CourseResult? result, GradesOverview? grades) {
     final work = result?.work ?? const <WorkItem>[];
     WorkItem? find(List<WorkItem> work, String? id) =>
         work.where((item) => item.id == id).firstOrNull;
     final key = ValueKey(step);
+    final semesterId = _semesterId ?? grades?.semesterOf(_course.id);
     switch (step) {
       case EditStep():
         return EditCourseForm(
           key: key,
           course: _course,
           draft: _edit,
-          onGoal: (draft) {
-            _edit = draft;
-            _go(const GoalStep());
+          onGoal: (draft) => _leaveEdit(const GoalStep(), draft),
+          semester: semesterChoice(context, grades, semesterId),
+          onSemester: (draft) => _leaveEdit(const SemesterStep(), draft),
+          onBack: _back,
+          onSaved: _saved,
+        );
+      case SemesterStep():
+        return CourseSemester(
+          key: key,
+          semesters: grades!.semesters,
+          chosen: semesterId,
+          onPick: (id) {
+            _semesterId = id;
+            _back();
           },
           onBack: _back,
-          onSaved: _back,
         );
       case GoalStep():
         return CourseGoalForm(
@@ -250,11 +255,10 @@ class _CourseSheetState extends State<CourseSheet> {
           key: key,
           result: result,
           onPick: _setLetter,
-          // a course completed without marks has its own button for it
           onRemove: result != null && result.canLoseLetter
               ? () => _setLetter(null)
               : null,
-          onBack: _isSaving ? null : _back,
+          onBack: isSaving ? null : _back,
         );
       case SyllabusStep():
         return SyllabusImport(
@@ -271,7 +275,7 @@ class _CourseSheetState extends State<CourseSheet> {
         return SyllabusReview(
           key: key,
           work: _draft,
-          isSaving: _isSaving,
+          isSaving: isSaving,
           onBack: _back,
           onOpen: (item) => _go(WorkStep(itemId: item.id, isDraft: true)),
           onAdd: () => _go(const WorkStep(isDraft: true)),
@@ -283,7 +287,7 @@ class _CourseSheetState extends State<CourseSheet> {
         return MarkForm(
           key: key,
           item: item,
-          isSaving: _isSaving,
+          isSaving: isSaving,
           onBack: _back,
           onEdit: () => _go(WorkStep(itemId: itemId)),
           onSave: (score, maximum) => _saveItem(item.marked(score, maximum)),
@@ -297,7 +301,7 @@ class _CourseSheetState extends State<CourseSheet> {
           item: item,
           others: dropWork(list, itemId),
           mayExceed: isDraft,
-          isSaving: _isSaving,
+          isSaving: isSaving,
           onBack: _back,
           onSave: isDraft ? _saveDraftItem : _saveItem,
           onDelete: item == null
@@ -370,8 +374,8 @@ class _CourseSheetState extends State<CourseSheet> {
   Widget _grade(CourseResult result) => CourseGrade(
     key: const ValueKey('completed'),
     result: result,
-    onChange: _isSaving ? null : () => _go(const LettersStep()),
-    onRemove: _isSaving ? null : () => _setLetter(null),
+    onChange: isSaving ? null : () => _go(const LettersStep()),
+    onRemove: isSaving ? null : () => _setLetter(null),
   );
 
   Widget _marks(CourseResult? result) => CourseMarks(

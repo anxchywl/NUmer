@@ -115,12 +115,7 @@ class _ProfileFieldsState extends State<ProfileFields> {
       isOnSheet: widget.isOnSheet,
       maxLength: _maxMajor,
       capitalization: TextCapitalization.words,
-      formatters: [
-        LengthLimitingTextInputFormatter(_maxMajor),
-        FilteringTextInputFormatter.allow(
-          RegExp(r'[\p{L}\p{N} ]', unicode: true),
-        ),
-      ],
+      formatters: [LengthLimitingTextInputFormatter(_maxMajor)],
     );
   }
 
@@ -133,12 +128,7 @@ class _ProfileFieldsState extends State<ProfileFields> {
       onSubmitted: widget.goal == null ? null : _moveTo('goal'),
       isOnSheet: widget.isOnSheet,
       maxLength: _maxContact,
-      formatters: [
-        LengthLimitingTextInputFormatter(_maxContact),
-        FilteringTextInputFormatter.allow(
-          RegExp(r'[\p{L}\p{N}_@ ]', unicode: true),
-        ),
-      ],
+      formatters: [LengthLimitingTextInputFormatter(_maxContact)],
     );
   }
 
@@ -151,12 +141,7 @@ class _ProfileFieldsState extends State<ProfileFields> {
       isOnSheet: widget.isOnSheet,
       maxLength: _maxGoal,
       capitalization: TextCapitalization.sentences,
-      formatters: [
-        LengthLimitingTextInputFormatter(_maxGoal),
-        FilteringTextInputFormatter.allow(
-          RegExp(r'[\p{L}\p{N}\s,.]', unicode: true),
-        ),
-      ],
+      formatters: [LengthLimitingTextInputFormatter(_maxGoal)],
     );
   }
 }

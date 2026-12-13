@@ -211,6 +211,18 @@ void main() {
     expect(remote['updatedAt'], FieldValue.serverTimestamp());
   });
 
+  test('a chosen letter is known on the other device', () async {
+    final remote = courseGradeToRemote(grade()..chosenLetter = 'A-');
+    expect(remote['chosenLetter'], 'A-');
+    await applyGrade({...remote, 'updatedAt': at(2000)});
+    expect(db().getCourseGradeById('c1')!.chosenLetter, 'A-');
+
+    // a version that does not know the field changes only the letter
+    await applyGrade({...remote, 'gradeLetter': 'B', 'updatedAt': at(3000)});
+    final local = db().getCourseGradeById('c1')!;
+    expect((local.gradeLetter, local.chosenLetter), ('B', 'A-'));
+  });
+
   test('semesterToRemote sends every field', () {
     final remote = semesterToRemote(semester());
 

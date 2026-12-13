@@ -184,14 +184,14 @@ void main() {
       elapsed: state.pomodoroPhaseElapsed['c1'],
     );
 
-    await state.saveWorkAndQuitPomodoro('c1');
+    await state.resetPomodoroAndSave('c1');
     await Future<void>.delayed(const Duration(milliseconds: 20));
     // what a start after a kill finds: the paused phase still saved
     state.pomodoroRunning['c1'] = true;
     state.pomodoroPaused['c1'] = true;
     state.pomodoroPhaseStart['c1'] = paused.start;
     state.pomodoroPhaseElapsed['c1'] = paused.elapsed!;
-    await state.saveWorkAndQuitPomodoro('c1');
+    await state.resetPomodoroAndSave('c1');
 
     final pomodoros = LocalDatabase.instance.sessions().where(
       (s) => s.kind == 'pomodoro',
@@ -231,7 +231,7 @@ void main() {
     await state.load();
     expect(state.startPomodoro('c1'), isTrue);
     state.pomodoroPhaseStart['c1'] = DateTime.now().subtract(
-      AppState.pomodoroWorkDuration + const Duration(minutes: 5),
+      PomodoroPhase.work.length + const Duration(minutes: 5),
     );
     await state.pausePomodoro('c1');
     // paused an hour ago, the app was killed and starts now

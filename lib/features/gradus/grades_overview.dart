@@ -3,6 +3,7 @@ import 'package:gradus_feature/gradus_feature.dart' as gradus;
 import 'package:intl/intl.dart';
 
 import 'course_work.dart';
+import 'term.dart';
 
 const gradus.GradeScale gradusScale = _Scale();
 
@@ -55,13 +56,10 @@ class CourseResult {
   final double markedWeight;
   final List<WorkItem> work;
 
-  // marked work decides which letter with points it is
   bool get hasMarks => percentage != null;
 
-  // full marks give the letter with points themselves, there is nothing to take away
-  bool get canLoseLetter =>
-      isChosen &&
-      (work.isEmpty ? !isCompleted : points == null || !isFullyMarked(work));
+  // a course completed without marks has its own button for it
+  bool get canLoseLetter => isChosen && (work.isNotEmpty || !isCompleted);
 
   final int? colorValue;
 
@@ -158,13 +156,10 @@ class GradesOverview {
       for (final semester in transcript.orderedSemesters)
         _semester(semester, transcript.coursesIn(semester.id), colors),
     ];
-    final all = gradus.calculateGpa(transcript.courses, gradusScale);
+    final all = _gpaOf(transcript.courses);
     return GradesOverview(
       semesters: semesters,
-      // one prepared early has no courses yet
-      current:
-          semesters.where((s) => placed.containsValue(s.id)).firstOrNull ??
-          semesters.firstOrNull,
+      current: _current(semesters, placed.values.toSet()),
       cgpa: all.value,
       credits: all.attemptedCredits,
       semesterIds: placed,
@@ -172,6 +167,9 @@ class GradesOverview {
   }
 
   static const GradesOverview empty = GradesOverview();
+
+  @visibleForTesting
+  static DateTime Function() clock = DateTime.now;
 
   // newest first
   final List<SemesterResult> semesters;
@@ -200,8 +198,10 @@ class GradesOverview {
   };
 
   // a course without a record is studied now
+  String? semesterOf(String courseId) => semesterIds[courseId] ?? current?.id;
+
   bool isIn(String semesterId, String courseId) =>
-      (semesterIds[courseId] ?? current?.id) == semesterId;
+      semesterOf(courseId) == semesterId;
 
   @override
   bool operator ==(Object other) =>
@@ -222,18 +222,37 @@ class GradesOverview {
   );
 }
 
+// newest first, one that is only prepared waits for its time or its courses
+SemesterResult? _current(List<SemesterResult> semesters, Set<String> used) {
+  final today = Term.on(GradesOverview.clock());
+  // a name somebody made up tells no time
+  bool hasBegun(SemesterResult semester) =>
+      (Term.parse(semester.name) ?? today).compareTo(today) <= 0;
+  final begun = semesters.where(hasBegun);
+  final candidates = begun.isEmpty ? semesters : begun;
+  return candidates.where((s) => used.contains(s.id)).firstOrNull ??
+      candidates.firstOrNull;
+}
+
 // marks count as final wherever they came from, a stored letter is not needed
 bool _isCompleted(gradus.Course course) => switch (course.grade) {
   null => isFullyMarked(workOf(course)),
   final grade => !openLetters.contains(grade.letter),
 };
 
+// gradus lets marks win over a letter with points, a chosen one stands here
+gradus.Course _graded(gradus.Course course) =>
+    course.grade == null ? course : course.copyWith(assignments: const []);
+
+gradus.GpaResult _gpaOf(List<gradus.Course> courses) =>
+    gradus.calculateGpa(courses.map(_graded).toList(), gradusScale);
+
 SemesterResult _semester(
   gradus.Semester semester,
   List<gradus.Course> courses,
   Map<String, int> colors,
 ) {
-  final result = gradus.calculateGpa(courses, gradusScale);
+  final result = _gpaOf(courses);
   return SemesterResult(
     id: semester.id,
     name: semester.name.trim(),
@@ -255,7 +274,8 @@ List<WorkItem> workOf(gradus.Course course) => [
 ];
 
 CourseResult _course(gradus.Course course, int? colorValue) {
-  final result = gradus.calculateCourseGrade(course, gradusScale);
+  final marks = gradus.calculateCourseGrade(course, gradusScale);
+  final result = gradus.calculateCourseGrade(_graded(course), gradusScale);
   return CourseResult(
     id: course.id,
     name: course.title,
@@ -265,8 +285,8 @@ CourseResult _course(gradus.Course course, int? colorValue) {
     points: result.weighsOnGpa ? result.grade!.qualityPoints : null,
     isCompleted: _isCompleted(course),
     isChosen: course.grade != null,
-    percentage: result.currentPercentage,
-    markedWeight: result.gradedWeight,
+    percentage: marks.currentPercentage,
+    markedWeight: marks.gradedWeight,
     work: workOf(course),
     colorValue: colorValue,
   );

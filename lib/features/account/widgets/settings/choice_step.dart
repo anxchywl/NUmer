@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
-import 'settings_step.dart';
+import 'package:numer_app/shared/widgets/choice_row.dart';
 
-const _rowHeight = 56.0;
+import 'settings_step.dart';
 
 // one setting and what it can be, choosing closes the pop-up
 class ChoiceStep<T> extends StatelessWidget {
@@ -31,28 +31,10 @@ class ChoiceStep<T> extends StatelessWidget {
     title: title,
     children: [
       for (final (value, label) in choices)
-        NumerPressable(
-          selected: value == selected,
+        ChoiceRow(
+          label: label,
+          isChosen: value == selected,
           onTap: () => _choose(context, value),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: _rowHeight),
-            child: Row(
-              spacing: NumerSpace.md,
-              children: [
-                Expanded(child: Text(label, style: context.text.itemStrong)),
-                NumerSpringValue(
-                  value: value == selected ? 1 : 0,
-                  builder: (context, scale) => Transform.scale(
-                    scale: scale,
-                    child: Icon(
-                      Icons.check_rounded,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
         ),
     ],
   );

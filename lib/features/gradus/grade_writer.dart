@@ -12,6 +12,7 @@ import 'package:numer_app/features/courses/courses.dart';
 import 'course_work.dart';
 import 'grades_overview.dart';
 import 'hive_transcript_reader.dart';
+import 'term.dart';
 
 enum GradeSaved { done, stillSyncing, failed }
 
@@ -23,7 +24,11 @@ typedef GradeTarget = ({
   String newSemesterName,
 });
 
-typedef _Grades = ({String? letter, List<LocalAssignment> work});
+typedef _Grades = ({
+  String? letter,
+  String? chosen,
+  List<LocalAssignment> work,
+});
 
 // the letter and the marked work of a course, kept in one record
 class GradeWriter {
@@ -41,7 +46,11 @@ class GradeWriter {
       target,
       (_, record) => record == null && letter == null
           ? null
-          : (letter: letter, work: record?.assignments ?? const []),
+          : (
+              letter: letter,
+              chosen: letter,
+              work: record?.assignments ?? const [],
+            ),
     );
   }
 
@@ -65,34 +74,13 @@ class GradeWriter {
     }..removeAll(remove);
     final shown = _shownIds(course, next);
     if (!shown.containsAll(expected)) throw const _Refused();
-    return (letter: _letterAfter(course, record, next), work: next);
+    // marks give their letter by themselves, only a chosen one is kept
+    final isChosen =
+        record != null &&
+        !_reader.isAutomatic(record, workOf(_read(course, before)));
+    final letter = isChosen ? record.gradeLetter : null;
+    return (letter: letter, chosen: letter, work: next);
   });
-
-  // the last mark completes the course and taking one back opens it again
-  String? _letterAfter(
-    Course course,
-    LocalCourseGrade? record,
-    List<LocalAssignment> next,
-  ) {
-    final letter = record?.gradeLetter;
-    final marked = _finalLetter(course, next);
-    final isOwnChoice =
-        letter != null &&
-        !openLetters.contains(letter) &&
-        !_reader.scale.byLetter(letter).countsTowardGpa;
-    if (isOwnChoice) return letter;
-    if (marked != null) return marked;
-    final wasMarked =
-        _finalLetter(course, record?.assignments ?? const []) != null;
-    return wasMarked && !openLetters.contains(letter) ? null : letter;
-  }
-
-  // null while something is still to come
-  String? _finalLetter(Course course, List<LocalAssignment> work) {
-    final read = _read(course, work);
-    if (!isFullyMarked(workOf(read))) return null;
-    return gradus.calculateCourseGrade(read, _reader.scale).grade?.letter;
-  }
 
   Future<GradeSaved> _save(
     GradeTarget target,
@@ -131,6 +119,7 @@ class GradeWriter {
         courseId: courseId,
         semesterId: semesterId,
         gradeLetter: next.letter,
+        chosenLetter: next.chosen,
         assignments: next.work,
       );
       return GradeSaved.done;
@@ -173,13 +162,16 @@ class GradeWriter {
       LocalDatabase.instance.getSemesterById(record.semesterId) == null;
 
   // the semester of today may be prepared and still without courses
-  String? _semesterNamed(String name) => GradeStorage.semesters()
-      .where(
-        (semester) =>
-            semester.name.trim().toLowerCase() == name.trim().toLowerCase(),
-      )
-      .firstOrNull
-      ?.id;
+  String? _semesterNamed(String name) {
+    final term = Term.parse(name);
+    bool isSame(String other) => term == null
+        ? other.trim().toLowerCase() == name.trim().toLowerCase()
+        : Term.parse(other) == term;
+    return GradeStorage.semesters()
+        .where((semester) => isSame(semester.name))
+        .firstOrNull
+        ?.id;
+  }
 
   bool _hasSemester(String id) =>
       GradeStorage.semesters().any((semester) => semester.id == id);

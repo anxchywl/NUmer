@@ -12,7 +12,7 @@ Future<StatsPeriod> loadStats({
   required Range range,
   required int shift,
   required WeekStart weekStart,
-  required Set<String> courseIds,
+  required bool Function(String courseId) includes,
   required DateTime now,
 }) async {
   final (start, end) = rangeBounds(now, range, shift, weekStart);
@@ -28,16 +28,16 @@ Future<StatsPeriod> loadStats({
     Storage.secondsByCourseBetween(DateTime(1970), start),
   ).wait;
 
-  Map<String, int> known(Map<String, int> seconds) => {
+  Map<String, int> included(Map<String, int> seconds) => {
     for (final MapEntry(key: id, :value) in seconds.entries)
-      if (value > 0 && courseIds.contains(id)) id: value,
+      if (value > 0 && includes(id)) id: value,
   };
   int total(Map<String, int> seconds) =>
-      known(seconds).values.fold(0, (total, value) => total + value);
+      included(seconds).values.fold(0, (total, value) => total + value);
 
   final days = [
     for (final (index, seconds) in series.indexed)
-      StatsBar(start.addDays(index), known(seconds)),
+      StatsBar(start.addDays(index), included(seconds)),
   ];
   return StatsPeriod(
     range: range,

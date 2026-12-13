@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/features/account/account.dart';
+import 'package:numer_app/features/account/monster/monster_generator.dart';
 import 'package:numer_app/features/account/monster/monster_index.dart';
+import 'package:numer_app/shared/widgets/sheet_focus.dart';
 
 import '../../shared/sheet_focus_harness.dart';
 
 Future<void> _open(BuildContext context) => showGeneralDialog<void>(
   context: context,
-  pageBuilder: (_, _, _) => ProfileSetupDialog(
+  pageBuilder: (_, _, _) => _Host(
     formBuilder: (focus) => ProfileForm(
       focusMode: focus,
       initialName: 'Aru',
@@ -18,6 +20,33 @@ Future<void> _open(BuildContext context) => showGeneralDialog<void>(
     ),
   ),
 );
+
+class _Host extends StatefulWidget {
+  const _Host({required this.formBuilder});
+
+  final Widget Function(NumerSheetFocusMode focus) formBuilder;
+
+  @override
+  State<_Host> createState() => _HostState();
+}
+
+class _HostState extends State<_Host> {
+  final _focus = NumerSheetFocusMode();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SheetFocusBuilder(
+    focus: _focus,
+    builder: (context) => Scaffold(
+      body: SingleChildScrollView(child: widget.formBuilder(_focus)),
+    ),
+  );
+}
 
 Finder _field(String label) => find.byWidgetPredicate(
   (widget) => widget is NumerFormField && widget.hint == label,
@@ -30,7 +59,7 @@ void main() {
 
     await typeIn(tester, _field('Name'));
 
-    expect(find.textContaining('Welcome'), findsNothing);
+    expect(find.byType(MonsterGenerator), findsNothing);
     expect(_field('Major'), findsNothing);
     expect(find.text('Save profile'), findsNothing);
     expectAboveKeyboard(tester, _field('Name'));
@@ -44,7 +73,6 @@ void main() {
 
     await tapDone(tester);
 
-    expect(find.textContaining('Welcome'), findsOneWidget);
     expect(_field('Name'), findsOneWidget);
     expect(find.text('Save profile'), findsOneWidget);
   });
@@ -75,7 +103,7 @@ void main() {
       tester,
       (context) => showGeneralDialog<void>(
         context: context,
-        pageBuilder: (_, _, _) => ProfileSetupDialog(
+        pageBuilder: (_, _, _) => _Host(
           formBuilder: (focus) => ProfileForm(
             focusMode: focus,
             initialName: 'Aru',

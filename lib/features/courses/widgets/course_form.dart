@@ -151,12 +151,7 @@ class _CourseFormState extends State<CourseForm> {
     onChanged: (_) => setState(() {}),
     style: context.text.heading,
     textCapitalization: TextCapitalization.words,
-    inputFormatters: [
-      LengthLimitingTextInputFormatter(_maxName),
-      FilteringTextInputFormatter.allow(
-        RegExp(r'[\p{L}\p{N} ]', unicode: true),
-      ),
-    ],
+    inputFormatters: [LengthLimitingTextInputFormatter(_maxName)],
     decoration: underlinedField(
       context,
       label: AppLocalizations.of(context)!.courseName,

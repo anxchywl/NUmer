@@ -10,6 +10,7 @@ class LocalCourseGrade extends HiveObject with SyncEntity {
     required this.updatedAtMs,
     required this.semesterId,
     this.gradeLetter,
+    this.chosenLetter,
     List<LocalAssignment>? assignments,
     this.dirty = true,
     this.deleted = false,
@@ -43,6 +44,10 @@ class LocalCourseGrade extends HiveObject with SyncEntity {
 
   @HiveField(7)
   List<LocalAssignment> assignments;
+
+  // the letter that was picked by hand, older versions change only the other one
+  @HiveField(8)
+  String? chosenLetter;
 }
 
 @HiveType(typeId: 19)
@@ -125,6 +130,7 @@ class LocalCourseGradeAdapter extends TypeAdapter<LocalCourseGrade> {
       semesterId: reader.read() as String,
       gradeLetter: reader.read() as String?,
       assignments: (reader.read() as List).cast<LocalAssignment>().toList(),
+      chosenLetter: reader.availableBytes > 0 ? reader.read() as String? : null,
     );
   }
 
@@ -138,7 +144,8 @@ class LocalCourseGradeAdapter extends TypeAdapter<LocalCourseGrade> {
       ..write(obj.deleted)
       ..write(obj.semesterId)
       ..write(obj.gradeLetter)
-      ..write(obj.assignments);
+      ..write(obj.assignments)
+      ..write(obj.chosenLetter);
   }
 }
 

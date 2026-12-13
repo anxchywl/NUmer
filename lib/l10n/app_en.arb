@@ -1904,5 +1904,34 @@
   "roomsQuietOnly": "No classes, but not for booking",
   "roomsPortalOnly": "Only the portal shows when these are free",
   "showPassword": "Show password",
-  "hidePassword": "Hide password"
+  "hidePassword": "Hide password",
+  "timerDoneTitle": "Timer finished",
+  "timerDoneBody": "Time for {course} is saved",
+  "@timerDoneBody": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "stopwatchDoneTitle": "Stopwatch stopped",
+  "stopwatchDoneBody": "{course} reached the 3 hour limit",
+  "@stopwatchDoneBody": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "goalDayReached": "Daily goal reached",
+  "goalWeekReached": "Weekly goal reached",
+  "timerRunning": "Timer running",
+  "sessionRunning": "Session running",
+  "sessionPaused": "Paused",
+  "pomodoroBreakNow": "Time for a break",
+  "pomodoroLongBreakNow": "Time for a long break",
+  "pomodoroWorkNow": "Break is over",
+  "pomodoroDone": "Pomodoro finished",
+  "languageSystem": "System",
+  "notificationsBlocked": "Off in the phone's settings"
 }

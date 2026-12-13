@@ -352,7 +352,7 @@ class AuthController extends ChangeNotifier
       _initializingUser = null;
       await _syncService?.stop();
 
-      if (!await requestServerDeletion(_functionsOverride)) {
+      if (!await requestServerDeletion(_functionsOverride, user)) {
         _startPreparation(user);
         return DeleteAccountFailure.failed;
       }

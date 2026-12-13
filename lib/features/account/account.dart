@@ -7,7 +7,6 @@ export 'models/profile_avatar.dart';
 export 'monster/monster_company.dart' show companyOfThisStart;
 export 'screens/settings_screen.dart';
 export 'widgets/profile_form.dart';
-export 'widgets/profile_setup_dialog.dart';
 export 'widgets/shell_header.dart';
 export 'widgets/streak/streak_avatar.dart';
 export 'widgets/streak/streak_flight.dart';

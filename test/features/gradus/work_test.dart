@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/core/data/grade_entities.dart';
 import 'package:numer_app/core/data/grade_storage.dart';
 import 'package:numer_app/core/data/local_database.dart';
 import 'package:numer_app/core/data/storage.dart';
@@ -158,13 +159,73 @@ void main() {
     },
   );
 
-  test('a pass is not replaced by marks and an incomplete is', () async {
-    for (final (letter, last) in [('P', 'P'), ('I', 'A-')]) {
-      await store.setLetter('u1', 'c1', letter, newSemesterName: 'Fall 2026');
-      await save(put: [_item('final', 100, score: 91)]);
-      expect(result().letter, last);
-      await save(remove: {'final'});
+  test('a chosen letter wins over the marks until it is removed', () async {
+    Future<void> choose(String? letter) =>
+        store.setLetter('u1', 'c1', letter, newSemesterName: 'Fall 2026');
+    for (final (letter, gpa) in [('B', 3.0), ('A-', 3.67), ('P', null)]) {
+      await save(put: [_item('quiz', 40, score: 91), _item('final', 60)]);
+      await choose(letter);
+      expect((result().letter, result().isCompleted), (letter, true));
+      for (final score in [100.0, 20.0, null]) {
+        await save(put: [_item('final', 60, score: score)]);
+        expect(result().letter, letter, reason: '$letter with $score');
+        expect(store.overview('u1').cgpa, gpa);
+        expect(store.overview('u1').current!.gpa, gpa);
+      }
+      expect(result().percentage, closeTo(91, 1e-9));
+      expect(result().work, hasLength(2));
+      expect(result().canLoseLetter, isTrue);
+
+      await save(put: [_item('final', 60, score: 91)]);
+      await choose(null);
+      expect((result().letter, result().isChosen), ('A-', false));
     }
+  });
+
+  group('a letter of an older version', () {
+    Future<void> stored(String letter, List<double?> scores) async {
+      await GradeStorage.putSemester(id: 's', name: 'Fall 2026', position: 1);
+      await GradeStorage.putCourseGrade(
+        courseId: 'c1',
+        semesterId: 's',
+        gradeLetter: letter,
+        assignments: [
+          for (final (i, score) in scores.indexed)
+            LocalAssignment(
+              id: '$i',
+              name: '$i',
+              weight: 50,
+              maximumScore: 100,
+              earnedScore: score,
+            ),
+        ],
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+    }
+
+    test('that came from full marks still follows them', () async {
+      await stored('A-', [91, 91]);
+      expect((result().letter, result().isChosen), ('A-', false));
+      expect(result().isCompleted, isTrue);
+      await save(put: [_item('1', 50, score: 61)]);
+      expect(result().letter, 'B-');
+      await save(put: [_item('1', 50)]);
+      expect((result().isChosen, result().isCompleted), (false, false));
+    });
+
+    test('that was picked before the marks were full stays', () async {
+      await stored('B', [91, null]);
+      expect((result().letter, result().isChosen), ('B', true));
+      await save(put: [_item('1', 50, score: 100)]);
+      expect((result().letter, result().isChosen), ('B', true));
+    });
+
+    test('that replaced the chosen one counts as its own', () async {
+      await stored('A-', [91, 91]);
+      LocalDatabase.instance.getCourseGradeById('c1')!.chosenLetter = 'B';
+      await save(put: [_item('1', 50, score: 61)]);
+      expect(result().letter, 'B-');
+    });
   });
 
   test('thirds add up to the full weight', () {

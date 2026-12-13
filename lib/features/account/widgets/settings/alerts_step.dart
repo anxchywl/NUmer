@@ -4,7 +4,10 @@ import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
+import 'package:numer_app/core/notifications/notification_permission.dart';
+import 'package:numer_app/core/notifications/phone_settings.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/spring_size.dart';
 
 import 'settings_step.dart';
 
@@ -44,24 +47,71 @@ String watchAlertsLabel(BuildContext context, String uid) {
       : l10n.settingsCountOn(count);
 }
 
-class AlertsStep extends StatelessWidget {
-  const AlertsStep({super.key, required this.uid});
+class AlertsStep extends StatefulWidget {
+  const AlertsStep({
+    super.key,
+    required this.uid,
+    this.openSettings = openNotificationSettings,
+  });
 
   final String uid;
+  final Future<void> Function() openSettings;
+
+  @override
+  State<AlertsStep> createState() => _AlertsStepState();
+}
+
+class _AlertsStepState extends State<AlertsStep> {
+  late final AppLifecycleListener _lifecycle;
+  bool _isBlocked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // the way back from the settings of the phone
+    _lifecycle = AppLifecycleListener(onResume: _check);
+    _check();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _check() async {
+    final permission = context.read<NotificationPermission?>();
+    if (permission == null) return;
+    final isBlocked = await permission.isBlocked();
+    if (mounted) setState(() => _isBlocked = isBlocked);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return SettingsStepBody(
-      title: l10n.notificationsTitle,
-      children: [
-        for (final alert in _watchAlerts(context, uid))
-          NumerSwitchRow(
-            title: alert.title,
-            isOn: alert.isOn,
-            onChanged: alert.onChanged,
-          ),
-      ],
+    final alerts = _watchAlerts(context, widget.uid);
+    return SpringSize(
+      child: SettingsStepBody(
+        title: l10n.notificationsTitle,
+        children: [
+          for (final alert in alerts)
+            NumerSwitchRow(
+              title: alert.title,
+              isOn: alert.isOn,
+              onChanged: alert.onChanged,
+            ),
+          if (_isBlocked && alerts.any((alert) => alert.isOn))
+            Center(
+              child: TextButton(
+                onPressed: widget.openSettings,
+                child: Text(
+                  l10n.notificationsBlocked,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

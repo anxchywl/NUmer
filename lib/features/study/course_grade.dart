@@ -76,12 +76,6 @@ class GradeLetters extends StatelessWidget {
   // null during a save
   final VoidCallback? onBack;
 
-  // marked work outweighs any other letter with points
-  bool _isOpen(({String letter, double? points}) grade) =>
-      grade.points == null ||
-      !(result?.hasMarks ?? false) ||
-      grade.letter == result?.letter;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -137,18 +131,16 @@ class GradeLetters extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final isChosen =
         (result?.isChosen ?? false) && grade.letter == result?.letter;
-    final isOpen = _isOpen(grade);
     final ink = isChosen ? scheme.onPrimaryContainer : scheme.onSurface;
     final points = grade.points;
     return NumerPressable(
       selected: isChosen,
-      onTap: isOpen ? () => onPick(grade.letter) : null,
+      onTap: () => onPick(grade.letter),
       child: Container(
         constraints: const BoxConstraints(minHeight: _cellHeight),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: (isChosen ? scheme.primaryContainer : scheme.surfaceContainer)
-              .withValues(alpha: isOpen ? 1 : 0.5),
+          color: isChosen ? scheme.primaryContainer : scheme.surfaceContainer,
           borderRadius: BorderRadius.circular(NumerRadius.field),
         ),
         child: Column(
@@ -156,19 +148,12 @@ class GradeLetters extends StatelessWidget {
           children: [
             Text(
               grade.letter,
-              style: context.text.heading.copyWith(
-                color: ink.withValues(alpha: isOpen ? 1 : 0.38),
-              ),
+              style: context.text.heading.copyWith(color: ink),
             ),
             if (points != null)
               Text(
                 formatGpa(l10n.localeName, points),
-                style: context.text.label.copyWith(
-                  fontWeight: FontWeight.w400,
-                  color: isOpen
-                      ? null
-                      : scheme.onSurfaceVariant.withValues(alpha: 0.38),
-                ),
+                style: context.text.label.copyWith(fontWeight: FontWeight.w400),
               ),
           ],
         ),

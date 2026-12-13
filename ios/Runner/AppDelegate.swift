@@ -60,6 +60,7 @@ import UserNotifications
 
     return SessionActivityAttributes.ContentState(
       kind: args["kind"] as? String ?? "session",
+      kindLabel: args["kindLabel"] as? String,
       courseName: args["courseName"] as? String ?? "Session",
       title: args["title"] as? String ?? "Session",
       body: args["body"] as? String ?? "Running",
@@ -71,7 +72,19 @@ import UserNotifications
       countsDown: args["countsDown"] as? Bool ?? false,
       startedAtMs: startedAtMs,
       endsAtMs: endsAtMs,
-      updatedAtMs: int64Value(args["updatedAtMs"]) ?? Int64(Date().timeIntervalSince1970 * 1000)
+      updatedAtMs: int64Value(args["updatedAtMs"]) ?? Int64(Date().timeIntervalSince1970 * 1000),
+      endedText: args["endedText"] as? String
+    )
+  }
+
+  @available(iOS 16.2, *)
+  private func content(
+    of state: SessionActivityAttributes.ContentState
+  ) -> ActivityContent<SessionActivityAttributes.ContentState> {
+    let end = state.paused ? nil : state.endsAtMs
+    return ActivityContent(
+      state: state,
+      staleDate: end.map { Date(timeIntervalSince1970: TimeInterval($0) / 1000) }
     )
   }
 
@@ -108,7 +121,7 @@ import UserNotifications
 
       if let existing = firstSessionActivity() {
         if #available(iOS 16.2, *) {
-          await existing.update(ActivityContent(state: state, staleDate: nil))
+          await existing.update(content(of: state))
         } else {
           await existing.update(using: state)
         }
@@ -121,7 +134,7 @@ import UserNotifications
         if #available(iOS 16.2, *) {
           _ = try Activity<SessionActivityAttributes>.request(
             attributes: attributes,
-            content: ActivityContent(state: state, staleDate: nil),
+            content: content(of: state),
             pushType: nil
           )
         } else {
@@ -152,7 +165,7 @@ import UserNotifications
       }
       let state = makeState(args: args)
       if #available(iOS 16.2, *) {
-        await activity.update(ActivityContent(state: state, staleDate: nil))
+        await activity.update(content(of: state))
       } else {
         await activity.update(using: state)
       }

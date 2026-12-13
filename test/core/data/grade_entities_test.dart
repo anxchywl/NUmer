@@ -2,6 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
+import 'package:hive/src/binary/binary_reader_impl.dart';
+import 'package:hive/src/binary/binary_writer_impl.dart';
+import 'package:hive/src/registry/type_registry_impl.dart';
 import 'package:numer_app/core/data/grade_entities.dart';
 
 void main() {
@@ -81,6 +84,7 @@ void main() {
       updatedAtMs: 5,
       semesterId: 'spring',
       gradeLetter: 'A-',
+      chosenLetter: 'A-',
       dirty: false,
       deleted: true,
     );
@@ -88,6 +92,7 @@ void main() {
     final read = await roundTrip('grades_flags', grade);
 
     expect(read.gradeLetter, 'A-');
+    expect(read.chosenLetter, 'A-');
     expect(read.dirty, isFalse);
     expect(read.deleted, isTrue);
     expect(read.assignments, isEmpty);
@@ -95,6 +100,19 @@ void main() {
       LocalAssignment(id: 'x', name: 'Quiz', weight: 1, maximumScore: 1),
     );
     expect(read.assignments, hasLength(1));
+  });
+
+  test('a course grade of an older version is read', () async {
+    final registry = TypeRegistryImpl()
+      ..registerAdapter(LocalAssignmentAdapter());
+    final writer = BinaryWriterImpl(registry);
+    for (final value in ['c', 'user', 5, true, false, 's', 'A-', const []]) {
+      writer.write(value);
+    }
+    final read = LocalCourseGradeAdapter().read(
+      BinaryReaderImpl(writer.toBytes(), registry),
+    );
+    expect((read.gradeLetter, read.chosenLetter), ('A-', null));
   });
 
   test('a semester round-trips', () async {

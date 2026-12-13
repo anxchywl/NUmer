@@ -121,7 +121,7 @@ void main() {
       await run(state, kind, at(yesterday, 22, 30));
       await expectDays(state, before: 3 * _hour ~/ 2, after: _hour);
       expect(state.minutesFor('math'), 150);
-      expect(messages, ['Daily goal crushed!']);
+      expect(messages, ['Daily goal reached']);
     });
 
     test('a $kind of yesterday closed today counts for yesterday', () async {
@@ -191,6 +191,32 @@ void main() {
     expect(state.minutesFor('math'), 0);
   });
 
+  test('a night cut at midnight leaves no minute behind', () async {
+    const half = Duration(seconds: 30);
+    for (final first in [today, yesterday]) {
+      final state = await loaded();
+      final before = state.minutesFor('math');
+      await state.addManualSession(
+        courseId: 'math',
+        start: at(yesterday, 23).add(half),
+        end: at(today, 1).add(half),
+      );
+      expect(state.minutesFor('math') - before, 120);
+      final parts = LocalDatabase.instance.sessions().toList()
+        ..sort((a, b) => a.startUtcMs.compareTo(b.startUtcMs));
+      for (final part in first == today ? parts.reversed : parts) {
+        await state.deleteSession(
+          id: part.id,
+          courseId: 'math',
+          startLocal: DateTime.fromMillisecondsSinceEpoch(part.startUtcMs),
+          endLocal: DateTime.fromMillisecondsSinceEpoch(part.endUtcMs),
+        );
+      }
+      expect(state.minutesFor('math'), before, reason: '$first first');
+      await settled();
+    }
+  });
+
   test('time added for yesterday brings no message of today', () async {
     final state = await loaded();
     await state.addManualSession(
@@ -199,7 +225,7 @@ void main() {
       end: at(today, 8),
     );
     await settled();
-    expect(messages, ['Daily goal crushed!']);
+    expect(messages, ['Daily goal reached']);
     messages.clear();
     SharedPreferences.setMockInitialValues({});
     await state.addManualSession(
@@ -208,6 +234,18 @@ void main() {
       end: at(yesterday, 8),
     );
     await expectDays(state, before: _hour, after: _hour);
+    expect(messages, isEmpty);
+  });
+
+  test('without a progress bar a reached goal is not told', () async {
+    await Storage.setProgressView('off');
+    final state = await loaded();
+    await state.addManualSession(
+      courseId: 'math',
+      start: at(today, 7),
+      end: at(today, 8),
+    );
+    await settled();
     expect(messages, isEmpty);
   });
 

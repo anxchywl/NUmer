@@ -1755,5 +1755,20 @@
   "roomsQuietOnly": "Сабақ жоқ, бірақ брондалмайды",
   "roomsPortalOnly": "Бос уақыты тек порталда көрінеді",
   "showPassword": "Құпиясөзді көрсету",
-  "hidePassword": "Құпиясөзді жасыру"
+  "hidePassword": "Құпиясөзді жасыру",
+  "timerDoneTitle": "Таймер аяқталды",
+  "timerDoneBody": "{course} уақыты сақталды",
+  "stopwatchDoneTitle": "Секундомер тоқтады",
+  "stopwatchDoneBody": "{course}: 3 сағаттық шекке жетті",
+  "goalDayReached": "Күндік мақсат орындалды",
+  "goalWeekReached": "Апталық мақсат орындалды",
+  "timerRunning": "Таймер жүріп тұр",
+  "sessionRunning": "Сеанс жүріп тұр",
+  "sessionPaused": "Кідіртілді",
+  "pomodoroBreakNow": "Үзіліс уақыты",
+  "pomodoroLongBreakNow": "Ұзын үзіліс уақыты",
+  "pomodoroWorkNow": "Үзіліс аяқталды",
+  "pomodoroDone": "Помодоро аяқталды",
+  "languageSystem": "Жүйелік",
+  "notificationsBlocked": "Телефон баптауларында өшірілген"
 }
