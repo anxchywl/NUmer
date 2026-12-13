@@ -7,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:numer_app/core/data/active_session_write.dart';
+import 'package:numer_app/core/data/bootstrap_pull.dart';
 import 'package:numer_app/core/data/device_claim.dart';
 import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/habit_sync.dart';
@@ -96,7 +97,6 @@ class SyncService extends ChangeNotifier {
   static const _sessionsStateKey = 'sessions';
   static const _goalsStateKey = 'goals';
   static const _habitsStateKey = 'habits';
-  static const _transient = {'unavailable', 'deadline-exceeded', 'aborted'};
   static const _beforeStopTimeout = Duration(seconds: 5);
 
   Future<void> start({
@@ -218,8 +218,14 @@ class SyncService extends ChangeNotifier {
         }
         // a first sign-in has nothing of its own to send, so a slow claim must not hold up its data
         final pullFirst = _bootstrapping && !_hasPulledUser;
-        var readCount = pullFirst ? await pullSince(full: full) : 0;
-        final pushFailure = await _pushFailure();
+        var readCount = pullFirst
+            ? await retryWhileUnreachable(
+                () => pullSince(full: full),
+                reconnect: () => reconnectFirestore(_firestore),
+                ensureCurrent: () => _ensureCurrent(generation),
+              )
+            : 0;
+        final pushFailure = await pushFailureOf(pushDirty);
         _ensureCurrent(generation);
         final shouldPull =
             !pullFirst &&
@@ -240,21 +246,6 @@ class SyncService extends ChangeNotifier {
         }
       },
     );
-  }
-
-  // a refused account or a failed push still pulls, so copies from other devices arrive
-  Future<Object?> _pushFailure() async {
-    try {
-      await pushDirty();
-    } on SyncAccountRefused catch (error) {
-      return error;
-    } on FirebaseException catch (error) {
-      if (!_transient.contains(error.code)) rethrow;
-      return error;
-    } on TimeoutException catch (error) {
-      return error;
-    }
-    return null;
   }
 
   Future<void> pushNow() {

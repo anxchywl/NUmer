@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -39,6 +40,23 @@ class UnackedWrites {
 bool isRejection(Object error) =>
     error is FirebaseException &&
     (error.code == 'permission-denied' || error.code == 'invalid-argument');
+
+const _transient = {'unavailable', 'deadline-exceeded', 'aborted'};
+
+// a refused account or a failed push still pulls, so copies from other devices arrive
+Future<Object?> pushFailureOf(Future<void> Function() push) async {
+  try {
+    await push();
+  } on SyncAccountRefused catch (error) {
+    return error;
+  } on FirebaseException catch (error) {
+    if (!_transient.contains(error.code)) rethrow;
+    return error;
+  } on TimeoutException catch (error) {
+    return error;
+  }
+  return null;
+}
 
 // the account, not a record, was refused, so the push stops and nothing is parked
 class SyncAccountRefused implements Exception {
