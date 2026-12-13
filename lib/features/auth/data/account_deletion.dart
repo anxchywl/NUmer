@@ -34,13 +34,28 @@ Future<DeleteAccountFailure?> reauthenticateForDeletion(
   }
 }
 
+const _goneCodes = {'user-not-found', 'user-disabled', 'user-token-expired'};
+
 // the default instance is resolved here so a controller can be built without firebase in tests
-Future<bool> requestServerDeletion(FirebaseFunctions? functions) async {
+Future<bool> requestServerDeletion(
+  FirebaseFunctions? functions,
+  User user,
+) async {
   final client = functions ?? FirebaseFunctions.instance;
   try {
     await client.httpsCallable('deleteAccountCallable').call();
     return true;
   } on FirebaseFunctionsException {
+    return _isGone(user);
+  }
+}
+
+// the answer may be lost after the server has already closed the account
+Future<bool> _isGone(User user) async {
+  try {
+    await user.reload();
     return false;
+  } on FirebaseAuthException catch (e) {
+    return _goneCodes.contains(e.code);
   }
 }

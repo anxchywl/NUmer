@@ -400,7 +400,8 @@ text field keeps only the field being typed in and one action.
 ### Deleting the account
 
 Settings asks for a warning confirmation (hold, then type a phrase) and the password. The
-account is disabled at once and its data purged by the server.
+account is disabled at once and its data purged by the server. When the answer of the server is
+lost, the app looks whether the account is gone before it reports a failure.
 
 | Where | Removed | Kept |
 |---|---|---|
