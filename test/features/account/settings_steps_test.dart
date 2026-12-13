@@ -230,6 +230,26 @@ void main() {
     expect(find.byType(NumerSheetBar), findsNothing);
   });
 
+  testWidgets('the profile takes every character', (tester) async {
+    final state = await _open(tester, 'Aru Bek');
+    for (final (index, text) in [
+      (1, 'Bio-chemistry & maths'),
+      (2, 't.me/aru.bek+1'),
+      (3, 'Read (more)! "Why?"'),
+    ]) {
+      await tester.enterText(find.byType(TextFormField).at(index), text);
+      await tester.pump();
+    }
+    await _tap(tester, find.byTooltip('Save'));
+
+    expect(state.saved.single, {
+      ...state.saved.single,
+      'major': 'Bio-chemistry & maths',
+      'contact': 't.me/aru.bek+1',
+      'goal': 'Read (more)! "Why?"',
+    });
+  });
+
   testWidgets('typing in the profile leaves one field and done', (
     tester,
   ) async {
