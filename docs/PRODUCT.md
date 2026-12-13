@@ -343,7 +343,7 @@ that open pop-ups, and under them delete account and the app version:
 - Marketplace, while the module is shown: contacts, blocked sellers and the community rules.
 - Language, week start and progress bar.
 - Notifications: study sessions, group nudges and campus reminders.
-- Calendar export, contact support and the privacy policy.
+- Calendar export, contact support, the privacy policy and the terms of use.
 
 Sync has no button here: it runs at the start, after changes and when the network returns.
 

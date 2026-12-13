@@ -31,6 +31,12 @@ Future<SettingsState> _open(
     auth: auth,
     sync: sync,
   );
+  // the last rows are built once they are scrolled to
+  await tester.scrollUntilVisible(
+    find.text(row),
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
   await _tap(tester, find.text(row));
   return state;
 }

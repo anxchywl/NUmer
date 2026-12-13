@@ -548,7 +548,7 @@ Avatar 104 with the streak, name, email     opens the profile
 
 Panel  Appearance, Tabs, Marketplace, Language, Week starts on, Progress bar, Notifications,
        Sounds and vibration
-Panel  Export to calendar, Contact support, Privacy policy
+Panel  Export to calendar, Contact support, Privacy policy, Terms of use
 
 Delete account
 Version
