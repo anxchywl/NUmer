@@ -350,7 +350,8 @@ Sync has no button here: it runs at the start, after changes and when the networ
 ### Notifications
 
 - The Notifications pop-up turns three things on and off: live study session controls, nudges from groups,
-  and campus notifications for piano room bookings and followed events.
+  and campus notifications for piano room bookings and followed events. While one is on and the
+  phone blocks notifications, a line under them says so and opens the phone's settings.
 - Campus reminders default to on for each account on this device, and signing out resets that
   choice. Turning them off cancels scheduled campus notifications, the piano bell among them,
   and keeps the items in Upcoming. Turning them on brings back the reminders of events still ahead,

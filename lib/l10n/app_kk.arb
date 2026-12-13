@@ -1785,5 +1785,6 @@
   "pomodoroLongBreakNow": "Ұзын үзіліс уақыты",
   "pomodoroWorkNow": "Үзіліс аяқталды",
   "pomodoroDone": "Помодоро аяқталды",
-  "languageSystem": "Жүйелік"
+  "languageSystem": "Жүйелік",
+  "notificationsBlocked": "Телефон баптауларында өшірілген"
 }

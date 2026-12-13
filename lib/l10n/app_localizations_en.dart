@@ -3174,4 +3174,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageSystem => 'System';
+
+  @override
+  String get notificationsBlocked => 'Off in the phone\'s settings';
 }

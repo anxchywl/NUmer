@@ -3122,4 +3122,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get languageSystem => 'Жүйелік';
+
+  @override
+  String get notificationsBlocked => 'Телефон баптауларында өшірілген';
 }

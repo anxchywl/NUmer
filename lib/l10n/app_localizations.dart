@@ -5421,6 +5421,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System'**
   String get languageSystem;
+
+  /// No description provided for @notificationsBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Off in the phone\'s settings'**
+  String get notificationsBlocked;
 }
 
 class _AppLocalizationsDelegate

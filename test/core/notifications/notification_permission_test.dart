@@ -108,4 +108,27 @@ void main() {
       expect(messaging.requests, 1);
     },
   );
+
+  test('only an answered no is blocked', () async {
+    for (final (platform, status, requested, isBlocked) in [
+      (TargetPlatform.iOS, AuthorizationStatus.notDetermined, false, false),
+      (TargetPlatform.iOS, AuthorizationStatus.denied, false, true),
+      (TargetPlatform.iOS, AuthorizationStatus.authorized, true, false),
+      (TargetPlatform.android, AuthorizationStatus.denied, false, false),
+      (TargetPlatform.android, AuthorizationStatus.denied, true, true),
+    ]) {
+      SharedPreferences.setMockInitialValues({
+        'notification_permission_requested': requested,
+      });
+      final permission = NotificationPermission(
+        messaging: PermissionMessaging(status),
+        platform: platform,
+      );
+      expect(
+        await permission.isBlocked(),
+        isBlocked,
+        reason: '$platform $status $requested',
+      );
+    }
+  });
 }

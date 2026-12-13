@@ -3224,4 +3224,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get languageSystem => 'Системный';
+
+  @override
+  String get notificationsBlocked => 'Выключены в настройках телефона';
 }

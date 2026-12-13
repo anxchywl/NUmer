@@ -579,7 +579,8 @@ Version
   pop-up instead, a tap copies it. A link that does not open says nothing.
 - **Language, week start, progress bar** (`ChoiceStep`): the choices under each other with a check
   on the chosen one. A tap chooses and closes.
-- **Notifications**: a `Switch` in each row, and the whole row flips it.
+- **Notifications**: a `Switch` in each row, and the whole row flips it. While the phone blocks
+  notifications and one is on, a text button under them says so and opens the phone's settings.
 - Signing out asks first. Deleting takes a hold of five seconds (one action for a screen
   reader), a typed phrase and the password.
   Nothing closes the pop-up meanwhile.

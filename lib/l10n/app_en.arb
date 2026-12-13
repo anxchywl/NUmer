@@ -1948,5 +1948,6 @@
   "pomodoroLongBreakNow": "Time for a long break",
   "pomodoroWorkNow": "Break is over",
   "pomodoroDone": "Pomodoro finished",
-  "languageSystem": "System"
+  "languageSystem": "System",
+  "notificationsBlocked": "Off in the phone's settings"
 }

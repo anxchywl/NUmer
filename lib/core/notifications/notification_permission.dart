@@ -76,13 +76,22 @@ class NotificationPermission {
 
   // a switch turned on asks the system only while it has never answered
   Future<void> requestIfUndecided() async {
-    final prefs = await SharedPreferences.getInstance();
-    final settings = await _messaging.getNotificationSettings();
-    final undecided = notificationsUndecided(
-      settings.authorizationStatus,
-      requested: prefs.getBool(_requestedKey) ?? false,
-      platform: _platform,
-    );
-    if (undecided) await request();
+    if (_isUndecided(await _status(), await _wasRequested())) await request();
   }
+
+  // the phone answered no, only its own settings can change that
+  Future<bool> isBlocked() async {
+    final status = await _status();
+    return status == AuthorizationStatus.denied &&
+        !_isUndecided(status, await _wasRequested());
+  }
+
+  bool _isUndecided(AuthorizationStatus status, bool requested) =>
+      notificationsUndecided(status, requested: requested, platform: _platform);
+
+  Future<AuthorizationStatus> _status() async =>
+      (await _messaging.getNotificationSettings()).authorizationStatus;
+
+  Future<bool> _wasRequested() async =>
+      (await SharedPreferences.getInstance()).getBool(_requestedKey) ?? false;
 }
