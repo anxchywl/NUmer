@@ -849,6 +849,95 @@ void main() {
     await service.stop();
   });
 
+  test('a first sign-in pulls while its claim is unanswered', () async {
+    final uid = 'robust${userCount++}';
+    firestore.unanswered.add('users/$uid');
+    firestore.docs['users/$uid'] = {'profileName': 'Aru'};
+    final service = SyncService(
+      firestore: firestore,
+      connectivity: _Online(),
+      crashReporter: crash,
+      isSignedIn: () => true,
+    );
+
+    await service
+        .start(uid: uid, deviceId: 'device', bootstrap: true)
+        .timeout(const Duration(seconds: 2));
+    for (var i = 0; i < 50 && !service.hasPulledUser; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+
+    expect(service.hasPulledUser, isTrue);
+    expect(db.userDocOrNull?.profileName, 'Aru');
+    await service.stop();
+  });
+
+  test('a record refused again after a day is parked again', () async {
+    final uid = 'robust${userCount++}';
+    await Storage.configureForUser(uid);
+    var now = 1000;
+    final service = await online(uid, now: () => now);
+    await db.putSession(_session(uid, 'bad'));
+    firestore.rejected.add('users/$uid/sessions/bad');
+
+    await service.pushDirty();
+    expect(service.hasParkedRecords, isTrue);
+    final commits = firestore.commits;
+
+    now += ParkedWrites.retryAfter.inMilliseconds;
+    expect(service.hasParkedRecords, isFalse);
+    await service.pushDirty();
+    expect(firestore.commits, greaterThan(commits));
+    expect(service.hasParkedRecords, isTrue);
+
+    final retried = firestore.commits;
+    await service.pushDirty();
+    expect(firestore.commits, retried);
+    expect(db.getSessionById('bad')!.dirty, isTrue);
+    await service.stop();
+  });
+
+  test('a timed out push still pulls', () async {
+    final uid = 'robust${userCount++}';
+    await Storage.configureForUser(uid);
+    final service = await online(uid);
+    await db.putSession(_session(uid, 's1'));
+    firestore.timedOut.add('users/$uid/sessions/s1');
+    firestore.pages['users/$uid/courses'] = [
+      RecordedDoc('c1', {
+        'name': 'Math',
+        'updatedAt': Timestamp.fromMillisecondsSinceEpoch(5),
+      }),
+    ];
+
+    await service.syncNow(force: true);
+
+    expect(db.getCourseById('c1')?.name, 'Math');
+    expect(service.lastError, contains('TimeoutException'));
+    await service.stop();
+  });
+
+  test('an aborted push still pulls', () async {
+    final uid = 'robust${userCount++}';
+    await Storage.configureForUser(uid);
+    final service = await online(uid);
+    await db.putSession(_session(uid, 's1'));
+    firestore.rejected.add('users/$uid/sessions/s1');
+    firestore.rejectCode = 'aborted';
+    firestore.pages['users/$uid/courses'] = [
+      RecordedDoc('c1', {
+        'name': 'Math',
+        'updatedAt': Timestamp.fromMillisecondsSinceEpoch(5),
+      }),
+    ];
+
+    await service.syncNow(force: true);
+
+    expect(db.getCourseById('c1')?.name, 'Math');
+    expect(service.lastError, contains('aborted'));
+    await service.stop();
+  });
+
   test('the push at sign-out does not wait for an unanswered claim', () async {
     final uid = 'robust${userCount++}';
     await Storage.configureForUser(uid);

@@ -11,6 +11,7 @@ import 'package:numer_app/core/data/device_claim.dart';
 import 'package:numer_app/core/data/entities.dart';
 import 'package:numer_app/core/data/habit_sync.dart';
 import 'package:numer_app/core/data/local_database.dart';
+import 'package:numer_app/core/data/pull_collection.dart';
 import 'package:numer_app/core/data/session_sync.dart';
 import 'package:numer_app/core/data/study_sync.dart';
 import 'package:numer_app/core/data/sync_batches.dart';
@@ -48,7 +49,12 @@ class SyncService extends ChangeNotifier {
   final CrashReporter _crash;
   final bool Function() _isSignedIn;
   final _unacked = UnackedWrites();
-  late final _parked = ParkedWrites(_db, _crash, appBuild: _appBuild);
+  late final _parked = ParkedWrites(
+    _db,
+    _crash,
+    appBuild: _appBuild,
+    now: _clock,
+  );
   bool _stopping = false;
   bool _refusalReported = false;
   final int Function() _clock;
@@ -90,7 +96,7 @@ class SyncService extends ChangeNotifier {
   static const _sessionsStateKey = 'sessions';
   static const _goalsStateKey = 'goals';
   static const _habitsStateKey = 'habits';
-  static const _transient = {'unavailable', 'deadline-exceeded'};
+  static const _transient = {'unavailable', 'deadline-exceeded', 'aborted'};
   static const _beforeStopTimeout = Duration(seconds: 5);
 
   Future<void> start({
@@ -149,17 +155,9 @@ class SyncService extends ChangeNotifier {
 
     if (_online) _claimOnce();
 
-    if (_online) {
-      if (bootstrap) {
-        // new device or first login, block until the minimal data is fetched
-        await syncNow(full: true, startup: true);
-      } else {
-        // pull early so edits on a stale cache dont overwrite newer remote records
-        unawaited(syncNow(startup: true));
-      }
-    } else {
-      _setStatus(SyncStatus.offline);
-    }
+    // pull early so edits on a stale cache dont overwrite newer remote records; a first login
+    // waits for its pull in waitForBootstrapData, never for the push after it
+    if (_online) unawaited(syncNow(full: bootstrap, startup: true));
   }
 
   Future<void> stop() async {
@@ -218,23 +216,19 @@ class SyncService extends ChangeNotifier {
         if (startup) {
           StartupMetrics.markSyncStart(bootstrap: full);
         }
-        // a refused account or a failed push still pulls, so copies from other devices arrive
-        Object? pushFailure;
-        try {
-          await pushDirty();
-        } on SyncAccountRefused catch (error) {
-          pushFailure = error;
-        } on FirebaseException catch (error) {
-          if (!_transient.contains(error.code)) rethrow;
-          pushFailure = error;
-        }
+        // a first sign-in has nothing of its own to send, so a slow claim must not hold up its data
+        final pullFirst = _bootstrapping && !_hasPulledUser;
+        var readCount = pullFirst ? await pullSince(full: full) : 0;
+        final pushFailure = await _pushFailure();
         _ensureCurrent(generation);
-        final shouldPull = _schedule.shouldPull(
-          nowMs: _now(),
-          lastPullMs: lastPull?.millisecondsSinceEpoch,
-          force: force || full,
-        );
-        final readCount = shouldPull ? await pullSince(full: full) : 0;
+        final shouldPull =
+            !pullFirst &&
+            _schedule.shouldPull(
+              nowMs: _now(),
+              lastPullMs: lastPull?.millisecondsSinceEpoch,
+              force: force || full,
+            );
+        if (shouldPull) readCount = await pullSince(full: full);
         if (startup) {
           StartupMetrics.markSyncComplete(readCount: readCount);
         }
@@ -246,6 +240,21 @@ class SyncService extends ChangeNotifier {
         }
       },
     );
+  }
+
+  // a refused account or a failed push still pulls, so copies from other devices arrive
+  Future<Object?> _pushFailure() async {
+    try {
+      await pushDirty();
+    } on SyncAccountRefused catch (error) {
+      return error;
+    } on FirebaseException catch (error) {
+      if (!_transient.contains(error.code)) rethrow;
+      return error;
+    } on TimeoutException catch (error) {
+      return error;
+    }
+    return null;
   }
 
   Future<void> pushNow() {
@@ -524,13 +533,16 @@ class SyncService extends ChangeNotifier {
       ('habits', _habitsStateKey, 200, applyRemoteHabit),
     ];
     for (final (collection, stateKey, limit, apply) in pulls) {
-      readCount += await _pullCollection(
-        generation,
+      readCount += await pullCollection(
+        _firestore,
+        _db,
+        uid,
         collection: collection,
         stateKey: stateKey,
         mapper: (doc) => apply(_db, uid: uid, id: doc.id, data: doc.data()),
         full: full,
         limit: limit,
+        ensureCurrent: () => _ensureCurrent(generation),
       );
     }
     readCount += await pullHabitHistory(
@@ -604,7 +616,13 @@ class SyncService extends ChangeNotifier {
     _claimed = true;
     // fire-and-forget, the heartbeat must not block startup
     final uid = _uid;
-    if (uid != null) _claim.send(_claimWrite(uid), () => _uid == uid);
+    final generation = _generation;
+    if (uid != null) {
+      _claim.send(
+        _claimWrite(uid),
+        () => _generation == generation && _uid == uid,
+      );
+    }
     // a bootstrap starts the listener after it pulls the user
     if (!_bootstrapping) _listenActiveSession();
   }
@@ -743,65 +761,6 @@ class SyncService extends ChangeNotifier {
       _listenActiveSession();
     }
     return reads;
-  }
-
-  Future<int> _pullCollection(
-    int generation, {
-    required String collection,
-    required String stateKey,
-    required Future<void> Function(
-      QueryDocumentSnapshot<Map<String, dynamic>> snapshot,
-    )
-    mapper,
-    required bool full,
-    int limit = 200,
-  }) async {
-    if (_uid == null) return 0;
-    final state = _db.syncStateForKey(stateKey);
-    var cursor = full ? 0 : state.lastPullMs;
-
-    Query<Map<String, dynamic>> baseQuery = _firestore
-        .collection('users')
-        .doc(_uid)
-        .collection(collection);
-
-    if (cursor > 0) {
-      baseQuery = baseQuery.where(
-        'updatedAt',
-        isGreaterThan: Timestamp.fromMillisecondsSinceEpoch(cursor),
-      );
-    }
-    baseQuery = baseQuery.orderBy('updatedAt');
-
-    Query<Map<String, dynamic>> pageQuery = baseQuery;
-    var maxSeen = cursor;
-    var readCount = 0;
-
-    while (true) {
-      final snapshot = await pageQuery
-          .limit(limit)
-          .get(GetOptions(source: Source.server));
-      // a page that lands after an account switch belongs to the old account
-      _ensureCurrent(generation);
-      if (snapshot.docs.isEmpty) {
-        break;
-      }
-      readCount += snapshot.docs.length;
-      for (final doc in snapshot.docs) {
-        await mapper(doc);
-        _ensureCurrent(generation);
-        maxSeen = max(maxSeen, timestampToMs(doc.data()['updatedAt']));
-      }
-      if (snapshot.docs.length < limit) {
-        break;
-      }
-      final lastDoc = snapshot.docs.last;
-      pageQuery = baseQuery.startAfterDocument(lastDoc);
-    }
-
-    state.lastPullMs = max(state.lastPullMs, maxSeen);
-    await _db.putSyncState(state);
-    return readCount;
   }
 
   static const _habitHistoryStateKey = 'habit_history';

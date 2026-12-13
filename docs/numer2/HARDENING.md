@@ -42,11 +42,11 @@ Small follow-ups from the H-14 and H-15 reviews, to run with the next module rou
 - Gradus: the per-account daily cap still answers `rate_limited`, and the client says "try again shortly" for a wait of up to 24 hours. Give it its own code and a "try again tomorrow" string.
 - Clavis: an unverified email still gets 401 `token_invalid` instead of the campus 403. Check `email_verified` in the campus check, as Gradus does.
 - Both: the new 403 message reaches NUmer only after a new module tag and a pin bump in `pubspec.yaml`.
-- Sync (from the last H-06 review): resend a refused device claim only once its previous retry is answered, retry a claim that fails with a code other than `permission-denied`, check the generation on a late claim answer, treat `TimeoutException` and `aborted` as transient so the pull still runs, give `ParkedWrites` the injected clock, and add tests for the claim ordering and a 24 h expiry followed by a re-park.
+- ✅ Sync (from the last H-06 review): resend a refused device claim only once its previous retry is answered, retry a claim that fails with a code other than `permission-denied`, check the generation on a late claim answer, treat `TimeoutException` and `aborted` as transient so the pull still runs, give `ParkedWrites` the injected clock, and add tests for the claim ordering and a 24 h expiry followed by a re-park. Closed 2026-11-30, see the H-06 notes.
 - Clavis off-site (H-21 review): print a line when pruning is skipped, document deleting future-dated keys, catch `ValueError` in `backup.py`, reuse the shared-host detection in `restore_offsite.sh`, keep a redacted `aws` stderr tail in `prepare`, and clean up `.offsite-*` folders left by a killed run.
 - Events off-site (H-21 review): add tests for the age cutoff beyond keep-N and for the `check_dump_revisions` call in `restore()`, decrypt-check the snapshot before `prepare` stops the writers, print `ERROR` when pruning is skipped, give the restart command after `install`, prune old per-commit images, and load recovery credentials without shell history.
 - Muto: one H-24 test proves nothing (it uses a listing without an email), sample mode still shows emails without the opt-in, and an image older than H-24 sends the email without consent on rollback.
-- NUmer monitor: add the `clavis-offsite` line to `infra/monitor/monitor.env.example` once H-21 lands.
+- ✅ NUmer monitor: add the `clavis-offsite` line to `infra/monitor/monitor.env.example` once H-21 lands. Closed 2026-11-30; the Events `events-offsite` line its own docs ask for is not in the example yet.
 - Muto: cap queued uploads (each waiting request holds up to 5 MB for 5 s), delete a staged file when an upload is cancelled between write and commit, add `Retry-After` to the 503 `busy`, and a race test for two uploads to one slot.
 
 ## Release and stores
@@ -98,6 +98,24 @@ Notes on H-06:
   the terms stamp flag is pending and cleared with the other push flags once acknowledged.
 - Coming back online after an offline launch already pulls incrementally (H-03), so item 7
   needed only the habit history note in INFRASTRUCTURE.
+- Follow-ups closed 2026-11-30: a failed claim (any code) is sent again after its backoff and
+  only once the one before it was answered; an answer that arrives after a stop or restart is
+  ignored (`DeviceClaim` keeps an epoch, and the claim sent at the start checks the sync
+  generation); an unanswered claim holds up pushes for one 30 s wait, not one per push;
+  `TimeoutException` and `aborted` count as transient, so the pull still runs; `ParkedWrites`
+  uses the service's injected clock. Tests in `test/core/data/device_claim_test.dart` and
+  `test/core/data/sync_robustness_test.dart` (day expiry and re-park, timed out and aborted
+  pushes). The collection pull moved to `lib/core/data/pull_collection.dart`.
+- Staging walkthrough bug B1 (2026-11-30): the first sign-in of a new account failed after 15 s
+  with "bootstrap timed out", and Retry failed the same way. In code, the first pull waited
+  behind the push, and the push waits up to 30 s for the device claim's answer, longer than the
+  15 s the sign-in waits for that pull; every later push waited 30 s again on the same unanswered
+  claim; Retry only queued another sync behind the waiting one, or did nothing when the service
+  had started offline, since `syncNow` is a no-op while it believes it is offline. A bootstrap now
+  pulls before it pushes and `start` no longer awaits that sync; Retry stops the sync and starts
+  it again, which checks the network again. Not reproduced against the emulators, where the claim
+  is answered at once, so why the staging claim went unanswered for 15 s is not known; check a
+  new account on staging again.
 
 Notes on H-20:
 

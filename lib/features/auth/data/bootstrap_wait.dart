@@ -8,10 +8,13 @@ class AuthFailure implements Exception {
   String toString() => message;
 }
 
-// a first sign-in waits for its first pull, at most 15 s
-Future<void> waitForBootstrapData(SyncService? sync) async {
+// a first sign-in waits for its first pull, not for the push or the device claim after it
+Future<void> waitForBootstrapData(
+  SyncService? sync, {
+  Duration limit = const Duration(seconds: 15),
+}) async {
   if (sync == null) return;
-  final deadline = DateTime.now().add(const Duration(seconds: 15));
+  final deadline = DateTime.now().add(limit);
   while (sync.lastPull == null &&
       !sync.hasPulledUser &&
       sync.lastError == null) {

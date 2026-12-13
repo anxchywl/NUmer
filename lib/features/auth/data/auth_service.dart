@@ -39,6 +39,7 @@ class AuthController extends ChangeNotifier
     AuthCodeApi? codeApi,
     CrashReporter? crashReporter,
     FirebaseMessaging? messaging,
+    this.bootstrapLimit = const Duration(seconds: 15),
   }) : _auth = auth ?? FirebaseAuth.instance,
        _firestore = firestore ?? FirebaseFirestore.instance,
        _functionsOverride = functions,
@@ -119,10 +120,10 @@ class AuthController extends ChangeNotifier
     if (user == null || !user.emailVerified) return;
     lastPreparationError = null;
     notifyListeners();
-    // a running sync ignores a second start, so the failed first pull runs again here
+    // a sync that started offline or waits on its server ignores a new start, so restart it
     final sync = _syncService;
     if (sync != null && sync.uid == user.uid && !sync.hasPulledUser) {
-      await sync.syncNow(full: true, startup: true);
+      await sync.stop();
     }
     if (_currentUser?.uid != user.uid) return;
     _startPreparation(user);
@@ -218,6 +219,7 @@ class AuthController extends ChangeNotifier
   }
 
   AuthErrorKind? lastPreparationError;
+  final Duration bootstrapLimit;
 
   Future<void> _performSignOutCleanup(String? previousUid) async {
     if (previousUid == null) {
@@ -274,7 +276,7 @@ class AuthController extends ChangeNotifier
         bootstrap: needsBootstrap,
       );
       if (needsBootstrap) {
-        await waitForBootstrapData(_syncService);
+        await waitForBootstrapData(_syncService, limit: bootstrapLimit);
       }
       if (needsBootstrap || existingBootstrapVersion == null) {
         await Storage.setBootstrapVersionFlag(Storage.bootstrapVersion);
@@ -492,9 +494,6 @@ class AuthController extends ChangeNotifier
             notifyListeners();
           },
           onError: (error, stack) {
-            if (kDebugMode) {
-              print('Profile listener error: $error');
-            }
             _profileData = null;
             _profileReady = true;
             notifyListeners();
