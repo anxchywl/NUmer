@@ -49,9 +49,11 @@ The app stores study data **in Hive first**. Local entities are marked `dirty` o
 since the last sync timestamp are pulled on launch, on first bootstrap, on a manual sync and on
 resume when the last pull is at least 10 minutes old (or none has happened yet). A reconnect
 pushes first, then pulls incrementally on the same schedule; only a first bootstrap pulls in full,
-and it pulls before it pushes, so the first sign-in of an account waits at most 15 s for its pull
-and never for the device claim. Retry on that screen restarts the sync, so it checks the network
-again instead of waiting behind the failed run.
+and it pulls before it pushes, so the first sign-in of an account waits for the user document
+and every collection, never for the device claim. After 15 s the user document alone lets it in
+and the collections follow in the app; without it the sign-in fails. Retry on that screen
+restarts the sync, so it checks the network again instead of waiting behind the failed run;
+stopping the old run saves first, which can add up to 5 s.
 There is no background timer. A sync requested while another is running runs after it. A record
 stays `dirty` until the server acknowledges its write, and a write not acknowledged within 30 s
 fails the sync, so a network that reports online without reaching the server never holds the
