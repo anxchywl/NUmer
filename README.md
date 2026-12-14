@@ -9,7 +9,7 @@
 ## What it is
 
 NUmer puts a student's daily tools in one place: study timers, courses and goals, statistics, a
-habit tracker, study groups with leaderboards and campus news. These work offline. The app keeps
+habit tracker and study groups with leaderboards. These work offline. The app keeps
 data on the device first, syncs it with Firebase when there is a connection, and speaks English,
 Russian and Kazakh.
 
@@ -30,9 +30,12 @@ switched on remotely. The stores may still carry an older version than the code 
 
 ## Documentation
 
+Start with the architecture, then the doc for your task.
+
 | Doc | What it covers |
 |-----|----------------|
 | [docs/PRODUCT.md](docs/PRODUCT.md) | What the app does, what works offline and who sees what |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How it is built: the parts, the layers and how data syncs |
 | [docs/INFRASTRUCTURE.md](docs/INFRASTRUCTURE.md) | How it is set up, built, run, deployed and operated |
 | [AGENTS.md](AGENTS.md) | Rules for contributors, the repository layout, modules and known debt |
 | [docs/DESIGN.md](docs/DESIGN.md) | The design language, implemented in `packages/numer_ui` |
@@ -49,12 +52,13 @@ packages/   numer_ui, the design tokens and components shared with modules
 backend/    numer_identity, the token verifier for module backends
 functions/  Cloud Functions (TypeScript) and owner scripts
 firestore/  security rules and indexes
+hosting/    the page behind group invite links
 infra/      scripts the owner runs on the module host
 scripts/    checks, measurements and environment scripts
 test/       Flutter tests
 env/        example environment defines
-docs/       product, design, infrastructure and planning docs
-assets/     app icon
+docs/       product, architecture, design and infrastructure
+assets/     app icon, sounds and the classrooms timetable
 android/    Android project
 ios/        iOS project and the Live Activity extension
 macos/      macOS project

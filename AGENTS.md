@@ -11,6 +11,7 @@ Each subject has one owner. Change it there and link to it from anywhere else.
 | Doc | Owns |
 |-----|------|
 | `AGENTS.md` | rules for contributors, the repository layout, dependency rules, modules, known debt, gotchas |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | the parts, the layers and how data and sync work |
 | [docs/INFRASTRUCTURE.md](docs/INFRASTRUCTURE.md) | commands, environments, the data model, functions, operations |
 | [docs/PRODUCT.md](docs/PRODUCT.md) | what the app does |
 | [docs/DESIGN.md](docs/DESIGN.md) | the design language: tokens, components, layouts, states, copy |
@@ -53,7 +54,7 @@ scripts/                 # checks, measurements and environment scripts
   `auth_gate.dart`, `routes.dart`, `shell/` (tabs, navigation bars, notification routing),
   `modules/` (registry, `openModule`), `launch/` (the picture above both loaders,
   [design](docs/DESIGN.md#73-launch)) and `app_state.dart`.
-- `lib/core/`: `config/` (remote flags, minimum build, About links), `data/` (Hive and sync),
+- `lib/core/`: `config/` (remote flags, minimum build, About links), `data/` (`entities/`, `storage/` on Hive and `sync/` with Firestore),
   `feedback/` (sounds and vibration of a touch), `identity/` (ID tokens, `ModuleSession`), `links/` (invite links, the one waiting to open and `openOutside`),
   `modules/` (`ModuleDescriptor`), `navigation/` (which tabs stand in the bar),
   `notifications/`, `observability/` (crash reporting), `upcoming/` (items modules put on
@@ -196,7 +197,7 @@ Rules for every module host:
   companions with `dirty = true` and a fresh `updatedAtMs`.
 - `SyncService` (`lib/core/data/sync/sync_service.dart`) uploads asynchronously. A direct write
   breaks the sync sequence and causes loops or overwrite conflicts
-  ([data flow](docs/INFRASTRUCTURE.md#architecture--offline-first-clientserver)).
+  ([data flow](docs/ARCHITECTURE.md#how-a-change-travels)).
 
 | Module | Network |
 |--------|---------|
@@ -217,7 +218,7 @@ Rules for every module host:
   field is an appended write and a guarded read. A new type takes the next free id, **22**,
   and a line in `test/core/data/type_ids_test.dart`.
 
-| typeId | Class | File under `lib/core/data/` |
+| typeId | Class | File under `lib/core/data/entities/` |
 |--------|-------|------------------------------|
 | 10 | `LocalUserDoc` | `user_entity.dart` |
 | 11 | `LocalCourse` | `course_entity.dart` |
