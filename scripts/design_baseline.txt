@@ -63,7 +63,6 @@ color_literal	lib/features/courses/widgets/add_course_sheet.dart	2
 color_literal	lib/features/courses/widgets/course_goal_popup.dart	1
 text_literal	lib/features/courses/widgets/course_goal_popup.dart	6
 weight	lib/features/courses/widgets/course_goal_popup.dart	3
-color_literal	lib/features/courses/widgets/course_list.dart	1
 color_literal	lib/features/courses/widgets/edit_course_dialog.dart	1
 alert	lib/features/courses/widgets/edit_course_dialog.dart	1
 print	lib/features/groups/data/group_service.dart	10

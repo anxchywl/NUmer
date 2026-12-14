@@ -5,9 +5,9 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/duration_format.dart';
 
 import 'home_goal.dart';
-import 'study_duration.dart';
 
 class TodayBlock extends StatelessWidget {
   const TodayBlock({
@@ -35,13 +35,13 @@ class TodayBlock extends StatelessWidget {
 
   Widget _studyRow(BuildContext context, AppState state) {
     final l10n = AppLocalizations.of(context)!;
-    final studied = formatStudyDuration(l10n, state.todayTotalSeconds());
+    final studied = formatDuration(l10n, state.todayTotalSeconds());
     final goal = dailyGoalSeconds(state);
     return NumerRow(
       title: l10n.navStudy,
       value: studied,
       subtitle: goal > 0
-          ? l10n.homeGoalProgress(studied, formatStudyDuration(l10n, goal))
+          ? l10n.homeGoalProgress(studied, formatDuration(l10n, goal))
           : null,
       showChevron: true,
       onTap: onOpenStudy,
