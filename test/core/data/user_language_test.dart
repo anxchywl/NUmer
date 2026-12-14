@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/core/data/local_database.dart';
-import 'package:numer_app/core/data/storage.dart';
+import 'package:numer_app/core/data/storage/local_database.dart';
+import 'package:numer_app/core/data/storage/storage.dart';
 import 'package:numer_app/core/data/user_language.dart';
-import 'package:numer_app/core/data/user_sync.dart';
+import 'package:numer_app/core/data/sync/user_sync.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

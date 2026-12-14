@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:numer_app/core/data/entities.dart';
+import 'package:numer_app/core/data/entities/entities.dart';
 
 String _keyOf(DateTime day) => day.toIso8601String().substring(0, 10);
 

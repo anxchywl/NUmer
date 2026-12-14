@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/core/data/storage.dart';
+import 'package:numer_app/core/data/storage/storage.dart';
 import 'package:numer_app/features/history/history.dart';
 
 import '../../time_zones/session_storage.dart';

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
-import 'package:numer_app/core/data/storage.dart';
+import 'package:numer_app/core/data/storage/storage.dart';
 import 'package:numer_app/features/stats/stats.dart';
 import 'package:numer_app/shared/widgets/bar_row.dart';
 

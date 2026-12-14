@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/core/data/sync/sync_service.dart';
 
 import '../data/habit_service.dart';
 import '../models/habit.dart';

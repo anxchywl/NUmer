@@ -1,8 +1,8 @@
-import 'package:numer_app/core/data/entities.dart';
-import 'package:numer_app/core/data/local_database.dart';
-import 'package:numer_app/core/data/storage.dart';
-import 'package:numer_app/core/data/user_storage.dart';
-import 'package:numer_app/core/data/user_sync.dart';
+import 'package:numer_app/core/data/entities/entities.dart';
+import 'package:numer_app/core/data/storage/local_database.dart';
+import 'package:numer_app/core/data/storage/storage.dart';
+import 'package:numer_app/core/data/storage/user_storage.dart';
+import 'package:numer_app/core/data/sync/user_sync.dart';
 import 'package:numer_app/core/notifications/notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

@@ -3,8 +3,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import 'package:numer_app/core/data/habit_category_entity.dart';
-import 'package:numer_app/core/data/local_database.dart';
+import 'package:numer_app/core/data/entities/habit_category_entity.dart';
+import 'package:numer_app/core/data/storage/local_database.dart';
 
 import '../models/habit_category.dart';
 import 'habit_store.dart';

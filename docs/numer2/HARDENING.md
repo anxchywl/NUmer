@@ -103,9 +103,9 @@ Notes on H-06:
   ignored (`DeviceClaim` keeps an epoch, and the claim sent at the start checks the sync
   generation); an unanswered claim holds up pushes for one 30 s wait, not one per push;
   `TimeoutException` and `aborted` count as transient, so the pull still runs; `ParkedWrites`
-  uses the service's injected clock. Tests in `test/core/data/device_claim_test.dart` and
+  uses the service's injected clock. Tests in `test/core/data/sync/device_claim_test.dart` and
   `test/core/data/sync_robustness_test.dart` (day expiry and re-park, timed out and aborted
-  pushes). The collection pull moved to `lib/core/data/pull_collection.dart`.
+  pushes). The collection pull moved to `lib/core/data/sync/pull_collection.dart`.
 - Staging walkthrough bug B1 (2026-11-30): the first sign-in of a new account failed after 15 s
   with "bootstrap timed out", and Retry failed the same way. In code, the first pull waited
   behind the push, and the push waits up to 30 s for the device claim's answer, longer than the
@@ -122,7 +122,7 @@ Notes on H-06:
   `unavailable` at 30 s; Retry did not recover, a relaunch did. The bootstrap pull now
   reconnects Firestore (`disableNetwork` then `enableNetwork`, what a relaunch does) and tries
   again on `unavailable` or `deadline-exceeded`, with a short backoff, for up to 15 s
-  (`lib/core/data/bootstrap_pull.dart`); Retry restarts the sync, so it goes through the same
+  (`lib/core/data/sync/bootstrap_pull.dart`); Retry restarts the sync, so it goes through the same
   reads from the server. A test fails the first read of the user document with `unavailable`
   and sees the sign-in complete. Check it on staging again.
 

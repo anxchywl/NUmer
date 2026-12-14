@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:numer_app/app/app_state.dart';
-import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/core/data/sync/sync_service.dart';
 import 'package:numer_app/core/identity/id_token_provider.dart';
 import 'package:numer_app/core/identity/module_session.dart';
 import 'package:numer_app/features/auth/auth.dart';

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/core/data/storage.dart';
+import 'package:numer_app/core/data/storage/storage.dart';
 import 'package:numer_app/features/auth/data/nudge_title.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 

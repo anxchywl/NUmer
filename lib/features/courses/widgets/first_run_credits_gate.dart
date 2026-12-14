@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:numer_app/app/app_state.dart';
-import 'package:numer_app/core/data/storage.dart';
+import 'package:numer_app/core/data/storage/storage.dart';
 
 class FirstRunCreditsGate extends StatefulWidget {
   const FirstRunCreditsGate({super.key, required this.onAddCourse});

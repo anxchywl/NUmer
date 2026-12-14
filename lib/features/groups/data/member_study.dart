@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import 'package:numer_app/core/data/entities.dart';
-import 'package:numer_app/core/data/storage.dart';
+import 'package:numer_app/core/data/entities/entities.dart';
+import 'package:numer_app/core/data/storage/storage.dart';
 
 import '../models/group_statistics.dart';
 import 'unlisted_member.dart';

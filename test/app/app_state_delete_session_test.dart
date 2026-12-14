@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
-import 'package:numer_app/core/data/storage.dart';
-import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/core/data/storage/storage.dart';
+import 'package:numer_app/core/data/sync/sync_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeSyncService implements SyncService {

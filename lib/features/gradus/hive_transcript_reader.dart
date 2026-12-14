@@ -1,7 +1,7 @@
 import 'package:gradus_feature/gradus_feature.dart' as gradus;
 
-import 'package:numer_app/core/data/grade_entities.dart';
-import 'package:numer_app/core/data/grade_storage.dart';
+import 'package:numer_app/core/data/entities/grade_entities.dart';
+import 'package:numer_app/core/data/storage/grade_storage.dart';
 import 'package:numer_app/features/courses/courses.dart';
 
 import 'course_work.dart';

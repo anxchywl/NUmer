@@ -4,9 +4,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
-import 'package:numer_app/core/data/local_database.dart';
-import 'package:numer_app/core/data/storage.dart';
-import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/core/data/storage/local_database.dart';
+import 'package:numer_app/core/data/storage/storage.dart';
+import 'package:numer_app/core/data/sync/sync_service.dart';
 
 import '../core/data/recording_firestore.dart';
 import '../features/auth/auth_preparation_fakes.dart';

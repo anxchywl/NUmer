@@ -10,7 +10,7 @@ with the repo name (`Muto/backend/...`). Short names used throughout:
 - `rules` = `firestore/firestore.rules`
 - `fn` = `functions/src/index.ts`
 - `auth_service` = `lib/features/auth/data/auth_service.dart`
-- `sync_service` = `lib/core/data/sync_service.dart`
+- `sync_service` = `lib/core/data/sync/sync_service.dart`
 - `group_service` = `lib/features/groups/data/group_service.dart`
 
 Server details are deliberately absent from this file. Capacity conclusions are stated in
@@ -45,7 +45,7 @@ Contents:
 | pubspec SDK constraint | `>=3.4.0 <4.0.0`, no `flutter:` constraint (stale) | `pubspec.yaml:8-9` |
 | App version | 1.0.3+32 | `pubspec.yaml:5` |
 | State | `provider` 6.1.5+1, 33 files, 219 usage hits | `pubspec.lock` |
-| Local DB | `hive` 2.2.3, `hive_flutter` 1.1.0, hand-written adapters, typeIds 10 to 17 | `lib/core/data/entities.dart:559-876` |
+| Local DB | `hive` 2.2.3, `hive_flutter` 1.1.0, hand-written adapters, typeIds 10 to 17 | `lib/core/data/entities/entities.dart:559-876` |
 | Firebase | core 4.5.0, auth 6.2.0, firestore 6.1.3, functions 6.0.7, messaging 16.1.2, app_check 0.4.1+5 | `pubspec.lock` |
 | Android | AGP 8.9.1, Kotlin 2.1.0, Gradle 8.12, Java 17 | `android/settings.gradle.kts:23-28`, `android/gradle/wrapper/gradle-wrapper.properties:6` |
 | iOS | Podfile 15.0, Live Activity target 16.1, Firebase iOS SDK 12.9.0 | `ios/Podfile:2,74`, `ios/Podfile.lock:1211-1216` |
@@ -80,12 +80,12 @@ Contents:
   `features/groups/data/group_service.dart` 1343, `core/data/sync_service.dart` 1320,
   `features/account/screens/account.dart` 1252, `main.dart` 1171.
 - Layer violations:
-  - `lib/core/data/storage.dart:10-13` imports the sessions, courses, habits and ai_analysis
+  - `lib/core/data/storage/storage.dart:10-13` imports the sessions, courses, habits and ai_analysis
     features.
   - `lib/shared/widgets/universal_avatar.dart:7` imports `features/account`.
   - 49 imports bypass a feature barrel (34 outside `main.dart`; `main.dart:20-37` holds the
     rest). 12 files import `auth/data/auth_service.dart` directly.
-- Direct Firestore access outside the sync engine: `lib/core/data/storage.dart:1389-1415`
+- Direct Firestore access outside the sync engine: `lib/core/data/storage/storage.dart:1389-1415`
   (`Storage.deleteSession`), `lib/app/app_state.dart:945-948,2167-2176`,
   `lib/features/auth/screens/profile_setup_screen.dart:96-99`, and the whole groups feature
   (online-only by design).
@@ -376,7 +376,7 @@ The numbers rest on an assumed usage model; real figures need the Firebase conso
 5. `watchUserMemberships` writes `groupIds` on every emission (`group_service:82-91`) and is
    built inline in `build()` (`lib/features/groups/screens/groups_screen.dart:62`).
 6. Each session stop dirties its course for `totalMinutes`
-   (`lib/core/data/storage.dart:649-652`): one extra write, echo read and `onCourseWrite`
+   (`lib/core/data/storage/storage.dart:649-652`): one extra write, echo read and `onCourseWrite`
    invocation.
 7. Cold start writes `email_index`, `fcmTokens`, FCM fields and a heartbeat unconditionally
    (`auth_service:145-146,310-315`, `sync_service:457`).
@@ -784,15 +784,15 @@ fits without shutting anything down, as long as the plan adds no new long-runnin
 
 ### 10.2 NUmer side
 
-- Hive typeIds 10 to 17 are taken (`lib/core/data/entities.dart`); 18 is the next free id.
+- Hive typeIds 10 to 17 are taken (`lib/core/data/entities/entities.dart`); 18 is the next free id.
 - `LocalCourse` (typeId 11) has a positional hand-written adapter: the `@HiveField` numbers
   are cosmetic, the write order is what matters, and trailing fields are read behind
-  `reader.availableBytes > 0` guards (`lib/core/data/entities.dart:651-674`). A new field is
+  `reader.availableBytes > 0` guards (`lib/core/data/entities/entities.dart:651-674`). A new field is
   an appended write plus a guarded read.
 - The course UI model requires `day`, `start`, `end` and `colorValue`
   (`lib/features/courses/course.dart:3-27`).
 - `Storage.saveCourses` soft-deletes every course absent from the list it is given
-  (`lib/core/data/storage.dart:507-514`).
+  (`lib/core/data/storage/storage.dart:507-514`).
 - The pull path's update branch does not re-apply `totalMinutes` or
   `pomodoroLongBreakMinutes` and assigns `goalHours` twice (`sync_service:741-754`); a new
   course field must be added to the create branch, the update branch and `_courseToRemote`.
@@ -842,7 +842,7 @@ fits without shutting anything down, as long as the plan adds no new long-runnin
 
 | Where | Claim | Reality |
 |---|---|---|
-| `AGENTS.md:33` | core never imports a feature | `lib/core/data/storage.dart:10-13` does |
+| `AGENTS.md:33` | core never imports a feature | `lib/core/data/storage/storage.dart:10-13` does |
 | `AGENTS.md:56-58` | features are imported only through barrels | 49 imports bypass a barrel |
 | `AGENTS.md:62` | tests mirror the feature tree | 2 test files exist |
 | `AGENTS.md:109-112` | data is owner-only except groups, profiles, aggregates | misses the public reads on `users` and `email_index` and group-shared courses |

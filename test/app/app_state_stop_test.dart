@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
-import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/core/data/sync/sync_service.dart';
 
 class _FakeSyncService implements SyncService {
   final pushed = Completer<void>();

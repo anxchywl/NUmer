@@ -7,7 +7,7 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/app/launch/launch_scope.dart';
 import 'package:numer_app/app/shell/app_shell.dart';
 import 'package:numer_app/app/shell/notification_prompt.dart';
-import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/core/data/sync/sync_service.dart';
 import 'package:numer_app/core/data/user_language.dart';
 import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/core/notifications/notification_permission.dart';

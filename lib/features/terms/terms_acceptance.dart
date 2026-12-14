@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:numer_app/core/data/terms_storage.dart';
+import 'package:numer_app/core/data/storage/terms_storage.dart';
 
 // raise only when docs/TERMS.md changes enough that everyone must accept again
 const currentTermsVersion = 1;

@@ -4,8 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
-import 'package:numer_app/core/data/local_database.dart';
-import 'package:numer_app/core/data/storage.dart';
+import 'package:numer_app/core/data/storage/local_database.dart';
+import 'package:numer_app/core/data/storage/storage.dart';
 
 // keeps figures read from storage current, one read for many changes at once
 mixin StudyLoader<W extends StatefulWidget, D> on State<W> {

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
-import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/core/data/sync/sync_service.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/features/study/study.dart';

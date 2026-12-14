@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/core/data/entities.dart';
-import 'package:numer_app/core/data/grade_entities.dart';
-import 'package:numer_app/core/data/habit_category_entity.dart';
+import 'package:numer_app/core/data/entities/entities.dart';
+import 'package:numer_app/core/data/entities/grade_entities.dart';
+import 'package:numer_app/core/data/entities/habit_category_entity.dart';
 
 void main() {
   test('every hive adapter keeps its persisted type id', () {

@@ -6,9 +6,9 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/day_watch.dart';
 import 'package:numer_app/core/data/calendar_days.dart';
-import 'package:numer_app/core/data/local_database.dart';
-import 'package:numer_app/core/data/storage.dart';
-import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/core/data/storage/local_database.dart';
+import 'package:numer_app/core/data/storage/storage.dart';
+import 'package:numer_app/core/data/sync/sync_service.dart';
 import 'package:numer_app/features/study/study.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 

@@ -4,9 +4,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:numer_app/core/data/calendar_days.dart';
-import 'package:numer_app/core/data/entities.dart';
+import 'package:numer_app/core/data/entities/entities.dart';
 import 'package:numer_app/core/data/habit_date_keys.dart';
-import 'package:numer_app/core/data/storage.dart';
+import 'package:numer_app/core/data/storage/storage.dart';
 
 import '../models/habit.dart';
 import '../models/habit_progress.dart';

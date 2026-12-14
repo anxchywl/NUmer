@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
-import 'package:numer_app/core/data/entities.dart';
+import 'package:numer_app/core/data/entities/entities.dart';
 import 'package:numer_app/core/data/habit_date_keys.dart';
-import 'package:numer_app/core/data/local_database.dart';
+import 'package:numer_app/core/data/storage/local_database.dart';
 
 import '../models/habit.dart';
 import '../models/habit_rule.dart';

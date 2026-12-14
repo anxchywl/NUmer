@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:numer_app/core/data/local_database.dart';
+import 'package:numer_app/core/data/storage/local_database.dart';
 
 // the server writes nudges in it, true when it was another one before
 Future<bool> saveUserLanguage(String uid, String language) async {

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/core/data/entities.dart';
-import 'package:numer_app/core/data/local_database.dart';
+import 'package:numer_app/core/data/entities/entities.dart';
+import 'package:numer_app/core/data/storage/local_database.dart';
 import 'package:numer_app/features/groups/data/unlisted_member.dart';
 import 'package:numer_app/features/groups/groups.dart';
 

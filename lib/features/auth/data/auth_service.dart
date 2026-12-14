@@ -7,10 +7,10 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:numer_app/core/notifications/notifications.dart';
-import 'package:numer_app/core/data/storage.dart';
-import 'package:numer_app/core/data/sync_service.dart';
-import 'package:numer_app/core/data/user_storage.dart';
-import 'package:numer_app/core/data/local_database.dart';
+import 'package:numer_app/core/data/storage/storage.dart';
+import 'package:numer_app/core/data/sync/sync_service.dart';
+import 'package:numer_app/core/data/storage/user_storage.dart';
+import 'package:numer_app/core/data/storage/local_database.dart';
 import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'account_deletion.dart';
 import 'auth_code_api.dart';

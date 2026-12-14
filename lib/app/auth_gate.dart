@@ -12,7 +12,7 @@ import 'package:numer_app/app/loading_guard.dart';
 import 'package:numer_app/app/shell/app_shell.dart';
 import 'package:numer_app/app/update_required_screen.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
-import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/core/data/sync/sync_service.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/terms/terms.dart';

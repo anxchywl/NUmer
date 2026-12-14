@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:numer_app/core/data/calendar_days.dart';
-import 'package:numer_app/core/data/storage.dart';
+import 'package:numer_app/core/data/storage/storage.dart';
 
 @immutable
 class StudySession {

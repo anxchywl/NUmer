@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gradus_feature/gradus_feature.dart' as gradus;
-import 'package:numer_app/core/data/grade_storage.dart';
+import 'package:numer_app/core/data/storage/grade_storage.dart';
 import 'package:numer_app/features/courses/course_credits.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/courses/widgets/course_swatches.dart';

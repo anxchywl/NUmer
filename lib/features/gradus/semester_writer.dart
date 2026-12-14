@@ -1,6 +1,6 @@
-import 'package:numer_app/core/data/course_storage.dart';
-import 'package:numer_app/core/data/grade_entities.dart';
-import 'package:numer_app/core/data/grade_storage.dart';
+import 'package:numer_app/core/data/storage/course_storage.dart';
+import 'package:numer_app/core/data/entities/grade_entities.dart';
+import 'package:numer_app/core/data/storage/grade_storage.dart';
 
 import 'term.dart';
 

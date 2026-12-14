@@ -137,7 +137,7 @@ course document that peers may read.
 Data flow, end to end:
 
 1. A feature screen mutates `AppState`.
-2. `AppState` writes to Hive through `lib/core/data/storage.dart` (`dirty = true`, a fresh
+2. `AppState` writes to Hive through `lib/core/data/storage/storage.dart` (`dirty = true`, a fresh
    `updatedAtMs`).
 3. `SyncService` uploads the dirty records to Firestore.
 4. A Firestore trigger such as `onStudySessionWrite` recomputes group aggregates.
@@ -1116,7 +1116,7 @@ dart run scripts/check_arb.dart
 - App shell: `lib/app/` (startup `lib/app/bootstrap.dart`, root widget `lib/app/numer_app.dart`,
   tabs `lib/app/shell/shell_tabs.dart`)
 - App state: `lib/app/app_state.dart`
-- Local storage and sync: `lib/core/data/storage.dart`, `lib/core/data/sync_service.dart`
+- Local storage and sync: `lib/core/data/storage/storage.dart`, `lib/core/data/sync/sync_service.dart`
 - Remote flags: `lib/core/config/`
 - Module registry and session contract: `lib/app/modules/`, `lib/core/modules/`,
   `lib/core/identity/`

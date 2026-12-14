@@ -192,9 +192,9 @@ Rules for every module host:
 
 ## Offline-first contract
 
-- UI never writes Firestore. Mutate Hive through `lib/core/data/storage.dart` and its
+- UI never writes Firestore. Mutate Hive through `lib/core/data/storage/storage.dart` and its
   companions with `dirty = true` and a fresh `updatedAtMs`.
-- `SyncService` (`lib/core/data/sync_service.dart`) uploads asynchronously. A direct write
+- `SyncService` (`lib/core/data/sync/sync_service.dart`) uploads asynchronously. A direct write
   breaks the sync sequence and causes loops or overwrite conflicts
   ([data flow](docs/INFRASTRUCTURE.md#architecture--offline-first-clientserver)).
 
@@ -352,8 +352,8 @@ imperative, no period, subject line only, no trailers.
 
 - **Layer violations**: the 9 lines of `test/boundaries/allowlist.txt`.
 - **Files over the size limit**: the 11 entries of `scripts/file_size_baseline.txt`. The
-  largest are `lib/app/app_state.dart`, `lib/core/data/storage.dart`,
-  `lib/features/groups/data/group_service.dart` and `lib/core/data/sync_service.dart`.
+  largest are `lib/app/app_state.dart`, `lib/core/data/storage/storage.dart`,
+  `lib/features/groups/data/group_service.dart` and `lib/core/data/sync/sync_service.dart`.
 - **Peer data**: the member sheet downloads peers' sessions and courses, so the rules still
   let co-members read them, although `courseBreakdown` already holds the per-course totals.
 - **Course minutes**: `totalMinutes` on a course is the last writer's across devices. Two

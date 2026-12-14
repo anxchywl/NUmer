@@ -1,7 +1,7 @@
 color_literal	lib/app/app_state.dart	1
 color_literal	lib/app/bootstrap.dart	3
 print	lib/app/bootstrap.dart	2
-print	lib/core/data/sync_service.dart	1
+print	lib/core/data/sync/sync_service.dart	1
 print	lib/core/notifications/notifications.dart	7
 color_literal	lib/core/notifications/recording_notification_service.dart	1
 print	lib/core/notifications/recording_notification_service.dart	4

@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:numer_app/app/app_state.dart';
-import 'package:numer_app/core/data/course_storage.dart';
-import 'package:numer_app/core/data/grade_storage.dart';
+import 'package:numer_app/core/data/storage/course_storage.dart';
+import 'package:numer_app/core/data/storage/grade_storage.dart';
 
 import 'course_halves.dart';
 import 'course_work.dart';

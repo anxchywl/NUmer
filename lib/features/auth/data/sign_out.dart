@@ -1,6 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
-import 'package:numer_app/core/data/user_storage.dart';
+import 'package:numer_app/core/data/storage/user_storage.dart';
 
 // the account signs out whatever the cleanup throws, the error still reaches the caller
 Future<void> signOutAfter(

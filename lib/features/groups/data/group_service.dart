@@ -18,7 +18,7 @@ import 'package:numer_app/features/groups/data/join_failure.dart';
 import 'package:numer_app/features/groups/data/known_group.dart';
 import 'package:numer_app/features/groups/data/known_memberships.dart';
 import 'package:numer_app/features/groups/data/replay_last.dart';
-import 'package:numer_app/core/data/storage.dart';
+import 'package:numer_app/core/data/storage/storage.dart';
 
 class GroupService {
   GroupService({

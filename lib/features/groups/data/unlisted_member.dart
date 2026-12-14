@@ -1,7 +1,7 @@
 import 'dart:math';
 
-import 'package:numer_app/core/data/entities.dart';
-import 'package:numer_app/core/data/local_database.dart';
+import 'package:numer_app/core/data/entities/entities.dart';
+import 'package:numer_app/core/data/storage/local_database.dart';
 
 import '../models/group_statistics.dart';
 import 'member_ranking.dart';

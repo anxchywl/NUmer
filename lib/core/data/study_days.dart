@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'calendar_days.dart';
-import 'entities.dart';
+import 'entities/entities.dart';
 
 DateTime _localTime(int utcMs) =>
     DateTime.fromMillisecondsSinceEpoch(utcMs, isUtc: true).toLocal();

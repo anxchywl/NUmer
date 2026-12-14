@@ -3,10 +3,10 @@ import 'dart:io';
 import 'package:gradus_feature/gradus_feature.dart' as gradus;
 import 'package:hive/hive.dart';
 
-import 'package:numer_app/core/data/course_storage.dart';
-import 'package:numer_app/core/data/grade_entities.dart';
-import 'package:numer_app/core/data/grade_storage.dart';
-import 'package:numer_app/core/data/local_database.dart';
+import 'package:numer_app/core/data/storage/course_storage.dart';
+import 'package:numer_app/core/data/entities/grade_entities.dart';
+import 'package:numer_app/core/data/storage/grade_storage.dart';
+import 'package:numer_app/core/data/storage/local_database.dart';
 import 'package:numer_app/features/courses/courses.dart';
 
 import 'course_work.dart';

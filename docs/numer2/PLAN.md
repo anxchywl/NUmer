@@ -117,7 +117,7 @@ Phase 2 does not wait for phase 1 except P2-07.
 - **Goal:** the AI analysis screen says the feature is coming soon, and the broken
   `analyzeCourseAi` callable and all Gemini code are removed. The feature returns in P5-07.
 - **Depends on:** none. **Touches:** `functions/src/index.ts`, `functions/package.json`,
-  `lib/features/ai_analysis/`, `lib/core/data/storage.dart` (analysis cache), ARB files.
+  `lib/features/ai_analysis/`, `lib/core/data/storage/storage.dart` (analysis cache), ARB files.
 - **Risk:** low. **Executor:** sonnet, medium.
 - **Acceptance:** no Gemini code or `analyzeCourseAi` in `functions/`; the service and mock
   analysis are gone from `lib/`; the screen shows one localized sentence; `npm run build`,
@@ -202,7 +202,7 @@ Phase 2 does not wait for phase 1 except P2-07.
 ### P0-09 Sync: push on change, pull on resume
 - **Goal:** a local change pushes and no longer pulls; pulls happen on resume, on manual
   refresh, and at most every 10 minutes.
-- **Depends on:** P0-02. **Touches:** `lib/core/data/sync_service.dart`,
+- **Depends on:** P0-02. **Touches:** `lib/core/data/sync/sync_service.dart`,
   `lib/app/app_state.dart` (`_triggerSync` only).
 - **Risk:** med. **Executor:** sonnet, high.
 - **Acceptance:** a unit test of the pull schedule (none yet, 9 minutes, 10 minutes,

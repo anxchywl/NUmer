@@ -1,4 +1,4 @@
-import 'package:numer_app/core/data/local_database.dart';
+import 'package:numer_app/core/data/storage/local_database.dart';
 
 const _key = 'letter_only_grades_v1';
 

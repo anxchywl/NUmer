@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import 'package:numer_app/core/data/calendar_days.dart';
-import 'package:numer_app/core/data/local_database.dart';
+import 'package:numer_app/core/data/storage/local_database.dart';
 
 import '../habit_dates.dart';
 import '../models/habit.dart';

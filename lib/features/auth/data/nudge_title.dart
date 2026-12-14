@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-import 'package:numer_app/core/data/local_database.dart';
-import 'package:numer_app/core/data/storage.dart';
+import 'package:numer_app/core/data/storage/local_database.dart';
+import 'package:numer_app/core/data/storage/storage.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 // a notification arrives with no widget context, so the locale comes from storage

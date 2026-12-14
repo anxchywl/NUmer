@@ -6,7 +6,7 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/core/data/calendar_days.dart';
-import 'package:numer_app/core/data/storage.dart';
+import 'package:numer_app/core/data/storage/storage.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../create/habit_form_parts.dart';

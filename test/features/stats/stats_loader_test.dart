@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:numer_app/app/app_state.dart';
-import 'package:numer_app/core/data/storage.dart';
+import 'package:numer_app/core/data/storage/storage.dart';
 import 'package:numer_app/features/stats/data/stats_loader.dart';
 import 'package:numer_app/features/stats/models/stats_models.dart';
 import 'package:numer_app/features/stats/stats_labels.dart';
