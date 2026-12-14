@@ -8,8 +8,7 @@ class AuthFailure implements Exception {
   String toString() => message;
 }
 
-// a first sign-in waits for its whole first pull, not for the push or the device claim after
-// it; past the limit the user doc alone is enough, the collections then arrive in the app
+// a first sign-in waits for its whole first pull, past the limit the user doc alone is enough
 Future<void> waitForBootstrapData(
   SyncService? sync, {
   Duration limit = const Duration(seconds: 15),

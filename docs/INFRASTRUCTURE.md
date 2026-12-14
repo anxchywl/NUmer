@@ -53,7 +53,8 @@ and it pulls before it pushes, so the first sign-in of an account waits for the 
 and every collection, never for the device claim. A first connection can outlast the SDK's 10 s,
 after which it answers server reads with `unavailable`, so that pull reconnects Firestore and
 tries again (after 0.5 s, doubling up to 4 s) for up to 15 s. After 15 s the user document
-alone lets it in and the collections follow in the app; without it the sign-in fails. Retry on that screen
+alone lets it in: the collections follow while that pull still runs, and if it gives up they
+come with the next resume, manual sync or reconnect; without the user document the sign-in fails. Retry on that screen
 restarts the sync, so it checks the network again instead of waiting behind the failed run;
 stopping the old run saves first, which can add up to 5 s.
 There is no background timer. A sync requested while another is running runs after it. A record

@@ -71,5 +71,6 @@ void main() {
       throwsStateError,
     );
     expect(tries, 1);
+    expect(reconnects, 0);
   });
 }

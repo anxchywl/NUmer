@@ -2,8 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/core/data/entities.dart';
@@ -13,37 +11,8 @@ import 'package:numer_app/core/data/sync_service.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/data/recording_firestore.dart';
+import 'auth_preparation_fakes.dart';
 import 'fake_auth_code_api.dart';
-
-class _FakeUser implements User {
-  _FakeUser(this.uid, {this.emailVerified = true});
-
-  @override
-  final String uid;
-
-  @override
-  final bool emailVerified;
-
-  @override
-  String? get displayName => 'Aru';
-
-  @override
-  String? get email => 'a@x.test';
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _FakeAuth implements FirebaseAuth {
-  final users = StreamController<User?>();
-
-  @override
-  Stream<User?> authStateChanges() => users.stream;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
 
 // ignore: subtype_of_sealed_class
 class _FakeSnapshot implements DocumentSnapshot<Map<String, dynamic>> {
@@ -132,30 +101,15 @@ class _FakeFirestore implements FirebaseFirestore {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _FakeConnectivity implements Connectivity {
-  _FakeConnectivity({required this.online});
-
-  bool online;
-
-  @override
-  Future<List<ConnectivityResult>> checkConnectivity() async => [
-    online ? ConnectivityResult.wifi : ConnectivityResult.none,
-  ];
-
-  @override
-  Stream<List<ConnectivityResult>> get onConnectivityChanged =>
-      const Stream.empty();
-}
-
 // replaces only the remote reads, the first pull fails like a slow first sign-in
 class _FlakySyncService extends SyncService {
   _FlakySyncService(FirebaseFirestore firestore, {required bool online})
-    : this._with(firestore, _FakeConnectivity(online: online));
+    : this._with(firestore, FakeConnectivity(online: online));
 
   _FlakySyncService._with(FirebaseFirestore firestore, this.connectivity)
     : super(firestore: firestore, connectivity: connectivity);
 
-  final _FakeConnectivity connectivity;
+  final FakeConnectivity connectivity;
 
   var pullFails = true;
   Object? startFails;
@@ -204,21 +158,11 @@ class _FlakySyncService extends SyncService {
   }
 }
 
-// before the first auth event a controller counts as ready with no user
-bool _ready(AuthController controller) =>
-    controller.currentUser != null && controller.isSyncReady;
-
-Future<void> _until(bool Function() done) async {
-  for (var i = 0; i < 200 && !done(); i++) {
-    await Future<void>.delayed(const Duration(milliseconds: 20));
-  }
-}
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late Directory directory;
-  late _FakeAuth auth;
+  late FakeAuth auth;
   late _FakeFirestore firestore;
 
   setUpAll(() async {
@@ -237,7 +181,7 @@ void main() {
   });
 
   setUp(() {
-    auth = _FakeAuth();
+    auth = FakeAuth();
     firestore = _FakeFirestore();
   });
 
@@ -252,7 +196,7 @@ void main() {
       codeApi: FakeAuthCodeApi(),
       bootstrapLimit: bootstrapLimit,
     )..attachSyncService(sync);
-    auth.users.add(_FakeUser(uid));
+    auth.users.add(FakeUser(uid));
     return controller;
   }
 
@@ -274,12 +218,12 @@ void main() {
   test('retry after a failed first pull works while still online', () async {
     final sync = _FlakySyncService(firestore, online: true);
     final controller = signIn('first-sign-in', sync);
-    await _until(() => controller.lastPreparationError != null);
+    await waitUntil(() => controller.lastPreparationError != null);
     expect(controller.preparationFailed, isTrue);
 
     sync.pullFails = false;
     unawaited(controller.retryPreparation());
-    await _until(
+    await waitUntil(
       () => controller.isSyncReady || controller.lastPreparationError != null,
     );
 
@@ -294,13 +238,13 @@ void main() {
       sync,
       bootstrapLimit: const Duration(milliseconds: 200),
     );
-    await _until(() => controller.lastPreparationError != null);
+    await waitUntil(() => controller.lastPreparationError != null);
     expect(controller.preparationFailed, isTrue);
 
     // the network came up without a connectivity event
     sync.connectivity.online = true;
     unawaited(controller.retryPreparation());
-    await _until(
+    await waitUntil(
       () => controller.isSyncReady || controller.lastPreparationError != null,
     );
 
@@ -308,89 +252,13 @@ void main() {
     expect(controller.isSyncReady, isTrue);
   });
 
-  test(
-    'a first sign-in whose claim is never answered is ready with its data',
-    () async {
-      const uid = 'unanswered-claim';
-      final server = RecordingFirestore()
-        ..unanswered.add('users/$uid')
-        ..pageDelay = const Duration(milliseconds: 400)
-        ..docs['users/$uid'] = {'profileName': 'Aru'}
-        ..pages['users/$uid/courses'] = [
-          RecordedDoc('c1', {
-            'name': 'Math',
-            'updatedAt': Timestamp.fromMillisecondsSinceEpoch(5),
-          }),
-        ];
-      final sync = SyncService(
-        firestore: server,
-        connectivity: _FakeConnectivity(online: true),
-        isSignedIn: () => true,
-      );
-      final controller = AuthController(
-        auth: auth,
-        firestore: server,
-        codeApi: FakeAuthCodeApi(),
-        bootstrapLimit: const Duration(seconds: 5),
-      )..attachSyncService(sync);
-      auth.users.add(_FakeUser(uid));
-
-      await _until(
-        () => _ready(controller) || controller.lastPreparationError != null,
-      );
-
-      expect(controller.lastPreparationError, isNull);
-      expect(_ready(controller), isTrue);
-      expect(LocalDatabase.instance.getCourseById('c1')?.name, 'Math');
-      await sync.stop();
-    },
-  );
-
-  test(
-    'a first sign-in whose first read finds the server unreachable completes',
-    () async {
-      const uid = 'unreachable-once';
-      final server = RecordingFirestore()
-        ..docs['users/$uid'] = {'profileName': 'Aru'}
-        ..failingGets['users/$uid'] = ['unavailable']
-        ..pages['users/$uid/courses'] = [
-          RecordedDoc('c1', {
-            'name': 'Math',
-            'updatedAt': Timestamp.fromMillisecondsSinceEpoch(5),
-          }),
-        ];
-      final sync = SyncService(
-        firestore: server,
-        connectivity: _FakeConnectivity(online: true),
-        isSignedIn: () => true,
-      );
-      final controller = AuthController(
-        auth: auth,
-        firestore: server,
-        codeApi: FakeAuthCodeApi(),
-        bootstrapLimit: const Duration(seconds: 3),
-      )..attachSyncService(sync);
-      auth.users.add(_FakeUser(uid));
-
-      await _until(
-        () => _ready(controller) || controller.lastPreparationError != null,
-      );
-
-      expect(controller.lastPreparationError, isNull);
-      expect(_ready(controller), isTrue);
-      expect(server.reconnects, 1);
-      expect(LocalDatabase.instance.getCourseById('c1')?.name, 'Math');
-      await sync.stop();
-    },
-  );
-
   test('a profile completed offline survives an offline restart', () async {
     await cacheCompletedProfile('offline-restart');
     final controller = signIn(
       'offline-restart',
       _FlakySyncService(firestore, online: false),
     );
-    await _until(() => _ready(controller));
+    await waitUntil(() => isReady(controller));
 
     firestore.profiles.add(_FakeSnapshot({}));
     await pumpEventQueue();
@@ -403,7 +271,7 @@ void main() {
     final sync = _FlakySyncService(firestore, online: false)
       ..startFails = StateError('sync failed');
     final controller = signIn('full-cache', sync);
-    await _until(() => controller.lastPreparationError != null);
+    await waitUntil(() => controller.lastPreparationError != null);
 
     expect(controller.isSyncReady, isTrue);
     expect(controller.preparationFailed, isFalse);
@@ -415,7 +283,7 @@ void main() {
       'nameless',
       _FlakySyncService(firestore, online: false),
     );
-    await _until(() => _ready(controller));
+    await waitUntil(() => isReady(controller));
 
     firestore.profiles.add(_FakeSnapshot({}));
     await pumpEventQueue();
@@ -429,10 +297,10 @@ void main() {
       'previous',
       _FlakySyncService(firestore, online: false),
     );
-    await _until(() => _ready(controller));
+    await waitUntil(() => isReady(controller));
     controller.applyLocalProfile('Aru');
 
-    auth.users.add(_FakeUser('next', emailVerified: false));
+    auth.users.add(FakeUser('next', emailVerified: false));
     await pumpEventQueue();
 
     expect(controller.profile, isNull);
@@ -443,7 +311,7 @@ void main() {
     final sync = _FlakySyncService(firestore, online: false)
       ..startFails = StateError('sync failed');
     final controller = signIn('online-again', sync);
-    await _until(() => controller.lastPreparationError != null);
+    await waitUntil(() => controller.lastPreparationError != null);
 
     sync
       ..report(SyncStatus.offline)
@@ -460,7 +328,7 @@ void main() {
       _FlakySyncService(firestore, online: false),
     );
 
-    auth.users.add(_FakeUser('verifying', emailVerified: false));
+    auth.users.add(FakeUser('verifying', emailVerified: false));
     await Future<void>.delayed(const Duration(milliseconds: 300));
 
     expect(controller.profile, isNull);
@@ -473,10 +341,10 @@ void main() {
       await cacheCompletedProfile('second-account');
       final sync = _FlakySyncService(firestore, online: false);
       final controller = signIn('first-account', sync);
-      await _until(() => _ready(controller));
+      await waitUntil(() => isReady(controller));
 
-      auth.users.add(_FakeUser('second-account'));
-      await _until(() => sync.uid == 'second-account');
+      auth.users.add(FakeUser('second-account'));
+      await waitUntil(() => sync.uid == 'second-account');
 
       expect(sync.stoppedWhileOpen, ['first-account']);
     },

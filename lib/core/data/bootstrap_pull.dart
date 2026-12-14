@@ -6,8 +6,7 @@ const _unreachable = {'unavailable', 'deadline-exceeded'};
 const _firstWait = Duration(milliseconds: 500);
 const _longestWait = Duration(seconds: 4);
 
-// the first connection of a fresh start can take longer than the sdk's 10 s, after which it
-// answers every server read with unavailable until it reconnects on its own backoff
+// a first connection slower than the sdk's 10 s leaves it answering unavailable until it reconnects
 Future<T> retryWhileUnreachable<T>(
   Future<T> Function() attempt, {
   required Future<void> Function() reconnect,
@@ -23,6 +22,7 @@ Future<T> retryWhileUnreachable<T>(
       if (!_unreachable.contains(error.code)) rethrow;
       if (elapsed.elapsed + wait > window) rethrow;
     }
+    ensureCurrent();
     await reconnect();
     await Future<void>.delayed(wait);
     ensureCurrent();
