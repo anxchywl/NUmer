@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../models/habit.dart';
 import 'habits_clearances.dart';
 import 'habits_due_on.dart';
+import 'habits_empty_sliver.dart';
 import 'habits_matrix_sliver.dart';
 import 'today_habits_sliver.dart';
 
@@ -17,6 +18,7 @@ List<Widget> habitsProgressSlivers({
   required Widget Function() datePicker,
   required void Function(bool wasLast) onPlaced,
   required void Function(Habit habit) onToggle,
+  required VoidCallback onCreate,
 }) {
   return [
     if (isIos(context))
@@ -35,6 +37,10 @@ List<Widget> habitsProgressSlivers({
 
         // If Eisenhower Matrix is enabled, show matrix UI
         if (appState.eisenhowerMatrixEnabled) {
+          // the list below stays empty in matrix mode, so this covers no habits
+          if (allHabits.isEmpty) {
+            return HabitsEmptySliver.noHabits(onCreate: onCreate);
+          }
           return HabitsMatrixSliver(
             habits: habitsDueOn(allHabits, selectedDate, appState.weekStart),
             selectedDate: selectedDate,
@@ -62,7 +68,7 @@ List<Widget> habitsProgressSlivers({
       },
     ),
     // Today View: Habit List (only when matrix is disabled)
-    _todayList(habitsStream, selectedDate, onToggle),
+    _todayList(habitsStream, selectedDate, onToggle, onCreate),
   ];
 }
 
@@ -70,6 +76,7 @@ Widget _todayList(
   Stream<List<Habit>> Function() habitsStream,
   DateTime selectedDate,
   void Function(Habit habit) onToggle,
+  VoidCallback onCreate,
 ) {
   return Builder(
     builder: (context) {
@@ -85,6 +92,9 @@ Widget _todayList(
           }
           // Unified Order: Use valid habits stream order directly.
           // This ensures consistency with "My Habits" and Statistics.
+          if (snapshot.data!.isEmpty) {
+            return HabitsEmptySliver.noHabits(onCreate: onCreate);
+          }
           return TodayHabitsSliver(
             habits: habitsDueOn(
               snapshot.data!,
@@ -93,6 +103,7 @@ Widget _todayList(
             ),
             selectedDate: selectedDate,
             onToggle: onToggle,
+            onCreate: onCreate,
           );
         },
       );

@@ -187,16 +187,26 @@ class _HabitsScreenState extends State<HabitsScreen>
                 datePicker: _buildDatePicker,
                 onPlaced: _onHabitPlaced,
                 onToggle: (habit) => _toggleHabit(habit, _selectedDate),
+                onCreate: _showAddHabitSheet,
               )
             else
               _buildListTab(habitService, uid),
           ],
         ),
       ),
-      floatingActionButton: Visibility(
-        visible: _selectedTabIndex == 1,
-        child: _buildFab(context),
-      ),
+      floatingActionButton: _selectedTabIndex == 1
+          ? _listFab(habitService, uid)
+          : null,
+    );
+  }
+
+  // the empty list carries its own add button
+  Widget _listFab(HabitService habitService, String uid) {
+    return StreamBuilder<List<Habit>>(
+      stream: habitService.habitsStream(uid),
+      builder: (context, snapshot) => (snapshot.data?.isEmpty ?? true)
+          ? const SizedBox.shrink()
+          : _buildFab(context),
     );
   }
 
