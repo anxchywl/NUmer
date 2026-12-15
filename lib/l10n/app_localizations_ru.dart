@@ -3101,9 +3101,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get roomsNoClasses => 'Сейчас занятий нет';
-
-  @override
   String get roomsExams =>
       'Идут экзамены, по расписанию не видно, какие аудитории заняты';
 

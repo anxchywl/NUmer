@@ -96,10 +96,13 @@ class _RoomsScreenState extends State<RoomsScreen> {
     await prefs.setString(_blockKey, block);
   }
 
+  // during exams the timetable says nothing about today
   void _turnView(RoomSchedule schedule) => setState(
-    () => _day = _day == null
-        ? schedule.nextClassDay(_now.day) ?? _now.day
-        : null,
+    () => _day = _day != null
+        ? null
+        : schedule.kindOf(_now.day) == CampusDayKind.exams
+        ? schedule.nextClassDay(_now.day)
+        : _now.day,
   );
 
   void _open(CampusRoom room, DateTime day) => showRoomSheet(
@@ -130,11 +133,12 @@ class _RoomsScreenState extends State<RoomsScreen> {
           ),
       ],
       slivers: [
-        SliverToBoxAdapter(
-          child: schedule == null
-              ? const NumerPending(child: NumerSkeleton(rows: 6))
-              : _content(context, l10n, schedule),
-        ),
+        if (schedule == null)
+          const SliverToBoxAdapter(
+            child: NumerPending(child: NumerSkeleton(rows: 6)),
+          )
+        else
+          ..._content(context, l10n, schedule),
         SliverPadding(
           padding: EdgeInsets.only(bottom: tabBarClearance(context)),
         ),
@@ -142,7 +146,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
     );
   }
 
-  Widget _content(
+  List<Widget> _content(
     BuildContext context,
     AppLocalizations l10n,
     RoomSchedule schedule,
@@ -152,21 +156,35 @@ class _RoomsScreenState extends State<RoomsScreen> {
     final blocks = term == null ? <String>[] : RoomSchedule.blocksOf(term);
     final known = [...blocks, libraryBlock];
     final block = known.contains(_block) ? _block! : known.first;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        BlockLine(blocks: blocks, selected: block, onSelect: _choose),
-        if (block == libraryBlock)
-          LibraryRooms(open: widget.open)
-        else ...[
-          if (_day != null) _turner(schedule, day),
-          ..._rooms(context, l10n, schedule, day, [
-            for (final room in term!.rooms)
-              if (room.block == block) room,
-          ]),
-        ],
-      ],
-    );
+    final isLibrary = block == libraryBlock;
+    final isExams = schedule.kindOf(day) == CampusDayKind.exams;
+    return [
+      SliverToBoxAdapter(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BlockLine(blocks: blocks, selected: block, onSelect: _choose),
+            if (isLibrary)
+              LibraryRooms(open: widget.open)
+            else ...[
+              if (_day != null) _turner(schedule, day),
+              if (!isExams)
+                ..._rooms(context, l10n, schedule, day, [
+                  for (final room in term!.rooms)
+                    if (room.block == block) room,
+                ]),
+            ],
+          ],
+        ),
+      ),
+      if (isExams && !isLibrary)
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(
+            child: NumerPending(child: RoomsPlain(l10n.roomsExams)),
+          ),
+        ),
+    ];
   }
 
   Widget _turner(RoomSchedule schedule, DateTime day) => Padding(
@@ -186,51 +204,50 @@ class _RoomsScreenState extends State<RoomsScreen> {
     DateTime day,
     List<CampusRoom> rooms,
   ) {
-    switch (schedule.kindOf(day)) {
-      case CampusDayKind.exams:
-        return [NumerPending(child: RoomsPlain(l10n.roomsExams))];
-      case CampusDayKind.off:
-        final next = schedule.nextClassDay(day);
-        return [
-          NumerPending(
-            child: RoomsPlain(
-              next == null
-                  ? l10n.roomsNoClasses
-                  : l10n.roomsNoClassesUntil(dayText(context, next)),
-            ),
-          ),
-        ];
-      case CampusDayKind.classes:
-        final isNow = _day == null;
-        final tracked = rooms.where((room) => room.isTracked).toList();
-        final untracked = rooms.where((room) => !room.isTracked);
-        return [
-          if (isNow)
-            RoomsNow(
-              rooms: tracked,
-              day: day,
-              minute: _now.minute,
-              onOpen: (room) => _open(room, day),
-            )
-          else ...[
-            RoomsDayGrid(
-              rooms: tracked,
-              day: day,
-              minute: day == _now.day ? _now.minute : null,
-              onOpen: (room) => _open(room, day),
-            ),
-            RoomNote(l10n.roomsLegend),
-          ],
-          if (untracked.isNotEmpty) RoomHeading(l10n.roomsPortalOnly),
-          for (final room in untracked)
-            RoomLine(
-              title: room.shortName,
-              trailing: const RoomArrow(),
-              onTap: () => _open(room, day),
-            ),
-          RoomNote(_source(context, l10n, schedule)),
-        ];
-    }
+    final isOff = schedule.kindOf(day) == CampusDayKind.off;
+    // lessons of the term also name the days of a break inside it
+    final shown = isOff ? rooms.map((room) => room.withoutLessons) : rooms;
+    final tracked = shown.where((room) => room.isTracked).toList();
+    final untracked = shown.where((room) => !room.isTracked);
+    return [
+      if (_day == null)
+        RoomsNow(
+          title: isOff ? _offTitle(context, l10n, schedule) : l10n.roomsNow,
+          rooms: tracked,
+          day: day,
+          minute: _now.minute,
+          isDayOff: isOff,
+          onOpen: (room) => _open(room, day),
+        )
+      else ...[
+        RoomsDayGrid(
+          rooms: tracked,
+          day: day,
+          minute: day == _now.day ? _now.minute : null,
+          onOpen: (room) => _open(room, day),
+        ),
+        RoomNote(l10n.roomsLegend),
+      ],
+      if (untracked.isNotEmpty) RoomHeading(l10n.roomsPortalOnly),
+      for (final room in untracked)
+        RoomLine(
+          title: room.shortName,
+          trailing: const RoomArrow(),
+          onTap: () => _open(room, day),
+        ),
+      RoomNote(_source(context, l10n, schedule)),
+    ];
+  }
+
+  String _offTitle(
+    BuildContext context,
+    AppLocalizations l10n,
+    RoomSchedule schedule,
+  ) {
+    final next = schedule.nextClassDay(_now.day);
+    return next == null
+        ? l10n.roomsNow
+        : l10n.roomsNoClassesUntil(dayText(context, next));
   }
 
   String _source(

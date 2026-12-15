@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/features/rooms/block_line.dart';
 import 'package:numer_app/features/rooms/room_schedule.dart';
 import 'package:numer_app/features/rooms/room_schedule_source.dart';
 import 'package:numer_app/features/rooms/rooms_day_grid.dart';
@@ -185,21 +186,49 @@ void main() {
   ) async {
     await _pump(tester, now: DateTime.utc(2026, 12, 27, 7));
     expect(find.text('No classes until January 11'), findsOneWidget);
-    // campus takes no picture of an empty page
-    expect(find.byType(NumerPending), findsOneWidget);
+    for (final name in ['3.302', '3.303', '3.309', '3.320', '3.308']) {
+      expect(find.text(name), findsOneWidget);
+    }
+    expect(find.text('until the evening'), findsNothing);
+    expect(find.byType(NumerPending), findsNothing);
     await tester.tap(find.byTooltip('Whole day'));
     await tester.pumpAndSettle();
-    expect(find.text('Monday, January 11'), findsOneWidget);
-    expect(find.byType(NumerPending), findsNothing);
+    expect(find.text('Sunday, December 27'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     await _pump(tester, now: DateTime.utc(2027, 4, 27, 7));
-    expect(find.textContaining('Exams are on'), findsOneWidget);
+    final exams = find.textContaining('Exams are on');
+    expect(exams, findsOneWidget);
+    // campus takes no picture of an empty page
+    expect(find.byType(NumerPending), findsOneWidget);
+    // in the middle of what the header and the blocks leave
+    final top = tester.getBottomLeft(find.byType(BlockLine)).dy;
+    expect(
+      tester.getCenter(exams).dy,
+      moreOrLessEquals((top + 1400) / 2, epsilon: 1),
+    );
     expect(find.byTooltip('Whole day'), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
     await _pump(tester, now: DateTime.utc(2027, 6, 1, 7));
     expect(find.text('No classes now'), findsOneWidget);
+    expect(find.text('3.302'), findsOneWidget);
+  });
+
+  testWidgets('classes of the term do not take rooms in its break', (
+    tester,
+  ) async {
+    // a wednesday, 3.302 has a class at this time in the term
+    await _pump(tester, now: DateTime.utc(2027, 3, 3, 7, 10));
+    expect(find.text('No classes until March 9'), findsOneWidget);
+    expect(find.text('Classes end soon'), findsNothing);
+    await tester.tap(find.text('3.302'));
+    await tester.pumpAndSettle();
+    expect(find.text('8:00 to 21:00'), findsOneWidget);
+    await tester.tap(find.text('8:00 to 21:00'));
+    await tester.pumpAndSettle();
+    expect(find.text('12:15 to 21:00'), findsOneWidget);
+    expect(find.text('Open portal'), findsOneWidget);
   });
 
   testWidgets('no term at all leaves the library', (tester) async {

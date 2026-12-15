@@ -338,8 +338,9 @@ Shown when switched on for you.
   university's portal, copies it and opens the portal in the browser. The booking is made there.
 - "Library" leads to the study rooms for one person and for a group on the library's site.
 - The times come from the registrar's timetable. The screen says "no classes" and never "free",
-  because bookings are not visible. In a break it says when classes begin, and during exams it sends
-  you to the portal.
+  because bookings are not visible. On a day off every room is listed under the date
+  classes begin again, and during exams, when the timetable does not tell which rooms are taken, the
+  screen says so.
 
 ## Settings
 

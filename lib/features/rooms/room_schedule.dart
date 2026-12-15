@@ -43,7 +43,8 @@ class CampusRoom {
     required this.seats,
     required this.isOnPortal,
     required this.lessons,
-  });
+    bool? isTracked,
+  }) : isTracked = isTracked ?? lessons.length > 0;
 
   factory CampusRoom.fromJson(Map<String, dynamic> json) => CampusRoom(
     name: json['name'] as String,
@@ -65,7 +66,16 @@ class CampusRoom {
   final List<RoomLesson> lessons;
 
   // a room only the portal knows has no classes to go by
-  bool get isTracked => lessons.isNotEmpty;
+  final bool isTracked;
+
+  CampusRoom get withoutLessons => CampusRoom(
+    name: name,
+    block: block,
+    seats: seats,
+    isOnPortal: isOnPortal,
+    lessons: const [],
+    isTracked: isTracked,
+  );
 
   // without the block, which stands above the list
   String get shortName {

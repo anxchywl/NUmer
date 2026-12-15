@@ -3051,9 +3051,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get roomsNoClasses => 'No classes now';
-
-  @override
   String get roomsExams =>
       'Exams are on, so the timetable does not show which rooms are taken';
 

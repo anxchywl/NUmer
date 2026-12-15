@@ -2999,9 +2999,6 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String get roomsNoClasses => 'Қазір сабақ жоқ';
-
-  @override
   String get roomsExams =>
       'Емтихан жүріп жатыр, кестеден қай аудитория бос емес екені көрінбейді';
 

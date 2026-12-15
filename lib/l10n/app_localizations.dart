@@ -5194,12 +5194,6 @@ abstract class AppLocalizations {
   /// **'No classes until {date}'**
   String roomsNoClassesUntil(String date);
 
-  /// No description provided for @roomsNoClasses.
-  ///
-  /// In en, this message translates to:
-  /// **'No classes now'**
-  String get roomsNoClasses;
-
   /// No description provided for @roomsExams.
   ///
   /// In en, this message translates to:

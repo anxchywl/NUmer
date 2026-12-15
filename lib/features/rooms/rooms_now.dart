@@ -12,16 +12,22 @@ import 'room_texts.dart';
 class RoomsNow extends StatelessWidget {
   const RoomsNow({
     super.key,
+    required this.title,
     required this.rooms,
     required this.day,
     required this.minute,
     required this.onOpen,
+    this.isDayOff = false,
   });
 
+  final String title;
   final List<CampusRoom> rooms;
   final DateTime day;
   final int minute;
   final ValueChanged<CampusRoom> onOpen;
+
+  // every room is quiet all day, so no line says until when
+  final bool isDayOff;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +55,12 @@ class RoomsNow extends StatelessWidget {
           if (list.isNotEmpty) ...[
             RoomHeading(title),
             for (final room in list)
-              _line(context, l10n, room, quietText(l10n, room, minute)),
+              _line(
+                context,
+                l10n,
+                room,
+                isDayOff ? null : quietText(l10n, room, minute),
+              ),
           ],
         if (block.soon.isNotEmpty) RoomHeading(l10n.roomsSoon),
         for (final room in block.soon)
@@ -67,19 +78,21 @@ class RoomsNow extends StatelessWidget {
     BuildContext context,
     AppLocalizations l10n,
     RoomDay day,
-    String time,
+    String? time,
   ) => RoomLine(
     title: day.room.shortName,
     subtitle: l10n.roomsSeats(day.room.seats),
-    trailing: Align(
-      alignment: AlignmentDirectional.centerEnd,
-      heightFactor: 1,
-      child: Text(
-        time,
-        textAlign: TextAlign.end,
-        style: context.text.itemStrong,
-      ),
-    ),
+    trailing: time == null
+        ? const RoomArrow()
+        : Align(
+            alignment: AlignmentDirectional.centerEnd,
+            heightFactor: 1,
+            child: Text(
+              time,
+              textAlign: TextAlign.end,
+              style: context.text.itemStrong,
+            ),
+          ),
     onTap: () => onOpen(day.room),
   );
 
@@ -96,7 +109,11 @@ class RoomsNow extends StatelessWidget {
           ),
           child: Column(
             children: [
-              Text(l10n.roomsNow, style: context.text.heading),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: context.text.heading,
+              ),
               const SizedBox(height: NumerSpace.xs),
               FittedBox(
                 fit: BoxFit.scaleDown,
@@ -109,7 +126,7 @@ class RoomsNow extends StatelessWidget {
               ),
               Text(
                 [
-                  quietText(l10n, day, minute),
+                  if (!isDayOff) quietText(l10n, day, minute),
                   l10n.roomsSeats(day.room.seats),
                 ].join(', '),
                 textAlign: TextAlign.center,
