@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:hive_flutter/hive_flutter.dart';
 
+import 'package:numer_app/core/data/entities/class_plan_entity.dart';
 import 'package:numer_app/core/data/entities/entities.dart';
 import 'package:numer_app/core/data/entities/grade_entities.dart';
 import 'package:numer_app/core/data/entities/habit_category_entity.dart';
 import 'package:numer_app/core/data/sync/habit_remote.dart';
 
+part 'local_database_class_plans.dart';
 part 'local_database_grades.dart';
 part 'local_database_habits.dart';
 
@@ -39,6 +41,7 @@ class LocalDatabase {
   Box<LocalCourseGrade>? _courseGradesBox;
   Box<LocalSemester>? _semestersBox;
   Box<LocalHabitCategory>? _habitCategoriesBox;
+  Box<LocalClassPlan>? _classPlansBox;
 
   Future<void> initCore() async {
     if (_initialized) return;
@@ -81,6 +84,7 @@ class LocalDatabase {
       Hive.openBox<LocalCourseGrade>('${uid}_course_grades'),
       Hive.openBox<LocalSemester>('${uid}_semesters'),
       Hive.openBox<LocalHabitCategory>('${uid}_habit_categories'),
+      Hive.openBox<LocalClassPlan>('${uid}_class_plans'),
     ]);
 
     _userBox = results[0] as Box<LocalUserDoc>;
@@ -97,6 +101,7 @@ class LocalDatabase {
     _courseGradesBox = results[11] as Box<LocalCourseGrade>;
     _semestersBox = results[12] as Box<LocalSemester>;
     _habitCategoriesBox = results[13] as Box<LocalHabitCategory>;
+    _classPlansBox = results[14] as Box<LocalClassPlan>;
     await _rememberSynced();
     await _moveOldCategories(uid);
     // set only once every box is open, a failed open leaves no account behind
@@ -125,6 +130,7 @@ class LocalDatabase {
       _courseGradesBox?.close() ?? Future.value(),
       _semestersBox?.close() ?? Future.value(),
       _habitCategoriesBox?.close() ?? Future.value(),
+      _classPlansBox?.close() ?? Future.value(),
     ]);
     // forgotten at once, a box that is still shutting throws when it is read
     _userBox = null;
@@ -141,6 +147,7 @@ class LocalDatabase {
     _courseGradesBox = null;
     _semestersBox = null;
     _habitCategoriesBox = null;
+    _classPlansBox = null;
     await closing;
   }
 
@@ -297,6 +304,7 @@ class LocalDatabase {
       _courseGradesBox?.clear() ?? Future.value(),
       _semestersBox?.clear() ?? Future.value(),
       _habitCategoriesBox?.clear() ?? Future.value(),
+      _classPlansBox?.clear() ?? Future.value(),
     ]);
   }
 
@@ -315,6 +323,7 @@ class LocalDatabase {
     await Hive.deleteBoxFromDisk('${uid}_course_grades');
     await Hive.deleteBoxFromDisk('${uid}_semesters');
     await Hive.deleteBoxFromDisk('${uid}_habit_categories');
+    await Hive.deleteBoxFromDisk('${uid}_class_plans');
   }
 
   dynamic getMeta(String key) => _metaBox?.get(key);
@@ -355,7 +364,8 @@ class LocalDatabase {
         ..registerAdapter(LocalCourseGradeAdapter())
         ..registerAdapter(LocalAssignmentAdapter())
         ..registerAdapter(LocalSemesterAdapter())
-        ..registerAdapter(LocalHabitCategoryAdapter());
+        ..registerAdapter(LocalHabitCategoryAdapter())
+        ..registerAdapter(LocalClassPlanAdapter());
     }
   }
 
