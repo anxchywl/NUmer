@@ -1,14 +1,27 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/shared/widgets/step_button.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:provider/provider.dart';
 
 import '../../shared/sheet_focus_harness.dart';
 import '../../time_zones/session_storage.dart';
 import '../home/home_fakes.dart';
+
+// the default one knows a downloads folder on macOS only
+class _Downloads extends PathProviderPlatform {
+  _Downloads(this.path);
+
+  final String path;
+
+  @override
+  Future<String?> getDownloadsPath() async => path;
+}
 
 void main() {
   useSessionStorage();
@@ -37,6 +50,12 @@ void main() {
   testWidgets('two exports in a row point the share menu at the button', (
     tester,
   ) async {
+    final downloads = Directory.systemTemp.createTempSync('export');
+    final before = PathProviderPlatform.instance;
+    addTearDown(() {
+      PathProviderPlatform.instance = before;
+      downloads.deleteSync(recursive: true);
+    });
     final shared = <Map<Object?, Object?>>[];
     const channel = MethodChannel('dev.fluttercommunity.plus/share');
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
@@ -54,6 +73,7 @@ void main() {
       ),
       providers: [ChangeNotifierProvider<AppState>(create: (_) => FakeState())],
     );
+    PathProviderPlatform.instance = _Downloads(downloads.path);
     Future<void> press(String label) async {
       await tester.tap(find.widgetWithText(FilledButton, label));
       for (var turn = 0; turn < 20; turn++) {
