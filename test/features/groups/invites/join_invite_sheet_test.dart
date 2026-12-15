@@ -58,7 +58,7 @@ void main() {
     final invites = FakeInvites();
     final outcomes = await _open(tester, invites);
     expect(find.text('Calc study squad'), findsOneWidget);
-    expect(find.text('Private group · 6 members'), findsOneWidget);
+    expect(find.text('Private group, 6 members'), findsOneWidget);
     expect(find.textContaining('will see your profile'), findsOneWidget);
 
     invites.answer = Completer();

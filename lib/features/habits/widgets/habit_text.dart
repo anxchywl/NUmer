@@ -33,7 +33,7 @@ String habitAmount(AppLocalizations l10n, Habit habit, double amount) {
     final done = habit.type == HabitType.time
         ? habitDuration(l10n, amount)
         : habitNumber(l10n, amount);
-    return '$done · $limit';
+    return '$done, $limit';
   }
   return switch (habit.type) {
     HabitType.yesNo =>

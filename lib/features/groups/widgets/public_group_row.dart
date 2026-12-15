@@ -38,12 +38,9 @@ class PublicGroupRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(group.name, style: context.text.heading),
-                Text(
-                  group.description.isEmpty
-                      ? members
-                      : '$members · ${group.description}',
-                  style: context.text.label,
-                ),
+                Text(members, style: context.text.label),
+                if (group.description.isNotEmpty)
+                  Text(group.description, style: context.text.label),
               ],
             ),
           ),
@@ -74,6 +71,7 @@ class PublicGroupRowSkeleton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               NumerSkeletonLine(context.text.heading, share: 0.55),
+              NumerSkeletonLine(context.text.label, share: 0.3),
               NumerSkeletonLine(context.text.label, share: 0.8),
             ],
           ),

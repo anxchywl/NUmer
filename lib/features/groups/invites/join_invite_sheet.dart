@@ -189,7 +189,7 @@ class _JoinInviteSheetState extends State<JoinInviteSheet> {
         ),
         const SizedBox(height: NumerSpace.xs),
         Text(
-          '$kind · ${l10n.membersCount(group.memberCount)}',
+          '$kind, ${l10n.membersCount(group.memberCount)}',
           textAlign: TextAlign.center,
           style: context.text.label,
         ),

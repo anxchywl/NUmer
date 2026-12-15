@@ -183,7 +183,7 @@ void main() {
         MemoryHabits([limit(1), exact(0), water(3)]),
         size: const Size(320, 844),
       );
-      expect(find.text('1 · at most 2'), findsOneWidget);
+      expect(find.text('1, at most 2'), findsOneWidget);
       expect(find.text('Exactly 5'), findsOneWidget);
       expect(find.text('3 of 8 glasses'), findsOneWidget);
 

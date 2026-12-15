@@ -647,7 +647,7 @@ One scrolling page under the tab header, with add and the calendar as actions.
 - Day strip: 30 days back and ahead, items 52 wide, the chosen day a `primary` pill 46 x 68.
 - Rows: `surfaceContainerLow`, `tile` radius, 80 high and 12 apart, taller with larger text. An
   icon disc in a tint of the habit colour, the name, the amount, and a 36 ring in a 56 target.
-  A limit and an exact goal say so before their number, "1 · at most 2".
+  A limit and an exact goal say so before their number, "1, at most 2".
 - Hold opens the menu under the lifted row. Holding on or moving it edits the list: the rows
   sway (section 2.8), carry a remove badge and open their edit sheet. The header shows add and
   Done; an empty tap, back and Escape leave too. With reduced motion a line replaces the sway.
