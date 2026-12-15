@@ -671,6 +671,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createGroup => 'Создать группу';
 
   @override
+  String get createGroupTitle => 'Создать группу';
+
+  @override
   String get joinGroup => 'Присоедиться';
 
   @override

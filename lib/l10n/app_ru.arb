@@ -235,6 +235,7 @@
   "semester": "Семестр (~{weeks} нед)",
   "hPerWeek": "{hours} ч/нед",
   "createGroup": "Создать группу",
+  "createGroupTitle": "Создать группу",
   "joinGroup": "Присоедиться",
   "groupName": "Название группы",
   "description": "Описание",

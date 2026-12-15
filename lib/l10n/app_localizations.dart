@@ -1312,6 +1312,12 @@ abstract class AppLocalizations {
   /// **'Create group'**
   String get createGroup;
 
+  /// No description provided for @createGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a group'**
+  String get createGroupTitle;
+
   /// No description provided for @joinGroup.
   ///
   /// In en, this message translates to:

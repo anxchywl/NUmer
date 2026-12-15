@@ -302,6 +302,7 @@
     }
   },
   "createGroup": "Create group",
+  "createGroupTitle": "Create a group",
   "joinGroup": "Join group",
   "groupName": "Group name",
   "description": "Description",
