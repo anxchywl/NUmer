@@ -37,6 +37,8 @@ void main() {
   });
 
   tearDownAll(() async {
+    // opens are queued, so this waits for the one a sign-in left running
+    await Storage.configureForUser('last');
     await Storage.closeForSignOut();
     await directory.delete(recursive: true);
   });
