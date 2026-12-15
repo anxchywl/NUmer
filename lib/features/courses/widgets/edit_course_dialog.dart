@@ -195,7 +195,7 @@ Widget _editSwatches({
     spacing: 12,
     runSpacing: 12,
     children: [
-      for (final c in courseColorChoices.take(9))
+      for (final c in courseColorChoices)
         GestureDetector(
           onTap: () => onSwatch(c),
           child: Container(

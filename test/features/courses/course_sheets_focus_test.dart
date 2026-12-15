@@ -42,6 +42,25 @@ void main() {
     expect(find.text('Save'), findsOneWidget);
   });
 
+  testWidgets('edit course offers every course colour', (tester) async {
+    await _open(
+      tester,
+      (context) => showEditCourseDialog(context, course('a', 'Algebra')),
+    );
+
+    for (final color in courseColorChoices) {
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Container &&
+              w.decoration is BoxDecoration &&
+              (w.decoration! as BoxDecoration).color == color,
+        ),
+        findsOneWidget,
+      );
+    }
+  });
+
   testWidgets('edit course keeps the name and its save', (tester) async {
     await _open(
       tester,
