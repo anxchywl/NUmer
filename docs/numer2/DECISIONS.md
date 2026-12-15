@@ -1,7 +1,8 @@
 # NUmer 2.0 decisions
 
-ADR-style log. Evidence lives in `RESEARCH.md`; section numbers below (`R 3.1`) point there.
-Task ids (`P0-05`) point to `PLAN.md`.
+ADR-style log. Marks like `R 3.1` and task ids like `P0-05` come from
+the planning notes of 2.0, which are no longer in the repository; [STATUS.md](STATUS.md) names
+every task.
 
 Each decision carries one status:
 

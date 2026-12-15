@@ -6,8 +6,7 @@ invent one. Stop and ask.
 
 It keeps the look NUmer has today (Material 3 generated from the user's accent colour, the
 system font, flat surfaces) and fixes the scale that today varies from screen to screen.
-Evidence for "today" is in `numer2/RESEARCH.md` section 8; decisions are in
-`numer2/DECISIONS.md` D-20 and D-28 to D-32.
+The decisions behind it are in [DECISIONS.md](numer2/DECISIONS.md), D-20 and D-28 to D-32.
 
 Sections:
 

@@ -2,7 +2,7 @@
 
 Updated 2026-11-28. "Done" means written, independently reviewed, fixed and merged into local
 `main`. Nothing is live for users until it is deployed (functions, rules, module backends) or
-released (app). Task details are in `PLAN.md`; your own steps are in `USER_ACTIONS.md`.
+released (app). Your own steps are in `USER_ACTIONS.md`.
 
 **Total: 87 done, 0 in progress, 7 to do (97 tasks; P4-05, P5-05, P5-03a to P5-03c and P5-07a to P5-07b dropped or deferred). Staging deployed 2026-11-27.**
 
@@ -158,8 +158,7 @@ Four tasks were split when the prompts were written (D-43). O-9 and O-10 are ans
 
 ## Hardening (25 of 25)
 
-Four audits found what a release must not ship with. The tasks and the five owner decisions (answered 2026-11-28) are in
-[`HARDENING.md`](HARDENING.md); they run before the front-end review round.
+Four audits found what a release must not ship with. All 25 tasks and the five owner decisions of 2026-11-28 are done.
 
 ## Releases and deploys (planned, not started)
 

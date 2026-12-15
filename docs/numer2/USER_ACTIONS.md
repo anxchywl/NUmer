@@ -47,7 +47,7 @@ tells you whether P0-08 worked.
 **A-3 done (2026-11-27):** an existing $5 monthly budget with alerts at 50% and 100% covers it.
 
 ### A-3 Set a billing alert
-**Why:** an unmetered callable was open (`RESEARCH.md` 3.2, H3). **Waits:** P0-14 lists it.
+**Why:** an unmetered callable was open. **Waits:** P0-14 lists it.
 1. Google Cloud console, Billing, Budgets and alerts.
 2. Create a budget for project `numer-60744`: 10 USD per month, alerts at 50%, 90%, 100%.
 
@@ -72,7 +72,15 @@ paused behind a coming-soon screen until P5-07.
 **Why:** nothing in the repo exercises Hive, Firebase or the Android toolchain.
 1. `flutter run --release --dart-define=FIREBASE_ANDROID_API_KEY=<key> --dart-define=FIREBASE_IOS_API_KEY=<key>`
    on one Android and one iOS device (a release build without its key refuses to start).
-2. Go through the smoke list at the end of `PLAN.md`.
+2. Go through the smoke list:
+   - Cold start reaches Home.
+   - Start a timer on a course, stop it, see the session in History.
+   - Check a habit; it stays checked after restarting the app.
+   - Open the leaderboard of a group; names and avatars show.
+   - Change the accent colour; the theme follows.
+   - Switch language to RU and KK.
+   - Turn on airplane mode, add a session, turn it off, and see it on a second device.
+   - Sign out and sign in.
 3. Report any step that fails before the next task starts.
 
 ### B-3 Deploy the membership index and profiles, then backfill (P0-05)
@@ -189,7 +197,7 @@ unused project was reused, and an id cannot be renamed.
 
 **Done 2026-11-27:** iOS and Android API keys restricted to the app (bundle ids, package plus app signing, upload and debug SHA-1); the two GitHub secret-scanning alerts closed as won't fix.
 
-**Why:** the security review could not see the console (`RESEARCH.md` 3.3 and 14).
+**Why:** the security review could not see the console.
 1. Authentication, Settings, User actions: turn on "Email enumeration protection".
 2. Authentication, Settings, Password policy: minimum length 8, mode "Require enforcement".
 3. Google Cloud console, APIs and Services, Credentials: for the Android key restrict to the
