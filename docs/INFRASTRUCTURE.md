@@ -122,8 +122,9 @@ Then start the Auth, Firestore and Functions emulators:
 It gets dependencies, regenerates localizations, checks formatting, analysis, ARB parity, copy,
 design, file size and doc paths, runs the Flutter tests with the coverage floor, repeats the
 local day tests under fixed time zones (`scripts/check_time_zones.sh`), builds and unit
-tests the functions, lints the `infra/` scripts and verifies `packages/numer_ui`. What it does
-not run:
+tests the functions, lints the `infra/` scripts and verifies `packages/numer_ui`. Named parts run
+alone, for example `./scripts/verify.sh functions`: `app`, `docs`, `functions`, `infra` and `ui`.
+What it does not run:
 
 | Command | Run it when you change |
 |---------|------------------------|
@@ -147,9 +148,23 @@ The functions unit tests alone:
 
 ### CI
 
-- `.github/workflows/ci.yml` runs on pull requests and pushes to `main`, in four jobs:
-  `flutter` (`verify.sh` and the `numer_ui` checks), `functions-emulator`, `infra` (shellcheck
-  with the host, backup, monitor and deletion drill tests) and `size`.
+- `.github/workflows/ci.yml` runs on pull requests and pushes to `main` and checks only what
+  changed. A change to `scripts/` or the workflows runs everything.
+
+  | Job | Runs when this changed | What it does |
+  |-----|------------------------|--------------|
+  | `docs` | always | file size and doc paths |
+  | `app`, `size` | the app, its native projects, `packages/`, `hosting/` | the app part of `verify.sh`, the download size |
+  | `ui` | `packages/` | the `numer_ui` checks |
+  | `functions` | `functions/`, `firestore/` | unit and emulator tests |
+  | `infra` | `infra/` | shellcheck with the host, backup, monitor and deletion drill tests |
+  | `deploy-staging` | `functions/`, `firestore/` | after a push to `main` with every job green, `scripts/deploy_staging.sh` |
+
+- `deploy-staging` runs only while the repository variable `DEPLOY_ENABLED` is `true`. Its
+  `staging` environment holds `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_SERVICE_ACCOUNT` and
+  `FUNCTIONS_ENV`, the content of the staging env file of the functions. No job deploys production.
+- Every module repository deploys its own backend the same way, from its own `main`, so a change
+  to one module never checks or restarts another.
 - `size` builds an arm64 release APK, debug-signed with a placeholder Firebase config, and
   enforces the [download size budget](PERFORMANCE.md#budgets). It fails until a
   [baseline](PERFORMANCE.md#baseline) is committed.
@@ -225,7 +240,7 @@ The commands in this section are owner commands. The order of the next release i
 
 ## Deploy order
 
-Every deploy is an owner command. Deploy to staging first:
+Every production deploy is an owner command. Staging is deployed by [CI](#ci) or by hand:
 
 ```bash
 ./scripts/deploy_staging.sh

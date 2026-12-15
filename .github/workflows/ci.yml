@@ -1,5 +1,7 @@
 name: ci
 
+# each part is checked only when it changed. a change to the checks themselves
+# runs all of them
 on:
   push:
     branches: [main]
@@ -8,8 +10,57 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
 jobs:
-  flutter:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.filter.outputs.app }}
+      ui: ${{ steps.filter.outputs.ui }}
+      functions: ${{ steps.filter.outputs.functions }}
+      infra: ${{ steps.filter.outputs.infra }}
+      checks: ${{ steps.filter.outputs.checks }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3
+        id: filter
+        with:
+          filters: |
+            app:
+              - 'lib/**'
+              - 'test/**'
+              - 'assets/**'
+              - 'android/**'
+              - 'ios/**'
+              - 'packages/**'
+              - 'hosting/**'
+              - 'firebase.json'
+              - 'pubspec.*'
+              - '*.yaml'
+            ui:
+              - 'packages/**'
+            functions:
+              - 'functions/**'
+              - 'firestore/**'
+              - 'firebase.json'
+            infra:
+              - 'infra/**'
+            checks:
+              - '.github/workflows/**'
+              - 'scripts/**'
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      - run: ./scripts/verify.sh docs
+
+  app:
+    needs: changes
+    if: needs.changes.outputs.app == 'true' || needs.changes.outputs.checks == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
@@ -17,18 +68,25 @@ jobs:
         with:
           channel: stable
           flutter-version: 3.38.5
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+          cache: true
+      - run: ./scripts/verify.sh app
+
+  ui:
+    needs: changes
+    if: needs.changes.outputs.ui == 'true' || needs.changes.outputs.checks == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          node-version: 22
-      - run: ./scripts/verify.sh
-      - run: |
-          flutter pub get
-          dart format --output=none --set-exit-if-changed .
-          flutter analyze
-          flutter test
-        working-directory: packages/numer_ui
+          channel: stable
+          flutter-version: 3.38.5
+          cache: true
+      - run: ./scripts/verify.sh ui
 
   size:
+    needs: changes
+    if: needs.changes.outputs.app == 'true' || needs.changes.outputs.checks == 'true'
     runs-on: ubuntu-latest
     env:
       ORG_GRADLE_PROJECT_numerDebugSigning: 'true'
@@ -66,7 +124,9 @@ jobs:
           JSON
       - run: ./scripts/check_size_budget.sh
 
-  functions-emulator:
+  functions:
+    needs: changes
+    if: needs.changes.outputs.functions == 'true' || needs.changes.outputs.checks == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
@@ -77,9 +137,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - run: cd functions && npm ci && npm run test:emulator
+      - run: ./scripts/verify.sh functions
+      - run: cd functions && npm run test:emulator
 
   infra:
+    needs: changes
+    if: needs.changes.outputs.infra == 'true' || needs.changes.outputs.checks == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
@@ -88,3 +151,41 @@ jobs:
       - run: bash infra/backup/test/run.sh
       - run: bash infra/monitor/test/run.sh
       - run: bash infra/deletion-drill/test/run.sh
+
+  # production has no job here, the owner deploys it by hand
+  deploy-staging:
+    needs: [changes, docs, app, ui, size, functions, infra]
+    # a part skipped because it did not change is fine, a failed one is not
+    if: |
+      always() &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      vars.DEPLOY_ENABLED == 'true' &&
+      needs.changes.outputs.functions == 'true' &&
+      !contains(needs.*.result, 'failure') &&
+      !contains(needs.*.result, 'cancelled')
+    runs-on: ubuntu-latest
+    environment: staging
+    concurrency:
+      group: deploy-staging
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+      - run: cd functions && npm ci
+      # a short-lived sign-in for this repository, no key is stored
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+      - name: Deploy functions, rules and indexes
+        env:
+          FUNCTIONS_ENV: ${{ secrets.FUNCTIONS_ENV }}
+        run: |
+          [ -n "$FUNCTIONS_ENV" ] || { echo "the secret FUNCTIONS_ENV is not set" >&2; exit 1; }
+          printf '%s\n' "$FUNCTIONS_ENV" > functions/.env.lendings-killer
+          PATH="$PWD/functions/node_modules/.bin:$PATH" ./scripts/deploy_staging.sh
