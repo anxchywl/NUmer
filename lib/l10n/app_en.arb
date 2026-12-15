@@ -1805,20 +1805,17 @@
   "moduleRoomsTitle": "Classrooms",
   "moduleRoomsSubtitle": "Where there are no classes now",
   "roomsNow": "No classes now",
-  "roomsAlsoQuiet": "Also without classes",
-  "roomsSoon": "Classes end soon",
-  "roomsAllBusy": "Every room here has a class now",
-  "roomsUntil": "until {time}",
-  "@roomsUntil": {
+  "roomsQuietUntil": "No classes until {time}",
+  "@roomsQuietUntil": {
     "placeholders": {
       "time": {
         "type": "String"
       }
     }
   },
-  "roomsUntilEvening": "until the evening",
-  "roomsFrom": "from {time}",
-  "@roomsFrom": {
+  "roomsQuietLater": "No more classes",
+  "roomsBusyUntil": "Class until {time}",
+  "@roomsBusyUntil": {
     "placeholders": {
       "time": {
         "type": "String"
@@ -1890,17 +1887,11 @@
   "roomsDayAfter": "Next day",
   "roomsLegend": "Filled time has no classes.",
   "roomsQuiet": "No classes",
-  "roomsBusy": "Classes",
-  "roomsPickTime": "Tap a time without classes to book it.",
+  "roomsNoTimeLeft": "No time without classes left",
   "roomsNotOnPortal": "Students cannot book this room on the portal.",
-  "roomsRequest": "Request on the portal",
-  "roomsRequestRoom": "Room",
-  "roomsRequestDate": "Date",
-  "roomsRequestTime": "Time",
-  "roomsRequestNote": "Enter these on the portal, it opens in the browser. Up to 4 hours a day.",
   "roomsOpenPortal": "Open portal",
   "roomsOpenFailed": "Could not open the site. Try again.",
-  "roomsQuietOnly": "No classes, but not for booking",
+  "roomsNotBookable": "not for booking",
   "roomsPortalOnly": "Only the portal shows when these are free",
   "showPassword": "Show password",
   "hidePassword": "Hide password",

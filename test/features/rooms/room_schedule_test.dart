@@ -99,7 +99,7 @@ void main() {
     ]);
   });
 
-  test('the longest quiet room leads, what ends within the hour follows', () {
+  test('bookable and long quiet rooms lead, the busy follow by their end', () {
     final block = BlockNow(
       [
         room('a', [lesson(800, 850)]),
@@ -107,12 +107,16 @@ void main() {
         room('c', [lesson(700, 780)]),
         room('d', [lesson(700, 900)]),
         room('e', [lesson(540, 590)]),
+        room('f', const [], isOnPortal: false),
       ],
       wednesday,
       730,
     );
-    expect([for (final day in block.quiet) day.room.name], ['b', 'e', 'a']);
-    expect([for (final day in block.soon) day.room.name], ['c']);
+    expect(
+      [for (final day in block.quiet) day.room.name],
+      ['b', 'e', 'a', 'f'],
+    );
+    expect([for (final day in block.busy) day.room.name], ['c', 'd']);
   });
 
   test('a booking begins at the next quarter', () {

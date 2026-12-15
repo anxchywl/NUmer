@@ -2921,25 +2921,16 @@ class AppLocalizationsKk extends AppLocalizations {
   String get roomsNow => 'Қазір сабақ жоқ';
 
   @override
-  String get roomsAlsoQuiet => 'Мұнда да сабақ жоқ';
-
-  @override
-  String get roomsSoon => 'Сабақ жақында бітеді';
-
-  @override
-  String get roomsAllBusy => 'Қазір мұнда барлық жерде сабақ';
-
-  @override
-  String roomsUntil(String time) {
-    return '$time дейін';
+  String roomsQuietUntil(String time) {
+    return '$time дейін сабақ жоқ';
   }
 
   @override
-  String get roomsUntilEvening => 'кешке дейін';
+  String get roomsQuietLater => 'Енді сабақ жоқ';
 
   @override
-  String roomsFrom(String time) {
-    return '$time бастап';
+  String roomsBusyUntil(String time) {
+    return '$time дейін сабақ';
   }
 
   @override
@@ -3021,30 +3012,11 @@ class AppLocalizationsKk extends AppLocalizations {
   String get roomsQuiet => 'Сабақ жоқ';
 
   @override
-  String get roomsBusy => 'Сабақ';
-
-  @override
-  String get roomsPickTime => 'Брондау үшін сабақ жоқ уақытты басыңыз.';
+  String get roomsNoTimeLeft => 'Сабақсыз уақыт қалмады';
 
   @override
   String get roomsNotOnPortal =>
       'Бұл аудиторияны студенттер порталда брондай алмайды.';
-
-  @override
-  String get roomsRequest => 'Порталдағы өтінім';
-
-  @override
-  String get roomsRequestRoom => 'Аудитория';
-
-  @override
-  String get roomsRequestDate => 'Күні';
-
-  @override
-  String get roomsRequestTime => 'Уақыты';
-
-  @override
-  String get roomsRequestNote =>
-      'Осыны порталға енгізіңіз, ол браузерде ашылады. Күніне 4 сағаттан артық емес.';
 
   @override
   String get roomsOpenPortal => 'Порталды ашу';
@@ -3053,7 +3025,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get roomsOpenFailed => 'Сайтты ашу мүмкін болмады. Қайталап көріңіз.';
 
   @override
-  String get roomsQuietOnly => 'Сабақ жоқ, бірақ брондалмайды';
+  String get roomsNotBookable => 'брондалмайды';
 
   @override
   String get roomsPortalOnly => 'Бос уақыты тек порталда көрінеді';

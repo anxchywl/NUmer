@@ -6,7 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:numer_app/core/links/open_outside.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 
 import 'block_line.dart';
 import 'room_day.dart';
@@ -105,11 +104,15 @@ class _RoomsScreenState extends State<RoomsScreen> {
         : _now.day,
   );
 
+  bool get _isTrusted =>
+      widget.now().difference(_schedule!.checkedAt) <= _trusted;
+
   void _open(CampusRoom room, DateTime day) => showRoomSheet(
     context,
     room: room,
     day: day,
     now: day == _now.day ? _now.minute : null,
+    isTrusted: _isTrusted,
     open: widget.open,
   );
 
@@ -139,9 +142,6 @@ class _RoomsScreenState extends State<RoomsScreen> {
           )
         else
           ..._content(context, l10n, schedule),
-        SliverPadding(
-          padding: EdgeInsets.only(bottom: tabBarClearance(context)),
-        ),
       ],
     );
   }
@@ -183,6 +183,10 @@ class _RoomsScreenState extends State<RoomsScreen> {
           child: Center(
             child: NumerPending(child: RoomsPlain(l10n.roomsExams)),
           ),
+        )
+      else
+        RoomsFoot(
+          isLibrary ? l10n.roomsLibraryNote : _source(context, l10n, schedule),
         ),
     ];
   }
@@ -210,16 +214,20 @@ class _RoomsScreenState extends State<RoomsScreen> {
     final tracked = shown.where((room) => room.isTracked).toList();
     final untracked = shown.where((room) => !room.isTracked);
     return [
-      if (_day == null)
+      if (_day == null) ...[
+        if (isOff)
+          RoomHeading(_offTitle(context, l10n, schedule))
+        else
+          const SizedBox(height: NumerSpace.md),
         RoomsNow(
-          title: isOff ? _offTitle(context, l10n, schedule) : l10n.roomsNow,
           rooms: tracked,
           day: day,
           minute: _now.minute,
           isDayOff: isOff,
+          isTrusted: _isTrusted,
           onOpen: (room) => _open(room, day),
-        )
-      else ...[
+        ),
+      ] else ...[
         RoomsDayGrid(
           rooms: tracked,
           day: day,
@@ -235,7 +243,6 @@ class _RoomsScreenState extends State<RoomsScreen> {
           trailing: const RoomArrow(),
           onTap: () => _open(room, day),
         ),
-      RoomNote(_source(context, l10n, schedule)),
     ];
   }
 
@@ -256,8 +263,6 @@ class _RoomsScreenState extends State<RoomsScreen> {
     RoomSchedule schedule,
   ) {
     final date = dayText(context, campusTime(schedule.checkedAt).day);
-    return widget.now().difference(schedule.checkedAt) > _trusted
-        ? l10n.roomsSourceOld(date)
-        : l10n.roomsSource(date);
+    return _isTrusted ? l10n.roomsSource(date) : l10n.roomsSourceOld(date);
   }
 }

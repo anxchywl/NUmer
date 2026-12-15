@@ -328,14 +328,16 @@ Shown when switched on for you.
 
 Shown when switched on for you.
 
-- Opens on the block you looked at last and shows where there are no classes now and until when, the
-  longest first. Rooms students can book stand first, the others under their own heading, then the
-  rooms whose class ends within the hour.
+- Opens on the block you looked at last and lists its rooms: first those without a class now
+  and until when, the ones students can book ahead of the others, then those with a class and when it
+  ends. Green text means no class and red a class, and the words say the same. While the timetable is
+  over three days old the text has no colour.
 - All 112 rooms of the booking portal are listed. Those the timetable does not name are listed
   apart, because only the portal knows when they are free.
 - The calendar in the header shows the whole day of a block, and any other day of the term.
-- A tap on a room shows its day. A tap on a time without classes shows what to enter on the
-  university's portal, copies it and opens the portal in the browser. The booking is made there.
+- A tap on a room shows the hours of the day without classes that are left and a link to the
+  university's portal, which opens in the browser. Whether a room is booked shows only there, and the
+  booking is made there.
 - "Library" leads to the study rooms for one person and for a group on the library's site.
 - The times come from the registrar's timetable. The screen says "no classes" and never "free",
   because bookings are not visible. On a day off every room is listed under the date

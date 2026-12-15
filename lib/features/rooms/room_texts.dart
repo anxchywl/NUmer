@@ -11,8 +11,8 @@ String clockText(int minute) =>
 
 String quietText(AppLocalizations l10n, RoomDay room, int minute) =>
     switch (room.quietUntil(minute)) {
-      final until? => l10n.roomsUntil(clockText(until)),
-      null => l10n.roomsUntilEvening,
+      final until? => l10n.roomsQuietUntil(clockText(until)),
+      null => l10n.roomsQuietLater,
     };
 
 String spanText(AppLocalizations l10n, MinuteSpan span) =>

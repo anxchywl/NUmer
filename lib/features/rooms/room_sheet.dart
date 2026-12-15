@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/core/links/open_outside.dart';
@@ -20,6 +18,7 @@ Future<void> showRoomSheet(
   required CampusRoom room,
   required DateTime day,
   required int? now,
+  bool isTrusted = true,
   LinkOpener open = openOutside,
 }) => showNumerCappedSheet<void>(
   context: context,
@@ -27,150 +26,89 @@ Future<void> showRoomSheet(
   useSafeArea: true,
   showDragHandle: true,
   builder: (_) => NumerSheetFrame(
-    child: RoomSheet(room: room, day: day, now: now, open: open),
+    child: RoomSheet(
+      room: room,
+      day: day,
+      now: now,
+      isTrusted: isTrusted,
+      open: open,
+    ),
   ),
 );
 
-class RoomSheet extends StatefulWidget {
+// the hours without classes and the way to the portal, which alone knows bookings
+class RoomSheet extends StatelessWidget {
   const RoomSheet({
     super.key,
     required this.room,
     required this.day,
     required this.now,
+    required this.isTrusted,
     required this.open,
   });
 
   final CampusRoom room;
   final DateTime day;
   final int? now;
+  final bool isTrusted;
   final LinkOpener open;
 
-  @override
-  State<RoomSheet> createState() => _RoomSheetState();
-}
-
-class _RoomSheetState extends State<RoomSheet> {
-  MinuteSpan? _picked;
-
-  void _pick(MinuteSpan? span) => setState(() => _picked = span);
+  List<MinuteSpan> get _quiet => [
+    for (final piece in RoomDay(room, day).pieces)
+      if (piece.isQuiet) bookable(piece.span, now: now),
+  ].where((span) => span.to - span.from >= _shortestBooking).toList();
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final picked = _picked;
-    return NumerSheetStepsScope(
-      onBack: picked == null ? null : () => _pick(null),
-      child: AnimatedSize(
-        duration: NumerMotion.of(context, NumerMotion.slow),
-        curve: NumerMotion.enter,
-        alignment: Alignment.topCenter,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: !widget.room.isTracked
-              ? _request(context, l10n, null)
-              : picked == null
-              ? _day(context, l10n)
-              : _request(context, l10n, picked),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        NumerSheetBar(title: room.name, hasBack: false),
+        Text(
+          placeText(l10n, room),
+          textAlign: TextAlign.center,
+          style: context.text.label,
         ),
-      ),
+        const SizedBox(height: NumerSpace.xl),
+        if (room.isTracked)
+          ..._times(context, l10n, _quiet)
+        else
+          _note(context, l10n.roomsPortalOnly),
+        const SizedBox(height: NumerSpace.xl),
+        if (room.isOnPortal)
+          TextButton(
+            onPressed: () => openSite(context, _portalUrl, open: open),
+            child: Text(l10n.roomsOpenPortal),
+          )
+        else
+          _note(context, l10n.roomsNotOnPortal),
+      ],
     );
   }
 
-  List<Widget> _day(BuildContext context, AppLocalizations l10n) {
-    final room = widget.room;
-    return [
-      NumerSheetBar(title: room.name, hasBack: false),
-      Text(
-        placeText(l10n, room),
-        textAlign: TextAlign.center,
-        style: context.text.label,
-      ),
-      const SizedBox(height: NumerSpace.xl),
-      for (final piece in RoomDay(room, widget.day).pieces)
-        _piece(context, l10n, piece),
-      const SizedBox(height: NumerSpace.lg),
-      Text(
-        room.isOnPortal ? l10n.roomsPickTime : l10n.roomsNotOnPortal,
-        textAlign: TextAlign.center,
-        style: context.text.meta,
-      ),
-    ];
-  }
-
-  Widget _piece(BuildContext context, AppLocalizations l10n, DayPiece piece) {
-    final scheme = Theme.of(context).colorScheme;
-    final free = bookable(piece.span, now: widget.now);
-    final isOver = piece.span.to <= (widget.now ?? 0);
-    final canBook =
-        piece.isQuiet &&
-        widget.room.isOnPortal &&
-        free.to - free.from >= _shortestBooking;
-    final muted = isOver || !piece.isQuiet;
-    return NumerPressable(
-      onTap: canBook ? () => _pick(free) : null,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: Row(
-          spacing: NumerSpace.md,
-          children: [
-            Expanded(
-              child: Text(
-                spanText(l10n, piece.span),
-                style: context.text.item.copyWith(
-                  color: muted ? scheme.onSurfaceVariant : null,
-                ),
-              ),
-            ),
-            Text(
-              piece.isQuiet ? l10n.roomsQuiet : l10n.roomsBusy,
-              style: context.text.itemStrong.copyWith(
-                color: muted ? scheme.onSurfaceVariant : scheme.primary,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // the portal takes no values from a link, so they stay in sight and on the clipboard
-  List<Widget> _request(
+  List<Widget> _times(
     BuildContext context,
     AppLocalizations l10n,
-    MinuteSpan? span,
-  ) {
-    final date = DateFormat('dd.MM.yyyy').format(widget.day);
-    final time = span == null ? null : spanText(l10n, span);
-    return [
-      NumerSheetBar(
-        title: l10n.roomsRequest,
-        hasBack: span != null,
-        onBack: () => _pick(null),
+    List<MinuteSpan> quiet,
+  ) => [
+    if (quiet.isEmpty)
+      _note(context, l10n.roomsNoTimeLeft)
+    else
+      Center(
+        child: RoomState(l10n.roomsQuiet, isQuiet: true, hasColor: isTrusted),
       ),
-      const SizedBox(height: NumerSpace.lg),
-      for (final (title, value) in [
-        (l10n.roomsRequestRoom, widget.room.name),
-        (l10n.roomsRequestDate, date),
-        if (time != null) (l10n.roomsRequestTime, time),
-      ])
-        NumerValueRow(title: title, value: value, onTap: null),
-      const SizedBox(height: NumerSpace.sm),
-      Text(l10n.roomsRequestNote, style: context.text.meta),
-      const SizedBox(height: NumerSpace.xl),
-      FilledButton(
-        onPressed: () => openSite(context, _portalUrl, open: widget.open),
-        child: Text(l10n.roomsOpenPortal),
+    for (final span in quiet)
+      Padding(
+        padding: const EdgeInsets.only(top: NumerSpace.md),
+        child: Text(
+          spanText(l10n, span),
+          textAlign: TextAlign.center,
+          style: context.text.heading,
+        ),
       ),
-      TextButton(
-        onPressed: () =>
-            _copy(l10n, [widget.room.name, date, ?time].join(', ')),
-        child: Text(l10n.groupCopyCode),
-      ),
-    ];
-  }
+  ];
 
-  Future<void> _copy(AppLocalizations l10n, String text) async {
-    await Clipboard.setData(ClipboardData(text: text));
-    if (mounted) showNumerMessage(context, l10n.copiedToClipboard);
-  }
+  Widget _note(BuildContext context, String text) =>
+      Text(text, textAlign: TextAlign.center, style: context.text.meta);
 }

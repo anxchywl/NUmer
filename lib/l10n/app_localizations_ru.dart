@@ -3021,25 +3021,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get roomsNow => 'Сейчас нет пар';
 
   @override
-  String get roomsAlsoQuiet => 'Тоже без пар';
-
-  @override
-  String get roomsSoon => 'Пары скоро закончатся';
-
-  @override
-  String get roomsAllBusy => 'Сейчас здесь везде пары';
-
-  @override
-  String roomsUntil(String time) {
-    return 'до $time';
+  String roomsQuietUntil(String time) {
+    return 'Нет пар до $time';
   }
 
   @override
-  String get roomsUntilEvening => 'до вечера';
+  String get roomsQuietLater => 'Пар больше нет';
 
   @override
-  String roomsFrom(String time) {
-    return 'с $time';
+  String roomsBusyUntil(String time) {
+    return 'Пара до $time';
   }
 
   @override
@@ -3123,30 +3114,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get roomsQuiet => 'Нет пар';
 
   @override
-  String get roomsBusy => 'Пары';
-
-  @override
-  String get roomsPickTime => 'Нажмите на время без пар, чтобы забронировать.';
+  String get roomsNoTimeLeft => 'Времени без пар не осталось';
 
   @override
   String get roomsNotOnPortal =>
       'Студенты не могут забронировать эту аудиторию на портале.';
-
-  @override
-  String get roomsRequest => 'Заявка на портале';
-
-  @override
-  String get roomsRequestRoom => 'Аудитория';
-
-  @override
-  String get roomsRequestDate => 'Дата';
-
-  @override
-  String get roomsRequestTime => 'Время';
-
-  @override
-  String get roomsRequestNote =>
-      'Введите это на портале, он откроется в браузере. Не больше 4 часов в день.';
 
   @override
   String get roomsOpenPortal => 'Открыть портал';
@@ -3155,7 +3127,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get roomsOpenFailed => 'Не удалось открыть сайт. Попробуйте ещё раз.';
 
   @override
-  String get roomsQuietOnly => 'Без пар, но забронировать нельзя';
+  String get roomsNotBookable => 'без брони';
 
   @override
   String get roomsPortalOnly => 'Занятость видна только на портале';

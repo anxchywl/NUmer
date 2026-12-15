@@ -2971,25 +2971,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roomsNow => 'No classes now';
 
   @override
-  String get roomsAlsoQuiet => 'Also without classes';
-
-  @override
-  String get roomsSoon => 'Classes end soon';
-
-  @override
-  String get roomsAllBusy => 'Every room here has a class now';
-
-  @override
-  String roomsUntil(String time) {
-    return 'until $time';
+  String roomsQuietUntil(String time) {
+    return 'No classes until $time';
   }
 
   @override
-  String get roomsUntilEvening => 'until the evening';
+  String get roomsQuietLater => 'No more classes';
 
   @override
-  String roomsFrom(String time) {
-    return 'from $time';
+  String roomsBusyUntil(String time) {
+    return 'Class until $time';
   }
 
   @override
@@ -3073,30 +3064,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roomsQuiet => 'No classes';
 
   @override
-  String get roomsBusy => 'Classes';
-
-  @override
-  String get roomsPickTime => 'Tap a time without classes to book it.';
+  String get roomsNoTimeLeft => 'No time without classes left';
 
   @override
   String get roomsNotOnPortal =>
       'Students cannot book this room on the portal.';
-
-  @override
-  String get roomsRequest => 'Request on the portal';
-
-  @override
-  String get roomsRequestRoom => 'Room';
-
-  @override
-  String get roomsRequestDate => 'Date';
-
-  @override
-  String get roomsRequestTime => 'Time';
-
-  @override
-  String get roomsRequestNote =>
-      'Enter these on the portal, it opens in the browser. Up to 4 hours a day.';
 
   @override
   String get roomsOpenPortal => 'Open portal';
@@ -3105,7 +3077,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roomsOpenFailed => 'Could not open the site. Try again.';
 
   @override
-  String get roomsQuietOnly => 'No classes, but not for booking';
+  String get roomsNotBookable => 'not for booking';
 
   @override
   String get roomsPortalOnly => 'Only the portal shows when these are free';

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/rooms/block_line.dart';
 import 'package:numer_app/features/rooms/room_schedule.dart';
@@ -53,20 +52,32 @@ Future<List<Uri>> _pump(
   return opened;
 }
 
+Set<NumerStatusTone> _tone(WidgetTester tester, String text) => {
+  for (final label in tester.widgetList<NumerStatusLabel>(
+    find.widgetWithText(NumerStatusLabel, text),
+  ))
+    label.tone,
+};
+
 double _top(WidgetTester tester, String text) =>
     tester.getTopLeft(find.text(text)).dy;
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('shows where there are no classes, bookable rooms first', (
+  testWidgets('lists every room in one row, those without classes first', (
     tester,
   ) async {
     await _pump(tester);
-    expect(find.text('until 17:00, 40 seats'), findsOneWidget);
-    expect(find.text('until 14:00'), findsOneWidget);
-    expect(find.text('until the evening'), findsOneWidget);
-    expect(find.text('from 12:50'), findsOneWidget);
+    expect(find.text('No classes until 17:00'), findsOneWidget);
+    expect(find.text('No classes until 14:00'), findsOneWidget);
+    expect(find.text('No more classes'), findsOneWidget);
+    expect(find.text('Class until 12:50'), findsOneWidget);
+    expect(find.text('40 seats, not for booking'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('3.309')).dx,
+      tester.getTopLeft(find.text('3.302')).dx,
+    );
     final order = ['3.309', '3.303', '3.320', '3.302', '3.308'];
     for (var i = 1; i < order.length; i++) {
       expect(
@@ -85,6 +96,37 @@ void main() {
     );
   });
 
+  testWidgets('green and red say what the words say', (tester) async {
+    await _pump(tester);
+    expect(_tone(tester, 'No classes until 17:00'), {NumerStatusTone.positive});
+    expect(_tone(tester, 'Class until 12:50'), {NumerStatusTone.negative});
+    await tester.tap(find.text('3.302'));
+    await tester.pumpAndSettle();
+    expect(_tone(tester, 'No classes'), {NumerStatusTone.positive});
+  });
+
+  testWidgets('an old timetable has no colours', (tester) async {
+    await _pump(
+      tester,
+      source: FakeRooms(schedule(checkedAt: DateTime.utc(2027, 1, 10))),
+    );
+    expect(_tone(tester, 'Class until 12:50'), {NumerStatusTone.neutral});
+    expect(_tone(tester, 'No more classes'), {NumerStatusTone.neutral});
+    await tester.tap(find.text('3.302'));
+    await tester.pumpAndSettle();
+    expect(_tone(tester, 'No classes'), {NumerStatusTone.neutral});
+  });
+
+  testWidgets('a screen reader hears a room with its state', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester);
+    expect(
+      find.bySemanticsLabel(RegExp(r'3\.302[\s\S]*Class until 12:50')),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
+
   testWidgets('remembers the block', (tester) async {
     await _pump(tester);
     await tester.tap(find.text('C3'));
@@ -97,50 +139,37 @@ void main() {
     expect(find.text('1009'), findsOneWidget);
   });
 
-  testWidgets('a room leads to a request on the portal', (tester) async {
-    final copied = <String>[];
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      SystemChannels.platform,
-      (call) async {
-        if (call.method == 'Clipboard.setData') {
-          copied.add((call.arguments as Map)['text'] as String);
-        }
-        return null;
-      },
-    );
+  testWidgets('a room shows its hours left and the portal', (tester) async {
     final opened = await _pump(tester);
     await tester.tap(find.text('3.303'));
     await tester.pumpAndSettle();
-    expect(find.text('14:00 to 14:50'), findsOneWidget);
-
-    await tester.tap(find.text('14:50 to 21:00'));
-    await tester.pumpAndSettle();
+    // now is ten past twelve and a class runs from 14:00 to 14:50
+    expect(find.text('12:15 to 14:00'), findsOneWidget);
     expect(find.text('15:00 to 21:00'), findsOneWidget);
-    expect(find.text('20.01.2027'), findsOneWidget);
-    await tester.tap(find.text('Copy'));
-    await tester.pump();
-    expect(copied, ['3.303, 20.01.2027, 15:00 to 21:00']);
+    expect(find.text('14:00 to 14:50'), findsNothing);
     await tester.tap(find.text('Open portal'));
     await tester.pumpAndSettle();
     expect(opened.single.host, 'my.nu.edu.kz');
-
-    // back leads to the day, not out of the sheet
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(find.text('14:00 to 14:50'), findsOneWidget);
   });
 
-  testWidgets('a room outside the portal cannot be requested', (tester) async {
+  testWidgets('a room outside the portal has no link', (tester) async {
     await _pump(tester);
     await tester.tap(find.text('3.320'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('No classes').last);
-    await tester.pumpAndSettle();
+    expect(find.text('12:15 to 21:00'), findsOneWidget);
     expect(find.text('Open portal'), findsNothing);
     expect(
       find.text('Students cannot book this room on the portal.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('late in the day no time is left', (tester) async {
+    await _pump(tester, now: DateTime.utc(2027, 1, 20, 15, 50));
+    await tester.tap(find.text('3.303'));
+    await tester.pumpAndSettle();
+    expect(find.text('No time without classes left'), findsOneWidget);
+    expect(find.text('Open portal'), findsOneWidget);
   });
 
   testWidgets('a room without a timetable never claims to be quiet', (
@@ -151,7 +180,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Open portal'), findsOneWidget);
     expect(find.text('No classes'), findsNothing);
-    expect(find.text('Time'), findsNothing);
   });
 
   testWidgets('the day view turns to another day', (tester) async {
@@ -189,7 +217,7 @@ void main() {
     for (final name in ['3.302', '3.303', '3.309', '3.320', '3.308']) {
       expect(find.text(name), findsOneWidget);
     }
-    expect(find.text('until the evening'), findsNothing);
+    expect(_tone(tester, 'No classes'), {NumerStatusTone.positive});
     expect(find.byType(NumerPending), findsNothing);
     await tester.tap(find.byTooltip('Whole day'));
     await tester.pumpAndSettle();
@@ -221,11 +249,8 @@ void main() {
     // a wednesday, 3.302 has a class at this time in the term
     await _pump(tester, now: DateTime.utc(2027, 3, 3, 7, 10));
     expect(find.text('No classes until March 9'), findsOneWidget);
-    expect(find.text('Classes end soon'), findsNothing);
+    expect(find.textContaining('Class until'), findsNothing);
     await tester.tap(find.text('3.302'));
-    await tester.pumpAndSettle();
-    expect(find.text('8:00 to 21:00'), findsOneWidget);
-    await tester.tap(find.text('8:00 to 21:00'));
     await tester.pumpAndSettle();
     expect(find.text('12:15 to 21:00'), findsOneWidget);
     expect(find.text('Open portal'), findsOneWidget);
@@ -295,4 +320,22 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('the note stands centred at the bottom of the page', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    await _pump(tester);
+    final source = find.textContaining('From the timetable of');
+    expect(tester.getCenter(source).dx, 180);
+    expect(tester.getBottomLeft(source).dy, greaterThan(1000));
+
+    final library = find.text('Library');
+    await tester.ensureVisible(library);
+    await tester.tap(library);
+    await tester.pumpAndSettle();
+    final note = find.textContaining('The library site shows');
+    expect(tester.getCenter(note).dx, 180);
+    expect(tester.getBottomLeft(note).dy, inInclusiveRange(1200, 1390));
+  });
 }

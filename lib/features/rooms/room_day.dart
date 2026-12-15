@@ -2,7 +2,6 @@ import 'room_schedule.dart';
 
 const roomDayStart = 8 * 60;
 const roomDayEnd = 21 * 60;
-const _soon = 60;
 
 typedef DayPiece = ({MinuteSpan span, bool isQuiet});
 
@@ -56,28 +55,29 @@ class BlockNow {
   BlockNow(Iterable<CampusRoom> rooms, DateTime day, int minute) {
     final days = [for (final room in rooms) RoomDay(room, day)];
     int until(RoomDay room) => room.quietUntil(minute) ?? 24 * 60;
-    // rooms that stay quiet equally long keep the order of their numbers
-    int byTime(int Function(RoomDay) time, RoomDay a, RoomDay b) {
-      final order = time(a).compareTo(time(b));
-      return order != 0 ? order : days.indexOf(a).compareTo(days.indexOf(b));
-    }
+    // equal rooms keep the order of their numbers
+    int byOrder(int order, RoomDay a, RoomDay b) =>
+        order != 0 ? order : days.indexOf(a).compareTo(days.indexOf(b));
 
-    quiet = days.where((room) => room.isQuietAt(minute)).toList()
-      ..sort((a, b) => byTime((room) => -until(room), a, b));
-    soon =
-        days
-            .where(
-              (room) => (room.busyUntil(minute) ?? 24 * 60) <= minute + _soon,
-            )
-            .toList()
-          ..sort((a, b) => byTime((room) => room.busyUntil(minute)!, a, b));
+    quiet = days.where((day) => day.isQuietAt(minute)).toList()
+      ..sort((a, b) {
+        if (a.room.isOnPortal != b.room.isOnPortal) {
+          return a.room.isOnPortal ? -1 : 1;
+        }
+        return byOrder(until(b).compareTo(until(a)), a, b);
+      });
+    busy = days.where((day) => !day.isQuietAt(minute)).toList()
+      ..sort(
+        (a, b) =>
+            byOrder(a.busyUntil(minute)!.compareTo(b.busyUntil(minute)!), a, b),
+      );
   }
 
-  // the longest without classes first
+  // those students can book first, then the longest without classes
   late final List<RoomDay> quiet;
 
-  // a class ends within the hour
-  late final List<RoomDay> soon;
+  // the first to end leads
+  late final List<RoomDay> busy;
 }
 
 // the portal books by quarters, a time that began is over

@@ -3,6 +3,7 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/core/links/open_outside.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 
 const roomsSide = 18.0;
 
@@ -71,6 +72,30 @@ class RoomLine extends StatelessWidget {
   );
 }
 
+// green knows of classes only, a booking stays unseen
+class RoomState extends StatelessWidget {
+  const RoomState(
+    this.text, {
+    super.key,
+    required this.isQuiet,
+    required this.hasColor,
+  });
+
+  final String text;
+  final bool isQuiet;
+  final bool hasColor;
+
+  @override
+  Widget build(BuildContext context) => NumerStatusLabel(
+    text,
+    tone: !hasColor
+        ? NumerStatusTone.neutral
+        : isQuiet
+        ? NumerStatusTone.positive
+        : NumerStatusTone.negative,
+  );
+}
+
 class RoomArrow extends StatelessWidget {
   const RoomArrow({super.key});
 
@@ -113,7 +138,23 @@ class RoomNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(roomsSide, NumerSpace.xl, roomsSide, 0),
-    child: Text(text, style: context.text.meta),
+    child: Text(text, textAlign: TextAlign.center, style: context.text.meta),
+  );
+}
+
+// says where the page has its facts from, at the bottom also under a short list
+class RoomsFoot extends StatelessWidget {
+  const RoomsFoot(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => SliverFillRemaining(
+    hasScrollBody: false,
+    child: Padding(
+      padding: EdgeInsets.only(bottom: tabBarClearance(context)),
+      child: Align(alignment: Alignment.bottomCenter, child: RoomNote(text)),
+    ),
   );
 }
 
@@ -162,7 +203,6 @@ class LibraryRooms extends StatelessWidget {
           trailing: const RoomArrow(),
           onTap: () => openSite(context, _group, open: open),
         ),
-        RoomNote(l10n.roomsLibraryNote),
       ],
     );
   }
