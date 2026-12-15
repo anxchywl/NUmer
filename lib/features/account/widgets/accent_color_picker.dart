@@ -135,7 +135,7 @@ class _AccentColorPickerState extends State<AccentColorPicker> {
                           child: Text(l10n.buttonPreview),
                         ),
                         const SizedBox(width: 12),
-                        _PreviewSwitch(activeColor: widget.currentColor),
+                        const _PreviewSwitch(),
                         const SizedBox(width: 12),
                         Text(
                           l10n.textExample,
@@ -321,8 +321,7 @@ class _AccentColorPickerState extends State<AccentColorPicker> {
 }
 
 class _PreviewSwitch extends StatefulWidget {
-  final Color activeColor;
-  const _PreviewSwitch({required this.activeColor});
+  const _PreviewSwitch();
 
   @override
   State<_PreviewSwitch> createState() => _PreviewSwitchState();
@@ -332,11 +331,6 @@ class _PreviewSwitchState extends State<_PreviewSwitch> {
   bool _value = true;
   @override
   Widget build(BuildContext context) {
-    return Switch(
-      value: _value,
-      onChanged: (v) => setState(() => _value = v),
-      activeTrackColor: widget.activeColor.withValues(alpha: 0.5),
-      activeThumbColor: widget.activeColor,
-    );
+    return Switch(value: _value, onChanged: (v) => setState(() => _value = v));
   }
 }
