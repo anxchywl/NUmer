@@ -241,7 +241,7 @@ it before writing or reading a collection.
 | Access | Collections |
 |--------|-------------|
 | Server only, denied to every client | `mailQueue`, `nudgeLimits`, `joinAttempts`, `groupInvites`, `authCodes`, `authRateLimits`, `authAudit`, `deletedUsers`, `accountEvents`, `announcements`, `feedState`, `roleAudit`, `users/{uid}/aggState` |
-| Written by the server, readable by some clients | `groupIndex`, `publicProfiles`, `config`, `feed`, `roomSchedule` |
+| Written by the server, readable by some clients | `groupIndex`, `publicProfiles`, `config`, `feed`, `roomSchedule`, `classSchedule` |
 | Readable by co-members today | `users/{uid}/sessions`, `users/{uid}/courses` and `users/{uid}/aggregates`; the group member sheet still reads sessions and courses |
 
 Until P1-08 any signed-in user can read `users/{uid}`, including the email. Until P5-04c

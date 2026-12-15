@@ -360,6 +360,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `users/{userId}/habits` | owner | habits; `dk` holds the start and end as days, each with the moment in `sd` or `ed` it belongs to, and counts only while that moment is unchanged |
 | `users/{userId}/habits/{habitId}/history` | owner | habit history |
 | `users/{userId}/habit_categories` | owner | habit categories |
+| `users/{userId}/classPlans` | owner | the classes a student chose, one document per term |
 | `users/{userId}/connections` | owner | connections |
 | `users/{userId}/connectionGroups` | owner | connection groups |
 | `email_index` | no reads; a user writes only the entry for their own address | email to uid, written by older app versions; `functions/scripts/delete_email_index.js` empties it ([C-7](numer2/USER_ACTIONS.md#c-7-adoption-check-reminder-then-rules-stage-2-p1-08)) |
@@ -369,6 +370,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `config` | signed in gets; server writes | `config/app` flags |
 | `feed` | signed in gets; server writes | `feed/current` |
 | `roomSchedule` | signed in gets; server writes | `roomSchedule/current`, the [classroom timetable](#classrooms) |
+| `classSchedule` | signed in gets; server writes | `classSchedule/current`, the [courses and sections](#classrooms) of the terms |
 | `mailQueue` | server only | queued mail |
 | `nudgeLimits` | server only | nudge rate limits |
 | `joinAttempts` | server only | join code attempts, links that did not open and joins per day |
@@ -461,7 +463,7 @@ user, except the three password reset ones.
 | `retractAnnouncement` | callable | `feed` | an editor retracts news | App Check list |
 | `composeFeedScheduled` | every 30 minutes | `feed` | rebuild `feed/current` | `FEED_EVENTS_URL` |
 | `onAnnouncementWrite` | write of an announcement | `feed` | rebuild `feed/current` | `FEED_EVENTS_URL` |
-| `syncRoomsScheduled` | 8:00, 11:00, 14:00, 17:00 and 20:00 Almaty time | `rooms` | rebuild `roomSchedule/current` ([Classrooms](#classrooms)) | none |
+| `syncRoomsScheduled` | 8:00, 11:00, 14:00, 17:00 and 20:00 Almaty time | `rooms` | rebuild `roomSchedule/current` and `classSchedule/current` ([Classrooms](#classrooms)) | none |
 
 The four schedules (`composeFeedScheduled`, `retryAccountEvents`, `sweepDeletedUsers` and
 `syncRoomsScheduled`) create one Cloud Scheduler job each on deploy.
@@ -840,8 +842,9 @@ News is hidden in the app for now, so no client reads the document. `lib/feature
 `syncRoomsScheduled` (`functions/src/rooms/`) reads the registrar's public course schedule, one Excel
 97 file per term, for the first two terms the page lists, with the ten seconds between requests the
 site asks for. It writes `roomSchedule/current`: `data`, a JSON string with the terms, their rooms and
-the hours of their classes, and `checkedAt`. Teachers and course names are not kept. A run without
-changes only moves `checkedAt`. A file with other columns, with fewer than 20 rooms or with under 70 %
+the hours of their classes, and `checkedAt`. From the same files it writes `classSchedule/current` in the
+same form: every course with its sections, their hours, rooms, teachers and how many seats are taken. A
+run without changes only moves `checkedAt`. A file with other columns, with fewer than 20 rooms or with under 70 %
 of the rooms or classes stored before fails the run, and the stored copy stays.
 
 The file knows classes, not bookings: those show only to a signed-in student on the portal, so the
@@ -852,7 +855,7 @@ ever asked for.
 |---|---|---|
 | breaks and exams | once a year, from the registrar's calendar | `functions/src/rooms/calendar.ts` |
 | rooms open to booking | once a term, from the list on the portal | `functions/src/rooms/portal_rooms.ts` |
-| the copy that ships with the app | before a release | `assets/rooms/schedule.json`, written by the command below |
+| the copies that ship with the app | before a release | `assets/rooms/schedule.json` and `assets/schedule/classes.json`, written by the command below |
 
 ```bash
 (cd functions && npm run rooms:snapshot)

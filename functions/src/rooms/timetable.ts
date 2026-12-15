@@ -13,6 +13,7 @@ export type Lesson = [day: number, from: number, to: number, first: string, last
 export type Room = { name: string; block: string; seats: number; portal: boolean; lessons: Lesson[] };
 export type Term = { id: string; from: string; to: string; rooms: Room[] };
 export type Timetable = { madeAt: string; term: Term };
+export type Sheet = { column: Record<string, number>; rows: string[][]; madeAt: string };
 
 function dateOf(cell: string): string | null {
   const [, day, month, year] = /^(\d{1,2})-([A-Z]{3})-(\d{2})$/i.exec(cell) ?? [];
@@ -41,7 +42,7 @@ function placeOf(cell: string): Pick<Room, 'name' | 'block' | 'seats'> | null {
   return { name, block: blockOf(name), seats: Number(seats) };
 }
 
-function lessonsOf(row: string[], column: Record<string, number>): Lesson[] {
+export function lessonsOf(row: string[], column: Record<string, number>): Lesson[] {
   const cell = (name: string) => row[column[name]] ?? '';
   const [from, to] = cell('Time').split('-').map(minutesOf);
   const first = dateOf(cell('Start date'));
@@ -53,7 +54,7 @@ function lessonsOf(row: string[], column: Record<string, number>): Lesson[] {
   });
 }
 
-function mostCommon(values: string[]): string {
+export function mostCommon(values: string[]): string {
   const counts = new Map<string, number>();
   for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
   return [...counts].sort((a, b) => b[1] - a[1])[0][0];
@@ -63,16 +64,24 @@ function compareLessons(a: Lesson, b: Lesson): number {
   return a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || a[3].localeCompare(b[3]) || a[4].localeCompare(b[4]);
 }
 
-// course names, teachers and head counts are left behind here
-export function readTimetable(id: string, rows: string[][]): Timetable {
-  const headerAt = rows.findIndex((row) => wantedColumns.every((name) => row.includes(name)));
+export function sheetOf(rows: string[][], wanted: readonly string[]): Sheet {
+  const headerAt = rows.findIndex((row) => wanted.every((name) => row.includes(name)));
   if (headerAt < 0) throw new Error('timetable has other columns');
-  const column = Object.fromEntries(wantedColumns.map((name) => [name, rows[headerAt].indexOf(name)]));
   const madeAt = rows.slice(0, headerAt).flat().find((cell) => /^\d{4}-\d\d-\d\d \d\d:\d\d/.test(cell));
   if (!madeAt) throw new Error('timetable has no date');
+  return {
+    column: Object.fromEntries(wanted.map((name) => [name, rows[headerAt].indexOf(name)])),
+    rows: rows.slice(headerAt + 1),
+    // the registrar writes the time of astana
+    madeAt: `${madeAt.slice(0, 16).replace(' ', 'T')}:00+05:00`,
+  };
+}
 
+// course names, teachers and head counts are left behind here
+export function readTimetable(id: string, sheet: string[][]): Timetable {
+  const { column, rows, madeAt } = sheetOf(sheet, wantedColumns);
   const rooms = new Map<string, Room>();
-  for (const row of rows.slice(headerAt + 1)) {
+  for (const row of rows) {
     const place = placeOf(row[column.Room] ?? '');
     if (!place) continue;
     const lessons = lessonsOf(row, column);
@@ -93,8 +102,7 @@ export function readTimetable(id: string, rows: string[][]): Timetable {
     if (!rooms.has(name)) rooms.set(name, { name, block: blockOf(name), seats: 0, portal: true, lessons: [] });
   }
   return {
-    // the registrar writes the time of astana
-    madeAt: `${madeAt.slice(0, 16).replace(' ', 'T')}:00+05:00`,
+    madeAt,
     term: {
       id,
       from: mostCommon(all.map((lesson) => lesson[3])),
