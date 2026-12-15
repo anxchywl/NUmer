@@ -115,10 +115,10 @@ class AppLocalizationsKk extends AppLocalizations {
   String get weekStartsOn => 'Апта басталуы';
 
   @override
-  String get displayTotalStudyTime => 'Курс бойынша жалпы оқу уақытын көрсету';
+  String get displayTotalStudyTime => 'Курс бойынша оқу уақыты';
 
   @override
-  String get displayProgressBar => 'Прогресс жолағын көрсету';
+  String get displayProgressBar => 'Прогресс жолағы';
 
   @override
   String get notificationsTitle => 'Хабарландырулар';
@@ -139,8 +139,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get notificationsCampus => 'Кампус еске салулары';
 
   @override
-  String get notificationsCampusHint =>
-      'Брондаулар мен сіз бақылайтын іс-шаралар';
+  String get notificationsCampusHint => 'Брондаулар мен таңдаған іс-шаралар';
 
   @override
   String get quickNotes => 'Жылдам жазбалар';
@@ -149,12 +148,11 @@ class AppLocalizationsKk extends AppLocalizations {
   String get eisenhowerMatrix => 'Эйзенхауэр матрицасы';
 
   @override
-  String get quickNotesDescription =>
-      'Бар жазбалар сақталады, бірақ сессиядан кейін жаңа жазба терезелері көрсетілмейді.';
+  String get quickNotesDescription => 'Әр сессиядан кейін жазба ұсыну';
 
   @override
   String get eisenhowerMatrixDescription =>
-      'Әдеттерді маңыздылығы мен шұғылдығына қарай реттеу үшін Эйзенхауэр матрицасын қолданыңыз.';
+      'Шұғылдық пен маңыздылыққа қарай бөлу';
 
   @override
   String get eisenhowerQuadrant1 => 'Шұғыл және маңызды';
@@ -189,8 +187,7 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String get exportToCalendarSubtitle =>
-      'Сеанстарыңызды күнтізбе оқиғалары ретінде сақтаңыз';
+  String get exportToCalendarSubtitle => 'Сессияларды күнтізбеге сақтау';
 
   @override
   String get allCourses => 'Барлық курстар';
@@ -245,12 +242,36 @@ class AppLocalizationsKk extends AppLocalizations {
   String get deleteAccount => 'Есептік жазбаны жою';
 
   @override
-  String get deleteAccountSubtitle =>
-      'Есептік жазбаны және барлық деректерді біржола жою';
+  String get deleteAccountSubtitle => 'Барлық деректер біржола жойылады';
 
   @override
   String get deleteAccountHoldConfirmDetail =>
-      'Түймені 5 секунд басып тұрсаңыз, есептік жазба мәңгіге жойылады';
+      'Жалғастыру үшін «Жою» түймесін 5 секунд басып тұрыңыз.';
+
+  @override
+  String get studyTimePeriod => 'Кезең';
+
+  @override
+  String get deleteAccountPermanent =>
+      'Бұл әрекет біржола орындалады, оны кері қайтару мүмкін емес.';
+
+  @override
+  String get deleteAccountRemovesIntro => 'Есептік жазбамен бірге жойылады:';
+
+  @override
+  String get deleteAccountRemovesStudy =>
+      'Оқу сессиялары, курстар және әдеттер прогресі';
+
+  @override
+  String get deleteAccountRemovesGroups =>
+      'Топтағы мүшелігіңіз және өзіңіз құрған топтар';
+
+  @override
+  String get deleteAccountRemovesProfile => 'Профиль мен баптаулар';
+
+  @override
+  String get deleteAccountRemovesModules =>
+      'Маркетплейстегі хабарландырулар, фортепиано бөлмесінің брондары және Іс-шаралардағы өтінімдер';
 
   @override
   String get deletingAccount => 'Есептік жазба жойылуда...';
@@ -1239,34 +1260,31 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String get currentDay => 'ағымдағы күн';
+  String get currentDay => 'Бүгін';
 
   @override
-  String get thisWeekShort => 'осы апта';
+  String get thisWeekShort => 'Осы апта';
 
   @override
-  String get thisMonthShort => 'осы ай';
+  String get thisMonthShort => 'Осы ай';
 
   @override
-  String get thisYearShort => 'осы жыл';
+  String get thisYearShort => 'Осы жыл';
 
   @override
-  String get overall => 'жалпы';
+  String get overall => 'Барлық уақыт';
 
   @override
-  String get dayGoalLabel => 'күндік мақсат';
+  String get dayGoalLabel => 'Күндік';
 
   @override
-  String get weekGoalLabel => 'апталық мақсат';
+  String get weekGoalLabel => 'Апталық';
 
   @override
   String get on => 'қосулы';
 
   @override
-  String get off => 'сөндірулі';
-
-  @override
-  String get justSwipeIt => 'Жай ғана сырғытыңыз';
+  String get off => 'Өшірулі';
 
   @override
   String get customPhotosUnavailable =>
