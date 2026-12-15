@@ -133,8 +133,8 @@ about a person, so its screen lives in the app and reads the one document
 | Module | Repository | Package and tag | Host folder | Flag id | Needs a base URL | Account events handler, under its `backend/` |
 |--------|------------|-----------------|-------------|---------|------------------|----------------------------------|
 | GPA | [Gradus](https://github.com/anxchywl/Gradus) | `gradus_feature` `feature-v0.4.0` | `lib/features/gradus/` | `gradus` | no | none, the service holds no data |
-| Events | [EventsBot](https://github.com/anxchywl/EventsBot) | `events_feature` `feature-v0.4.0` | `lib/features/events/` | `events` | yes | `app/web/routers/account_events.py` |
-| Marketplace | [Muto](https://github.com/anxchywl/Muto) | `muto_feature` `feature-v0.4.0` | `lib/features/muto/` | `muto` | yes | `app/api/account_events.py` |
+| Events | [EventsBot](https://github.com/anxchywl/EventsBot) | `events_feature` `feature-v0.4.1` | `lib/features/events/` | `events` | yes | `app/web/routers/account_events.py` |
+| Marketplace | [Muto](https://github.com/anxchywl/Muto) | `muto_feature` `feature-v0.4.1` | `lib/features/muto/` | `muto` | yes | `app/api/account_events.py` |
 | Piano room | [Clavis](https://github.com/anxchywl/Clavis) | `piano_room_feature` `feature-v0.4.0` | `lib/features/clavis/` | `clavis` | yes | `app/api/account_events.py` |
 
 Rules for every module host:
