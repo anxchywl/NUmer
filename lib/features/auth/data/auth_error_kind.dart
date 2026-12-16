@@ -14,6 +14,7 @@ enum AuthErrorKind {
   emailNotVerified,
   verificationCheckFailed,
   dataDownloadFailed,
+  sessionExpired,
 }
 
 AuthErrorKind authErrorKindFor(String code) {

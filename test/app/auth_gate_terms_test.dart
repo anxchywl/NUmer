@@ -77,6 +77,12 @@ class _Auth extends ChangeNotifier implements AuthController {
   bool consumeAccountDeletedMessage() => false;
 
   @override
+  AuthErrorKind? consumeSessionEndedReason() => null;
+
+  @override
+  bool get profileFailed => false;
+
+  @override
   Future<void> signOut() async {
     signOuts++;
     uid = null;

@@ -57,6 +57,11 @@ alone lets it in: the collections follow while that pull still runs, and if it g
 come with the next resume, manual sync or reconnect; without the user document the sign-in fails. Retry on that screen
 restarts the sync, so it checks the network again instead of waiting behind the failed run;
 stopping the old run saves first, which can add up to 5 s.
+No signed-in wait in `lib/app/auth_gate.dart` spins forever (`lib/app/loading_guard.dart`): after
+3 s it refreshes the ID token, and a saved sign-in the token service refuses (expired, revoked,
+deleted or disabled) signs out to the sign-in screen with the reason. A user document listener
+the server refuses, or any wait past 45 s (longer than the bootstrap's 15 s), shows an error with
+Retry, which checks the token, listens again and restarts an unfinished preparation, and Sign out.
 There is no background timer. A sync requested while another is running runs after it. A record
 stays `dirty` until the server acknowledges its write, and a write not acknowledged within 30 s
 fails the sync, so a network that reports online without reaching the server never holds the

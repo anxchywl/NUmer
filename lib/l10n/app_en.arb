@@ -1134,6 +1134,8 @@
   "authEmailNotVerified": "Email not verified yet. Enter the code we sent.",
   "authVerificationCheckFailed": "Could not check verification. Try again.",
   "authDataDownloadFailed": "Could not download your data. Check the connection and try again.",
+  "loadingProfileFailed": "Could not load your profile.",
+  "authSessionExpired": "Your sign-in has expired. Sign in again.",
   "completeProfileTitle": "Complete your profile",
   "completeSetupButton": "Finish setup",
   "nudgeNotificationTitle": "Nudge",
