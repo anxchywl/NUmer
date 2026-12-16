@@ -6,6 +6,8 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
+import 'settings_switch_row.dart';
+
 class SettingsNotificationsSection extends StatelessWidget {
   const SettingsNotificationsSection({super.key, required this.uid});
 
@@ -21,19 +23,19 @@ class SettingsNotificationsSection extends StatelessWidget {
       title: l10n.notificationsTitle,
       child: NumerBlock(
         children: [
-          _switchRow(
+          SettingsSwitchRow(
             title: l10n.notificationsSessions,
             subtitle: l10n.notificationsSessionsHint,
             value: state.sessionNotificationsEnabled,
             onChanged: state.setSessionNotificationsEnabled,
           ),
-          _switchRow(
+          SettingsSwitchRow(
             title: l10n.notificationsGroups,
             subtitle: l10n.notificationsGroupsHint,
             value: state.allowNudges,
             onChanged: state.setAllowNudges,
           ),
-          _switchRow(
+          SettingsSwitchRow(
             title: l10n.notificationsCampus,
             subtitle: l10n.notificationsCampusHint,
             value: campus.isOn(uid),
@@ -43,18 +45,4 @@ class SettingsNotificationsSection extends StatelessWidget {
       ),
     );
   }
-
-  Widget _switchRow({
-    required String title,
-    required String subtitle,
-    required bool value,
-    required ValueChanged<bool> onChanged,
-  }) => MergeSemantics(
-    child: NumerRow(
-      title: title,
-      subtitle: subtitle,
-      trailing: Switch(value: value, onChanged: onChanged),
-      onTap: () => onChanged(!value),
-    ),
-  );
 }

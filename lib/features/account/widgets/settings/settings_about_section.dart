@@ -72,33 +72,9 @@ class _SettingsAboutSectionState extends State<SettingsAboutSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final scheme = Theme.of(context).colorScheme;
-    final divider = Divider(
-      height: 1,
-      thickness: 1,
-      indent: NumerSpace.lg,
-      color: scheme.outlineVariant,
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(l10n.aboutTitle, style: context.text.sectionTitle),
-        const SizedBox(height: NumerSpace.sm),
-        Material(
-          color: scheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(NumerRadius.lg),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
-              for (final (index, row) in _rows(l10n).indexed) ...[
-                if (index > 0) divider,
-                row,
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: NumerSpace.xl),
-      ],
+    return NumerSection(
+      title: l10n.aboutTitle,
+      child: NumerBlock(children: _rows(l10n)),
     );
   }
 }

@@ -199,10 +199,10 @@ Shown when switched on for you.
 
 ### Settings and profile — `account`
 
-- Account card with sign out and sync now.
+- Identity row with sign out and sync now.
 - Profile: avatar, name, major, study goal and contact.
 - Appearance (light, system, dark) and accent colour; language and week start.
-- Home summary and goal progress bar options.
+- Study time period per course and goal progress bar options.
 - Notifications: study sessions, group nudges and campus reminders.
 - Switches: quick notes and the Eisenhower matrix.
 - Calendar export.
