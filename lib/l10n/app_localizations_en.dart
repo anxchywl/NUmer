@@ -277,6 +277,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'Marketplace listings, Piano room bookings and Events requests';
 
   @override
+  String get deleteAccountFinalTitle => 'Final confirmation';
+
+  @override
+  String get deleteAccountTypePrompt => 'To confirm deletion, type:';
+
+  @override
+  String get deleteAccountPhrase => 'I really want to delete my account';
+
+  @override
+  String get deleteAccountPhraseHint => 'Type the phrase above';
+
+  @override
+  String get deleteAccountPhraseMismatch => 'Phrase does not match';
+
+  @override
+  String get deleteAccountForever => 'Delete forever';
+
+  @override
   String get deletingAccount => 'Deleting account...';
 
   @override
@@ -1281,9 +1299,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weekGoalLabel => 'Week goal';
-
-  @override
-  String get on => 'On';
 
   @override
   String get off => 'Off';

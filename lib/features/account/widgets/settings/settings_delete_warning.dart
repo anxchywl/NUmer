@@ -3,7 +3,8 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
 
-import 'settings_delete_confirm.dart';
+import 'settings_delete_phrase_sheet.dart';
+import 'settings_hold_button.dart';
 
 Future<bool> showDeleteWarningSheet(BuildContext context) async {
   final confirmed = await showNumerSheet<bool>(
@@ -56,29 +57,21 @@ class _WarningActions extends StatelessWidget {
   const _WarningActions();
 
   // the hold only opens the second step, which asks for a typed phrase
-  Future<void> _askForPhrase(BuildContext context) async {
-    final typed = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const DeleteAccountTextConfirmDialog(),
-    );
-    if (typed == true && context.mounted) Navigator.pop(context, true);
+  Future<bool> _askForPhrase(BuildContext context) async {
+    final typed = await showDeletePhraseSheet(context);
+    if (typed && context.mounted) Navigator.pop(context, true);
+    return typed;
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final scheme = Theme.of(context).colorScheme;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         HoldToConfirmButton(
           label: l10n.delete,
-          holdDuration: const Duration(seconds: 5),
-          backgroundColor: scheme.errorContainer,
-          fillColor: scheme.error,
-          textColor: scheme.error,
           onConfirmed: () => _askForPhrase(context),
         ),
         const SizedBox(height: NumerSpace.sm),
