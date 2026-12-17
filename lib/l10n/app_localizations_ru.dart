@@ -2368,6 +2368,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authSessionExpired => 'Срок входа истёк. Войдите снова.';
 
   @override
+  String get notificationsAskTitle => 'Включить уведомления?';
+
+  @override
+  String get notificationsAskBody =>
+      'NUmer покажет идущую учебную сессию, бронирования и события, а также напоминания от групп.';
+
+  @override
+  String get notificationsAskConfirm => 'Включить';
+
+  @override
   String get completeProfileTitle => 'Заполните профиль';
 
   @override

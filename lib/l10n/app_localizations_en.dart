@@ -2362,6 +2362,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authSessionExpired => 'Your sign-in has expired. Sign in again.';
 
   @override
+  String get notificationsAskTitle => 'Turn on notifications?';
+
+  @override
+  String get notificationsAskBody =>
+      'NUmer shows the study session you are recording, your bookings and events, and nudges from your groups.';
+
+  @override
+  String get notificationsAskConfirm => 'Turn on';
+
+  @override
   String get completeProfileTitle => 'Complete your profile';
 
   @override
