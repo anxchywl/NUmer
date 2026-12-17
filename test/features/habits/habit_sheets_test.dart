@@ -331,12 +331,14 @@ void main() {
   });
 
   group('calendar', () {
+    // the month before is on screen too and may hold the same number
     Finder today() => find
         .descendant(
           of: find.byType(HabitCalendarSheet),
           matching: find.text('${DateTime.now().day}'),
         )
-        .hitTestable();
+        .hitTestable()
+        .last;
 
     testWidgets('a tap marks a day of the chosen habit', (tester) async {
       final habits = MemoryHabits([make('Read'), make('Gym')]);
