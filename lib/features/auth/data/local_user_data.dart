@@ -15,7 +15,8 @@ bool hasUnsyncedChanges(LocalDatabase db) =>
     db.dirtyHabitHistory().isNotEmpty ||
     db.dirtyHabitCategories().isNotEmpty ||
     db.dirtyCourseGrades().isNotEmpty ||
-    db.dirtySemesters().isNotEmpty;
+    db.dirtySemesters().isNotEmpty ||
+    db.dirtyClassPlans().isNotEmpty;
 
 bool _isSessionPreference(String key) =>
     key.startsWith('timer_planned_') ||

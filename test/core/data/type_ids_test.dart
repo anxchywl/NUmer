@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/core/data/entities/class_plan_entity.dart';
 import 'package:numer_app/core/data/entities/entities.dart';
 import 'package:numer_app/core/data/entities/grade_entities.dart';
 import 'package:numer_app/core/data/entities/habit_category_entity.dart';
@@ -17,5 +18,6 @@ void main() {
     expect(LocalAssignmentAdapter().typeId, 19);
     expect(LocalSemesterAdapter().typeId, 20);
     expect(LocalHabitCategoryAdapter().typeId, 21);
+    expect(LocalClassPlanAdapter().typeId, 22);
   });
 }

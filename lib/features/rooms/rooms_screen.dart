@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:numer_app/core/campus/campus_time.dart';
 import 'package:numer_app/core/links/open_outside.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'block_line.dart';
-import 'room_day.dart';
 import 'room_parts.dart';
 import 'room_schedule.dart';
 import 'room_schedule_source.dart';

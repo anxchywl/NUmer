@@ -4,18 +4,19 @@ import { xlsFile } from '../unit/xls_file';
 
 const now = Date.UTC(2027, 0, 20, 6, 0);
 const target = db.collection('roomSchedule').doc('current');
+const classes = db.collection('classSchedule').doc('current');
 const page = ['826', '825']
   .map((id) => `Course schedules for x <a href="?name=xls_school_schedule_by_term&amp;termid=${id}">`)
   .join('');
 
 function file(count: number, last = '23-APR-27', time = '09:00 AM-09:50 AM'): Buffer {
   const rooms = Array.from({ length: count }, (_, i) => [
-    '11-JAN-27', last, 'M', time, `6.${600 + i} - cap:30`,
+    `MATH ${100 + i}`, '1L', 'Mathematics', '11-JAN-27', last, 'M', time, `6.${600 + i} - cap:30`, 'A Teacher', '28', '30',
   ]);
-  const blank = ['', '', '', ''];
+  const blank = Array(10).fill('');
   return xlsFile([
     ['2027-01-20 11:00:00', ...blank],
-    ['Start date', 'End date', 'Days', 'Time', 'Room'],
+    ['Course Abbr', 'S/T', 'Course Title', 'Start date', 'End date', 'Days', 'Time', 'Room', 'Faculty', 'Enr', 'Cap'],
     ...rooms,
   ]);
 }
@@ -35,6 +36,7 @@ async function stored(): Promise<RoomSchedule> {
 describe('room schedule sync', () => {
   beforeEach(async () => {
     await target.delete();
+    await classes.delete();
   });
 
   it('writes the terms that still run', async () => {
@@ -42,6 +44,17 @@ describe('room schedule sync', () => {
     const schedule = await stored();
     expect(schedule.terms.map((term) => term.id)).toEqual(['826']);
     expect(schedule.periods.length).toBeGreaterThan(0);
+  });
+
+  it('writes the courses beside the rooms', async () => {
+    await syncRooms(db, source(file(30)), now);
+    const { terms } = JSON.parse((await classes.get()).data()?.data);
+    expect(terms).toHaveLength(1);
+    expect(terms[0].courses[0]).toEqual({
+      code: 'MATH 100',
+      title: 'Mathematics',
+      groups: [['L', [['1L', [[1, 540, 590, '6.600']], 'A Teacher', 28, 30]]]],
+    });
   });
 
   it('only moves the time when nothing changed', async () => {

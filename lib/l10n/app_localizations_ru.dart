@@ -3186,4 +3186,175 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get notificationsBlocked => 'Выключены в настройках телефона';
+
+  @override
+  String get moduleScheduleTitle => 'Расписание';
+
+  @override
+  String get moduleScheduleSubtitle => 'Ваши пары по дням и неделям';
+
+  @override
+  String get scheduleWeek => 'Вся неделя';
+
+  @override
+  String get scheduleDay => 'Один день';
+
+  @override
+  String scheduleMinutesLeft(int count) {
+    return 'ещё $count мин';
+  }
+
+  @override
+  String get scheduleNoClasses => 'Нет пар';
+
+  @override
+  String get scheduleExams => 'Экзамены';
+
+  @override
+  String get scheduleNoTerm => 'Расписания пока нет';
+
+  @override
+  String scheduleChooseAgain(String codes) {
+    return 'Выберите заново: $codes';
+  }
+
+  @override
+  String get scheduleNoTime => 'Без времени';
+
+  @override
+  String get scheduleOnline => 'Онлайн';
+
+  @override
+  String scheduleSection(String id) {
+    return 'Секция $id';
+  }
+
+  @override
+  String get classLecture => 'Лекция';
+
+  @override
+  String get classLab => 'Лаба';
+
+  @override
+  String get classSeminar => 'Семинар';
+
+  @override
+  String get classRecitation => 'Практика';
+
+  @override
+  String get classInternship => 'Стажировка';
+
+  @override
+  String get classIndependent => 'Самостоятельно';
+
+  @override
+  String get classTutorial => 'Туториал';
+
+  @override
+  String get classWorkshop => 'Воркшоп';
+
+  @override
+  String get classThesis => 'Диплом';
+
+  @override
+  String classSeatsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count мест',
+      few: '$count места',
+      one: '$count место',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classFull => 'Мест нет';
+
+  @override
+  String get classChange => 'Сменить время';
+
+  @override
+  String get courseSearch => 'Название или код курса';
+
+  @override
+  String get courseSearchNothing => 'Ничего не найдено';
+
+  @override
+  String get courseRemove => 'Убрать курс';
+
+  @override
+  String get courseBefore => 'До него';
+
+  @override
+  String get courseTogether => 'Вместе с ним';
+
+  @override
+  String get courseInstead => 'Нельзя после';
+
+  @override
+  String get coursePriorities => 'Кто записывается первым';
+
+  @override
+  String get courseList => 'Курсы';
+
+  @override
+  String get buildTitle => 'Сборка';
+
+  @override
+  String get buildFewerDays => 'Меньше дней';
+
+  @override
+  String get buildLaterStart => 'Позже начало';
+
+  @override
+  String get buildFewerGaps => 'Меньше окон';
+
+  @override
+  String buildWeekOf(int at, int count) {
+    return '$at из $count';
+  }
+
+  @override
+  String get buildWeekBefore => 'Предыдущая неделя';
+
+  @override
+  String get buildWeekAfter => 'Следующая неделя';
+
+  @override
+  String get buildNoWeek => 'Неделя не складывается';
+
+  @override
+  String buildNoWeekWith(String codes) {
+    return 'Не складывается с $codes';
+  }
+
+  @override
+  String buildFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count пар без мест',
+      few: '$count пары без мест',
+      one: '$count пара без мест',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get buildKeep => 'Закрепить время';
+
+  @override
+  String get buildRelease => 'Открепить';
+
+  @override
+  String get buildSectionBefore => 'Предыдущая секция';
+
+  @override
+  String get buildSectionAfter => 'Следующая секция';
+
+  @override
+  String buildMoveHere(String time) {
+    return 'Перенести на $time';
+  }
 }

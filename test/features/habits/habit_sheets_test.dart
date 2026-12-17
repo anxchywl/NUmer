@@ -338,6 +338,12 @@ void main() {
         )
         .hitTestable();
 
+    // making it visible would turn the page, today is on screen anyway
+    Future<void> tapToday(WidgetTester tester) async {
+      await tester.tap(today());
+      await tester.pumpAndSettle();
+    }
+
     testWidgets('a tap marks a day of the chosen habit', (tester) async {
       final habits = MemoryHabits([make('Read'), make('Gym')]);
       await pumpHabits(tester, habits);
@@ -349,11 +355,11 @@ void main() {
           matching: find.text('Gym'),
         ),
       );
-      await tap(tester, today());
+      await tapToday(tester);
       expect(habits.named('Gym').last7[key()], 1);
       expect(habits.named('Read').last7, isEmpty);
 
-      await tap(tester, today());
+      await tapToday(tester);
       expect(habits.named('Gym').last7[key()] ?? 0, 0);
     });
 
@@ -363,10 +369,10 @@ void main() {
       final habits = MemoryHabits([water()]);
       await pumpHabits(tester, habits);
       await tap(tester, find.byTooltip('Calendar'));
-      await tap(tester, today());
+      await tapToday(tester);
       expect(habits.named('Water').last7[key()], 8);
 
-      await tap(tester, today());
+      await tapToday(tester);
       expect(habits.named('Water').last7[key()], 8);
       expect(find.byType(HabitLoggingSheet), findsOneWidget);
     });
@@ -375,7 +381,7 @@ void main() {
       final habits = MemoryHabits([limit()]);
       await pumpHabits(tester, habits);
       await tap(tester, find.byTooltip('Calendar'));
-      await tap(tester, today());
+      await tapToday(tester);
       expect(habits.logs, isEmpty);
       expect(find.byType(HabitLoggingSheet), findsOneWidget);
     });
@@ -384,7 +390,7 @@ void main() {
       final habits = MemoryHabits([exact(5)]);
       await pumpHabits(tester, habits);
       await tap(tester, find.byTooltip('Calendar'));
-      await tap(tester, today());
+      await tapToday(tester);
       expect(habits.named('Laps').last7, isEmpty);
     });
 

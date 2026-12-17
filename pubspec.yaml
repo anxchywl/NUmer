@@ -90,6 +90,7 @@ flutter:
   assets:
     - assets/sounds/
     - assets/rooms/
+    - assets/schedule/
 
 flutter_launcher_icons:
   android: true

@@ -1,17 +1,23 @@
 // writes the copy of the timetable that ships with the app, run after npm run build
 const fs = require('fs');
 const path = require('path');
-const { readSchedule, registrar } = require('../lib/rooms/sync');
+const { readCampus, registrar } = require('../lib/rooms/sync');
 
-const target = path.join(__dirname, '../../assets/rooms/schedule.json');
+const assets = path.join(__dirname, '../../assets');
 
-async function main() {
-  const schedule = await readSchedule(registrar, Date.now());
-  if (schedule.terms.length === 0) throw new Error('no current or coming term');
+function write(name, schedule) {
+  const target = path.join(assets, name);
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, `${JSON.stringify(schedule)}\n`);
-  const rooms = schedule.terms.map((term) => `${term.id}: ${term.rooms.length}`).join(', ');
-  console.log(`${schedule.madeAt}, rooms by term ${rooms}`);
+}
+
+async function main() {
+  const { rooms, classes } = await readCampus(registrar, Date.now());
+  if (rooms.terms.length === 0) throw new Error('no current or coming term');
+  write('rooms/schedule.json', rooms);
+  write('schedule/classes.json', classes);
+  const counts = classes.terms.map(({ id, courses }) => `${id}: ${courses.length}`).join(', ');
+  console.log(`${classes.madeAt}, courses by term ${counts}`);
 }
 
 main().catch((error) => {

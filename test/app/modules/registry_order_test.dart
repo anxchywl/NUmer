@@ -8,6 +8,7 @@ void main() {
       'muto',
       'clavis',
       'rooms',
+      'schedule',
     ]);
   });
 }

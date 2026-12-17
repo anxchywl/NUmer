@@ -10,6 +10,7 @@ import 'package:numer_app/core/data/storage/active_session_write.dart';
 import 'package:numer_app/core/data/sync/bootstrap_pull.dart';
 import 'package:numer_app/core/data/sync/device_claim.dart';
 import 'package:numer_app/core/data/entities/entities.dart';
+import 'package:numer_app/core/data/sync/class_plan_sync.dart';
 import 'package:numer_app/core/data/sync/habit_push.dart';
 import 'package:numer_app/core/data/sync/habit_sync.dart';
 import 'package:numer_app/core/data/storage/local_database.dart';
@@ -373,34 +374,31 @@ class SyncService extends ChangeNotifier {
       final dirtyCourses = _db.dirtyCourses();
       await pushChunk(dirtyCourses, _setter(uid, 'courses', courseToRemote));
 
-      if (stale()) return;
       final dirtySessions = _db.dirtySessions();
       await pushChunk(dirtySessions, _setter(uid, 'sessions', sessionToRemote));
 
-      if (stale()) return;
       // a server delete would leave other devices with the goal, so it stays as deleted
       final dirtyGoals = _db.dirtyGoals();
       await pushChunk(dirtyGoals, _setter(uid, 'goals', goalToRemote));
 
-      if (stale()) return;
       final dirtyGrades = _db.dirtyCourseGrades();
       await pushChunk(
         dirtyGrades,
         _setter(uid, 'courseGrades', courseGradeToRemote),
       );
 
-      if (stale()) return;
-      final dirtySemesters = _db.dirtySemesters();
-      await pushChunk(
-        dirtySemesters,
-        _setter(uid, 'semesters', semesterToRemote),
-      );
+      final semesters = _db.dirtySemesters();
+      await pushChunk(semesters, _setter(uid, 'semesters', semesterToRemote));
+
+      final plans = _db.dirtyClassPlans();
+      await pushChunk(plans, _setter(uid, 'classPlans', classPlanToRemote));
 
       if (stale()) return;
       await Future.wait([
         for (final c in dirtyCourses) c.save(),
         for (final g in dirtyGrades) g.save(),
-        for (final s in dirtySemesters) s.save(),
+        for (final s in semesters) s.save(),
+        for (final p in plans) p.save(),
         // a deletion still waiting for the server stays as a dirty tombstone
         for (final s in dirtySessions)
           s.deleted && !s.dirty ? s.delete() : s.save(),
@@ -468,8 +466,7 @@ class SyncService extends ChangeNotifier {
     final uid = _uid;
     if (uid == null) return 0;
     final generation = _generation;
-    var readCount = 0;
-    readCount += await _pullUser(generation, full: full);
+    var readCount = await _pullUser(generation, full: full);
     // whatever is named comes first: courses and semesters, then grades, sessions and goals
     final pulls = [
       ('courses', _coursesStateKey, 250, applyRemoteCourse),
@@ -479,6 +476,7 @@ class SyncService extends ChangeNotifier {
       ('goals', _goalsStateKey, 200, applyRemoteGoal),
       ('habits', 'habits', 200, applyRemoteHabit),
       ('habit_categories', 'habit_categories', 200, applyRemoteHabitCategory),
+      ('classPlans', 'class_plans', 50, applyRemoteClassPlan),
     ];
     for (final (collection, stateKey, limit, apply) in pulls) {
       readCount += await pullCollection(

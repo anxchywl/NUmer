@@ -1923,5 +1923,111 @@
   "pomodoroWorkNow": "Break is over",
   "pomodoroDone": "Pomodoro finished",
   "languageSystem": "System",
-  "notificationsBlocked": "Off in the phone's settings"
+  "notificationsBlocked": "Off in the phone's settings",
+  "moduleScheduleTitle": "Schedule",
+  "moduleScheduleSubtitle": "Your classes by day and week",
+  "scheduleWeek": "Whole week",
+  "scheduleDay": "One day",
+  "scheduleMinutesLeft": "{count} min left",
+  "@scheduleMinutesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleNoClasses": "No classes",
+  "scheduleExams": "Exams",
+  "scheduleNoTerm": "No timetable yet",
+  "scheduleChooseAgain": "Choose again: {codes}",
+  "@scheduleChooseAgain": {
+    "placeholders": {
+      "codes": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleNoTime": "No fixed time",
+  "scheduleOnline": "Online",
+  "scheduleSection": "Section {id}",
+  "@scheduleSection": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "classLecture": "Lecture",
+  "classLab": "Lab",
+  "classSeminar": "Seminar",
+  "classRecitation": "Recitation",
+  "classInternship": "Internship",
+  "classIndependent": "Independent study",
+  "classTutorial": "Tutorial",
+  "classWorkshop": "Workshop",
+  "classThesis": "Thesis",
+  "classSeatsLeft": "{count, plural, one{{count} seat left} other{{count} seats left}}",
+  "@classSeatsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "classFull": "Full",
+  "classChange": "Change the time",
+  "courseSearch": "Course name or code",
+  "courseSearchNothing": "Nothing found",
+  "courseRemove": "Remove the course",
+  "courseBefore": "Before it",
+  "courseTogether": "Together with it",
+  "courseInstead": "Not after",
+  "coursePriorities": "Who registers first",
+  "courseList": "Courses",
+  "buildTitle": "Build",
+  "buildFewerDays": "Fewer days",
+  "buildLaterStart": "Later start",
+  "buildFewerGaps": "Fewer gaps",
+  "buildWeekOf": "{at} of {count}",
+  "@buildWeekOf": {
+    "placeholders": {
+      "at": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "buildWeekBefore": "Week before",
+  "buildWeekAfter": "Next week",
+  "buildNoWeek": "No week fits",
+  "buildNoWeekWith": "No week fits with {codes}",
+  "@buildNoWeekWith": {
+    "placeholders": {
+      "codes": {
+        "type": "String"
+      }
+    }
+  },
+  "buildFull": "{count, plural, one{{count} full class} other{{count} full classes}}",
+  "@buildFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "buildKeep": "Keep this time",
+  "buildRelease": "Let it move",
+  "buildSectionBefore": "Section before",
+  "buildSectionAfter": "Next section",
+  "buildMoveHere": "Move to {time}",
+  "@buildMoveHere": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

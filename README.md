@@ -27,6 +27,7 @@ switched on remotely. The stores may still carry an older version than the code 
 | [Marketplace](https://github.com/anxchywl/Muto) | Students sell, swap or give away items | behind a flag |
 | [Piano room](https://github.com/anxchywl/Clavis) | Book and release practice room slots | behind a flag |
 | Classrooms | See which rooms have no classes now and go on to book one | behind a flag |
+| Schedule | Your classes by day and week, and a builder that puts a week together | behind a flag |
 
 ## Documentation
 
@@ -58,7 +59,7 @@ scripts/    checks, measurements and environment scripts
 test/       Flutter tests
 env/        example environment defines
 docs/       product, architecture, design and infrastructure
-assets/     app icon, sounds and the classrooms timetable
+assets/     app icon, sounds and the timetables
 android/    Android project
 ios/        iOS project and the Live Activity extension
 macos/      macOS project
