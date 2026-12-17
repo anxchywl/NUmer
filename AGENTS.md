@@ -54,7 +54,7 @@ scripts/                 # checks, measurements and environment scripts
   `auth_gate.dart`, `routes.dart`, `shell/` (tabs, navigation bars, notification routing),
   `modules/` (registry, `openModule`), `launch/` (the picture above both loaders,
   [design](docs/DESIGN.md#73-launch)) and `app_state.dart`.
-- `lib/core/`: `config/` (remote flags, minimum build, About links), `data/` (`entities/`, `storage/` on Hive and `sync/` with Firestore),
+- `lib/core/`: `campus/` (the campus clock and days), `config/` (remote flags, minimum build, About links), `data/` (`entities/`, `storage/` on Hive and `sync/` with Firestore),
   `feedback/` (sounds and vibration of a touch), `identity/` (ID tokens, `ModuleSession`), `links/` (invite links, the one waiting to open and `openOutside`),
   `modules/` (`ModuleDescriptor`), `navigation/` (which tabs stand in the bar),
   `notifications/`, `observability/` (crash reporting), `upcoming/` (items modules put on
@@ -80,7 +80,7 @@ scripts/                 # checks, measurements and environment scripts
 | Tab roots | `home`, `habits`, `study`, `groups`, `campus` |
 | Domains | `auth`, `terms`, `account` (also `ShellHeader`, whose avatar opens Settings), `courses`, `sessions`, `stats`, `history` |
 | Module hosts | `gradus`, `events`, `muto`, `clavis` |
-| Module without a package | `rooms` |
+| Modules without a package | `rooms`, `schedule` |
 | Placeholder | `ai_analysis` (paused, coming-soon screen without an entry point) |
 | Hidden | `connections` (built, not shown, see the marker in `lib/app/shell/shell_tabs.dart`), `news` (built, not shown: it needs a `FeedRepository` in `bootstrap.dart` and an entry point) |
 
@@ -126,9 +126,10 @@ A module is a row on the Study root or a panel on the Campus root that opens a p
 is on Study and Home and its assignments are in the course sheet, so it has a flag but no
 `ModuleDescriptor`, and NUmer uses only the grade scale and the syllabus importer of its package.
 The UI of a module is a package from its own repository, pinned by tag in `pubspec.yaml`. Classrooms
-(`lib/features/rooms/`, flag `rooms`) is the exception: it has no backend of its own and holds nothing
-about a person, so its screen lives in the app and reads the one document
-[the timetable function](docs/INFRASTRUCTURE.md#classrooms) writes.
+(`lib/features/rooms/`, flag `rooms`) and Schedule (`lib/features/schedule/`, flag `schedule`) are the
+exceptions: they have no backend of their own, so their screens live in the app and each reads one
+document [the timetable function](docs/INFRASTRUCTURE.md#classrooms) writes. The classes a student
+chose are theirs, stored in Hive and synced like a course. Schedule never touches the courses of Study.
 
 | Module | Repository | Package and tag | Host folder | Flag id | Needs a base URL | Account events handler, under its `backend/` |
 |--------|------------|-----------------|-------------|---------|------------------|----------------------------------|
@@ -203,6 +204,7 @@ Rules for every module host:
 |--------|---------|
 | GPA | works offline on NUmer's course, grade and semester records; only syllabus import needs a backend |
 | Classrooms | works offline on the last timetable, a copy ships with the app; booking opens the university's sites |
+| Schedule | works offline on the last timetable, a copy ships with the app; the chosen classes sync |
 | Events, Marketplace, Piano room | online only |
 
 ## State and data models
@@ -215,7 +217,7 @@ Rules for every module host:
   mapping if it syncs) and stays compatible with stored data.
 - Hive adapters are hand-written and positional. There is no `build_runner`, and
   `hive_generator` is not a dependency. Never renumber a `typeId` or reorder writes. A new
-  field is an appended write and a guarded read. A new type takes the next free id, **22**,
+  field is an appended write and a guarded read. A new type takes the next free id, **23**,
   and a line in `test/core/data/type_ids_test.dart`.
 
 | typeId | Class | File under `lib/core/data/entities/` |
@@ -232,6 +234,7 @@ Rules for every module host:
 | 19 | `LocalAssignment` (embedded in `LocalCourseGrade`) | `grade_entities.dart` |
 | 20 | `LocalSemester` | `grade_entities.dart` |
 | 21 | `LocalHabitCategory` | `habit_category_entity.dart` |
+| 22 | `LocalClassPlan` | `class_plan_entity.dart` |
 
 ## Backend and rules
 

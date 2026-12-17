@@ -22,7 +22,7 @@ the server deploys that go with it ([status](numer2/STATUS.md),
   still opens a tab that is not in the bar.
 - **Settings** is not a tab. It opens from the user's avatar in the header of every tab.
 - A **module** is a row on Study or a panel on Campus that opens a screen above the tab bar. Events,
-  Marketplace, Piano room and Classrooms can also be chosen as tabs in the settings; until then they are hidden there. GPA is part of Study and of every course. It is shown
+  Marketplace, Piano room, Classrooms and Schedule can also be chosen as tabs in the settings; until then they are hidden there. GPA is part of Study and of every course. It is shown
   when switched on for you; a module that needs a server also stays hidden until its address
   is configured. None loads before it is opened.
 - Screens opened from a tab cover the tab bar. All of them close when the account changes.
@@ -344,6 +344,28 @@ Shown when switched on for you.
   classes begin again, and during exams, when the timetable does not tell which rooms are taken, the
   screen says so.
 
+### Schedule — `schedule`
+
+Shown when switched on for you. It has nothing to do with the courses in Study.
+
+- Opens on today: the classes in order with their rooms, and how many minutes are left of the one
+  that is on. A swipe turns the day.
+- The calendar in the header shows the whole week. A tap on a day opens it.
+- Before the term it opens on the first day of classes. A break has no classes, and during exams the
+  screen says so, because the timetable does not hold their dates.
+- A tap on a class shows its time, room, section and teacher, what the course asks for and who
+  registers first.
+- The pencil opens the builder. You find courses in the university's timetable, by code or title,
+  and the app puts together up to 24 weeks without overlaps. Weeks where every class has seats come
+  first. "Fewer days", "Later start" and "Fewer gaps" change the order.
+- A tap on a class in the builder shows its other times right on the week. A tap on one moves the
+  class there and holds it, and the lock lets it go again.
+- Classes without seats are marked, never hidden. Seats are as old as the timetable.
+- If courses cannot fit together, the builder names the pair that overlaps. Nothing is saved until
+  the check is tapped.
+- A chosen section that left the timetable is named with "Choose again".
+- NUmer registers nobody: that happens on the registrar's site.
+
 ## Settings
 
 ### Settings and profile — `account`
@@ -452,6 +474,7 @@ for up to 72 hours. A disabled account changes nothing in the modules.
 | Events | saved data, events you go to and their reminders | current data, submitting, moderation, Telegram link | "Offline. Showing saved data." or a connection error |
 | Marketplace | listing drafts and recent searches stay on the device | browsing, publishing, contacts, reports | a connection error |
 | Classrooms | everything, on the last timetable | a newer timetable, booking on the university's sites | the date of the timetable, with a warning when it is over three days old |
+| Schedule | everything, on the last timetable; the chosen classes sync later | newer times, rooms and seats | the last timetable |
 | Piano room | Upcoming rows and reminders for bookings already made | schedule, booking, release | an offline message; availability is not shown as verified |
 | Settings | profile and preferences, saved locally and synced later | privacy policy page | local data |
 | Terms of use | accepting | the linked pages | the same screen |

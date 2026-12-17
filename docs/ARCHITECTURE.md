@@ -42,7 +42,7 @@ graph TD
 |------|-------|--------------|
 | App | `lib/` | the Flutter app for iOS, Android and macOS |
 | Design system | `packages/numer_ui/` | tokens and components, used by the app and by every module |
-| Cloud Functions | `functions/` | accounts, groups, aggregates, nudges, mail and the classrooms timetable |
+| Cloud Functions | `functions/` | accounts, groups, aggregates, nudges, mail and the timetable of classrooms and classes |
 | Access rules | `firestore/` | who may read and write each collection |
 | Token verifier | `backend/numer_identity/` | the library module backends check NUmer accounts with |
 | Modules | their own repositories | GPA, Events, Marketplace and Piano room, added as packages |
@@ -215,7 +215,7 @@ outlives its account writes nothing to the next one.
 ### Collections and deletions
 
 `SyncService` syncs the user document and the `courses`, `courseGrades`, `semesters`, `sessions`,
-`goals`, `habits` (with `history`) and `habit_categories` subcollections. A removed course, grade,
+`goals`, `habits` (with `history`), `habit_categories` and `classPlans` subcollections. A removed course, grade,
 semester, goal, habit or habit category stays remote as `deleted: true`, so other devices see the
 removal and do not write the record back. A removed session is pushed as `uid`, `deleted: true`
 and `updatedAt` only, a merge that deletes every other session field, because co-members can read

@@ -856,12 +856,14 @@ ever asked for.
 | breaks and exams | once a year, from the registrar's calendar | `functions/src/rooms/calendar.ts` |
 | rooms open to booking | once a term, from the list on the portal | `functions/src/rooms/portal_rooms.ts` |
 | the copies that ship with the app | before a release | `assets/rooms/schedule.json` and `assets/schedule/classes.json`, written by the command below |
+| requirements and priorities | when the registrar puts out the list of a term | `assets/schedule/requirements.json`, written by `functions/scripts/requirements_snapshot.js`, which needs `pdftotext` |
 
 ```bash
 (cd functions && npm run rooms:snapshot)
+(cd functions && node scripts/requirements_snapshot.js)
 ```
 
-The app (`lib/features/rooms/`) shows the newest of the shipped copy, the Firestore cache and the
+The app (`lib/features/rooms/` and `lib/features/schedule/`) shows the newest of the shipped copy, the Firestore cache and the
 server, asks again every hour while it is open, and counts in campus time (UTC+5) whatever the
 phone's zone.
 
@@ -880,11 +882,11 @@ A module is visible when `enabled`, the app build is at least `minBuild`, and th
 `allow` or its stable hash modulo 100 is below `rollout`. A missing document or field turns
 modules off, and a module entry with a field of the wrong type is ignored. A build below
 `minSupportedBuild` shows only the update-required screen. This binds only versions that contain
-the check. The gated features are the `gradus`, `clavis`, `events`, `muto` and `rooms` modules.
+the check. The gated features are the `gradus`, `clavis`, `events`, `muto`, `rooms` and `schedule` modules.
 
 `baseUrl` is optional, the `https` address of a module backend. Any other value counts as absent
 and the entry is kept; so does an address with user info, a query or a fragment. `gradus` without
-one works and offers no syllabus import, and `rooms` needs none. `clavis`, `events` and `muto` stay hidden without one.
+one works and offers no syllabus import, and `rooms` and `schedule` need none. `clavis`, `events` and `muto` stay hidden without one.
 Staging and production each set their own.
 
 Open a flag in steps: `allow` with the owner's uid, then `rollout` 10, 50 and 100. A module that
