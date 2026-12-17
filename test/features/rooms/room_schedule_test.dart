@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/core/campus/campus_time.dart';
 import 'package:numer_app/features/rooms/room_day.dart';
 import 'package:numer_app/features/rooms/room_schedule.dart';
 
