@@ -4,6 +4,7 @@ import 'package:numer_app/features/clavis/clavis.dart';
 import 'package:numer_app/features/events/events.dart';
 import 'package:numer_app/features/muto/muto.dart';
 import 'package:numer_app/features/rooms/rooms.dart';
+import 'package:numer_app/features/schedule/schedule.dart';
 
 // order is the row order of the study and campus roots
 const List<ModuleDescriptor> moduleRegistry = [
@@ -11,6 +12,7 @@ const List<ModuleDescriptor> moduleRegistry = [
   mutoModule,
   clavisModule,
   roomsModule,
+  scheduleModule,
 ];
 
 List<ModuleDescriptor> visibleModules(

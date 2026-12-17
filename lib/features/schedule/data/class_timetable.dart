@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 const onlineRoom = 'online';
+const _examSeason = Duration(days: 28);
 
 // one hour of a week, on its weekday between its first and last date
 @immutable
@@ -229,8 +230,15 @@ class ClassTimetable {
   // those that go on or are still to come
   List<ClassTerm> openTerms(DateTime day) => [
     for (final term in terms)
-      if (!term.to.isBefore(day)) term,
+      if (!lastDayOf(term).isBefore(day)) term,
   ];
+
+  // the exams after the classes belong to the term
+  DateTime lastDayOf(ClassTerm term) => periods
+      .where((period) => period.isExams && period.from.isAfter(term.to))
+      .map((period) => period.to)
+      .where((day) => day.difference(term.to) < _examSeason)
+      .fold(term.to, (last, day) => day.isAfter(last) ? day : last);
 
   ClassDayKind kindOf(ClassTerm term, DateTime day) {
     for (final period in periods) {

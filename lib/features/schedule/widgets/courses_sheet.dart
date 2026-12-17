@@ -1,0 +1,234 @@
+import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
+
+import 'package:numer_app/l10n/app_localizations.dart';
+
+import '../build/week_builder.dart';
+import '../data/class_timetable.dart';
+import '../data/course_rules.dart';
+import 'class_colors.dart';
+import 'course_facts.dart';
+
+const _maxFound = 30;
+
+Future<void> showCoursesSheet(
+  BuildContext context, {
+  required WeekBuilder builder,
+  required CourseRulebook rules,
+}) => showNumerFormSheet<void>(
+  context,
+  builder: (_) => CoursesSheet(builder: builder, rules: rules),
+);
+
+// finds courses of the term and puts them into the week
+class CoursesSheet extends StatefulWidget {
+  const CoursesSheet({super.key, required this.builder, required this.rules});
+
+  final WeekBuilder builder;
+  final CourseRulebook rules;
+
+  @override
+  State<CoursesSheet> createState() => _CoursesSheetState();
+}
+
+class _CoursesSheetState extends State<CoursesSheet> {
+  final _field = TextEditingController();
+  final _focus = NumerSheetFocusMode();
+  ClassCourse? _open;
+
+  @override
+  void dispose() {
+    _field.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _show(ClassCourse? course) {
+    _focus.release();
+    setState(() => _open = course);
+  }
+
+  void _add(ClassCourse course) {
+    NumerFeedback.play(NumerTouch.done);
+    widget.builder.add(course);
+    _field.clear();
+    _show(null);
+  }
+
+  void _remove(ClassCourse course) {
+    widget.builder.remove(course.code);
+    _show(null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final open = _open;
+    return NumerSheetStepsScope(
+      onBack: open == null ? null : () => _show(null),
+      child: NumerStepMorph(
+        child: NumerSheetFrame(
+          key: ValueKey(open?.code),
+          child: open == null ? _list(context) : _course(context, open),
+        ),
+      ),
+    );
+  }
+
+  Widget _list(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return NumerFocusForm(
+      focus: _focus,
+      doneLabel: l10n.focusDone,
+      bar: Padding(
+        padding: const EdgeInsets.only(bottom: NumerSpace.md),
+        child: NumerSheetBar(title: l10n.courseList, hasBack: false),
+      ),
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _field,
+            focusNode: _focus.nodeFor('search'),
+            autocorrect: false,
+            style: context.text.heading.copyWith(fontWeight: FontWeight.w400),
+            textInputAction: TextInputAction.search,
+            onEditingComplete: _focus.release,
+            decoration: numerFieldDecoration(
+              context,
+              hint: l10n.courseSearch,
+              icon: Icons.search,
+              isOnSheet: true,
+            ),
+          ),
+          const SizedBox(height: NumerSpace.sm),
+          // answers while typing, without them there is nothing to type for
+          ListenableBuilder(
+            listenable: Listenable.merge([_field, widget.builder]),
+            builder: (context, _) => _found(context, l10n),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _found(BuildContext context, AppLocalizations l10n) {
+    final hasQuery = _field.text.trim().isNotEmpty;
+    final courses = hasQuery
+        ? widget.builder.term.search(_field.text)
+        : [for (final built in widget.builder.courses) built.course];
+    if (courses.isEmpty && hasQuery) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: NumerSpace.xxl),
+        child: Text(
+          l10n.courseSearchNothing,
+          textAlign: TextAlign.center,
+          style: context.text.heading,
+        ),
+      );
+    }
+    return Column(
+      children: [
+        for (final course in courses.take(_maxFound))
+          _CourseRow(
+            key: ValueKey(course.code),
+            course: course,
+            color: _colorOf(course),
+            onTap: () => _show(course),
+          ),
+      ],
+    );
+  }
+
+  int? _colorOf(ClassCourse course) => widget.builder.courses
+      .where((built) => built.course.code == course.code)
+      .firstOrNull
+      ?.color;
+
+  Widget _course(BuildContext context, ClassCourse course) {
+    final l10n = AppLocalizations.of(context)!;
+    final isAdded = widget.builder.has(course.code);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        NumerSheetBar(
+          title: course.code,
+          onBack: () => _show(null),
+          actions: [
+            if (isAdded)
+              NumerSheetBarAction(
+                icon: Icons.delete_outline,
+                tooltip: l10n.courseRemove,
+                isDestructive: true,
+                onPressed: () => _remove(course),
+              )
+            else
+              NumerSheetBarAction(
+                icon: Icons.check_rounded,
+                tooltip: l10n.add,
+                onPressed: () => _add(course),
+              ),
+          ],
+        ),
+        Text(
+          course.title,
+          textAlign: TextAlign.center,
+          style: context.text.label,
+        ),
+        const SizedBox(height: NumerSpace.lg),
+        CourseFacts(
+          course: course,
+          rules: widget.rules.of(widget.builder.term.id, course.code),
+        ),
+      ],
+    );
+  }
+}
+
+class _CourseRow extends StatelessWidget {
+  const _CourseRow({
+    super.key,
+    required this.course,
+    required this.color,
+    required this.onTap,
+  });
+
+  final ClassCourse course;
+
+  // null while it is not in the week
+  final int? color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = this.color;
+    final scheme = Theme.of(context).colorScheme;
+    return NumerPressable(
+      onTap: onTap,
+      selected: color != null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: NumerSpace.md),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    course.code.replaceAll('/', '/\u200b'),
+                    style: context.text.heading,
+                  ),
+                  Text(course.title, style: context.text.label),
+                ],
+              ),
+            ),
+            const SizedBox(width: NumerSpace.md),
+            if (color == null)
+              Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant)
+            else
+              Icon(Icons.check_rounded, color: ClassColor(context, color).full),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -3136,4 +3136,173 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsBlocked => 'Off in the phone\'s settings';
+
+  @override
+  String get moduleScheduleTitle => 'Schedule';
+
+  @override
+  String get moduleScheduleSubtitle => 'Your classes by day and week';
+
+  @override
+  String get scheduleWeek => 'Whole week';
+
+  @override
+  String get scheduleDay => 'One day';
+
+  @override
+  String scheduleMinutesLeft(int count) {
+    return '$count min left';
+  }
+
+  @override
+  String get scheduleNoClasses => 'No classes';
+
+  @override
+  String get scheduleExams => 'Exams';
+
+  @override
+  String get scheduleNoTerm => 'No timetable yet';
+
+  @override
+  String scheduleChooseAgain(String codes) {
+    return 'Choose again: $codes';
+  }
+
+  @override
+  String get scheduleNoTime => 'No fixed time';
+
+  @override
+  String get scheduleOnline => 'Online';
+
+  @override
+  String scheduleSection(String id) {
+    return 'Section $id';
+  }
+
+  @override
+  String get classLecture => 'Lecture';
+
+  @override
+  String get classLab => 'Lab';
+
+  @override
+  String get classSeminar => 'Seminar';
+
+  @override
+  String get classRecitation => 'Recitation';
+
+  @override
+  String get classInternship => 'Internship';
+
+  @override
+  String get classIndependent => 'Independent study';
+
+  @override
+  String get classTutorial => 'Tutorial';
+
+  @override
+  String get classWorkshop => 'Workshop';
+
+  @override
+  String get classThesis => 'Thesis';
+
+  @override
+  String classSeatsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seats left',
+      one: '$count seat left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classFull => 'Full';
+
+  @override
+  String get classChange => 'Change the time';
+
+  @override
+  String get courseSearch => 'Course name or code';
+
+  @override
+  String get courseSearchNothing => 'Nothing found';
+
+  @override
+  String get courseRemove => 'Remove the course';
+
+  @override
+  String get courseBefore => 'Before it';
+
+  @override
+  String get courseTogether => 'Together with it';
+
+  @override
+  String get courseInstead => 'Not after';
+
+  @override
+  String get coursePriorities => 'Who registers first';
+
+  @override
+  String get courseList => 'Courses';
+
+  @override
+  String get buildTitle => 'Build';
+
+  @override
+  String get buildFewerDays => 'Fewer days';
+
+  @override
+  String get buildLaterStart => 'Later start';
+
+  @override
+  String get buildFewerGaps => 'Fewer gaps';
+
+  @override
+  String buildWeekOf(int at, int count) {
+    return '$at of $count';
+  }
+
+  @override
+  String get buildWeekBefore => 'Week before';
+
+  @override
+  String get buildWeekAfter => 'Next week';
+
+  @override
+  String get buildNoWeek => 'No week fits';
+
+  @override
+  String buildNoWeekWith(String codes) {
+    return 'No week fits with $codes';
+  }
+
+  @override
+  String buildFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count full classes',
+      one: '$count full class',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get buildKeep => 'Keep this time';
+
+  @override
+  String get buildRelease => 'Let it move';
+
+  @override
+  String get buildSectionBefore => 'Section before';
+
+  @override
+  String get buildSectionAfter => 'Next section';
+
+  @override
+  String buildMoveHere(String time) {
+    return 'Move to $time';
+  }
 }

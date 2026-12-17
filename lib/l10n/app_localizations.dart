@@ -5355,6 +5355,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Off in the phone\'s settings'**
   String get notificationsBlocked;
+
+  /// No description provided for @moduleScheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get moduleScheduleTitle;
+
+  /// No description provided for @moduleScheduleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your classes by day and week'**
+  String get moduleScheduleSubtitle;
+
+  /// No description provided for @scheduleWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole week'**
+  String get scheduleWeek;
+
+  /// No description provided for @scheduleDay.
+  ///
+  /// In en, this message translates to:
+  /// **'One day'**
+  String get scheduleDay;
+
+  /// No description provided for @scheduleMinutesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min left'**
+  String scheduleMinutesLeft(int count);
+
+  /// No description provided for @scheduleNoClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes'**
+  String get scheduleNoClasses;
+
+  /// No description provided for @scheduleExams.
+  ///
+  /// In en, this message translates to:
+  /// **'Exams'**
+  String get scheduleExams;
+
+  /// No description provided for @scheduleNoTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'No timetable yet'**
+  String get scheduleNoTerm;
+
+  /// No description provided for @scheduleChooseAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose again: {codes}'**
+  String scheduleChooseAgain(String codes);
+
+  /// No description provided for @scheduleNoTime.
+  ///
+  /// In en, this message translates to:
+  /// **'No fixed time'**
+  String get scheduleNoTime;
+
+  /// No description provided for @scheduleOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get scheduleOnline;
+
+  /// No description provided for @scheduleSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Section {id}'**
+  String scheduleSection(String id);
+
+  /// No description provided for @classLecture.
+  ///
+  /// In en, this message translates to:
+  /// **'Lecture'**
+  String get classLecture;
+
+  /// No description provided for @classLab.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab'**
+  String get classLab;
+
+  /// No description provided for @classSeminar.
+  ///
+  /// In en, this message translates to:
+  /// **'Seminar'**
+  String get classSeminar;
+
+  /// No description provided for @classRecitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Recitation'**
+  String get classRecitation;
+
+  /// No description provided for @classInternship.
+  ///
+  /// In en, this message translates to:
+  /// **'Internship'**
+  String get classInternship;
+
+  /// No description provided for @classIndependent.
+  ///
+  /// In en, this message translates to:
+  /// **'Independent study'**
+  String get classIndependent;
+
+  /// No description provided for @classTutorial.
+  ///
+  /// In en, this message translates to:
+  /// **'Tutorial'**
+  String get classTutorial;
+
+  /// No description provided for @classWorkshop.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop'**
+  String get classWorkshop;
+
+  /// No description provided for @classThesis.
+  ///
+  /// In en, this message translates to:
+  /// **'Thesis'**
+  String get classThesis;
+
+  /// No description provided for @classSeatsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} seat left} other{{count} seats left}}'**
+  String classSeatsLeft(int count);
+
+  /// No description provided for @classFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get classFull;
+
+  /// No description provided for @classChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the time'**
+  String get classChange;
+
+  /// No description provided for @courseSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Course name or code'**
+  String get courseSearch;
+
+  /// No description provided for @courseSearchNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get courseSearchNothing;
+
+  /// No description provided for @courseRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the course'**
+  String get courseRemove;
+
+  /// No description provided for @courseBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before it'**
+  String get courseBefore;
+
+  /// No description provided for @courseTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'Together with it'**
+  String get courseTogether;
+
+  /// No description provided for @courseInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Not after'**
+  String get courseInstead;
+
+  /// No description provided for @coursePriorities.
+  ///
+  /// In en, this message translates to:
+  /// **'Who registers first'**
+  String get coursePriorities;
+
+  /// No description provided for @courseList.
+  ///
+  /// In en, this message translates to:
+  /// **'Courses'**
+  String get courseList;
+
+  /// No description provided for @buildTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Build'**
+  String get buildTitle;
+
+  /// No description provided for @buildFewerDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer days'**
+  String get buildFewerDays;
+
+  /// No description provided for @buildLaterStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Later start'**
+  String get buildLaterStart;
+
+  /// No description provided for @buildFewerGaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer gaps'**
+  String get buildFewerGaps;
+
+  /// No description provided for @buildWeekOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{at} of {count}'**
+  String buildWeekOf(int at, int count);
+
+  /// No description provided for @buildWeekBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Week before'**
+  String get buildWeekBefore;
+
+  /// No description provided for @buildWeekAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get buildWeekAfter;
+
+  /// No description provided for @buildNoWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'No week fits'**
+  String get buildNoWeek;
+
+  /// No description provided for @buildNoWeekWith.
+  ///
+  /// In en, this message translates to:
+  /// **'No week fits with {codes}'**
+  String buildNoWeekWith(String codes);
+
+  /// No description provided for @buildFull.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} full class} other{{count} full classes}}'**
+  String buildFull(int count);
+
+  /// No description provided for @buildKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this time'**
+  String get buildKeep;
+
+  /// No description provided for @buildRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Let it move'**
+  String get buildRelease;
+
+  /// No description provided for @buildSectionBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Section before'**
+  String get buildSectionBefore;
+
+  /// No description provided for @buildSectionAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Next section'**
+  String get buildSectionAfter;
+
+  /// No description provided for @buildMoveHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to {time}'**
+  String buildMoveHere(String time);
 }
 
 class _AppLocalizationsDelegate
