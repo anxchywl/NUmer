@@ -55,14 +55,22 @@ class _AuthGateState extends State<AuthGate> {
     AuthController auth, {
     Future<void> Function()? onRetry,
   }) {
+    final retry = onRetry ?? auth.retryLoading;
     return LoadingGuard(
       loader: _buildLoader(context),
       failed: auth.profileFailed && auth.profile == null,
-      onSlow: () => unawaited(auth.endIfSessionInvalid()),
-      onRetry: onRetry ?? auth.retryLoading,
+      onSlow: () => unawaited(_endIfSessionInvalid(auth)),
+      onRetry: () async {
+        if (await _endIfSessionInvalid(auth)) return;
+        await retry();
+      },
       onSignOut: () => unawaited(signOutAndReset(context)),
     );
   }
+
+  // the same sign-out as settings, so a running session is saved and upcoming items cleared
+  Future<bool> _endIfSessionInvalid(AuthController auth) =>
+      auth.endIfSessionInvalid(() => signOutAndReset(context));
 
   @override
   Widget build(BuildContext context) {

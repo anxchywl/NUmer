@@ -26,7 +26,6 @@ class _Session extends ChangeNotifier with SavedSessionCheck {
   User? currentUser;
   var signOuts = 0;
 
-  @override
   Future<void> signOut() async {
     signOuts++;
     currentUser = null;
@@ -42,7 +41,7 @@ void main() {
     () async {
       final session = _Session(_User(_throws('invalid-user-token')));
 
-      expect(await session.endIfSessionInvalid(), isTrue);
+      expect(await session.endIfSessionInvalid(session.signOut), isTrue);
 
       expect(session.signOuts, 1);
       expect(session.consumeSessionEndedReason(), AuthErrorKind.sessionExpired);
@@ -53,7 +52,7 @@ void main() {
   test('a disabled account signs out as disabled', () async {
     final session = _Session(_User(_throws('user-disabled')));
 
-    await session.endIfSessionInvalid();
+    await session.endIfSessionInvalid(session.signOut);
 
     expect(session.consumeSessionEndedReason(), AuthErrorKind.accountDisabled);
   });
@@ -61,7 +60,7 @@ void main() {
   test('no connection keeps the saved sign-in', () async {
     final session = _Session(_User(_throws('network-request-failed')));
 
-    expect(await session.endIfSessionInvalid(), isFalse);
+    expect(await session.endIfSessionInvalid(session.signOut), isFalse);
 
     expect(session.signOuts, 0);
     expect(session.consumeSessionEndedReason(), isNull);
@@ -70,7 +69,7 @@ void main() {
   test('a valid session stays signed in', () async {
     final session = _Session(_User(() async => 'token'));
 
-    expect(await session.endIfSessionInvalid(), isFalse);
+    expect(await session.endIfSessionInvalid(session.signOut), isFalse);
 
     expect(session.signOuts, 0);
   });

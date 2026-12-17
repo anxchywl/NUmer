@@ -10,6 +10,7 @@ import 'package:numer_app/app/loading_guard.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/data/storage.dart';
 import 'package:numer_app/core/data/sync_service.dart';
+import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/terms/terms.dart';
@@ -84,7 +85,7 @@ class _Auth extends ChangeNotifier implements AuthController {
   }
 
   @override
-  Future<bool> endIfSessionInvalid() async {
+  Future<bool> endIfSessionInvalid(Future<void> Function() signOut) async {
     sessionChecks++;
     if (!endsOnCheck) return false;
     _ended = AuthErrorKind.sessionExpired;
@@ -228,12 +229,27 @@ void main() {
   ) async {
     final auth = _Auth()..endsOnCheck = true;
     await pumpGate(tester, auth);
+    final upcoming = tester
+        .element(find.byType(AuthGate))
+        .read<UpcomingStore>();
+    await upcoming.put(
+      'loader',
+      UpcomingItem(
+        id: 'clavis:loader',
+        moduleId: 'clavis',
+        kind: UpcomingKind.pianoBooking,
+        title: 'Piano room',
+        startsAt: DateTime.utc(2100),
+        route: '/module/clavis',
+      ),
+    );
 
     await tester.pump(loadingSlowAfter);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(auth.sessionChecks, 1);
+    expect(upcoming.upcoming('loader'), isEmpty);
     expect(find.byType(AuthScreen), findsOneWidget);
     expect(
       find.text('Your sign-in has expired. Sign in again.'),
