@@ -85,7 +85,7 @@ class _ClassRow extends StatelessWidget {
                 const SizedBox(width: NumerSpace.md),
                 Expanded(flex: 3, child: _Pair(planned.course.code, kind)),
                 const SizedBox(width: NumerSpace.sm),
-                Flexible(flex: 2, child: _Pair(room, left, isAtEnd: true)),
+                Expanded(flex: 2, child: _Pair(room, left, isAtEnd: true)),
               ],
             ),
           ),

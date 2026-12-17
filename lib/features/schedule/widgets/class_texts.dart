@@ -31,8 +31,8 @@ String roomText(AppLocalizations l10n, String room) =>
 String seatsText(AppLocalizations l10n, ClassSection section) =>
     section.isFull ? l10n.classFull : l10n.classSeatsLeft(section.seatsLeft);
 
-// the subject alone where the whole code has no room
-String shortCode(String code) => code.split(' ').first;
+// the first of the codes a course of two schools has
+String shortCode(String code) => code.split('/').first;
 
 String semesterText(AppLocalizations l10n, ClassTerm term) {
   final year = '${term.from.year}';

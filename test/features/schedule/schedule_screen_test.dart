@@ -78,8 +78,8 @@ void main() {
     await open(tester, picks: _both);
     await tester.tap(find.byTooltip('Whole week'));
     await tester.pumpAndSettle();
-    expect(find.text('PHYS'), findsNWidgets(3));
-    expect(find.text('MATH'), findsNWidgets(2));
+    expect(find.text('PHYS 161'), findsNWidgets(3));
+    expect(find.text('MATH 161'), findsNWidgets(2));
     await tester.tap(find.text('19').first);
     await tester.pumpAndSettle();
     expect(find.text('Lab'), findsOneWidget);
@@ -189,7 +189,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip(l10n.buildTitle));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('PHYS').first);
+      await tester.tap(find.text('PHYS 161').first);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });

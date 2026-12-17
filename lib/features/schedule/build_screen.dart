@@ -90,16 +90,16 @@ class _BuildScreenState extends State<BuildScreen> {
         child: NumerScrollPage(
           title: NumerFittedTitle(l10n.buildTitle),
           actions: [
-            NumerIconAction(
-              icon: const Icon(Icons.add_rounded),
-              tooltip: l10n.courseList,
-              onPressed: _addCourses,
-            ),
             NumerSheetBarAction(
               icon: Icons.check_rounded,
               tooltip: l10n.save,
               isShown: _builder.canSave,
               onPressed: () => unawaited(_save()),
+            ),
+            NumerIconAction(
+              icon: const Icon(Icons.add_rounded),
+              tooltip: l10n.courseList,
+              onPressed: _addCourses,
             ),
           ],
           slivers: _builder.courses.isEmpty

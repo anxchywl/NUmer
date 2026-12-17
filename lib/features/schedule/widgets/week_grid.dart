@@ -250,12 +250,13 @@ class _Class extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        block.title,
-                        maxLines: 1,
-                        softWrap: false,
-                        overflow: TextOverflow.clip,
-                        style: context.text.labelStrong.copyWith(color: ink),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          block.title,
+                          style: context.text.labelStrong.copyWith(color: ink),
+                        ),
                       ),
                     ),
                     if (block.isKept)
