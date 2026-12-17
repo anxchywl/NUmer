@@ -217,9 +217,11 @@ Shown when switched on for you.
   choice. Turning them off cancels scheduled campus notifications and keeps the items in
   Upcoming. Turning them on applies to reminders set afterward.
 - Session completion and goal notifications stay on. Habits and announcements send none.
-- The app asks for notification permission once per device, never before sign-in: on the first
-  app screen after the terms, a sheet says what notifications are for, and only "Turn on" shows
-  the system prompt. Cancel is final; the system settings can still turn them on.
+- The app never asks for notification permission before sign-in. On the first app screen after
+  the terms, a sheet says what notifications are for, and only "Turn on" shows the system prompt.
+  After Cancel the sheet comes back once, on a later launch. Turning on any of the three switches
+  shows the system prompt while it has never been answered. On iOS the Settings app shows no
+  notification switch for NUmer until that prompt has been answered once.
 - Tapping a notification opens its screen: study notifications open Study, nudges open Groups, a
   piano or event reminder opens that module or event.
 

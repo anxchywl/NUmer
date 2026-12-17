@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/app/shell/app_shell.dart';
 import 'package:numer_app/app/shell/notification_prompt.dart';
+import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/core/notifications/notification_permission.dart';
 import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'package:numer_app/features/account/account.dart';
@@ -19,6 +20,8 @@ mixin ShellHooks on State<AppShell> {
   bool _profileDialogActive = false;
   bool _reflectionSheetActive = false;
   bool _permissionPromptActive = false;
+  CampusReminderSetting? _campus;
+  NotificationSwitchWatch? _switchWatch;
 
   bool get isPromptOpen =>
       _profileDialogActive || _reflectionSheetActive || _permissionPromptActive;
@@ -36,6 +39,7 @@ mixin ShellHooks on State<AppShell> {
       final auth = context.read<AuthController>();
       _authController = auth;
       auth.addListener(_handleAuthChanged);
+      _watchNotificationSwitches(appState, auth);
       await _maybeShowProfileDialog(appState);
       if (mounted) await _maybeAskForNotifications();
       if (mounted) {
@@ -48,12 +52,14 @@ mixin ShellHooks on State<AppShell> {
   void dispose() {
     _appState?.removeListener(_handleAppStateChanged);
     _authController?.removeListener(_handleAuthChanged);
+    _campus?.removeListener(_checkNotificationSwitches);
     super.dispose();
   }
 
   void _handleAppStateChanged() {
     if (!mounted) return;
     final state = _appState ?? context.read<AppState>();
+    _checkNotificationSwitches();
     unawaited(_maybeShowProfileDialog(state));
     unawaited(_maybeShowReflectionSheet(state));
   }
@@ -171,8 +177,32 @@ mixin ShellHooks on State<AppShell> {
     } finally {
       _permissionPromptActive = false;
     }
-    if (mounted) onPromptClosed();
+    if (!mounted) return;
+    onPromptClosed();
+    final state = _appState;
+    if (state != null) unawaited(_maybeShowReflectionSheet(state));
   }
+
+  void _watchNotificationSwitches(AppState state, AuthController auth) {
+    final permission = context.read<NotificationPermission?>();
+    if (permission == null) return;
+    final campus = _campus = context.read<CampusReminderSetting?>();
+    _switchWatch = NotificationSwitchWatch(
+      () {
+        final uid = auth.currentUser?.uid;
+        return [
+          state.sessionNotificationsEnabled,
+          state.allowNudges,
+          uid != null && (campus?.isOn(uid) ?? false),
+        ];
+      },
+      permission,
+      crashReporter: context.read<CrashReporter?>(),
+    );
+    campus?.addListener(_checkNotificationSwitches);
+  }
+
+  void _checkNotificationSwitches() => _switchWatch?.check();
 
   Future<void> _maybeReopenActivePomodoro() async {
     if (!mounted) return;
@@ -215,7 +245,7 @@ mixin ShellHooks on State<AppShell> {
     }
 
     // We only show if there is no other modal (profile dialog)
-    if (_profileDialogActive) return;
+    if (_profileDialogActive || _permissionPromptActive) return;
 
     if (state.courseSheetOpen && Navigator.of(context).canPop()) {
       Navigator.of(context).pop();

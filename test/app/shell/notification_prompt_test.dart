@@ -54,7 +54,7 @@ void main() {
     expect(messaging.requests, 1);
   });
 
-  testWidgets('cancel never shows the system prompt or the reason again', (
+  testWidgets('cancel shows neither prompt again in the same launch', (
     tester,
   ) async {
     await pumpAsk(tester, AuthorizationStatus.notDetermined);
@@ -66,6 +66,28 @@ void main() {
 
     expect(messaging.requests, 0);
     expect(find.text('Turn on notifications?'), findsNothing);
+  });
+
+  test('a switch turned on asks the system, one staying on does not', () async {
+    SharedPreferences.setMockInitialValues({});
+    final messaging = PermissionMessaging(AuthorizationStatus.notDetermined);
+    final permission = NotificationPermission(
+      messaging: messaging,
+      platform: TargetPlatform.iOS,
+    );
+    var switches = [true, false, true];
+    final watch = NotificationSwitchWatch(() => switches, permission);
+
+    watch.check();
+    switches = [false, false, true];
+    watch.check();
+    await pumpEventQueue();
+    expect(messaging.requests, 0);
+
+    switches = [false, true, true];
+    watch.check();
+    await pumpEventQueue();
+    expect(messaging.requests, 1);
   });
 
   testWidgets('an account that already allowed them is not asked', (

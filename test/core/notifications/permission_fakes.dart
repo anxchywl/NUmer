@@ -14,6 +14,7 @@ class PermissionMessaging implements FirebaseMessaging {
   PermissionMessaging(this.status);
 
   AuthorizationStatus status;
+  bool grants = true;
   var requests = 0;
 
   @override
@@ -32,7 +33,9 @@ class PermissionMessaging implements FirebaseMessaging {
     bool providesAppNotificationSettings = false,
   }) async {
     requests++;
-    status = AuthorizationStatus.authorized;
+    status = grants
+        ? AuthorizationStatus.authorized
+        : AuthorizationStatus.denied;
     return _Settings(status);
   }
 
