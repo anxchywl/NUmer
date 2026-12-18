@@ -340,14 +340,12 @@ imperative, no period, subject line only, no trailers.
   pending delta per course, and 1.0.3 writes absolute values anyway.
 - **Debug prints** remain in older files, for example `lib/features/auth/data/auth_service.dart`.
 - **Skipped test**: `test/features/account/accent_color_picker_test.dart`.
-- **Size baseline**: `scripts/size_baseline.txt` is unrecorded, so the CI size job fails until
-  the first measurement is committed ([how](docs/PERFORMANCE.md#baseline)).
 
 ## Agent gotchas
 
 - `dart format` runs over `lib` and `test`, and the check fails on any difference.
 - Never run `./scripts/verify.sh` and `npm run test:emulator` at the same time in one
-  checkout: `verify.sh` reinstalls `functions/node_modules` under the emulator suite.
+  checkout: `verify.sh` reinstalls the functions dependencies under the emulator suite.
 - A plain `firebase emulators:start` runs as the production project and can load production
   secrets. Use `./scripts/start_emulators.sh`.
 - `APP_ENV` and the native Firebase config files must be switched together
