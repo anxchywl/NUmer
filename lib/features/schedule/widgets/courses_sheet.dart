@@ -9,7 +9,8 @@ import '../data/course_rules.dart';
 import 'class_colors.dart';
 import 'course_facts.dart';
 
-const _maxFound = 30;
+// more than the largest subject has
+const _maxFound = 100;
 
 Future<void> showCoursesSheet(
   BuildContext context, {
@@ -135,6 +136,13 @@ class _CoursesSheetState extends State<CoursesSheet> {
             color: _colorOf(course),
             onTap: () => _show(course),
           ),
+        if (!hasQuery)
+          for (final code in widget.builder.gone)
+            _GoneRow(
+              key: ValueKey(code),
+              code: code,
+              onRemove: () => widget.builder.remove(code),
+            ),
       ],
     );
   }
@@ -180,6 +188,40 @@ class _CoursesSheetState extends State<CoursesSheet> {
           rules: widget.rules.of(widget.builder.term.id, course.code),
         ),
       ],
+    );
+  }
+}
+
+class _GoneRow extends StatelessWidget {
+  const _GoneRow({super.key, required this.code, required this.onRemove});
+
+  final String code;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: NumerSpace.xs),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(code, style: context.text.heading),
+                Text(l10n.courseGone, style: context.text.label),
+              ],
+            ),
+          ),
+          NumerSheetBarAction(
+            icon: Icons.delete_outline,
+            tooltip: l10n.courseRemove,
+            isDestructive: true,
+            onPressed: onRemove,
+          ),
+        ],
+      ),
     );
   }
 }

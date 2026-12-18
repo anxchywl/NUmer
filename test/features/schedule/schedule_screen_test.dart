@@ -129,6 +129,40 @@ void main() {
     expect(find.text('Choose again: MATH 161'), findsOneWidget);
   });
 
+  testWidgets('a course gone from the timetable is removed by hand', (
+    tester,
+  ) async {
+    final plans = await open(
+      tester,
+      picks: _both,
+      shown: timetable([
+        term([algebra]),
+      ]),
+    );
+    expect(find.text('Choose again: PHYS 161'), findsOneWidget);
+    await tester.tap(find.byTooltip('Build'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Courses'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not in the timetable any more'), findsOneWidget);
+    await tester.tap(find.byTooltip('Remove the course'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not in the timetable any more'), findsNothing);
+    await tester.tapAt(const Offset(195, 20));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Save'));
+    await tester.pumpAndSettle();
+    expect(plans.picksOf('826'), [algebraPick]);
+  });
+
+  testWidgets('an old timetable says its day', (tester) async {
+    await open(tester, picks: _both);
+    expect(find.textContaining('The timetable is from'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, picks: _both, now: DateTime.utc(2026, 12, 28));
+    expect(find.textContaining('The timetable is from'), findsNothing);
+  });
+
   testWidgets('from nothing to a saved week', (tester) async {
     final plans = await open(tester);
     expect(find.text('Nothing yet'), findsOneWidget);

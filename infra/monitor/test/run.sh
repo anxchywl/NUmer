@@ -183,6 +183,16 @@ for expected in "muto failed" "events_bot stale" "clavis missing"; do
 done
 pass "RESTORE TEST for a failed, a stale and a missing label"
 
+mkdir "$work/disk_state"
+disk_message() {
+  timeout 5 env CHECKS="muto|$base/muto" DISK_PATH="$1" DISK_LIMIT_PERCENT="$2" \
+    INTERVAL_SECONDS=30 STATE_DIR="$work/disk_state" sh "$root/monitor.sh" 2>/dev/null || :
+}
+disk_message "$work" 1 | grep -q "DISK FULL [0-9]* PERCENT" || fail "no DISK FULL message"
+disk_message "$work" 101 | grep -q "RECOVERED DISK" || fail "no RECOVERED DISK message"
+disk_message "$work/nowhere" 80 | grep -q "DISK FULL unknown PERCENT" || fail "a path that is gone passed as free"
+pass "DISK FULL over the limit and for a path that is gone"
+
 [[ $(lines "$work/heartbeats") -gt 0 ]] || fail "the heartbeat was never called"
 pass "the heartbeat endpoint was called"
 

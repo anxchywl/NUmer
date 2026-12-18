@@ -5542,6 +5542,18 @@ abstract class AppLocalizations {
   /// **'Who registers first'**
   String get coursePriorities;
 
+  /// No description provided for @courseGone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in the timetable any more'**
+  String get courseGone;
+
+  /// No description provided for @scheduleOld.
+  ///
+  /// In en, this message translates to:
+  /// **'The timetable is from {date}, times and seats may have changed'**
+  String scheduleOld(String date);
+
   /// No description provided for @courseList.
   ///
   /// In en, this message translates to:

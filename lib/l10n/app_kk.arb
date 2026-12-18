@@ -1792,6 +1792,8 @@
   "courseTogether": "Онымен бірге",
   "courseInstead": "Мынадан кейін болмайды",
   "coursePriorities": "Алдымен кім тіркеледі",
+  "courseGone": "Кестеде енді жоқ",
+  "scheduleOld": "Кесте {date} күнгі, уақыт пен орындар өзгерген болуы мүмкін",
   "courseList": "Курстар",
   "buildTitle": "Құрастыру",
   "buildFewerDays": "Күн аз",

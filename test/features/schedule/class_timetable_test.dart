@@ -50,6 +50,7 @@ void main() {
     expect(found('Title hst'), ['HST 100']);
     expect(found('  '), isEmpty);
     expect(found('art'), isEmpty);
+    expect(found('teacher 3lb'), ['PHYS 161']);
   });
 
   test('knows breaks and exams', () {

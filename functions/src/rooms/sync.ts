@@ -76,14 +76,22 @@ export async function readCampus(source: RoomSource, now: number): Promise<Campu
 
 const contentOf = ({ terms, periods: dates }: Schedule<unknown>) => JSON.stringify([terms, dates]);
 
-async function store<T extends { id: string }>(
+async function store<T extends { id: string; from: string; to: string }>(
   target: DocumentReference,
-  next: Schedule<T>,
+  read: Schedule<T>,
   isLost: (before: T | undefined, after: T) => boolean,
   now: number,
 ): Promise<boolean> {
   const stored = (await target.get()).data()?.data as string | undefined;
   const previous = stored ? (JSON.parse(stored) as Schedule<T>) : undefined;
+  if (previous && Date.parse(previous.madeAt) > Date.parse(read.madeAt)) throw new Error('registrar sent an older file');
+  // a term that still runs stays when the page no longer names it
+  const today = campusDate(now);
+  const unnamed = previous?.terms.filter(({ id, to }) => to >= today && !read.terms.some((term) => term.id === id)) ?? [];
+  const next = {
+    ...read,
+    terms: [...read.terms, ...unnamed].sort((a, b) => a.from.localeCompare(b.from)),
+  };
   for (const term of next.terms) {
     if (isLost(previous?.terms.find(({ id }) => id === term.id), term)) {
       throw new Error(`term ${term.id} lost too many lessons`);

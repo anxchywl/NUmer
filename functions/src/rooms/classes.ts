@@ -49,10 +49,13 @@ export function readClasses(id: string, sheet: string[][]): ClassTerm {
       first === from && last === to ? [day, start, end, room] : [day, start, end, room, first, last],
     );
     const known = group.get(section);
-    if (known) known[1].push(...meets);
-    else {
+    const teachers = cell(row, 'Faculty');
+    if (known) {
+      known[1].push(...meets);
+      if (!known[2].includes(teachers)) known[2] = [known[2], teachers].filter(Boolean).join(', ');
+    } else {
       const count = (name: 'Enr' | 'Cap') => Number(cell(row, name)) || 0;
-      group.set(section, [section, meets, cell(row, 'Faculty'), count('Enr'), count('Cap')]);
+      group.set(section, [section, meets, teachers, count('Enr'), count('Cap')]);
     }
   }
   if (courses.size < minCourses) throw new Error(`timetable has only ${courses.size} courses`);

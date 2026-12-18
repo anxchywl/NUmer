@@ -28,7 +28,9 @@ class CourseFacts extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (hasSeats)
-          for (final part in course.parts) _seats(context, l10n, part),
+          for (final part in course.parts)
+            if (part.sections.any((one) => one.hasSeats))
+              _seats(context, l10n, part),
         if (rules != null) ...[
           _fact(context, l10n.courseBefore, rules.before),
           _fact(context, l10n.courseTogether, rules.together),

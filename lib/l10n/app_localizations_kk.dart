@@ -3192,6 +3192,14 @@ class AppLocalizationsKk extends AppLocalizations {
   String get coursePriorities => 'Алдымен кім тіркеледі';
 
   @override
+  String get courseGone => 'Кестеде енді жоқ';
+
+  @override
+  String scheduleOld(String date) {
+    return 'Кесте $date күнгі, уақыт пен орындар өзгерген болуы мүмкін';
+  }
+
+  @override
   String get courseList => 'Курстар';
 
   @override

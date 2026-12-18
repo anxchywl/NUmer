@@ -1983,6 +1983,15 @@
   "courseTogether": "Together with it",
   "courseInstead": "Not after",
   "coursePriorities": "Who registers first",
+  "courseGone": "Not in the timetable any more",
+  "scheduleOld": "The timetable is from {date}, times and seats may have changed",
+  "@scheduleOld": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "courseList": "Courses",
   "buildTitle": "Build",
   "buildFewerDays": "Fewer days",

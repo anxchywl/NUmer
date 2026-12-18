@@ -1,7 +1,7 @@
 # Monitor
 
-`monitor.sh` checks the module APIs, the age of the backups and the restore-test log, posts
-failures and recoveries to a webhook and pings an outside heartbeat. It runs as its own
+`monitor.sh` checks the module APIs, the age of the backups, the restore-test log and how full
+the disk is, posts failures and recoveries to a webhook and pings an outside heartbeat. It runs as its own
 Compose project, `numer-monitor`.
 
 ## What it watches
@@ -11,6 +11,7 @@ Compose project, `numer-monitor`.
 | each `CHECKS` URL answers within 10 seconds without an error status | every loop, alerts after 3 failures in a row | `DOWN <name>` | `RECOVERED <name>` |
 | the newest file of each `BACKUPS` directory is young enough | every 30 loops | `BACKUP STALE <name>` | `RECOVERED BACKUP <name>` |
 | the last restore-test log line of each label is a recent `PASS` | every 30 loops | `RESTORE TEST <label> <failed\|stale\|missing>` | `RECOVERED RESTORE TEST <label>` |
+| the disk of `DISK_PATH` is filled less than `DISK_LIMIT_PERCENT` | every 30 loops | `DISK FULL <percent> PERCENT` | `RECOVERED DISK` |
 
 An alert repeats every `REPEAT_HOURS` while the problem lasts. A message the webhook did not
 accept is kept and sent again on the next loop. Every message is also printed to the
@@ -20,7 +21,7 @@ The heartbeat is pinged after every loop. The outside service must alert you whe
 that is the only sign of a dead server or a dead monitor. It says nothing about whether the
 webhook works.
 
-It does not check container state, disk space or the content of any backup.
+It does not check container state or the content of any backup.
 
 ## Variables
 
@@ -33,6 +34,8 @@ All of them go in `monitor.env`, copied from `monitor.env.example`.
 | `RESTORE_LOG` | required with `RESTORE_NAMES` | restore-test log path |
 | `RESTORE_NAMES` | none | space-separated labels expected in the log |
 | `RESTORE_MAX_AGE_DAYS` | `8` | oldest acceptable `PASS` |
+| `DISK_PATH` | none | any mounted path of the disk to watch |
+| `DISK_LIMIT_PERCENT` | `80` | how full the disk may be |
 | `ALERT_WEBHOOK_URL` | none | receives `POST` with JSON `{"text": "..."}` |
 | `HEARTBEAT_URL` | none | pinged after every loop |
 | `INTERVAL_SECONDS` | `60` | pause between loops |

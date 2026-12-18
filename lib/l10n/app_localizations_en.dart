@@ -3245,6 +3245,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coursePriorities => 'Who registers first';
 
   @override
+  String get courseGone => 'Not in the timetable any more';
+
+  @override
+  String scheduleOld(String date) {
+    return 'The timetable is from $date, times and seats may have changed';
+  }
+
+  @override
   String get courseList => 'Courses';
 
   @override

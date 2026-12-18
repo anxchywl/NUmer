@@ -18,9 +18,13 @@ import 'schedule_views.dart';
 import 'widgets/class_sheet.dart';
 import 'widgets/class_texts.dart';
 import 'widgets/day_classes.dart';
+import 'widgets/old_timetable.dart';
 
 const _tick = Duration(seconds: 20);
 const _askAgain = Duration(hours: 1);
+
+// seats and times older than this are said to be old
+const _trusted = Duration(days: 3);
 
 class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen({
@@ -140,6 +144,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           builder: (_) => BuildScreen(
             builder: builder,
             rules: _rules,
+            oldFrom: _oldFrom,
             onSave: (picks) => _plans.save(term.id, picks),
           ),
         ),
@@ -214,6 +219,13 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     );
   }
 
+  DateTime? get _oldFrom {
+    final checkedAt = _timetable!.checkedAt;
+    return widget.now().difference(checkedAt) > _trusted
+        ? campusTime(checkedAt).day
+        : null;
+  }
+
   Widget _note(String text) => SliverFillRemaining(
     hasScrollBody: false,
     child: Center(child: NumerPending(child: ScheduleNote(text))),
@@ -256,6 +268,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             onTap: () => _build(term),
           ),
         ),
+      if (_oldFrom case final day?)
+        SliverToBoxAdapter(child: OldTimetable(day)),
       if (_isWeek)
         SliverToBoxAdapter(
           child: WeekView(

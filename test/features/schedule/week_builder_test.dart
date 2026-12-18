@@ -114,4 +114,44 @@ void main() {
     expect(sectionOf(builder, 'PHYS 161', 'Lb'), '1Lb');
     expect(builder.canSave, isTrue);
   });
+
+  test('a course gone from the timetable waits and comes back', () {
+    final builder = WeekBuilder(term([algebra]), const [
+      physicsPick,
+      algebraPick,
+    ]);
+    expect(builder.gone, ['PHYS 161']);
+    expect(builder.canSave, isFalse);
+    expect(builder.picks, contains(physicsPick));
+
+    builder.follow(term());
+    expect(builder.gone, isEmpty);
+    expect(sectionOf(builder, 'PHYS 161', 'L'), '1L');
+
+    builder
+      ..follow(term([algebra]))
+      ..remove('PHYS 161');
+    expect(builder.gone, isEmpty);
+    expect(builder.picks, [algebraPick]);
+    expect(builder.canSave, isTrue);
+  });
+
+  test('a kind of class that goes while it is open is left', () {
+    final builder = WeekBuilder(term(), const [physicsPick])
+      ..openPart((code: 'PHYS 161', kind: 'Lb'))
+      ..follow(
+        term([
+          course('PHYS 161', {'L': physics.parts.first.sections}),
+        ]),
+      );
+    expect(builder.part, isNull);
+    expect(builder.openSpots, isEmpty);
+    expect(builder.hasWeek, isTrue);
+  });
+
+  test('a section without numbers is not full', () {
+    final some = section('1L', const [], seats: 0);
+    expect(some.isFull, isFalse);
+    expect(section('1L', const [], seats: 0, taken: 1).isFull, isTrue);
+  });
 }

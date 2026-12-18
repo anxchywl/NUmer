@@ -49,7 +49,7 @@ class PartDetail extends StatelessWidget {
       under: [
         section.id,
         if (section.teachers.isNotEmpty) section.teachers,
-        seatsText(l10n, section),
+        ?seatsText(l10n, section),
       ].join(', '),
       before: l10n.buildSectionBefore,
       after: l10n.buildSectionAfter,

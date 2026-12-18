@@ -845,7 +845,8 @@ site asks for. It writes `roomSchedule/current`: `data`, a JSON string with the 
 the hours of their classes, and `checkedAt`. From the same files it writes `classSchedule/current` in the
 same form: every course with its sections, their hours, rooms, teachers and how many seats are taken. A
 run without changes only moves `checkedAt`. A file with other columns, with fewer than 20 rooms or with under 70 %
-of the rooms or classes stored before fails the run, and the stored copy stays.
+of the rooms or classes stored before fails the run, and so does a file older than the stored one; the
+stored copy stays. A term that still runs is kept when the page no longer names it.
 
 The file knows classes, not bookings: those show only to a signed-in student on the portal, so the
 app never calls a room free. Nothing here signs in anywhere, and no student's password or session is

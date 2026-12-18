@@ -64,7 +64,9 @@ function compareLessons(a: Lesson, b: Lesson): number {
   return a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || a[3].localeCompare(b[3]) || a[4].localeCompare(b[4]);
 }
 
-export function sheetOf(rows: string[][], wanted: readonly string[]): Sheet {
+export function sheetOf(sheet: string[][], wanted: readonly string[]): Sheet {
+  // the registrar mixes in spaces that do not break
+  const rows = sheet.map((row) => Array.from(row, (cell) => (cell ?? '').replace(/\s+/g, ' ').trim()));
   const headerAt = rows.findIndex((row) => wanted.every((name) => row.includes(name)));
   if (headerAt < 0) throw new Error('timetable has other columns');
   const madeAt = rows.slice(0, headerAt).flat().find((cell) => /^\d{4}-\d\d-\d\d \d\d:\d\d/.test(cell));

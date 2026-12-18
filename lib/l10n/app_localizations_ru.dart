@@ -3296,6 +3296,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get coursePriorities => 'Кто записывается первым';
 
   @override
+  String get courseGone => 'Больше нет в расписании';
+
+  @override
+  String scheduleOld(String date) {
+    return 'Расписание от $date, время и места могли измениться';
+  }
+
+  @override
   String get courseList => 'Курсы';
 
   @override

@@ -7,6 +7,8 @@ RESTORE_NAMES=${RESTORE_NAMES:-}
 RESTORE_MAX_AGE_DAYS=${RESTORE_MAX_AGE_DAYS:-8}
 ALERT_WEBHOOK_URL=${ALERT_WEBHOOK_URL:-}
 HEARTBEAT_URL=${HEARTBEAT_URL:-}
+DISK_PATH=${DISK_PATH:-}
+DISK_LIMIT_PERCENT=${DISK_LIMIT_PERCENT:-80}
 INTERVAL_SECONDS=${INTERVAL_SECONDS:-60}
 REPEAT_HOURS=${REPEAT_HOURS:-6}
 STATE_DIR=${STATE_DIR:-/tmp/state}
@@ -118,6 +120,17 @@ check_restores() {
   done
 }
 
+check_disk() {
+  [ -n "$DISK_PATH" ] || return 0
+  # a path that cannot be read counts as full
+  used=$(df -P "$DISK_PATH" | awk 'NR == 2 { sub("%", "", $5); print $5 }')
+  if [ "${used:-100}" -lt "$DISK_LIMIT_PERCENT" ]; then
+    recover disk "RECOVERED DISK"
+  else
+    alert disk "DISK FULL ${used:-unknown} PERCENT"
+  fi
+}
+
 [ -z "$RESTORE_NAMES" ] || : "${RESTORE_LOG:?}"
 mkdir -p "$STATE_DIR/outbox"
 
@@ -127,6 +140,7 @@ while :; do
   if [ $((loop % 30)) -eq 0 ]; then
     check_backups
     check_restores
+    check_disk
   fi
   flush
   if [ -n "$HEARTBEAT_URL" ]; then

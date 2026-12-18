@@ -28,8 +28,13 @@ String kindText(AppLocalizations l10n, String kind) => switch (kind) {
 String roomText(AppLocalizations l10n, String room) =>
     room == onlineRoom ? l10n.scheduleOnline : room;
 
-String seatsText(AppLocalizations l10n, ClassSection section) =>
-    section.isFull ? l10n.classFull : l10n.classSeatsLeft(section.seatsLeft);
+// null where the registrar tells no numbers
+String? seatsText(AppLocalizations l10n, ClassSection section) =>
+    !section.hasSeats
+    ? null
+    : section.isFull
+    ? l10n.classFull
+    : l10n.classSeatsLeft(section.seatsLeft);
 
 // the first of the codes a course of two schools has
 String shortCode(String code) => code.split('/').first;

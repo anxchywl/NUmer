@@ -18,6 +18,7 @@ import 'widgets/class_texts.dart';
 import 'widgets/course_line.dart';
 import 'widgets/courses_sheet.dart';
 import 'widgets/day_classes.dart';
+import 'widgets/old_timetable.dart';
 import 'widgets/side_switcher.dart';
 import 'widgets/week_grid.dart';
 
@@ -36,11 +37,15 @@ class BuildScreen extends StatefulWidget {
     required this.builder,
     required this.rules,
     required this.onSave,
+    this.oldFrom,
   });
 
   final WeekBuilder builder;
   final CourseRulebook rules;
   final Future<void> Function(List<ClassPick> picks) onSave;
+
+  // the day of a timetable that may no longer be right
+  final DateTime? oldFrom;
 
   @override
   State<BuildScreen> createState() => _BuildScreenState();
@@ -137,6 +142,8 @@ class _BuildScreenState extends State<BuildScreen> {
         ),
       ),
       SliverToBoxAdapter(child: _grid(context, l10n)),
+      if (widget.oldFrom case final day?)
+        SliverToBoxAdapter(child: OldTimetable(day)),
     ];
   }
 
@@ -256,7 +263,7 @@ class _BuildScreenState extends State<BuildScreen> {
         kind,
         weekdayLong(context, meet.weekday),
         spanText(l10n, meet),
-        seatsText(l10n, one.section),
+        ?seatsText(l10n, one.section),
       ].join(', '),
       onTap: () => _builder.openPart(isActive ? null : one.id),
     );

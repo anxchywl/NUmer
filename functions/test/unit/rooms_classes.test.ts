@@ -43,6 +43,14 @@ describe('class timetable', () => {
     ]);
   });
 
+  it('names every teacher of a section and reads any kind of space', () => {
+    const second = row('CSCI\u00a0152', '3L', 'R', '12:00 PM-01:15 PM', '7E.220 - cap:40');
+    second[3] = 'Other  Teacher';
+    const course = courseOf(sheet(row('CSCI 152', '3L', 'T', '12:00 PM-01:15 PM', '7E.220 - cap:40'), second), 'CSCI 152');
+    expect(course?.groups[0][1]).toHaveLength(1);
+    expect(course?.groups[0][1][0][2]).toBe('Some Teacher, Other Teacher');
+  });
+
   it('keeps a section without hours and the dates of a short one', () => {
     const rows = sheet(
       row('MATH 162', '1L', '', 'Online/Distant', ''),

@@ -87,7 +87,10 @@ class ClassSection {
 
   int get seatsLeft => seats > taken ? seats - taken : 0;
 
-  bool get isFull => seatsLeft == 0;
+  // the registrar leaves some sections without numbers
+  bool get hasSeats => seats > 0 || taken > 0;
+
+  bool get isFull => hasSeats && seatsLeft == 0;
 }
 
 // lectures, labs and the like, a student takes one section of each
@@ -174,15 +177,25 @@ class ClassTerm {
       return words.every(all.contains);
     }
 
+    bool isTaught(ClassCourse course) => course.parts.any(
+      (part) => part.sections.any((section) {
+        final teachers = _plain(section.teachers);
+        return words.every(teachers.contains);
+      }),
+    );
+
     final (first, rest) = (<ClassCourse>[], <ClassCourse>[]);
+    final taught = <ClassCourse>[];
     for (final course in courses) {
       if (startsCode(course)) {
         first.add(course);
       } else if (matches(course)) {
         rest.add(course);
+      } else if (isTaught(course)) {
+        taught.add(course);
       }
     }
-    return [...first, ...rest];
+    return [...first, ...rest, ...taught];
   }
 }
 
