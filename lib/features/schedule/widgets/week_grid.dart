@@ -25,7 +25,6 @@ class WeekBlock {
     required this.onTap,
     this.ink,
     this.isDimmed = false,
-    this.isKept = false,
     this.isPlace = false,
   });
 
@@ -39,11 +38,13 @@ class WeekBlock {
   final String semantics;
   final VoidCallback? onTap;
   final bool isDimmed;
-  final bool isKept;
 
   // a time the class could take, drawn with a dashed edge
   final bool isPlace;
 }
+
+// one hour of a class, the same in the schedule and in the builder
+Object blockKey(String code, String kind, int index) => (code, kind, index);
 
 // the hours a week needs, the usual ones at least
 ({int from, int to}) hoursOf(Iterable<ClassMeet> meets, {int to = _lastHour}) {
@@ -68,6 +69,7 @@ class WeekGrid extends StatelessWidget {
     required this.hourHeight,
     required this.blocks,
     this.now,
+    this.isNowShown = true,
   });
 
   final int days;
@@ -75,13 +77,16 @@ class WeekGrid extends StatelessWidget {
   final double hourHeight;
   final List<WeekBlock> blocks;
   final ({int weekday, int minute})? now;
+  final bool isNowShown;
 
   double _top(int minute) => (minute - hours.from * 60) / 60 * hourHeight;
 
   @override
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
     maxScaleFactor: 1.15,
-    child: SizedBox(
+    child: AnimatedContainer(
+      duration: NumerMotion.of(context, NumerMotion.slow),
+      curve: NumerMotion.enter,
       height: (hours.to - hours.from) * hourHeight + NumerSpace.sm,
       child: LayoutBuilder(
         builder: (context, box) {
@@ -108,7 +113,10 @@ class WeekGrid extends StatelessWidget {
       now.minute <= hours.to * 60;
 
   List<Widget> _hour(BuildContext context, int hour) => [
-    Positioned(
+    AnimatedPositioned(
+      key: ValueKey(('line', hour)),
+      duration: NumerMotion.of(context, NumerMotion.slow),
+      curve: NumerMotion.enter,
       left: weekGutter,
       right: 0,
       top: _top(hour * 60),
@@ -119,7 +127,10 @@ class WeekGrid extends StatelessWidget {
         ).colorScheme.outlineVariant.withValues(alpha: 0.5),
       ),
     ),
-    Positioned(
+    AnimatedPositioned(
+      key: ValueKey(('hour', hour)),
+      duration: NumerMotion.of(context, NumerMotion.slow),
+      curve: NumerMotion.enter,
       left: 0,
       width: weekGutter - NumerSpace.sm,
       top: _top(hour * 60) - 7,
@@ -184,7 +195,7 @@ class WeekGrid extends StatelessWidget {
       width: width - (of > 1 ? 1 : 0),
       top: _top(meet.from) + 1,
       height: (meet.to - meet.from) / 60 * hourHeight - 1,
-      child: block.isPlace ? _FreePlace(block) : _Class(block),
+      child: _Arrival(block.isPlace ? _FreePlace(block) : _Class(block)),
     );
   }
 
@@ -194,25 +205,50 @@ class WeekGrid extends StatelessWidget {
     double column,
   ) {
     final color = Theme.of(context).colorScheme.primary;
-    return Positioned(
+    final duration = NumerMotion.of(context, NumerMotion.slow);
+    return AnimatedPositioned(
+      key: const ValueKey('now'),
+      duration: duration,
+      curve: NumerMotion.enter,
       left: weekGutter + (now.weekday - 1) * column + _gap - _dot / 2,
       width: column + _dot / 2,
       top: _top(now.minute) - _dot / 2,
       height: _dot,
       child: IgnorePointer(
-        child: Row(
-          children: [
-            Container(
-              width: _dot,
-              height: _dot,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            ),
-            Expanded(child: Container(height: 2, color: color)),
-          ],
+        child: AnimatedOpacity(
+          duration: duration,
+          opacity: isNowShown ? 1 : 0,
+          child: Row(
+            children: [
+              Container(
+                width: _dot,
+                height: _dot,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              ),
+              Expanded(child: Container(height: 2, color: color)),
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+// what was not there yet fades in
+class _Arrival extends StatelessWidget {
+  const _Arrival(this.child);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0, end: 1),
+    duration: NumerMotion.of(context, NumerMotion.slow),
+    curve: NumerMotion.enter,
+    builder: (_, shown, child) =>
+        FadeTransition(opacity: AlwaysStoppedAnimation(shown), child: child),
+    child: child,
+  );
 }
 
 class _Class extends StatelessWidget {
@@ -247,27 +283,27 @@ class _Class extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          block.title,
-                          style: context.text.labelStrong.copyWith(color: ink),
-                        ),
-                      ),
-                    ),
-                    if (block.isKept)
-                      Icon(Icons.lock_outline_rounded, size: 12, color: ink),
-                  ],
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    block.title,
+                    style: context.text.labelStrong.copyWith(color: ink),
+                  ),
                 ),
-                Text(
-                  block.label.replaceAll('/', '/\u200b'),
-                  maxLines: 2,
-                  overflow: TextOverflow.clip,
-                  style: context.text.micro.copyWith(color: ink),
+                AnimatedSwitcher(
+                  duration: duration,
+                  layoutBuilder: (current, previous) => Stack(
+                    alignment: Alignment.topLeft,
+                    children: [...previous, ?current],
+                  ),
+                  child: Text(
+                    block.label.replaceAll('/', '/\u200b'),
+                    key: ValueKey(block.label),
+                    maxLines: 2,
+                    overflow: TextOverflow.clip,
+                    style: context.text.micro.copyWith(color: ink),
+                  ),
                 ),
               ],
             ),

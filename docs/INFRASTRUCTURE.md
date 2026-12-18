@@ -360,7 +360,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `users/{userId}/habits` | owner | habits; `dk` holds the start and end as days, each with the moment in `sd` or `ed` it belongs to, and counts only while that moment is unchanged |
 | `users/{userId}/habits/{habitId}/history` | owner | habit history |
 | `users/{userId}/habit_categories` | owner | habit categories |
-| `users/{userId}/classPlans` | owner | the classes a student chose, one document per term |
+| `users/{userId}/classPlans` | owner | the classes a student chose and their hours as last seen, one document per term |
 | `users/{userId}/connections` | owner | connections |
 | `users/{userId}/connectionGroups` | owner | connection groups |
 | `email_index` | no reads; a user writes only the entry for their own address | email to uid, written by older app versions; `functions/scripts/delete_email_index.js` empties it ([C-7](numer2/USER_ACTIONS.md#c-7-adoption-check-reminder-then-rules-stage-2-p1-08)) |

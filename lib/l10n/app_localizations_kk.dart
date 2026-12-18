@@ -3092,17 +3092,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get moduleScheduleSubtitle => 'Сабақтарыңыз күн және апта бойынша';
 
   @override
-  String get scheduleWeek => 'Бүкіл апта';
-
-  @override
-  String get scheduleDay => 'Бір күн';
-
-  @override
-  String scheduleMinutesLeft(int count) {
-    return '$count мин қалды';
-  }
-
-  @override
   String get scheduleNoClasses => 'Сабақ жоқ';
 
   @override
@@ -3117,15 +3106,23 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
+  String scheduleChanged(String codes) {
+    return 'Өзгерді: $codes';
+  }
+
+  @override
+  String get scheduleChanges => 'Өзгерістер';
+
+  @override
+  String scheduleBefore(String hours) {
+    return 'Бұрын: $hours';
+  }
+
+  @override
   String get scheduleNoTime => 'Уақыты белгісіз';
 
   @override
   String get scheduleOnline => 'Онлайн';
-
-  @override
-  String scheduleSection(String id) {
-    return '$id секция';
-  }
 
   @override
   String get classLecture => 'Дәріс';
@@ -3186,6 +3183,14 @@ class AppLocalizationsKk extends AppLocalizations {
   String get courseTogether => 'Онымен бірге';
 
   @override
+  String get courseAnyOf => 'Біреуі';
+
+  @override
+  String courseGradeFrom(String grade) {
+    return '$grade және жоғары';
+  }
+
+  @override
   String get courseInstead => 'Мынадан кейін болмайды';
 
   @override
@@ -3242,12 +3247,6 @@ class AppLocalizationsKk extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get buildKeep => 'Уақытты бекіту';
-
-  @override
-  String get buildRelease => 'Бекітуді алу';
 
   @override
   String get buildSectionBefore => 'Алдыңғы секция';

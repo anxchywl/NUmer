@@ -1926,16 +1926,6 @@
   "notificationsBlocked": "Off in the phone's settings",
   "moduleScheduleTitle": "Schedule",
   "moduleScheduleSubtitle": "Your classes by day and week",
-  "scheduleWeek": "Whole week",
-  "scheduleDay": "One day",
-  "scheduleMinutesLeft": "{count} min left",
-  "@scheduleMinutesLeft": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "scheduleNoClasses": "No classes",
   "scheduleExams": "Exams",
   "scheduleNoTerm": "No timetable yet",
@@ -1947,16 +1937,25 @@
       }
     }
   },
-  "scheduleNoTime": "No fixed time",
-  "scheduleOnline": "Online",
-  "scheduleSection": "Section {id}",
-  "@scheduleSection": {
+  "scheduleChanged": "Changed: {codes}",
+  "@scheduleChanged": {
     "placeholders": {
-      "id": {
+      "codes": {
         "type": "String"
       }
     }
   },
+  "scheduleChanges": "Changes",
+  "scheduleBefore": "Before: {hours}",
+  "@scheduleBefore": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleNoTime": "No fixed time",
+  "scheduleOnline": "Online",
   "classLecture": "Lecture",
   "classLab": "Lab",
   "classSeminar": "Seminar",
@@ -1981,6 +1980,15 @@
   "courseRemove": "Remove the course",
   "courseBefore": "Before it",
   "courseTogether": "Together with it",
+  "courseAnyOf": "One of these",
+  "courseGradeFrom": "{grade} or higher",
+  "@courseGradeFrom": {
+    "placeholders": {
+      "grade": {
+        "type": "String"
+      }
+    }
+  },
   "courseInstead": "Not after",
   "coursePriorities": "Who registers first",
   "courseGone": "Not in the timetable any more",
@@ -2027,8 +2035,6 @@
       }
     }
   },
-  "buildKeep": "Keep this time",
-  "buildRelease": "Let it move",
   "buildSectionBefore": "Section before",
   "buildSectionAfter": "Next section",
   "buildMoveHere": "Move to {time}",

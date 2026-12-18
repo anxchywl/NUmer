@@ -5368,24 +5368,6 @@ abstract class AppLocalizations {
   /// **'Your classes by day and week'**
   String get moduleScheduleSubtitle;
 
-  /// No description provided for @scheduleWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'Whole week'**
-  String get scheduleWeek;
-
-  /// No description provided for @scheduleDay.
-  ///
-  /// In en, this message translates to:
-  /// **'One day'**
-  String get scheduleDay;
-
-  /// No description provided for @scheduleMinutesLeft.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} min left'**
-  String scheduleMinutesLeft(int count);
-
   /// No description provided for @scheduleNoClasses.
   ///
   /// In en, this message translates to:
@@ -5410,6 +5392,24 @@ abstract class AppLocalizations {
   /// **'Choose again: {codes}'**
   String scheduleChooseAgain(String codes);
 
+  /// No description provided for @scheduleChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed: {codes}'**
+  String scheduleChanged(String codes);
+
+  /// No description provided for @scheduleChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes'**
+  String get scheduleChanges;
+
+  /// No description provided for @scheduleBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before: {hours}'**
+  String scheduleBefore(String hours);
+
   /// No description provided for @scheduleNoTime.
   ///
   /// In en, this message translates to:
@@ -5421,12 +5421,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Online'**
   String get scheduleOnline;
-
-  /// No description provided for @scheduleSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Section {id}'**
-  String scheduleSection(String id);
 
   /// No description provided for @classLecture.
   ///
@@ -5530,6 +5524,18 @@ abstract class AppLocalizations {
   /// **'Together with it'**
   String get courseTogether;
 
+  /// No description provided for @courseAnyOf.
+  ///
+  /// In en, this message translates to:
+  /// **'One of these'**
+  String get courseAnyOf;
+
+  /// No description provided for @courseGradeFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{grade} or higher'**
+  String courseGradeFrom(String grade);
+
   /// No description provided for @courseInstead.
   ///
   /// In en, this message translates to:
@@ -5619,18 +5625,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} full class} other{{count} full classes}}'**
   String buildFull(int count);
-
-  /// No description provided for @buildKeep.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep this time'**
-  String get buildKeep;
-
-  /// No description provided for @buildRelease.
-  ///
-  /// In en, this message translates to:
-  /// **'Let it move'**
-  String get buildRelease;
 
   /// No description provided for @buildSectionBefore.
   ///

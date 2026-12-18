@@ -4,6 +4,28 @@ import 'package:flutter/foundation.dart';
 
 import 'class_timetable.dart';
 
+// the hours of the chosen sections as the student last saw them
+@immutable
+class SeenHours {
+  const SeenHours({required this.atMs, required this.meets});
+
+  factory SeenHours.fromJson(Map<String, dynamic> json) => SeenHours(
+    atMs: json['at'] as int,
+    meets: {
+      for (final MapEntry(:key, :value) in (json['meets'] as Map).entries)
+        key as String: [for (final row in value as List) row as List<dynamic>],
+    },
+  );
+
+  // the check of the timetable they come from
+  final int atMs;
+
+  // kind of the part to weekday, start, end and room of its hours
+  final Map<String, List<List<dynamic>>> meets;
+
+  Map<String, dynamic> toJson() => {'at': atMs, 'meets': meets};
+}
+
 // one chosen course with a section for each of its parts
 @immutable
 class ClassPick {
@@ -11,6 +33,7 @@ class ClassPick {
     required this.code,
     required this.color,
     required this.sections,
+    this.seen,
   });
 
   final String code;
@@ -21,10 +44,17 @@ class ClassPick {
   // kind of the part to the id of its section
   final Map<String, String> sections;
 
+  // no part of the choice, so two picks are equal without it
+  final SeenHours? seen;
+
+  ClassPick withSeen(SeenHours seen) =>
+      ClassPick(code: code, color: color, sections: sections, seen: seen);
+
   Map<String, dynamic> toJson() => {
     'code': code,
     'color': color,
     'sections': sections,
+    'seen': ?seen?.toJson(),
   };
 
   @override
@@ -51,6 +81,10 @@ List<ClassPick> decodePicks(String? source) {
         code: pick['code'] as String,
         color: pick['color'] as int,
         sections: (pick['sections'] as Map).cast<String, String>(),
+        seen: switch (pick['seen']) {
+          final Map<String, dynamic> seen => SeenHours.fromJson(seen),
+          _ => null,
+        },
       ),
   ];
 }

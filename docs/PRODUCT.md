@@ -348,23 +348,24 @@ Shown when switched on for you.
 
 Shown when switched on for you. It has nothing to do with the courses in Study.
 
-- Opens on today: the classes in order with their rooms, and how many minutes are left of the one
-  that is on. A swipe turns the day.
-- The calendar in the header shows the whole week. A tap on a day opens it.
-- Before the term it opens on the first day of classes. A break has no classes, and during exams the
+- Opens on the whole week: every class at its hours with its room, and a line at the present minute.
+  A swipe turns the week. On a weekend without classes it opens on the week to come.
+- Before the term it opens on the first week of classes. A break has no classes, and during exams the
   screen says so, because the timetable does not hold their dates.
-- A tap on a class shows its time, room, section and teacher, what the course asks for and who
-  registers first.
-- The pencil opens the builder. You find courses in the university's timetable, by code, title or teacher,
+- A tap on a class shows its time, room, section and teacher, what the course asks for, course by
+  course with the grade, and who registers first.
+- The pencil turns the page into the builder in place, and the back arrow turns it back. You find courses in the university's timetable, by code, title or teacher,
   and the app puts together up to 24 weeks without overlaps. Weeks where every class has seats come
   first. "Fewer days", "Later start" and "Fewer gaps" change the order.
 - A tap on a class in the builder shows its other times right on the week. A tap on one moves the
-  class there and holds it, and the lock lets it go again.
+  class there and it stays there. Choosing an order starts afresh.
 - Classes without seats are marked, never hidden. Seats are as old as the timetable.
 - If courses cannot fit together, the builder names the pair that overlaps. Nothing is saved until
   the check is tapped.
 - A chosen section or course that left the timetable is named with "Choose again". A course that is
   gone waits in the list of courses until it comes back or you remove it.
+- When the time or the room of a chosen class changed, a line names the course. A tap shows what it was and
+  what it is now, and then the line goes. It is told in Schedule, there is no notification.
 - When the timetable is over three days old, the screen says its day. A section without numbers
   shows no seats.
 - NUmer registers nobody: that happens on the registrar's site.

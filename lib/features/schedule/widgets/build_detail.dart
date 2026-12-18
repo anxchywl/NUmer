@@ -6,7 +6,6 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import '../weeks/week_builder.dart';
 import '../data/class_timetable.dart';
 import 'class_texts.dart';
-import 'day_classes.dart';
 
 const buildDetailHeight = 72.0;
 const _maxScale = 1.2;
@@ -136,23 +135,4 @@ class _Turner extends StatelessWidget {
           onPressed: onPressed,
         ),
       );
-}
-
-// a line in the middle instead of a week
-class BuildNote extends StatelessWidget {
-  const BuildNote(this.text, {super.key});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: scheduleSide),
-    child: Center(
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: context.text.heading,
-      ),
-    ),
-  );
 }

@@ -5,6 +5,8 @@ import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../data/class_timetable.dart';
 
+const scheduleSide = 18.0;
+
 String clockText(int minute) =>
     '${'${minute ~/ 60}'.padLeft(2, '0')}:${'${minute % 60}'.padLeft(2, '0')}';
 

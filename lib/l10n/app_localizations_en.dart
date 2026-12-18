@@ -3144,17 +3144,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moduleScheduleSubtitle => 'Your classes by day and week';
 
   @override
-  String get scheduleWeek => 'Whole week';
-
-  @override
-  String get scheduleDay => 'One day';
-
-  @override
-  String scheduleMinutesLeft(int count) {
-    return '$count min left';
-  }
-
-  @override
   String get scheduleNoClasses => 'No classes';
 
   @override
@@ -3169,15 +3158,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String scheduleChanged(String codes) {
+    return 'Changed: $codes';
+  }
+
+  @override
+  String get scheduleChanges => 'Changes';
+
+  @override
+  String scheduleBefore(String hours) {
+    return 'Before: $hours';
+  }
+
+  @override
   String get scheduleNoTime => 'No fixed time';
 
   @override
   String get scheduleOnline => 'Online';
-
-  @override
-  String scheduleSection(String id) {
-    return 'Section $id';
-  }
 
   @override
   String get classLecture => 'Lecture';
@@ -3239,6 +3236,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courseTogether => 'Together with it';
 
   @override
+  String get courseAnyOf => 'One of these';
+
+  @override
+  String courseGradeFrom(String grade) {
+    return '$grade or higher';
+  }
+
+  @override
   String get courseInstead => 'Not after';
 
   @override
@@ -3296,12 +3301,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get buildKeep => 'Keep this time';
-
-  @override
-  String get buildRelease => 'Let it move';
 
   @override
   String get buildSectionBefore => 'Section before';

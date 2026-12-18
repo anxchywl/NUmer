@@ -48,11 +48,10 @@ void main() {
     builder.moveTo(other.index);
     expect(sectionOf(builder, 'MATH 161', 'L'), '1L');
     expect(sectionOf(builder, 'PHYS 161', 'Lb'), '3Lb');
-    expect(builder.isKept(lecture), isTrue);
+    expect(builder.count, 1);
+
+    // an order starts afresh
     builder.choose(WeekWay.laterStart);
-    expect(sectionOf(builder, 'MATH 161', 'L'), '1L');
-    builder.toggleKept(lecture);
-    expect(builder.isKept(lecture), isFalse);
     expect(builder.count, 3);
   });
 
@@ -153,11 +152,5 @@ void main() {
     final some = section('1L', const [], seats: 0);
     expect(some.isFull, isFalse);
     expect(section('1L', const [], seats: 0, taken: 1).isFull, isTrue);
-  });
-
-  test('only a class with other times can be held in place', () {
-    final builder = WeekBuilder(term(), const [physicsPick, algebraPick]);
-    expect(builder.hasChoice((code: 'PHYS 161', kind: 'L')), isFalse);
-    expect(builder.hasChoice((code: 'MATH 161', kind: 'L')), isTrue);
   });
 }

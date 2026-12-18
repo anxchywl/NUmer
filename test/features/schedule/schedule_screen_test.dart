@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/features/schedule/data/class_changes.dart';
 import 'package:numer_app/features/schedule/data/class_plan.dart';
 import 'package:numer_app/features/schedule/data/class_timetable.dart';
 import 'package:numer_app/features/schedule/schedule_screen.dart';
+import 'package:numer_app/features/schedule/widgets/week_grid.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 
@@ -19,11 +21,17 @@ Future<FakePlans> open(
   Locale locale = const Locale('en'),
   double scale = 1,
   Size size = const Size(390, 844),
+  bool isTab = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final plans = FakePlans(picks);
+  final screen = ScheduleScreen(
+    source: FakeTimetable(shown ?? timetable()),
+    openPlans: () => plans,
+    now: () => now ?? _monday,
+  );
   await tester.pumpWidget(
     MaterialApp(
       theme: NumerTheme.build(
@@ -39,11 +47,12 @@ Future<FakePlans> open(
         ).copyWith(textScaler: TextScaler.linear(scale)),
         child: child!,
       ),
-      home: ScheduleScreen(
-        source: FakeTimetable(shown ?? timetable()),
-        openPlans: () => plans,
-        now: () => now ?? _monday,
-      ),
+      home: isTab
+          ? NumerTabScope(
+              trailing: const SizedBox.square(dimension: 48),
+              child: screen,
+            )
+          : screen,
     ),
   );
   await tester.pumpAndSettle();
@@ -53,43 +62,62 @@ Future<FakePlans> open(
 const _both = [physicsPick, algebraPick];
 
 void main() {
-  testWidgets('today is a list with what is left of the class that is on', (
+  testWidgets('it opens on the whole week and a swipe turns it', (
     tester,
   ) async {
     await open(tester, picks: _both);
-    expect(find.text('PHYS 161'), findsOneWidget);
-    expect(find.text('MATH 161'), findsOneWidget);
-    expect(find.text('30 min left'), findsOneWidget);
-  });
-
-  testWidgets('a swipe turns the day and an empty one says so', (tester) async {
-    await open(tester, picks: _both);
-    await tester.fling(find.text('PHYS 161'), const Offset(-200, 0), 800);
-    await tester.pumpAndSettle();
-    expect(find.text('Lab'), findsOneWidget);
-    await tester.tap(find.text('22'));
-    await tester.pumpAndSettle();
-    expect(find.text('No classes'), findsOneWidget);
-  });
-
-  testWidgets('the week shows every class and leads to its day', (
-    tester,
-  ) async {
-    await open(tester, picks: _both);
-    await tester.tap(find.byTooltip('Whole week'));
-    await tester.pumpAndSettle();
     expect(find.text('PHYS 161'), findsNWidgets(3));
     expect(find.text('MATH 161'), findsNWidgets(2));
-    await tester.tap(find.text('19').first);
+    expect(find.text('22'), findsOneWidget);
+    await tester.fling(find.text('PHYS 161').first, const Offset(-200, 0), 800);
     await tester.pumpAndSettle();
-    expect(find.text('Lab'), findsOneWidget);
-    expect(find.byTooltip('Whole week'), findsOneWidget);
+    expect(find.text('29'), findsOneWidget);
+    expect(find.text('22'), findsNothing);
   });
 
-  testWidgets('before the term it opens on the first day', (tester) async {
+  testWidgets('before the term it opens on the first week', (tester) async {
     await open(tester, picks: _both, now: DateTime.utc(2026, 12, 28));
-    expect(find.text('PHYS 161'), findsOneWidget);
-    expect(find.text('11'), findsOneWidget);
+    expect(find.text('PHYS 161'), findsNWidgets(3));
+    expect(find.text('11'), findsWidgets);
+    await tester.fling(find.text('PHYS 161').first, const Offset(200, 0), 800);
+    await tester.pumpAndSettle();
+    expect(find.text('PHYS 161'), findsNWidgets(3));
+  });
+
+  testWidgets('a weekend without classes shows the week to come', (
+    tester,
+  ) async {
+    await open(tester, picks: _both, now: DateTime.utc(2027, 1, 17, 6));
+    expect(find.text('22'), findsOneWidget);
+  });
+
+  testWidgets('the pencil turns the page into the builder and back', (
+    tester,
+  ) async {
+    await open(tester, picks: _both);
+    final grid = tester.element(find.byType(WeekGrid));
+    await tester.tap(find.byTooltip('Build'));
+    await tester.pumpAndSettle();
+    expect(find.text('Build'), findsOneWidget);
+    expect(find.text('Fewer days'), findsOneWidget);
+    expect(tester.element(find.byType(WeekGrid)), same(grid));
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Schedule'), findsOneWidget);
+    expect(find.text('Fewer days'), findsNothing);
+    expect(tester.element(find.byType(WeekGrid)), same(grid));
+  });
+
+  testWidgets('as a tab the builder has its own way back', (tester) async {
+    await open(tester, picks: _both, isTab: true);
+    expect(find.byType(BackButton), findsNothing);
+    await tester.tap(find.byTooltip('Build'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Schedule'), findsOneWidget);
+    expect(find.byType(BackButton), findsNothing);
   });
 
   testWidgets('a break and the exams have no classes', (tester) async {
@@ -108,9 +136,10 @@ void main() {
 
   testWidgets('a class opens with what the course asks for', (tester) async {
     await open(tester, picks: _both);
-    await tester.tap(find.text('PHYS 161'));
+    await tester.tap(find.text('PHYS 161').first);
     await tester.pumpAndSettle();
-    expect(find.text('MATH 161 Calculus I (C and above)'), findsOneWidget);
+    expect(find.text('Calculus I'), findsOneWidget);
+    expect(find.text('C or higher'), findsOneWidget);
     expect(find.text('SoE'), findsOneWidget);
     await tester.tap(find.byTooltip('Change the time'));
     await tester.pumpAndSettle();
@@ -127,6 +156,34 @@ void main() {
       ],
     );
     expect(find.text('Choose again: MATH 161'), findsOneWidget);
+  });
+
+  testWidgets('a moved class is told until its change was looked at', (
+    tester,
+  ) async {
+    final moved = course('MATH 161', {
+      'L': [
+        section('2L', [meet(1, 720, 770, room: '8.105')]),
+      ],
+    });
+    final plans = await open(
+      tester,
+      picks: rememberHours(const [algebraPick], term(), DateTime.utc(2026)),
+      shown: timetable([
+        term([moved]),
+      ]),
+    );
+    await tester.tap(find.text('Changed: MATH 161'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mon, Wed 11:00 to 11:50, 7E.329'), findsOneWidget);
+    expect(find.text('Mon 12:00 to 12:50, 8.105'), findsOneWidget);
+
+    await tester.tapAt(const Offset(195, 40));
+    await tester.pumpAndSettle();
+    expect(find.text('Changed: MATH 161'), findsNothing);
+    expect(plans.picksOf('826').single.seen!.meets['L'], [
+      [1, 720, 770, '8.105'],
+    ]);
   });
 
   testWidgets('a course gone from the timetable is removed by hand', (
@@ -201,7 +258,6 @@ void main() {
     await tester.tap(find.text('15:00'));
     await tester.pumpAndSettle();
     expect(find.text('Thu 15:00'), findsOneWidget);
-    expect(find.byTooltip('Let it move'), findsOneWidget);
     await tester.tap(find.byTooltip('Save'));
     await tester.pumpAndSettle();
     expect(plans.picksOf('826').single.sections['Lb'], '3Lb');
@@ -219,7 +275,9 @@ void main() {
         size: const Size(320, 568),
       );
       final l10n = await AppLocalizations.delegate.load(locale);
-      await tester.tap(find.byTooltip(l10n.scheduleWeek));
+      await tester.tap(find.text('PHYS 161').first);
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(160, 20));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip(l10n.buildTitle));
       await tester.pumpAndSettle();

@@ -4,6 +4,7 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../data/class_timetable.dart';
+import '../data/course_needs.dart';
 import '../data/course_rules.dart';
 import 'class_texts.dart';
 
@@ -32,9 +33,16 @@ class CourseFacts extends StatelessWidget {
             if (part.sections.any((one) => one.hasSeats))
               _seats(context, l10n, part),
         if (rules != null) ...[
-          _fact(context, l10n.courseBefore, rules.before),
-          _fact(context, l10n.courseTogether, rules.together),
-          _fact(context, l10n.courseInstead, rules.instead),
+          _needs(context, l10n, l10n.courseBefore, rules.before),
+          _needs(context, l10n, l10n.courseTogether, rules.together),
+          // after any of them the course is closed, so no choice is named
+          _needs(
+            context,
+            l10n,
+            l10n.courseInstead,
+            rules.instead,
+            isChoice: false,
+          ),
           if (rules.hasPriorities) _priorities(context, l10n, rules),
         ],
       ],
@@ -43,25 +51,45 @@ class CourseFacts extends StatelessWidget {
 
   Widget _seats(BuildContext context, AppLocalizations l10n, ClassPart part) {
     final left = part.sections.fold(0, (sum, one) => sum + one.seatsLeft);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: NumerSpace.sm),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(kindText(l10n, part.kind), style: context.text.heading),
-          ),
-          Text(
-            left == 0 ? l10n.classFull : l10n.classSeatsLeft(left),
-            style: context.text.label,
-          ),
-        ],
-      ),
+    return FactRow(
+      kindText(l10n, part.kind),
+      end: left == 0 ? l10n.classFull : l10n.classSeatsLeft(left),
     );
   }
 
-  Widget _fact(BuildContext context, String title, String text) => text.isEmpty
-      ? const SizedBox.shrink()
-      : _Fact(title, child: Text(text, style: context.text.item));
+  Widget _needs(
+    BuildContext context,
+    AppLocalizations l10n,
+    String title,
+    String text, {
+    bool isChoice = true,
+  }) {
+    if (text.isEmpty) return const SizedBox.shrink();
+    final groups = needsOf(text);
+    return _Fact(
+      title,
+      children: [
+        if (groups == null)
+          Text(text, style: context.text.item)
+        else
+          for (final group in groups) ...[
+            if (isChoice && group.length > 1)
+              Padding(
+                padding: const EdgeInsets.only(top: NumerSpace.xs),
+                child: Text(l10n.courseAnyOf, style: context.text.label),
+              ),
+            for (final need in group)
+              FactRow(
+                need.code,
+                under: need.title,
+                end: need.isAtLeast
+                    ? l10n.courseGradeFrom(need.grade)
+                    : need.grade,
+              ),
+          ],
+      ],
+    );
+  }
 
   Widget _priorities(
     BuildContext context,
@@ -69,13 +97,12 @@ class CourseFacts extends StatelessWidget {
     CourseRules rules,
   ) => _Fact(
     l10n.coursePriorities,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: NumerSpace.xs,
-      children: [
-        for (final (index, who) in rules.priorities.indexed)
-          if (who.isNotEmpty)
-            Row(
+    children: [
+      for (final (index, who) in rules.priorities.indexed)
+        if (who.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: NumerSpace.xs),
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(
@@ -85,26 +112,71 @@ class CourseFacts extends StatelessWidget {
                 Expanded(child: Text(who, style: context.text.item)),
               ],
             ),
+          ),
+    ],
+  );
+}
+
+class _Fact extends StatelessWidget {
+  const _Fact(this.title, {required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: NumerSpace.xl),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: NumerSpace.xs),
+          child: Text(title, style: context.text.heading),
+        ),
+        ...children,
       ],
     ),
   );
 }
 
-class _Fact extends StatelessWidget {
-  const _Fact(this.title, {required this.child});
+// what it is on the left, the short answer on the right
+class FactRow extends StatelessWidget {
+  const FactRow(this.text, {super.key, this.under = '', this.end = ''});
 
-  final String title;
-  final Widget child;
+  final String text;
+  final String under;
+  final String end;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: NumerSpace.lg),
-    child: Column(
+    padding: const EdgeInsets.symmetric(vertical: NumerSpace.xs),
+    child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: NumerSpace.xs,
       children: [
-        Text(title, style: context.text.label),
-        child,
+        Expanded(
+          flex: 3,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                text.replaceAll('/', '/\u200b'),
+                style: context.text.itemStrong,
+              ),
+              if (under.isNotEmpty) Text(under, style: context.text.label),
+            ],
+          ),
+        ),
+        if (end.isNotEmpty) ...[
+          const SizedBox(width: NumerSpace.md),
+          Expanded(
+            flex: 2,
+            child: Text(
+              end,
+              textAlign: TextAlign.end,
+              style: context.text.item,
+            ),
+          ),
+        ],
       ],
     ),
   );

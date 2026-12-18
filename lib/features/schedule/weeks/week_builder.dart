@@ -136,8 +136,10 @@ class WeekBuilder extends ChangeNotifier {
     notifyListeners();
   }
 
+  // an order starts afresh and lets go of what was moved by hand
   void choose(WeekWay way) {
     _way = way;
+    _kept.clear();
     _build();
     notifyListeners();
   }
@@ -153,22 +155,6 @@ class WeekBuilder extends ChangeNotifier {
   void openPart(PartId? id) {
     _part = id;
     _readOpen();
-    notifyListeners();
-  }
-
-  bool isKept(PartId id) => _kept.contains(id);
-
-  void toggleKept(PartId id) {
-    final now = classes.where((one) => one.id == id).firstOrNull;
-    if (now == null) return;
-    final week = _weeks[_at];
-    if (_kept.remove(id)) {
-      _build(near: week);
-    } else {
-      _sections[id] = now.section.id;
-      _kept.add(id);
-      _build(near: week);
-    }
     notifyListeners();
   }
 
@@ -207,8 +193,6 @@ class WeekBuilder extends ChangeNotifier {
           color: _colorOf(slot.id.code),
         ),
   ];
-
-  bool hasChoice(PartId id) => _solver.slots[_slotOf(id)].spots.length > 1;
 
   // where the opened part could go, the time it has now left out
   List<({int index, ClassSpot spot})> get openSpots {

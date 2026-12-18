@@ -3,7 +3,7 @@ import 'package:numer_ui/numer_ui.dart';
 
 import '../weeks/week_builder.dart';
 import 'class_colors.dart';
-import 'day_classes.dart';
+import 'class_texts.dart';
 
 // the courses of the week in one swipable line, each over its colour
 class CourseLine extends StatefulWidget {

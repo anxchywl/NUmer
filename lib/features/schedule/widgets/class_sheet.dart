@@ -56,38 +56,14 @@ class ClassSheet extends StatelessWidget {
         ),
         const SizedBox(height: NumerSpace.xl),
         for (final line in meetLines(context, section.meets))
-          Padding(
-            padding: const EdgeInsets.only(bottom: NumerSpace.md),
-            child: Column(
-              children: [
-                Text(
-                  '${line.days} ${spanText(l10n, line.meet)}',
-                  textAlign: TextAlign.center,
-                  style: context.text.heading,
-                ),
-                Text(
-                  roomText(l10n, line.meet.room),
-                  textAlign: TextAlign.center,
-                  style: context.text.label,
-                ),
-              ],
-            ),
+          FactRow(
+            '${line.days} ${spanText(l10n, line.meet)}',
+            end: roomText(l10n, line.meet.room),
           ),
-        if (section.meets.isEmpty)
-          Text(
-            l10n.scheduleNoTime,
-            textAlign: TextAlign.center,
-            style: context.text.heading,
-          ),
-        const SizedBox(height: NumerSpace.sm),
-        Text(
-          [
-            kindText(l10n, planned.part.kind),
-            l10n.scheduleSection(section.id),
-            if (section.teachers.isNotEmpty) section.teachers,
-          ].join(', '),
-          textAlign: TextAlign.center,
-          style: context.text.item,
+        if (section.meets.isEmpty) FactRow(l10n.scheduleNoTime),
+        FactRow(
+          '${kindText(l10n, planned.part.kind)} ${section.id}',
+          end: section.teachers,
         ),
         CourseFacts(course: planned.course, rules: rules, hasSeats: false),
       ],

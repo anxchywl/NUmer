@@ -4,7 +4,6 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'class_texts.dart';
-import 'day_classes.dart';
 
 // said once beside the classes when no newer timetable came for days
 class OldTimetable extends StatelessWidget {
