@@ -150,33 +150,33 @@ class FactRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: NumerSpace.xs),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          flex: 3,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 3,
+              child: Text(
                 text.replaceAll('/', '/\u200b'),
                 style: context.text.itemStrong,
               ),
-              if (under.isNotEmpty) Text(under, style: context.text.label),
-            ],
-          ),
-        ),
-        if (end.isNotEmpty) ...[
-          const SizedBox(width: NumerSpace.md),
-          Expanded(
-            flex: 2,
-            child: Text(
-              end,
-              textAlign: TextAlign.end,
-              style: context.text.item,
             ),
-          ),
-        ],
+            if (end.isNotEmpty) ...[
+              const SizedBox(width: NumerSpace.md),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  end,
+                  textAlign: TextAlign.end,
+                  style: context.text.item,
+                ),
+              ),
+            ],
+          ],
+        ),
+        if (under.isNotEmpty) Text(under, style: context.text.label),
       ],
     ),
   );
