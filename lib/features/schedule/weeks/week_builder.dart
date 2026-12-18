@@ -208,6 +208,8 @@ class WeekBuilder extends ChangeNotifier {
         ),
   ];
 
+  bool hasChoice(PartId id) => _solver.slots[_slotOf(id)].spots.length > 1;
+
   // where the opened part could go, the time it has now left out
   List<({int index, ClassSpot spot})> get openSpots {
     final id = _part;

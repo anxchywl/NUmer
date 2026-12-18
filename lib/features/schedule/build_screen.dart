@@ -182,7 +182,7 @@ class _BuildScreenState extends State<BuildScreen> {
             ),
           ),
         ),
-        _keep(l10n, part),
+        if (_builder.hasChoice(part)) _keep(l10n, part),
         const SizedBox(width: NumerSpace.sm),
       ],
     );

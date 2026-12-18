@@ -5503,7 +5503,7 @@ abstract class AppLocalizations {
   /// No description provided for @courseSearch.
   ///
   /// In en, this message translates to:
-  /// **'Course name or code'**
+  /// **'Course or teacher'**
   String get courseSearch;
 
   /// No description provided for @courseSearchNothing.

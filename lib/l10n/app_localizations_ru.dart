@@ -3275,7 +3275,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get classChange => 'Сменить время';
 
   @override
-  String get courseSearch => 'Название или код курса';
+  String get courseSearch => 'Курс или преподаватель';
 
   @override
   String get courseSearchNothing => 'Ничего не найдено';

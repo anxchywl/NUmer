@@ -154,4 +154,10 @@ void main() {
     expect(some.isFull, isFalse);
     expect(section('1L', const [], seats: 0, taken: 1).isFull, isTrue);
   });
+
+  test('only a class with other times can be held in place', () {
+    final builder = WeekBuilder(term(), const [physicsPick, algebraPick]);
+    expect(builder.hasChoice((code: 'PHYS 161', kind: 'L')), isFalse);
+    expect(builder.hasChoice((code: 'MATH 161', kind: 'L')), isTrue);
+  });
 }

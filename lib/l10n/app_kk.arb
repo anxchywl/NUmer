@@ -1785,7 +1785,7 @@
   "classSeatsLeft": "{count, plural, other{{count} орын бар}}",
   "classFull": "Орын жоқ",
   "classChange": "Уақытын ауыстыру",
-  "courseSearch": "Курс атауы немесе коды",
+  "courseSearch": "Курс немесе оқытушы",
   "courseSearchNothing": "Ештеңе табылмады",
   "courseRemove": "Курсты алып тастау",
   "courseBefore": "Алдымен",

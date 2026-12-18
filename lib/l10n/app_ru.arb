@@ -1723,7 +1723,7 @@
   "classSeatsLeft": "{count, plural, one{{count} место} few{{count} места} other{{count} мест}}",
   "classFull": "Мест нет",
   "classChange": "Сменить время",
-  "courseSearch": "Название или код курса",
+  "courseSearch": "Курс или преподаватель",
   "courseSearchNothing": "Ничего не найдено",
   "courseRemove": "Убрать курс",
   "courseBefore": "До него",

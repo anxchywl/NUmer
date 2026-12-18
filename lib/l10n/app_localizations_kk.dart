@@ -3171,7 +3171,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get classChange => 'Уақытын ауыстыру';
 
   @override
-  String get courseSearch => 'Курс атауы немесе коды';
+  String get courseSearch => 'Курс немесе оқытушы';
 
   @override
   String get courseSearchNothing => 'Ештеңе табылмады';

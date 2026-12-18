@@ -3224,7 +3224,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get classChange => 'Change the time';
 
   @override
-  String get courseSearch => 'Course name or code';
+  String get courseSearch => 'Course or teacher';
 
   @override
   String get courseSearchNothing => 'Nothing found';
