@@ -163,7 +163,7 @@ async def test_cold_cache_retries_once_for_concurrent_requests(
     async def handle(request: httpx.Request) -> httpx.Response:
         nonlocal requests
         requests += 1
-        assert request.extensions["timeout"]["connect"] == 5.0
+        assert request.extensions["timeout"]["connect"] == 3.0
         if requests == 1:
             await asyncio.sleep(0)
             if failure == "connect":
@@ -248,7 +248,7 @@ async def test_cold_cache_deadline_covers_both_attempts(clock: Clock) -> None:
     async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
         source = GoogleX509KeySource(client, clock=clock)
         try:
-            async with asyncio.timeout(8):
+            async with asyncio.timeout(11):
                 with pytest.raises(KeysUnavailable):
                     await source.get("test")
                 await retry_cancelled.wait()
@@ -388,12 +388,15 @@ async def test_rotated_key_waits_for_one_refresh(
                 waiter = asyncio.create_task(source.get("rotated"))
                 await started.wait()
                 assert not waiter.done()
-                assert await source.get("rotated") is None
+                second = asyncio.create_task(source.get("rotated"))
+                await asyncio.sleep(0)
+                assert not second.done()
                 assert await source.get("test") is cached
                 release.set()
                 rotated = await waiter
                 assert rotated is not None
                 assert rotated.public_numbers() == other_keypair[1].public_numbers()
+                assert await second is rotated
         finally:
             await source.aclose()
     assert endpoint.requests == 2

@@ -39,8 +39,9 @@ If the request still has no usable matching key after waiting, the verifier retu
 
 Only one refresh runs at a time. With an empty cache or keys past the 24-hour grace
 period, requests wait for that refresh when one can run and raise `KeysUnavailable`
-if there are still no usable keys. Both the caller's wait and the refresh have a 6-second
-budget. The refresh budget includes one immediate retry on a transport error or HTTP 5xx
+if there are still no usable keys. Requests that arrive while a refresh runs wait for
+that same refresh. The refresh has an 8-second budget with a 3-second connect timeout,
+and a caller waits at most 8.5 seconds, under the module clients' 10-second timeouts. The refresh budget includes one immediate retry on a transport error or HTTP 5xx
 response. After a failure, a refresh can start after 5 seconds with no usable keys or 30
 seconds while cached keys are usable. Cancelling a request leaves the shared refresh
 running. `aclose()` cancels and waits for any active refresh.
