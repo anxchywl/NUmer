@@ -67,6 +67,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         absorbing: _isLeaving,
         child: NumerScrollPage(
           title: NumerFittedTitle(l10n.settingsTitle),
+          // the stars around the avatar fly over the title too
+          isOverHeader: true,
           actions: [
             if (uid != null)
               IconButton(

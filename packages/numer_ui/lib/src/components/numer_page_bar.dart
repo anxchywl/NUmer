@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/numer_space.dart';
+import '../tokens/numer_motion.dart';
 import 'numer_search_header.dart';
 import 'numer_shell_header.dart';
 import 'numer_tab_scope.dart';
@@ -9,6 +10,7 @@ const _tabRow = 48.0;
 const _tabFoot = 20.0;
 const _tabStart = 18.0;
 const _tabEnd = 10.0;
+const _backWidth = 56.0;
 
 // the header of a page that scrolls away with it, as a sliver
 class NumerPageBar extends StatelessWidget {
@@ -17,6 +19,7 @@ class NumerPageBar extends StatelessWidget {
     required this.title,
     this.actions = const [],
     this.search,
+    this.onBack,
   });
 
   final Widget title;
@@ -24,6 +27,9 @@ class NumerPageBar extends StatelessWidget {
 
   // its icon stands before the actions and grows into a field
   final NumerSearch? search;
+
+  // leads out of a state of the page, also on a tab that has no way back
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -37,16 +43,42 @@ class NumerPageBar extends StatelessWidget {
           top: NumerShellHeader.rowTop(media.padding.top),
         ),
       ),
-      child: _bar([...actions, tab.trailing], end: _tabEnd, isTab: true),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(end: onBack == null ? 0 : 1),
+        duration: NumerMotion.of(context, NumerMotion.slow),
+        curve: NumerMotion.enter,
+        builder: (_, back, _) => _bar(
+          [...actions, tab.trailing],
+          end: _tabEnd,
+          isTab: true,
+          back: back,
+        ),
+      ),
     );
   }
 
-  Widget _bar(List<Widget> actions, {required double end, bool isTab = false}) {
+  Widget _bar(
+    List<Widget> actions, {
+    required double end,
+    bool isTab = false,
+    double back = 0,
+  }) {
     final search = this.search;
     return SliverAppBar(
       automaticallyImplyLeading: !isTab,
       toolbarHeight: isTab ? _tabRow : kToolbarHeight,
-      titleSpacing: isTab ? _tabStart : 0,
+      leadingWidth: isTab ? _backWidth * back : null,
+      leading: back == 0
+          ? null
+          : FadeTransition(
+              opacity: AlwaysStoppedAnimation(back),
+              child: OverflowBox(
+                minWidth: _backWidth,
+                maxWidth: _backWidth,
+                child: BackButton(onPressed: onBack),
+              ),
+            ),
+      titleSpacing: isTab ? _tabStart * (1 - back) : 0,
       bottom: isTab
           ? const PreferredSize(
               preferredSize: Size.fromHeight(_tabFoot),

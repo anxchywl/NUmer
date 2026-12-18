@@ -18,6 +18,8 @@ class NumerScrollPage extends StatelessWidget {
     this.scrollKey,
     this.onRefresh,
     this.bottomBar,
+    this.isOverHeader = false,
+    this.onBack,
   });
 
   final Widget title;
@@ -30,15 +32,29 @@ class NumerScrollPage extends StatelessWidget {
   final RefreshCallback? onRefresh;
   final Widget? bottomBar;
 
+  // what reaches out of the page is drawn above the header
+  final bool isOverHeader;
+
+  // leads out of a state of the page, needed only on a tab
+  final VoidCallback? onBack;
+
   @override
   Widget build(BuildContext context) {
     final onRefresh = this.onRefresh;
     final page = CustomScrollView(
       key: scrollKey,
+      paintOrder: isOverHeader
+          ? SliverPaintOrder.lastIsTop
+          : SliverPaintOrder.firstIsTop,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       physics: onRefresh == null ? null : const AlwaysScrollableScrollPhysics(),
       slivers: [
-        NumerPageBar(title: title, actions: actions, search: search),
+        NumerPageBar(
+          title: title,
+          actions: actions,
+          search: search,
+          onBack: onBack,
+        ),
         ...slivers,
       ],
     );
