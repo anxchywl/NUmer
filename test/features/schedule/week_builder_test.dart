@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/features/schedule/build/week_builder.dart';
-import 'package:numer_app/features/schedule/build/week_solver.dart';
+import 'package:numer_app/features/schedule/weeks/week_builder.dart';
+import 'package:numer_app/features/schedule/weeks/week_solver.dart';
 
 import 'schedule_fixture.dart';
 

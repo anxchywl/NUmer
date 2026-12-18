@@ -2,8 +2,8 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/features/schedule/build/week_slots.dart';
-import 'package:numer_app/features/schedule/build/week_solver.dart';
+import 'package:numer_app/features/schedule/weeks/week_slots.dart';
+import 'package:numer_app/features/schedule/weeks/week_solver.dart';
 import 'package:numer_app/features/schedule/data/class_timetable.dart';
 
 import 'schedule_fixture.dart';

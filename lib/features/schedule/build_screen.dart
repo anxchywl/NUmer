@@ -6,9 +6,9 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
 
-import 'build/week_builder.dart';
-import 'build/week_slots.dart';
-import 'build/week_solver.dart';
+import 'weeks/week_builder.dart';
+import 'weeks/week_slots.dart';
+import 'weeks/week_solver.dart';
 import 'data/class_plan.dart';
 import 'data/class_timetable.dart';
 import 'data/course_rules.dart';

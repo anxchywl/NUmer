@@ -6,8 +6,8 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/core/campus/campus_time.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
-import 'build/week_builder.dart';
-import 'build/week_slots.dart';
+import 'weeks/week_builder.dart';
+import 'weeks/week_slots.dart';
 import 'build_screen.dart';
 import 'data/class_plan.dart';
 import 'data/class_plans.dart';

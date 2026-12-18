@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
-import '../build/week_builder.dart';
+import '../weeks/week_builder.dart';
 import 'class_colors.dart';
 import 'day_classes.dart';
 

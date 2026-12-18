@@ -3,7 +3,7 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
 
-import '../build/week_builder.dart';
+import '../weeks/week_builder.dart';
 import '../data/class_timetable.dart';
 import 'class_texts.dart';
 import 'day_classes.dart';
