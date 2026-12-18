@@ -30,9 +30,13 @@ On success it returns `FirebaseClaims`, with `roles` parsed from the `numer_role
 
 `GoogleX509KeySource` caches the certificates for the response `max-age` (clamped to 5
 minutes to 24 hours, 1 hour when absent), refetches at most once per 60 seconds for an
-unknown `kid`, and when a refresh fails serves the last keys for up to 24 hours past their
-lifetime, retrying no sooner than 30 seconds later. With no usable key it raises
-`KeysUnavailable`, never an accept.
+unknown `kid`, and serves the last keys for up to 24 hours past their lifetime if a
+refresh fails. With no usable cache it raises `KeysUnavailable`.
+
+In 0.2.1, a refresh allows 5 seconds to connect and 10 seconds across both attempts.
+It retries a transport error or HTTP 5xx response once immediately within that budget.
+After a failed refresh, the next one can start after 5 seconds with an empty cache or
+30 seconds with cached keys.
 
 ## Install
 

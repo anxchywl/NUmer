@@ -22,7 +22,9 @@ DEFAULT_LIFETIME = 3600.0
 STALE_GRACE = 86400.0
 FORCED_REFRESH_INTERVAL = 60.0
 FAILURE_BACKOFF = 30.0
-REQUEST_TIMEOUT = 3.0
+COLD_FAILURE_BACKOFF = 5.0
+REFRESH_TIMEOUT = 10.0
+REQUEST_TIMEOUT = httpx.Timeout(REFRESH_TIMEOUT, connect=5.0)
 
 _MAX_AGE = re.compile(r"(?:^|,)\s*max-age\s*=\s*(\d+)\s*(?:,|$)", re.IGNORECASE)
 
@@ -98,7 +100,7 @@ class GoogleX509KeySource:
             ):
                 self._last_forced = now
                 await self._refresh(now)
-            if not self._keys or now > self._expires_at + STALE_GRACE:
+            if not self._keys or self._clock() > self._expires_at + STALE_GRACE:
                 raise KeysUnavailable("no usable firebase public keys")
             return self._keys.get(kid)
 
@@ -116,12 +118,24 @@ class GoogleX509KeySource:
     async def _refresh(self, now: float) -> None:
         self._attempts += 1
         try:
-            response = await self._client.get(self._url, timeout=REQUEST_TIMEOUT)
+            async with asyncio.timeout(REFRESH_TIMEOUT):
+                response = await self._fetch()
             response.raise_for_status()
             keys = _parse_certificates(response.json())
-        except (httpx.HTTPError, ValueError, TypeError) as error:
-            self._retry_after = now + FAILURE_BACKOFF
+        except (httpx.HTTPError, TimeoutError, ValueError, TypeError) as error:
+            backoff = FAILURE_BACKOFF if self._keys else COLD_FAILURE_BACKOFF
+            self._retry_after = self._clock() + backoff
             logger.warning("firebase key refresh failed: %s", type(error).__name__)
             return
         self._keys = keys
         self._expires_at = now + parse_max_age(response.headers.get("cache-control"))
+
+    async def _fetch(self) -> httpx.Response:
+        try:
+            response = await self._client.get(self._url, timeout=REQUEST_TIMEOUT)
+        except httpx.TransportError:
+            pass
+        else:
+            if not response.is_server_error:
+                return response
+        return await self._client.get(self._url, timeout=REQUEST_TIMEOUT)

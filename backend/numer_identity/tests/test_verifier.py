@@ -214,7 +214,7 @@ async def test_v18_endpoint_down_with_warm_cache(
     clock.now += 3600
     claims = await verifier.verify(token(keypair, now=clock.now))
     assert claims.uid == "uid-1"
-    assert endpoint.requests == 2
+    assert endpoint.requests == 3
 
 
 async def test_v18_endpoint_down_with_cold_cache(
