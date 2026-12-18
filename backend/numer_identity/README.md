@@ -29,14 +29,21 @@ On success it returns `FirebaseClaims`, with `roles` parsed from the `numer_role
 `raw`. An optional `revocation_check` coroutine runs last; its exception propagates.
 
 `GoogleX509KeySource` caches the certificates for the response `max-age` (clamped to 5
-minutes to 24 hours, 1 hour when absent), refetches at most once per 60 seconds for an
-unknown `kid`, and serves the last keys for up to 24 hours past their lifetime if a
-refresh fails. With no usable cache it raises `KeysUnavailable`.
+minutes to 24 hours, 1 hour when absent). For up to 24 hours after expiry it serves
+cached keys immediately and starts a background refresh when eligible. With a usable
+cache, an unknown `kid` can start one forced refresh or wait for an active background
+refresh. Further misses against a usable cache return `unknown-key` immediately for
+60 seconds after a forced refresh starts. Failure backoff blocks new refreshes too.
+If the request still has no usable matching key after waiting, the verifier returns
+`unknown-key`.
 
-In 0.2.1, a refresh allows 5 seconds to connect and 10 seconds across both attempts.
-It retries a transport error or HTTP 5xx response once immediately within that budget.
-After a failed refresh, the next one can start after 5 seconds with an empty cache or
-30 seconds with cached keys.
+Only one refresh runs at a time. With an empty cache or keys past the 24-hour grace
+period, requests wait for that refresh when one can run and raise `KeysUnavailable`
+if there are still no usable keys. Both the caller's wait and the refresh have a 6-second
+budget. The refresh budget includes one immediate retry on a transport error or HTTP 5xx
+response. After a failure, a refresh can start after 5 seconds with no usable keys or 30
+seconds while cached keys are usable. Cancelling a request leaves the shared refresh
+running. `aclose()` cancels and waits for any active refresh.
 
 ## Install
 

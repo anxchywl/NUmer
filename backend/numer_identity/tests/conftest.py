@@ -11,6 +11,7 @@ from cryptography.hazmat.primitives.asymmetric.ec import EllipticCurvePrivateKey
 from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey, RSAPublicKey
 from cryptography.x509.oid import NameOID
 
+from numer_identity import GoogleX509KeySource
 from numer_identity.testing import make_test_keypair
 
 PROJECT = "numer-test"
@@ -23,6 +24,12 @@ class Clock:
 
     def __call__(self) -> float:
         return self.now
+
+
+async def finish_refresh(source: GoogleX509KeySource) -> None:
+    task = source._refresh_task
+    assert task is not None
+    await task
 
 
 def certificate_pem(private_key: RSAPrivateKey | EllipticCurvePrivateKey) -> str:
