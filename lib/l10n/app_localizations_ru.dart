@@ -960,6 +960,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createAccount => 'Создать аккаунт';
 
   @override
+  String get authNameStep => 'Как вас зовут';
+
+  @override
+  String get authEmailStep => 'Ваша почта';
+
+  @override
+  String get authPasswordStep => 'Придумайте пароль';
+
+  @override
+  String get authNext => 'Далее';
+
+  @override
   String get afterCreatingAccount =>
       'После создания аккаунта вам нужно будет подтвердить эл. почту, чтобы начать пользоваться приложением.';
 

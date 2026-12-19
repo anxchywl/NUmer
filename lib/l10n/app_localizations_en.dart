@@ -955,6 +955,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createAccount => 'Create account';
 
   @override
+  String get authNameStep => 'Your name';
+
+  @override
+  String get authEmailStep => 'Your email';
+
+  @override
+  String get authPasswordStep => 'A password';
+
+  @override
+  String get authNext => 'Next';
+
+  @override
   String get afterCreatingAccount =>
       'After creating an account, you\'ll need to verify your email to start using the app.';
 

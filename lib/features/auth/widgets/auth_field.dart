@@ -12,12 +12,15 @@ InputDecoration authFieldDecoration(
   final colors = theme.colorScheme;
   final baseBorder = OutlineInputBorder(
     borderRadius: BorderRadius.circular(NumerRadius.field),
-    borderSide: BorderSide(color: colors.outlineVariant),
+    borderSide: BorderSide.none,
   );
 
   return InputDecoration(
     labelText: label,
     helperText: helperText,
+    // a cut off message cannot be acted on
+    helperMaxLines: 3,
+    errorMaxLines: 3,
     prefixIcon: icon != null ? Icon(icon) : null,
     suffixIcon: suffix,
     contentPadding: const EdgeInsets.fromLTRB(20, 22, 20, 16),

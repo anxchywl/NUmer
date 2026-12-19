@@ -1876,6 +1876,30 @@ abstract class AppLocalizations {
   /// **'Create account'**
   String get createAccount;
 
+  /// No description provided for @authNameStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get authNameStep;
+
+  /// No description provided for @authEmailStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email'**
+  String get authEmailStep;
+
+  /// No description provided for @authPasswordStep.
+  ///
+  /// In en, this message translates to:
+  /// **'A password'**
+  String get authPasswordStep;
+
+  /// No description provided for @authNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get authNext;
+
   /// No description provided for @afterCreatingAccount.
   ///
   /// In en, this message translates to:

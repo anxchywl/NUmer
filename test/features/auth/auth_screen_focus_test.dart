@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:provider/provider.dart';
@@ -51,7 +50,6 @@ void main() {
     await typeIn(tester, fieldLabeled('Email address'));
 
     expect(find.byType(TextField), findsOneWidget);
-    expect(find.byType(NumerModeSwitch), findsNothing);
     expect(find.text('NUmer'), findsNothing);
     expectAboveKeyboard(tester, find.widgetWithText(FilledButton, 'Done'));
     // a password manager fills both at once
@@ -64,24 +62,60 @@ void main() {
 
     await tapDone(tester);
     expect(find.byType(TextField), findsNWidgets(2));
-    expect(find.byType(NumerModeSwitch), findsOneWidget);
+    expect(find.text('NUmer'), findsOneWidget);
   });
 
-  testWidgets('registering goes through its fields one by one', (tester) async {
+  testWidgets('the keyboard goes through the questions', (tester) async {
     await _open(tester);
-    await tester.tap(find.text('Register'));
+    await tester.tap(find.text('Create account'));
     await tester.pumpAndSettle();
-    await typeIn(tester, find.byType(TextField).first);
+    await typeIn(tester, find.byType(TextField));
+    // a password manager saves all three at once
+    expect(_anyField(), findsNWidgets(3));
 
-    for (var i = 0; i < 2; i++) {
-      expect(find.byType(TextField), findsOneWidget);
+    for (final answer in ['Aru', 'aru@example.com']) {
+      await tester.enterText(find.byType(TextField), answer);
       await tester.testTextInput.receiveAction(TextInputAction.next);
       await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsOneWidget);
+      expect(focusedFields(tester), 1);
     }
     expect(fieldLabeled('Password'), findsOneWidget);
+  });
 
-    await tapDone(tester);
-    expect(find.byType(TextField), findsNWidgets(3));
+  testWidgets('a wrong answer keeps its page', (tester) async {
+    await _open(tester);
+    await tester.tap(find.text('Create account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Next'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Your name'), findsOneWidget);
+    expect(find.text('Your email'), findsNothing);
+  });
+
+  testWidgets('going back keeps what was typed', (tester) async {
+    await _open(tester);
+    await tester.tap(find.text('Create account'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Aru');
+    await tester.tap(find.widgetWithText(FilledButton, 'Next'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'aru@example.com');
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aru'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Forgot password?'), findsOneWidget);
+
+    await tester.tap(find.text('Create account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aru'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('aru@example.com'), findsOneWidget);
   });
 
   testWidgets('every button without words has a name', (tester) async {
@@ -98,17 +132,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byTooltip('Hide password'), findsOneWidget);
 
-    await tester.tap(find.text('Register'));
+    await tester.tap(find.text('Create account'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Show password'), findsOneWidget);
+    expect(find.byTooltip('Back'), findsOneWidget);
     semantics.dispose();
   });
 
   testWidgets('a name in Kazakh letters can be registered', (tester) async {
     await _open(tester);
-    await tester.tap(find.text('Register'));
+    await tester.tap(find.text('Create account'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, 'Әсел-Мария');
+    await tester.enterText(find.byType(TextField), 'Әсел-Мария');
 
     expect(find.text('Әсел-Мария'), findsOneWidget);
   });

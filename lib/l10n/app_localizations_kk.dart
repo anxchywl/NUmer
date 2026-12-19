@@ -957,6 +957,18 @@ class AppLocalizationsKk extends AppLocalizations {
   String get createAccount => 'Есептік жазба жасау';
 
   @override
+  String get authNameStep => 'Атыңыз кім';
+
+  @override
+  String get authEmailStep => 'Поштаңыз';
+
+  @override
+  String get authPasswordStep => 'Құпиясөз ойлаңыз';
+
+  @override
+  String get authNext => 'Келесі';
+
+  @override
   String get afterCreatingAccount =>
       'Есептік жазба жасағаннан кейін қолданбаны пайдалану үшін эл. поштаны растау қажет болады.';
 

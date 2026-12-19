@@ -674,6 +674,17 @@ One scrolling page under the tab header, with add and the calendar as actions.
   sheet into the palette alone: a pad, a hue bar, back and Done.
 - Tracking is three full-width rows with an example each. The goal opens under the chosen one.
 
+### 4.8 Sign in and register
+
+Pages on `surface` without a card, side padding 24, fields without a border until focused.
+
+- Sign in: the app icon (84), "NUmer" and a greeting, then email, password, "Sign in", "Create
+  account" in `primary` and "Forgot password?". Theme and language stand in the top corners.
+- Register asks one question a page: name, email, password. A back arrow, the question in
+  `screenTitle` over its field, "Next" or "Create account" at the bottom. The keyboard's next goes on
+  to the following question. Back returns a page and keeps every answer.
+- The account is made in one call after the last answer.
+
 ---
 
 ## 5. Components

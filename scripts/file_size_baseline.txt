@@ -4,7 +4,6 @@
 489 lib/core/notifications/recording_notification_service.dart
 708 lib/features/account/models/profile_avatar.dart
 454 lib/features/auth/data/auth_service.dart
-450 lib/features/auth/screens/auth_screen.dart
 503 lib/features/connections/data/connections_service.dart
 509 lib/features/connections/screens/connections_screen.dart
 660 lib/features/connections/screens/person_details_screen.dart
