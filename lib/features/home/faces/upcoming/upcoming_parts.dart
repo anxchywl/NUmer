@@ -4,6 +4,7 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/shared/widgets/figure_text.dart';
 import 'package:numer_app/shared/widgets/spring_in.dart';
+import 'package:numer_app/shared/widgets/whole_word_text.dart';
 
 import '../home_face_frame.dart';
 import '../parts/face_ring.dart';
@@ -68,17 +69,15 @@ class UpcomingHero extends StatelessWidget {
           const SizedBox(height: NumerSpace.xs),
           Text(texts.time(item), maxLines: 1, style: text.figure),
         ],
-        const Spacer(),
-        UpcomingName(item: item, texts: texts, lines: _lines(context, minutes)),
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.bottomStart,
+            child: UpcomingName(item: item, texts: texts, lines: 2),
+          ),
+        ),
       ],
     );
   }
-
-  // the ring leaves no room for a second line of larger text
-  int _lines(BuildContext context, int? minutes) =>
-      minutes != null && MediaQuery.textScalerOf(context).scale(58) > 62
-      ? 1
-      : 2;
 
   Widget _minutes(BuildContext context, int minutes) {
     final text = context.text;
@@ -117,12 +116,14 @@ class UpcomingName extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
     children: [
-      Text(
-        item.title,
-        maxLines: lines,
-        overflow: TextOverflow.ellipsis,
-        style: context.text.item,
+      Flexible(
+        child: WholeWordText(
+          item.title,
+          maxLines: lines,
+          style: context.text.item,
+        ),
       ),
       Text(
         texts.kind(item),
@@ -141,7 +142,6 @@ class UpcomingRow extends StatelessWidget {
     required this.texts,
     required this.gap,
     required this.onOpen,
-    this.lines = 1,
   });
 
   final UpcomingItem item;
@@ -150,7 +150,6 @@ class UpcomingRow extends StatelessWidget {
   // between the time and the title
   final double gap;
   final ValueChanged<UpcomingItem>? onOpen;
-  final int lines;
 
   @override
   Widget build(BuildContext context) {
@@ -167,7 +166,7 @@ class UpcomingRow extends StatelessWidget {
         ),
         SizedBox(width: gap),
         Expanded(
-          child: UpcomingName(item: item, texts: texts, lines: lines),
+          child: UpcomingName(item: item, texts: texts),
         ),
       ],
     );

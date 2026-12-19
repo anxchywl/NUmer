@@ -1,3 +1,7 @@
+import 'dart:ui' show BoxHeightStyle;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
@@ -5,8 +9,10 @@ import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/home/faces/upcoming/upcoming_face.dart';
 import 'package:numer_app/features/home/faces/upcoming/upcoming_face_data.dart';
 import 'package:numer_app/features/home/faces/upcoming/upcoming_face_view.dart';
+import 'package:numer_app/features/home/faces/upcoming/upcoming_parts.dart';
 import 'package:numer_app/features/home/faces/upcoming/upcoming_week.dart';
 import 'package:numer_app/features/home/grid/home_widget.dart';
+import 'package:numer_app/shared/widgets/whole_word_text.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -226,6 +232,58 @@ void main() {
     expect(calls.opened, ['events:', 'events:', 'events:']);
   });
 
+  for (final (language, title) in [
+    ('en', 'Internship fair: tech and consulting with industry mentors'),
+    ('ru', 'Ярмарка стажировок в технологиях и консалтинге для студентов'),
+    (
+      'kk',
+      'Жаңа технология және консалтинг саласындағы тағылымдама жәрмеңкесі',
+    ),
+  ]) {
+    testWidgets('titles fit at word boundaries in $language', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.runAsync(loadRoboto);
+      for (final size in HomeWidgetSize.values) {
+        for (final showRing in [true, false]) {
+          for (final scale in [1.0, 1.15, 1.3]) {
+            final data = UpcomingFaceData(
+              now: _now,
+              items: [
+                _item(
+                  'next',
+                  _now.add(Duration(minutes: showRing ? 40 : 70)),
+                  isEvent: true,
+                  title: title,
+                ),
+                for (var day = 1; day <= 3; day++)
+                  _item(
+                    'later-$day',
+                    DateTime(2026, 11, 30 + day, 9),
+                    isEvent: true,
+                    title: '$title $day',
+                  ),
+              ],
+            );
+            await pumpFace(
+              tester,
+              UpcomingFaceView(data: data, size: size),
+              locale: Locale(language),
+              brightness: scale == 1.3 ? Brightness.dark : Brightness.light,
+              textScale: scale,
+            );
+            expect(tester.takeException(), isNull);
+            expect(
+              find.byType(UpcomingCountdown),
+              showRing ? findsOneWidget : findsNothing,
+            );
+            _expectWordBoundaries(tester, title, size, showRing, scale);
+          }
+        }
+      }
+      semantics.dispose();
+    });
+  }
+
   for (final size in HomeWidgetSize.values) {
     testWidgets('fits at ${size.name}', (tester) async {
       const title = 'Introduction to Mathematical Analysis study group';
@@ -255,5 +313,50 @@ void main() {
             UpcomingFaceView(data: upcomingExample(l10n, _now), size: size),
       );
     });
+  }
+}
+
+void _expectWordBoundaries(
+  WidgetTester tester,
+  String title,
+  HomeWidgetSize size,
+  bool showRing,
+  double scale,
+) {
+  final names = find.byType(WholeWordText);
+  final count = switch (size) {
+    HomeWidgetSize.small => 1,
+    HomeWidgetSize.medium => 2,
+    HomeWidgetSize.large => 3,
+  };
+  expect(names, findsNWidgets(count));
+  for (var index = 0; index < count; index++) {
+    final full = index == 0 ? title : '$title $index';
+    final finder = find.descendant(
+      of: names.at(index),
+      matching: find.byType(Text),
+    );
+    final visible = tester.widget<Text>(finder).data!;
+    expect('$full ', startsWith('$visible '));
+    expect(
+      find.bySemanticsLabel(RegExp(RegExp.escape('$full,'))),
+      findsWidgets,
+    );
+    final paragraph = tester.renderObject<RenderParagraph>(finder);
+    final lines = paragraph
+        .getBoxesForSelection(
+          TextSelection(baseOffset: 0, extentOffset: visible.length),
+          boxHeightStyle: BoxHeightStyle.max,
+        )
+        .map((box) => box.top)
+        .toSet()
+        .length;
+    if (index > 0) {
+      expect(lines, 1);
+    } else if (!showRing && scale == 1) {
+      expect(lines, 2);
+    } else {
+      expect(lines, inInclusiveRange(1, 2));
+    }
   }
 }

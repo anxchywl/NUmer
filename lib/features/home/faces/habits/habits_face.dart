@@ -144,6 +144,7 @@ HabitFaceItem _itemOf(
     target: rule.target,
     type: rule.type,
     comparator: rule.comparator,
+    unit: rule.unit,
     streak: habitStreaks(
       habit,
       habitKeptKeys(habit, today),

@@ -102,7 +102,9 @@ class HabitsLarge extends StatelessWidget {
     final text = context.text;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final streak = streakText(l10n, item);
-    final progress = item.isPartial ? longProgress(l10n, item) : null;
+    final progress = item.isLimit || item.isPartial
+        ? longProgress(l10n, item)
+        : null;
     return NumerPressable(
       onTap: onToggle == null ? null : () => onToggle!(item.id),
       selected: item.isDone,
@@ -126,7 +128,13 @@ class HabitsLarge extends StatelessWidget {
                         ? text.item.copyWith(color: muted)
                         : text.item,
                   ),
-                  if (progress != null) Text(progress, style: text.label),
+                  if (progress != null)
+                    Text(
+                      progress,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.label,
+                    ),
                 ],
               ),
             ),

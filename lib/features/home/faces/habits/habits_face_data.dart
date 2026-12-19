@@ -13,6 +13,7 @@ class HabitFaceItem {
     required this.target,
     this.type = HabitType.yesNo,
     this.comparator = HabitComparator.atLeast,
+    this.unit,
     this.streak = 0,
     this.streakPeriod,
   });
@@ -25,6 +26,7 @@ class HabitFaceItem {
   // amounts of a timed habit are seconds
   final HabitType type;
   final HabitComparator comparator;
+  final String? unit;
   final int streak;
 
   // null counts days
@@ -32,8 +34,14 @@ class HabitFaceItem {
 
   bool get isDone => isHabitMet(amount, target, comparator);
 
-  double get progress =>
-      target <= 0 ? 1 : (amount / target).clamp(0.0, 1.0).toDouble();
+  bool get isLimit =>
+      type != HabitType.yesNo && comparator == HabitComparator.lessThan;
+
+  double get progress {
+    if (isLimit && isDone) return 1;
+    if (target <= 0) return isLimit ? 0 : 1;
+    return (amount / target).clamp(0.0, 1.0).toDouble();
+  }
 
   bool get isPartial => type != HabitType.yesNo && amount > 0 && !isDone;
 }

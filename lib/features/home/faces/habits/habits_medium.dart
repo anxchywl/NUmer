@@ -98,13 +98,14 @@ class HabitsMedium extends StatelessWidget {
 
   Widget _habit(BuildContext context, HabitFaceItem item) {
     final colors = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    final progress = item.isLimit || item.isPartial
+        ? longProgress(l10n, item)
+        : null;
     return NumerPressable(
       onTap: onToggle == null ? null : () => onToggle!(item.id),
       selected: item.isDone,
-      semanticLabel: [
-        item.name,
-        if (item.isPartial) longProgress(AppLocalizations.of(context)!, item),
-      ].join(', '),
+      semanticLabel: [item.name, ?progress].join(', '),
       child: SizedBox(
         height: 94,
         child: Column(

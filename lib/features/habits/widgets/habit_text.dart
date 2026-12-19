@@ -18,31 +18,56 @@ String habitDuration(AppLocalizations l10n, double amount) {
   return total < 60 ? rest : '${formatDuration(l10n, total - seconds)} $rest';
 }
 
-String habitTarget(AppLocalizations l10n, Habit habit) {
-  if (habit.type == HabitType.time) {
-    return habitDuration(l10n, habit.targetValue);
-  }
-  final unit = habit.unit?.trim() ?? '';
-  return '${habitNumber(l10n, habit.targetValue)} $unit'.trim();
+String habitTarget(AppLocalizations l10n, Habit habit) =>
+    _habitTarget(l10n, habit.type, habit.targetValue, habit.unit);
+
+String _habitTarget(
+  AppLocalizations l10n,
+  HabitType type,
+  double target,
+  String? unit,
+) {
+  if (type == HabitType.time) return habitDuration(l10n, target);
+  return '${habitNumber(l10n, target)} ${unit?.trim() ?? ''}'.trim();
 }
 
-String habitAmount(AppLocalizations l10n, Habit habit, double amount) {
-  final target = habitTarget(l10n, habit);
-  if (habitLimit(l10n, habit) case final limit?) {
+String habitAmount(AppLocalizations l10n, Habit habit, double amount) =>
+    habitAmountFor(
+      l10n,
+      type: habit.type,
+      comparator: habit.comparator,
+      amount: amount,
+      target: habit.targetValue,
+      unit: habit.unit,
+    );
+
+String habitAmountFor(
+  AppLocalizations l10n, {
+  required HabitType type,
+  required HabitComparator comparator,
+  required double amount,
+  required double target,
+  String? unit,
+}) {
+  final targetText = _habitTarget(l10n, type, target, unit);
+  if (_habitLimit(l10n, type, comparator, targetText) case final limit?) {
     if (amount <= 0) return upperFirst(limit);
-    final done = habit.type == HabitType.time
+    final done = type == HabitType.time
         ? habitDuration(l10n, amount)
         : habitNumber(l10n, amount);
     return '$done, $limit';
   }
-  return switch (habit.type) {
+  return switch (type) {
     HabitType.yesNo =>
       amount > 0 ? l10n.habitStateDone : l10n.habitRequirementMarkDone,
-    HabitType.numeric => l10n.habitAmountOf(habitNumber(l10n, amount), target),
+    HabitType.numeric => l10n.habitAmountOf(
+      habitNumber(l10n, amount),
+      targetText,
+    ),
     HabitType.time =>
-      amount > 0 && amount != habit.targetValue
-          ? l10n.habitAmountOf(habitDuration(l10n, amount), target)
-          : target,
+      amount > 0 && amount != target
+          ? l10n.habitAmountOf(habitDuration(l10n, amount), targetText)
+          : targetText,
   };
 }
 
@@ -58,16 +83,22 @@ String habitRingLabel(
     : l10n.habitLogNamed(habit.name);
 
 // at least is what a target means anyway, the other two are said
-String? habitLimit(AppLocalizations l10n, Habit habit) {
-  if (habit.type == HabitType.yesNo) return null;
-  final word = switch (habit.comparator) {
+String? habitLimit(AppLocalizations l10n, Habit habit) =>
+    _habitLimit(l10n, habit.type, habit.comparator, habitTarget(l10n, habit));
+
+String? _habitLimit(
+  AppLocalizations l10n,
+  HabitType type,
+  HabitComparator comparator,
+  String target,
+) {
+  if (type == HabitType.yesNo) return null;
+  final word = switch (comparator) {
     HabitComparator.lessThan => l10n.habitComparatorLessThan,
     HabitComparator.exactly => l10n.habitComparatorExactly,
     _ => null,
   };
-  return word == null
-      ? null
-      : '${lowerFirst(word)} ${habitTarget(l10n, habit)}';
+  return word == null ? null : '${lowerFirst(word)} $target';
 }
 
 String lowerFirst(String text) =>

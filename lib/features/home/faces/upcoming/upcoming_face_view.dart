@@ -142,7 +142,6 @@ class UpcomingFaceView extends StatelessWidget {
           texts: texts,
           gap: NumerSpace.sm,
           onOpen: onOpen,
-          lines: 2,
         ),
         if (later.length > 1) ...[
           const SizedBox(height: 13),

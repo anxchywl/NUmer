@@ -58,13 +58,15 @@ class UpcomingLarge extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          label: texts.semantics(next),
-          child: HomeFaceBounce(
-            onTap: open != null && texts.data.canOpen(next)
-                ? () => open(next)
-                : null,
-            child: _hero(context, next),
+        Flexible(
+          child: Semantics(
+            label: texts.semantics(next),
+            child: HomeFaceBounce(
+              onTap: open != null && texts.data.canOpen(next)
+                  ? () => open(next)
+                  : null,
+              child: _hero(context, next),
+            ),
           ),
         ),
         const SizedBox(height: NumerSpace.lg),
@@ -123,6 +125,7 @@ class UpcomingLarge extends StatelessWidget {
     final minutes = texts.data.minutesLeft;
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           minutes == null ? texts.day(next) : texts.l10n.homeUpcomingSoon,
@@ -140,7 +143,9 @@ class UpcomingLarge extends StatelessWidget {
             unitStyle: text.itemStrong,
           ),
         const SizedBox(height: NumerSpace.xs),
-        UpcomingName(item: next, texts: texts),
+        Flexible(
+          child: UpcomingName(item: next, texts: texts, lines: 2),
+        ),
       ],
     );
     if (minutes == null) return words;

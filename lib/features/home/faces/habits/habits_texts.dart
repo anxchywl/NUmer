@@ -4,13 +4,25 @@ import 'package:numer_app/shared/duration_format.dart';
 
 import 'habits_face_data.dart';
 
-// 5/8, or minutes for a timed habit
+// 5/8, or minutes for a timed habit, a limit is no goal and shows the amount alone
 String shortProgress(HabitFaceItem item) {
   final unit = item.type == HabitType.time ? 60 : 1;
-  return '${_number(item.amount / unit)}/${_number(item.target / unit)}';
+  final amount = _number(item.amount / unit);
+  if (item.isLimit) return amount;
+  return '$amount/${_number(item.target / unit)}';
 }
 
 String longProgress(AppLocalizations l10n, HabitFaceItem item) {
+  if (item.isLimit) {
+    return habitAmountFor(
+      l10n,
+      type: item.type,
+      comparator: item.comparator,
+      amount: item.amount,
+      target: item.target,
+      unit: item.unit,
+    );
+  }
   if (item.type != HabitType.time) {
     return l10n.homeCountOf(_number(item.amount), _number(item.target));
   }

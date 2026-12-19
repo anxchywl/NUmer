@@ -17,4 +17,5 @@ export 'screens/edit_habit_sheet.dart';
 export 'screens/habit_calendar_sheet.dart';
 export 'screens/habit_details_sheet.dart';
 export 'screens/habits_screen.dart';
+export 'widgets/habit_text.dart' show habitAmountFor;
 export 'widgets/habits_due_on.dart';

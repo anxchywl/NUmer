@@ -6,11 +6,13 @@ import 'package:numer_app/core/data/sync/sync_service.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/habits/widgets/habit_logging_sheet.dart';
+import 'package:numer_app/features/home/faces/habits/habit_ring.dart';
 import 'package:numer_app/features/home/faces/habits/habits_face.dart';
 import 'package:numer_app/features/home/faces/habits/habits_face_data.dart';
 import 'package:numer_app/features/home/faces/habits/habits_face_view.dart';
 import 'package:numer_app/features/home/faces/habits/habits_texts.dart';
 import 'package:numer_app/features/home/grid/home_widget.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../home_fakes.dart';
@@ -43,6 +45,8 @@ Habit _habit(
   HabitType type = HabitType.yesNo,
   double? today,
   double target = 1,
+  HabitComparator comparator = HabitComparator.atLeast,
+  DateTime? start,
   Map<String, double> days = const {},
 }) => Habit(
   id: id,
@@ -52,9 +56,9 @@ Habit _habit(
   category: 'Health',
   type: type,
   targetValue: target,
-  comparator: HabitComparator.atLeast,
+  comparator: comparator,
   frequencyType: HabitFrequencyType.daily,
-  startDate: DateTime(2020),
+  startDate: start ?? DateTime(2020),
   createdAt: DateTime(2020),
   last7: {...days, dayKey(DateTime.now()): ?today},
 );
@@ -157,19 +161,108 @@ void main() {
     });
   }
 
-  test('a habit with an upper limit is done below it, as on its tab', () {
-    HabitFaceItem coffee(double cups) => HabitFaceItem(
-      id: 'coffee',
-      name: 'coffee',
-      amount: cups,
-      target: 3,
-      type: HabitType.numeric,
+  test('a limit counts an empty today only for the streak', () {
+    final now = DateTime.now().startOfDay;
+    for (final (amount, done, streak) in [
+      (null, false, 2),
+      (2.0, true, 2),
+      (3.0, true, 2),
+      (4.0, false, 0),
+    ]) {
+      final data = habitsFaceDataOf(
+        [_coffee('coffee', amount, start: now.addDays(-1))],
+        now,
+        WeekStart.monday,
+        const {},
+      );
+      final item = data.shown.single;
+      expect(item.isDone, done);
+      expect(item.streak, streak);
+      expect(data.week[5], (done: 1, total: 1));
+      expect(data.week[6], (done: done ? 1 : 0, total: 1));
+      expect(item.progress, amount == null ? 0 : 1);
+    }
+  });
+
+  test('numeric and timed limits use the wording of the Habits tab', () async {
+    for (final (lang, expected) in [
+      ('en', '2, at most 3'),
+      ('ru', '2, не больше 3'),
+      ('kk', '2, ең көбі 3'),
+    ]) {
+      final l10n = await l10nOf(lang);
+      const item = HabitFaceItem(
+        id: 'coffee',
+        name: 'coffee',
+        amount: 2,
+        target: 3,
+        type: HabitType.numeric,
+        comparator: HabitComparator.lessThan,
+      );
+      expect(longProgress(l10n, item), expected);
+    }
+    const timed = HabitFaceItem(
+      id: 'phone',
+      name: 'phone',
+      amount: 1250,
+      target: 2700,
+      type: HabitType.time,
       comparator: HabitComparator.lessThan,
     );
-    expect(coffee(0).isDone, isFalse);
-    expect(coffee(2).isDone, isTrue);
-    expect(coffee(4).isDone, isFalse);
+    expect(
+      longProgress(await l10nOf('en'), timed),
+      '20 min 50 s, at most 45 min',
+    );
   });
+
+  for (final size in [HomeWidgetSize.medium, HomeWidgetSize.large]) {
+    testWidgets('limit rows show status and still log at ${size.name}', (
+      tester,
+    ) async {
+      final start = DateTime.now().startOfDay;
+      await pump(tester, [
+        _coffee('coffee', 2, start: start),
+        _coffee('tea', null, start: start),
+        _coffee('soda', 4, start: start),
+      ], size);
+      if (size == HomeWidgetSize.medium) {
+        expect(find.text('4'), findsOneWidget);
+      } else {
+        expect(find.text('2, at most 3'), findsOneWidget);
+        expect(find.text('At most 3'), findsOneWidget);
+        expect(find.text('4, at most 3'), findsOneWidget);
+      }
+      final items = find.byWidgetPredicate(
+        (widget) =>
+            widget is NumerPressable &&
+            widget.semanticLabel?.toLowerCase().contains('at most') == true,
+      );
+      expect(items, findsNWidgets(3));
+      final selected = tester
+          .widgetList<NumerPressable>(items)
+          .where((item) => item.selected == true);
+      expect(selected.single.semanticLabel, startsWith('coffee,'));
+      final check = find.byIcon(Icons.check_rounded);
+      expect(find.descendant(of: items, matching: check), findsOneWidget);
+      if (size == HomeWidgetSize.medium) {
+        expect(find.text('1 of 3'), findsOneWidget);
+        final ring = tester.widget<HabitRing>(
+          find.ancestor(of: check, matching: find.byType(HabitRing)),
+        );
+        expect(ring.progress, 1);
+      } else {
+        expect(find.text('1 of 3 today'), findsOneWidget);
+        expect(find.byIcon(Icons.add_rounded), findsNWidgets(2));
+      }
+      await tester.tap(find.text('coffee'));
+      await tester.pumpAndSettle();
+      final sheet = tester.widget<HabitLoggingSheet>(
+        find.byType(HabitLoggingSheet),
+      );
+      expect(sheet.initialValue, 2);
+      expect(habits.toggled, isEmpty);
+    });
+  }
 
   test('a weekly streak follows the week start', () {
     // a sunday and the monday after it
@@ -266,6 +359,9 @@ void main() {
             amount: 36000,
             target: 80000,
             type: HabitType.time,
+            comparator: i.isEven
+                ? HabitComparator.lessThan
+                : HabitComparator.atLeast,
             streak: 1234,
           ),
       ];
@@ -294,3 +390,12 @@ void main() {
     });
   }
 }
+
+Habit _coffee(String name, double? amount, {required DateTime start}) => _habit(
+  name,
+  type: HabitType.numeric,
+  today: amount,
+  target: 3,
+  comparator: HabitComparator.lessThan,
+  start: start,
+);
