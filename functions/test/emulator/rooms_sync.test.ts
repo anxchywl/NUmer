@@ -9,9 +9,9 @@ const page = ['826', '825']
   .map((id) => `Course schedules for x <a href="?name=xls_school_schedule_by_term&amp;termid=${id}">`)
   .join('');
 
-function file(count: number, last = '23-APR-27', time = '09:00 AM-09:50 AM', madeAt = '2027-01-20 11:00:00'): Buffer {
+function file(count: number, last = '23-APR-27', time = '09:00 AM-09:50 AM', madeAt = '2027-01-20 11:00:00', nameless = 0): Buffer {
   const rooms = Array.from({ length: count }, (_, i) => [
-    `MATH ${100 + i}`, '1L', 'Mathematics', '11-JAN-27', last, 'M', time, `6.${600 + i} - cap:30`, 'A Teacher', '28', '30',
+    `MATH ${100 + i}`, i < nameless ? '1' : '1L', 'Mathematics', '11-JAN-27', last, 'M', time, `6.${600 + i} - cap:30`, 'A Teacher', '28', '30',
   ]);
   const blank = Array(10).fill('');
   return xlsFile([
@@ -92,5 +92,32 @@ describe('room schedule sync', () => {
     await syncRooms(db, source(file(30)), now);
     const older = file(30, undefined, undefined, '2027-01-19 11:00:00');
     await expect(syncRooms(db, source(older), now)).rejects.toThrow('older file');
+  });
+
+  it('keeps the rooms too when the courses are refused', async () => {
+    await syncRooms(db, source(file(40)), now);
+    const before = [await target.get(), await classes.get()].map((doc) => doc.data());
+    // the hour moved, but half of the sections lost their kind
+    const moved = file(40, undefined, '10:00 AM-10:50 AM', undefined, 20);
+    await expect(syncRooms(db, source(moved), now + 1000)).rejects.toThrow('lost too many');
+    expect([await target.get(), await classes.get()].map((doc) => doc.data())).toEqual(before);
+  });
+
+  it('refuses an older file of the second term', async () => {
+    await syncRooms(db, source(file(30), file(30, '30-JAN-27')), now);
+    const before = await stored();
+    const newer = file(30, undefined, undefined, '2027-01-20 12:00:00');
+    const older = file(30, '30-JAN-27', '10:00 AM-10:50 AM', '2027-01-10 11:00:00');
+    await expect(syncRooms(db, source(newer, older), now)).rejects.toThrow('older file of term 825');
+    expect(await stored()).toEqual(before);
+  });
+
+  it('keeps the term until its exams are over', async () => {
+    await syncRooms(db, source(file(30)), now);
+    await syncRooms(db, source(file(30)), Date.UTC(2027, 3, 27));
+    const { terms } = JSON.parse((await classes.get()).data()?.data);
+    expect(terms.map((term: { id: string }) => term.id)).toEqual(['826']);
+    await syncRooms(db, source(file(30)), Date.UTC(2027, 4, 8));
+    expect((await stored()).terms).toEqual([]);
   });
 });

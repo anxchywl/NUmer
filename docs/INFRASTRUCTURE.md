@@ -848,7 +848,8 @@ News is hidden in the app for now, so no client reads the document. `lib/feature
 site asks for. It writes `roomSchedule/current`: `data`, a JSON string with the terms, their rooms and
 the hours of their classes, and `checkedAt`. From the same files it writes `classSchedule/current` in the
 same form: every course with its sections, their hours, rooms, teachers and how many seats are taken. A
-run without changes only moves `checkedAt`. A file with other columns, with fewer than 20 rooms or with under 70 %
+run without changes only moves `checkedAt`. Both documents are written together or not at all, a term stays
+until its exams are over, and a file older than the stored one of its term is refused. A file with other columns, with fewer than 20 rooms or with under 70 %
 of the rooms or classes stored before fails the run, and so does a file older than the stored one; the
 stored copy stays. A term that still runs is kept when the page no longer names it.
 

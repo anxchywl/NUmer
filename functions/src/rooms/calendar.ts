@@ -8,3 +8,12 @@ export const periods: Period[] = [
   { from: '2027-04-26', to: '2027-05-06', kind: 'exams' },
   { from: '2027-07-22', to: '2027-07-23', kind: 'exams' },
 ];
+
+const examSeasonMs = 28 * 24 * 60 * 60 * 1000;
+
+// the exams after the classes belong to the term, as the app counts them
+export function lastDayOf(to: string): string {
+  return periods
+    .filter(({ kind, from, to: end }) => kind === 'exams' && from > to && Date.parse(end) - Date.parse(to) < examSeasonMs)
+    .reduce((last, { to: end }) => (end > last ? end : last), to);
+}

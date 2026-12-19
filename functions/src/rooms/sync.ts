@@ -1,6 +1,6 @@
 import * as admin from 'firebase-admin';
 import type { DocumentReference, Firestore } from 'firebase-admin/firestore';
-import { Period, periods } from './calendar';
+import { lastDayOf, Period, periods } from './calendar';
 import { ClassTerm, lostClasses, readClasses } from './classes';
 import { lostTooMuch, readTimetable, Term, termIdsOf } from './timetable';
 import { readFirstSheet } from './xls';
@@ -12,9 +12,11 @@ const pauseMs = 10_000;
 const fetchTimeoutMs = 60_000;
 const maxFileBytes = 6 * 1024 * 1024;
 
+// when the registrar made the file of the term
+type Dated = { id: string; from: string; to: string; madeAt?: string };
 type Schedule<T> = { version: 1; madeAt: string; terms: T[]; periods: Period[] };
-export type RoomSchedule = Schedule<Term>;
-export type ClassSchedule = Schedule<ClassTerm>;
+export type RoomSchedule = Schedule<Term & Dated>;
+export type ClassSchedule = Schedule<ClassTerm & Dated>;
 export type Campus = { rooms: RoomSchedule; classes: ClassSchedule };
 
 export type RoomSource = {
@@ -68,50 +70,65 @@ export async function readCampus(source: RoomSource, now: number): Promise<Campu
   const running = <T extends { from: string; to: string }>(terms: T[]): Schedule<T> => ({
     version: 1,
     madeAt: read[0].madeAt,
-    terms: terms.filter((term) => term.to >= today).sort((a, b) => a.from.localeCompare(b.from)),
+    terms: terms.filter((term) => lastDayOf(term.to) >= today).sort((a, b) => a.from.localeCompare(b.from)),
     periods,
   });
-  return { rooms: running(read.map(({ term }) => term)), classes: running(read.map(({ classes }) => classes)) };
+  return {
+    rooms: running(read.map(({ madeAt, term }) => ({ ...term, madeAt }))),
+    classes: running(read.map(({ madeAt, classes }) => ({ ...classes, madeAt }))),
+  };
 }
 
-const contentOf = ({ terms, periods: dates }: Schedule<unknown>) => JSON.stringify([terms, dates]);
+// a newer file with the same classes is no change
+const contentOf = ({ terms, periods: dates }: Schedule<Dated>) =>
+  JSON.stringify([terms.map((term) => ({ ...term, madeAt: undefined })), dates]);
 
-async function store<T extends { id: string; from: string; to: string }>(
+type Planned = { target: DocumentReference; data: Record<string, unknown>; changed: boolean };
+
+function plan<T extends Dated>(
   target: DocumentReference,
+  stored: string | undefined,
   read: Schedule<T>,
   isLost: (before: T | undefined, after: T) => boolean,
   now: number,
-): Promise<boolean> {
-  const stored = (await target.get()).data()?.data as string | undefined;
+): Planned {
   const previous = stored ? (JSON.parse(stored) as Schedule<T>) : undefined;
   if (previous && Date.parse(previous.madeAt) > Date.parse(read.madeAt)) throw new Error('registrar sent an older file');
+  for (const term of read.terms) {
+    const before = previous?.terms.find(({ id }) => id === term.id);
+    // a copy from before the terms had their own date
+    const madeAt = before?.madeAt;
+    if (madeAt && term.madeAt && Date.parse(madeAt) > Date.parse(term.madeAt)) {
+      throw new Error(`registrar sent an older file of term ${term.id}`);
+    }
+    if (isLost(before, term)) throw new Error(`term ${term.id} lost too many lessons`);
+  }
   // a term that still runs stays when the page no longer names it
   const today = campusDate(now);
-  const unnamed = previous?.terms.filter(({ id, to }) => to >= today && !read.terms.some((term) => term.id === id)) ?? [];
-  const next = {
-    ...read,
-    terms: [...read.terms, ...unnamed].sort((a, b) => a.from.localeCompare(b.from)),
+  const unnamed = previous?.terms.filter(
+    ({ id, to }) => lastDayOf(to) >= today && !read.terms.some((term) => term.id === id),
+  ) ?? [];
+  const next = { ...read, terms: [...read.terms, ...unnamed].sort((a, b) => a.from.localeCompare(b.from)) };
+  return {
+    target,
+    data: { data: JSON.stringify(next), checkedAt: admin.firestore.Timestamp.fromMillis(now) },
+    changed: !previous || contentOf(previous) !== contentOf(next),
   };
-  for (const term of next.terms) {
-    if (isLost(previous?.terms.find(({ id }) => id === term.id), term)) {
-      throw new Error(`term ${term.id} lost too many lessons`);
-    }
-  }
-  const checkedAt = admin.firestore.Timestamp.fromMillis(now);
-  if (previous && contentOf(previous) === contentOf(next)) {
-    await target.update({ checkedAt });
-    return false;
-  }
-  await target.set({ data: JSON.stringify(next), checkedAt });
-  return true;
 }
 
-// anything odd throws, and the copy the app already has stays
+// anything odd throws, and the copies the app already has stay, both of the same hour
 export async function syncRooms(db: Firestore, source: RoomSource, now: number): Promise<boolean> {
   const { rooms, classes } = await readCampus(source, now);
-  const changed = [
-    await store(db.doc('roomSchedule/current'), rooms, lostTooMuch, now),
-    await store(db.doc('classSchedule/current'), classes, lostClasses, now),
-  ];
-  return changed.includes(true);
+  const targets = [db.doc('roomSchedule/current'), db.doc('classSchedule/current')];
+  return db.runTransaction(async (transaction) => {
+    const [oldRooms, oldClasses] = (await transaction.getAll(...targets)).map(
+      (snapshot) => snapshot.data()?.data as string | undefined,
+    );
+    const planned = [
+      plan(targets[0], oldRooms, rooms, lostTooMuch, now),
+      plan(targets[1], oldClasses, classes, lostClasses, now),
+    ];
+    for (const { target, data } of planned) transaction.set(target, data);
+    return planned.some(({ changed }) => changed);
+  });
 }
