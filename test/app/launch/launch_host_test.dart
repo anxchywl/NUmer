@@ -88,7 +88,7 @@ void main() {
     tester,
   ) async {
     final launch = await pump(tester);
-    await until(tester, () => launch.t > 1);
+    await until(tester, () => launch.t > 0.45);
     final before = launch.t;
 
     page.value = _app(LaunchView.loading, _loader, key: const ValueKey('gate'));
@@ -109,7 +109,7 @@ void main() {
     expect(launch.entrance.takeFirstRun(), isFalse);
   });
 
-  testWidgets('home that is ready at once appears after about 0.9 s', (
+  testWidgets('home that is ready at once appears after about 0.85 s', (
     tester,
   ) async {
     showHome();
@@ -118,14 +118,37 @@ void main() {
       tester,
       () => launch.stage.value == LaunchStage.leaving,
     );
-    expect(wait.inMilliseconds, inInclusiveRange(800, 1000));
+    expect(wait.inMilliseconds, inInclusiveRange(840, 900));
+  });
+
+  testWidgets('late home takes over mid-breath without resetting the mark', (
+    tester,
+  ) async {
+    final launch = await pump(tester);
+    await until(tester, () => launch.breath > 0.8);
+    var taps = 0;
+    showHome(
+      child: EntranceReveal.header(
+        child: TextButton(onPressed: () => taps++, child: const Text('home')),
+      ),
+    );
+    await tester.pump(_frame);
+    final before = launch.breath;
+    await tester.pump(_frame);
+    expect(launch.stage.value, LaunchStage.leaving);
+    expect(launch.breath, closeTo(before, 0.02));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(launch.drainTime, closeTo(0.3, 0.001));
+    await tester.tap(find.text('home'));
+    expect(taps, 1);
+    await until(tester, () => launch.isOver);
   });
 
   testWidgets('another screen appears at once and takes touches', (
     tester,
   ) async {
     final launch = await pump(tester);
-    await until(tester, () => launch.t > 1);
+    await until(tester, () => launch.t > 0.45);
     var taps = 0;
     page.value = _app(
       LaunchView.screen,
@@ -179,7 +202,7 @@ void main() {
     expect(taps, 0);
   });
 
-  testWidgets('reduce motion fades from the splash colour without a sky', (
+  testWidgets('reduce motion fades from the splash colour without a tide', (
     tester,
   ) async {
     showHome();
@@ -250,7 +273,7 @@ void main() {
   testWidgets('a small and a wide screen play to the end', (tester) async {
     for (final size in [const Size(320, 568), const Size(1024, 768)]) {
       final launch = await pump(tester, size: size);
-      await until(tester, () => launch.t > 1);
+      await until(tester, () => launch.t > 0.45);
       showHome();
       await until(tester, () => launch.isOver);
       expect(tester.takeException(), isNull);

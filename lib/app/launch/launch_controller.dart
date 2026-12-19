@@ -22,9 +22,9 @@ enum LaunchStage {
 const _screenFade = 0.24;
 const _reducedFade = 0.2;
 const _veilIn = 0.25;
-const _warmAt = 1.2;
-const _parting = 0.7;
-const _firstRunParting = 1.1;
+const _warmAt = 0.62;
+const _parting = 0.73;
+const _firstRunParting = 1.15;
 
 // a plain page longer than this shows the message under it
 const _reducedWait = 1.0;
@@ -59,7 +59,8 @@ class LaunchController extends ChangeNotifier {
   bool get isReduced => _reduced;
   bool get isFirstRun => _timeline.firstRun;
   double get t => _timeline.t;
-  double get turned => _timeline.turned;
+  double get breath => _timeline.breath;
+  double get drainTime => _view == LaunchView.home && !_reduced ? _leaving : 0;
   bool get isOver => stage.value == LaunchStage.over;
   bool get _isLeaving => stage.value == LaunchStage.leaving;
 
@@ -95,7 +96,7 @@ class LaunchController extends ChangeNotifier {
     } else if (_reduced) {
       _tickReduced();
     } else {
-      _tickSky(seconds);
+      _tickTide(seconds);
     }
     notifyListeners();
   }
@@ -114,11 +115,11 @@ class LaunchController extends ChangeNotifier {
     if (_view != LaunchView.loading || _age > _reducedWait) _startLeaving();
   }
 
-  void _tickSky(double seconds) {
+  void _tickTide(double seconds) {
     if (_view == LaunchView.screen) return _startLeaving();
-    _timeline.tick(seconds, ready: _view == LaunchView.home);
+    _timeline.tick(seconds);
     _cover();
-    if (_timeline.isBorn && _view == LaunchView.home) _startLeaving();
+    if (_timeline.settled && _view == LaunchView.home) _startLeaving();
   }
 
   void _startLeaving() {
@@ -131,7 +132,7 @@ class LaunchController extends ChangeNotifier {
       reduced: _reduced,
     );
     // pieces that reveal themselves need no second fade above them
-    if (plays && entrance.hasPieces) veil = 0;
+    if (plays && !_reduced && entrance.hasPieces) veil = 0;
   }
 
   void _leave(double seconds) {
@@ -143,11 +144,9 @@ class LaunchController extends ChangeNotifier {
       if (left <= 0) _finish();
       return;
     }
-    _timeline.part(seconds);
     final passed = _leaving / (isFirstRun ? _firstRunParting : _parting);
     final left = 1 - Curves.easeInOut.transform(min(1, passed));
     veil = min(veil, left);
-    light = left;
     if (passed >= 1) _finish();
   }
 

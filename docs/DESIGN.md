@@ -1007,23 +1007,24 @@ Settings.
 ### 7.3 Launch
 
 One picture (`lib/app/launch/`) lies above every page from the first Flutter frame until Home:
-a galaxy is born in a quiet sky, then Home comes in over it while it drifts closer and fades.
-Colours come from the primary and surface roles in light and dark.
+a tide in the accent rises, a drop lets go of it and the icon's liquid N with its dot stays, then the
+water runs out and Home comes in behind it. The letter is white, on very pale accents dark, by the
+same cutoff as the app icon.
 
 | Case | What plays |
 |---|---|
-| Home is ready at once | the birth; Home starts to appear about 0.85 s after the first frame |
-| Home needs longer | the galaxy turns until Home is ready, which then appears within 0.8 s |
+| Home is ready at once | the tide; Home starts to appear about 0.85 s after the first frame |
+| Home needs longer | the letter breathes in the water until Home is ready, which then appears within 0.8 s |
 | The account finished its profile setup just now | the same picture slower, 2.4 s until Home appears |
 | Sign-in, code, terms, profile setup, required update, a load error, a page a notification opened over Home | the picture fades away in 240 ms and takes no touches |
-| Reduce motion | no sky: the splash colour fades to the page in 200 ms; a wait over 1 s shows the plain loading message |
+| Reduce motion | no tide: the splash colour fades to the page in 200 ms; a wait over 1 s shows the plain loading message |
 
 - It starts from the native splash colours and has no text. Screen readers hear the loading
   label of the page under it.
 - Pieces of Home come in with `EntranceReveal` (`lib/shared/launch/entrance_reveal.dart`):
   the header, each tile in order, the tab bar. Nothing else uses it.
 - The first start of a day goes on with the streak ([5.12](#512-streak)).
-- Signing out and loading after a sign-in show the plain message, never the sky.
+- Signing out and loading after a sign-in show the plain message, never the tide.
 
 ---
 

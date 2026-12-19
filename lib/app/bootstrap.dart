@@ -239,14 +239,16 @@ class NumerBootstrapApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = _isDark;
-    final accent = prefs.getInt(_launchAccentKey);
+    final saved = prefs.getInt(_launchAccentKey);
+    final accent = saved == null ? _defaultAccent : Color(saved);
     final theme = buildAppTheme(
-      accent == null ? _defaultAccent : Color(accent),
+      accent,
       isDark ? Brightness.dark : Brightness.light,
     );
     // one picture above both loaders, so nothing restarts between them
     return LaunchHost(
       splash: isDark ? _splashDark : _splashLight,
+      accent: accent,
       scheme: theme.colorScheme,
       onAccent: _keepAccent,
       child: FutureBuilder<void>(

@@ -1,15 +1,15 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/shared/launch/entrance.dart';
 
-const _headerTime = Duration(milliseconds: 420);
-const _quickTime = Duration(milliseconds: 480);
-const _quickStep = Duration(milliseconds: 45);
+const _headerTime = Duration(milliseconds: 450);
+const _tileStarts = [55, 104, 140, 180, 220];
 const _firstRunTime = Duration(milliseconds: 750);
 const _firstRunStep = Duration(milliseconds: 90);
 const _firstRunBarDelay = Duration(milliseconds: 400);
-const _headerRise = 8.0;
+const _barDelay = Duration(milliseconds: 268);
 
 enum _Part { header, tile, bar }
 
@@ -83,7 +83,10 @@ class _EntranceRevealState extends State<EntranceReveal>
         _firstRunTime,
       );
     }
-    return (isBar ? Duration.zero : _quickStep * widget.order, _quickTime);
+    if (isBar) return (_barDelay, const Duration(milliseconds: 452));
+    final order = widget.order.clamp(0, _tileStarts.length - 1);
+    final delay = Duration(milliseconds: _tileStarts[order]);
+    return (delay, Duration(milliseconds: 495 + 45 * order) - delay);
   }
 
   void _play(Entrance entrance) {
@@ -92,11 +95,7 @@ class _EntranceRevealState extends State<EntranceReveal>
     _curve?.dispose();
     _curve = CurvedAnimation(
       parent: _shown,
-      curve: Interval(
-        delay.inMicroseconds / total.inMicroseconds,
-        1,
-        curve: NumerMotion.enter,
-      ),
+      curve: Interval(delay.inMicroseconds / total.inMicroseconds, 1),
     );
     _shown
       ..duration = total
@@ -106,21 +105,85 @@ class _EntranceRevealState extends State<EntranceReveal>
   @override
   Widget build(BuildContext context) {
     final shown = _curve ?? _shown;
+    final reduced = _entrance?.value.reduced ?? false;
     final faded = FadeTransition(
-      opacity: shown,
+      opacity: shown.drive(
+        CurveTween(curve: reduced ? NumerMotion.enter : const _RevealFade()),
+      ),
       alwaysIncludeSemantics: true,
       child: widget.child,
     );
-    final rises =
-        widget._part == _Part.header && _entrance?.value.reduced != true;
-    if (!rises) return faded;
-    return AnimatedBuilder(
-      animation: shown,
-      builder: (context, child) => Transform.translate(
-        offset: Offset(0, _headerRise * (1 - shown.value)),
-        child: child,
-      ),
-      child: faded,
-    );
+    if (reduced || _entrance == null) return faded;
+    return _TideMotion(progress: shown, child: faded);
+  }
+}
+
+// each tile keeps its transform instead of rebuilding a widget and matrix per tick
+class _TideMotion extends SingleChildRenderObjectWidget {
+  const _TideMotion({required this.progress, required super.child});
+
+  final Animation<double> progress;
+
+  @override
+  _TideTransform createRenderObject(BuildContext context) =>
+      _TideTransform(progress);
+
+  @override
+  void updateRenderObject(BuildContext context, _TideTransform renderObject) {
+    renderObject.progress = progress;
+  }
+}
+
+class _TideTransform extends RenderTransform {
+  _TideTransform(this._progress) : super(transform: Matrix4.identity());
+
+  Animation<double> _progress;
+
+  set progress(Animation<double> next) {
+    if (next == _progress) return;
+    if (attached) _progress.removeListener(_move);
+    _progress = next;
+    if (attached) _progress.addListener(_move);
+    _move();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _progress.addListener(_move);
+    _move();
+  }
+
+  @override
+  void detach() {
+    _progress.removeListener(_move);
+    super.detach();
+  }
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    _move();
+  }
+
+  void _move() {
+    if (!hasSize) return;
+    final t = 1 - _progress.value;
+    final left = t * t * t;
+    final inset = 0.045 * left / 2;
+    setIdentity();
+    if (left == 0) return;
+    translate(size.width * inset, size.height * inset - 44 * left);
+    scale(1 - 2 * inset, 1 - 2 * inset, 1);
+  }
+}
+
+class _RevealFade extends Curve {
+  const _RevealFade();
+
+  @override
+  double transformInternal(double t) {
+    final u = (1.48 * t).clamp(0.0, 1.0);
+    return u * u * (3 - 2 * u);
   }
 }

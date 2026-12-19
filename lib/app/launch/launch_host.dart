@@ -12,11 +12,13 @@ class LaunchHost extends StatefulWidget {
     super.key,
     required this.splash,
     required this.scheme,
+    this.accent,
     this.onAccent,
     required this.child,
   });
 
   final Color splash;
+  final Color? accent;
   final ColorScheme scheme;
   final ValueChanged<Color>? onAccent;
   final Widget child;
@@ -55,14 +57,16 @@ class _LaunchHostState extends State<LaunchHost>
   @override
   void dispose() {
     _ticker.dispose();
-    _painter?.dispose();
     _controller.dispose();
     super.dispose();
   }
 
   void _begin(Color splash) {
-    _painter?.dispose();
-    _painter = LaunchPainter(controller: _controller, splash: splash);
+    _painter = LaunchPainter(
+      controller: _controller,
+      splash: splash,
+      accent: widget.accent ?? widget.scheme.primary,
+    );
     _last = Duration.zero;
     if (!_ticker.isActive) _ticker.start();
   }
@@ -76,11 +80,9 @@ class _LaunchHostState extends State<LaunchHost>
   void _tick(Duration elapsed) {
     final seconds = (elapsed - _last).inMicroseconds / 1e6;
     _last = elapsed;
-    _painter?.prepare(seconds);
     _controller.tick(seconds);
     if (!_controller.isOver) return;
     _ticker.stop();
-    _painter?.dispose();
     _painter = null;
   }
 
