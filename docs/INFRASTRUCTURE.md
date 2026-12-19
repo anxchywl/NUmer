@@ -936,6 +936,7 @@ steps.
 | Operation | Where | What it does |
 |-----------|-------|--------------|
 | Backups | each module repository | the module's own backup job; NUmer only tests them |
+| Firestore backups | Google Cloud, production project | one copy a day, kept 14 days; the database is protected against deletion |
 | Restore test | `infra/backup/` ([README](../infra/backup/README.md)) | proves that module backups restore; see its README |
 | Monitor | `infra/monitor/` ([README](../infra/monitor/README.md)) | checks the module APIs, backup age and the restore-test log, posts alerts to a webhook and pings an outside heartbeat |
 | Host hardening | `infra/host/` ([runbook](../infra/RUNBOOK.md)) | audits the host and applies one hardening step at a time |
@@ -949,6 +950,16 @@ The Firebase half of the deletion drill (owner command):
 
 Standing duties: read the monitor's alerts (a restore test older than 8 days is one), and restore
 one backup from the offsite copy each month.
+
+A Firestore copy restores into a new database, never over the live one. List the copies, then
+restore one and compare it before anything reads from it:
+
+```bash
+gcloud firestore backups list --project=<project id>
+gcloud firestore databases restore --project=<project id> --source-backup=<backup name> --destination-database=<new id>
+```
+
+A copy holds accounts deleted after it was made, so delete them again after a restore.
 
 ## Native platforms
 
