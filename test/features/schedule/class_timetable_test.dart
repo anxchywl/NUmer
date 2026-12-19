@@ -70,6 +70,21 @@ void main() {
     expect(decodePicks(null), isEmpty);
   });
 
+  test('names a course whose lab the timetable dropped', () {
+    final lecture = course('PHYS 161', {
+      'L': [
+        section('1L', [meet(1, 540, 590)]),
+      ],
+    });
+    const picks = [
+      ClassPick(code: 'PHYS 161', color: 0, sections: {'L': '1L', 'Lb': '1Lb'}),
+    ];
+    final plan = ClassPlan(term([lecture]), picks);
+    expect(plan.lost, ['PHYS 161']);
+    expect(plan.classes, hasLength(1));
+    expect(ClassPlan(term(), picks).lost, isEmpty);
+  });
+
   test('lays the picks over the days and names what is gone', () {
     final plan = ClassPlan(term(), const [
       physicsPick,

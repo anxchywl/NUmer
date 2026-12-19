@@ -116,6 +116,8 @@ class ClassPlan {
         lost.add(pick.code);
         continue;
       }
+      final kinds = {for (final part in course.parts) part.kind};
+      if (!kinds.containsAll(pick.sections.keys)) lost.add(pick.code);
       for (final part in course.parts) {
         final id = pick.sections[part.kind];
         final section = part.sections.where((one) => one.id == id).firstOrNull;
