@@ -94,9 +94,10 @@ service cloud.firestore {
 
     function validSessionWrite() {
       let d = request.resource.data;
+      // 1.0.3 caps stored durations at 2^31 seconds, while aggregates cap each day separately
       return ('deleted' in d && d.deleted == true) ? validSessionTombstone(d) : (
         validSessionStart(d) &&
-        (!('seconds' in d) || (d.seconds is number && d.seconds >= 0 && d.seconds <= 86400))
+        (!('seconds' in d) || (d.seconds is number && d.seconds >= 0 && d.seconds <= 2147483648))
       );
     }
 
@@ -122,11 +123,11 @@ service cloud.firestore {
         (!affected().hasAny(['visibility']) || d.visibility in ['public', 'private']);
     }
 
-    // older groups keep a shorter code until an admin changes it
+    // 1.0.3 accepts short codes and older groups can keep codes outside the current format
     function validJoinCodeWrite() {
       let d = request.resource.data;
       return !('joinCode' in d) || (d.joinCode is string && (
-        d.joinCode.matches('^[A-Za-z0-9]{8,64}$') ||
+        d.joinCode.matches('^[A-Za-z0-9]{1,64}$') ||
         (resource != null && 'joinCode' in resource.data && d.joinCode == resource.data.joinCode)
       ));
     }

@@ -86,6 +86,7 @@ describe('firestore rules hardening', () => {
   describe('private group subcollections', () => {
     it('denies a non-admin member the join code and invites', async () => {
       await assertFails(as('mem').doc('groups/PRIV/secrets/settings').get());
+      await assertFails(as('mem').doc('groups/PRIV/secrets/settings').set({ joinCode: 'A' }, { merge: true }));
       await assertFails(as('mem').doc('groups/PRIV/invites/someone').get());
       await assertSucceeds(as('creator').doc('groups/PRIV/secrets/settings').get());
     });
@@ -231,8 +232,31 @@ describe('firestore rules hardening', () => {
       await assertFails(ref(db).set({ ...session(Date.now()), startUtc: Date.now() }));
     });
 
-    it('denies more than a day of seconds', async () => {
-      await assertFails(ref(as('self')).set(session(Date.now() - 3600 * 1000, 86401), { merge: true }));
+    it.each([['timer', 86401], ['stopwatch', 3 * 86400 + 3600]])(
+      'syncs both parts of a long 1.0.3 %s in one batch',
+      async (kind, seconds) => {
+        const db = as('self');
+        const midnight = Date.UTC(2025, 0, 20, 19);
+        const batch = db.batch();
+        batch.set(ref(db, 'before'), { ...session(midnight - seconds * 1000, seconds), kind }, { merge: true });
+        batch.set(ref(db, 'after'), { ...session(midnight), kind }, { merge: true });
+        await assertSucceeds(batch.commit());
+      },
+    );
+
+    it('accepts the storage ceiling and denies durations above it', async () => {
+      const ceiling = 2 ** 31;
+      const doc = ref(as('self'));
+      await assertSucceeds(doc.set(session(oldStart, 1), { merge: true }));
+      await assertSucceeds(doc.set(session(oldStart, ceiling), { merge: true }));
+      await assertFails(doc.update({ seconds: ceiling + 1 }));
+    });
+
+    it('denies negative or nonnumeric durations and long writes from another user', async () => {
+      const doc = ref(as('self'));
+      await assertFails(doc.set(session(oldStart, -1)));
+      await assertFails(doc.set({ ...session(oldStart), seconds: '86401' }));
+      await assertFails(ref(as('mem')).set(session(oldStart, 86401)));
     });
 
     it('keeps an older session editable while its start stays the same', async () => {
@@ -309,21 +333,21 @@ describe('firestore rules hardening', () => {
   });
 
   describe('group create', () => {
-    const create = (data: Record<string, unknown>, joinCode?: string) => {
+    const create = (data: Record<string, unknown>, joinCode?: string | number) => {
       const db = as('newbie');
       const groupRef = db.doc('groups/NEW');
       const batch = db.batch();
       batch.set(groupRef, {
         name: 'New',
         description: 'desc',
-        visibility: joinCode ? 'private' : 'public',
+        visibility: joinCode !== undefined ? 'private' : 'public',
         createdBy: 'newbie',
         createdAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
         memberCount: 1,
         ...data,
       });
-      if (joinCode) batch.set(groupRef.collection('secrets').doc('settings'), { joinCode });
+      if (joinCode !== undefined) batch.set(groupRef.collection('secrets').doc('settings'), { joinCode });
       batch.set(groupRef.collection('members').doc('newbie'), { role: 'admin', joinedAt: FieldValue.serverTimestamp() });
       return batch.commit();
     };
@@ -340,19 +364,30 @@ describe('firestore rules hardening', () => {
       await assertFails(create({ visibility: 'hidden' }));
     });
 
-    it('requires a join code of 8 to 64 letters and digits', async () => {
-      await assertSucceeds(create({}, 'ABCDEFG1'));
-      await env.clearFirestore();
-      await assertFails(create({}, 'ABC123'));
-      await assertFails(create({}, 'ABCD-EFGH'));
-      await assertFails(create({}, 'A'.repeat(65)));
+    it.each(['7', 'Ab12', 'ABC123', 'ABCDEFG1', 'A'.repeat(64)])('accepts join code %s on create and edit', async (joinCode) => {
+      await assertSucceeds(create({}, joinCode));
+      const db = as('creator');
+      const batch = db.batch();
+      batch.update(db.doc('groups/PRIV'), { updatedAt: FieldValue.serverTimestamp() });
+      batch.set(db.doc('groups/PRIV/secrets/settings'), { joinCode }, { merge: true });
+      await assertSucceeds(batch.commit());
     });
 
-    it('lets an admin save an older short code unchanged but not set a new short one', async () => {
-      const db = as('creator');
-      await assertSucceeds(db.doc('groups/PRIV/secrets/settings').set({ joinCode: 'OLD123' }, { merge: true }));
-      await assertFails(db.doc('groups/PRIV/secrets/settings').set({ joinCode: 'NEW123' }, { merge: true }));
-      await assertSucceeds(db.doc('groups/PRIV/secrets/settings').set({ joinCode: 'NEWCODE12' }, { merge: true }));
+    it.each([{ joinCode: '' }, { joinCode: 'ABCD-EFGH' }, { joinCode: 'A'.repeat(65) }, { joinCode: 1234 }])(
+      'denies invalid join code $joinCode on create and edit',
+      async ({ joinCode }) => {
+        await assertFails(create({}, joinCode));
+        await assertFails(as('creator').doc('groups/PRIV/secrets/settings').update({ joinCode }));
+      },
+    );
+
+    it('lets an admin keep an existing code longer than 64 characters', async () => {
+      const path = 'groups/PRIV/secrets/settings';
+      const joinCode = 'A'.repeat(65);
+      await env.withSecurityRulesDisabled(async (context) => {
+        await context.firestore().doc(path).set({ joinCode });
+      });
+      await assertSucceeds(as('creator').doc(path).set({ joinCode }, { merge: true }));
     });
 
     it('validates a name an admin edits', async () => {
