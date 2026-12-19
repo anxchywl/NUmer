@@ -629,10 +629,10 @@ Row per member     place, avatar, name, time, finger
   opens a small column under the role: "Make admin" or "Remove admin" and "Make owner" for the
   owner, and "Remove member". The row and the page behind it stay as
   they are, only the arrow turns up and takes `primary` with the role while the column is open. The page
-  ends with "Find a group" and "Create a group", words in `primary` for every member, and
-  "Leave group". The first two open the same sheets as a tab without a group, and the page closes
-  once there is a new group. An owner deletes the group with the red bin at the right end of the bar;
-  one who is alone has no bin, the page ends with "Delete group" instead.
+  has "Leave group" and, well below it at the very end, "Find a group" and "Create a group", words in
+  `primary` for every member. These two open the same sheets as a tab without a group, and the page
+  closes once there is a new group. An owner deletes the group with the red bin at the right end of the
+  bar; one who is alone has no bin and "Delete group" takes the place of "Leave group".
 - Create group is a sheet with the same name, description and visibility fields. The check in its bar
   is dim without a name and a spinner while it saves, then the sheet turns into the invite.
 - **Invite sheet:** the link in a tile that a tap copies, with a small

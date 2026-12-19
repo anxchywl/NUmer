@@ -29,7 +29,8 @@ class OtherGroupActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Padding(
-      padding: const EdgeInsets.only(top: NumerSpace.xl),
+      // far enough that leaving is not hit by accident
+      padding: const EdgeInsets.only(top: NumerSpace.xxxl),
       child: Column(
         children: [
           GroupTextButton(

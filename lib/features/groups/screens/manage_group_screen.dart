@@ -294,12 +294,12 @@ class _ManageGroupScreenState extends State<ManageGroupScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                OtherGroupActions(isOff: _ending != null),
                 EndGroupAction(
                   end: end,
                   isLoading: _ending == end,
                   onEnd: _ending == null ? () => _end(end) : null,
                 ),
+                OtherGroupActions(isOff: _ending != null),
               ],
             ),
           ),

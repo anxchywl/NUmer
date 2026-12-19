@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart' hide group;
 import 'package:numer_app/features/groups/groups.dart';
+import 'package:numer_ui/numer_ui.dart';
 
 import 'groups_harness.dart';
 
@@ -549,6 +550,18 @@ void main() {
     expect(find.byType(CreateGroupSheet), findsNothing);
     expect(find.byType(ManageGroupScreen), findsNothing);
     expect(find.text('under'), findsOneWidget);
+  });
+
+  testWidgets('the ways to one more group stand well below leaving', (
+    tester,
+  ) async {
+    await _open(tester, _group(role: GroupRole.member, owner: 'aru'));
+    final leave = tester.getRect(find.text('Leave group'));
+    final other = tester.getRect(find.text('Find a group'));
+    final create = tester.getRect(find.text('Create a group'));
+
+    expect(other.top - leave.bottom, greaterThan(NumerSpace.xxxl));
+    expect(create.top, greaterThan(other.bottom));
   });
 
   testWidgets('a closed form leaves the page where it was', (tester) async {
