@@ -54,7 +54,7 @@ scripts/                 # checks, measurements and environment scripts
   `auth_gate.dart`, `routes.dart`, `shell/` (tabs, navigation bars, notification routing),
   `modules/` (registry, `openModule`), `launch/` (the picture above both loaders,
   [design](docs/DESIGN.md#73-launch)) and `app_state.dart`.
-- `lib/core/`: `campus/` (the campus clock and days), `config/` (remote flags, minimum build, About links), `data/` (`entities/`, `storage/` on Hive and `sync/` with Firestore),
+- `lib/core/`: `app_icon/` (the icon in the accent), `campus/` (the campus clock and days), `config/` (remote flags, minimum build, About links), `data/` (`entities/`, `storage/` on Hive and `sync/` with Firestore),
   `feedback/` (sounds and vibration of a touch), `identity/` (ID tokens, `ModuleSession`), `links/` (invite links, the one waiting to open and `openOutside`),
   `modules/` (`ModuleDescriptor`), `navigation/` (which tabs stand in the bar),
   `notifications/`, `observability/` (crash reporting), `upcoming/` (items modules put on

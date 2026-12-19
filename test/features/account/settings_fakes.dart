@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/app_icon/app_icon.dart';
 import 'package:numer_app/core/feedback/touch_feedback.dart';
 import 'package:numer_app/core/config/app_config.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
@@ -304,6 +305,7 @@ Future<SettingsState> pumpSettings(
         ChangeNotifierProvider<TouchFeedback>(
           create: (_) => TouchFeedback(prefs),
         ),
+        ChangeNotifierProvider<AppIcon>(create: (_) => AppIcon(prefs)),
         ChangeNotifierProvider<AvatarMotion>(
           create: (_) => AvatarMotion(prefs),
         ),

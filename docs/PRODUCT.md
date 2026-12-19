@@ -383,7 +383,8 @@ that open pop-ups, and under them delete account and the app version:
   finished actions each answer with a short quiet sound of their own and a vibration, both can be turned
   off for the device.
 - Appearance: light, system or dark, and the accent, one of twelve or any colour. Texts and buttons
-  stay readable with every colour. Avatar animations can be turned off for the device. Accent colours saved by hand in an older version stay in the
+  stay readable with every colour. The icon on the home screen can take the accent,
+  or the nearest of more than seventy colours; it is off at first. Avatar animations can be turned off for the device. Accent colours saved by hand in an older version stay in the
   list; new ones are not saved by name.
 - Tabs: which of them stand in the bar and in what order.
 - Marketplace, while the module is shown: contacts, blocked sellers and the community rules.

@@ -42,7 +42,7 @@ void main() {
     await pumpSettings(tester, const SettingsScreen());
     await tester.tap(find.text('Appearance'));
     await tester.pumpAndSettle();
-    Switch shown() => tester.widget(find.byType(Switch));
+    Switch shown() => tester.widget(find.byType(Switch).last);
     expect(shown().value, isTrue);
     await tester.tap(find.text('Avatar animations'));
     await tester.pumpAndSettle();

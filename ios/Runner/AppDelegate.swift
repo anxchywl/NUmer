@@ -7,6 +7,7 @@ import UserNotifications
 @objc class AppDelegate: FlutterAppDelegate {
   private let sessionLiveActivityChannel = "numer/live_activity_session"
   private var touchSounds: TouchSounds?
+  private var iconChanger: AppIconChanger?
 
   override func application(
     _ application: UIApplication,
@@ -18,6 +19,9 @@ import UserNotifications
     registerSessionLiveActivityChannel()
     if let registrar = self.registrar(forPlugin: "TouchSounds") {
       touchSounds = TouchSounds(registrar: registrar)
+    }
+    if let registrar = self.registrar(forPlugin: "AppIconChanger") {
+      iconChanger = AppIconChanger(registrar: registrar)
     }
     let result = super.application(application, didFinishLaunchingWithOptions: launchOptions)
     applyPersistedTheme()

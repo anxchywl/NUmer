@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/app_icon/app_icon.dart';
 import 'package:numer_app/core/navigation/tab_order.dart';
 import 'package:numer_app/features/muto/muto.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
@@ -112,7 +115,30 @@ class LookStep extends StatefulWidget {
 }
 
 class _LookStepState extends State<LookStep> {
+  late final AppState _state = context.read<AppState>();
+  late final AppIcon _icon = context.read<AppIcon>();
+  late final (Color, bool) _before = (_state.accentColor, _icon.isOn);
   bool _isMixing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _before;
+  }
+
+  // once for all the colours tried here, the phone shows a message each time.
+  // the palette hands over its last colour just before
+  @override
+  void dispose() {
+    scheduleMicrotask(() {
+      final (accent, wasOn) = _before;
+      if (wasOn == _icon.isOn && (!wasOn || accent == _state.accentColor)) {
+        return;
+      }
+      unawaited(_icon.follow(_state.accentColor));
+    });
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => NumerStepMorph(
@@ -129,6 +155,7 @@ class _LookStepState extends State<LookStep> {
     final l10n = AppLocalizations.of(context)!;
     final state = context.watch<AppState>();
     final motion = context.watch<AvatarMotion>();
+    final icon = context.watch<AppIcon>();
     final themes = _themes(l10n);
     return SettingsStepBody(
       title: l10n.appearance,
@@ -141,6 +168,11 @@ class _LookStepState extends State<LookStep> {
         const SizedBox(height: NumerSpace.md),
         AccentColorPicker(onMix: () => setState(() => _isMixing = true)),
         const SizedBox(height: NumerSpace.sm),
+        NumerSwitchRow(
+          title: l10n.iconInAccent,
+          isOn: icon.isOn,
+          onChanged: icon.set,
+        ),
         NumerSwitchRow(
           title: l10n.avatarAnimations,
           isOn: motion.isOn,

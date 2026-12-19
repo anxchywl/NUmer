@@ -202,6 +202,12 @@ abstract class AppLocalizations {
   /// **'Avatar animations'**
   String get avatarAnimations;
 
+  /// No description provided for @iconInAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon in the accent color'**
+  String get iconInAccent;
+
   /// No description provided for @touchFeedbackTitle.
   ///
   /// In en, this message translates to:

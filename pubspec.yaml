@@ -75,7 +75,6 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  flutter_launcher_icons: ^0.14.4
   http: ^1.2.0
   path_provider_platform_interface: ^2.1.2
 
@@ -91,13 +90,3 @@ flutter:
     - assets/sounds/
     - assets/rooms/
     - assets/schedule/
-
-flutter_launcher_icons:
-  android: true
-  ios: true
-  image_path: "assets/icon/app_icon.png"
-  
-  adaptive_icon_foreground: "assets/icon/app_icon.png"
-  adaptive_icon_background: "#1a1a2e"
-
-  min_sdk_android: 21

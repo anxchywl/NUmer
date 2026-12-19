@@ -60,6 +60,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get avatarAnimations => 'Анимация аватаров';
 
   @override
+  String get iconInAccent => 'Иконка в цвет приложения';
+
+  @override
   String get touchFeedbackTitle => 'Звуки и вибрация';
 
   @override

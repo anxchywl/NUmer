@@ -563,7 +563,8 @@ Version
   (`NumerFormField` without a label, [5.5](#55-inputs-and-choices)). The check in the header saves
   and is there only while something differs from what is saved.
 - **Appearance**: the theme as underlined words, then twelve accent colours in one line that runs
-  past the edge and ends with any colour (`ColorSwatches`). The accent changes the app at once. Under them a switch
+  past the edge and ends with any colour (`ColorSwatches`). The accent changes the app at once. Under them one switch
+  gives the icon on the home screen the nearest of its colours, once Appearance is left, and another
   stops every avatar. Any colour opens the palette (`ColorMixer`), here and in a course: only the pad,
   the hue bar and Done are left.
 - **Tabs** (`TabBoard`): the bar itself, its tabs sway like the widgets of an edited Home. A tab is
