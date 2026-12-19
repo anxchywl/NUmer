@@ -4,7 +4,7 @@ Effective date: <effective date, owner fills>
 
 This policy says what information the NUmer app collects, why, who can see it, how long it is kept
 and how you get it deleted. It covers the app and the campus modules inside it: GPA, Events,
-Marketplace and Piano room.
+Marketplace, Piano room, Classrooms and Schedule.
 
 NUmer is operated by <operator name, owner fills> ("we"). It is an independent student app.
 Contact: numer.app.team@gmail.com.
@@ -43,6 +43,7 @@ without the optional items, without groups and without the campus modules.
 | Study | courses, credits, colours, weekly goals, study sessions with start, end and type. Notes on sessions written in versions before 2.0 | timers, statistics, your goals |
 | Grades | semesters, assignments, weights, scores and course grades | your GPA |
 | Habits | habits, categories, schedule and history | habit tracking |
+| Classes | the courses and sections you choose in Schedule | your week of classes |
 | Groups | groups, their name, description and settings, membership and roles, invite links, study totals, nudges (who, to whom, when) | groups and leaderboards |
 | Studying now | the course, session type, start and expected end, and when you were last active | to show a running session to your groups and on your other devices |
 | Device | a random identifier of the installation, push notification token, platform, time zone and app settings | sync, one active device, notifications |
@@ -111,6 +112,12 @@ If you never open a module, it receives nothing about you.
 Your grades are part of your NUmer data, and only you can read them in the app. The server keeps no
 database, only a short-lived count of imports for each account.
 
+### Classrooms and Schedule
+
+Both read the public timetable of the university, which NUmer keeps a copy of. They do not ask for your university password. The
+classes you choose in Schedule are part of your NUmer data, and only you can read them in the app.
+Booking a room opens the site of the university, which has its own policy.
+
 ### Events
 
 - **Stored:** account identifier, name, email, the events you submit (texts, date, place, organizer,
@@ -166,7 +173,7 @@ This is what our access rules allow, which can be more than a screen shows.
   name, email, major, goal, contact, avatar and settings.
 - **Anyone signed in with a working invite link** sees the name, description, visibility and number
   of members of that group.
-- **Only you** can read your grades, semesters, habits and push tokens in the app.
+- **Only you** can read your grades, semesters, habits, chosen classes and push tokens in the app.
 
 If you do not want others to see your study records, do not join a group. You can leave one at any
 time.
@@ -210,7 +217,7 @@ expires.
 
 | What | How long |
 |------|----------|
-| Account, profile, courses, sessions, grades, habits, groups | until you delete them or your account. Courses, sessions, grades and semesters you delete in the app disappear from it at once and are erased from the server with your account |
+| Account, profile, courses, sessions, grades, habits, chosen classes, groups | until you delete them or your account. Courses, sessions, grades and semesters you delete in the app disappear from it at once and are erased from the server with your account |
 | Nudges | until the sender or the receiver deletes the account |
 | Verification codes | valid for 10 minutes, erased about a day later |
 | Counters that limit attempts | a few days |
@@ -221,6 +228,7 @@ expires.
 | Crash reports | [90 days](https://firebase.google.com/support/privacy) |
 | Logs of the NUmer server | 30 days, records of administrator access up to 400 days |
 | Logs of the module servers | until newer entries replace them |
+| Backups of the NUmer database | 14 days, in the European Union |
 | Backups of the module databases | about 14 days on the server, about 30 days in the encrypted copy elsewhere |
 
 Erasing expired records can take a few days after the period ends.
@@ -230,7 +238,7 @@ Erasing expired records can take a few days after the period ends.
 In the app tap your avatar and choose Delete account. Your account is closed at once, and our server
 then removes the data, normally within minutes. If something fails, it tries again every day.
 
-**Removed:** sign-in, profile, courses, sessions and notes, grades, habits, push tokens, nudges you
+**Removed:** sign-in, profile, courses, sessions and notes, grades, habits, chosen classes, push tokens, nudges you
 sent and received, memberships and your totals in groups, verification codes, and the data on the
 device you used.
 
