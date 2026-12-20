@@ -1,10 +1,8 @@
 import 'dart:io';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/core/data/entities/entities.dart';
 import 'package:numer_app/core/data/storage/storage.dart';
 import 'package:numer_app/features/groups/data/member_study.dart';
 import 'package:numer_app/features/groups/groups.dart';
@@ -32,59 +30,51 @@ class _Profiles implements PublicProfileSource {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-LocalSession _session(
-  DateTime start,
-  Duration length, {
-  String course = 'c',
-  bool deleted = false,
-}) => LocalSession(
-  id: '$start$course',
-  uid: 'aru',
-  courseId: course,
-  startUtcMs: start.millisecondsSinceEpoch,
-  endUtcMs: start.add(length).millisecondsSinceEpoch,
-  seconds: length.inSeconds,
-  createdAtMs: 0,
-  updatedAtMs: 0,
-  dirty: false,
-  deleted: deleted,
-);
+Json _breakdown(Map<String, int> days) => {
+  'courses': [
+    {'id': 'c', 'name': 'Physics', 'colorValue': 1},
+  ],
+  'courseDaily': [
+    for (final MapEntry(:key, :value) in days.entries)
+      {'date': key, 'courseId': 'c', 'seconds': value},
+  ],
+};
 
-LocalCourse _course(String id, {bool isHidden = false}) => LocalCourse(
-  id: id,
-  uid: 'aru',
-  updatedAtMs: 0,
-  name: 'Course $id',
-  day: '',
-  start: '',
-  end: '',
-  colorValue: 1,
-  hiddenFromLeaderboard: isHidden,
-);
+String _key(DateTime day) => day.toIso8601String().substring(0, 10);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const hour = Duration(hours: 1);
 
-  test('counts a session on the day it started, as the board does', () {
-    final now = DateTime(2026, 11, 28, 12);
-    final stats = memberSubjects(
-      [
-        // over midnight, it belongs to yesterday
-        _session(DateTime(2026, 11, 27, 23, 30), hour),
-        _session(DateTime(2026, 11, 28, 9), hour),
-        _session(DateTime(2026, 11, 28, 10), hour, course: 'hidden'),
-        _session(DateTime(2026, 11, 28, 10), hour, course: 'unknown'),
-        _session(DateTime(2026, 11, 28, 8), hour, deleted: true),
-      ],
-      [_course('c'), _course('hidden', isHidden: true)],
+  test('adds up the days of the period', () {
+    final now = DateTime(2026, 11, 26, 12);
+    final breakdown = _breakdown({
+      '2026-10-31': 1,
+      '2026-11-02': 20,
+      '2026-11-23': 300,
+      '2026-11-26': 4000,
+    });
+    int total(StatisticsPeriod period) =>
+        memberSubjects(breakdown, period, now).totalSeconds;
+
+    expect(total(StatisticsPeriod.today), 4000);
+    expect(total(StatisticsPeriod.last7Days), 4300);
+    expect(total(StatisticsPeriod.lastMonth), 4320);
+    final subject = memberSubjects(
+      breakdown,
       StatisticsPeriod.today,
       now,
-    );
+    ).subjectStats['c']!;
+    expect((subject.name, subject.colorValue), ('Physics', 1));
+  });
 
-    expect(stats.totalSeconds, 3600);
-    expect(stats.subjectStats.keys, ['c']);
-    expect(stats.subjectStats['c']!.name, 'Course c');
+  test('a member without totals has no courses', () {
+    final stats = memberSubjects(
+      const {},
+      StatisticsPeriod.today,
+      DateTime(2026),
+    );
+    expect(stats.totalSeconds, 0);
+    expect(stats.subjectStats, isEmpty);
   });
 
   group('the pop-up', () {
@@ -108,56 +98,45 @@ void main() {
       await directory.delete(recursive: true);
     });
 
-    Future<List<Object>> open(String member) async {
+    late GroupService groups;
+
+    Future<List<Object>> open(String member, {bool isFresh = true}) async {
+      if (isFresh) {
+        groups = GroupService(
+          firestore: store,
+          auth: _Auth(),
+          profileSource: _Profiles(),
+        );
+      }
       final heard = <Object>[];
-      final subscription =
-          GroupService(
-                firestore: store,
-                auth: _Auth(),
-                profileSource: _Profiles(),
-              )
-              .watchMemberStats(
-                groupId: 'g',
-                targetUserId: member,
-                period: StatisticsPeriod.today,
-                forceRefresh: true,
-                onDeltaApplied: () => heard.add('done'),
-              )
-              .listen(
-                (stats) => heard.add(stats.totalSeconds),
-                onError: (Object error) => heard.add(error),
-              );
+      final subscription = groups
+          .watchMemberStats(
+            groupId: 'g',
+            targetUserId: member,
+            period: StatisticsPeriod.today,
+            forceRefresh: isFresh,
+            onDeltaApplied: () => heard.add('done'),
+          )
+          .listen(
+            (stats) => heard.add(stats.totalSeconds),
+            onError: (Object error) => heard.add(error),
+          );
       await Future<void>.delayed(const Duration(milliseconds: 300));
       await subscription.cancel();
       return heard;
     }
 
-    test('reads only what changed in the period', () async {
+    test('reads the totals of the server and never a session', () async {
       final now = DateTime.now();
-      final midnight = DateTime(now.year, now.month, now.day);
-      Json session(DateTime at) => {
-        'courseId': 'c',
-        'startUtc': Timestamp.fromDate(at),
-        'endUtc': Timestamp.fromDate(at),
-        'seconds': 600,
-        'updatedAt': Timestamp.fromDate(at),
-      };
-      store.docs['users/aru/courses/c'] = {
-        'name': 'Physics',
-        'updatedAt': Timestamp.fromDate(DateTime(2025)),
-      };
-      store.docs['users/aru/sessions/new'] = session(midnight);
-      store.docs['users/aru/sessions/old'] = session(DateTime(2025));
+      store.docs['users/aru/aggregates/courseBreakdown'] = _breakdown({
+        _key(now): 600,
+        '2025-01-01': 50,
+      });
 
-      expect(await open('aru'), unorderedEquals([0, 600, 'done']));
-      final sessions = store.opened.singleWhere(
-        (query) => query.path == 'users/aru/sessions',
-      );
-      expect(
-        (sessions.filters['updatedAt'] as DateTime).toLocal(),
-        midnight.subtract(hour),
-      );
-      expect(await Storage.getPeerSessions('aru'), hasLength(1));
+      expect(await open('aru'), unorderedEquals([600, 'done']));
+      expect(store.opened, isEmpty);
+      // what was seen today stands there at once
+      expect(await open('aru', isFresh: false), [600]);
     });
 
     test('says when the server cannot be reached', () async {
@@ -165,7 +144,7 @@ void main() {
         plugin: 'firestore',
         code: 'unavailable',
       );
-      expect(await open('tim'), unorderedEquals([0, isA<FirebaseException>()]));
+      expect(await open('tim'), [isA<FirebaseException>()]);
     });
   });
 }

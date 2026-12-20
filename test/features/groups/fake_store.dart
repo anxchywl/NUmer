@@ -138,6 +138,10 @@ class FakeDocument implements DocumentReference<Json> {
       FakeQuery(store, '$path/$name');
 
   @override
+  Future<DocumentSnapshot<Json>> get([GetOptions? options]) =>
+      store.answer(() => _Snapshot(store, path, store.docs[path]));
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 

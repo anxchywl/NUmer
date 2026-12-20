@@ -524,32 +524,21 @@ class GroupService {
     final controller = StreamController<MemberSubjectStats>.broadcast();
     final key = _cacheKey(groupId, targetUserId, period);
 
-    // 1. Emit cached stats immediately
-    _emitCachedStats(
-      groupId,
-      targetUserId,
-      period,
-      controller,
-      markFresh: false,
-    );
-
     unawaited(() async {
       try {
+        await _ensureCacheLoaded();
+        final cached = _subjectStatsCache[key];
         final isKnown =
-            await Storage.getLastPeerSync(targetUserId) != 0 &&
-            await Storage.getLastPeerCourseSync(targetUserId) != 0;
+            cached != null && _isSameDay(cached.timestamp, DateTime.now());
+        if (isKnown && !controller.isClosed) controller.add(cached.stats);
         final isStale = _staleSubjectStatsKeys.contains(key);
         if (isKnown && !isStale && !forceRefresh) return;
-        await _study.pull(targetUserId, period);
+        final stats = await _study.pull(targetUserId, period);
+        _subjectStatsCache[key] = (stats: stats, timestamp: DateTime.now());
         _staleSubjectStatsKeys.remove(key);
+        await _persistSubjectStatsCache();
         if (controller.isClosed) return;
-        await _emitCachedStats(
-          groupId,
-          targetUserId,
-          period,
-          controller,
-          markFresh: true,
-        );
+        controller.add(stats);
         onDeltaApplied?.call();
       } on Object catch (error, stack) {
         // the pop-up offers to try again
@@ -566,29 +555,9 @@ class GroupService {
     return controller.stream;
   }
 
-  Future<void> _emitCachedStats(
-    String groupId,
-    String targetUserId,
-    StatisticsPeriod period,
-    StreamController<MemberSubjectStats> controller, {
-    required bool markFresh,
-  }) async {
-    try {
-      await _ensureCacheLoaded();
-      final stats = await _study.read(targetUserId, period);
-      final key = _cacheKey(groupId, targetUserId, period);
-      _subjectStatsCache[key] = (stats: stats, timestamp: DateTime.now());
-      if (markFresh) {
-        _staleSubjectStatsKeys.remove(key);
-      }
-      await _persistSubjectStatsCache();
-      if (!controller.isClosed) {
-        controller.add(stats);
-      }
-    } catch (e) {
-      debugPrint('Error emitting cached stats: $e');
-    }
-  }
+  // the periods move on at midnight
+  bool _isSameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
 
   MemberNudges? _nudges;
 

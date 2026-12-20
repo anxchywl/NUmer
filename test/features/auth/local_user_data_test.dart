@@ -20,8 +20,6 @@ const _boxes = [
   'sync',
   'conflicts',
   'meta',
-  'peer_sessions',
-  'peer_courses',
   'habits',
   'habit_history',
 ];
@@ -61,6 +59,19 @@ void main() {
 
   Future<List<bool>> boxesOf(String uid) =>
       Future.wait([for (final box in _boxes) Hive.boxExists('${uid}_$box')]);
+
+  test('the sessions of others that 1.0.3 kept are dropped', () async {
+    final uid = await signedIn();
+    await Storage.closeForSignOut();
+    final names = ['${uid}_peer_sessions', '${uid}_peer_courses'];
+    for (final name in names) {
+      await (await Hive.openBox<Object>(name)).close();
+    }
+
+    await Storage.configureForUser(uid);
+
+    expect(await Future.wait(names.map(Hive.boxExists)), [false, false]);
+  });
 
   test('erasing deletes every box of the user and keeps other users', () async {
     final other = await signedIn();

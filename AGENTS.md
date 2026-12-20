@@ -245,7 +245,7 @@ it before writing or reading a collection.
 |--------|-------------|
 | Server only, denied to every client | `mailQueue`, `nudgeLimits`, `joinAttempts`, `groupInvites`, `authCodes`, `authRateLimits`, `authAudit`, `deletedUsers`, `accountEvents`, `announcements`, `feedState`, `roleAudit`, `users/{uid}/aggState` |
 | Written by the server, readable by some clients | `groupIndex`, `publicProfiles`, `config`, `feed`, `roomSchedule`, `classSchedule` |
-| Readable by co-members today | `users/{uid}/sessions`, `users/{uid}/courses` and `users/{uid}/aggregates`; the group member sheet still reads sessions and courses |
+| Readable by co-members today | `users/{uid}/sessions`, `users/{uid}/courses` and `users/{uid}/aggregates`; only 1.0.3 still reads sessions and courses of others |
 
 Until P1-08 any signed-in user can read `users/{uid}`, including the email. Until P5-04c
 co-members can read sessions and courses.
@@ -358,8 +358,8 @@ imperative, no period, subject line only, no trailers.
 - **Files over the size limit**: the 10 entries of `scripts/file_size_baseline.txt`. The
   largest are `lib/app/app_state.dart`, `lib/core/data/storage/storage.dart`,
   `lib/features/groups/data/group_service.dart` and `lib/core/data/sync/sync_service.dart`.
-- **Peer data**: the member sheet downloads peers' sessions and courses, so the rules still
-  let co-members read them, although `courseBreakdown` already holds the per-course totals.
+- **Peer data**: the rules still let co-members read sessions and courses for 1.0.3. The member
+  sheet reads only `courseBreakdown`.
 - **Course minutes**: `totalMinutes` on a course is the last writer's across devices. Two
   devices that study the same course offline each push their own total. Increments need a
   pending delta per course, and 1.0.3 writes absolute values anyway.

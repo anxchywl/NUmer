@@ -34,8 +34,6 @@ class LocalDatabase {
   Box<LocalConflict>? _conflictsBox;
   Box<dynamic>? _metaBox;
 
-  Box<LocalSession>? _peerSessionsBox;
-  Box<LocalCourse>? _peerCoursesBox;
   Box<LocalHabit>? _habitsBox;
   Box<LocalHabitHistory>? _habitHistoryBox;
   Box<LocalCourseGrade>? _courseGradesBox;
@@ -77,8 +75,6 @@ class LocalDatabase {
       Hive.openBox<SyncStateEntry>('${uid}_sync'),
       Hive.openBox<LocalConflict>('${uid}_conflicts'),
       Hive.openBox('${uid}_meta'),
-      Hive.openBox<LocalSession>('${uid}_peer_sessions'),
-      Hive.openBox<LocalCourse>('${uid}_peer_courses'),
       Hive.openBox<LocalHabit>('${uid}_habits'),
       Hive.openBox<LocalHabitHistory>('${uid}_habit_history'),
       Hive.openBox<LocalCourseGrade>('${uid}_course_grades'),
@@ -94,18 +90,24 @@ class LocalDatabase {
     _syncBox = results[4] as Box<SyncStateEntry>;
     _conflictsBox = results[5] as Box<LocalConflict>;
     _metaBox = results[6];
-    _peerSessionsBox = results[7] as Box<LocalSession>;
-    _peerCoursesBox = results[8] as Box<LocalCourse>;
-    _habitsBox = results[9] as Box<LocalHabit>;
-    _habitHistoryBox = results[10] as Box<LocalHabitHistory>;
-    _courseGradesBox = results[11] as Box<LocalCourseGrade>;
-    _semestersBox = results[12] as Box<LocalSemester>;
-    _habitCategoriesBox = results[13] as Box<LocalHabitCategory>;
-    _classPlansBox = results[14] as Box<LocalClassPlan>;
+    _habitsBox = results[7] as Box<LocalHabit>;
+    _habitHistoryBox = results[8] as Box<LocalHabitHistory>;
+    _courseGradesBox = results[9] as Box<LocalCourseGrade>;
+    _semestersBox = results[10] as Box<LocalSemester>;
+    _habitCategoriesBox = results[11] as Box<LocalHabitCategory>;
+    _classPlansBox = results[12] as Box<LocalClassPlan>;
+    await _dropPeerStudy(uid);
     await _rememberSynced();
     await _moveOldCategories(uid);
     // set only once every box is open, a failed open leaves no account behind
     _currentUid = uid;
+  }
+
+  // 1.0.3 kept the sessions of group members here, notes included
+  Future<void> _dropPeerStudy(String uid) async {
+    for (final name in ['${uid}_peer_sessions', '${uid}_peer_courses']) {
+      if (await Hive.boxExists(name)) await Hive.deleteBoxFromDisk(name);
+    }
   }
 
   // whoever opens next waits for the same close
@@ -123,8 +125,6 @@ class LocalDatabase {
       _syncBox?.close() ?? Future.value(),
       _conflictsBox?.close() ?? Future.value(),
       _metaBox?.close() ?? Future.value(),
-      _peerSessionsBox?.close() ?? Future.value(),
-      _peerCoursesBox?.close() ?? Future.value(),
       _habitsBox?.close() ?? Future.value(),
       _habitHistoryBox?.close() ?? Future.value(),
       _courseGradesBox?.close() ?? Future.value(),
@@ -140,8 +140,6 @@ class LocalDatabase {
     _syncBox = null;
     _conflictsBox = null;
     _metaBox = null;
-    _peerSessionsBox = null;
-    _peerCoursesBox = null;
     _habitsBox = null;
     _habitHistoryBox = null;
     _courseGradesBox = null;
@@ -177,20 +175,10 @@ class LocalDatabase {
     return values.where((c) => !c.deleted);
   }
 
-  Iterable<LocalCourse> peerCourses(String targetUid) {
-    final values = _peerCoursesBox?.values ?? const Iterable.empty();
-    return values.where((c) => c.uid == targetUid && !c.deleted);
-  }
-
   Iterable<LocalSession> sessions({bool includeDeleted = false}) {
     final values = _sessionsBox?.values ?? const Iterable.empty();
     if (includeDeleted) return values;
     return values.where((s) => !s.deleted);
-  }
-
-  Iterable<LocalSession> peerSessions(String targetUid) {
-    final values = _peerSessionsBox?.values ?? const Iterable.empty();
-    return values.where((s) => s.uid == targetUid && !s.deleted);
   }
 
   Iterable<LocalGoal> goals({bool includeDeleted = false}) {
@@ -260,17 +248,8 @@ class LocalDatabase {
 
   LocalGoal? getGoalById(String id) => _goalsBox?.get(id);
 
-  Future<void> putPeerCourse(LocalCourse course, String compositeKey) async {
-    await _peerCoursesBox?.put(compositeKey, course);
-  }
-
   Future<void> putSession(LocalSession session) async {
     await _sessionsBox?.put(session.id, session);
-  }
-
-  Future<void> putPeerSession(LocalSession session, String compositeKey) async {
-    // stored under a composite key (e.g. userId_sessionId) to avoid collisions across peers
-    await _peerSessionsBox?.put(compositeKey, session);
   }
 
   Future<void> putGoal(LocalGoal goal) async {
@@ -297,8 +276,6 @@ class LocalDatabase {
       _syncBox?.clear() ?? Future.value(),
       _conflictsBox?.clear() ?? Future.value(),
       _metaBox?.clear() ?? Future.value(),
-      _peerSessionsBox?.clear() ?? Future.value(),
-      _peerCoursesBox?.clear() ?? Future.value(),
       _habitsBox?.clear() ?? Future.value(),
       _habitHistoryBox?.clear() ?? Future.value(),
       _courseGradesBox?.clear() ?? Future.value(),
@@ -309,6 +286,7 @@ class LocalDatabase {
   }
 
   Future<void> deleteBoxesForUser(String uid) async {
+    await _dropPeerStudy(uid);
     await Hive.deleteBoxFromDisk('${uid}_user');
     await Hive.deleteBoxFromDisk('${uid}_courses');
     await Hive.deleteBoxFromDisk('${uid}_sessions');
@@ -316,8 +294,6 @@ class LocalDatabase {
     await Hive.deleteBoxFromDisk('${uid}_sync');
     await Hive.deleteBoxFromDisk('${uid}_conflicts');
     await Hive.deleteBoxFromDisk('${uid}_meta');
-    await Hive.deleteBoxFromDisk('${uid}_peer_sessions');
-    await Hive.deleteBoxFromDisk('${uid}_peer_courses');
     await Hive.deleteBoxFromDisk('${uid}_habits');
     await Hive.deleteBoxFromDisk('${uid}_habit_history');
     await Hive.deleteBoxFromDisk('${uid}_course_grades');

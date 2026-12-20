@@ -522,11 +522,9 @@ then production runs older, wider rules.
 
 Notes on the wider rows, all tracked in [status](numer2/STATUS.md):
 
-- The member sheet shows only per-course time without hidden courses, but today it is computed
-  from sessions and courses that a co-member's app downloads, notes included. Hiding a course
-  removes it from leaderboards and statistics shown to others, not from what a co-member can
-  read. Two tasks close this: P5-04b reads the sheet from the daily totals, then P5-04c makes
-  sessions and courses owner-only.
+- The member sheet shows only per-course time without hidden courses, read from the totals per
+  day. Version 1.0.3 computes it from the sessions and courses of the co-member, notes included,
+  so the rules still allow that until P5-04c makes both owner-only.
 - The account record is readable by any signed-in user with your id until P1-08, the second
   rules stage, which waits for most users to update.
 - Roles only open what the table names. The NUmer administrator role assigns roles and gives no

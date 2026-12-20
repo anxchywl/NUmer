@@ -687,56 +687,6 @@ class Storage {
     return false;
   }
 
-  static Future<List<LocalSession>> getPeerSessions(String targetUid) async {
-    _ensureUser();
-    return _db.peerSessions(targetUid).toList();
-  }
-
-  static Future<void> putPeerSession(LocalSession session) async {
-    _ensureUser();
-    // keyed by uid_sessionId to stay unique within the shared peer-sessions box
-    await _db.putPeerSession(session, '${session.uid}_${session.id}');
-  }
-
-  static Future<int> getLastPeerSync(String targetUid) async {
-    _ensureUser();
-    final entry = _db.syncStateForKey('peer_$targetUid');
-    return entry.lastPullMs;
-  }
-
-  static Future<void> setLastPeerSync(String targetUid, int timestamp) async {
-    _ensureUser();
-    final entry = _db.syncStateForKey('peer_$targetUid');
-    entry.lastPullMs = timestamp;
-    await _db.putSyncState(entry);
-  }
-
-  static Future<List<LocalCourse>> getPeerCourses(String targetUid) async {
-    _ensureUser();
-    return _db.peerCourses(targetUid).toList();
-  }
-
-  static Future<void> putPeerCourse(LocalCourse course) async {
-    _ensureUser();
-    await _db.putPeerCourse(course, '${course.uid}_${course.id}');
-  }
-
-  static Future<int> getLastPeerCourseSync(String targetUid) async {
-    _ensureUser();
-    final entry = _db.syncStateForKey('peer_courses_$targetUid');
-    return entry.lastPullMs;
-  }
-
-  static Future<void> setLastPeerCourseSync(
-    String targetUid,
-    int timestamp,
-  ) async {
-    _ensureUser();
-    final entry = _db.syncStateForKey('peer_courses_$targetUid');
-    entry.lastPullMs = timestamp;
-    await _db.putSyncState(entry);
-  }
-
   static Future<Map<String, int>> secondsByCourseBetween(
     DateTime startLocal,
     DateTime endLocal,

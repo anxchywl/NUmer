@@ -432,6 +432,13 @@ release.
 10. Release to both stores, as a staged rollout on Google Play and a phased release on the App
     Store; watch Crashlytics for a few days.
 
+11. As soon as both stores offer 2.0.0 to everyone (Play rollout at 100%), close the account
+    records, sessions and courses to others (owner's decision of 2026-12-29, no wait for
+    adoption). Merge the branch `rules/owner-only`, save the live rules from the console, then
+    `firebase deploy --only firestore:rules --project numer-60744`. In 1.0.3 the leaderboard then
+    keeps old names and avatars, the member card does not load and a sign-up reports a false
+    error. Rollback: publish the saved rules.
+
 A store accepts a build number once. If an uploaded build needs a fix, raise it (`2.0.0+34`),
 move on to a new tag and repeat from step 4; `minSupportedBuild: 33` in section 6 still holds.
 
@@ -494,7 +501,7 @@ When at least 90% of active devices run 2.0.0:
 1. C-7: rules stage 2, delete `email_index`, `DELETE_REQUIRES_RECENT_AUTH=on`,
    `minSupportedBuild: 33`. Stage 2 also closes the direct public join, the only path 1.0.3
    has; until then the daily join limit binds 2.0.0 and later only.
-2. P5-04b in the next app release, then P5-04c and its rules (G-4).
+2. P5-04b is in 2.0.0, and section 4 step 11 closes what P5-04c and the first part of P1-08 named.
 3. C-8: App Check, one callable at a time.
 4. Run [step 5a](#step-5a-strip-deleted-sessions-h-04) once more, then narrow
    `validSessionTombstone` to the three tombstone keys ([data model](../INFRASTRUCTURE.md#data-model)).
