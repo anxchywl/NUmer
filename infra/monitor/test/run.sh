@@ -178,6 +178,20 @@ touch -t 202001010000 "$work/backups/muto.dump"
 wait_until has_message "BACKUP STALE muto" || fail "no BACKUP STALE message"
 pass "BACKUP STALE for an old newest file"
 
+mkdir "$work/copies" "$work/copies_state"
+copies_message() {
+  timeout 5 env CHECKS="muto|$base/muto" BACKUPS="muto|$work/copies|26" \
+    INTERVAL_SECONDS=30 STATE_DIR="$work/copies_state" sh "$root/monitor.sh" 2>/dev/null || :
+}
+echo "now BACKUP FAILED rc=1" >"$work/copies/backup.log"
+touch "$work/copies/.muto.dump.tmp"
+copies_message | grep -q "BACKUP STALE muto" || fail "a fresh log passed as a copy"
+touch "$work/copies/muto.dump"
+copies_message | grep -q "RECOVERED" && fail "a failed upload passed as a copy"
+echo "now backup ok" >>"$work/copies/backup.log"
+copies_message | grep -q "RECOVERED BACKUP muto" || fail "no RECOVERED BACKUP message"
+pass "only a finished copy counts, neither its log nor a failed upload"
+
 for expected in "muto failed" "events_bot stale" "clavis missing"; do
   wait_until has_message "RESTORE TEST $expected" || fail "no RESTORE TEST $expected message"
 done

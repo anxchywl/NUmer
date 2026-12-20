@@ -9,7 +9,7 @@ Compose project, `numer-monitor`.
 | Check | How often | Alert | Recovery |
 |---|---|---|---|
 | each `CHECKS` URL answers within 10 seconds without an error status | every loop, alerts after 3 failures in a row | `DOWN <name>` | `RECOVERED <name>` |
-| the newest file of each `BACKUPS` directory is young enough | every 30 loops | `BACKUP STALE <name>` | `RECOVERED BACKUP <name>` |
+| the newest file of each `BACKUPS` directory is young enough, logs and unfinished copies aside, and the last run in its `backup.log` did not fail | every 30 loops | `BACKUP STALE <name>` | `RECOVERED BACKUP <name>` |
 | the last restore-test log line of each label is a recent `PASS` | every 30 loops | `RESTORE TEST <label> <failed\|stale\|missing>` | `RECOVERED RESTORE TEST <label>` |
 | the disk of `DISK_PATH` is filled less than `DISK_LIMIT_PERCENT` | every 30 loops | `DISK FULL <percent> PERCENT` | `RECOVERED DISK` |
 

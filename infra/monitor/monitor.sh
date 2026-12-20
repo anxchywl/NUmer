@@ -67,11 +67,17 @@ $CHECKS
 LIST
 }
 
+# the copy can be there while its way off the host failed
+failed_backup() {
+  [ -f "$1" ] && grep -E 'backup ok|BACKUP FAILED' "$1" | tail -n 1 | grep -q 'BACKUP FAILED'
+}
+
 check_backups() {
   while IFS='|' read -r name directory hours; do
     [ -n "$name" ] || continue
-    # a directory that cannot be read counts as stale
-    if recent=$(find "$directory/" -maxdepth 1 -type f -mmin "-$((hours * 60))") && [ -n "$recent" ]; then
+    # a directory that cannot be read counts as stale, a log is no copy
+    if recent=$(find "$directory/" -maxdepth 1 -type f ! -name '*.log' ! -name '*.tmp' \
+      -mmin "-$((hours * 60))") && [ -n "$recent" ] && ! failed_backup "$directory/backup.log"; then
       recover "backup_$name" "RECOVERED BACKUP $name"
     else
       alert "backup_$name" "BACKUP STALE $name"
