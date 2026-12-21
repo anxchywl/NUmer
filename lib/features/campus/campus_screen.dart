@@ -4,6 +4,7 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/tour_mark.dart';
 import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 
 import 'campus_panel.dart';
@@ -49,9 +50,12 @@ class _CampusScreenState extends State<CampusScreen> {
                   if (shown.isEmpty)
                     NumerEmptyState(message: l10n.campusNoMatch)
                   else
-                    _panels(
-                      shown,
-                      hasSoon: !searchable || _search.text.isEmpty,
+                    TourMark(
+                      'campus-list',
+                      child: _panels(
+                        shown,
+                        hasSoon: !searchable || _search.text.isEmpty,
+                      ),
                     ),
                 ],
               ),
@@ -110,10 +114,13 @@ class _CampusScreenState extends State<CampusScreen> {
         spacing: NumerSpace.md,
         children: [
           for (final module in modules)
-            CampusPanel(
+            TourMark(
+              'campus-${module.id}',
               key: ValueKey(module.id),
-              module: module,
-              onOpen: () => widget.onOpen(module),
+              child: CampusPanel(
+                module: module,
+                onOpen: () => widget.onOpen(module),
+              ),
             ),
           if (hasSoon) const CampusSoonPanel(),
         ],

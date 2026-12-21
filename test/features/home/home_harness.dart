@@ -10,7 +10,6 @@ import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/home/grid/home_grid_controller.dart';
 import 'package:numer_app/features/home/grid/home_tile_surface.dart';
-import 'package:numer_app/features/home/grid/home_widget.dart';
 import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -146,11 +145,16 @@ class HomeHarness {
   HomeScreenState screen(WidgetTester tester) =>
       tester.state<HomeScreenState>(find.byType(HomeScreen));
 
-  HomeGridController grid(WidgetTester tester) =>
-      screen(tester).anchors.controller;
+  HomeGridController grid(WidgetTester tester) => screen(tester).grid;
 
-  Rect tile(WidgetTester tester, int id) =>
-      screen(tester).anchors.tileRect(id)!;
+  Rect plus(WidgetTester tester) => tester.getRect(
+    find.ancestor(
+      of: find.byIcon(Icons.add),
+      matching: find.byType(NumerIconAction),
+    ),
+  );
+
+  Rect tile(WidgetTester tester, int id) => grid(tester).screenRectOf(id)!;
 
   List<String> get kinds => [
     for (final tile in layout.tiles('u1')) tile.kind.name,

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:numer_app/core/campus/campus_time.dart';
 import 'package:numer_app/core/links/open_outside.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/tour_mark.dart';
 
 import 'block_line.dart';
 import 'room_parts.dart';
@@ -28,11 +29,15 @@ class RoomsScreen extends StatefulWidget {
     this.source = const FirestoreRoomSchedule(),
     this.now = DateTime.now,
     this.open = openOutside,
+    this.initialBlock,
+    this.rememberBlock = true,
   });
 
   final RoomScheduleSource source;
   final DateTime Function() now;
   final LinkOpener open;
+  final String? initialBlock;
+  final bool rememberBlock;
 
   @override
   State<RoomsScreen> createState() => _RoomsScreenState();
@@ -69,11 +74,13 @@ class _RoomsScreenState extends State<RoomsScreen> {
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = widget.rememberBlock
+        ? await SharedPreferences.getInstance()
+        : null;
     final saved = await widget.source.saved();
     if (!mounted) return;
     setState(() {
-      _block = prefs.getString(_blockKey);
+      _block = prefs?.getString(_blockKey) ?? widget.initialBlock;
       _schedule = saved;
     });
     await _refresh();
@@ -91,6 +98,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
 
   Future<void> _choose(String block) async {
     setState(() => _block = block);
+    if (!widget.rememberBlock) return;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_blockKey, block);
   }
@@ -160,21 +168,24 @@ class _RoomsScreenState extends State<RoomsScreen> {
     final isExams = schedule.kindOf(day) == CampusDayKind.exams;
     return [
       SliverToBoxAdapter(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            BlockLine(blocks: blocks, selected: block, onSelect: _choose),
-            if (isLibrary)
-              LibraryRooms(open: widget.open)
-            else ...[
-              if (_day != null) _turner(schedule, day),
-              if (!isExams)
-                ..._rooms(context, l10n, schedule, day, [
-                  for (final room in term!.rooms)
-                    if (room.block == block) room,
-                ]),
+        child: TourMark(
+          'rooms-content',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              BlockLine(blocks: blocks, selected: block, onSelect: _choose),
+              if (isLibrary)
+                LibraryRooms(open: widget.open)
+              else ...[
+                if (_day != null) _turner(schedule, day),
+                if (!isExams)
+                  ..._rooms(context, l10n, schedule, day, [
+                    for (final room in term!.rooms)
+                      if (room.block == block) room,
+                  ]),
+              ],
             ],
-          ],
+          ),
         ),
       ),
       if (isExams && !isLibrary)

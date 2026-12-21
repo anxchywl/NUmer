@@ -16,7 +16,7 @@ Future<void> _wait(WidgetTester tester, [int tenths = 10]) async {
 Future<void> _open(WidgetTester tester, HomeHarness home) async {
   home.grid(tester).enterEdit();
   await _wait(tester);
-  await tester.tapAt(home.screen(tester).anchors.plusRect!.center);
+  await tester.tapAt(home.plus(tester).center);
   await _wait(tester);
 }
 

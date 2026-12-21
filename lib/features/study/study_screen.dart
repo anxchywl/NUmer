@@ -12,6 +12,7 @@ import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/tour_mark.dart';
 import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 
 import 'add_course.dart';
@@ -238,7 +239,10 @@ class _StudyScreenState extends State<StudyScreen>
                   SliverToBoxAdapter(
                     child: SlideTransition(
                       position: _slide,
-                      child: _top(grades.overview),
+                      child: TourMark(
+                        'study-courses',
+                        child: _top(grades.overview),
+                      ),
                     ),
                   ),
                   _courses(state.courses, grades),

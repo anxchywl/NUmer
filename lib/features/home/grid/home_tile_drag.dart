@@ -107,8 +107,7 @@ class HomeTileDrag {
     _slack.value = 1;
     _slack.springTo(0, NumerSpring.follow);
     _lastTick = Duration.zero;
-    // a tour keeps the page still
-    if (!_scroller.isActive && _grid.guide == null) _scroller.start();
+    if (!_scroller.isActive) _scroller.start();
   }
 
   void _place() {

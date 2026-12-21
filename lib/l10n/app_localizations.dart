@@ -2014,84 +2014,6 @@ abstract class AppLocalizations {
   /// **'Skip'**
   String get skip;
 
-  /// No description provided for @homeTourTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Tip {step} of {total}'**
-  String homeTourTip(int step, int total);
-
-  /// No description provided for @homeTourWidgetsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your widgets'**
-  String get homeTourWidgetsTitle;
-
-  /// No description provided for @homeTourWidgetsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Each widget shows one part of your day. Tap one to open it.'**
-  String get homeTourWidgetsBody;
-
-  /// No description provided for @homeTourHoldTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Make Home yours'**
-  String get homeTourHoldTitle;
-
-  /// No description provided for @homeTourHoldBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Press and hold this widget, then drag it to a new spot.'**
-  String get homeTourHoldBody;
-
-  /// No description provided for @homeTourMoveTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Now move it'**
-  String get homeTourMoveTitle;
-
-  /// No description provided for @homeTourMoveBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Drag it to a new spot, then let go.'**
-  String get homeTourMoveBody;
-
-  /// No description provided for @homeTourAddTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a widget'**
-  String get homeTourAddTitle;
-
-  /// No description provided for @homeTourAddBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap + to pick one from the gallery. You can change Home any time.'**
-  String get homeTourAddBody;
-
-  /// No description provided for @homeTourKeepHolding.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep holding until the ring fills.'**
-  String get homeTourKeepHolding;
-
-  /// No description provided for @homeTourNotMoved.
-  ///
-  /// In en, this message translates to:
-  /// **'Not moved yet. Drag it onto another widget.'**
-  String get homeTourNotMoved;
-
-  /// No description provided for @homeTourMoveForMe.
-  ///
-  /// In en, this message translates to:
-  /// **'Move this widget for me'**
-  String get homeTourMoveForMe;
-
-  /// No description provided for @homeTourClosed.
-  ///
-  /// In en, this message translates to:
-  /// **'Tips closed. Edit Home is below your widgets.'**
-  String get homeTourClosed;
-
   /// No description provided for @nudgeWaitMinutes.
   ///
   /// In en, this message translates to:
@@ -5697,6 +5619,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Move to {time}'**
   String buildMoveHere(String time);
+
+  /// No description provided for @tourRingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your whole day'**
+  String get tourRingsTitle;
+
+  /// No description provided for @tourRingsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits, study time and plans, one look'**
+  String get tourRingsBody;
+
+  /// No description provided for @tourHabitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it going'**
+  String get tourHabitsTitle;
+
+  /// No description provided for @tourHabitsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the ring when it’s done'**
+  String get tourHabitsBody;
+
+  /// No description provided for @tourStudyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'GPA counts itself'**
+  String get tourStudyTitle;
+
+  /// No description provided for @tourStudyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Run the timer, drop in your grades'**
+  String get tourStudyBody;
+
+  /// No description provided for @tourGroupsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstudy your friends'**
+  String get tourGroupsTitle;
+
+  /// No description provided for @tourGroupsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every hour you study moves you up'**
+  String get tourGroupsBody;
+
+  /// No description provided for @tourCampusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Campus in pocket'**
+  String get tourCampusTitle;
+
+  /// No description provided for @tourCampusBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Events, market, piano and your classes'**
+  String get tourCampusBody;
+
+  /// No description provided for @tourPianoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Grab the piano'**
+  String get tourPianoTitle;
+
+  /// No description provided for @tourPianoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a free hour and it\'s yours'**
+  String get tourPianoBody;
+
+  /// No description provided for @tourRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read 20 pages'**
+  String get tourRead;
+
+  /// No description provided for @tourWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Drink water'**
+  String get tourWater;
+
+  /// No description provided for @tourRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get tourRun;
+
+  /// No description provided for @tourConcert.
+  ///
+  /// In en, this message translates to:
+  /// **'Acoustic evening'**
+  String get tourConcert;
+
+  /// No description provided for @tourSquad.
+  ///
+  /// In en, this message translates to:
+  /// **'Study squad'**
+  String get tourSquad;
+
+  /// No description provided for @tourDaniyar.
+  ///
+  /// In en, this message translates to:
+  /// **'Daniyar'**
+  String get tourDaniyar;
+
+  /// No description provided for @tourMadi.
+  ///
+  /// In en, this message translates to:
+  /// **'Madi'**
+  String get tourMadi;
+
+  /// No description provided for @tourStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'Aruzhan'**
+  String get tourStudent;
+
+  /// No description provided for @tourAmina.
+  ///
+  /// In en, this message translates to:
+  /// **'Amina'**
+  String get tourAmina;
+
+  /// No description provided for @tourWeekTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans and study time'**
+  String get tourWeekTitle;
+
+  /// No description provided for @tourWeekBody.
+  ///
+  /// In en, this message translates to:
+  /// **'See what’s next and how much you studied this week'**
+  String get tourWeekBody;
+
+  /// No description provided for @tourStreakTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your streak'**
+  String get tourStreakTitle;
+
+  /// No description provided for @tourStreakBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Come every day and it grows'**
+  String get tourStreakBody;
+
+  /// No description provided for @tourHabitDone.
+  ///
+  /// In en, this message translates to:
+  /// **'One habit done for today'**
+  String get tourHabitDone;
+
+  /// No description provided for @tourStudyWithoutGpa.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your courses and study time together'**
+  String get tourStudyWithoutGpa;
+
+  /// No description provided for @tourEventsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find an event'**
+  String get tourEventsTitle;
+
+  /// No description provided for @tourEventsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a day and open what interests you'**
+  String get tourEventsBody;
+
+  /// No description provided for @tourMarketTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy and sell on campus'**
+  String get tourMarketTitle;
+
+  /// No description provided for @tourMarketBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the heart to save a listing'**
+  String get tourMarketBody;
+
+  /// No description provided for @tourRoomsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a free classroom'**
+  String get tourRoomsTitle;
+
+  /// No description provided for @tourRoomsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'See which rooms are free now or later'**
+  String get tourRoomsBody;
+
+  /// No description provided for @tourScheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Build your week'**
+  String get tourScheduleTitle;
+
+  /// No description provided for @tourScheduleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Move a class, turn the weeks, keep as many schedules as you like'**
+  String get tourScheduleBody;
+
+  /// No description provided for @tourSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it yours'**
+  String get tourSettingsTitle;
+
+  /// No description provided for @tourSettingsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your avatar to change the app’s colours'**
+  String get tourSettingsBody;
+
+  /// No description provided for @tourGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Board game night'**
+  String get tourGames;
+
+  /// No description provided for @tourWinterRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Winter run'**
+  String get tourWinterRun;
+
+  /// No description provided for @tourAtrium.
+  ///
+  /// In en, this message translates to:
+  /// **'Main atrium'**
+  String get tourAtrium;
+
+  /// No description provided for @tourLounge.
+  ///
+  /// In en, this message translates to:
+  /// **'Student lounge'**
+  String get tourLounge;
+
+  /// No description provided for @tourCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Sports centre'**
+  String get tourCenter;
+
+  /// No description provided for @tourLamp.
+  ///
+  /// In en, this message translates to:
+  /// **'Desk lamp'**
+  String get tourLamp;
+
+  /// No description provided for @tourBike.
+  ///
+  /// In en, this message translates to:
+  /// **'City bike'**
+  String get tourBike;
+
+  /// No description provided for @tourBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculus textbook'**
+  String get tourBook;
+
+  /// No description provided for @tourKettle.
+  ///
+  /// In en, this message translates to:
+  /// **'Electric kettle'**
+  String get tourKettle;
+
+  /// No description provided for @tourHeadphones.
+  ///
+  /// In en, this message translates to:
+  /// **'Headphones'**
+  String get tourHeadphones;
+
+  /// No description provided for @tourFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get tourFinish;
+
+  /// No description provided for @tourNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get tourNext;
+
+  /// No description provided for @tourPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get tourPrevious;
+
+  /// No description provided for @tourOriginalAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Original accent'**
+  String get tourOriginalAccent;
+
+  /// No description provided for @tourStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String tourStep(int step, int total);
 }
 
 class _AppLocalizationsDelegate

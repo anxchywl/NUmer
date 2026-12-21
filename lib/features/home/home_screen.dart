@@ -28,12 +28,11 @@ import 'grid/home_tile_surface.dart';
 import 'grid/home_widget.dart';
 import 'header/home_header.dart';
 import 'header/home_header_layout.dart';
-import 'home_anchors.dart';
 import 'home_backdrop.dart';
 import 'home_banners.dart';
 import 'home_dim.dart';
 import 'home_menu_link.dart';
-import 'tour/home_tour_runner.dart';
+import 'tour/home_tour_gate.dart';
 
 const _maxGridWidth = 460.0;
 
@@ -57,13 +56,12 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => HomeScreenState();
 }
 
-class HomeScreenState extends State<HomeScreen>
-    with TickerProviderStateMixin, HomeTourRunner {
+class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   final _viewport = HomeGridViewport();
+  @visibleForTesting
+  HomeGridController get grid => _grid;
   late final HomeGridController _grid;
   late final HomeFloater _floater;
-  @override
-  late final HomeAnchors anchors;
   late final StreamSubscription<HomeGridEvent> _events;
   late HomeFaceBuilder _face;
   late HomeActions _faceActions;
@@ -92,7 +90,6 @@ class HomeScreenState extends State<HomeScreen>
       viewport: _viewport,
     );
     _floater = HomeFloater(_grid);
-    anchors = HomeAnchors(_grid);
     _renewFaces();
     _menuLink = context.read<HomeMenuLink?>();
     _events = _grid.events.listen((event) {
@@ -146,15 +143,6 @@ class HomeScreenState extends State<HomeScreen>
     _grid.setVisible(_distance(tabs) < tabs.viewportDimension);
   }
 
-  @override
-  bool get isTabInFront {
-    final tabs = _tabs;
-    if (tabs == null || !tabs.hasPixels || !tabs.hasViewportDimension) {
-      return true;
-    }
-    return _distance(tabs) < 1;
-  }
-
   double _distance(ScrollPosition tabs) =>
       (tabs.pixels - _place * tabs.viewportDimension).abs();
 
@@ -176,7 +164,6 @@ class HomeScreenState extends State<HomeScreen>
     ?context.read<MarketDeck?>()?.refresh(force: true),
   ]);
 
-  @override
   Future<void> openGallery() {
     _grid.closeMenu();
     return showHomeGallery(
@@ -189,7 +176,6 @@ class HomeScreenState extends State<HomeScreen>
   }
 
   void _stepBack() {
-    if (tour.isRunning) return tour.skip();
     _grid.isMenuOpen ? _grid.closeMenu() : _grid.leaveEdit();
   }
 
@@ -200,7 +186,6 @@ class HomeScreenState extends State<HomeScreen>
     );
     _uid = uid;
     context.watch<UpcomingStore>();
-    followTourAccount(uid);
     _grid.bind(
       uid: uid,
       hidden: _hidden,
@@ -210,7 +195,7 @@ class HomeScreenState extends State<HomeScreen>
       body: ListenableBuilder(
         listenable: _grid,
         builder: (context, child) => PopScope(
-          canPop: !_grid.isEditing && !_grid.isMenuOpen && !tour.isRunning,
+          canPop: !_grid.isEditing && !_grid.isMenuOpen,
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) _stepBack();
           },
@@ -243,17 +228,14 @@ class HomeScreenState extends State<HomeScreen>
           onRefresh: _pull,
           child: CustomScrollView(
             controller: _viewport.scroll,
-            physics: tour.isRunning
-                ? const NeverScrollableScrollPhysics()
-                : const AlwaysScrollableScrollPhysics(),
+            physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               HomeHeader(
                 controller: _grid,
-                anchors: anchors,
                 layout: layout,
                 sideInset: sideInset,
                 clock: widget.clock,
-                onAdd: tour.isRunning ? addFromTour : openGallery,
+                onAdd: openGallery,
               ),
               SliverToBoxAdapter(
                 child: HomeDimArea(
@@ -263,7 +245,8 @@ class HomeScreenState extends State<HomeScreen>
                         order: 0,
                         child: HomeBanners(
                           sideInset: sideInset,
-                          allowsPrompts: isTourSettled,
+                          allowsPrompts:
+                              context.watch<HomeTourGate?>()?.isOpen ?? true,
                         ),
                       ),
                       Positioned.fill(child: HomeDim(controller: _grid)),

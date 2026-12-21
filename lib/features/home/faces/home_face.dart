@@ -1,3 +1,4 @@
+import 'package:numer_app/shared/widgets/tour_mark.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -69,15 +70,21 @@ class HomeFace extends StatelessWidget {
   final HomeActions actions;
 
   @override
-  Widget build(BuildContext context) => switch (kind) {
-    HomeWidgetKind.group => GroupFace(size: size, onOpen: actions.openGroups),
-    HomeWidgetKind.gpa => GpaFace(size: size, onOpen: actions.openGpa),
-    HomeWidgetKind.market => MarketFace(size: size, onOpen: actions.openMarket),
-    HomeWidgetKind.today => TodayFace(size: size, actions: actions),
-    HomeWidgetKind.habits => HabitsFace(size: size, actions: actions),
-    HomeWidgetKind.upcoming => UpcomingFace(size: size, actions: actions),
-    HomeWidgetKind.week => WeekFace(size: size, actions: actions),
-  };
+  Widget build(BuildContext context) => TourMark(
+    'home-${kind.name}',
+    child: switch (kind) {
+      HomeWidgetKind.group => GroupFace(size: size, onOpen: actions.openGroups),
+      HomeWidgetKind.gpa => GpaFace(size: size, onOpen: actions.openGpa),
+      HomeWidgetKind.market => MarketFace(
+        size: size,
+        onOpen: actions.openMarket,
+      ),
+      HomeWidgetKind.today => TodayFace(size: size, actions: actions),
+      HomeWidgetKind.habits => HabitsFace(size: size, actions: actions),
+      HomeWidgetKind.upcoming => UpcomingFace(size: size, actions: actions),
+      HomeWidgetKind.week => WeekFace(size: size, actions: actions),
+    },
+  );
 }
 
 // the same tile with example content, for the add widget sheet

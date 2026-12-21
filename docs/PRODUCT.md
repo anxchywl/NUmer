@@ -55,14 +55,16 @@ the server deploys that go with it ([status](numer2/STATUS.md),
   them and adds new ones from a sheet. A widget can be on Home more than once.
 - The layout is kept per account on this device and does not sync.
 - Pulling down syncs.
-- After the first start of a new account a short tour shows Home in three steps: the
-  widgets, holding and moving one widget, and the plus that adds more. The second step waits for a
-  real move, or its screen reader action; the last ends when the plus opens the sheet. Skip, on
-  the first step, or the system back button ends it for good.
-- A tour that was cut off by closing the app, by a tapped notification or by another account
-  comes back on the next start. It also waits for the next start while a session runs. An account
-  that only updated the app never sees it. Other prompts wait until the tour is over and Home is
-  no longer being edited.
+- After the launch picture on a new account, a guided tour opens Home, Habits, Study,
+  Groups, the Campus modules available to the account and Settings. The screens use sample
+  data. The tour fills a habit ring, saves a listing, books a piano hour and shows how to
+  change sections and choose another week in the schedule builder. It tries two accents in
+  Settings and returns to the account’s chosen accent.
+- Arrows and swipes go back and forward. Tapping the highlighted area advances the example.
+  Finish returns to Home from any stop. The app remembers a finished tour on this device
+  per account. Closing the app, switching accounts or opening a tapped notification leaves
+  it due for the next eligible start. A running session also puts it off. Other startup
+  prompts wait for the tour to finish.
 
 ### Upcoming
 

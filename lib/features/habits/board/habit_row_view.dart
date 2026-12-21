@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/tour_mark.dart';
 
 import '../models/habit.dart';
 import '../widgets/habit_colors.dart';
@@ -161,7 +162,7 @@ class HabitRowView extends StatelessWidget {
             : NumerPressable(
                 semanticLabel: habitRingLabel(l10n, habit, isDone: isDone),
                 onTap: onRing,
-                child: ring,
+                child: TourMark('habit-${habit.id}', child: ring),
               ),
       ),
     );

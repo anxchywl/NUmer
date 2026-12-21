@@ -9,6 +9,7 @@ import 'package:numer_app/app/modules/open_module.dart';
 import 'package:numer_app/app/shell/notification_routing.dart';
 import 'package:numer_app/app/shell/shell_hooks.dart';
 import 'package:numer_app/app/shell/shell_tabs.dart';
+import 'package:numer_app/app/shell/shell_tour.dart';
 import 'package:numer_app/app/shell/tab_page.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/links/invite_inbox.dart';
@@ -98,7 +99,7 @@ class _RawSafeArea extends StatelessWidget {
 }
 
 class _ShellState extends State<AppShell>
-    with ShellHooks, SingleTickerProviderStateMixin {
+    with ShellHooks, ShellTour, SingleTickerProviderStateMixin {
   int _index = 0;
   late final PageController _pageController;
   late final AnimationController _arrival;
@@ -124,8 +125,6 @@ class _ShellState extends State<AppShell>
     InviteInbox.instance.addListener(_openInvite);
     // a tap that launched the app is waiting before the tabs exist
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      // only home opens it, and behind another first tab it is not built
-      if (_tabs.first.destination != ShellDestination.home) tourGate.open();
       _openTappedNotification();
     });
   }
@@ -216,11 +215,16 @@ class _ShellState extends State<AppShell>
     unawaited(_openInvite());
   }
 
+  @override
+  bool get canStartTour =>
+      _tabs.isNotEmpty && _tabs[_index].destination == ShellDestination.home;
+
   void _openTappedNotification() {
     // a prompt keeps the tap queued, routing would close it unanswered
     if (!mounted || _tabs.isEmpty || isPromptOpen) return;
     final payload = NotificationTaps.instance.take();
     if (payload == null) return;
+    interruptTour();
     final config = context.read<AppConfigService>();
     final uid = context.read<AuthController>().currentUser?.uid ?? '';
     final owner = payload.args['uid'];
@@ -266,35 +270,37 @@ class _ShellState extends State<AppShell>
     _tabs = tabs;
     return MultiProvider(
       providers: [
-        Provider<HomeTourGate>.value(value: tourGate),
+        ListenableProvider<HomeTourGate>.value(value: tourGate),
         ListenableProvider<HomeMenuLink>.value(value: _homeMenu),
       ],
-      child: StreakOpening(
-        flight: streakFlight,
-        day: widget.openedDay,
-        uid: context.select<AuthController, String?>(
-          (auth) => auth.currentUser?.uid,
-        ),
-        child: Stack(
-          children: [
-            // a tab is built only once it is shown, a session ends without any
-            const AutoFinishWatcher(),
-            Scaffold(
-              extendBody: true,
-              bottomNavigationBar: const _TabBarSpace(),
-              body: _RawSafeArea(
-                bottom: MediaQuery.viewPaddingOf(context).bottom,
-                child: _pages(context, tabs),
+      child: withTour(
+        StreakOpening(
+          flight: streakFlight,
+          day: canShowStreak ? widget.openedDay : null,
+          uid: context.select<AuthController, String?>(
+            (auth) => auth.currentUser?.uid,
+          ),
+          child: Stack(
+            children: [
+              // a tab is built only once it is shown, a session ends without any
+              const AutoFinishWatcher(),
+              Scaffold(
+                extendBody: true,
+                bottomNavigationBar: const _TabBarSpace(),
+                body: _RawSafeArea(
+                  bottom: MediaQuery.viewPaddingOf(context).bottom,
+                  child: _pages(context, tabs),
+                ),
               ),
-            ),
-            // outside the scaffold, so the keyboard covers it instead of lifting it
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: EntranceReveal.bar(
-                child: HomeMenuBarDim(link: _homeMenu, child: _bar(tabs)),
+              // outside the scaffold, so the keyboard covers it instead of lifting it
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: EntranceReveal.bar(
+                  child: HomeMenuBarDim(link: _homeMenu, child: _bar(tabs)),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

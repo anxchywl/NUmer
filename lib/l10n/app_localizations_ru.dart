@@ -1033,53 +1033,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skip => 'Пропустить';
 
   @override
-  String homeTourTip(int step, int total) {
-    return 'Подсказка $step из $total';
-  }
-
-  @override
-  String get homeTourWidgetsTitle => 'Ваши виджеты';
-
-  @override
-  String get homeTourWidgetsBody =>
-      'Каждый виджет показывает часть вашего дня. Нажмите, чтобы открыть.';
-
-  @override
-  String get homeTourHoldTitle => 'Настройте главную';
-
-  @override
-  String get homeTourHoldBody =>
-      'Удерживайте этот виджет, затем перетащите его на новое место.';
-
-  @override
-  String get homeTourMoveTitle => 'Теперь переместите';
-
-  @override
-  String get homeTourMoveBody =>
-      'Перетащите виджет на новое место и отпустите.';
-
-  @override
-  String get homeTourAddTitle => 'Добавьте виджет';
-
-  @override
-  String get homeTourAddBody =>
-      'Нажмите + и выберите виджет в галерее. Главную можно изменить в любой момент.';
-
-  @override
-  String get homeTourKeepHolding => 'Удерживайте, пока кольцо не заполнится.';
-
-  @override
-  String get homeTourNotMoved =>
-      'Виджет на том же месте. Перетащите его на другой виджет.';
-
-  @override
-  String get homeTourMoveForMe => 'Переместить этот виджет за меня';
-
-  @override
-  String get homeTourClosed =>
-      'Подсказки закрыты. Кнопка «Изменить главную» находится под виджетами.';
-
-  @override
   String nudgeWaitMinutes(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
@@ -3394,5 +3347,168 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String buildMoveHere(String time) {
     return 'Перенести на $time';
+  }
+
+  @override
+  String get tourRingsTitle => 'Весь ваш день';
+
+  @override
+  String get tourRingsBody => 'Привычки, учёба и планы с одного взгляда';
+
+  @override
+  String get tourHabitsTitle => 'Не бросайте';
+
+  @override
+  String get tourHabitsBody => 'Нажмите на кружок, когда всё сделано';
+
+  @override
+  String get tourStudyTitle => 'GPA посчитается сам';
+
+  @override
+  String get tourStudyBody => 'Включайте таймер и ставьте оценки';
+
+  @override
+  String get tourGroupsTitle => 'Обгоните друзей';
+
+  @override
+  String get tourGroupsBody => 'Каждый час учёбы поднимает вас выше';
+
+  @override
+  String get tourCampusTitle => 'Кампус под рукой';
+
+  @override
+  String get tourCampusBody => 'События, маркет, пианино и ваши пары';
+
+  @override
+  String get tourPianoTitle => 'Займите пианино';
+
+  @override
+  String get tourPianoBody => 'Выберите свободный час, и он ваш';
+
+  @override
+  String get tourRead => 'Читать 20 страниц';
+
+  @override
+  String get tourWater => 'Пить воду';
+
+  @override
+  String get tourRun => 'Пробежка';
+
+  @override
+  String get tourConcert => 'Акустический вечер';
+
+  @override
+  String get tourSquad => 'Учебный клуб';
+
+  @override
+  String get tourDaniyar => 'Данияр';
+
+  @override
+  String get tourMadi => 'Мади';
+
+  @override
+  String get tourStudent => 'Аружан';
+
+  @override
+  String get tourAmina => 'Амина';
+
+  @override
+  String get tourWeekTitle => 'Планы и время учёбы';
+
+  @override
+  String get tourWeekBody =>
+      'Посмотрите, что впереди и сколько вы учились за неделю';
+
+  @override
+  String get tourStreakTitle => 'Ваша серия';
+
+  @override
+  String get tourStreakBody => 'Заходите каждый день, и серия вырастет';
+
+  @override
+  String get tourHabitDone => 'Одна привычка на сегодня выполнена';
+
+  @override
+  String get tourStudyWithoutGpa => 'Курсы и время учёбы в одном месте';
+
+  @override
+  String get tourEventsTitle => 'Найдите событие';
+
+  @override
+  String get tourEventsBody => 'Выберите день и откройте интересное событие';
+
+  @override
+  String get tourMarketTitle => 'Покупайте и продавайте в кампусе';
+
+  @override
+  String get tourMarketBody =>
+      'Нажмите на сердечко, чтобы сохранить объявление';
+
+  @override
+  String get tourRoomsTitle => 'Найдите свободную аудиторию';
+
+  @override
+  String get tourRoomsBody =>
+      'Посмотрите, какие аудитории свободны сейчас или позже';
+
+  @override
+  String get tourScheduleTitle => 'Соберите свою неделю';
+
+  @override
+  String get tourScheduleBody =>
+      'Переносите пары, листайте недели и храните сколько угодно расписаний';
+
+  @override
+  String get tourSettingsTitle => 'Настройте под себя';
+
+  @override
+  String get tourSettingsBody =>
+      'Откройте настройки через аватар, чтобы изменить цвета';
+
+  @override
+  String get tourGames => 'Вечер настольных игр';
+
+  @override
+  String get tourWinterRun => 'Зимний забег';
+
+  @override
+  String get tourAtrium => 'Главный атриум';
+
+  @override
+  String get tourLounge => 'Студенческая гостиная';
+
+  @override
+  String get tourCenter => 'Спортивный центр';
+
+  @override
+  String get tourLamp => 'Настольная лампа';
+
+  @override
+  String get tourBike => 'Городской велосипед';
+
+  @override
+  String get tourBook => 'Учебник по матанализу';
+
+  @override
+  String get tourKettle => 'Электрический чайник';
+
+  @override
+  String get tourHeadphones => 'Наушники';
+
+  @override
+  String get tourFinish => 'Закончить';
+
+  @override
+  String get tourNext => 'Далее';
+
+  @override
+  String get tourPrevious => 'Назад';
+
+  @override
+  String get tourOriginalAccent => 'Исходный цвет';
+
+  @override
+  String tourStep(int step, int total) {
+    return 'Шаг $step из $total';
   }
 }

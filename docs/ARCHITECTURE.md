@@ -248,3 +248,17 @@ is sent whole, and so is one whose document is gone from the server.
 An edited habit carries the rules of its earlier days in `ru`, each with the first day it no
 longer holds for; 1.0.3 ignores the field and judges every day by the current goal. A course's
 `code` travels on the course document that peers may read.
+
+
+### First-run tour
+
+The shell owns the tour’s eligibility and records completion per account. TourLayer builds
+the real screens in a private Navigator under sample providers. The stage mounts the current
+tab and uses a pushed route for its current module. Tab changes dispose the previous screen.
+TourMark gives the stage access to geometry for a few controls. Sample gestures hit test only
+the stage and dispatch a pointer down and up to its results. The guide takes ordinary input
+and supplies the accessible description of the step.
+
+Run the standalone entry at [test/tour_preview/main.dart](../test/tour_preview/main.dart)
+to exercise the stage without application startup. It accepts LANG (en, ru or kk), DARK and
+AUTOPLAY. The app uses the same TourLayer widget.

@@ -364,23 +364,20 @@ Grid (`lib/features/home/grid/`):
 - Moving, resizing and removing are also accessibility actions of each tile. With a keyboard the
   arrows move a tile and Enter opens its bar.
 
-First-run tour (`lib/features/home/tour/`), over Home and the tab bar, once per account:
+First-run tour ([implementation](../lib/app/tour/)), once per new account:
 
-- The page is dimmed with `scrim` at 50%, except for a light around the target: 18 larger than
-  it, with an edge blurred by 10. This is the only soft mask in the app.
-- The light glides to the next target with `NumerSpring.glide`; the bubble fades out before and
-  in after. A widget or the plus that has to be touched hops every 1.6 s; a ring in the accent
-  closes around the widget while it is held.
-- The bubble is at most 340 wide on `surfaceContainerLow` (dark: `surfaceContainerHigh` with an
-  `outlineVariant` border): a row with a bare back arrow, three dots and a bare forward arrow,
-  then `heading` and one short text, both centred. "Skip" stands in place of the back arrow on
-  the first step. A step the user has to do has no forward arrow.
-- The bubble never covers its target: it goes below, above or beside it, and where two rows of
-  widgets leave no room only one is lit. Text grows with the system up to 1.6, and less where
-  the bubble would cover its target. A widget that has to be touched is scrolled into view.
-- Touches outside the target do nothing. With reduce motion the light fades from place to place
-  and nothing hops. Screen readers move to the bubble at every step, and it has an action that
-  does the step.
+- Use the real app screens, the real tab bar and the account’s accent. The tour brings its
+  own sample data. The launch mark releases its dot, which opens into an uneven accent rim
+  around the current target. The dimming is a hard-edged scrim with a cutout.
+- Keep the Calm pace. The rim stretches on takeoff, settles after opening and stops moving
+  after a brief idle period. Modules expand from their Campus panels and shrink back to
+  them. Settings opens from the avatar. At the end the drop returns to the centre mark,
+  holds briefly and gives way to Home.
+- Put the title, copy, progress dots, back arrow, Finish and forward arrow on the dark area
+  below the demonstrated content. Arrows and swipes move the tour; the example can be
+  advanced by tapping the highlighted area. Keep the copy below the demo at large text sizes.
+- With reduced motion, fade the highlight and the pushed screens. Screen readers hear the
+  step and its copy together, followed by the three controls.
 
 "Add widget" sheet (`lib/features/home/gallery/`), on `surface`:
 
@@ -667,7 +664,7 @@ One scrolling page under the tab header, with add and the calendar as actions.
 - The edit form has the name, the categories, the goal and the courses in place. Tracking,
   frequency and the dates are rows with an accent value that open their step in the same sheet;
   a changed step has its own Save.
-- Between the create steps next and back are plain `primary` arrows (28), as in the Home tour.
+- Between the create steps next and back are plain `primary` arrows (28), as in the first-run tour.
   Words stay for what closes, saves or creates.
 - Categories, colours and icons are each one row, swiped sideways to the edges of the sheet, with
   the chosen one brought into view. The categories end with a plain plus. The colours end with a circle of every hue. It unfolds the
@@ -966,7 +963,7 @@ From `NumerMotion`:
 - Page transitions are the platform defaults. Do not write custom route transitions.
 - Motion exists only to show a change of state. No entrance animation on load, no staggered
   lists, no looping animation, no parallax. The exceptions are the [launch](#73-launch), and
-  on [Home](#41-home) the sway of tiles while editing and the hop in the tour, and in
+  on [Home](#41-home) the sway of tiles while editing, and in
   [Groups](#46-groups) the breathing light and the finger that pokes.
 - Reduce motion: get durations through `NumerMotion.of(context, token)`, which returns
   `Duration.zero` when `MediaQuery.disableAnimationsOf(context)` is true.

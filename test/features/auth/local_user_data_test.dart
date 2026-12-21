@@ -8,7 +8,6 @@ import 'package:numer_app/core/data/storage/local_database.dart';
 import 'package:numer_app/core/data/storage/storage.dart';
 import 'package:numer_app/features/auth/data/local_user_data.dart';
 import 'package:numer_app/features/courses/courses.dart';
-import 'package:numer_app/features/home/grid/home_widget.dart';
 import 'package:numer_app/features/home/home.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

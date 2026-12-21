@@ -1031,52 +1031,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get skip => 'Өткізіп жіберу';
 
   @override
-  String homeTourTip(int step, int total) {
-    return '$total кеңестің $step-кеңесі';
-  }
-
-  @override
-  String get homeTourWidgetsTitle => 'Сіздің виджеттеріңіз';
-
-  @override
-  String get homeTourWidgetsBody =>
-      'Әр виджет күніңіздің бір бөлігін көрсетеді. Ашу үшін түртіңіз.';
-
-  @override
-  String get homeTourHoldTitle => 'Бастыны өзіңізге бейімдеңіз';
-
-  @override
-  String get homeTourHoldBody =>
-      'Осы виджетті басып тұрып, жаңа орынға сүйреңіз.';
-
-  @override
-  String get homeTourMoveTitle => 'Енді жылжытыңыз';
-
-  @override
-  String get homeTourMoveBody => 'Виджетті жаңа орынға сүйреп, жіберіңіз.';
-
-  @override
-  String get homeTourAddTitle => 'Виджет қосыңыз';
-
-  @override
-  String get homeTourAddBody =>
-      '+ түймесін түртіп, галереядан таңдаңыз. Бастыны кез келген уақытта өзгертуге болады.';
-
-  @override
-  String get homeTourKeepHolding => 'Сақина толғанша басып тұрыңыз.';
-
-  @override
-  String get homeTourNotMoved =>
-      'Виджет орнында қалды. Оны басқа виджеттің үстіне сүйреңіз.';
-
-  @override
-  String get homeTourMoveForMe => 'Бұл виджетті мен үшін жылжыту';
-
-  @override
-  String get homeTourClosed =>
-      'Кеңестер жабылды. «Бастыны өзгерту» түймесі виджеттердің астында.';
-
-  @override
   String nudgeWaitMinutes(int minutes) {
     return 'Қайта түртпес бұрын $minutes минут күте тұрыңыз.';
   }
@@ -3288,5 +3242,167 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String buildMoveHere(String time) {
     return '$time уақытына ауыстыру';
+  }
+
+  @override
+  String get tourRingsTitle => 'Бүкіл күніңіз';
+
+  @override
+  String get tourRingsBody => 'Әдет, оқу мен жоспар бір қарағанда';
+
+  @override
+  String get tourHabitsTitle => 'Тоқтатпаңыз';
+
+  @override
+  String get tourHabitsBody => 'Орындағанда дөңгелекті басыңыз';
+
+  @override
+  String get tourStudyTitle => 'GPA өзі есептеледі';
+
+  @override
+  String get tourStudyBody => 'Таймерді қосып, бағаны енгізіңіз';
+
+  @override
+  String get tourGroupsTitle => 'Достарыңыздан озыңыз';
+
+  @override
+  String get tourGroupsBody => 'Оқыған әр сағат сізді көтереді';
+
+  @override
+  String get tourCampusTitle => 'Кампус қалтада';
+
+  @override
+  String get tourCampusBody => 'Іс-шара, маркет, пианино, сабақтар';
+
+  @override
+  String get tourPianoTitle => 'Пианиноны алыңыз';
+
+  @override
+  String get tourPianoBody => 'Бос сағатты таңдаңыз, сіздікі';
+
+  @override
+  String get tourRead => '20 бет оқу';
+
+  @override
+  String get tourWater => 'Су ішу';
+
+  @override
+  String get tourRun => 'Жүгіру';
+
+  @override
+  String get tourConcert => 'Акустикалық кеш';
+
+  @override
+  String get tourSquad => 'Оқу клубы';
+
+  @override
+  String get tourDaniyar => 'Данияр';
+
+  @override
+  String get tourMadi => 'Мәди';
+
+  @override
+  String get tourStudent => 'Аружан';
+
+  @override
+  String get tourAmina => 'Амина';
+
+  @override
+  String get tourWeekTitle => 'Жоспарлар және оқу уақыты';
+
+  @override
+  String get tourWeekBody =>
+      'Алдағы жоспарларды және осы аптада қанша оқығаныңызды көріңіз';
+
+  @override
+  String get tourStreakTitle => 'Сіздің серияңыз';
+
+  @override
+  String get tourStreakBody => 'Күнде кіріңіз, сонда серия өседі';
+
+  @override
+  String get tourHabitDone => 'Бүгін бір әдет орындалды';
+
+  @override
+  String get tourStudyWithoutGpa => 'Курстар мен оқу уақыты бір жерде';
+
+  @override
+  String get tourEventsTitle => 'Іс-шара табыңыз';
+
+  @override
+  String get tourEventsBody => 'Күнді таңдап, қызық іс-шараны ашыңыз';
+
+  @override
+  String get tourMarketTitle => 'Кампуста сатып алыңыз және сатыңыз';
+
+  @override
+  String get tourMarketBody => 'Хабарландыруды сақтау үшін жүрекшені басыңыз';
+
+  @override
+  String get tourRoomsTitle => 'Бос аудиторияны табыңыз';
+
+  @override
+  String get tourRoomsBody =>
+      'Қазір немесе кейін қай аудитория бос екенін көріңіз';
+
+  @override
+  String get tourScheduleTitle => 'Апта кестесін құрыңыз';
+
+  @override
+  String get tourScheduleBody =>
+      'Сабақты жылжытыңыз, апталарды ауыстырыңыз, қанша керек болса, сонша кесте сақтаңыз';
+
+  @override
+  String get tourSettingsTitle => 'Өзіңізге ыңғайлаңыз';
+
+  @override
+  String get tourSettingsBody =>
+      'Қолданба түстерін өзгерту үшін аватар арқылы баптауларды ашыңыз';
+
+  @override
+  String get tourGames => 'Үстел ойындары кеші';
+
+  @override
+  String get tourWinterRun => 'Қысқы жүгіру';
+
+  @override
+  String get tourAtrium => 'Бас атриум';
+
+  @override
+  String get tourLounge => 'Студенттер демалыс бөлмесі';
+
+  @override
+  String get tourCenter => 'Спорт орталығы';
+
+  @override
+  String get tourLamp => 'Үстел шамы';
+
+  @override
+  String get tourBike => 'Қала велосипеді';
+
+  @override
+  String get tourBook => 'Математикалық талдау оқулығы';
+
+  @override
+  String get tourKettle => 'Электр шәйнек';
+
+  @override
+  String get tourHeadphones => 'Құлаққап';
+
+  @override
+  String get tourFinish => 'Аяқтау';
+
+  @override
+  String get tourNext => 'Келесі';
+
+  @override
+  String get tourPrevious => 'Артқа';
+
+  @override
+  String get tourOriginalAccent => 'Бастапқы түс';
+
+  @override
+  String tourStep(int step, int total) {
+    return '$total қадамның $step-қадамы';
   }
 }

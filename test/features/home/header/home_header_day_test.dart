@@ -51,7 +51,7 @@ void main() {
     );
     home.grid(tester).enterEdit();
     await waitHome(tester);
-    expect(home.screen(tester).anchors.plusRect!.top, greaterThanOrEqualTo(0));
+    expect(home.plus(tester).top, greaterThanOrEqualTo(0));
   });
 
   testWidgets('the avatar stands on the line of the date', (tester) async {

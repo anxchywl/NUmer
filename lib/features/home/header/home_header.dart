@@ -8,7 +8,6 @@ import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/shared/launch/entrance_reveal.dart';
 
 import '../grid/home_grid_controller.dart';
-import '../home_anchors.dart';
 import '../home_dim.dart';
 import 'home_date.dart';
 import 'home_header_actions.dart';
@@ -24,7 +23,6 @@ class HomeHeader extends StatefulWidget {
   const HomeHeader({
     super.key,
     required this.controller,
-    required this.anchors,
     required this.layout,
     required this.sideInset,
     required this.onAdd,
@@ -32,7 +30,6 @@ class HomeHeader extends StatefulWidget {
   });
 
   final HomeGridController controller;
-  final HomeAnchors anchors;
   final HomeHeaderLayout layout;
   final double sideInset;
   final VoidCallback onAdd;
@@ -67,7 +64,6 @@ class _HomeHeaderState extends State<HomeHeader> with DayWatch {
             layout: widget.layout,
             sideInset: widget.sideInset,
             controller: widget.controller,
-            anchors: widget.anchors,
             onAdd: widget.onAdd,
             held: held,
             today: today,
@@ -83,7 +79,6 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.layout,
     required this.sideInset,
     required this.controller,
-    required this.anchors,
     required this.onAdd,
     required this.held,
     required this.today,
@@ -92,7 +87,6 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
   final HomeHeaderLayout layout;
   final double sideInset;
   final HomeGridController controller;
-  final HomeAnchors anchors;
   final VoidCallback onAdd;
 
   // 0 leaves with the page, 1 keeps plus and done on screen
@@ -156,11 +150,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
         top: layout.top - offset * (1 - held),
         child: FadeTransition(
           opacity: AlwaysStoppedAnimation(1 - gone * (1 - held)),
-          child: HomeHeaderActions(
-            controller: controller,
-            anchors: anchors,
-            onAdd: onAdd,
-          ),
+          child: HomeHeaderActions(controller: controller, onAdd: onAdd),
         ),
       ),
     ],

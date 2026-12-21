@@ -16,6 +16,16 @@ import 'numer_sheet_scroll.dart';
 const double _maxHeightFraction = 0.8;
 const double _minHeightOverKeyboard = 280;
 
+class NumerLocalSheets extends InheritedWidget {
+  const NumerLocalSheets({super.key, required super.child});
+
+  static bool contains(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<NumerLocalSheets>() != null;
+
+  @override
+  bool updateShouldNotify(NumerLocalSheets oldWidget) => false;
+}
+
 Future<T?> showNumerSheet<T>(
   BuildContext context, {
   required String title,
@@ -66,7 +76,7 @@ Future<T?> showNumerCappedSheet<T>({
   NumerFeedback.play(NumerTouch.open);
   final sheet = showModalBottomSheet<T>(
     context: context,
-    useRootNavigator: useRootNavigator,
+    useRootNavigator: useRootNavigator && !NumerLocalSheets.contains(context),
     isScrollControlled: true,
     useSafeArea: useSafeArea,
     showDragHandle: showDragHandle,

@@ -11,6 +11,7 @@ import 'package:numer_app/core/data/storage/storage.dart';
 import 'package:numer_app/core/data/sync/sync_service.dart';
 import 'package:numer_app/features/study/study.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/tour_mark.dart';
 
 import '../../grid/home_widget.dart';
 import '../home_face.dart';
@@ -33,7 +34,8 @@ class WeekFace extends StatefulWidget {
 
 class _WeekFaceState extends State<WeekFace> with DayWatch {
   late final SyncService _sync;
-  late final StreamSubscription<void> _sessions;
+  StreamSubscription<void>? _sessions;
+  bool _isSample = false;
   WeekFaceData? _data;
   String? _loadedFor;
 
@@ -46,11 +48,12 @@ class _WeekFaceState extends State<WeekFace> with DayWatch {
   void initState() {
     super.initState();
     _sync = context.read<SyncService>()..addAfterPullListener(_load);
-    _sessions = Storage.sessionUpdates.listen((_) => _load());
     _keepCurrent();
   }
 
   void _follow(BuildContext context) {
+    _isSample = TourMarkScope.maybeOf(context) != null;
+    if (!_isSample) _sessions ??= Storage.sessionUpdates.listen((_) => _load());
     final state = context.watch<AppState>();
     final earlier = StudyGrades.watch(context, state.courses).earlier;
     if (!state.isHydrated) return;
@@ -74,7 +77,7 @@ class _WeekFaceState extends State<WeekFace> with DayWatch {
   void dispose() {
     _refresh?.cancel();
     _sync.removeAfterPullListener(_load);
-    _sessions.cancel();
+    _sessions?.cancel();
     super.dispose();
   }
 
@@ -95,7 +98,7 @@ class _WeekFaceState extends State<WeekFace> with DayWatch {
 
   Future<void> _load() async {
     // home outlives the account by a moment when it is signed out
-    if (LocalDatabase.instance.currentUid == null) return;
+    if (!_isSample && LocalDatabase.instance.currentUid == null) return;
     final load = ++_loads;
     final data = await loadWeekFace(
       context.read<AppState>(),

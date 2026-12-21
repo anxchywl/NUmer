@@ -5,7 +5,7 @@ import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/notifications/notification_payload.dart';
 import 'package:numer_app/core/notifications/notification_permission.dart';
 import 'package:numer_app/core/notifications/notification_taps.dart';
-import 'package:numer_app/features/home/tour/home_tour_layer.dart';
+import 'package:numer_app/app/tour/tour_layer.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -56,22 +56,54 @@ void main() {
 
   testWidgets('the tour is alone, the prompt follows it', (tester) async {
     await pump(tester);
-    expect(find.byType(HomeTourLayer), findsOneWidget);
+    expect(find.byType(TourLayer), findsOneWidget);
     expect(find.text(_prompt), findsNothing);
 
-    await tester.tap(find.text('Skip'));
-    await _wait(tester);
-    expect(find.byType(HomeTourLayer), findsNothing);
+    await tester.tap(find.text('Finish'));
+    await _wait(tester, 20);
+    expect(find.byType(TourLayer), findsNothing);
     expect(find.text(_prompt), findsOneWidget);
+  });
+
+  testWidgets('finishing the tour keeps it closed on the next shell', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.text('Finish'));
+    await _wait(tester, 20);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('home_tour_done_v1_u1'), isTrue);
+    await tester.pumpWidget(const SizedBox());
+    await pumpShell(
+      tester,
+      AppConfigService(prefs: prefs, fetch: () async => null, build: 10),
+      state: state,
+    );
+    await _wait(tester, 20);
+    expect(find.byType(TourLayer), findsNothing);
   });
 
   testWidgets('it lies over the tab bar', (tester) async {
     await pump(tester);
-    await tester.tapAt(tester.getCenter(find.byType(NumerTabBar)));
+    await tester.tapAt(
+      tester.getCenter(
+        find.descendant(
+          of: find.byType(TourLayer),
+          matching: find.byType(NumerTabBar),
+        ),
+      ),
+    );
     await _wait(tester);
-    expect(find.byType(HomeTourLayer), findsOneWidget);
+    expect(find.byType(TourLayer), findsOneWidget);
     expect(
-      tester.widget<NumerTabBar>(find.byType(NumerTabBar)).currentIndex,
+      tester
+          .widget<NumerTabBar>(
+            find.descendant(
+              of: find.byType(TourLayer),
+              matching: find.byType(NumerTabBar),
+            ),
+          )
+          .currentIndex,
       0,
     );
   });
@@ -80,7 +112,7 @@ void main() {
     await pump(tester);
     NotificationTaps.instance.add(const NotificationPayload(routeTabHabits));
     await _wait(tester);
-    expect(find.byType(HomeTourLayer), findsNothing);
+    expect(find.byType(TourLayer), findsNothing);
     expect(
       tester.widget<NumerTabBar>(find.byType(NumerTabBar)).currentIndex,
       1,
@@ -95,7 +127,7 @@ void main() {
   ) async {
     NotificationTaps.instance.add(const NotificationPayload(routeTabHabits));
     await pump(tester);
-    expect(find.byType(HomeTourLayer), findsNothing);
+    expect(find.byType(TourLayer), findsNothing);
     expect(find.text(_prompt), findsOneWidget);
   });
 }

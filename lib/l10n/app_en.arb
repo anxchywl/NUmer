@@ -452,29 +452,6 @@
   "invalidEmailFormat": "Enter a valid email address.",
   "failedToPrepareData": "Failed to prepare offline data.",
   "skip": "Skip",
-  "homeTourTip": "Tip {step} of {total}",
-  "@homeTourTip": {
-    "placeholders": {
-      "step": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "homeTourWidgetsTitle": "Your widgets",
-  "homeTourWidgetsBody": "Each widget shows one part of your day. Tap one to open it.",
-  "homeTourHoldTitle": "Make Home yours",
-  "homeTourHoldBody": "Press and hold this widget, then drag it to a new spot.",
-  "homeTourMoveTitle": "Now move it",
-  "homeTourMoveBody": "Drag it to a new spot, then let go.",
-  "homeTourAddTitle": "Add a widget",
-  "homeTourAddBody": "Tap + to pick one from the gallery. You can change Home any time.",
-  "homeTourKeepHolding": "Keep holding until the ring fills.",
-  "homeTourNotMoved": "Not moved yet. Drag it onto another widget.",
-  "homeTourMoveForMe": "Move this widget for me",
-  "homeTourClosed": "Tips closed. Edit Home is below your widgets.",
   "nudgeWaitMinutes": "Please wait {minutes} {minutes, plural, one{minute} other{minutes}} before nudging again.",
   "@nudgeWaitMinutes": {
     "placeholders": {
@@ -2067,5 +2044,58 @@
         "type": "String"
       }
     }
-  }
+  },
+  "tourRingsTitle": "Your whole day",
+  "tourRingsBody": "Habits, study time and plans, one look",
+  "tourHabitsTitle": "Keep it going",
+  "tourHabitsBody": "Tap the ring when it’s done",
+  "tourStudyTitle": "GPA counts itself",
+  "tourStudyBody": "Run the timer, drop in your grades",
+  "tourGroupsTitle": "Outstudy your friends",
+  "tourGroupsBody": "Every hour you study moves you up",
+  "tourCampusTitle": "Campus in pocket",
+  "tourCampusBody": "Events, market, piano and your classes",
+  "tourPianoTitle": "Grab the piano",
+  "tourPianoBody": "Pick a free hour and it's yours",
+  "tourRead": "Read 20 pages",
+  "tourWater": "Drink water",
+  "tourRun": "Run",
+  "tourConcert": "Acoustic evening",
+  "tourSquad": "Study squad",
+  "tourDaniyar": "Daniyar",
+  "tourMadi": "Madi",
+  "tourStudent": "Aruzhan",
+  "tourAmina": "Amina",
+  "tourWeekTitle": "Plans and study time",
+  "tourWeekBody": "See what’s next and how much you studied this week",
+  "tourStreakTitle": "Your streak",
+  "tourStreakBody": "Come every day and it grows",
+  "tourHabitDone": "One habit done for today",
+  "tourStudyWithoutGpa": "Keep your courses and study time together",
+  "tourEventsTitle": "Find an event",
+  "tourEventsBody": "Pick a day and open what interests you",
+  "tourMarketTitle": "Buy and sell on campus",
+  "tourMarketBody": "Tap the heart to save a listing",
+  "tourRoomsTitle": "Find a free classroom",
+  "tourRoomsBody": "See which rooms are free now or later",
+  "tourScheduleTitle": "Build your week",
+  "tourScheduleBody": "Move a class, turn the weeks, keep as many schedules as you like",
+  "tourSettingsTitle": "Make it yours",
+  "tourSettingsBody": "Open your avatar to change the app’s colours",
+  "tourGames": "Board game night",
+  "tourWinterRun": "Winter run",
+  "tourAtrium": "Main atrium",
+  "tourLounge": "Student lounge",
+  "tourCenter": "Sports centre",
+  "tourLamp": "Desk lamp",
+  "tourBike": "City bike",
+  "tourBook": "Calculus textbook",
+  "tourKettle": "Electric kettle",
+  "tourHeadphones": "Headphones",
+  "tourFinish": "Finish",
+  "tourNext": "Next",
+  "tourPrevious": "Back",
+  "tourOriginalAccent": "Original accent",
+  "tourStep": "Step {step} of {total}",
+  "@tourStep": {"placeholders": {"step": {"type": "int"}, "total": {"type": "int"}}}
 }

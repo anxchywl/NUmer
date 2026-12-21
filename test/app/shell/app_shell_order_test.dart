@@ -112,10 +112,13 @@ void main() {
     await tester.tap(find.descendant(of: bar, matching: find.text('Home')));
     await _wait(tester);
     final home = tester.state<HomeScreenState>(find.byType(HomeScreen));
-    expect(home.isTabInFront, isTrue);
+    home.grid.enterEdit();
+    await _wait(tester);
+    expect(home.grid.isEditing, isTrue);
     await tester.tap(find.descendant(of: bar, matching: find.text('Groups')));
     await tester.pump();
-    expect(home.isTabInFront, isFalse);
+    await _wait(tester);
+    expect(home.grid.isEditing, isFalse);
   });
 
   testWidgets('a hidden tab opens over the others with a way back', (

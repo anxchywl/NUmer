@@ -1028,50 +1028,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get skip => 'Skip';
 
   @override
-  String homeTourTip(int step, int total) {
-    return 'Tip $step of $total';
-  }
-
-  @override
-  String get homeTourWidgetsTitle => 'Your widgets';
-
-  @override
-  String get homeTourWidgetsBody =>
-      'Each widget shows one part of your day. Tap one to open it.';
-
-  @override
-  String get homeTourHoldTitle => 'Make Home yours';
-
-  @override
-  String get homeTourHoldBody =>
-      'Press and hold this widget, then drag it to a new spot.';
-
-  @override
-  String get homeTourMoveTitle => 'Now move it';
-
-  @override
-  String get homeTourMoveBody => 'Drag it to a new spot, then let go.';
-
-  @override
-  String get homeTourAddTitle => 'Add a widget';
-
-  @override
-  String get homeTourAddBody =>
-      'Tap + to pick one from the gallery. You can change Home any time.';
-
-  @override
-  String get homeTourKeepHolding => 'Keep holding until the ring fills.';
-
-  @override
-  String get homeTourNotMoved => 'Not moved yet. Drag it onto another widget.';
-
-  @override
-  String get homeTourMoveForMe => 'Move this widget for me';
-
-  @override
-  String get homeTourClosed => 'Tips closed. Edit Home is below your widgets.';
-
-  @override
   String nudgeWaitMinutes(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
@@ -3342,5 +3298,165 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String buildMoveHere(String time) {
     return 'Move to $time';
+  }
+
+  @override
+  String get tourRingsTitle => 'Your whole day';
+
+  @override
+  String get tourRingsBody => 'Habits, study time and plans, one look';
+
+  @override
+  String get tourHabitsTitle => 'Keep it going';
+
+  @override
+  String get tourHabitsBody => 'Tap the ring when it’s done';
+
+  @override
+  String get tourStudyTitle => 'GPA counts itself';
+
+  @override
+  String get tourStudyBody => 'Run the timer, drop in your grades';
+
+  @override
+  String get tourGroupsTitle => 'Outstudy your friends';
+
+  @override
+  String get tourGroupsBody => 'Every hour you study moves you up';
+
+  @override
+  String get tourCampusTitle => 'Campus in pocket';
+
+  @override
+  String get tourCampusBody => 'Events, market, piano and your classes';
+
+  @override
+  String get tourPianoTitle => 'Grab the piano';
+
+  @override
+  String get tourPianoBody => 'Pick a free hour and it\'s yours';
+
+  @override
+  String get tourRead => 'Read 20 pages';
+
+  @override
+  String get tourWater => 'Drink water';
+
+  @override
+  String get tourRun => 'Run';
+
+  @override
+  String get tourConcert => 'Acoustic evening';
+
+  @override
+  String get tourSquad => 'Study squad';
+
+  @override
+  String get tourDaniyar => 'Daniyar';
+
+  @override
+  String get tourMadi => 'Madi';
+
+  @override
+  String get tourStudent => 'Aruzhan';
+
+  @override
+  String get tourAmina => 'Amina';
+
+  @override
+  String get tourWeekTitle => 'Plans and study time';
+
+  @override
+  String get tourWeekBody =>
+      'See what’s next and how much you studied this week';
+
+  @override
+  String get tourStreakTitle => 'Your streak';
+
+  @override
+  String get tourStreakBody => 'Come every day and it grows';
+
+  @override
+  String get tourHabitDone => 'One habit done for today';
+
+  @override
+  String get tourStudyWithoutGpa => 'Keep your courses and study time together';
+
+  @override
+  String get tourEventsTitle => 'Find an event';
+
+  @override
+  String get tourEventsBody => 'Pick a day and open what interests you';
+
+  @override
+  String get tourMarketTitle => 'Buy and sell on campus';
+
+  @override
+  String get tourMarketBody => 'Tap the heart to save a listing';
+
+  @override
+  String get tourRoomsTitle => 'Find a free classroom';
+
+  @override
+  String get tourRoomsBody => 'See which rooms are free now or later';
+
+  @override
+  String get tourScheduleTitle => 'Build your week';
+
+  @override
+  String get tourScheduleBody =>
+      'Move a class, turn the weeks, keep as many schedules as you like';
+
+  @override
+  String get tourSettingsTitle => 'Make it yours';
+
+  @override
+  String get tourSettingsBody => 'Open your avatar to change the app’s colours';
+
+  @override
+  String get tourGames => 'Board game night';
+
+  @override
+  String get tourWinterRun => 'Winter run';
+
+  @override
+  String get tourAtrium => 'Main atrium';
+
+  @override
+  String get tourLounge => 'Student lounge';
+
+  @override
+  String get tourCenter => 'Sports centre';
+
+  @override
+  String get tourLamp => 'Desk lamp';
+
+  @override
+  String get tourBike => 'City bike';
+
+  @override
+  String get tourBook => 'Calculus textbook';
+
+  @override
+  String get tourKettle => 'Electric kettle';
+
+  @override
+  String get tourHeadphones => 'Headphones';
+
+  @override
+  String get tourFinish => 'Finish';
+
+  @override
+  String get tourNext => 'Next';
+
+  @override
+  String get tourPrevious => 'Back';
+
+  @override
+  String get tourOriginalAccent => 'Original accent';
+
+  @override
+  String tourStep(int step, int total) {
+    return 'Step $step of $total';
   }
 }
