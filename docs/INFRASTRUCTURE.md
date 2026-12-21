@@ -140,6 +140,22 @@ Do not run `verify.sh` and `test:emulator` at the same time in one checkout: `ve
 `npm ci`, which replaces the functions dependencies under the running emulator suite. Each emulator
 suite starts by clearing the Firestore and Auth emulators, and the suites run one at a time.
 
+For a separate local load check, use Java 21 and the Firestore emulator alone. From `functions/`:
+
+```bash
+node_modules/.bin/firebase emulators:exec --only firestore --project demo-numer "node test/load_check.js"
+```
+
+The script requires a `demo-` project and a loopback emulator. It seeds private groups of 30,
+then uses mock student identities under the Firestore rules to read session history, write a
+finished session and read the group's leaderboard. It reports successful request latencies in
+milliseconds and errors per step. A failed step does not skip the next step. Any error sets a
+nonzero exit status.
+
+The first 300 students start together. The next 900 arrive evenly over 50 seconds (ten minutes
+at 12× speed). Append `--realtime` to the Node command for ten actual minutes. The check reads
+seeded aggregates and excludes sign-in and background recomputation. It runs outside CI.
+
 The functions unit tests alone:
 
 ```bash
@@ -308,7 +324,12 @@ After `onGroupWrite` and the indexes are deployed ([group search](#group-search)
 GCLOUD_PROJECT=numer-60744 FORCE_BACKFILL=1 node scripts/backfill_group_search.js --dry-run
 ```
 
-TTL policies are set in the Firestore console, not by a deploy: `nudges.expiresAt`, `nudgeLimits.expiresAt`,
+### TTL policies
+
+`firestore/firestore.indexes.json` declares no TTL policies. In each project's Firestore console,
+open TTL and configure these 11 fields manually. Check that each policy is active.
+
+`nudges.expiresAt`, `nudgeLimits.expiresAt`,
 `joinAttempts.expiresAt`, `groupInvites.expiresAt`, `authCodes.ttlAt` (not `expiresAt`: a code's reset ticket outlives its
 code), `authRateLimits.expiresAt`, `mailQueue.expiresAt`, `authAudit.expiresAt`,
 `deletedUsers.expiresAt`, `accountEvents.expiresAt` and `roleAudit.expiresAt`

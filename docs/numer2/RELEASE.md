@@ -79,8 +79,8 @@ force push, and never move a pushed tag.
    ./scripts/deploy_staging.sh
    ```
 
-4. Set the TTL policies, which the script does not: Firestore console, project
-   `lendings-killer`, TTL, the nine fields in step 1 of section 3.
+4. In the Firestore console for `lendings-killer`, open TTL and set the
+   [manual TTL policies](../INFRASTRUCTURE.md#ttl-policies).
 5. `config/app`: `minSupportedBuild: 0` and
    `modules: {gradus: {enabled: true, rollout: 0, allow: ["<your uid>"], minBuild: 0}}` (B-8).
    GPA needs no backend. The other modules need one, which staging does not have, so they are
@@ -204,10 +204,8 @@ rules are live, `onGroupMemberWrite` and `onUserProfileWrite` must stay.
    firebase functions:secrets:set ACCOUNT_EVENTS_SECRET_EVENTS --project numer-60744
    ```
 
-4. Firestore console, TTL: add policies on `nudgeLimits.expiresAt`, `joinAttempts.expiresAt`,
-   `authCodes.ttlAt` (not `expiresAt`), `authRateLimits.expiresAt`, `mailQueue.expiresAt`,
-   `authAudit.expiresAt`, `deletedUsers.expiresAt`, `accountEvents.expiresAt` and
-   `roleAudit.expiresAt`.
+4. In the production Firestore console, open TTL and set the
+   [manual TTL policies](../INFRASTRUCTURE.md#ttl-policies).
 5. Send a delivery test (C-2) with `MAIL_API_KEY`, `MAIL_FROM` and `MAIL_PROVIDER` exported in
    the shell. Do not release until codes land in the university inbox.
 
