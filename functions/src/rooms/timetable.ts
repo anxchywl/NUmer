@@ -55,8 +55,10 @@ function placeOf(cell: string): Pick<Room, 'name' | 'block' | 'seats'> | null {
 function hoursOf(time: string): [number, number] | null {
   const parts = time.split('-');
   if (parts.length !== 2) return null;
-  const [from, to] = parts.map(minutesOf);
-  return from != null && to != null && from < to ? [from, to] : null;
+  const [from, end] = parts.map(minutesOf);
+  if (from == null || end == null) return null;
+  const to = end === 0 && from > 0 ? 24 * 60 : end;
+  return from < to ? [from, to] : null;
 }
 
 function countOf(text: string): number | null {

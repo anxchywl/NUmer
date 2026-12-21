@@ -856,6 +856,7 @@ courses or sections fails the run.
 The reader logs counts by term for unreadable times, days, enrollment and capacity. A row counts once
 toward the limit even if several cells are wrong. Above 2% of data rows the run fails and both stored
 copies stay. Blank times and the registrar's `Online/Distant` marker mean no scheduled hours.
+See the [registrar alert](#registrar-alert) for failed runs and stale files.
 
 The file knows classes, not bookings: those show only to a signed-in student on the portal, so the
 app never calls a room free. Nothing here signs in anywhere, and no student's password or session is
@@ -969,6 +970,27 @@ gcloud firestore databases restore --project=<project id> --source-backup=<backu
 ```
 
 A copy holds accounts deleted after it was made, so delete them again after a restore.
+
+### Registrar alert
+
+The scheduled [timetable refresh](#classrooms) emits one `registrar_refresh_error` entry per
+rejected run. The `reason` is `stale` when today in Almaty falls within a term's teaching dates
+and every retained term file is more than 96 hours old. Age uses the file timestamps, independent
+of `checkedAt`. Other failures use `failed`. Both cases leave both documents unchanged.
+
+In the target Google Cloud project, the owner sets up one log-based alert.
+
+1. In Monitoring → Alerting → Edit notification channels, add or verify the owner's channel.
+2. In Logging → Logs Explorer, clear other filters, enter the following query and select **Run query**.
+
+   ```text
+   severity=ERROR AND jsonPayload.event="registrar_refresh_error"
+   ```
+
+3. Select **Create alert**. Name it **Registrar refresh failed or stale**. Keep the query as the
+   log match condition. Leave label extraction empty.
+4. Set the notification interval to 1 hour and incident autoclose to 1 hour. Select the owner's
+   channel under **Notification channels** and save the policy. Confirm it is enabled in Alerting.
 
 ## Native platforms
 

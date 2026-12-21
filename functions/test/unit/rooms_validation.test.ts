@@ -25,6 +25,7 @@ describe('timetable validation', () => {
   it.each([
     '09:75 AM-11:00 AM', '00:30 AM-01:00 AM', '13:30 PM-02:00 PM', '09:00-10:00',
     '14:00-15:00', '09:00 AM-09:00 AM', '10:00 AM-09:00 AM', '09:00 AM-10:00 AM-extra',
+    '12:00 AM-12:00 AM', '11:00 PM-12:01 AM',
   ])('rejects unreadable time %s', (time) => {
     const input = sheet(49, ['M', time, '1', '2']);
     expect(() => readTimetable('826', input)).toThrow('invalid rows');
@@ -47,6 +48,33 @@ describe('timetable validation', () => {
     expect(report).toHaveBeenCalledWith({ ...clean, rows: 30 });
     expect(parsed.rows[0]).toMatchObject({ lessons: [], taken: 0, seats: 0 });
     expect(parsed.rows[2].lessons[0].slice(0, 3)).toEqual([7, 0, 720]);
+  });
+
+  it.each([
+    ['12:00 PM-01:15 PM', 720, 795],
+    ['11:00 PM-12:00 AM', 1380, 1440],
+  ] as const)('keeps %s in both schedules', (time, start, end) => {
+    const report = jest.fn();
+    const parsed = classSheetOf(sheet(30, ['F', time, '1', '2']), report);
+    expect(report).toHaveBeenCalledWith({ ...clean, rows: 30 });
+    expect(readClasses('826', parsed).courses[0].groups[0][1][0][1]).toEqual([[5, start, end, '6.600']]);
+    expect(readTimetable('826', parsed).term.rooms.find((room) => room.name === '6.600')?.lessons)
+      .toEqual([[5, start, end, '2027-01-11', '2027-04-23']]);
+  });
+
+  it('keeps both sections but counts their shared room slot once', () => {
+    const input = sheet(30, ['M', valid[1], '12', '30']);
+    const second = [...input[2]];
+    second[1] = '2L';
+    input.splice(3, 0, second);
+    const report = jest.fn();
+    const parsed = classSheetOf(input, report);
+    expect(report).toHaveBeenCalledWith({ ...clean, rows: 31 });
+    const sections = readClasses('826', parsed).courses[0].groups[0][1];
+    const slot = [[1, 540, 650, '6.600']];
+    expect(sections.map(([id, meets]) => [id, meets])).toEqual([['1L', slot], ['2L', slot]]);
+    expect(readTimetable('826', parsed).term.rooms.find((room) => room.name === '6.600')?.lessons)
+      .toEqual([[1, 540, 650, '2027-01-11', '2027-04-23']]);
   });
 
   it.each(['1.5', '-3', '2e2', '0x20', '28 people', '9007199254740993'])('rejects invalid counts %s', (text) => {

@@ -12,6 +12,9 @@ const termsRead = 2;
 const pauseMs = 10_000;
 const fetchTimeoutMs = 60_000;
 const maxFileBytes = 6 * 1024 * 1024;
+const maxAgeMs = 4 * 24 * 60 * 60 * 1000;
+
+export class StaleTimetableError extends Error {}
 
 // when the registrar made the file of the term
 type Dated = { id: string; from: string; to: string; madeAt?: string };
@@ -112,6 +115,11 @@ function plan<T extends Dated>(
     ({ id, to }) => lastDayOf(to) >= today && !read.terms.some((term) => term.id === id),
   ) ?? [];
   const next = { ...read, terms: [...read.terms, ...unnamed].sort((a, b) => a.from.localeCompare(b.from)) };
+  const teaching = next.terms.some(({ from, to }) => from <= today && today <= to);
+  const older = ({ madeAt }: Dated) => Date.parse(madeAt ?? previous?.madeAt ?? read.madeAt) < now - maxAgeMs;
+  if (teaching && next.terms.every(older)) {
+    throw new StaleTimetableError('all timetable files are over four days old during teaching');
+  }
   return {
     target,
     data: { data: JSON.stringify(next), checkedAt: admin.firestore.Timestamp.fromMillis(now) },

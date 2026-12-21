@@ -1,6 +1,10 @@
+import * as logger from 'firebase-functions/logger';
 import { db } from '../../src/shared/admin';
-import { RoomSchedule, RoomSource, syncRooms } from '../../src/rooms/sync';
+import { registrar, RoomSchedule, RoomSource, syncRooms } from '../../src/rooms/sync';
+import { syncRoomsScheduled } from '../../src/rooms/triggers';
 import { xlsFile } from '../unit/xls_file';
+
+jest.mock('firebase-functions/logger', () => ({ info: jest.fn(), write: jest.fn() }));
 
 const now = Date.UTC(2027, 0, 20, 6, 0);
 const target = db.collection('roomSchedule').doc('current');
@@ -34,6 +38,11 @@ async function stored(): Promise<RoomSchedule> {
 }
 
 describe('room schedule sync', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.clearAllMocks();
+  });
+
   beforeEach(async () => {
     await target.delete();
     await classes.delete();
@@ -84,7 +93,7 @@ describe('room schedule sync', () => {
     expect(await syncRooms(db, alone, now)).toBe(false);
     expect((await stored()).terms).toHaveLength(2);
     const later = Date.UTC(2027, 1, 5);
-    await syncRooms(db, alone, later);
+    await syncRooms(db, { ...alone, file: async () => file(30, undefined, undefined, '2027-02-05 10:00') }, later);
     expect((await stored()).terms.map((term) => term.id)).toEqual(['826']);
   });
 
@@ -119,5 +128,33 @@ describe('room schedule sync', () => {
     expect(terms.map((term: { id: string }) => term.id)).toEqual(['826']);
     await syncRooms(db, source(file(30)), Date.UTC(2027, 4, 8));
     expect((await stored()).terms).toEqual([]);
+  });
+
+  it.each(['failed', 'stale'])('reports one safe error and keeps both copies when %s', async (reason) => {
+    const fourDays = 4 * 86400000;
+    await syncRooms(db, source(file(30)), now + fourDays);
+    const copies = async () => (await db.getAll(target, classes)).map((snapshot) => snapshot.data());
+    const before = await copies();
+    const fake = source(file(31), file(30, '30-JAN-27'));
+    const pageRead = jest.spyOn(registrar, 'page').mockImplementation(fake.page);
+    if (reason === 'failed') pageRead.mockRejectedValue(new Error('private upstream detail'));
+    jest.spyOn(registrar, 'file').mockImplementation(fake.file);
+    jest.spyOn(registrar, 'pause').mockImplementation(fake.pause);
+    jest.spyOn(Date, 'now').mockReturnValueOnce(now + fourDays + 1);
+    const message = reason === 'failed' ? 'Registrar refresh failed' : 'all timetable files are over four days old during teaching';
+    await expect(syncRoomsScheduled.run({}, {})).rejects.toThrow(message);
+    expect(jest.mocked(logger.write).mock.calls).toEqual([[
+      { severity: 'ERROR', event: 'registrar_refresh_error', reason, message },
+    ]]);
+    expect(await copies()).toEqual(before);
+  });
+
+  it('accepts one fresh term and ignores old files before teaching begins', async () => {
+    const old = file(30, undefined, undefined, '2026-12-20 11:00');
+    await syncRooms(db, source(old, old), Date.parse('2027-01-10T23:59:59+05:00'));
+    await expect(syncRooms(db, source(old, old), Date.parse('2027-01-11T00:00:00+05:00')))
+      .rejects.toThrow('over four days');
+    await syncRooms(db, source(old, file(31)), now);
+    expect((await stored()).terms).toHaveLength(2);
   });
 });
