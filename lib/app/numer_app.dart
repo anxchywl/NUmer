@@ -12,6 +12,7 @@ import 'package:numer_app/app/app_theme.dart';
 import 'package:numer_app/app/auth_gate.dart';
 import 'package:numer_app/app/routes.dart';
 import 'package:numer_app/app/shell/app_shell.dart';
+import 'package:numer_app/core/app_icon/app_icon.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/data/sync/sync_service.dart';
 import 'package:numer_app/core/links/invite_inbox.dart';
@@ -49,7 +50,11 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       StartupMetrics.markFirstFrame();
       _syncActiveSessions();
-      context.read<AppState>().loadThemeMode();
+      final state = context.read<AppState>();
+      state.loadThemeMode();
+      context.read<AppIcon>().reconcileOnHide(
+        () => state.isLoaded ? state.accentColor : null,
+      );
       _handleAuthChanged();
     });
   }

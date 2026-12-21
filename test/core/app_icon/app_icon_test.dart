@@ -15,7 +15,7 @@ void main() {
 
   late List<Object?> worn;
 
-  Future<AppIcon> icon({required bool isOn}) async {
+  setUp(() {
     SharedPreferences.setMockInitialValues({});
     worn = [];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -23,6 +23,9 @@ void main() {
           worn.add(call.arguments);
           return null;
         });
+  });
+
+  Future<AppIcon> icon({required bool isOn}) async {
     final icon = AppIcon(await SharedPreferences.getInstance());
     if (isOn) await icon.set(true);
     addTearDown(icon.dispose);
@@ -79,6 +82,61 @@ void main() {
     }
     debugDefaultTargetPlatformOverride = null;
   });
+
+  testWidgets(
+    'android repairs a missed change without opening settings',
+    (tester) async {
+      final previous = AppIcon(await SharedPreferences.getInstance());
+      await previous.set(true);
+      await previous.follow(const Color(0xFF10B981));
+      previous.dispose();
+      final restarted = AppIcon(await SharedPreferences.getInstance());
+      addTearDown(restarted.dispose);
+      Color? loaded;
+      restarted.reconcileOnHide(() => loaded);
+      expect(worn, isEmpty);
+
+      void hide() {
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+      }
+
+      hide();
+      expect(worn, isEmpty);
+      loaded = const Color(0xFF10B981);
+      hide();
+      await tester.pump();
+      hide();
+      expect(worn, ['icon_10b981']);
+      await restarted.set(false);
+      expect(worn, hasLength(1));
+      hide();
+      expect(worn.last, iconNameOf(iconColors.first));
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
+
+  testWidgets(
+    'startup never prompts for a new icon on ios',
+    (tester) async {
+      final changed = await icon(isOn: true);
+      changed.reconcileOnHide(() => const Color(0xFF10B981));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      expect(worn, isEmpty);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
 
   test('both phones have a drawn icon for every colour', () {
     const res = 'android/app/src/main/res';

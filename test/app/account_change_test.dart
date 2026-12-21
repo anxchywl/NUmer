@@ -1,10 +1,12 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/app/modules/open_module.dart';
 import 'package:numer_app/app/numer_app.dart';
 import 'package:numer_app/app/routes.dart';
+import 'package:numer_app/core/app_icon/app_icon.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/identity/module_session.dart';
 import 'package:numer_app/core/links/invite_inbox.dart';
@@ -45,6 +47,9 @@ class _State extends FakeGradusState {
 
   @override
   Locale? get locale => const Locale('en');
+
+  @override
+  bool get isLoaded => true;
 
   @override
   Color get accentColor => Colors.indigo;
@@ -124,6 +129,7 @@ Future<UpcomingStore> _pumpApp(
         Provider<CrashReporter>.value(value: NoopCrashReporter()),
         ChangeNotifierProvider<AppConfigService>.value(value: config),
         ChangeNotifierProvider<UpcomingStore>.value(value: upcoming),
+        ChangeNotifierProvider<AppIcon>(create: (_) => AppIcon(prefs)),
         ChangeNotifierProvider<AppState>(create: (_) => _State()),
         ChangeNotifierProvider<AuthController>.value(value: auth),
         Provider<ModuleSession>(
@@ -173,6 +179,29 @@ void main() {
   tearDown(NotificationTaps.instance.clear);
   tearDown(InviteInbox.instance.clear);
   tearDown(() => LinkReceiver.stop(TestWidgetsFlutterBinding.instance));
+
+  testWidgets(
+    'the root checks the launcher on the first hide without a settings visit',
+    (tester) async {
+      final calls = <MethodCall>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('numer/app_icon'),
+        (call) async {
+          calls.add(call);
+          return null;
+        },
+      );
+      await _pumpApp(tester, _Auth());
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      expect(calls, isEmpty);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      expect(calls.single.method, 'wear');
+      expect(calls.single.arguments, 'icon_2f46ff');
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
 
   testWidgets('coming back to the app checks for a new day', (tester) async {
     await _pumpApp(tester, _Auth());

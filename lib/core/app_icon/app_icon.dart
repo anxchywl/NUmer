@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -17,7 +15,9 @@ class AppIcon extends ChangeNotifier {
 
   final SharedPreferences _prefs;
   AppLifecycleListener? _hiding;
+  Color? Function()? _readAccent;
   Color? _waiting;
+  int? _applied;
 
   bool get isOn => _prefs.getBool(_key) ?? false;
 
@@ -28,25 +28,36 @@ class AppIcon extends ChangeNotifier {
     await written;
   }
 
-  // android can close the app over a new icon, so it changes out of sight.
-  // ios shows a message about it and only allows it in sight
+  // android may close the app, and a previous change may have died halfway
+  void reconcileOnHide(Color? Function() readAccent) {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    _readAccent = readAccent;
+    _hiding ??= AppLifecycleListener(onHide: _wearWaiting);
+  }
+
   Future<void> follow(Color accent) async {
-    if (defaultTargetPlatform != TargetPlatform.android) return _wear(accent);
+    if (defaultTargetPlatform != TargetPlatform.android) {
+      return _wear(isOn ? nearestIconColor(accent) : iconColors.first);
+    }
     _waiting = accent;
     _hiding ??= AppLifecycleListener(onHide: _wearWaiting);
   }
 
-  void _wearWaiting() {
-    final accent = _waiting;
+  Future<void> _wearWaiting() async {
+    final accent = _readAccent?.call() ?? _waiting;
     _waiting = null;
-    if (accent != null) unawaited(_wear(accent));
+    var wanted = iconColors.first;
+    if (isOn) {
+      if (accent == null) return;
+      wanted = nearestIconColor(accent);
+    }
+    if (_applied == wanted) return;
+    await _wear(wanted);
+    _applied = wanted;
   }
 
-  // the phone knows what it wears and does nothing when it is the same
-  Future<void> _wear(Color accent) => _channel.invokeMethod<void>(
-    'wear',
-    iconNameOf(isOn ? nearestIconColor(accent) : iconColors.first),
-  );
+  Future<void> _wear(int color) =>
+      _channel.invokeMethod<void>('wear', iconNameOf(color));
 
   @override
   void dispose() {
