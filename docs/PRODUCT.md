@@ -353,6 +353,9 @@ Shown when switched on for you. It has nothing to do with the courses in Study.
 
 - Opens on the whole week: every class at its hours with its room, and a line at the present minute.
   A swipe turns the week. On a weekend without classes it opens on the week to come.
+- The semester chooser stays above the week and the builder. Schedule starts on the current semester
+  or the next one between semesters. When only past semesters are available, choose one to view it.
+  A past semester opens on its last week of classes and its classes cannot be edited.
 - Before the term it opens on the first week of classes. A break has no classes, and during exams the
   screen says so, because the timetable does not hold their dates.
 - A tap on a class shows its time, room, section and teacher, what the course asks for, course by
@@ -363,12 +366,16 @@ Shown when switched on for you. It has nothing to do with the courses in Study.
 - A tap on a class in the builder shows its other times right on the week. A tap on one moves the
   class there and it stays there. Choosing an order starts afresh.
 - Classes without seats are marked, never hidden. Seats are as old as the timetable.
-- If courses cannot fit together, the builder names the pair that overlaps. Nothing is saved until
-  the check is tapped.
+- If courses cannot fit together, the builder names the pair that overlaps. The check saves edits.
+- A semester can hold up to four variants, labelled A to D. The plus copies the displayed week and
+  opens the copy in the builder. Tapping a letter switches the week, including in the builder.
+  The device remembers the chosen variant for each semester. Hold a letter to delete a variant.
+  The remaining letters close the gap and the last variant stays.
 - A chosen section or course that left the timetable is named with "Choose again". A course that is
-  gone waits in the list of courses until it comes back or you remove it.
+  gone waits in the list of courses until it comes back or you remove it. A past semester names the
+  missing courses without opening the builder.
 - When the time or the room of a chosen class changed, a line names the course. A tap shows what it was and
-  what it is now, and then the line goes. It is told in Schedule, there is no notification.
+  what it is now, and then the line goes for that variant. It is told in Schedule, there is no notification.
 - When the timetable is over three days old, the screen says its day. A section without numbers
   or with zero capacity shows no seat count. If the requirements list has no entry for a course,
   the course says its requirements are unknown.

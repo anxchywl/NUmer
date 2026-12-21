@@ -12,13 +12,12 @@ class ScheduleLine extends StatelessWidget {
   });
 
   final String text;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final Color? color;
 
   @override
-  Widget build(BuildContext context) => NumerPressable(
-    onTap: onTap,
-    child: ConstrainedBox(
+  Widget build(BuildContext context) {
+    final line = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
       child: Center(
         child: Padding(
@@ -30,8 +29,9 @@ class ScheduleLine extends StatelessWidget {
           ),
         ),
       ),
-    ),
-  );
+    );
+    return onTap == null ? line : NumerPressable(onTap: onTap, child: line);
+  }
 }
 
 class ScheduleNote extends StatelessWidget {

@@ -400,7 +400,7 @@ class SyncService extends ChangeNotifier {
         for (final c in dirtyCourses) c.save(),
         for (final g in dirtyGrades) g.save(),
         for (final s in semesters) s.save(),
-        for (final p in plans) p.save(),
+        for (final p in plans.where((p) => p.isInBox)) p.save(),
         // a deletion still waiting for the server stays as a dirty tombstone
         for (final s in dirtySessions)
           s.deleted && !s.dirty ? s.delete() : s.save(),

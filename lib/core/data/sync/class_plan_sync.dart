@@ -22,6 +22,9 @@ Future<void> applyRemoteClassPlan(
       !await takesRemote(db, known, 'class_plans', updatedAt)) {
     return;
   }
+  if (db.currentUid != uid || !identical(db.getClassPlanById(id), known)) {
+    return;
+  }
   await db.putClassPlan(
     LocalClassPlan(
       id: id,

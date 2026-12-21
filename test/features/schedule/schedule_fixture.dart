@@ -133,6 +133,34 @@ class FakePlans extends ChangeNotifier implements ClassPlanStore {
   }
 
   final saved = <String, List<ClassPick>>{};
+  final selected = <String, String>{};
+  int _nextSlot = 2;
+
+  @override
+  List<String> idsOf(String termId) =>
+      saved.keys.where((id) => termOfPlan(id) == termId).toList();
+
+  @override
+  String? selectedOf(String termId) => selected[termId];
+
+  @override
+  Future<void> select(String termId, String id) async {
+    selected[termId] = id;
+    notifyListeners();
+  }
+
+  @override
+  Future<String?> add(String termId, List<ClassPick> picks) async {
+    final id = '$termId~${_nextSlot++}';
+    await save(id, picks);
+    return id;
+  }
+
+  @override
+  Future<void> remove(String termId, String id) async {
+    saved.remove(id);
+    notifyListeners();
+  }
 
   @override
   List<ClassPick> picksOf(String termId) => saved[termId] ?? const [];

@@ -21,6 +21,7 @@ class MergingFirestore implements FirebaseFirestore {
   final failing = <String, String>{};
   // fields of each habit write in order, nested ones by their path
   final sent = <String, List<Set<String>>>{};
+  Future<void> Function()? afterCommit;
   var _clock = DateTime.now().millisecondsSinceEpoch;
 
   Timestamp now() => Timestamp.fromMillisecondsSinceEpoch(_clock += 1000);
@@ -255,6 +256,7 @@ class _Batch implements WriteBatch {
       final doc = owner.docs.putIfAbsent(path, () => {});
       isUpdate ? owner._update(doc, data) : owner._merge(doc, data);
     }
+    if (owner.afterCommit case final callback?) await callback();
   }
 
   @override

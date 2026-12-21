@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/schedule/widgets/courses_sheet.dart';
 
 import 'schedule_fixture.dart';
-import 'schedule_screen_test.dart' show open;
+import 'schedule_widget_fixture.dart';
 
 void main() {
   testWidgets(
@@ -17,7 +17,7 @@ void main() {
           ],
         }),
       );
-      await open(tester, shown: timetable([term(courses)]));
+      await openSchedule(tester, shown: timetable([term(courses)]));
       await tester.tap(find.byTooltip('Build'));
       await tester.pumpAndSettle();
       final field = find.byType(TextField);
@@ -57,7 +57,7 @@ void main() {
   testWidgets(
     'the search scroll closes on a pull and fits above the keyboard',
     (tester) async {
-      await open(tester, size: const Size(320, 568), scale: 1.3);
+      await openSchedule(tester, size: const Size(320, 568), scale: 1.3);
       await tester.tap(find.byTooltip('Build'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), '161');

@@ -3212,6 +3212,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String get scheduleNoTerm => 'Расписания пока нет';
 
   @override
+  String get scheduleChooseTerm => 'Выберите семестр';
+
+  @override
+  String get scheduleLoadError => 'Не удалось загрузить расписание';
+
+  @override
+  String get scheduleAddVariant => 'Копировать вариант';
+
+  @override
+  String scheduleDeleteVariant(String letter) {
+    return 'Удалить вариант $letter?';
+  }
+
+  @override
+  String scheduleLost(String codes) {
+    return 'Нет в расписании: $codes';
+  }
+
+  @override
   String scheduleChooseAgain(String codes) {
     return 'Выберите заново: $codes';
   }

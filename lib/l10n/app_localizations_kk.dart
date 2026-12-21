@@ -3110,6 +3110,25 @@ class AppLocalizationsKk extends AppLocalizations {
   String get scheduleNoTerm => 'Кесте әлі жоқ';
 
   @override
+  String get scheduleChooseTerm => 'Семестрді таңдаңыз';
+
+  @override
+  String get scheduleLoadError => 'Кесте жүктелмеді';
+
+  @override
+  String get scheduleAddVariant => 'Нұсқаны көшіру';
+
+  @override
+  String scheduleDeleteVariant(String letter) {
+    return '$letter нұсқасы жойылсын ба?';
+  }
+
+  @override
+  String scheduleLost(String codes) {
+    return 'Кестеде жоқ: $codes';
+  }
+
+  @override
   String scheduleChooseAgain(String codes) {
     return 'Қайта таңдаңыз: $codes';
   }

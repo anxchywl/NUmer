@@ -3162,6 +3162,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduleNoTerm => 'No timetable yet';
 
   @override
+  String get scheduleChooseTerm => 'Choose a semester';
+
+  @override
+  String get scheduleLoadError => 'Could not load the timetable';
+
+  @override
+  String get scheduleAddVariant => 'Copy variant';
+
+  @override
+  String scheduleDeleteVariant(String letter) {
+    return 'Delete variant $letter?';
+  }
+
+  @override
+  String scheduleLost(String codes) {
+    return 'Missing from the timetable: $codes';
+  }
+
+  @override
   String scheduleChooseAgain(String codes) {
     return 'Choose again: $codes';
   }

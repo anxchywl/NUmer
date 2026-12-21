@@ -41,8 +41,13 @@ String? seatsText(AppLocalizations l10n, ClassSection section) =>
 // the first of the codes a course of two schools has
 String shortCode(String code) => code.split('/').first;
 
-String semesterText(AppLocalizations l10n, ClassTerm term) {
-  final year = '${term.from.year}';
+String semesterText(
+  AppLocalizations l10n,
+  ClassTerm term, {
+  bool short = false,
+}) {
+  final fullYear = '${term.from.year}';
+  final year = short ? '’${fullYear.substring(fullYear.length - 2)}' : fullYear;
   return switch (term.from.month) {
     <= 4 => l10n.semesterSpring(year),
     <= 7 => l10n.semesterSummer(year),

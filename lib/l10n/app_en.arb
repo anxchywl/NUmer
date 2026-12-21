@@ -1932,6 +1932,25 @@
   "scheduleNoClasses": "No classes",
   "scheduleExams": "Exams",
   "scheduleNoTerm": "No timetable yet",
+  "scheduleChooseTerm": "Choose a semester",
+  "scheduleLoadError": "Could not load the timetable",
+  "scheduleAddVariant": "Copy variant",
+  "scheduleDeleteVariant": "Delete variant {letter}?",
+  "@scheduleDeleteVariant": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleLost": "Missing from the timetable: {codes}",
+  "@scheduleLost": {
+    "placeholders": {
+      "codes": {
+        "type": "String"
+      }
+    }
+  },
   "scheduleChooseAgain": "Choose again: {codes}",
   "@scheduleChooseAgain": {
     "placeholders": {

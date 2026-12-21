@@ -1,42 +1,139 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:numer_app/core/data/storage/class_plan_storage.dart';
 
 import 'class_plan.dart';
 
 abstract interface class ClassPlanStore implements Listenable {
-  List<ClassPick> picksOf(String termId);
+  List<String> idsOf(String termId);
 
-  Future<void> save(String termId, List<ClassPick> picks);
+  String? selectedOf(String termId);
+
+  Future<void> select(String termId, String id);
+
+  List<ClassPick> picksOf(String id);
+
+  Future<void> save(String id, List<ClassPick> picks);
+
+  Future<String?> add(String termId, List<ClassPick> picks);
+
+  Future<void> remove(String termId, String id);
 
   void dispose();
 }
+
+const classPlanLimit = 4;
+
+String termOfPlan(String id) => id.split('~').first;
 
 // the saved picks of the open account, also when another device changes them
 class StoredClassPlans extends ChangeNotifier implements ClassPlanStore {
   StoredClassPlans() : _uid = ClassPlanStorage.openUid {
     _changes = ClassPlanStorage.changes().listen((_) => notifyListeners());
+    _preferences = _loadSelection();
   }
 
   final String? _uid;
   late final StreamSubscription<Object?> _changes;
+  late final Future<SharedPreferences?> _preferences;
+  final _selected = <String, String>{};
+  bool _disposed = false;
 
-  bool get _isOpen => _uid != null && ClassPlanStorage.openUid == _uid;
+  bool get _isOpen =>
+      !_disposed && _uid != null && ClassPlanStorage.openUid == _uid;
+
+  Future<SharedPreferences?> _loadSelection() async {
+    final uid = _uid;
+    if (uid == null) return null;
+    final preferences = await SharedPreferences.getInstance();
+    if (!_isOpen) return null;
+    final selection = preferences.getStringList(
+      ClassPlanStorage.choiceKey(uid),
+    );
+    if (selection != null) {
+      _selected.addEntries(selection.map((id) => MapEntry(termOfPlan(id), id)));
+      notifyListeners();
+    }
+    return preferences;
+  }
+
+  Map<int, String> _slotsOf(String termId) => {
+    for (final id in ClassPlanStorage.ids)
+      if (id == termId)
+        1: id
+      else if (id.startsWith('$termId~'))
+        if (int.tryParse(id.substring(termId.length + 1)) case final slot?)
+          if (slot >= 2) slot: id,
+  };
 
   @override
-  List<ClassPick> picksOf(String termId) =>
-      _isOpen ? decodePicks(ClassPlanStorage.picksOf(termId)) : const [];
+  List<String> idsOf(String termId) {
+    if (!_isOpen) return const [];
+    final slots = _slotsOf(termId);
+    return [
+      for (final slot in slots.keys.toList()..sort())
+        if (ClassPlanStorage.picksOf(slots[slot]!) != null) slots[slot]!,
+    ];
+  }
 
   @override
-  Future<void> save(String termId, List<ClassPick> picks) async {
+  String? selectedOf(String termId) => _isOpen ? _selected[termId] : null;
+
+  @override
+  Future<void> select(String termId, String id) async {
+    final preferences = await _preferences;
+    if (!_isOpen || preferences == null || !idsOf(termId).contains(id)) return;
+    _selected[termId] = id;
+    final written = preferences.setStringList(
+      ClassPlanStorage.choiceKey(_uid!),
+      _selected.values.toList(),
+    );
+    notifyListeners();
+    await written;
+  }
+
+  @override
+  List<ClassPick> picksOf(String id) =>
+      _isOpen ? decodePicks(ClassPlanStorage.picksOf(id)) : const [];
+
+  @override
+  Future<void> save(String id, List<ClassPick> picks) async {
     if (!_isOpen) return;
-    await ClassPlanStorage.put(termId, encodePicks(picks));
+    final exists = ClassPlanStorage.picksOf(id) != null;
+    if (!exists &&
+        (picks.isEmpty || id != termOfPlan(id) || idsOf(id).isNotEmpty)) {
+      return;
+    }
+    await ClassPlanStorage.put(id, encodePicks(picks) ?? '[]');
+  }
+
+  @override
+  Future<String?> add(String termId, List<ClassPick> picks) async {
+    final ids = idsOf(termId);
+    if (ids.isEmpty || ids.length >= classPlanLimit) return null;
+    final slots = _slotsOf(termId).keys.toList()..sort();
+    final id = '$termId~${slots.last + 1}';
+    await ClassPlanStorage.put(id, encodePicks(picks) ?? '[]');
+    return _isOpen ? id : null;
+  }
+
+  @override
+  Future<void> remove(String termId, String id) async {
+    final ids = idsOf(termId);
+    if (ids.length <= 1 || !ids.contains(id)) return;
+    await ClassPlanStorage.put(id, null);
+    final remaining = idsOf(termId).firstOrNull;
+    if (selectedOf(termId) == id && remaining != null) {
+      await select(termId, remaining);
+    }
   }
 
   @override
   void dispose() {
+    _disposed = true;
     unawaited(_changes.cancel());
     super.dispose();
   }

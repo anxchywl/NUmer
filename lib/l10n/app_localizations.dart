@@ -5404,6 +5404,36 @@ abstract class AppLocalizations {
   /// **'No timetable yet'**
   String get scheduleNoTerm;
 
+  /// No description provided for @scheduleChooseTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a semester'**
+  String get scheduleChooseTerm;
+
+  /// No description provided for @scheduleLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the timetable'**
+  String get scheduleLoadError;
+
+  /// No description provided for @scheduleAddVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy variant'**
+  String get scheduleAddVariant;
+
+  /// No description provided for @scheduleDeleteVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete variant {letter}?'**
+  String scheduleDeleteVariant(String letter);
+
+  /// No description provided for @scheduleLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing from the timetable: {codes}'**
+  String scheduleLost(String codes);
+
   /// No description provided for @scheduleChooseAgain.
   ///
   /// In en, this message translates to:

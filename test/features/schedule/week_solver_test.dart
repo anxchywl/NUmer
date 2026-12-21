@@ -125,7 +125,7 @@ void main() {
   group('the timetable that ships', () {
     final shipped = ClassTimetable.parse(
       File('assets/schedule/classes.json').readAsStringSync(),
-    ).terms.first;
+    ).termOf('826')!;
 
     List<WeekSlot> real(List<String> codes) =>
         slotsOf([for (final code in codes) shipped.courseOf(code)!]);

@@ -12,6 +12,9 @@ extension LocalDatabaseClassPlans on LocalDatabase {
 
   LocalClassPlan? getClassPlanById(String id) => _classPlansBox?.get(id);
 
+  Iterable<String> get classPlanIds =>
+      _classPlansBox?.keys.whereType<String>() ?? const [];
+
   Future<void> putClassPlan(LocalClassPlan plan) async {
     await _classPlansBox?.put(plan.id, plan);
   }
