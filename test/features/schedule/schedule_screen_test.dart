@@ -83,7 +83,7 @@ void main() {
   ) async {
     await openSchedule(tester, picks: _both, now: DateTime.utc(2027, 7));
     expect(find.text('Choose a semester'), findsOneWidget);
-    await tester.tap(find.text('Spring 2027'));
+    await tester.tap(find.text('Spring ’27'));
     await tester.pumpAndSettle();
     expect(find.text('23'), findsOneWidget);
     expect(find.text('PHYS 161'), findsWidgets);

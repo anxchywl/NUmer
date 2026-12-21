@@ -89,7 +89,7 @@ void main() {
   );
 
   test(
-    'variants use stable ids, keep empty weeks and sync tombstones',
+    'schedules use stable ids, keep empty weeks and sync tombstones',
     () async {
       final (phone, tablet) = (uid(), '${uid()}-tablet');
       final plans = StoredClassPlans();
@@ -99,7 +99,6 @@ void main() {
       final c = (await plans.add('826', [physicsPick]))!;
       final d = (await plans.add('826', [physicsPick]))!;
       expect([b, c, d], ['826~2', '826~3', '826~4']);
-      expect(await plans.add('826', [algebraPick]), isNull);
 
       await plans.remove('826', b);
       expect(plans.idsOf('826'), ['826', c, d]);

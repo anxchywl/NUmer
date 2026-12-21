@@ -367,15 +367,15 @@ Shown when switched on for you. It has nothing to do with the courses in Study.
   class there and it stays there. Choosing an order starts afresh.
 - Classes without seats are marked, never hidden. Seats are as old as the timetable.
 - If courses cannot fit together, the builder names the pair that overlaps. The check saves edits.
-- A semester can hold up to four variants, labelled A to D. The plus copies the displayed week and
-  opens the copy in the builder. Tapping a letter switches the week, including in the builder.
-  The device remembers the chosen variant for each semester. Hold a letter to delete a variant.
-  The remaining letters close the gap and the last variant stays.
+- A semester can hold any number of schedules. They stand in the line of semesters as "Spring ’27",
+  "Spring ’27 (2)" and so on. The plus copies the displayed week and opens the copy in the builder.
+  The device remembers the chosen schedule of each semester. Hold a name to delete a schedule, the
+  numbers close the gap and the last one stays.
 - A chosen section or course that left the timetable is named with "Choose again". A course that is
   gone waits in the list of courses until it comes back or you remove it. A past semester names the
   missing courses without opening the builder.
 - When the time or the room of a chosen class changed, a line names the course. A tap shows what it was and
-  what it is now, and then the line goes for that variant. It is told in Schedule, there is no notification.
+  what it is now, and then the line goes for that schedule. It is told in Schedule, there is no notification.
 - When the timetable is over three days old, the screen says its day. A section without numbers
   or with zero capacity shows no seat count. If the requirements list has no entry for a course,
   the course says its requirements are unknown.

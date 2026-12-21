@@ -5416,17 +5416,17 @@ abstract class AppLocalizations {
   /// **'Could not load the timetable'**
   String get scheduleLoadError;
 
-  /// No description provided for @scheduleAddVariant.
+  /// No description provided for @scheduleAddPlan.
   ///
   /// In en, this message translates to:
-  /// **'Copy variant'**
-  String get scheduleAddVariant;
+  /// **'New schedule'**
+  String get scheduleAddPlan;
 
-  /// No description provided for @scheduleDeleteVariant.
+  /// No description provided for @scheduleDeletePlan.
   ///
   /// In en, this message translates to:
-  /// **'Delete variant {letter}?'**
-  String scheduleDeleteVariant(String letter);
+  /// **'Delete {name}?'**
+  String scheduleDeletePlan(String name);
 
   /// No description provided for @scheduleLost.
   ///

@@ -25,8 +25,6 @@ abstract interface class ClassPlanStore implements Listenable {
   void dispose();
 }
 
-const classPlanLimit = 4;
-
 String termOfPlan(String id) => id.split('~').first;
 
 // the saved picks of the open account, also when another device changes them
@@ -113,7 +111,7 @@ class StoredClassPlans extends ChangeNotifier implements ClassPlanStore {
   @override
   Future<String?> add(String termId, List<ClassPick> picks) async {
     final ids = idsOf(termId);
-    if (ids.isEmpty || ids.length >= classPlanLimit) return null;
+    if (ids.isEmpty) return null;
     final slots = _slotsOf(termId).keys.toList()..sort();
     final id = '$termId~${slots.last + 1}';
     await ClassPlanStorage.put(id, encodePicks(picks) ?? '[]');

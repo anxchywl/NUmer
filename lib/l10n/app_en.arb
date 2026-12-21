@@ -1934,11 +1934,11 @@
   "scheduleNoTerm": "No timetable yet",
   "scheduleChooseTerm": "Choose a semester",
   "scheduleLoadError": "Could not load the timetable",
-  "scheduleAddVariant": "Copy variant",
-  "scheduleDeleteVariant": "Delete variant {letter}?",
-  "@scheduleDeleteVariant": {
+  "scheduleAddPlan": "New schedule",
+  "scheduleDeletePlan": "Delete {name}?",
+  "@scheduleDeletePlan": {
     "placeholders": {
-      "letter": {
+      "name": {
         "type": "String"
       }
     }

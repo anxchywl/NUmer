@@ -3168,11 +3168,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduleLoadError => 'Could not load the timetable';
 
   @override
-  String get scheduleAddVariant => 'Copy variant';
+  String get scheduleAddPlan => 'New schedule';
 
   @override
-  String scheduleDeleteVariant(String letter) {
-    return 'Delete variant $letter?';
+  String scheduleDeletePlan(String name) {
+    return 'Delete $name?';
   }
 
   @override

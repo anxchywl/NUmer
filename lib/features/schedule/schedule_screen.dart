@@ -50,7 +50,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   late final ClassPlanStore _plans = widget.openPlans();
   ClassTimetable? _timetable;
   CourseRulebook _rules = CourseRulebook.empty;
-  // drafts stay with their variant when the student switches weeks
+  // drafts stay with their plan when the student switches weeks
   final _builders = <String, WeekBuilder>{};
   String? _termId;
   DateTime? _monday;
@@ -217,7 +217,13 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     setState(() => _editing = false);
   }
 
-  void _selectVariant(ShownTerm shown, String id) {
+  void _select(ShownTerm? shown, SemesterPlan plan) {
+    if (shown?.term.id == plan.term.id) return _selectWeek(shown!, plan.id);
+    unawaited(_plans.select(plan.term.id, plan.id));
+    _selectTerm(plan.term);
+  }
+
+  void _selectWeek(ShownTerm shown, String id) {
     final monday = shown.weekOf(_now.day);
     if (_monday == null &&
         shown.withPicks(_plans.picksOf(id)).weekOf(_now.day) != monday) {
@@ -277,9 +283,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   @override
   Widget build(BuildContext context) {
     final term = _term;
-    final ids = term == null
-        ? const <String>[]
-        : _plans.idsOf(term.id).take(classPlanLimit).toList();
+    final ids = term == null ? const <String>[] : _plans.idsOf(term.id);
     final id = term == null ? null : _shownId(term, ids);
     final builder = _editing && term != null && _canEdit(term)
         ? _builderOf(term, id!)
@@ -349,21 +353,14 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           else ...[
             SliverToBoxAdapter(
               child: ScheduleOptions(
-                terms: timetable.terms,
-                selectedTerm: term,
-                onTerm: _selectTerm,
-                variants: ids,
-                selectedVariant: id,
-                onVariant: (id) => _selectVariant(shown!, id),
-                onAdd:
-                    shown == null ||
-                        shown.isPast ||
-                        ids.length >= classPlanLimit
+                plans: semesterPlans(timetable, _plans),
+                selected: id,
+                onSelect: (plan) => _select(shown, plan),
+                onAdd: shown == null || shown.isPast || ids.isEmpty
                     ? null
                     : () => unawaited(_add(shown, builder)),
-                onDelete: shown == null || ids.length <= 1
-                    ? null
-                    : (id) => unawaited(_plans.remove(shown.term.id, id)),
+                onDelete: (plan) =>
+                    unawaited(_plans.remove(plan.term.id, plan.id)),
               ),
             ),
             if (shown == null)

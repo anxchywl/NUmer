@@ -3218,11 +3218,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get scheduleLoadError => 'Не удалось загрузить расписание';
 
   @override
-  String get scheduleAddVariant => 'Копировать вариант';
+  String get scheduleAddPlan => 'Новое расписание';
 
   @override
-  String scheduleDeleteVariant(String letter) {
-    return 'Удалить вариант $letter?';
+  String scheduleDeletePlan(String name) {
+    return 'Удалить «$name»?';
   }
 
   @override

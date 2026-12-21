@@ -397,7 +397,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `feed` | signed in gets; server writes | `feed/current` |
 | `roomSchedule` | signed in gets; server writes | `roomSchedule/current`, the [classroom timetable](#classrooms) |
 | `classSchedule` | signed in gets; server writes | `classSchedule/current`, the [courses and sections](#classrooms) of the terms |
-| `users/{uid}/classPlans` | owner reads and writes | one synced [week variant](#classrooms) per document |
+| `users/{uid}/classPlans` | owner reads and writes | one synced [schedule](#classrooms) per document |
 | `mailQueue` | server only | queued mail |
 | `nudgeLimits` | server only | nudge rate limits |
 | `joinAttempts` | server only | join code attempts, links that did not open and joins per day |
@@ -908,9 +908,9 @@ ever asked for.
 
 The app (`lib/features/rooms/` and `lib/features/schedule/`) shows the newest of the shipped copy, the Firestore cache and the
 server, asks again every hour while it is open, and counts in campus time (UTC+5) whatever the
-phone's zone. Schedule variants use the existing Hive class plan and `users/{uid}/classPlans` sync.
-The first variant uses the term id and later variants append `~<n>` from 2 onward. Deletion syncs via
-the existing flag. Visible letters are positions among surviving variants. The selected id is a
+phone's zone. Saved schedules use the existing Hive class plan and `users/{uid}/classPlans` sync.
+The first schedule of a term uses the term id and later ones append `~<n>` from 2 onward. Deletion syncs via
+the existing flag. Visible numbers are positions among the surviving ones. The selected id is a
 device preference keyed by account and term and cleared on sign-out.
 
 ## Flags and base URLs

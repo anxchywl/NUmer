@@ -4,113 +4,85 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/word_line.dart';
 
+import '../data/class_plans.dart';
 import '../data/class_timetable.dart';
 import 'class_texts.dart';
 
-const _size = 36.0;
-const _letters = 'ABCD';
+// a week of a semester, a semester can have any number of them
+typedef SemesterPlan = ({ClassTerm term, String id, int place});
+
+List<SemesterPlan> semesterPlans(
+  ClassTimetable timetable,
+  ClassPlanStore plans,
+) {
+  // a semester without a week still has its place in the line
+  List<String> idsOf(ClassTerm term) {
+    final ids = plans.idsOf(term.id);
+    return ids.isEmpty ? [term.id] : ids;
+  }
+
+  return [
+    for (final term in timetable.terms)
+      for (final (place, id) in idsOf(term).indexed)
+        (term: term, id: id, place: place),
+  ];
+}
+
+String semesterPlanText(AppLocalizations l10n, SemesterPlan plan) {
+  final name = semesterText(l10n, plan.term, short: true);
+  return plan.place == 0 ? name : '$name (${plan.place + 1})';
+}
 
 class ScheduleOptions extends StatelessWidget {
   const ScheduleOptions({
     super.key,
-    required this.terms,
-    required this.selectedTerm,
-    required this.onTerm,
-    required this.variants,
-    required this.selectedVariant,
-    required this.onVariant,
+    required this.plans,
+    required this.selected,
+    required this.onSelect,
     required this.onAdd,
     required this.onDelete,
   });
 
-  final List<ClassTerm> terms;
-  final ClassTerm? selectedTerm;
-  final ValueChanged<ClassTerm> onTerm;
-  final List<String> variants;
-  final String? selectedVariant;
-  final ValueChanged<String> onVariant;
+  final List<SemesterPlan> plans;
+  final String? selected;
+  final ValueChanged<SemesterPlan> onSelect;
   final VoidCallback? onAdd;
-  final ValueChanged<String>? onDelete;
+  final ValueChanged<SemesterPlan> onDelete;
 
-  Future<void> _delete(BuildContext context, int index, String id) async {
+  // the last week of a semester stays
+  bool _canDelete(SemesterPlan plan) =>
+      plans.where((one) => one.term.id == plan.term.id).length > 1;
+
+  Future<void> _delete(BuildContext context, SemesterPlan plan) async {
+    if (!_canDelete(plan)) return;
     final l10n = AppLocalizations.of(context)!;
     final confirmed = await showNumerConfirm(
       context,
-      title: l10n.scheduleDeleteVariant(_letters[index]),
+      title: l10n.scheduleDeletePlan(semesterPlanText(l10n, plan)),
       confirmLabel: l10n.delete,
       destructive: true,
     );
-    if (context.mounted && confirmed) onDelete?.call(id);
+    if (context.mounted && confirmed) onDelete(plan);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final scheme = Theme.of(context).colorScheme;
-    return Column(
-      children: [
-        NumerModeSwitch(
-          labels: [
-            for (final term in terms)
-              semesterText(l10n, term, short: terms.length == 4),
-          ],
-          selected: selectedTerm == null ? -1 : terms.indexOf(selectedTerm!),
-          onSelect: (index) => onTerm(terms[index]),
-        ),
-        if (variants.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: NumerSpace.xs),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: NumerSpace.xs,
-              children: [
-                for (final (index, id) in variants.indexed)
-                  Semantics(
-                    selected: selectedVariant == id,
-                    child: _button(
-                      scheme,
-                      isSelected: selectedVariant == id,
-                      onTap: () => onVariant(id),
-                      onHold: onDelete == null
-                          ? null
-                          : () => unawaited(_delete(context, index, id)),
-                      child: Text(_letters[index]),
-                    ),
-                  ),
-                if (onAdd != null)
-                  Tooltip(
-                    message: l10n.scheduleAddVariant,
-                    child: _button(
-                      scheme,
-                      onTap: onAdd!,
-                      child: const Icon(Icons.add_rounded),
-                    ),
-                  ),
-              ],
+    return WordLine(
+      values: plans,
+      labelOf: (plan) => semesterPlanText(l10n, plan),
+      selected: plans.where((plan) => plan.id == selected).firstOrNull,
+      onSelect: onSelect,
+      onHold: (plan) => unawaited(_delete(context, plan)),
+      trailing: onAdd == null
+          ? null
+          : NumerIconAction(
+              icon: const Icon(Icons.add_rounded),
+              tooltip: l10n.scheduleAddPlan,
+              onPressed: onAdd!,
             ),
-          ),
-      ],
     );
   }
-
-  Widget _button(
-    ColorScheme scheme, {
-    required VoidCallback onTap,
-    required Widget child,
-    bool isSelected = false,
-    VoidCallback? onHold,
-  }) => TextButton(
-    onPressed: onTap,
-    onLongPress: onHold,
-    style: TextButton.styleFrom(
-      fixedSize: const Size.square(_size),
-      minimumSize: Size.zero,
-      tapTargetSize: MaterialTapTargetSize.padded,
-      padding: EdgeInsets.zero,
-      shape: const CircleBorder(),
-      backgroundColor: isSelected ? null : scheme.surfaceContainer,
-    ).merge(isSelected ? NumerTheme.chosen(scheme) : null),
-    child: child,
-  );
 }

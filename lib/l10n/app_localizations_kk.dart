@@ -3116,11 +3116,11 @@ class AppLocalizationsKk extends AppLocalizations {
   String get scheduleLoadError => 'Кесте жүктелмеді';
 
   @override
-  String get scheduleAddVariant => 'Нұсқаны көшіру';
+  String get scheduleAddPlan => 'Жаңа кесте';
 
   @override
-  String scheduleDeleteVariant(String letter) {
-    return '$letter нұсқасы жойылсын ба?';
+  String scheduleDeletePlan(String name) {
+    return '«$name» жойылсын ба?';
   }
 
   @override

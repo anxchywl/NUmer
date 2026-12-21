@@ -6,6 +6,7 @@ import 'package:numer_app/features/schedule/data/class_changes.dart';
 import 'package:numer_app/features/schedule/data/class_plan.dart';
 import 'package:numer_app/features/schedule/data/class_timetable.dart';
 import 'package:numer_app/features/schedule/widgets/class_texts.dart';
+import 'package:numer_app/features/schedule/widgets/schedule_options.dart';
 import 'package:numer_app/features/schedule/widgets/week_grid.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -34,28 +35,38 @@ final _older = ClassTerm(
 
 final _fourTerms = timetable([_summer, term(), _fall, _older]);
 
+Future<void> _bring(WidgetTester tester, Finder target) async {
+  final line = Scrollable.maybeOf(
+    tester.element(target),
+    axis: Axis.horizontal,
+  );
+  line?.position.ensureVisible(tester.renderObject(target), alignment: 0.5);
+  await tester.pumpAndSettle();
+}
+
 Future<void> _tap(WidgetTester tester, Finder target) async {
+  await _bring(tester, target);
   await tester.tap(target);
   await tester.pumpAndSettle();
 }
 
-NumerModeSwitch _semesters(WidgetTester tester) =>
-    tester.widget<NumerModeSwitch>(find.byType(NumerModeSwitch).first);
+ScheduleOptions _line(WidgetTester tester) =>
+    tester.widget<ScheduleOptions>(find.byType(ScheduleOptions));
 
 void main() {
   testWidgets('the present term leads, even when the next is listed first', (
     tester,
   ) async {
     await openSchedule(tester, shown: _fourTerms, picks: const [physicsPick]);
-    expect(_semesters(tester).selected, 1);
+    expect(_line(tester).selected, '826');
     await _tap(tester, find.byTooltip('Build'));
-    expect(_semesters(tester).labels, hasLength(4));
-    expect(_semesters(tester).selected, 1);
+    expect(_line(tester).plans, hasLength(4));
+    expect(_line(tester).selected, '826');
     await _tap(tester, find.text('Fall ’26'));
-    expect(_semesters(tester).selected, 2);
+    expect(_line(tester).selected, '825');
     expect(find.text('Nothing yet'), findsOneWidget);
     expect(find.byTooltip('Build'), findsNothing);
-    expect(find.byTooltip('Copy variant'), findsNothing);
+    expect(find.byTooltip('New schedule'), findsNothing);
   });
 
   testWidgets(
@@ -67,38 +78,37 @@ void main() {
         picks: const [physicsPick],
         now: DateTime.utc(2027, 5, 7),
       );
-      expect(_semesters(tester).selected, 0);
+      expect(_line(tester).selected, '827');
       await _tap(tester, find.text('Spring ’27'));
       expect(find.text('23'), findsOneWidget);
-      expect(find.byTooltip('Copy variant'), findsNothing);
+      expect(find.byTooltip('New schedule'), findsNothing);
       await _tap(tester, find.text('PHYS 161').first);
       expect(find.text('Teacher 1L'), findsOneWidget);
       expect(find.byTooltip('Change the time'), findsNothing);
     },
   );
 
-  testWidgets(
-    'copy and edit B without changing A, with the chooser still shown',
-    (tester) async {
-      final plans = await openSchedule(tester, picks: const [physicsPick]);
-      expect(_semesters(tester).labels, ['Spring 2027']);
-      await _tap(tester, find.byTooltip('Copy variant'));
-      expect(plans.picksOf('826~2'), [physicsPick]);
-      expect(plans.selectedOf('826'), '826~2');
-      expect(find.text('Build'), findsOneWidget);
-      expect(_semesters(tester).labels, ['Spring 2027']);
+  testWidgets('copy and edit a schedule without changing the first', (
+    tester,
+  ) async {
+    final plans = await openSchedule(tester, picks: const [physicsPick]);
+    expect(find.text('Spring ’27'), findsOneWidget);
+    await _tap(tester, find.byTooltip('New schedule'));
+    expect(plans.picksOf('826~2'), [physicsPick]);
+    expect(plans.selectedOf('826'), '826~2');
+    expect(find.text('Build'), findsOneWidget);
+    expect(find.text('Spring ’27'), findsOneWidget);
 
-      await _tap(tester, find.text('A'));
-      expect(plans.selectedOf('826'), '826');
-      expect(find.text('Build'), findsOneWidget);
-      await _tap(tester, find.text('B'));
-      await _tap(tester, find.text('Lab'));
-      await _tap(tester, find.text('15:00'));
-      await _tap(tester, find.byTooltip('Save'));
-      expect(plans.picksOf('826~2').single.sections['Lb'], '3Lb');
-      expect(plans.picksOf('826').single.sections['Lb'], '1Lb');
-    },
-  );
+    await _tap(tester, find.text('Spring ’27'));
+    expect(plans.selectedOf('826'), '826');
+    expect(find.text('Build'), findsOneWidget);
+    await _tap(tester, find.text('Spring ’27 (2)'));
+    await _tap(tester, find.text('Lab'));
+    await _tap(tester, find.text('15:00'));
+    await _tap(tester, find.byTooltip('Save'));
+    expect(plans.picksOf('826~2').single.sections['Lb'], '3Lb');
+    expect(plans.picksOf('826').single.sections['Lb'], '1Lb');
+  });
 
   testWidgets('a changed class glides within the same week grid', (
     tester,
@@ -115,7 +125,7 @@ void main() {
     final lab = find.byKey(ValueKey(blockKey('PHYS 161', 'Lb', 0)));
     final element = tester.element(lab);
     final before = tester.getTopLeft(lab);
-    await tester.tap(find.text('B'));
+    await tester.tap(find.text('Spring ’27 (2)'));
     await tester.pump();
     expect(tester.getTopLeft(lab), before);
     await tester.pump(const Duration(milliseconds: 80));
@@ -127,73 +137,76 @@ void main() {
     expect(tester.element(lab), same(element));
   });
 
+  testWidgets('any number of schedules, deletion asks before closing the gap', (
+    tester,
+  ) async {
+    final plans = await openSchedule(tester, picks: const [physicsPick]);
+    await _bring(tester, find.text('Spring ’27'));
+    await tester.longPress(find.text('Spring ’27'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete Spring ’27?'), findsNothing);
+
+    for (var number = 2; number <= 4; number++) {
+      await _tap(tester, find.byTooltip('New schedule'));
+      expect(find.text('Spring ’27 ($number)'), findsOneWidget);
+    }
+    expect(find.byTooltip('New schedule'), findsOneWidget);
+    await _bring(tester, find.text('Spring ’27 (2)'));
+    await tester.longPress(find.text('Spring ’27 (2)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete Spring ’27 (2)?'), findsOneWidget);
+    await _tap(tester, find.text('Cancel'));
+    expect(plans.idsOf('826'), ['826', '826~2', '826~3', '826~4']);
+
+    await _bring(tester, find.text('Spring ’27 (2)'));
+    await tester.longPress(find.text('Spring ’27 (2)'));
+    await tester.pumpAndSettle();
+    await _tap(tester, find.text('Delete'));
+    expect(plans.idsOf('826'), ['826', '826~3', '826~4']);
+    expect(find.text('Spring ’27 (4)'), findsNothing);
+    expect(find.text('Spring ’27 (3)'), findsOneWidget);
+    expect(find.text('Build'), findsOneWidget);
+    await _tap(tester, find.byTooltip('New schedule'));
+    expect(plans.idsOf('826'), ['826', '826~3', '826~4', '826~5']);
+  });
+
   testWidgets(
-    'four variants fit, deletion asks before closing the gap, and A stays',
+    'only the shown schedule acknowledges moved or missing sections',
     (tester) async {
-      final plans = await openSchedule(tester, picks: const [physicsPick]);
-      await tester.longPress(find.text('A'));
+      final initial = rememberHours([algebraPick], term(), DateTime.utc(2026));
+      final plans = FakePlans(initial)
+        ..saved['826~2'] = initial
+        ..saved['826~3'] = [physicsPick];
+      final moved = course('MATH 161', {
+        'L': [
+          section('2L', [meet(1, 720, 770)]),
+        ],
+      });
+      await openSchedule(
+        tester,
+        stored: plans,
+        shown: timetable([
+          term([moved]),
+        ]),
+      );
+      await _tap(tester, find.text('Changed: MATH 161'));
+      await tester.tapAt(const Offset(190, 20));
       await tester.pumpAndSettle();
-      expect(find.text('Delete variant A?'), findsNothing);
-
-      for (final letter in ['B', 'C', 'D']) {
-        await _tap(tester, find.byTooltip('Copy variant'));
-        expect(find.text(letter), findsOneWidget);
-      }
-      expect(find.byTooltip('Copy variant'), findsNothing);
-      await tester.longPress(find.text('B'));
-      await tester.pumpAndSettle();
-      expect(find.text('Delete variant B?'), findsOneWidget);
-      await _tap(tester, find.text('Cancel'));
-      expect(plans.idsOf('826'), ['826', '826~2', '826~3', '826~4']);
-
-      await tester.longPress(find.text('B'));
-      await tester.pumpAndSettle();
-      await _tap(tester, find.text('Delete'));
-      expect(plans.idsOf('826'), ['826', '826~3', '826~4']);
-      expect(find.text('D'), findsNothing);
-      expect(find.text('C'), findsOneWidget);
-      expect(find.text('Build'), findsOneWidget);
-      await _tap(tester, find.byTooltip('Copy variant'));
-      expect(plans.idsOf('826'), ['826', '826~3', '826~4', '826~5']);
+      expect(find.text('Changed: MATH 161'), findsNothing);
+      await _tap(tester, find.text('Spring ’27 (2)'));
+      expect(find.text('Changed: MATH 161'), findsOneWidget);
+      expect(
+        plans.picksOf('826~2').single.seen!.atMs,
+        DateTime.utc(2026).millisecondsSinceEpoch,
+      );
+      await _tap(tester, find.text('Spring ’27 (3)'));
+      expect(find.text('Choose again: PHYS 161'), findsOneWidget);
     },
   );
 
-  testWidgets('only the shown variant acknowledges moved or missing sections', (
-    tester,
-  ) async {
-    final initial = rememberHours([algebraPick], term(), DateTime.utc(2026));
-    final plans = FakePlans(initial)
-      ..saved['826~2'] = initial
-      ..saved['826~3'] = [physicsPick];
-    final moved = course('MATH 161', {
-      'L': [
-        section('2L', [meet(1, 720, 770)]),
-      ],
-    });
-    await openSchedule(
-      tester,
-      stored: plans,
-      shown: timetable([
-        term([moved]),
-      ]),
-    );
-    await _tap(tester, find.text('Changed: MATH 161'));
-    await tester.tapAt(const Offset(190, 20));
-    await tester.pumpAndSettle();
-    expect(find.text('Changed: MATH 161'), findsNothing);
-    await _tap(tester, find.text('B'));
-    expect(find.text('Changed: MATH 161'), findsOneWidget);
-    expect(
-      plans.picksOf('826~2').single.seen!.atMs,
-      DateTime.utc(2026).millisecondsSinceEpoch,
-    );
-    await _tap(tester, find.text('C'));
-    expect(find.text('Choose again: PHYS 161'), findsOneWidget);
-  });
-
   for (final locale in AppLocalizations.supportedLocales) {
     testWidgets(
-      'both choices fit at 320 px and 160% with reduced motion in ${locale.languageCode}',
+      'the line works at 320 px and 160% with reduced motion in ${locale.languageCode}',
       (tester) async {
         final plans = FakePlans([physicsPick])..saved['826~2'] = [algebraPick];
         final l10n = await AppLocalizations.delegate.load(locale);
@@ -208,14 +221,16 @@ void main() {
         );
         final grid = tester.element(find.byType(WeekGrid));
         final date = tester.getTopLeft(find.byType(WeekGrid));
-        await tester.tap(find.text('B'));
+        final name = semesterText(l10n, term(), short: true);
+        await _bring(tester, find.text('$name (2)'));
+        await tester.tap(find.text('$name (2)'));
         await tester.pump();
         expect(tester.element(find.byType(WeekGrid)), same(grid));
         expect(tester.getTopLeft(find.byType(WeekGrid)), date);
         expect(find.text('MATH 161'), findsWidgets);
         await tester.pumpAndSettle();
 
-        expect(find.byTooltip(l10n.scheduleAddVariant), findsOneWidget);
+        expect(find.byTooltip(l10n.scheduleAddPlan), findsOneWidget);
         await _tap(tester, find.text(semesterText(l10n, _older, short: true)));
         expect(find.text(l10n.studyNothingYet), findsOneWidget);
         expect(tester.takeException(), isNull);
@@ -234,7 +249,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Could not load the timetable'), findsOneWidget);
     await _tap(tester, find.text('Retry'));
-    expect(find.text('Spring 2027'), findsOneWidget);
+    expect(find.text('Spring ’27'), findsOneWidget);
     expect(find.text('Nothing yet'), findsOneWidget);
   });
 }
