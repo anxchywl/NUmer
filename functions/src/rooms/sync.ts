@@ -1,7 +1,8 @@
 import * as admin from 'firebase-admin';
 import type { DocumentReference, Firestore } from 'firebase-admin/firestore';
+import * as logger from 'firebase-functions/logger';
 import { lastDayOf, Period, periods } from './calendar';
-import { ClassTerm, lostClasses, readClasses } from './classes';
+import { classSheetOf, ClassTerm, lostClasses, readClasses } from './classes';
 import { lostTooMuch, readTimetable, Term, termIdsOf } from './timetable';
 import { readFirstSheet } from './xls';
 
@@ -63,7 +64,9 @@ export async function readCampus(source: RoomSource, now: number): Promise<Campu
   const read: { madeAt: string; term: Term; classes: ClassTerm }[] = [];
   for (const id of ids) {
     await source.pause();
-    const sheet = readFirstSheet(await source.file(id));
+    const sheet = classSheetOf(readFirstSheet(await source.file(id)), (counts) => {
+      logger.info('timetable rows', { termId: id, ...counts });
+    });
     read.push({ ...readTimetable(id, sheet), classes: readClasses(id, sheet) });
   }
   const today = campusDate(now);

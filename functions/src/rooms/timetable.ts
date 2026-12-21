@@ -6,6 +6,7 @@ const dayLetters = 'MTWRFSU';
 const hallBlock = 'halls';
 const minRooms = 20;
 const minKeptShare = 0.7;
+const maxInvalidPercent = 2;
 
 // seats is 0 and lessons are empty for a room known only from the portal
 // weekday from 1 for monday, minutes of the day, first and last date
@@ -13,7 +14,16 @@ export type Lesson = [day: number, from: number, to: number, first: string, last
 export type Room = { name: string; block: string; seats: number; portal: boolean; lessons: Lesson[] };
 export type Term = { id: string; from: string; to: string; rooms: Room[] };
 export type Timetable = { madeAt: string; term: Term };
-export type Sheet = { column: Record<string, number>; rows: string[][]; madeAt: string };
+type SheetRow = { cells: string[]; lessons: Lesson[]; taken: number; seats: number };
+export type Sheet = { column: Record<string, number>; rows: SheetRow[]; madeAt: string };
+export type ReadCounts = {
+  rows: number;
+  invalidRows: number;
+  invalidTime: number;
+  invalidDays: number;
+  invalidEnrolled: number;
+  invalidCapacity: number;
+};
 
 function dateOf(cell: string): string | null {
   const [, day, month, year] = /^(\d{1,2})-([A-Z]{3})-(\d{2})$/i.exec(cell) ?? [];
@@ -24,7 +34,7 @@ function dateOf(cell: string): string | null {
 
 function minutesOf(text: string): number | null {
   const [, hour, minute, half] = /^(\d{1,2}):(\d{2}) ([AP])M$/i.exec(text.trim()) ?? [];
-  if (!half) return null;
+  if (!half || Number(hour) < 1 || Number(hour) > 12 || Number(minute) > 59) return null;
   return (Number(hour) % 12) * 60 + Number(minute) + (half.toUpperCase() === 'P' ? 12 * 60 : 0);
 }
 
@@ -42,16 +52,44 @@ function placeOf(cell: string): Pick<Room, 'name' | 'block' | 'seats'> | null {
   return { name, block: blockOf(name), seats: Number(seats) };
 }
 
-export function lessonsOf(row: string[], column: Record<string, number>): Lesson[] {
-  const cell = (name: string) => row[column[name]] ?? '';
-  const [from, to] = cell('Time').split('-').map(minutesOf);
+function hoursOf(time: string): [number, number] | null {
+  const parts = time.split('-');
+  if (parts.length !== 2) return null;
+  const [from, to] = parts.map(minutesOf);
+  return from != null && to != null && from < to ? [from, to] : null;
+}
+
+function countOf(text: string): number | null {
+  if (!text) return 0;
+  return /^\d+$/.test(text) && Number.isSafeInteger(Number(text)) ? Number(text) : null;
+}
+
+function readRow(cells: string[], column: Record<string, number>, counts: ReadCounts): SheetRow {
+  const cell = (name: string) => cells[column[name]] ?? '';
+  const time = cell('Time');
+  const days = [...cell('Days').replace(/\s/g, '')].map((letter) => dayLetters.indexOf(letter) + 1);
+  const hours = hoursOf(time);
   const first = dateOf(cell('Start date'));
   const last = dateOf(cell('End date'));
-  if (from == null || to == null || to <= from || !first || !last) return [];
-  return [...cell('Days').replace(/\s/g, '')].flatMap((letter): Lesson[] => {
-    const day = dayLetters.indexOf(letter);
-    return day < 0 ? [] : [[day + 1, from, to, first, last]];
-  });
+  const taken = countOf(cell('Enr'));
+  const seats = countOf(cell('Cap'));
+
+  // the registrar also uses this marker for a section without scheduled hours
+  const scheduled = time !== '' && time !== 'Online/Distant';
+  const badTime = scheduled && (!hours || !first || !last || first > last);
+  const badDays = days.includes(0) || (hours != null && days.length === 0);
+  counts.rows++;
+  if (badTime) counts.invalidTime++;
+  if (badDays) counts.invalidDays++;
+  if (taken == null) counts.invalidEnrolled++;
+  if (seats == null) counts.invalidCapacity++;
+  if (badTime || badDays || taken == null || seats == null) counts.invalidRows++;
+
+  const lessons = hours && first && last && !badTime && !badDays
+    ? days.map((day): Lesson => [day, hours[0], hours[1], first, last])
+    : [];
+  // unknown enrollment cannot be advertised as an empty section
+  return { cells, lessons, taken: taken ?? 0, seats: taken == null ? 0 : seats ?? 0 };
 }
 
 export function mostCommon(values: string[]): string {
@@ -64,29 +102,45 @@ function compareLessons(a: Lesson, b: Lesson): number {
   return a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || a[3].localeCompare(b[3]) || a[4].localeCompare(b[4]);
 }
 
-export function sheetOf(sheet: string[][], wanted: readonly string[]): Sheet {
+export function sheetOf(
+  sheet: string[][],
+  wanted: readonly string[],
+  report?: (counts: ReadCounts) => void,
+): Sheet {
   // the registrar mixes in spaces that do not break
   const rows = sheet.map((row) => Array.from(row, (cell) => (cell ?? '').replace(/\s+/g, ' ').trim()));
   const headerAt = rows.findIndex((row) => wanted.every((name) => row.includes(name)));
   if (headerAt < 0) throw new Error('timetable has other columns');
   const madeAt = rows.slice(0, headerAt).flat().find((cell) => /^\d{4}-\d\d-\d\d \d\d:\d\d/.test(cell));
   if (!madeAt) throw new Error('timetable has no date');
+  const column = Object.fromEntries(rows[headerAt].map((name, index) => [name, index]));
+  const counts: ReadCounts = {
+    rows: 0, invalidRows: 0, invalidTime: 0, invalidDays: 0, invalidEnrolled: 0, invalidCapacity: 0,
+  };
+  // blank lines and the registrar's footer must not dilute the error rate
+  const fields = [...wantedColumns, 'S/T', 'Enr', 'Cap'];
+  const data = rows.slice(headerAt + 1)
+    .filter((row) => fields.some((name) => row[column[name]]))
+    .map((row) => readRow(row, column, counts));
+  report?.(counts);
+  if (counts.invalidRows * 100 > counts.rows * maxInvalidPercent) {
+    throw new Error('timetable has too many invalid rows');
+  }
   return {
-    column: Object.fromEntries(wanted.map((name) => [name, rows[headerAt].indexOf(name)])),
-    rows: rows.slice(headerAt + 1),
+    column,
+    rows: data,
     // the registrar writes the time of astana
     madeAt: `${madeAt.slice(0, 16).replace(' ', 'T')}:00+05:00`,
   };
 }
 
 // course names, teachers and head counts are left behind here
-export function readTimetable(id: string, sheet: string[][]): Timetable {
-  const { column, rows, madeAt } = sheetOf(sheet, wantedColumns);
+export function readTimetable(id: string, sheet: string[][] | Sheet): Timetable {
+  const { column, rows, madeAt } = Array.isArray(sheet) ? sheetOf(sheet, wantedColumns) : sheet;
   const rooms = new Map<string, Room>();
-  for (const row of rows) {
-    const place = placeOf(row[column.Room] ?? '');
+  for (const { cells, lessons } of rows) {
+    const place = placeOf(cells[column.Room] ?? '');
     if (!place) continue;
-    const lessons = lessonsOf(row, column);
     if (lessons.length === 0) continue;
     const room = rooms.get(place.name) ?? { ...place, portal: portalRooms.has(place.name), lessons: [] };
     room.lessons.push(...lessons);

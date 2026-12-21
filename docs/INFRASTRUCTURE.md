@@ -849,9 +849,13 @@ site asks for. It writes `roomSchedule/current`: `data`, a JSON string with the 
 the hours of their classes, and `checkedAt`. From the same files it writes `classSchedule/current` in the
 same form: every course with its sections, their hours, rooms, teachers and how many seats are taken. A
 run without changes only moves `checkedAt`. Both documents are written together or not at all, a term stays
-until its exams are over, and a file older than the stored one of its term is refused. A file with other columns, with fewer than 20 rooms or with under 70 %
-of the rooms or classes stored before fails the run, and so does a file older than the stored one; the
-stored copy stays. A term that still runs is kept when the page no longer names it.
+until its exams are over, even if the page stops listing it. A file older than the stored one for its
+term, with other columns, fewer than 20 rooms or courses, or under 70% of the previous rooms, lessons,
+courses or sections fails the run.
+
+The reader logs counts by term for unreadable times, days, enrollment and capacity. A row counts once
+toward the limit even if several cells are wrong. Above 2% of data rows the run fails and both stored
+copies stay. Blank times and the registrar's `Online/Distant` marker mean no scheduled hours.
 
 The file knows classes, not bookings: those show only to a signed-in student on the portal, so the
 app never calls a room free. Nothing here signs in anywhere, and no student's password or session is

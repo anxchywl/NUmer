@@ -1,4 +1,4 @@
-import { lessonsOf, mostCommon, sheetOf } from './timetable';
+import { mostCommon, ReadCounts, Sheet, sheetOf } from './timetable';
 
 const wantedColumns = [
   'Course Abbr', 'S/T', 'Course Title', 'Start date', 'End date', 'Days', 'Time', 'Enr', 'Cap', 'Faculty', 'Room',
@@ -26,36 +26,39 @@ function meetsOf(found: Meet[]): Meet[] {
   return [...unique.values()].sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[3].localeCompare(b[3]));
 }
 
-export function readClasses(id: string, sheet: string[][]): ClassTerm {
-  const { column, rows } = sheetOf(sheet, wantedColumns);
-  const cell = (row: string[], name: (typeof wantedColumns)[number]) => row[column[name]] ?? '';
-  const dated = rows.flatMap((row) => lessonsOf(row, column));
+export function classSheetOf(sheet: string[][], report?: (counts: ReadCounts) => void): Sheet {
+  return sheetOf(sheet, wantedColumns, report);
+}
+
+export function readClasses(id: string, sheet: string[][] | Sheet): ClassTerm {
+  const { column, rows } = Array.isArray(sheet) ? classSheetOf(sheet) : sheet;
+  const dated = rows.flatMap((row) => row.lessons);
   if (dated.length === 0) throw new Error('timetable has no classes');
   const from = mostCommon(dated.map((lesson) => lesson[3]));
   const to = mostCommon(dated.map((lesson) => lesson[4]));
 
   const courses = new Map<string, { title: string; groups: Map<string, Map<string, Section>> }>();
-  for (const row of rows) {
-    const code = cell(row, 'Course Abbr');
-    const section = cell(row, 'S/T');
+  for (const { cells, lessons, taken, seats } of rows) {
+    const cell = (name: (typeof wantedColumns)[number]) => cells[column[name]] ?? '';
+    const code = cell('Course Abbr');
+    const section = cell('S/T');
     const kind = /^\d+(\D.*)$/.exec(section)?.[1];
     if (!code || !kind) continue;
-    const course = courses.get(code) ?? { title: cell(row, 'Course Title'), groups: new Map() };
+    const course = courses.get(code) ?? { title: cell('Course Title'), groups: new Map() };
     courses.set(code, course);
     const group = course.groups.get(kind) ?? new Map<string, Section>();
     course.groups.set(kind, group);
-    const room = roomOf(cell(row, 'Room'));
-    const meets = lessonsOf(row, column).map(([day, start, end, first, last]): Meet =>
+    const room = roomOf(cell('Room'));
+    const meets = lessons.map(([day, start, end, first, last]): Meet =>
       first === from && last === to ? [day, start, end, room] : [day, start, end, room, first, last],
     );
     const known = group.get(section);
-    const teachers = cell(row, 'Faculty');
+    const teachers = cell('Faculty');
     if (known) {
       known[1].push(...meets);
       if (!known[2].includes(teachers)) known[2] = [known[2], teachers].filter(Boolean).join(', ');
     } else {
-      const count = (name: 'Enr' | 'Cap') => Number(cell(row, name)) || 0;
-      group.set(section, [section, meets, teachers, count('Enr'), count('Cap')]);
+      group.set(section, [section, meets, teachers, taken, seats]);
     }
   }
   if (courses.size < minCourses) throw new Error(`timetable has only ${courses.size} courses`);
