@@ -1730,6 +1730,7 @@
   "courseSearch": "Курс или преподаватель",
   "courseSearchNothing": "Ничего не найдено",
   "courseRemove": "Убрать курс",
+  "courseRequirementsUnknown": "Требования к курсу неизвестны",
   "courseBefore": "До него",
   "courseTogether": "Вместе с ним",
   "courseAnyOf": "Один из них",

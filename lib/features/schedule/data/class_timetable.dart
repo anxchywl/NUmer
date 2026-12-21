@@ -88,7 +88,7 @@ class ClassSection {
   int get seatsLeft => seats > taken ? seats - taken : 0;
 
   // the registrar leaves some sections without numbers
-  bool get hasSeats => seats > 0 || taken > 0;
+  bool get hasSeats => seats > 0;
 
   bool get isFull => hasSeats && seatsLeft == 0;
 }
@@ -264,10 +264,10 @@ class ClassTimetable {
   }
 }
 
-String _plain(String text) => text
-    .toLowerCase()
-    .replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), ' ')
-    .trim();
+final _separators = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
+
+String _plain(String text) =>
+    text.toLowerCase().replaceAll(_separators, ' ').trim();
 
 // dates are utc midnights, so a day is always 24 hours
 DateTime _date(Object? text) => DateTime.parse('${text as String}T00:00:00Z');

@@ -8,12 +8,20 @@ class NumerSheetScroll extends StatefulWidget {
     super.key,
     this.controller,
     this.padding,
-    required this.child,
-  });
+    required Widget this.child,
+  }) : slivers = null;
+
+  const NumerSheetScroll.slivers({
+    super.key,
+    this.controller,
+    required List<Widget> this.slivers,
+  }) : child = null,
+       padding = null;
 
   final ScrollController? controller;
   final EdgeInsetsGeometry? padding;
-  final Widget child;
+  final Widget? child;
+  final List<Widget>? slivers;
 
   @override
   State<NumerSheetScroll> createState() => _NumerSheetScrollState();
@@ -36,13 +44,21 @@ class _NumerSheetScrollState extends State<NumerSheetScroll> {
   @override
   Widget build(BuildContext context) => NotificationListener(
     onNotification: _follow,
-    child: SingleChildScrollView(
-      primary: false,
-      controller: widget.controller,
-      padding: widget.padding,
-      // on android too, or there is nothing to pull
-      physics: const BouncingScrollPhysics(),
-      child: widget.child,
-    ),
+    child: widget.slivers != null
+        ? CustomScrollView(
+            primary: false,
+            controller: widget.controller,
+            physics: const BouncingScrollPhysics(),
+            shrinkWrap: true,
+            slivers: widget.slivers!,
+          )
+        : SingleChildScrollView(
+            primary: false,
+            controller: widget.controller,
+            padding: widget.padding,
+            // on android too, or there is nothing to pull
+            physics: const BouncingScrollPhysics(),
+            child: widget.child,
+          ),
   );
 }

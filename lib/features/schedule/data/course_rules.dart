@@ -52,7 +52,7 @@ class CourseRulebook {
     final term = _terms[termId] as Map<String, dynamic>?;
     if (term == null) return null;
     for (final name in [code, ...code.split('/')]) {
-      final found = term[name];
+      final found = term[name.trim()];
       if (found != null) return CourseRules.fromJson(found as List);
     }
     return null;

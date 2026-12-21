@@ -367,7 +367,8 @@ Shown when switched on for you. It has nothing to do with the courses in Study.
 - When the time or the room of a chosen class changed, a line names the course. A tap shows what it was and
   what it is now, and then the line goes. It is told in Schedule, there is no notification.
 - When the timetable is over three days old, the screen says its day. A section without numbers
-  shows no seats.
+  or with zero capacity shows no seat count. If the requirements list has no entry for a course,
+  the course says its requirements are unknown.
 - NUmer registers nobody: that happens on the registrar's site.
 
 ## Settings

@@ -3192,6 +3192,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get courseRemove => 'Курсты алып тастау';
 
   @override
+  String get courseRequirementsUnknown => 'Курс талаптары белгісіз';
+
+  @override
   String get courseBefore => 'Алдымен';
 
   @override

@@ -29,10 +29,16 @@ class CourseFacts extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (hasSeats)
-          for (final part in course.parts)
-            if (part.sections.any((one) => one.hasSeats))
-              _seats(context, l10n, part),
-        if (rules != null) ...[
+          for (final part in course.parts) _seats(l10n, part),
+        if (rules == null)
+          Padding(
+            padding: const EdgeInsets.only(top: NumerSpace.lg),
+            child: Text(
+              l10n.courseRequirementsUnknown,
+              style: context.text.label,
+            ),
+          )
+        else ...[
           _needs(context, l10n, l10n.courseBefore, rules.before),
           _needs(context, l10n, l10n.courseTogether, rules.together),
           // after any of them the course is closed, so no choice is named
@@ -49,8 +55,12 @@ class CourseFacts extends StatelessWidget {
     );
   }
 
-  Widget _seats(BuildContext context, AppLocalizations l10n, ClassPart part) {
+  Widget _seats(AppLocalizations l10n, ClassPart part) {
     final left = part.sections.fold(0, (sum, one) => sum + one.seatsLeft);
+    if (part.sections.isEmpty ||
+        left == 0 && part.sections.any((one) => !one.hasSeats)) {
+      return const SizedBox.shrink();
+    }
     return FactRow(
       kindText(l10n, part.kind),
       end: left == 0 ? l10n.classFull : l10n.classSeatsLeft(left),

@@ -3245,6 +3245,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courseRemove => 'Remove the course';
 
   @override
+  String get courseRequirementsUnknown => 'Course requirements are unknown';
+
+  @override
   String get courseBefore => 'Before it';
 
   @override

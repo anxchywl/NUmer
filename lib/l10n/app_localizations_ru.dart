@@ -3296,6 +3296,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get courseRemove => 'Убрать курс';
 
   @override
+  String get courseRequirementsUnknown => 'Требования к курсу неизвестны';
+
+  @override
   String get courseBefore => 'До него';
 
   @override

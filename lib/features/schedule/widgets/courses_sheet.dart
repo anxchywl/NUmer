@@ -9,9 +9,6 @@ import '../data/course_rules.dart';
 import 'class_colors.dart';
 import 'course_facts.dart';
 
-// more than the largest subject has
-const _maxFound = 100;
-
 Future<void> showCoursesSheet(
   BuildContext context, {
   required WeekBuilder builder,
@@ -34,11 +31,13 @@ class CoursesSheet extends StatefulWidget {
 
 class _CoursesSheetState extends State<CoursesSheet> {
   final _field = TextEditingController();
+  final _scroll = ScrollController();
   final _focus = NumerSheetFocusMode();
   ClassCourse? _open;
 
   @override
   void dispose() {
+    _scroll.dispose();
     _field.dispose();
     _focus.dispose();
     super.dispose();
@@ -67,90 +66,128 @@ class _CoursesSheetState extends State<CoursesSheet> {
     return NumerSheetStepsScope(
       onBack: open == null ? null : () => _show(null),
       child: NumerStepMorph(
-        child: NumerSheetFrame(
-          key: ValueKey(open?.code),
-          child: open == null ? _list(context) : _course(context, open),
-        ),
+        child: open == null
+            ? _list(context)
+            : NumerSheetFrame(
+                key: ValueKey(open.code),
+                child: _course(context, open),
+              ),
       ),
     );
   }
 
   Widget _list(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return NumerFocusForm(
-      focus: _focus,
-      doneLabel: l10n.focusDone,
-      bar: Padding(
-        padding: const EdgeInsets.only(bottom: NumerSpace.md),
-        child: NumerSheetBar(title: l10n.courseList, hasBack: false),
-      ),
-      builder: (context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            controller: _field,
-            focusNode: _focus.nodeFor('search'),
-            autocorrect: false,
-            style: context.text.heading.copyWith(fontWeight: FontWeight.w400),
-            textInputAction: TextInputAction.search,
-            onEditingComplete: _focus.release,
-            decoration: numerFieldDecoration(
-              context,
-              hint: l10n.courseSearch,
-              icon: Icons.search,
-              isOnSheet: true,
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    _focus.setKeyboardVisible(keyboard > 0);
+    return Padding(
+      padding: EdgeInsets.only(bottom: keyboard),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            NumerSpace.lg,
+            0,
+            NumerSpace.lg,
+            NumerSpace.lg,
+          ),
+          child: ListenableBuilder(
+            listenable: _focus,
+            builder: (context, _) => NumerSheetScroll.slivers(
+              controller: _scroll,
+              slivers: [
+                SliverToBoxAdapter(child: _search(context, l10n)),
+                ListenableBuilder(
+                  listenable: Listenable.merge([_field, widget.builder]),
+                  builder: (context, _) => _found(context, l10n),
+                ),
+                SliverToBoxAdapter(
+                  child: NumerFocusActions(
+                    isTyping: _focus.isTyping,
+                    doneLabel: l10n.focusDone,
+                    onDone: _focus.release,
+                    actions: const SizedBox.shrink(),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: NumerSpace.sm),
-          // answers while typing, without them there is nothing to type for
-          ListenableBuilder(
-            listenable: Listenable.merge([_field, widget.builder]),
-            builder: (context, _) => _found(context, l10n),
-          ),
-        ],
+        ),
       ),
     );
   }
+
+  Widget _search(BuildContext context, AppLocalizations l10n) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      NumerFocusFold(
+        hidden: _focus.hidesChrome,
+        animateSize: false,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: NumerSpace.md),
+          child: NumerSheetBar(title: l10n.courseList, hasBack: false),
+        ),
+      ),
+      TextField(
+        controller: _field,
+        focusNode: _focus.nodeFor('search'),
+        autocorrect: false,
+        style: context.text.heading.copyWith(fontWeight: FontWeight.w400),
+        textInputAction: TextInputAction.search,
+        onEditingComplete: _focus.release,
+        onChanged: (_) => _scroll.jumpTo(0),
+        decoration: numerFieldDecoration(
+          context,
+          hint: l10n.courseSearch,
+          icon: Icons.search,
+          isOnSheet: true,
+        ),
+      ),
+      const SizedBox(height: NumerSpace.sm),
+    ],
+  );
 
   Widget _found(BuildContext context, AppLocalizations l10n) {
     final hasQuery = _field.text.trim().isNotEmpty;
+    final chosen = widget.builder.courses;
     final courses = hasQuery
         ? widget.builder.term.search(_field.text)
-        : [for (final built in widget.builder.courses) built.course];
+        : [for (final built in chosen) built.course];
     if (courses.isEmpty && hasQuery) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: NumerSpace.xxl),
-        child: Text(
-          l10n.courseSearchNothing,
-          textAlign: TextAlign.center,
-          style: context.text.heading,
+      return SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: NumerSpace.xxl),
+          child: Text(
+            l10n.courseSearchNothing,
+            textAlign: TextAlign.center,
+            style: context.text.heading,
+          ),
         ),
       );
     }
-    return Column(
-      children: [
-        for (final course in courses.take(_maxFound))
-          _CourseRow(
-            key: ValueKey(course.code),
-            course: course,
-            color: _colorOf(course),
-            onTap: () => _show(course),
-          ),
-        if (!hasQuery)
-          for (final code in widget.builder.gone)
-            _GoneRow(
-              key: ValueKey(code),
-              code: code,
-              onRemove: () => widget.builder.remove(code),
-            ),
-      ],
+    final gone = hasQuery ? const <String>[] : widget.builder.gone;
+    final colors = {for (final built in chosen) built.course.code: built.color};
+    return SliverList.builder(
+      itemCount: courses.length + gone.length,
+      itemBuilder: (context, index) {
+        if (index >= courses.length) {
+          final code = gone[index - courses.length];
+          return _GoneRow(
+            key: ValueKey(code),
+            code: code,
+            onRemove: () => widget.builder.remove(code),
+          );
+        }
+        final course = courses[index];
+        return _CourseRow(
+          key: ValueKey(course.code),
+          course: course,
+          color: colors[course.code],
+          onTap: () => _show(course),
+        );
+      },
     );
   }
-
-  int? _colorOf(ClassCourse course) => widget.builder.courses
-      .where((built) => built.course.code == course.code)
-      .firstOrNull
-      ?.color;
 
   Widget _course(BuildContext context, ClassCourse course) {
     final l10n = AppLocalizations.of(context)!;

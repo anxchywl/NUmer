@@ -148,9 +148,10 @@ void main() {
     expect(builder.hasWeek, isTrue);
   });
 
-  test('a section without numbers is not full', () {
+  test('a section without a known capacity is not full', () {
     final some = section('1L', const [], seats: 0);
     expect(some.isFull, isFalse);
-    expect(section('1L', const [], seats: 0, taken: 1).isFull, isTrue);
+    expect(section('1L', const [], seats: 0, taken: 1).isFull, isFalse);
+    expect(section('1L', const [], seats: 1, taken: 1).isFull, isTrue);
   });
 }

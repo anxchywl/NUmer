@@ -5542,6 +5542,12 @@ abstract class AppLocalizations {
   /// **'Remove the course'**
   String get courseRemove;
 
+  /// No description provided for @courseRequirementsUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Course requirements are unknown'**
+  String get courseRequirementsUnknown;
+
   /// No description provided for @courseBefore.
   ///
   /// In en, this message translates to:

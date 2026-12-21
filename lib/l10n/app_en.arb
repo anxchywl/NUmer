@@ -1983,6 +1983,7 @@
   "courseSearch": "Course or teacher",
   "courseSearchNothing": "Nothing found",
   "courseRemove": "Remove the course",
+  "courseRequirementsUnknown": "Course requirements are unknown",
   "courseBefore": "Before it",
   "courseTogether": "Together with it",
   "courseAnyOf": "One of these",

@@ -1792,6 +1792,7 @@
   "courseSearch": "Курс немесе оқытушы",
   "courseSearchNothing": "Ештеңе табылмады",
   "courseRemove": "Курсты алып тастау",
+  "courseRequirementsUnknown": "Курс талаптары белгісіз",
   "courseBefore": "Алдымен",
   "courseTogether": "Онымен бірге",
   "courseAnyOf": "Біреуі",
