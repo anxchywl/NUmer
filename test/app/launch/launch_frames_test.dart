@@ -14,7 +14,7 @@ import 'package:numer_app/shared/launch/entrance_reveal.dart';
 
 const _size = Size(390, 844);
 const _accent = Color(0xff2f46ff);
-const _frames = [0, 200, 400, 600, 850, 1100, 1400];
+const _frames = [0, 200, 400, 600, 850, 950, 1025, 1100, 1175, 1250, 1400];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

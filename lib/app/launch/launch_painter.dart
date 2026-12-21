@@ -49,12 +49,11 @@ class LaunchPainter extends CustomPainter {
         85 +
         (half - 47) * rise * rise * rise -
         172 * smooth(0.15, 0.575, t) -
-        (half - 44) * smooth(0.48, 0.745, t) +
-        drain * (size.height + 104);
-    final amplitude = 25 * sin(pi * min(1.0, t / 0.66)) + 34 * sin(pi * drain);
+        (half - 44) * smooth(0.48, 0.745, t);
+    final amplitude = 25 * sin(pi * min(1.0, t / 0.66));
     final phase = t * 6 + exit * 8;
-    final full = level + amplitude <= -half;
-    if (!full && controller.veil > 0 && exit == 0) {
+    final full = exit == 0 && level + amplitude <= -half;
+    if (!full && exit == 0 && controller.veil > 0) {
       if (_bounds?.width != size.width || _bounds?.height != size.height) {
         _bounds = Offset.zero & size;
       }
@@ -68,7 +67,14 @@ class LaunchPainter extends CustomPainter {
     if (full) {
       canvas.drawPaint(_paint);
     } else {
-      _surface(size.width * 0.5, half, level, amplitude, phase);
+      if (exit > 0) {
+        // the water leaves upwards, so what is left hangs from the top
+        final foot = half + 52 - drain * (size.height + 104);
+        final swell = 34 * sin(pi * drain);
+        _surface(size.width * 0.5, -half, foot, swell, phase);
+      } else {
+        _surface(size.width * 0.5, half, level, amplitude, phase);
+      }
       canvas.drawPath(_wave, _paint);
     }
     if (level < 110 && exit < 0.28 && (t >= 0.62 || level - amplitude < 76)) {
@@ -82,7 +88,7 @@ class LaunchPainter extends CustomPainter {
       } else {
         final breath = controller.breath;
         canvas.scale(1 + 0.024 * breath);
-        canvas.translate(0, 150 * drain - 3 * breath);
+        canvas.translate(0, -150 * drain - 3 * breath);
         canvas.scale(
           markScale * (1 + 0.18 * drain),
           markScale * (1 - 0.55 * drain),
@@ -99,17 +105,18 @@ class LaunchPainter extends CustomPainter {
 
   void _surface(
     double width,
-    double height,
+    double edge,
     double level,
     double a,
     double phase,
   ) {
+    final beyond = edge + 8 * edge.sign;
     _wave.reset();
-    _wave.moveTo(-width - 8, height + 8);
+    _wave.moveTo(-width - 8, beyond);
     for (double x = -width - 8; x < width + 16; x += 8) {
       _wave.lineTo(x, level + a * sin(x * 0.016 + phase));
     }
-    _wave.lineTo(width + 8, height + 8);
+    _wave.lineTo(width + 8, beyond);
     _wave.close();
   }
 

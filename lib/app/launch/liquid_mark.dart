@@ -165,7 +165,7 @@ class LiquidMark {
     }
     canvas.drawPath(_outline, paint);
     final y = 0.17 - 0.62 * smooth(0.35, 0.71, t);
-    canvas.translate(0.4, y + (45 * drain - 6 * breath) / markScale);
+    canvas.translate(0.4, y + (-45 * drain - 6 * breath) / markScale);
     canvas.drawCircle(Offset.zero, _radius, paint);
   }
 }
