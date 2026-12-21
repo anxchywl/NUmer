@@ -32,10 +32,12 @@ class AppShell extends StatefulWidget {
     super.key,
     this.registry = moduleRegistry,
     this.openCourse = openCourseSheet,
+    this.openedDay,
   });
 
   final List<ModuleDescriptor> registry;
   final void Function(BuildContext context, Course course) openCourse;
+  final DateTime? openedDay;
 
   @override
   State<AppShell> createState() => _ShellState();
@@ -269,6 +271,7 @@ class _ShellState extends State<AppShell>
       ],
       child: StreakOpening(
         flight: streakFlight,
+        day: widget.openedDay,
         uid: context.select<AuthController, String?>(
           (auth) => auth.currentUser?.uid,
         ),

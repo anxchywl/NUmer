@@ -19,18 +19,11 @@ double _part(double at, double from, double time) =>
 
 // what one opening shows and when, in seconds
 class StreakStory {
-  StreakStory({
-    required this.count,
-    required int? before,
-    required this.hasToday,
-    required this.isCovered,
-  }) : before = before != null && before <= count ? before : count - 1;
+  const StreakStory({required this.count, required this.isCovered});
 
   final int count;
 
-  // the number it turns over from, the last one that was shown
-  final int before;
-  final bool hasToday;
+  int get before => count - 1;
 
   // the launch picture still fades above it
   final bool isCovered;
@@ -65,9 +58,8 @@ class StreakStory {
         (level - usual) * Curves.easeOutCubic.transform(_part(at, grows, 0.7));
   }
 
-  double turned(double at) => before == count
-      ? 1
-      : Curves.easeInOutCubic.transform(_part(at, _start + 0.35, 0.5));
+  double turned(double at) =>
+      Curves.easeInOutCubic.transform(_part(at, _start + 0.35, 0.5));
 
   double flown(double at) =>
       Curves.easeInOutCubic.transform(_part(at, leaves, _flies));
@@ -159,8 +151,7 @@ class StreakScene extends StatelessWidget {
       FadeTransition(opacity: AlwaysStoppedAnimation(shown), child: child);
 
   Widget _figure(BuildContext context, double flown, double light) {
-    // it takes the state of the day on its way down
-    final filled = story.filled(at) * (story.hasToday ? 1.0 : 1 - flown);
+    final filled = story.filled(at);
     final shown = story.shown(at).clamp(0.0, 1.0) * light;
     return StreakFigure(
       size: streakAvatarBase,

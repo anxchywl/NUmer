@@ -73,6 +73,9 @@ Future<void> _forgetDeviceChoices(String uid) async {
     'gpa_target_v1_$uid',
     'gpa_semester_v1_$uid',
     'course_half_v1_$uid',
+    'streak_opening_day_v1_$uid',
+    'streak_opening_count_v1_$uid',
+    'streak_opening_days_v2_$uid',
   ]) {
     await prefs.remove(key);
   }

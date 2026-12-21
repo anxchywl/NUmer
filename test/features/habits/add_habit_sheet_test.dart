@@ -63,9 +63,6 @@ class _FakeAppState extends ChangeNotifier implements AppState {
   int get streakCount => 0;
 
   @override
-  bool get hasStudyToday => false;
-
-  @override
   WeekStart get weekStart => WeekStart.monday;
 
   @override

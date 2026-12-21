@@ -24,9 +24,7 @@ class _HomeDateState extends State<HomeDate> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).toString();
-    final (count, hasToday) = context.select<AppState, (int, bool)>(
-      (state) => (state.streakCount, state.hasStudyToday),
-    );
+    final count = context.select<AppState, int>((state) => state.streakCount);
     if (count > 0) _count = count;
     final date = DateFormat.MMMMd(locale).format(widget.today);
     final weekday = toBeginningOfSentenceCase(
@@ -34,16 +32,11 @@ class _HomeDateState extends State<HomeDate> {
       locale,
     );
     final streak = '$_count ${l10n.homeDayStreak(_count)}';
-    final studied = hasToday ? l10n.homeStudiedToday : l10n.homeNotStudiedToday;
     return Semantics(
       container: true,
       header: true,
       excludeSemantics: true,
-      label: [
-        weekday,
-        date,
-        if (count > 0) ...[streak, studied],
-      ].join(', '),
+      label: [weekday, date, if (count > 0) streak].join(', '),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,

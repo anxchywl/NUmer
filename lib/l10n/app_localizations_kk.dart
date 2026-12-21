@@ -1953,12 +1953,6 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String get homeStudiedToday => 'Бүгін оқыдыңыз';
-
-  @override
-  String get homeNotStudiedToday => 'Бүгін әлі жоқ';
-
-  @override
   String get homeEdit => 'Бастыны өзгерту';
 
   @override

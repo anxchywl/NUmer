@@ -1990,12 +1990,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeStudiedToday => 'Studied today';
-
-  @override
-  String get homeNotStudiedToday => 'Not yet today';
-
-  @override
   String get homeEdit => 'Edit Home';
 
   @override

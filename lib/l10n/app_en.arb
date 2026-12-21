@@ -1098,8 +1098,6 @@
       }
     }
   },
-  "homeStudiedToday": "Studied today",
-  "homeNotStudiedToday": "Not yet today",
   "homeEdit": "Edit Home",
   "homeAddWidget": "Add widget",
   "homeNoWidgets": "No widgets on Home.",

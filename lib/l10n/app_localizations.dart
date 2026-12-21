@@ -3526,18 +3526,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{day streak} other{day streak}}'**
   String homeDayStreak(int count);
 
-  /// No description provided for @homeStudiedToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Studied today'**
-  String get homeStudiedToday;
-
-  /// No description provided for @homeNotStudiedToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Not yet today'**
-  String get homeNotStudiedToday;
-
   /// No description provided for @homeEdit.
   ///
   /// In en, this message translates to:

@@ -26,7 +26,6 @@ class Storage {
   static const _metaLocale = 'locale_v1';
   static const _metaLastExportMonth = 'last_export_month_v1';
   static const _metaBootstrapVersion = LocalDatabase.bootstrapMetaKey;
-  static const _metaStreakSnapshot = LocalDatabase.streakMetaKey;
   static const _metaAccentColor = 'accent_color_v1';
   static const _metaUserColorPresets = 'user_color_presets_v1';
   static const _metaThemeMode = 'theme_mode_v2';
@@ -491,26 +490,6 @@ class Storage {
   ) async {
     _ensureUser();
     await _db.putMeta(_metaDailyState, {'dateKey': dateKey, 'map': map});
-  }
-
-  static Map<String, dynamic>? getStreakSnapshot() {
-    _ensureUser();
-    final raw = _db.getMeta(_metaStreakSnapshot);
-    if (raw is Map) {
-      final count = (raw['count'] as num?)?.toInt();
-      if (count == null) return null;
-      final hasToday = raw['hasToday'] == true;
-      return {'count': count, 'hasToday': hasToday};
-    }
-    return null;
-  }
-
-  static Future<void> saveStreakSnapshot(int count, bool hasStudyToday) async {
-    _ensureUser();
-    await _db.putMeta(_metaStreakSnapshot, {
-      'count': count,
-      'hasToday': hasStudyToday,
-    });
   }
 
   static Future<Map<String, dynamic>?> getActiveSession() async {

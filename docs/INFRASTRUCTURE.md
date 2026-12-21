@@ -379,6 +379,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `users/{userId}/aiLogs` | owner | course analysis logs |
 | `users/{userId}/stats` | owner | statistics |
 | `users/{userId}/meta` | owner | metadata |
+| `users/{userId}/meta/openedDays-YYYY` | owner | app opening dates as `yyyymmdd` integers in `days`, one document per year |
 | `users/{userId}/fcmTokens` | owner | push tokens; the document id and its `token` field are the token, which stays only under the user who wrote it last, and sign-out deletes it |
 | `users/{userId}/groupMemberships` | owner reads and creates; owner updates, the group creator only `role` of a member; the owner deletes, and whoever may remove the member from the group | the user's groups |
 | `users/{userId}/nudgeCooldowns` | owner | nudge cooldowns |

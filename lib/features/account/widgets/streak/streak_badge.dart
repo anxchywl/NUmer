@@ -105,7 +105,6 @@ class _BadgePainter extends CustomPainter {
 
   double _has(int piece) => (level - piece + 1).clamp(0.0, 1.0);
 
-  // everything is pale until today has study
   Color _lit(Color color) => Color.lerp(colors.track, color, filled)!;
 
   @override

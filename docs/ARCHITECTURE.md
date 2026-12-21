@@ -106,6 +106,14 @@ it is opened. The contract is in [AGENTS.md](../AGENTS.md#modules), the tokens i
 The app stores study data **in Hive first**. Local entities are marked `dirty` on change and
 `SyncService` pushes them to Firestore when online. A local change only pushes.
 
+The daily streak is computed from the union of saved session days and app opening days. The
+signed-in shell records the local calendar date in the account's Hive metadata when it comes to
+the foreground or the date changes while it is in front. An opening day stays pending until the
+sync service acknowledges the write. Pulls add dates to the same set, and concurrent pushes
+merge on the server. Openings keep the date seen at the time, so traveling or correcting the
+clock never rewrites them. The count walks back from the current date and ignores later dates.
+See [Firestore data model](INFRASTRUCTURE.md#data-model).
+
 ### When it pulls
 
 Remote changes since the last sync timestamp are pulled on launch, on first bootstrap, on a manual

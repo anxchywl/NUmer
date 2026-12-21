@@ -1029,8 +1029,6 @@
       }
     }
   },
-  "homeStudiedToday": "Сегодня учились",
-  "homeNotStudiedToday": "Сегодня ещё нет",
   "homeEdit": "Изменить главную",
   "homeAddWidget": "Добавить виджет",
   "homeNoWidgets": "На главной нет виджетов.",

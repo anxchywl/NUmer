@@ -2025,12 +2025,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get homeStudiedToday => 'Сегодня учились';
-
-  @override
-  String get homeNotStudiedToday => 'Сегодня ещё нет';
-
-  @override
   String get homeEdit => 'Изменить главную';
 
   @override

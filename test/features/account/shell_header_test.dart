@@ -15,9 +15,6 @@ class _FakeState extends ChangeNotifier implements AppState {
   int get streakCount => 0;
 
   @override
-  bool get hasStudyToday => false;
-
-  @override
   String? get profileName => 'Aru';
 
   @override

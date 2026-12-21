@@ -1091,8 +1091,6 @@
       }
     }
   },
-  "homeStudiedToday": "Бүгін оқыдыңыз",
-  "homeNotStudiedToday": "Бүгін әлі жоқ",
   "homeEdit": "Бастыны өзгерту",
   "homeAddWidget": "Виджет қосу",
   "homeNoWidgets": "Бастыда виджет жоқ.",

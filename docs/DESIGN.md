@@ -344,7 +344,7 @@ Streak header (`lib/features/home/header/`):
 - In the place of the header of the other tabs: the date in `pageTitle`, below it the weekday in
   `label` and the streak in words in `labelStrong` and the accent. The avatar on the right has the
   streak's ring, stars and badge ([5.12](#512-streak)). A screen reader hears the date and the
-  streak as one heading, with whether today had study.
+  streak as one heading.
 - Without a streak only the date and the weekday are there. A streak that starts or ends fades.
 - It leaves with the page like the header of the other tabs.
 - While editing, a plus button and "Done" take the place of the streak and the avatar and stay on screen.
@@ -885,8 +885,7 @@ Characters (`lib/features/account/monster/`):
 header of every tab and in Settings: a thin ring, stars that fly and twinkle, and the count on a
 badge (`StreakBadge`) at the ring's foot. Without a streak it is the plain avatar.
 
-- The ring fills and the badge takes the accent once today has study; until then the stars are
-  paler.
+- The streak uses the filled ring and the accent badge.
 - Each level adds a piece to the stars and one to the badge and keeps the ones before:
 
 | From day | Stars | Badge |
@@ -902,7 +901,7 @@ badge (`StreakBadge`) at the ring's foot. Without a streak it is the plain avata
 | 365 | the first star turns to gold | all of it gold |
 
 - The first start of a day, or a new day in an open app, plays the streak over the page: the
-  user's avatar in large, the ring fills and the number turns from the last one shown to today's,
+  user's avatar in large, the ring fills and the number turns from yesterday's count to today's,
   then all of it flies to its place in the header. It takes
   about 2.2 s, and 2.9 s with sparks on a new level. A tap sends it on its way at once.
 - It does not play without a streak, on the first run, with reduce motion or with "Avatar

@@ -13,6 +13,7 @@ import 'package:numer_app/core/data/entities/entities.dart';
 import 'package:numer_app/core/data/sync/class_plan_sync.dart';
 import 'package:numer_app/core/data/sync/habit_push.dart';
 import 'package:numer_app/core/data/sync/habit_sync.dart';
+import 'package:numer_app/core/data/sync/opened_days_sync.dart';
 import 'package:numer_app/core/data/storage/local_database.dart';
 import 'package:numer_app/core/data/sync/pull_collection.dart';
 import 'package:numer_app/core/data/sync/session_sync.dart';
@@ -371,27 +372,28 @@ class SyncService extends ChangeNotifier {
       }
 
       if (stale()) return;
+      final user = _firestore.collection('users').doc(uid);
       final dirtyCourses = _db.dirtyCourses();
-      await pushChunk(dirtyCourses, _setter(uid, 'courses', courseToRemote));
+      await pushChunk(dirtyCourses, user.setter('courses', courseToRemote));
 
       final dirtySessions = _db.dirtySessions();
-      await pushChunk(dirtySessions, _setter(uid, 'sessions', sessionToRemote));
+      await pushChunk(dirtySessions, user.setter('sessions', sessionToRemote));
 
       // a server delete would leave other devices with the goal, so it stays as deleted
       final dirtyGoals = _db.dirtyGoals();
-      await pushChunk(dirtyGoals, _setter(uid, 'goals', goalToRemote));
+      await pushChunk(dirtyGoals, user.setter('goals', goalToRemote));
 
       final dirtyGrades = _db.dirtyCourseGrades();
       await pushChunk(
         dirtyGrades,
-        _setter(uid, 'courseGrades', courseGradeToRemote),
+        user.setter('courseGrades', courseGradeToRemote),
       );
 
       final semesters = _db.dirtySemesters();
-      await pushChunk(semesters, _setter(uid, 'semesters', semesterToRemote));
+      await pushChunk(semesters, user.setter('semesters', semesterToRemote));
 
       final plans = _db.dirtyClassPlans();
-      await pushChunk(plans, _setter(uid, 'classPlans', classPlanToRemote));
+      await pushChunk(plans, user.setter('classPlans', classPlanToRemote));
 
       if (stale()) return;
       await Future.wait([
@@ -408,6 +410,13 @@ class SyncService extends ChangeNotifier {
       if (stale()) return;
 
       await pushHabits(_firestore, _db, uid, pushChunk, isStale: stale);
+      await pushOpenedDays(
+        _firestore,
+        _db,
+        uid,
+        unacked: _unacked,
+        isStale: stale,
+      );
       if (stale()) return;
 
       for (final key in [_habitHistoryStateKey, _coursesStateKey]) {
@@ -436,21 +445,6 @@ class SyncService extends ChangeNotifier {
     }
   }
 
-  Future<void> Function(WriteBatch batch, T item) _setter<T extends SyncEntity>(
-    String uid,
-    String collection,
-    Map<String, dynamic> Function(T item) toRemote,
-  ) =>
-      (batch, item) async => batch.set(
-        _firestore
-            .collection('users')
-            .doc(uid)
-            .collection(collection)
-            .doc(item.id),
-        toRemote(item),
-        SetOptions(merge: true),
-      );
-
   // signed out, every write is refused, which says nothing about the record
   bool get _mayPark => _isSignedIn();
 
@@ -467,6 +461,12 @@ class SyncService extends ChangeNotifier {
     if (uid == null) return 0;
     final generation = _generation;
     var readCount = await _pullUser(generation, full: full);
+    readCount += await pullOpenedDays(
+      _firestore,
+      _db,
+      uid,
+      ensureCurrent: () => _ensureCurrent(generation),
+    );
     // whatever is named comes first: courses and semesters, then grades, sessions and goals
     final pulls = [
       ('courses', _coursesStateKey, 250, applyRemoteCourse),

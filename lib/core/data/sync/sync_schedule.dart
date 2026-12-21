@@ -11,7 +11,8 @@ class SyncSchedule {
     required bool force,
   }) {
     if (force || lastPullMs == null) return true;
-    return nowMs - lastPullMs >= minPullInterval.inMilliseconds;
+    return nowMs < lastPullMs ||
+        nowMs - lastPullMs >= minPullInterval.inMilliseconds;
   }
 }
 

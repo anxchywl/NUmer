@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:hive_flutter/hive_flutter.dart';
 
+import 'package:numer_app/core/data/calendar_days.dart';
 import 'package:numer_app/core/data/entities/class_plan_entity.dart';
 import 'package:numer_app/core/data/entities/entities.dart';
 import 'package:numer_app/core/data/entities/grade_entities.dart';
@@ -11,6 +12,7 @@ import 'package:numer_app/core/data/sync/habit_remote.dart';
 part 'local_database_class_plans.dart';
 part 'local_database_grades.dart';
 part 'local_database_habits.dart';
+part 'local_database_opened_days.dart';
 
 // singleton wrapper over the hive boxes, registers adapters and exposes crud helpers
 class LocalDatabase {
@@ -18,7 +20,6 @@ class LocalDatabase {
 
   static final LocalDatabase instance = LocalDatabase._();
   static const bootstrapMetaKey = 'bootstrap_version_v1';
-  static const streakMetaKey = 'streak_snapshot_v1';
 
   bool _initialized = false;
   String? _currentUid;
