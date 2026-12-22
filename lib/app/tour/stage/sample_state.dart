@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:gradus_feature/gradus_feature.dart' as gradus;
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/sync/sync_service.dart';
+import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
@@ -14,6 +15,12 @@ import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 const tourUid = 'tour-student';
+
+// the place of the student among the people of the group
+const _self = 2;
+
+// a new cast each time the app starts, the student has one face everywhere
+final _monsters = List.generate(4, (_) => generateAvatarIndex());
 const tourHabitId = 'tour-reading';
 
 mixin _SampleOnly {
@@ -44,7 +51,7 @@ class TourState extends ChangeNotifier with _SampleOnly implements AppState {
   @override
   String? profileName;
   @override
-  int? get profileAvatarIndex => 3;
+  int? get profileAvatarIndex => _monsters[_self];
   @override
   int? get profileAvatarColorValue => null;
   @override
@@ -324,15 +331,15 @@ class TourGroups with _SampleOnly implements GroupService {
           words.tourAmina,
         ].indexed)
           MemberStudyData(
-            userId: index == 2 ? tourUid : 'tour-friend-$index',
+            userId: index == _self ? tourUid : 'tour-friend-$index',
             name: name,
-            avatarIndex: index + 1,
+            avatarIndex: _monsters[index],
             avatarColorValue: 0,
             studyTimeSeconds: [11040, 9120, 8400, 6600][index],
             todayStudyTimeSeconds: [6600, 5100, 4200, 2700][index],
             monthStudyTimeSeconds: [33000, 27000, 23500, 18500][index],
             isLeader: index == 0,
-            isCurrentUser: index == 2,
+            isCurrentUser: index == _self,
             dailyBreakdown: const [],
             allowsNudges: false,
           ),

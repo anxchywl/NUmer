@@ -375,7 +375,8 @@ First-run tour ([implementation](../lib/app/tour/)), once per new account:
   holds briefly and gives way to Home.
 - The screen fills the phone and sinks into the dark at its lower end. There stand the progress
   dots, the title and one short line, centred, then the back arrow, Finish and the forward
-  arrow, without a panel, below the demonstrated content. Arrows and swipes move the tour; the example can be
+  arrow, without a panel, below the demonstrated content. The tab bar keeps its place under
+  them, dimmed; on a small phone or with large text the words cover it. Arrows and swipes move the tour; the example can be
   advanced by tapping the highlighted area. Keep the copy below the demo at large text sizes.
 - With reduced motion, fade the highlight and the pushed screens. Screen readers hear the
   step and its copy together, followed by the three controls.

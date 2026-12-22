@@ -56,6 +56,7 @@ class TourStageState extends State<TourStage> {
       input.find(matches);
 
   double _covered = 0;
+  late MediaQueryData _phone;
 
   Rect? get viewport {
     final whole = bounds(_surface.currentContext);
@@ -148,7 +149,9 @@ class TourStageState extends State<TourStage> {
     final area = viewport;
     if (area == null) return null;
     final before = bounds(target);
-    if (scroll || before == null || !area.deflate(8).contains(before.center)) {
+    final seen = before?.intersect(area).height ?? 0;
+    final whole = math.min(before?.height ?? 1, area.height);
+    if (scroll || before == null || seen < whole * 0.6) {
       await Scrollable.ensureVisible(
         target,
         alignment: 0.45,
@@ -192,6 +195,7 @@ class TourStageState extends State<TourStage> {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final media = MediaQuery.of(context);
+                  _phone = media;
                   _covered = constraints is TourStageConstraints
                       ? constraints.covered
                       : 0;
@@ -246,17 +250,21 @@ class TourStageState extends State<TourStage> {
     return Scaffold(
       extendBody: true,
       body: ClipRect(child: page),
-      bottomNavigationBar: NumerTabBar(
-        currentIndex: tabs.indexWhere((tab) => tab.id == id),
-        onTap: (_) {},
-        items: [
-          for (final tab in tabs)
-            NumerTabItem(
-              label: tab.label,
-              icon: tab.icon,
-              selectedIcon: tab.selectedIcon,
-            ),
-        ],
+      // the bar stands where it does in the app, only the page makes room
+      bottomNavigationBar: MediaQuery(
+        data: _phone,
+        child: NumerTabBar(
+          currentIndex: tabs.indexWhere((tab) => tab.id == id),
+          onTap: (_) {},
+          items: [
+            for (final tab in tabs)
+              NumerTabItem(
+                label: tab.label,
+                icon: tab.icon,
+                selectedIcon: tab.selectedIcon,
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -28,11 +28,17 @@ class TourGuide extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final dark = scheme.brightness == Brightness.dark;
     final color = dark ? scheme.onSurface : scheme.onInverseSurface;
+    // a small phone has no height to spare for the tab bar below the words
+    final showsBar =
+        MediaQuery.sizeOf(context).height >= 700 &&
+        MediaQuery.textScalerOf(context).scale(1) <= 1.3;
     return DecoratedBox(
-      decoration: BoxDecoration(gradient: _shade(scheme)),
+      decoration: BoxDecoration(gradient: _shade(scheme, showsBar)),
       child: SafeArea(
         top: false,
-        minimum: const EdgeInsets.only(bottom: NumerSpace.sm),
+        minimum: EdgeInsets.only(
+          bottom: showsBar ? NumerTabBar.topOf(context) : NumerSpace.sm,
+        ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
             NumerSpace.sm,
@@ -55,16 +61,18 @@ class TourGuide extends StatelessWidget {
   }
 
   // the screen sinks into the dark, so the words need no panel
-  Gradient _shade(ColorScheme scheme) {
+  Gradient _shade(ColorScheme scheme, bool showsBar) {
     final shade = tourShade(scheme);
     return LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
-      stops: const [0, 0.24, 1],
+      stops: const [0, 0.18, 0.66, 0.78, 1],
       colors: [
         shade.withValues(alpha: 0),
         shade.withValues(alpha: 0.98),
-        shade,
+        shade.withValues(alpha: 0.98),
+        shade.withValues(alpha: showsBar ? 0.78 : 0.98),
+        shade.withValues(alpha: showsBar ? 0.78 : 0.98),
       ],
     );
   }
