@@ -36,10 +36,33 @@ class TourPainter extends CustomPainter {
     if (liquid.hasDrop) {
       final rim = liquid.outer()..fillType = PathFillType.evenOdd;
       if (hole != null) rim.addPath(hole, Offset.zero);
+      final tip = liquid.tip;
+      canvas.save();
+      if (tip != null) {
+        _paintRing(canvas, tip, scheme.primary);
+        canvas.translate(tip.dx, tip.dy);
+        canvas.scale(1 - 0.16 * liquid.press);
+        canvas.translate(-tip.dx, -tip.dy);
+      }
+      // the lighter screen under a cursor does not make the cursor pale
+      final body = liquid.dim + (1 - liquid.dim) * liquid.cursor;
+      if (liquid.cursor > 0.01) {
+        canvas.drawPath(
+          rim,
+          _paint
+            ..style = PaintingStyle.stroke
+            ..strokeJoin = StrokeJoin.round
+            ..strokeWidth = 5 * liquid.cursor
+            ..color = scheme.surface.withValues(alpha: liquid.cursor),
+        );
+        _paint.style = PaintingStyle.fill;
+      }
+      final shade = Color.lerp(accent, scheme.primary, liquid.cursor)!;
       canvas.drawPath(
         rim,
-        _paint..color = accent.withValues(alpha: liquid.fade * liquid.dim),
+        _paint..color = shade.withValues(alpha: liquid.fade * body),
       );
+      canvas.restore();
     } else if (liquid.reduced && hole != null) {
       canvas.drawPath(
         hole,
@@ -66,6 +89,19 @@ class TourPainter extends CustomPainter {
       );
     }
     canvas.restore();
+  }
+
+  void _paintRing(Canvas canvas, Offset tip, Color accent) {
+    if (liquid.ring > 0.98) return;
+    canvas.drawCircle(
+      tip,
+      8 + 26 * liquid.ring,
+      _paint
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..color = accent.withValues(alpha: (1 - liquid.ring) * liquid.fade),
+    );
+    _paint.style = PaintingStyle.fill;
   }
 
   @override

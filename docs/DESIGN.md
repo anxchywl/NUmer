@@ -371,7 +371,8 @@ First-run tour ([implementation](../lib/app/tour/)), once per new account:
   around the current target. The dimming is a scrim with a hard-edged cutout.
 - Keep the Calm pace. The rim stretches on takeoff, settles after opening and stops moving
   after a brief idle period. Modules and Settings open and close as ordinary pages. The rim
-  waits until a screen has come to rest, and moves with what it frames. At the end the drop returns to the centre mark,
+  waits until a screen has come to rest, and moves with what it frames. Where the tour presses
+  something, the drop is a plain, slightly uneven cursor in the accent that points at it and dips. At the end the drop returns to the centre mark,
   holds briefly and gives way to Home.
 - The screen fills the phone and sinks into the dark at its lower end. There stand the progress
   dots, the title and one short line, centred, then the back arrow, Finish and the forward

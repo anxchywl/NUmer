@@ -13,12 +13,23 @@ class TourFocus {
   BuildContext? _shown;
   double _radius = 0;
   Rect? target;
+  bool _points = false;
 
-  void open(Rect rect, double radius, {BuildContext? shown}) {
+  void open(
+    Rect rect,
+    double radius, {
+    BuildContext? shown,
+    bool points = false,
+  }) {
     _shown = shown;
+    _points = points;
     _radius = radius;
     target = rect;
-    _liquid.open(rect, radius: radius);
+    if (points) {
+      _liquid.point(rect.center);
+    } else {
+      _liquid.open(rect, radius: radius);
+    }
   }
 
   void release() {
@@ -33,11 +44,12 @@ class TourFocus {
     final was = target;
     if (_shown == null || was == null) return;
     final now = boundsOf(_shown);
-    if (now == null) return release();
+    // a cursor stays where it pressed until it is needed elsewhere
+    if (now == null) return _points ? rest() : release();
     if (now == was) return;
     final change =
         (now.width - was.width).abs() + (now.height - was.height).abs();
-    if (change < 1) {
+    if (_points || change < 1) {
       _liquid.carry(now.center - was.center);
       target = now;
     } else {

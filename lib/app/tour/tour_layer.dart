@@ -199,7 +199,8 @@ class _TourLayerState extends State<TourLayer>
     _covers = cue.covers;
     final area = stage.viewport;
     if (target != null) {
-      _focus.open(target, cue.radius, shown: cue.target);
+      final points = cue.press && !_reduced;
+      _focus.open(target, cue.radius, shown: cue.target, points: points);
     } else if (area != null && _beat == 0) {
       _focus.open(
         Rect.fromLTRB(
@@ -230,9 +231,7 @@ class _TourLayerState extends State<TourLayer>
     final more = _beat + 1 < tourBeats(_stop);
     if (_background || (!more && !widget.autoplay)) return;
     _automatic = Timer(
-      Duration(
-        milliseconds: more ? (_stop == TourStop.settings ? 1150 : 1350) : 2450,
-      ),
+      Duration(milliseconds: _action != null ? 1000 : (more ? 1350 : 2450)),
       _advance,
     );
   }
@@ -251,9 +250,15 @@ class _TourLayerState extends State<TourLayer>
     _automatic?.cancel();
     _busy = true;
     final stage = _stage.currentState;
+    if (_action != null && !_reduced) {
+      _liquid.push();
+      await _wait(150);
+      _liquid.lift();
+      if (!_current(version)) return;
+    }
     stage?.tap(_action);
     if (_stop == TourStop.streak) _state.showStreak(13);
-    if (_covers) {
+    if (_covers && _reduced) {
       await _wait(90);
       if (!_current(version)) return;
       _focus.release();

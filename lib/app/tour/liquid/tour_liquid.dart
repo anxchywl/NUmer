@@ -4,6 +4,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../launch/liquid_mark.dart';
+import 'tour_cursor.dart';
 
 const _points = 96;
 const _calm = 1.35;
@@ -28,6 +29,11 @@ class TourLiquid extends ChangeNotifier {
   double _gapGoal = 0;
   double _holeDelay = 0;
   double _dimGoal = 1;
+  Offset? tip;
+  double cursor = 0;
+  double press = 0;
+  double ring = 1;
+  double _pressGoal = 0;
   double dim = 1;
   double mark = 1;
   bool wholeMark = true;
@@ -59,6 +65,8 @@ class TourLiquid extends ChangeNotifier {
     if (_target == target && _open) return;
     _target = target;
     _open = true;
+    tip = null;
+    _dimGoal = 1;
     _seed += 2.1;
     _holeDelay = _gap < 0.05 ? 0.15 : 0;
     if (reduced) _fadeTo(target);
@@ -70,9 +78,32 @@ class TourLiquid extends ChangeNotifier {
     );
   }
 
+  // the drop turns into a cursor, the screen under it is lit a little more
+  void point(Offset at) {
+    _target = null;
+    _open = false;
+    _gapGoal = 0;
+    _dimGoal = 0.8;
+    tip = at;
+    _move(tourCursor(at), at + const Offset(14, 14), 0.3, false);
+  }
+
+  void push() {
+    _pressGoal = 1;
+    ring = 0;
+    _wake();
+  }
+
+  void lift() {
+    _pressGoal = 0;
+    _wake();
+  }
+
   void drop(Offset center, {double radius = 18}) {
     _target = null;
     _open = false;
+    tip = null;
+    _dimGoal = 1;
     _gapGoal = 0;
     if (reduced) _fadeTo(null);
     _aim(
@@ -86,6 +117,7 @@ class TourLiquid extends ChangeNotifier {
   void carry(Offset by) {
     _target = _target?.shift(by);
     _fadeTarget = _fadeTarget?.shift(by);
+    tip = tip == null ? null : tip! + by;
     _goal = [for (final point in _goal) point + by];
     for (var i = 0; i < _points; i++) {
       _positions[i] += by;
@@ -147,6 +179,10 @@ class TourLiquid extends ChangeNotifier {
           bottomLeft: corner(3),
         ),
       );
+    _move(path, rect.center, spread, jump);
+  }
+
+  void _move(Path path, Offset center, double spread, bool jump) {
     final contour = path.computeMetrics().first;
     _goal = List.generate(
       _points,
@@ -155,10 +191,10 @@ class TourLiquid extends ChangeNotifier {
           .position,
     );
     final start = _center();
-    final travel = rect.center - start;
+    final travel = center - start;
     final distance = travel.distance;
     for (var i = 0; i < _points; i++) {
-      final normal = _goal[i] - rect.center;
+      final normal = _goal[i] - center;
       final alignment = distance == 0 || normal.distance == 0
           ? 0.0
           : (normal.dx * travel.dx + normal.dy * travel.dy) /
@@ -196,8 +232,11 @@ class TourLiquid extends ChangeNotifier {
     if (_open && _holeDelay <= 0) _gapGoal = 1;
     dim = _approach(dim, _dimGoal, dt, 9);
     mark = _approach(mark, _markGoal, dt, 10);
+    cursor = _approach(cursor, tip == null ? 0 : 1, dt, 12);
+    press = _approach(press, _pressGoal, dt, 34);
+    ring = _approach(ring, 1, dt, 7);
     _fade = _approach(_fade, 1, dt, 16);
-    _wob = _approach(_wob, _open ? 1 : 0, dt, 6);
+    _wob = _approach(_wob, _open ? 1 : (tip == null ? 0 : 0.15), dt, 6);
     if (!reduced) {
       for (var i = 0; i < 5; i++) {
         _integrate(dt / 5);
