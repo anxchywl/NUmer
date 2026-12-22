@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/home/grid/home_grid_controller.dart';
 import 'package:numer_app/features/home/grid/home_tile_badge.dart';
 import 'package:numer_app/features/home/grid/home_tile_surface.dart';
-import 'package:numer_app/features/home/grid/home_widget.dart';
 import 'package:numer_app/features/home/home.dart';
 
 import '../home_harness.dart';

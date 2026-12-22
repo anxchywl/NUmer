@@ -10,6 +10,8 @@ import 'package:numer_app/app/launch/launch_controller.dart';
 import 'package:numer_app/app/launch/launch_scope.dart';
 import 'package:numer_app/app/loading_guard.dart';
 import 'package:numer_app/app/shell/app_shell.dart';
+import 'package:numer_app/app/shell/opened_day_tracker.dart';
+import 'package:numer_app/core/data/storage/local_database.dart';
 import 'package:numer_app/app/update_required_screen.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/data/sync/sync_service.dart';
@@ -272,7 +274,26 @@ class _AuthGateState extends State<AuthGate> {
             LaunchScope.read(context)?.onAccent?.call(state.accentColor);
           });
         }
-        return const LaunchMarker(view: LaunchView.home, child: AppShell());
+        final uid = auth.currentUser!.uid;
+        return LaunchMarker(
+          view: LaunchView.home,
+          child: OpenedDayTracker(
+            key: ValueKey(uid),
+            isReady: () =>
+                auth.currentUser?.uid == uid &&
+                LocalDatabase.instance.currentUid == uid &&
+                auth.isSyncReady &&
+                auth.isProfileReady &&
+                !auth.isBootstrapping &&
+                !auth.isSigningOut,
+            record: (day) => LocalDatabase.instance.recordOpenedDay(uid, day),
+            onOpened: (added) {
+              state.refreshStreak();
+              if (added) unawaited(context.read<SyncService>().pushNow());
+            },
+            builder: (_, day) => AppShell(openedDay: day),
+          ),
+        );
       },
     );
   }

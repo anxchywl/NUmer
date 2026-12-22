@@ -12,7 +12,7 @@ void main() {
     final shown = ClassTimetable.parse(
       File('assets/schedule/classes.json').readAsStringSync(),
     );
-    final spring = shown.terms.single;
+    final spring = shown.termOf('826')!;
     final algorithms = spring.courseOf('CSCI 270')!;
     expect(algorithms.title, 'Algorithms');
     expect(algorithms.parts.single.sections.first.meets, hasLength(3));
@@ -55,12 +55,12 @@ void main() {
 
   test('knows breaks and exams', () {
     final shown = timetable();
-    final spring = shown.terms.single;
+    final spring = shown.termOf('826')!;
     expect(shown.kindOf(spring, termStart), ClassDayKind.classes);
     expect(shown.kindOf(spring, DateTime.utc(2027, 3, 3)), ClassDayKind.off);
     expect(shown.kindOf(spring, DateTime.utc(2027, 4, 27)), ClassDayKind.exams);
-    expect(shown.openTerms(termEnd), [spring]);
-    expect(shown.openTerms(DateTime.utc(2027, 6)), isEmpty);
+    expect(shown.defaultTerm(termEnd), spring);
+    expect(shown.defaultTerm(DateTime.utc(2027, 6)), isNull);
   });
 
   test('picks survive being stored', () {

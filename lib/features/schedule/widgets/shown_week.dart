@@ -16,11 +16,24 @@ DateTime mondayOf(DateTime day) =>
 
 // one term with the plan laid over it, weeks stay inside the term
 class ShownTerm {
-  ShownTerm({required this.timetable, required this.term, required this.plan});
+  ShownTerm({
+    required this.timetable,
+    required this.term,
+    required this.plan,
+    this.isPast = false,
+  });
 
   final ClassTimetable timetable;
   final ClassTerm term;
   final ClassPlan plan;
+  final bool isPast;
+
+  ShownTerm withPicks(List<ClassPick> picks) => ShownTerm(
+    timetable: timetable,
+    term: term,
+    plan: ClassPlan(term, picks),
+    isPast: isPast,
+  );
 
   late final _meets = [
     for (final planned in plan.classes) ...planned.section.meets,
@@ -31,11 +44,12 @@ class ShownTerm {
   late final hours = hoursOf(_meets);
 
   DateTime get _first => mondayOf(term.from);
-  DateTime get _last => mondayOf(timetable.lastDayOf(term));
+  DateTime get _last => mondayOf(isPast ? term.to : timetable.lastDayOf(term));
 
   // on a weekend without classes the next week matters
-  DateTime weekOf(DateTime day) =>
-      clamp(mondayOf(day.weekday > days ? day.add(_weekend) : day));
+  DateTime weekOf(DateTime day) => isPast
+      ? _last
+      : clamp(mondayOf(day.weekday > days ? day.add(_weekend) : day));
 
   DateTime clamp(DateTime monday) => monday.isBefore(_first)
       ? _first

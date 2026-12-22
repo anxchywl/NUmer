@@ -84,10 +84,13 @@ export function readClasses(id: string, sheet: string[][] | Sheet): ClassTerm {
 // half a file must not empty the schedules
 export function lostClasses(before: ClassTerm | undefined, after: ClassTerm): boolean {
   if (!before) return false;
-  const sections = (term: ClassTerm) =>
-    term.courses.reduce((sum, { groups }) => sum + groups.reduce((all, [, list]) => all + list.length, 0), 0);
+  const sectionsOf = (term: ClassTerm) => term.courses.flatMap(({ groups }) => groups.flatMap(([, list]) => list));
+  const previous = sectionsOf(before);
+  const current = sectionsOf(after);
+  const lessons = (sections: Section[]) => sections.reduce((sum, [, meets]) => sum + meets.length, 0);
   return (
     after.courses.length < before.courses.length * minKeptShare ||
-    sections(after) < sections(before) * minKeptShare
+    current.length < previous.length * minKeptShare ||
+    lessons(current) < lessons(previous) * minKeptShare
   );
 }

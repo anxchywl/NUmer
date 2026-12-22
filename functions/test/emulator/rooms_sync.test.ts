@@ -58,7 +58,7 @@ describe('room schedule sync', () => {
   it('writes the courses beside the rooms', async () => {
     await syncRooms(db, source(file(30)), now);
     const { terms } = JSON.parse((await classes.get()).data()?.data);
-    expect(terms).toHaveLength(1);
+    expect(terms.map((term: { id: string }) => term.id)).toEqual(['826', '825']);
     expect(terms[0].courses[0]).toEqual({
       code: 'MATH 100',
       title: 'Mathematics',
@@ -125,7 +125,7 @@ describe('room schedule sync', () => {
     await syncRooms(db, source(file(30)), now);
     await syncRooms(db, source(file(30)), Date.UTC(2027, 3, 27));
     const { terms } = JSON.parse((await classes.get()).data()?.data);
-    expect(terms.map((term: { id: string }) => term.id)).toEqual(['826']);
+    expect(terms.map((term: { id: string }) => term.id)).toEqual(['826', '825']);
     await syncRooms(db, source(file(30)), Date.UTC(2027, 4, 8));
     expect((await stored()).terms).toEqual([]);
   });

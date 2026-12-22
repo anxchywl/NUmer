@@ -3,10 +3,9 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/tour_mark.dart';
 
 import '../grid/home_grid_controller.dart';
-import '../home_anchors.dart';
-import '../tour/home_hop.dart';
 
 const _target = 48.0;
 const _circle = 32.0;
@@ -16,12 +15,10 @@ class HomeHeaderActions extends StatelessWidget {
   const HomeHeaderActions({
     super.key,
     required this.controller,
-    required this.anchors,
     required this.onAdd,
   });
 
   final HomeGridController controller;
-  final HomeAnchors anchors;
   final VoidCallback onAdd;
 
   @override
@@ -32,7 +29,10 @@ class HomeHeaderActions extends StatelessWidget {
       return Stack(
         alignment: Alignment.centerRight,
         children: [
-          _layer(!isEditing, const ShellAvatarButton()),
+          _layer(
+            !isEditing,
+            const TourMark('home-avatar', child: ShellAvatarButton()),
+          ),
           _layer(isEditing, _editing(context)),
         ],
       );
@@ -82,17 +82,13 @@ class HomeHeaderActions extends StatelessWidget {
     );
   }
 
-  Widget _plus(ColorScheme scheme) => HomeHop(
-    isOn: controller.guide?.plusHops ?? false,
-    child: Container(
-      key: anchors.plus,
-      width: _circle,
-      height: _circle,
-      decoration: BoxDecoration(
-        color: scheme.primaryContainer,
-        shape: BoxShape.circle,
-      ),
-      child: Icon(Icons.add, size: 20, color: scheme.onPrimaryContainer),
+  Widget _plus(ColorScheme scheme) => Container(
+    width: _circle,
+    height: _circle,
+    decoration: BoxDecoration(
+      color: scheme.primaryContainer,
+      shape: BoxShape.circle,
     ),
+    child: Icon(Icons.add, size: 20, color: scheme.onPrimaryContainer),
   );
 }

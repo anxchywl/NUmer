@@ -221,7 +221,7 @@ class ClassTimetable {
       terms: [
         for (final term in json['terms'] as List)
           ClassTerm.fromJson(term as Map<String, dynamic>),
-      ],
+      ]..sort((a, b) => a.from.compareTo(b.from)),
       periods: [
         for (final period in json['periods'] as List)
           (
@@ -240,11 +240,14 @@ class ClassTimetable {
   ClassTerm? termOf(String? id) =>
       terms.where((term) => term.id == id).firstOrNull;
 
-  // those that go on or are still to come
-  List<ClassTerm> openTerms(DateTime day) => [
-    for (final term in terms)
-      if (!lastDayOf(term).isBefore(day)) term,
-  ];
+  bool hasEnded(ClassTerm term, DateTime day) => lastDayOf(term).isBefore(day);
+
+  ClassTerm? defaultTerm(DateTime day) {
+    final open = terms.where((term) => !hasEnded(term, day)).toList()
+      ..sort((a, b) => a.from.compareTo(b.from));
+    return open.reversed.where((term) => !term.from.isAfter(day)).firstOrNull ??
+        open.firstOrNull;
+  }
 
   // the exams after the classes belong to the term
   DateTime lastDayOf(ClassTerm term) => periods

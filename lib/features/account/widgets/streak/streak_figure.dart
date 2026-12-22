@@ -7,7 +7,6 @@ import 'streak_sky.dart';
 const _base = 32.0;
 const _smallest = 0.8;
 
-// what is still ahead today is drawn quieter
 const _quiet = 0.6;
 
 // the ring, its stars and the count, laid out as large as the avatar alone

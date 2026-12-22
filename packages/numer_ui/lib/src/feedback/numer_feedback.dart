@@ -38,6 +38,11 @@ abstract final class NumerFeedback {
   // the host puts its own here to add sounds and ask its settings
   static void Function(NumerTouch touch) player = vibrate;
 
+  static final _silent = Object();
+
+  static T silently<T>(T Function() action) =>
+      runZoned(action, zoneValues: {_silent: true});
+
   static NumerTouch? _next;
   static final _sinceLast = Stopwatch();
 
@@ -45,6 +50,7 @@ abstract final class NumerFeedback {
 
   // a press and what it leads to at once are one touch, the strongest of them
   static void play(NumerTouch touch) {
+    if (Zone.current[_silent] == true) return;
     final next = _next;
     if (next == null) scheduleMicrotask(_flush);
     if (next == null || touch.index > next.index) _next = touch;

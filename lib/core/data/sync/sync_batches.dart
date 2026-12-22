@@ -10,6 +10,18 @@ const _maxOperations = 450;
 // a network that reports online without reaching the server never acknowledges
 const syncAckTimeout = Duration(seconds: 30);
 
+extension BatchSetter on DocumentReference<Map<String, dynamic>> {
+  Future<void> Function(WriteBatch, T) setter<T extends SyncEntity>(
+    String path,
+    Map<String, dynamic> Function(T) toRemote,
+  ) =>
+      (batch, item) async => batch.set(
+        collection(path).doc(item.id),
+        toRemote(item),
+        SetOptions(merge: true),
+      );
+}
+
 // resending unanswered records on every edit would queue thousands of writes behind a portal
 class UnackedWrites {
   final _sent = <String, int>{};

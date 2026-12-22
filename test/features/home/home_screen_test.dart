@@ -54,18 +54,14 @@ void main() {
   });
 
   testWidgets('the header shows a running streak', (tester) async {
-    final home = HomeHarness(
-      state: FakeState()
-        ..streakCount = 12
-        ..hasStudyToday = true,
-    );
+    final home = HomeHarness(state: FakeState()..streakCount = 12);
     await home.pump(tester);
 
     expect(
       find.textContaining('12 day streak', findRichText: true),
       findsOneWidget,
     );
-    expect(find.bySemanticsLabel(RegExp('Studied today')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('12 day streak')), findsOneWidget);
     expect(find.byType(ShellAvatarButton), findsOneWidget);
   });
 
@@ -197,11 +193,7 @@ void main() {
         tester.view.devicePixelRatio = 1;
         tester.view.physicalSize = const Size(320, 568);
         addTearDown(tester.view.reset);
-        final home = HomeHarness(
-          state: FakeState()
-            ..streakCount = 123
-            ..hasStudyToday = brightness == Brightness.dark,
-        );
+        final home = HomeHarness(state: FakeState()..streakCount = 123);
         await home.pump(
           tester,
           locale: Locale(locale),

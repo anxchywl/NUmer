@@ -1,0 +1,303 @@
+import 'dart:math' as math;
+
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../launch/liquid_mark.dart';
+
+const _points = 96;
+const _calm = 1.35;
+const _rim = 6.5;
+const _dropRadius = LiquidMark.releasedRadius * markScale;
+
+class TourLiquid extends ChangeNotifier {
+  TourLiquid(TickerProvider vsync) {
+    _ticker = vsync.createTicker(_tick);
+  }
+
+  late final Ticker _ticker;
+  final _positions = List.filled(_points, Offset.zero);
+  final _velocities = List.filled(_points, Offset.zero);
+  final _forces = List.filled(_points, Offset.zero);
+  final _stiffness = List.filled(_points, 1.0);
+  List<Offset> _goal = const [];
+  Duration _last = Duration.zero;
+  double _age = 0;
+  double _gap = 0;
+  double _gapVelocity = 0;
+  double _gapGoal = 0;
+  double _holeDelay = 0;
+  double _dimGoal = 1;
+  double dim = 1;
+  double mark = 1;
+  bool wholeMark = true;
+  double _markGoal = 1;
+  double _seed = 1;
+  double _wob = 0;
+  bool _open = false;
+  bool reduced = false;
+  bool _paused = false;
+  Rect? _target;
+  double _fade = 1;
+  Rect? _fadeTarget;
+  Rect? _fadeFrom;
+
+  static Offset dotOf(Size size) =>
+      size.center(Offset.zero) + LiquidMark.releasedDot * markScale;
+
+  void begin(Size size) {
+    wholeMark = reduced;
+    _aim(Rect.fromCircle(center: dotOf(size), radius: _dropRadius), jump: true);
+  }
+
+  void leaveMark() {
+    _markGoal = 0;
+    _wake();
+  }
+
+  void open(Rect target, {double radius = 24}) {
+    if (_target == target && _open) return;
+    _target = target;
+    _open = true;
+    _seed += 2.1;
+    _holeDelay = _gap < 0.05 ? 0.15 : 0;
+    if (reduced) _fadeTo(target);
+    _aim(
+      target.inflate(_rim),
+      radius: radius + _rim,
+      spread: 0.42,
+      jump: reduced,
+    );
+  }
+
+  void drop(Offset center, {double radius = 18}) {
+    _target = null;
+    _open = false;
+    _gapGoal = 0;
+    if (reduced) _fadeTo(null);
+    _aim(
+      Rect.fromCircle(center: center, radius: radius),
+      spread: 0.6,
+      jump: reduced,
+    );
+  }
+
+  // rides along with what it shows while the screen moves
+  void carry(Offset by) {
+    _target = _target?.shift(by);
+    _fadeTarget = _fadeTarget?.shift(by);
+    _goal = [for (final point in _goal) point + by];
+    for (var i = 0; i < _points; i++) {
+      _positions[i] += by;
+    }
+  }
+
+  void stir() => _wake();
+
+  void _fadeTo(Rect? target) {
+    _fadeFrom = _fade >= 0.5 ? _fadeTarget : _fadeFrom;
+    _fadeTarget = target;
+    _fade = 0;
+  }
+
+  void returnToMark(Size size) {
+    _markGoal = 1;
+    wholeMark = reduced;
+    drop(dotOf(size), radius: _dropRadius);
+  }
+
+  void land() {
+    wholeMark = true;
+    notifyListeners();
+  }
+
+  void reveal() {
+    _markGoal = 0;
+    _dimGoal = 0;
+    _wake();
+  }
+
+  void pause(bool value) {
+    _paused = value;
+    if (value) {
+      _ticker.stop();
+    } else if (_goal.isNotEmpty) {
+      _wake();
+    }
+  }
+
+  void _aim(Rect rect, {double? radius, double spread = 0, bool jump = false}) {
+    final base = radius ?? rect.shortestSide / 2;
+    Radius corner(int index) => Radius.circular(
+      math.min(
+        rect.shortestSide / 2,
+        base *
+            (radius == null
+                ? 1
+                : 1.05 + 0.42 * math.sin(_seed * 1.3 + index * 2.2)),
+      ),
+    );
+    final path = Path()
+      ..addRRect(
+        RRect.fromRectAndCorners(
+          rect,
+          topLeft: corner(0),
+          topRight: corner(1),
+          bottomRight: corner(2),
+          bottomLeft: corner(3),
+        ),
+      );
+    final contour = path.computeMetrics().first;
+    _goal = List.generate(
+      _points,
+      (index) => contour
+          .getTangentForOffset(contour.length * index / _points)!
+          .position,
+    );
+    final start = _center();
+    final travel = rect.center - start;
+    final distance = travel.distance;
+    for (var i = 0; i < _points; i++) {
+      final normal = _goal[i] - rect.center;
+      final alignment = distance == 0 || normal.distance == 0
+          ? 0.0
+          : (normal.dx * travel.dx + normal.dy * travel.dy) /
+                (normal.distance * distance);
+      _stiffness[i] = 1 + alignment * math.min(1, distance / 160) * spread;
+      if (jump) {
+        _positions[i] = _goal[i];
+        _velocities[i] = Offset.zero;
+      }
+    }
+    _wake();
+  }
+
+  Offset _center() {
+    var result = Offset.zero;
+    for (final point in _positions) {
+      result += point;
+    }
+    return result / _points.toDouble();
+  }
+
+  void _wake() {
+    _age = 0;
+    if (_paused || _ticker.isActive) return;
+    _last = Duration.zero;
+    _ticker.start();
+  }
+
+  void _tick(Duration time) {
+    final elapsed = ((time - _last).inMicroseconds / 1000000).clamp(0.0, 0.034);
+    _last = time;
+    _age += elapsed;
+    final dt = elapsed / _calm;
+    _holeDelay -= dt;
+    if (_open && _holeDelay <= 0) _gapGoal = 1;
+    dim = _approach(dim, _dimGoal, dt, 9);
+    mark = _approach(mark, _markGoal, dt, 10);
+    _fade = _approach(_fade, 1, dt, 16);
+    _wob = _approach(_wob, _open ? 1 : 0, dt, 6);
+    if (!reduced) {
+      for (var i = 0; i < 5; i++) {
+        _integrate(dt / 5);
+      }
+    }
+    if (_age >= (reduced ? 0.36 : 2.4)) _ticker.stop();
+    notifyListeners();
+  }
+
+  void _integrate(double dt) {
+    final center = _center();
+    for (var i = 0; i < _points; i++) {
+      final a = (i + _points - 1) % _points;
+      final b = (i + 1) % _points;
+      final tangent = _goal[b] - _goal[a];
+      final length = tangent.distance;
+      final angle = i * 2 * math.pi / _points;
+      final wave =
+          _wob *
+          (1.3 +
+              1.1 * math.sin(angle * 2 + _seed + _age * 0.55) +
+              0.6 * math.sin(angle * 3 + _seed * 2.3 - _age * 0.8));
+      final normal = length == 0
+          ? Offset.zero
+          : Offset(tangent.dy, -tangent.dx) / length;
+      final neighbor =
+          (_positions[a] + _positions[b] - _goal[a] - _goal[b]) / 2;
+      final k = 230 * _stiffness[i];
+      final damping = 2 * math.sqrt(k) * (_open ? 0.62 : 0.84);
+      final error = _positions[i] - _goal[i];
+      final outset = (_positions[i] - center).distance < 2
+          ? Offset.zero
+          : normal * wave;
+      _forces[i] =
+          (outset - error) * k -
+          _velocities[i] * damping +
+          (neighbor - error) * 5200;
+    }
+    for (var i = 0; i < _points; i++) {
+      _velocities[i] += _forces[i] * dt;
+      _positions[i] += _velocities[i] * dt;
+    }
+    _gapVelocity += (240 * (_gapGoal - _gap) - 22 * _gapVelocity) * dt;
+    _gap += _gapVelocity * dt;
+  }
+
+  static double _approach(double from, double to, double dt, double speed) =>
+      to + (from - to) * math.exp(-dt * speed);
+
+  Path outer() => _trace(_positions);
+
+  Path? hole() {
+    if (reduced) {
+      final target = _fade < 0.5 ? _fadeFrom : _fadeTarget;
+      return target == null
+          ? null
+          : (Path()..addRRect(
+              RRect.fromRectAndRadius(target, const Radius.circular(20)),
+            ));
+    }
+    final gap = _gap.clamp(0.0, 1.0);
+    if (gap < 0.03) return null;
+    final center = _center();
+    return _trace(
+      List.generate(_points, (i) {
+        final tangent =
+            _positions[(i + 2) % _points] -
+            _positions[(i + _points - 2) % _points];
+        final speed = _velocities[i].distance;
+        final rim =
+            _rim +
+            2.5 *
+                math.sin(i * 2 * math.pi / _points + _seed - _age * 0.45) *
+                _wob +
+            math.min(16, speed * 0.012);
+        final inside = tangent.distance == 0
+            ? Offset.zero
+            : Offset(-tangent.dy, tangent.dx) * (rim / tangent.distance);
+        return Offset.lerp(center, _positions[i] + inside, gap)!;
+      }),
+    );
+  }
+
+  Path _trace(List<Offset> ring) {
+    final start = (ring.last + ring.first) / 2;
+    final path = Path()..moveTo(start.dx, start.dy);
+    for (var i = 0; i < _points; i++) {
+      final point = ring[i];
+      final end = (point + ring[(i + 1) % _points]) / 2;
+      path.quadraticBezierTo(point.dx, point.dy, end.dx, end.dy);
+    }
+    return path..close();
+  }
+
+  bool get hasDrop => _goal.isNotEmpty && !wholeMark;
+  double get fade => reduced ? (2 * _fade - 1).abs() : 1;
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    super.dispose();
+  }
+}

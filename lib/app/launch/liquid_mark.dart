@@ -155,6 +155,16 @@ class LiquidMark {
     double breath,
     double drain,
   ) {
+    drawBody(canvas, paint);
+    final y = 0.17 - 0.62 * smooth(0.35, 0.71, t);
+    canvas.translate(0.4, y + (-45 * drain - 6 * breath) / markScale);
+    canvas.drawCircle(Offset.zero, _radius, paint);
+  }
+
+  static const releasedDot = Offset(0.4, -0.45);
+  static const releasedRadius = _radius;
+
+  void drawBody(Canvas canvas, Paint paint) {
     if (!_hasOutline) {
       var x = (-0.75 / _fine).round();
       while (_sample(x, 0, _fine) >= 0) {
@@ -164,8 +174,5 @@ class LiquidMark {
       _hasOutline = true;
     }
     canvas.drawPath(_outline, paint);
-    final y = 0.17 - 0.62 * smooth(0.35, 0.71, t);
-    canvas.translate(0.4, y + (45 * drain - 6 * breath) / markScale);
-    canvas.drawCircle(Offset.zero, _radius, paint);
   }
 }

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/tour_mark.dart';
 import 'package:numer_app/shared/widgets/tab_bar_clearance.dart';
 
 import '../data/group_service.dart';
@@ -24,6 +25,7 @@ class GroupsScreen extends StatefulWidget {
 
 class _GroupsScreenState extends State<GroupsScreen> {
   String? _uid;
+  bool _isSample = false;
   // null while nothing is stored and the server has not answered
   Stream<List<GroupMembership>?>? _memberships;
 
@@ -31,6 +33,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _isSample = TourMarkScope.maybeOf(context) != null;
     final uid = Provider.of<AuthController>(context).currentUser?.uid;
     if (uid == _uid) return;
     _uid = uid;
@@ -54,7 +57,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
     final first = memberships.firstOrNull?.groupId;
     final known = _known;
     final isNew = known == null
-        ? LatestJoin.instance.take()
+        ? !_isSample && LatestJoin.instance.take()
         : !known.contains(first);
     if (first != null && isNew) _newId = first;
     _known = {for (final membership in memberships) membership.groupId};

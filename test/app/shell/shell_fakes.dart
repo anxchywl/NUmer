@@ -51,6 +51,9 @@ class _FakeAuth extends ChangeNotifier implements AuthController {
 // an empty signed in state with nothing running
 class FakeShellState extends ChangeNotifier implements AppState {
   @override
+  Color get accentColor => const Color(0xFF448AFF);
+
+  @override
   List<Course> get courses => const [];
 
   @override
@@ -67,9 +70,6 @@ class FakeShellState extends ChangeNotifier implements AppState {
 
   @override
   int get streakCount => 0;
-
-  @override
-  bool get hasStudyToday => false;
 
   @override
   bool get eisenhowerMatrixEnabled => false;

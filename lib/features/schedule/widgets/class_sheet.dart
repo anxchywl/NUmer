@@ -13,6 +13,7 @@ Future<bool> showClassSheet(
   BuildContext context, {
   required PlannedClass planned,
   required CourseRules? rules,
+  bool canChange = true,
 }) async =>
     await showNumerCappedSheet<bool>(
       context: context,
@@ -20,16 +21,22 @@ Future<bool> showClassSheet(
       useSafeArea: true,
       showDragHandle: true,
       builder: (_) => NumerSheetFrame(
-        child: ClassSheet(planned: planned, rules: rules),
+        child: ClassSheet(planned: planned, rules: rules, canChange: canChange),
       ),
     ) ??
     false;
 
 class ClassSheet extends StatelessWidget {
-  const ClassSheet({super.key, required this.planned, required this.rules});
+  const ClassSheet({
+    super.key,
+    required this.planned,
+    required this.rules,
+    required this.canChange,
+  });
 
   final PlannedClass planned;
   final CourseRules? rules;
+  final bool canChange;
 
   @override
   Widget build(BuildContext context) {
@@ -42,11 +49,12 @@ class ClassSheet extends StatelessWidget {
           title: planned.course.code,
           hasBack: false,
           actions: [
-            NumerSheetBarAction(
-              icon: Icons.edit_outlined,
-              tooltip: l10n.classChange,
-              onPressed: () => Navigator.of(context).pop(true),
-            ),
+            if (canChange)
+              NumerSheetBarAction(
+                icon: Icons.edit_outlined,
+                tooltip: l10n.classChange,
+                onPressed: () => Navigator.of(context).pop(true),
+              ),
           ],
         ),
         Text(

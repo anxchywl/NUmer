@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/app/app_state.dart';
-import 'package:numer_app/core/day_watch.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/launch/entrance.dart';
 
@@ -20,13 +19,13 @@ class StreakOpening extends StatefulWidget {
     super.key,
     required this.flight,
     required this.uid,
-    this.clock = DateTime.now,
+    required this.day,
     required this.child,
   });
 
   final StreakFlight flight;
   final String? uid;
-  final DateTime Function() clock;
+  final DateTime? day;
   final Widget child;
 
   @override
@@ -34,16 +33,11 @@ class StreakOpening extends StatefulWidget {
 }
 
 class _StreakOpeningState extends State<StreakOpening>
-    with DayWatch, SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin {
   late final AnimationController _run;
   StreakStory? _story;
   Rect? _target;
-  bool _isDecided = false;
   bool _isCovered = false;
-  bool _mayMove = true;
-
-  @override
-  DateTime Function() get clock => widget.clock;
 
   @override
   void initState() {
@@ -51,48 +45,40 @@ class _StreakOpeningState extends State<StreakOpening>
     _run = AnimationController.unbounded(vsync: this)..addListener(_tick);
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _mayMove = avatarsMove(context);
-    if (_isDecided) return;
+  void _begin() {
+    final mayMove = avatarsMove(context);
     final entrance = EntranceScope.maybeOf(context)?.value;
+    final isInFront = ModalRoute.isCurrentOf(context) ?? true;
     if (entrance?.phase == EntrancePhase.waiting) {
       _isCovered = true;
       return;
     }
-    _isDecided = true;
-    // someone new has just seen the long picture
+    // someone new meets the tour of the app first
     if (entrance?.firstRun ?? false) return;
-    _begin(afterLaunch: _isCovered);
-  }
-
-  @override
-  void onNewDay() {
-    context.read<AppState>().refreshDay();
-    if (_isDecided) setState(() => _begin(afterLaunch: false));
-  }
-
-  void _begin({required bool afterLaunch}) {
     final days = context.read<StreakDays?>();
     final uid = widget.uid;
+    final today = widget.day;
     final count = context.read<AppState>().streakCount;
-    if (days == null || uid == null || count == 0 || _story != null) return;
-    final today = clock();
+    if (days == null ||
+        uid == null ||
+        today == null ||
+        count == 0 ||
+        _story != null ||
+        !isInFront ||
+        !mayMove) {
+      return;
+    }
     if (days.wasShown(uid, today)) return;
-    final isInFront = ModalRoute.isCurrentOf(context) ?? true;
-    if (!isInFront || !_mayMove) return;
     final story = StreakStory(
       count: count,
-      before: days.lastCount(uid),
-      hasToday: context.read<AppState>().hasStudyToday,
-      isCovered: afterLaunch,
+      isCovered: _isCovered && entrance?.phase == EntrancePhase.playing,
     );
-    unawaited(days.remember(uid, today, count));
+    _isCovered = false;
     _story = story;
     // the avatars listen, and they may be building right now
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      unawaited(days.remember(uid, today));
       widget.flight.start();
       _run
         ..value = 0
@@ -140,6 +126,7 @@ class _StreakOpeningState extends State<StreakOpening>
 
   @override
   Widget build(BuildContext context) {
+    _begin();
     final story = _story;
     return StreakFlightScope(
       flight: widget.flight,

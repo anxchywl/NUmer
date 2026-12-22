@@ -58,14 +58,14 @@ void main() {
       }
     });
 
-    test('a study streak runs through both clock changes', () {
+    test('a daily streak runs through both clock changes', () {
       for (final today in [DateTime(2026, 3, 30), DateTime(2026, 10, 26)]) {
         final days = {
           for (var back = 0; back < 4; back++)
-            DateTime(today.year, today.month, today.day - back),
+            DateTime(today.year, today.month, today.day - back).dayNumber,
         };
 
-        expect(studyStreak(days, today), 4);
+        expect(calendarStreak(days, today), 4);
       }
     });
 

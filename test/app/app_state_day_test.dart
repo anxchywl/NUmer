@@ -40,16 +40,12 @@ void main() {
     return state;
   }
 
-  (int, int, int, bool) seen(AppState state) => (
-    state.courses.length,
-    state.todaySecondsFor('math'),
-    state.streakCount,
-    state.hasStudyToday,
-  );
+  (int, int, int) seen(AppState state) =>
+      (state.courses.length, state.todaySecondsFor('math'), state.streakCount);
 
   test('a forced load never shows less than before or after it', () async {
     final state = await loaded();
-    expect(seen(state), (1, 1800, 2, true));
+    expect(seen(state), (1, 1800, 2));
     final told = <Object>{};
     state.addListener(() => told.add(seen(state)));
 
@@ -60,7 +56,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
     }
 
-    expect(told, {(1, 1800, 2, true)});
+    expect(told, {(1, 1800, 2)});
   });
 
   test('a forced load takes over what a pull changed or removed', () async {
@@ -87,14 +83,38 @@ void main() {
     // asleep over midnight, no timer has fired
     now = DateTime(2026, 12, 3, 8);
     state.refreshDay();
-    expect(seen(state), (1, 0, 2, false));
+    expect(seen(state), (1, 0, 2));
     state.refreshDay();
     expect(told, 1);
+    expect(LocalDatabase.instance.openedDays(), isEmpty);
 
     now = DateTime(2026, 12, 5, 8);
     state.refreshDay();
     expect(state.streakCount, 0);
-    expect(Storage.getStreakSnapshot()?['count'], 0);
+    expect(LocalDatabase.instance.openedDays(), isEmpty);
+  });
+
+  test('opening extends the legacy streak and a gap restarts it', () async {
+    final state = await loaded();
+    final db = LocalDatabase.instance;
+    final uid = db.currentUid!;
+    now = DateTime(2026, 12, 3, 8);
+    await db.recordOpenedDay(uid, now);
+    state.refreshStreak();
+    expect(state.streakCount, 3);
+
+    now = DateTime(2026, 12, 5, 8);
+    await db.recordOpenedDay(uid, now);
+    state.refreshStreak();
+    expect(state.streakCount, 1);
+
+    now = DateTime(2026, 12, 4, 8);
+    await db.recordOpenedDay(uid, now);
+    state.refreshStreak();
+    expect(state.streakCount, 4);
+    now = DateTime(2026, 12, 5, 8);
+    state.refreshStreak();
+    expect(state.streakCount, 5);
   });
 
   test('a new day after the account closed changes nothing', () async {

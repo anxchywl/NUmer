@@ -133,24 +133,18 @@ class _StreakAvatarState extends State<StreakAvatar>
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(end: context.read<AppState>().hasStudyToday ? 1 : 0),
-    duration: NumerMotion.of(context, _arrives),
+    tween: Tween(end: streakLevelAt(_lastCount)),
+    duration: NumerMotion.of(context, _grows),
     curve: NumerMotion.enter,
-    builder: (context, filled, child) => TweenAnimationBuilder<double>(
-      tween: Tween(end: streakLevelAt(_lastCount)),
-      duration: NumerMotion.of(context, _grows),
-      curve: NumerMotion.enter,
-      builder: (context, level, child) => AnimatedBuilder(
-        animation: Listenable.merge([_presence, _landing]),
-        builder: (context, child) => _figure(filled, level, child),
-        child: child,
-      ),
+    builder: (context, level, child) => AnimatedBuilder(
+      animation: Listenable.merge([_presence, _landing]),
+      builder: (context, child) => _figure(level, child),
       child: child,
     ),
     child: widget.child,
   );
 
-  Widget _figure(double filled, double level, Widget? child) {
+  Widget _figure(double level, Widget? child) {
     final landed = _landing.value;
     // the opening brings the avatar itself
     final isAway = (_flight?.isPlaying ?? false) && _isInFront;
@@ -158,10 +152,10 @@ class _StreakAvatarState extends State<StreakAvatar>
       size: widget.size,
       seconds: _seconds,
       level: level,
-      filled: filled,
+      filled: 1,
       shown: isAway ? 0 : NumerMotion.enter.transform(_presence.value),
       bounce: 1 + 0.13 * sin(landed * pi) * (1 - landed),
-      badge: StreakBadge(count: _lastCount, level: level, filled: filled),
+      badge: StreakBadge(count: _lastCount, level: level, filled: 1),
       ripple: landed,
       child: isAway ? null : child,
     );

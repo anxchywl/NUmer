@@ -36,10 +36,13 @@ the server deploys that go with it ([status](numer2/STATUS.md),
 
 ### Widgets — `home`
 
-- The header shows the date, the weekday and the study streak, without the streak when there is
-  none. Stars fly around the avatar on every tab and in Settings and a badge under it carries the
-  number; both get richer at 3, 7, 14, 30, 50, 100, 200 and 365 days. The first start of a day shows the streak large for a moment. A sync line appears only when offline or after a failed sync. A running session shows
-  its bar.
+- The header shows the date, the weekday and the daily streak. Opening NUmer while signed in
+  counts the local day, even offline. A new day also counts if the app is still in front at
+  midnight. Days with saved study sessions still count, and a missed day starts the streak over.
+  Stars fly around the avatar on every tab and in Settings, and the badge carries the count.
+  Both get richer at 3, 7, 14, 30, 50, 100, 200 and 365 days. The first opening of a day shows the
+  streak large for a moment. A sync line appears when offline or after a failed sync. A running
+  session shows its bar.
 - Below it is a grid of widgets: today's study, habits, upcoming, this week, study group,
   GPA and Marketplace, each in three sizes. A new account starts with the first four. GPA and
   Marketplace are there only while their module is visible, Upcoming while Events or Piano room is,
@@ -52,14 +55,16 @@ the server deploys that go with it ([status](numer2/STATUS.md),
   them and adds new ones from a sheet. A widget can be on Home more than once.
 - The layout is kept per account on this device and does not sync.
 - Pulling down syncs.
-- After the first start of a new account a short tour shows Home in three steps: the
-  widgets, holding and moving one widget, and the plus that adds more. The second step waits for a
-  real move, or its screen reader action; the last ends when the plus opens the sheet. Skip, on
-  the first step, or the system back button ends it for good.
-- A tour that was cut off by closing the app, by a tapped notification or by another account
-  comes back on the next start. It also waits for the next start while a session runs. An account
-  that only updated the app never sees it. Other prompts wait until the tour is over and Home is
-  no longer being edited.
+- After the launch picture on a new account, a guided tour opens Home, Habits, Study,
+  Groups, the Campus modules available to the account and Settings. The screens use sample
+  data. The tour fills a habit ring, saves a listing, books a piano hour and shows how to
+  change sections and choose another week in the schedule builder. It tries two accents in
+  Settings and returns to the account’s chosen accent.
+- Arrows and swipes go back and forward. Tapping the highlighted area advances the example.
+  Finish returns to Home from any stop. The app remembers a finished tour on this device
+  per account. Closing the app, switching accounts or opening a tapped notification leaves
+  it due for the next eligible start. A running session also puts it off. Other startup
+  prompts wait for the tour to finish.
 
 ### Upcoming
 
@@ -350,6 +355,9 @@ Shown when switched on for you. It has nothing to do with the courses in Study.
 
 - Opens on the whole week: every class at its hours with its room, and a line at the present minute.
   A swipe turns the week. On a weekend without classes it opens on the week to come.
+- The semester chooser stays above the week and the builder. Schedule starts on the current semester
+  or the next one between semesters. When only past semesters are available, choose one to view it.
+  A past semester opens on its last week of classes and its classes cannot be edited.
 - Before the term it opens on the first week of classes. A break has no classes, and during exams the
   screen says so, because the timetable does not hold their dates.
 - A tap on a class shows its time, room, section and teacher, what the course asks for, course by
@@ -360,12 +368,16 @@ Shown when switched on for you. It has nothing to do with the courses in Study.
 - A tap on a class in the builder shows its other times right on the week. A tap on one moves the
   class there and it stays there. Choosing an order starts afresh.
 - Classes without seats are marked, never hidden. Seats are as old as the timetable.
-- If courses cannot fit together, the builder names the pair that overlaps. Nothing is saved until
-  the check is tapped.
+- If courses cannot fit together, the builder names the pair that overlaps. The check saves edits.
+- A semester can hold any number of schedules. They stand in the line of semesters as "Spring ’27",
+  "Spring ’27 (2)" and so on. The plus copies the displayed week and opens the copy in the builder.
+  The device remembers the chosen schedule of each semester. Hold a name to delete a schedule, the
+  numbers close the gap and the last one stays.
 - A chosen section or course that left the timetable is named with "Choose again". A course that is
-  gone waits in the list of courses until it comes back or you remove it.
+  gone waits in the list of courses until it comes back or you remove it. A past semester names the
+  missing courses without opening the builder.
 - When the time or the room of a chosen class changed, a line names the course. A tap shows what it was and
-  what it is now, and then the line goes. It is told in Schedule, there is no notification.
+  what it is now, and then the line goes for that schedule. It is told in Schedule, there is no notification.
 - When the timetable is over three days old, the screen says its day. A section without numbers
   or with zero capacity shows no seat count. If the requirements list has no entry for a course,
   the course says its requirements are unknown.

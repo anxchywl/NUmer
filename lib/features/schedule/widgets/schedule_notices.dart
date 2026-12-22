@@ -24,7 +24,7 @@ class ScheduleNotices extends StatelessWidget {
   final ShownTerm shown;
   final List<ClassChange> changes;
   final DateTime? oldFrom;
-  final VoidCallback onChooseAgain;
+  final VoidCallback? onChooseAgain;
   final ValueChanged<List<ClassChange>> onChanges;
 
   @override
@@ -37,7 +37,9 @@ class ScheduleNotices extends StatelessWidget {
       children: [
         if (lost.isNotEmpty)
           ScheduleLine(
-            text: l10n.scheduleChooseAgain(lost.join(', ')),
+            text: onChooseAgain == null
+                ? l10n.scheduleLost(lost.join(', '))
+                : l10n.scheduleChooseAgain(lost.join(', ')),
             color: color,
             onTap: onChooseAgain,
           ),

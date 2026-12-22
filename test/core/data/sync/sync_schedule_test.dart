@@ -28,6 +28,10 @@ void main() {
     expect(pullAfter(const Duration(minutes: 10)), isTrue);
   });
 
+  test('pulls after the device clock is set back', () {
+    expect(pullAfter(const Duration(days: -1)), isTrue);
+  });
+
   test('always pulls when forced', () {
     expect(pullAfter(Duration.zero, force: true), isTrue);
   });

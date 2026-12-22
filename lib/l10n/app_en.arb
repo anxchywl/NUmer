@@ -452,29 +452,6 @@
   "invalidEmailFormat": "Enter a valid email address.",
   "failedToPrepareData": "Failed to prepare offline data.",
   "skip": "Skip",
-  "homeTourTip": "Tip {step} of {total}",
-  "@homeTourTip": {
-    "placeholders": {
-      "step": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "homeTourWidgetsTitle": "Your widgets",
-  "homeTourWidgetsBody": "Each widget shows one part of your day. Tap one to open it.",
-  "homeTourHoldTitle": "Make Home yours",
-  "homeTourHoldBody": "Press and hold this widget, then drag it to a new spot.",
-  "homeTourMoveTitle": "Now move it",
-  "homeTourMoveBody": "Drag it to a new spot, then let go.",
-  "homeTourAddTitle": "Add a widget",
-  "homeTourAddBody": "Tap + to pick one from the gallery. You can change Home any time.",
-  "homeTourKeepHolding": "Keep holding until the ring fills.",
-  "homeTourNotMoved": "Not moved yet. Drag it onto another widget.",
-  "homeTourMoveForMe": "Move this widget for me",
-  "homeTourClosed": "Tips closed. Edit Home is below your widgets.",
   "nudgeWaitMinutes": "Please wait {minutes} {minutes, plural, one{minute} other{minutes}} before nudging again.",
   "@nudgeWaitMinutes": {
     "placeholders": {
@@ -1098,8 +1075,6 @@
       }
     }
   },
-  "homeStudiedToday": "Studied today",
-  "homeNotStudiedToday": "Not yet today",
   "homeEdit": "Edit Home",
   "homeAddWidget": "Add widget",
   "homeNoWidgets": "No widgets on Home.",
@@ -1934,6 +1909,25 @@
   "scheduleNoClasses": "No classes",
   "scheduleExams": "Exams",
   "scheduleNoTerm": "No timetable yet",
+  "scheduleChooseTerm": "Choose a semester",
+  "scheduleLoadError": "Could not load the timetable",
+  "scheduleAddPlan": "New schedule",
+  "scheduleDeletePlan": "Delete {name}?",
+  "@scheduleDeletePlan": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleLost": "Missing from the timetable: {codes}",
+  "@scheduleLost": {
+    "placeholders": {
+      "codes": {
+        "type": "String"
+      }
+    }
+  },
   "scheduleChooseAgain": "Choose again: {codes}",
   "@scheduleChooseAgain": {
     "placeholders": {
@@ -2050,5 +2044,49 @@
         "type": "String"
       }
     }
-  }
+  },
+  "tourRingsTitle": "Your whole day",
+  "tourRingsBody": "Study, habits and plans side by side",
+  "tourHabitsBody": "Tap the ring when it’s done",
+  "tourStudyTitle": "Grades and GPA",
+  "tourStudyBody": "Your average counts itself",
+  "tourGroupsBody": "Study along with your friends",
+  "tourCampusBody": "University life in one place",
+  "tourPianoBody": "Pick a free hour",
+  "tourRead": "Read 20 pages",
+  "tourWater": "Drink water",
+  "tourRun": "Run",
+  "tourConcert": "Acoustic evening",
+  "tourSquad": "Study squad",
+  "tourDaniyar": "Daniyar",
+  "tourMadi": "Madi",
+  "tourStudent": "Aruzhan",
+  "tourAmina": "Amina",
+  "tourWeekTitle": "Plans and study time",
+  "tourWeekBody": "What’s next and how much is done",
+  "tourStreakTitle": "Your streak",
+  "tourStreakBody": "Come every day and it grows",
+  "tourHabitDone": "One done for today",
+  "tourStudyWithoutGpa": "Courses and study time together",
+  "tourEventsBody": "Choose where to go",
+  "tourMarketBody": "Save what you like",
+  "tourRoomsBody": "What’s free now and later",
+  "tourScheduleBody": "Put together a week that suits you",
+  "tourSettingsBody": "Pick your own colour",
+  "tourGames": "Board game night",
+  "tourWinterRun": "Winter run",
+  "tourAtrium": "Main atrium",
+  "tourLounge": "Student lounge",
+  "tourCenter": "Sports centre",
+  "tourLamp": "Desk lamp",
+  "tourBike": "City bike",
+  "tourBook": "Calculus textbook",
+  "tourKettle": "Electric kettle",
+  "tourHeadphones": "Headphones",
+  "tourFinish": "Finish",
+  "tourNext": "Next",
+  "tourPrevious": "Back",
+  "tourOriginalAccent": "Original accent",
+  "tourStep": "Step {step} of {total}",
+  "@tourStep": {"placeholders": {"step": {"type": "int"}, "total": {"type": "int"}}}
 }

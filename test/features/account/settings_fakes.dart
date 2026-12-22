@@ -96,8 +96,6 @@ class SettingsState extends ChangeNotifier implements AppState {
 
   @override
   int get streakCount => 0;
-  @override
-  bool get hasStudyToday => false;
 
   @override
   List<Course> get courses => [];

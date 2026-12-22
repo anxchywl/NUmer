@@ -25,7 +25,7 @@ mixin ShellHooks on State<AppShell> {
 
   bool isInviteOpen = false;
 
-  // home opens it when its tour is over or there is none
+  // the shell opens it when the tour is over or there is none
   final tourGate = HomeTourGate();
 
   // the prompts wait until the streak has landed
@@ -50,8 +50,9 @@ mixin ShellHooks on State<AppShell> {
       // a prompt opened under the launch picture could not be seen
       final launch = LaunchScope.read(context);
       if (launch != null) await launch.finished;
-      await streakFlight.landed;
       await tourGate.opened;
+      await WidgetsBinding.instance.endOfFrame;
+      await streakFlight.landed;
       if (!mounted) return;
       await _maybeAskForNotifications();
       if (mounted) {
@@ -84,6 +85,7 @@ mixin ShellHooks on State<AppShell> {
   void dispose() {
     _appState?.removeListener(_checkNotificationSwitches);
     _campus?.removeListener(_checkNotificationSwitches);
+    tourGate.dispose();
     super.dispose();
   }
 

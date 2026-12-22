@@ -12,7 +12,7 @@ import 'shell_fakes.dart';
 final _bar = find.byType(NumerTabBar);
 
 HomeGridController _grid(WidgetTester tester) =>
-    tester.state<HomeScreenState>(find.byType(HomeScreen)).anchors.controller;
+    tester.state<HomeScreenState>(find.byType(HomeScreen)).grid;
 
 double _dimOnBar(WidgetTester tester) => tester
     .widget<ColoredBox>(

@@ -95,8 +95,6 @@ class AppState extends ChangeNotifier {
   Map<String, int> courseMinutes = {};
   int _streakCount = 0;
   int get streakCount => _streakCount;
-  bool _hasStudyToday = false;
-  bool get hasStudyToday => _hasStudyToday;
 
   bool get requiresProfileSetup {
     if (hasCompletedOnboarding) return false;
@@ -388,7 +386,7 @@ class AppState extends ChangeNotifier {
 
     profileComplete = Storage.getProfileComplete();
     _hydrateDailyState(results[14] as Map<String, Object?>?);
-    _hydrateStreakFromCache();
+    _updateStreak();
 
     _courseGoalHours.removeWhere(
       (id, _) => courses.every((Course c) => c.id != id),
@@ -500,13 +498,6 @@ class AppState extends ChangeNotifier {
       if (cached?['dateKey'] == _todayKey)
         ...?cached?['map'] as Map<String, int>?,
     };
-  }
-
-  void _hydrateStreakFromCache() {
-    final snapshot = Storage.getStreakSnapshot();
-    if (snapshot == null) return;
-    _streakCount = (snapshot['count'] as int?) ?? 0;
-    _hasStudyToday = snapshot['hasToday'] == true;
   }
 
   Future<void> _finishBackgroundHydration() async {
@@ -937,16 +928,19 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  void refreshStreak() {
+    _updateStreak();
+    notifyListeners();
+  }
+
   void _updateStreak() {
-    if (LocalDatabase.instance.currentUid == null) return;
-    final dates = {
-      for (final session in LocalDatabase.instance.sessions())
-        DateTime.fromMillisecondsSinceEpoch(session.startUtcMs).startOfDay,
-    };
-    final today = _now().startOfDay;
-    _hasStudyToday = dates.contains(today);
-    _streakCount = studyStreak(dates, today);
-    unawaited(Storage.saveStreakSnapshot(_streakCount, _hasStudyToday));
+    final db = LocalDatabase.instance;
+    if (db.currentUid == null) return;
+    _streakCount = calendarStreak({
+      ...db.openedDays(),
+      for (final session in db.sessions())
+        DateTime.fromMillisecondsSinceEpoch(session.startUtcMs).dayNumber,
+    }, _now());
   }
 
   // a run saved again after a kill rewrites the same sessions and adds only the time since
@@ -1772,7 +1766,6 @@ class AppState extends ChangeNotifier {
     _todayByCourseSeconds = {};
     _todayKey = _dateKey(_now());
     _streakCount = 0;
-    _hasStudyToday = false;
     timerRunning.clear();
     stopwatchRunning.clear();
     timerStart.clear();

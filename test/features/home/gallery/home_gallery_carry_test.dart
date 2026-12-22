@@ -21,7 +21,7 @@ void main() {
       await home.pump(tester);
       home.grid(tester).enterEdit();
       await waitHome(tester);
-      await tester.tapAt(home.screen(tester).anchors.plusRect!.center);
+      await tester.tapAt(home.plus(tester).center);
       await waitHome(tester);
       final finger = await tester.startGesture(
         tester.getCenter(find.text('preview habits small')),

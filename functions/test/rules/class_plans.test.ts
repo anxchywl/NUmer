@@ -48,6 +48,16 @@ describe('firestore rules class plans', () => {
     await assertSucceeds(db.doc(path).delete());
   });
 
+  it('allows suffixed variants only for the owner', async () => {
+    const variant = `${path}~2`;
+    const db = as('owner');
+    await assertSucceeds(db.doc(variant).set({ picks: '[]', deleted: false }));
+    await assertSucceeds(db.doc(variant).get());
+    await assertSucceeds(db.doc(variant).update({ deleted: true }));
+    await assertFails(as('peer').doc(variant).get());
+    await assertFails(as('peer').doc(variant).update({ deleted: false }));
+  });
+
   it('denies a group peer who can read the courses', async () => {
     const db = as('peer');
     await assertSucceeds(db.doc('users/owner/courses/c1').get());

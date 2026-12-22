@@ -9,8 +9,10 @@ const _messagePath =
     'packages/numer_ui/lib/src/components/numer_message.dart';
 const _tabBarPath =
     'packages/numer_ui/lib/src/components/numer_tab_bar.dart';
+const _tourWordsPath = 'lib/app/tour/tour_guide.dart';
 
 const _exempt = {
+  'gradient': [_tourWordsPath],
   'color_literal': [_tokensPath],
   'text_literal': [_tokensPath],
   'weight': [_tokensPath],

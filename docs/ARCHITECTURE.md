@@ -106,6 +106,14 @@ it is opened. The contract is in [AGENTS.md](../AGENTS.md#modules), the tokens i
 The app stores study data **in Hive first**. Local entities are marked `dirty` on change and
 `SyncService` pushes them to Firestore when online. A local change only pushes.
 
+The daily streak is computed from the union of saved session days and app opening days. The
+signed-in shell records the local calendar date in the account's Hive metadata when it comes to
+the foreground or the date changes while it is in front. An opening day stays pending until the
+sync service acknowledges the write. Pulls add dates to the same set, and concurrent pushes
+merge on the server. Openings keep the date seen at the time, so traveling or correcting the
+clock never rewrites them. The count walks back from the current date and ignores later dates.
+See [Firestore data model](INFRASTRUCTURE.md#data-model).
+
 ### When it pulls
 
 Remote changes since the last sync timestamp are pulled on launch, on first bootstrap, on a manual
@@ -240,3 +248,17 @@ is sent whole, and so is one whose document is gone from the server.
 An edited habit carries the rules of its earlier days in `ru`, each with the first day it no
 longer holds for; 1.0.3 ignores the field and judges every day by the current goal. A course's
 `code` travels on the course document that peers may read.
+
+
+### First-run tour
+
+The shell owns the tour’s eligibility and records completion per account. TourLayer builds
+the real screens in a private Navigator under sample providers. The stage mounts the current
+tab and uses a pushed route for its current module. Tab changes dispose the previous screen.
+TourMark gives the stage access to geometry for a few controls. Sample gestures hit test only
+the stage and dispatch a pointer down and up to its results. The guide takes ordinary input
+and supplies the accessible description of the step.
+
+Run the standalone entry at [test/tour_preview/main.dart](../test/tour_preview/main.dart)
+to exercise the stage without application startup. It accepts LANG (en, ru or kk), DARK and
+AUTOPLAY. The app uses the same TourLayer widget.

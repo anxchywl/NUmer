@@ -107,9 +107,6 @@ class FakeState extends ChangeNotifier implements AppState {
   }
 
   @override
-  bool hasStudyToday = false;
-
-  @override
   Duration currentElapsedTimer(String id) => Duration.zero;
   @override
   Duration currentElapsedStopwatch(String id) => Duration.zero;

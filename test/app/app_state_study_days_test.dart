@@ -136,7 +136,7 @@ void main() {
       final state = await loaded();
       expect(state.hasAnyActiveSession, isFalse);
       await expectDays(state, before: 3 * _hour, after: 0);
-      expect(state.hasStudyToday, isFalse);
+      expect(state.streakCount, 1);
       expect(messages, isEmpty);
     });
   }

@@ -2,7 +2,7 @@ import 'package:hive/hive.dart';
 
 import 'entities.dart';
 
-// the classes chosen for one term of the university, its id is that of the term
+// one saved week, keyed by the term id and a suffix for later variants
 @HiveType(typeId: 22)
 class LocalClassPlan extends HiveObject with SyncEntity {
   LocalClassPlan({

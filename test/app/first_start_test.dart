@@ -20,7 +20,7 @@ import 'package:numer_app/features/auth/data/local_user_data.dart';
 import 'package:numer_app/features/auth/data/profile_document.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/home/home.dart';
-import 'package:numer_app/features/home/tour/home_tour_layer.dart';
+import 'package:numer_app/app/tour/tour_layer.dart';
 import 'package:numer_app/features/terms/terms.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -189,7 +189,7 @@ void main() {
     expect(launch.stage.value, LaunchStage.over);
     expect(find.byType(AppShell), findsOneWidget);
     expect(HomeLayoutStore(prefs).isTourDue(_uid), isTrue);
-    expect(find.byType(HomeTourLayer), findsOneWidget);
+    expect(find.byType(TourLayer), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }

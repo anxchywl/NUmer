@@ -18,31 +18,24 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final days = StreakDays(await SharedPreferences.getInstance());
     final today = DateTime(2026, 12, 26, 9);
-    await days.remember('u1', today, 7);
+    await days.remember('u1', today);
     expect(days.wasShown('u1', DateTime(2026, 12, 26, 23)), isTrue);
     expect(days.wasShown('u1', DateTime(2026, 12, 27)), isFalse);
     expect(days.wasShown('u2', today), isFalse);
-    expect(days.lastCount('u1'), 7);
-    expect(days.lastCount('u2'), isNull);
+    await days.remember('u1', DateTime(2026, 12, 27));
+    expect(days.wasShown('u1', today), isTrue);
   });
 
-  StreakStory story(int count, int? before) => StreakStory(
-    count: count,
-    before: before,
-    hasToday: true,
-    isCovered: false,
-  );
+  StreakStory story(int count) => StreakStory(count: count, isCovered: false);
 
   test('a new level takes longer than a usual day', () {
-    expect(story(7, 6).isLevelUp, isTrue);
-    expect(story(8, 7).isLevelUp, isFalse);
-    expect(story(7, 6).end, greaterThan(story(8, 7).end));
+    expect(story(7).isLevelUp, isTrue);
+    expect(story(8).isLevelUp, isFalse);
+    expect(story(7).end, greaterThan(story(8).end));
   });
 
-  test('the number turns over from the one shown last', () {
-    expect(story(9, 5).before, 5);
-    // a streak that was lost starts again
-    expect(story(2, 40).before, 1);
-    expect(story(2, null).before, 1);
+  test('the number turns over from the preceding day of the streak', () {
+    expect(story(9).before, 8);
+    expect(story(1).before, 0);
   });
 }

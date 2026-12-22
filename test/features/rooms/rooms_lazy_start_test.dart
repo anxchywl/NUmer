@@ -6,7 +6,6 @@ import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/campus/campus.dart';
 import 'package:numer_app/features/rooms/rooms.dart';
-import 'package:numer_app/features/rooms/rooms_screen.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';

@@ -7,7 +7,10 @@ import { lostTooMuch, readTimetable, Term, termIdsOf } from './timetable';
 import { readFirstSheet } from './xls';
 
 const site = 'https://registrar.nu.edu.kz';
-const termsRead = 2;
+const classTermsRead = 3;
+const roomTermsRead = 2;
+const classTermsKept = 4;
+const classBytes = 900_000;
 // robots.txt of the site asks for it
 const pauseMs = 10_000;
 const fetchTimeoutMs = 60_000;
@@ -62,27 +65,31 @@ function campusDate(now: number): string {
 }
 
 export async function readCampus(source: RoomSource, now: number): Promise<Campus> {
-  const ids = termIdsOf(await source.page()).slice(0, termsRead);
+  const ids = termIdsOf(await source.page()).slice(0, classTermsRead);
   if (ids.length === 0) throw new Error('registrar lists no terms');
-  const read: { madeAt: string; term: Term; classes: ClassTerm }[] = [];
-  for (const id of ids) {
+  const today = campusDate(now);
+  const rooms: RoomSchedule['terms'] = [];
+  const classes: (ClassTerm & { madeAt: string })[] = [];
+  for (const [index, id] of ids.entries()) {
     await source.pause();
     const sheet = classSheetOf(readFirstSheet(await source.file(id)), (counts) => {
       logger.info('timetable rows', { termId: id, ...counts });
     });
-    read.push({ ...readTimetable(id, sheet), classes: readClasses(id, sheet) });
+    classes.push({ ...readClasses(id, sheet), madeAt: sheet.madeAt });
+    if (index < roomTermsRead) {
+      const { term, madeAt } = readTimetable(id, sheet);
+      if (lastDayOf(term.to) >= today) rooms.push({ ...term, madeAt });
+    }
   }
-  const today = campusDate(now);
-  const running = <T extends { from: string; to: string }>(terms: T[]): Schedule<T> => ({
-    version: 1,
-    madeAt: read[0].madeAt,
-    terms: terms.filter((term) => lastDayOf(term.to) >= today).sort((a, b) => a.from.localeCompare(b.from)),
-    periods,
-  });
+  const header = { version: 1 as const, madeAt: classes[0].madeAt, periods };
   return {
-    rooms: running(read.map(({ madeAt, term }) => ({ ...term, madeAt }))),
-    classes: running(read.map(({ madeAt, classes }) => ({ ...classes, madeAt }))),
+    rooms: { ...header, terms: rooms.sort((a, b) => a.from.localeCompare(b.from)) },
+    classes: { ...header, terms: classes.sort(newestFirst) },
   };
+}
+
+function newestFirst(a: Dated, b: Dated): number {
+  return b.from.localeCompare(a.from) || b.id.localeCompare(a.id, 'en', { numeric: true });
 }
 
 // a newer file with the same classes is no change
@@ -91,14 +98,13 @@ const contentOf = ({ terms, periods: dates }: Schedule<Dated>) =>
 
 type Planned = { target: DocumentReference; data: Record<string, unknown>; changed: boolean };
 
-function plan<T extends Dated>(
-  target: DocumentReference,
-  stored: string | undefined,
+function merge<T extends Dated>(
   read: Schedule<T>,
+  previous: Schedule<T> | undefined,
   isLost: (before: T | undefined, after: T) => boolean,
   now: number,
-): Planned {
-  const previous = stored ? (JSON.parse(stored) as Schedule<T>) : undefined;
+  keepEnded = false,
+): Schedule<T> {
   if (previous && Date.parse(previous.madeAt) > Date.parse(read.madeAt)) throw new Error('registrar sent an older file');
   for (const term of read.terms) {
     const before = previous?.terms.find(({ id }) => id === term.id);
@@ -109,22 +115,49 @@ function plan<T extends Dated>(
     }
     if (isLost(before, term)) throw new Error(`term ${term.id} lost too many lessons`);
   }
-  // a term that still runs stays when the page no longer names it
   const today = campusDate(now);
   const unnamed = previous?.terms.filter(
-    ({ id, to }) => lastDayOf(to) >= today && !read.terms.some((term) => term.id === id),
+    ({ id, to }) => (keepEnded || lastDayOf(to) >= today) && !read.terms.some((term) => term.id === id),
   ) ?? [];
-  const next = { ...read, terms: [...read.terms, ...unnamed].sort((a, b) => a.from.localeCompare(b.from)) };
-  const teaching = next.terms.some(({ from, to }) => from <= today && today <= to);
+  const terms = [...read.terms, ...unnamed];
+  const open = terms.filter(({ to }) => lastDayOf(to) >= today);
+  const teaching = open.some(({ from, to }) => from <= today && today <= to);
   const older = ({ madeAt }: Dated) => Date.parse(madeAt ?? previous?.madeAt ?? read.madeAt) < now - maxAgeMs;
-  if (teaching && next.terms.every(older)) {
+  if (teaching && open.every(older)) {
     throw new StaleTimetableError('all timetable files are over four days old during teaching');
   }
+  return { ...read, terms };
+}
+
+export function planClasses(read: ClassSchedule, previous: ClassSchedule | undefined, now: number): ClassSchedule {
+  const next = merge(read, previous, lostClasses, now, true);
+  const today = campusDate(now);
+  next.terms.sort(newestFirst);
+  while (next.terms.length > classTermsKept || Buffer.byteLength(JSON.stringify(next)) > classBytes) {
+    const oldestEnded = next.terms.filter(({ to }) => lastDayOf(to) < today).pop();
+    if (!oldestEnded) throw new Error('open class terms exceed the timetable budget');
+    next.terms.splice(next.terms.indexOf(oldestEnded), 1);
+  }
+  return next;
+}
+
+function planRooms(read: RoomSchedule, previous: RoomSchedule | undefined, now: number): RoomSchedule {
+  const next = merge(read, previous, lostTooMuch, now);
+  return { ...next, terms: next.terms.sort((a, b) => a.from.localeCompare(b.from)) };
+}
+
+function writePlan<T extends Dated>(
+  target: DocumentReference, previous: Schedule<T> | undefined, next: Schedule<T>, now: number,
+): Planned {
   return {
     target,
     data: { data: JSON.stringify(next), checkedAt: admin.firestore.Timestamp.fromMillis(now) },
     changed: !previous || contentOf(previous) !== contentOf(next),
   };
+}
+
+function storedSchedule<T>(data: string | undefined): T | undefined {
+  return data ? JSON.parse(data) as T : undefined;
 }
 
 // anything odd throws, and the copies the app already has stay, both of the same hour
@@ -135,9 +168,11 @@ export async function syncRooms(db: Firestore, source: RoomSource, now: number):
     const [oldRooms, oldClasses] = (await transaction.getAll(...targets)).map(
       (snapshot) => snapshot.data()?.data as string | undefined,
     );
+    const previousRooms = storedSchedule<RoomSchedule>(oldRooms);
+    const previousClasses = storedSchedule<ClassSchedule>(oldClasses);
     const planned = [
-      plan(targets[0], oldRooms, rooms, lostTooMuch, now),
-      plan(targets[1], oldClasses, classes, lostClasses, now),
+      writePlan(targets[0], previousRooms, planRooms(rooms, previousRooms, now), now),
+      writePlan(targets[1], previousClasses, planClasses(classes, previousClasses, now), now),
     ];
     for (const { target, data } of planned) transaction.set(target, data);
     return planned.some(({ changed }) => changed);

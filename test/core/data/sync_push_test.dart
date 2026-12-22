@@ -132,6 +132,22 @@ class _FakeCollection implements CollectionReference<Map<String, dynamic>> {
       _FakeDocument(owner, '$path/$id');
 
   @override
+  Query<Map<String, dynamic>> where(
+    Object field, {
+    Object? isEqualTo,
+    Object? isNotEqualTo,
+    Object? isLessThan,
+    Object? isLessThanOrEqualTo,
+    Object? isGreaterThan,
+    Object? isGreaterThanOrEqualTo,
+    Object? arrayContains,
+    Iterable<Object?>? arrayContainsAny,
+    Iterable<Object?>? whereIn,
+    Iterable<Object?>? whereNotIn,
+    bool? isNull,
+  }) => this;
+
+  @override
   Query<Map<String, dynamic>> orderBy(
     Object field, {
     bool descending = false,

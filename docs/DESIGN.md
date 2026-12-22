@@ -344,7 +344,7 @@ Streak header (`lib/features/home/header/`):
 - In the place of the header of the other tabs: the date in `pageTitle`, below it the weekday in
   `label` and the streak in words in `labelStrong` and the accent. The avatar on the right has the
   streak's ring, stars and badge ([5.12](#512-streak)). A screen reader hears the date and the
-  streak as one heading, with whether today had study.
+  streak as one heading.
 - Without a streak only the date and the weekday are there. A streak that starts or ends fades.
 - It leaves with the page like the header of the other tabs.
 - While editing, a plus button and "Done" take the place of the streak and the avatar and stay on screen.
@@ -364,23 +364,21 @@ Grid (`lib/features/home/grid/`):
 - Moving, resizing and removing are also accessibility actions of each tile. With a keyboard the
   arrows move a tile and Enter opens its bar.
 
-First-run tour (`lib/features/home/tour/`), over Home and the tab bar, once per account:
+First-run tour ([implementation](../lib/app/tour/)), once per new account:
 
-- The page is dimmed with `scrim` at 50%, except for a light around the target: 18 larger than
-  it, with an edge blurred by 10. This is the only soft mask in the app.
-- The light glides to the next target with `NumerSpring.glide`; the bubble fades out before and
-  in after. A widget or the plus that has to be touched hops every 1.6 s; a ring in the accent
-  closes around the widget while it is held.
-- The bubble is at most 340 wide on `surfaceContainerLow` (dark: `surfaceContainerHigh` with an
-  `outlineVariant` border): a row with a bare back arrow, three dots and a bare forward arrow,
-  then `heading` and one short text, both centred. "Skip" stands in place of the back arrow on
-  the first step. A step the user has to do has no forward arrow.
-- The bubble never covers its target: it goes below, above or beside it, and where two rows of
-  widgets leave no room only one is lit. Text grows with the system up to 1.6, and less where
-  the bubble would cover its target. A widget that has to be touched is scrolled into view.
-- Touches outside the target do nothing. With reduce motion the light fades from place to place
-  and nothing hops. Screen readers move to the bubble at every step, and it has an action that
-  does the step.
+- Use the real app screens, the real tab bar and the account’s accent. The tour brings its
+  own sample data. The launch mark releases its dot, which opens into an uneven accent rim
+  around the current target. The dimming is a scrim with a hard-edged cutout.
+- Keep the Calm pace. The rim stretches on takeoff, settles after opening and stops moving
+  after a brief idle period. Modules and Settings open and close as ordinary pages. The rim
+  waits until a screen has come to rest, and moves with what it frames. At the end the drop returns to the centre mark,
+  holds briefly and gives way to Home.
+- The screen fills the phone and sinks into the dark at its lower end. There stand the progress
+  dots, the title and one short line, centred, then the back arrow, Finish and the forward
+  arrow, without a panel, below the demonstrated content. Arrows and swipes move the tour; the example can be
+  advanced by tapping the highlighted area. Keep the copy below the demo at large text sizes.
+- With reduced motion, fade the highlight and the pushed screens. Screen readers hear the
+  step and its copy together, followed by the three controls.
 
 "Add widget" sheet (`lib/features/home/gallery/`), on `surface`:
 
@@ -667,7 +665,7 @@ One scrolling page under the tab header, with add and the calendar as actions.
 - The edit form has the name, the categories, the goal and the courses in place. Tracking,
   frequency and the dates are rows with an accent value that open their step in the same sheet;
   a changed step has its own Save.
-- Between the create steps next and back are plain `primary` arrows (28), as in the Home tour.
+- Between the create steps next and back are plain `primary` arrows (28), as in the first-run tour.
   Words stay for what closes, saves or creates.
 - Categories, colours and icons are each one row, swiped sideways to the edges of the sheet, with
   the chosen one brought into view. The categories end with a plain plus. The colours end with a circle of every hue. It unfolds the
@@ -885,8 +883,7 @@ Characters (`lib/features/account/monster/`):
 header of every tab and in Settings: a thin ring, stars that fly and twinkle, and the count on a
 badge (`StreakBadge`) at the ring's foot. Without a streak it is the plain avatar.
 
-- The ring fills and the badge takes the accent once today has study; until then the stars are
-  paler.
+- The streak uses the filled ring and the accent badge.
 - Each level adds a piece to the stars and one to the badge and keeps the ones before:
 
 | From day | Stars | Badge |
@@ -902,7 +899,7 @@ badge (`StreakBadge`) at the ring's foot. Without a streak it is the plain avata
 | 365 | the first star turns to gold | all of it gold |
 
 - The first start of a day, or a new day in an open app, plays the streak over the page: the
-  user's avatar in large, the ring fills and the number turns from the last one shown to today's,
+  user's avatar in large, the ring fills and the number turns from yesterday's count to today's,
   then all of it flies to its place in the header. It takes
   about 2.2 s, and 2.9 s with sparks on a new level. A tap sends it on its way at once.
 - It does not play without a streak, on the first run, with reduce motion or with "Avatar
@@ -967,7 +964,7 @@ From `NumerMotion`:
 - Page transitions are the platform defaults. Do not write custom route transitions.
 - Motion exists only to show a change of state. No entrance animation on load, no staggered
   lists, no looping animation, no parallax. The exceptions are the [launch](#73-launch), and
-  on [Home](#41-home) the sway of tiles while editing and the hop in the tour, and in
+  on [Home](#41-home) the sway of tiles while editing, and in
   [Groups](#46-groups) the breathing light and the finger that pokes.
 - Reduce motion: get durations through `NumerMotion.of(context, token)`, which returns
   `Duration.zero` when `MediaQuery.disableAnimationsOf(context)` is true.
@@ -1008,7 +1005,7 @@ Settings.
 
 One picture (`lib/app/launch/`) lies above every page from the first Flutter frame until Home:
 a tide in the accent rises, a drop lets go of it and the icon's liquid N with its dot stays, then the
-water runs out and Home comes in behind it. The letter is white, on very pale accents dark, by the
+water leaves upwards and Home comes in below it. The letter is white, on very pale accents dark, by the
 same cutoff as the app icon.
 
 | Case | What plays |
@@ -1220,7 +1217,7 @@ Material equivalent and no call site is deleted.
 | Events | opens in `NumerModuleScaffold.bare` with its own scrolling header; the title opens a menu over the dimmed page: Upcoming, Past, My events, and for coordinators Requests and Analytics; a strip of 14 days filters the list, a second tap on the chosen day shows all; a calendar with a check leaves only the events you go to, the past ones under "Past"; events stand under their day with the time on the left and the picture on the right, nothing in its place without one; search grows over the header and brings the categories as an underline chooser; an event opens as a pop-up with its month and day on the left and the rest in one column beside it, its button "I'm going" fills with `primary` as "Going" and a second tap takes it back; a new event is one pop-up of three steps whose date and time are picked in place; Requests and Analytics keep their earlier screens |
 | Muto | opens in `NumerModuleScaffold.bare` with its own scrolling header; sections "Browse", "Saved", "Mine", which fade one into the next while search and filter fade out of the header, and for operators "Reports"; listings are a two-column photo grid; a new listing is one pop-up; the seller's contacts, blocked sellers and the community rules are in Settings (section 4.5); report and block are behind a tap on the seller |
 | Classrooms | the app's own screen in `NumerModuleScaffold.bare` with a scrolling header; the blocks are an underline chooser that scrolls sideways; all rooms are plain rows with a status label on the right, `success` without a class and `error` with one, neutral while the timetable is old; the calendar in the header turns the list into bars of the day, filled `primaryContainer` where there are no classes, with a line at the current time; a room opens as a pop-up of one step with its hours without classes and the link to the portal |
-| Schedule | the app's own screen in `NumerModuleScaffold.bare`; the whole week as blocks in a tint of the course colour from `courseColorChoices`; the pencil turns the same grid into the builder without a new page, so the classes glide to their places while the header, the dates and the foot change around them: one ready week at a time turned by a swipe or the arrows, three wishes as an underline chooser, the courses in one line below; a tapped class keeps its colour while the rest fades, its other times are dashed blocks; a class without seats says so and is never hidden; a course opens as a pop-up of rows, what it is on the left and the short answer on the right; a line in the accent names changed classes and opens the old hours struck through above the new ones |
+| Schedule | the app's own screen in `NumerModuleScaffold.bare`; the whole week as blocks in a tint of the course colour from `courseColorChoices`; the semesters stand above the week and the builder in one line to swipe, further schedules of a semester follow it with a number; the plus at its end copies the week and a long press asks with `showNumerConfirm`; past terms keep the choices and class details, with the builder and copy actions hidden; the pencil turns the same grid into the builder without a new page, so the classes glide to their places while the header, the dates and the foot change around them: one ready week at a time turned by a swipe or the arrows, three wishes as an underline chooser, the courses in one line below; a tapped class keeps its colour while the rest fades, its other times are dashed blocks; a class without seats says so and is never hidden; a course opens as a pop-up of rows, what it is on the left and the short answer on the right; a line in the accent names changed classes and opens the old hours struck through above the new ones |
 
 ---
 
@@ -1246,7 +1243,7 @@ It fails when a count rises or a new file contains a pattern. The baseline may o
 
 | Pattern | Banned because | Allowed where |
 |---|---|---|
-| `LinearGradient`, `RadialGradient`, `SweepGradient` | decorative gradients | the colour picker's hue control |
+| `LinearGradient`, `RadialGradient`, `SweepGradient` | decorative gradients | the colour picker's hue control; the dark end of the screen under the words of the first-run tour |
 | `BackdropFilter`, `ImageFilter.blur` | glass | `NumerTabBar` in `numer_ui` |
 | `BoxShadow`, `elevation:` above 0 | flat surfaces | the toast |
 | `Chip(`, `ChoiceChip`, `FilterChip`, `InputChip`, `ActionChip`, `Badge(` | no chips or badge clusters | nowhere |

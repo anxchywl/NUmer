@@ -1,4 +1,5 @@
 import 'package:numer_app/core/data/entities/entities.dart';
+import 'package:numer_app/core/data/storage/class_plan_storage.dart';
 import 'package:numer_app/core/data/storage/local_database.dart';
 import 'package:numer_app/core/data/storage/storage.dart';
 import 'package:numer_app/core/data/storage/user_storage.dart';
@@ -27,7 +28,7 @@ bool _isSessionPreference(String key) =>
 
 // modules keep per-account drafts and history under their own prefix
 bool _isModulePreference(String key, String uid) =>
-    key.startsWith('muto_v1_${uid}_');
+    key.startsWith('muto_v1_${uid}_') || key == ClassPlanStorage.choiceKey(uid);
 
 Future<void> _clearUserPreferences(String uid) async {
   UserStorage.setCurrentUser(uid);
@@ -73,6 +74,9 @@ Future<void> _forgetDeviceChoices(String uid) async {
     'gpa_target_v1_$uid',
     'gpa_semester_v1_$uid',
     'course_half_v1_$uid',
+    'streak_opening_day_v1_$uid',
+    'streak_opening_count_v1_$uid',
+    'streak_opening_days_v2_$uid',
   ]) {
     await prefs.remove(key);
   }

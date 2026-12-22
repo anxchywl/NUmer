@@ -379,6 +379,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `users/{userId}/aiLogs` | owner | course analysis logs |
 | `users/{userId}/stats` | owner | statistics |
 | `users/{userId}/meta` | owner | metadata |
+| `users/{userId}/meta/openedDays-YYYY` | owner | app opening dates as `yyyymmdd` integers in `days`, one document per year |
 | `users/{userId}/fcmTokens` | owner | push tokens; the document id and its `token` field are the token, which stays only under the user who wrote it last, and sign-out deletes it |
 | `users/{userId}/groupMemberships` | owner reads and creates; owner updates, the group creator only `role` of a member; the owner deletes, and whoever may remove the member from the group | the user's groups |
 | `users/{userId}/nudgeCooldowns` | owner | nudge cooldowns |
@@ -396,6 +397,7 @@ signed-in users who share a group with the owner according to `groupIndex`, neve
 | `feed` | signed in gets; server writes | `feed/current` |
 | `roomSchedule` | signed in gets; server writes | `roomSchedule/current`, the [classroom timetable](#classrooms) |
 | `classSchedule` | signed in gets; server writes | `classSchedule/current`, the [courses and sections](#classrooms) of the terms |
+| `users/{uid}/classPlans` | owner reads and writes | one synced [schedule](#classrooms) per document |
 | `mailQueue` | server only | queued mail |
 | `nudgeLimits` | server only | nudge rate limits |
 | `joinAttempts` | server only | join code attempts, links that did not open and joins per day |
@@ -865,14 +867,23 @@ News is hidden in the app for now, so no client reads the document. `lib/feature
 ## Classrooms
 
 `syncRoomsScheduled` (`functions/src/rooms/`) reads the registrar's public course schedule, one Excel
-97 file per term, for the first two terms the page lists, with the ten seconds between requests the
-site asks for. It writes `roomSchedule/current`: `data`, a JSON string with the terms, their rooms and
-the hours of their classes, and `checkedAt`. From the same files it writes `classSchedule/current` in the
-same form: every course with its sections, their hours, rooms, teachers and how many seats are taken. A
-run without changes only moves `checkedAt`. Both documents are written together or not at all, a term stays
-until its exams are over, even if the page stops listing it. A file older than the stored one for its
-term, with other columns, fewer than 20 rooms or courses, or under 70% of the previous rooms, lessons,
-courses or sections fails the run.
+97 file per term, for the newest three terms on the page. It waits ten seconds between requests. Both
+documents store the schedule as a JSON string in `data` with a separate `checkedAt`. An unchanged
+schedule only moves `checkedAt` and can record a newer file date.
+
+- `roomSchedule/current` uses the first two files for rooms and their class hours. An unlisted term
+  stays through its exams, and ended terms leave.
+- `classSchedule/current` stores courses, sections, hours, rooms, teachers and enrollment. The server
+  and snapshot command keep up to four terms, newest first, including ended terms from the previous
+  copy that left the page. Above 900 KB of UTF-8 JSON they drop the oldest ended term until it fits,
+  leaving room for the Firestore 1 MiB document limit. If the open terms alone exceed the budget,
+  the refresh fails.
+
+Both server documents are written in one transaction. Older files, unexpected columns, fewer than
+20 rooms or courses in the respective reader, or fewer than 70% of the previous rooms, lessons,
+courses or sections fail the refresh. During teaching, at least one open term's file must be no more
+than four days old. When the snapshot has only ended terms, it updates the class copy and keeps the
+room copy.
 
 The reader logs counts by term for unreadable times, days, enrollment and capacity. A row counts once
 toward the limit even if several cells are wrong. Above 2% of data rows the run fails and both stored
@@ -897,7 +908,10 @@ ever asked for.
 
 The app (`lib/features/rooms/` and `lib/features/schedule/`) shows the newest of the shipped copy, the Firestore cache and the
 server, asks again every hour while it is open, and counts in campus time (UTC+5) whatever the
-phone's zone.
+phone's zone. Saved schedules use the existing Hive class plan and `users/{uid}/classPlans` sync.
+The first schedule of a term uses the term id and later ones append `~<n>` from 2 onward. Deletion syncs via
+the existing flag. Visible numbers are positions among the surviving ones. The selected id is a
+device preference keyed by account and term and cleared on sign-out.
 
 ## Flags and base URLs
 
@@ -996,7 +1010,7 @@ A copy holds accounts deleted after it was made, so delete them again after a re
 
 The scheduled [timetable refresh](#classrooms) emits one `registrar_refresh_error` entry per
 rejected run. The `reason` is `stale` when today in Almaty falls within a term's teaching dates
-and every retained term file is more than 96 hours old. Age uses the file timestamps, independent
+and every open term file is more than 96 hours old. Age uses the file timestamps, independent
 of `checkedAt`. Other failures use `failed`. Both cases leave both documents unchanged.
 
 In the target Google Cloud project, the owner sets up one log-based alert.

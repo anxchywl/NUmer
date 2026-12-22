@@ -11,25 +11,23 @@ void main() {
   testWidgets('the header moves on to the new day', (tester) async {
     phoneSize(tester);
     var now = DateTime(2026, 12, 3, 23, 59);
-    final state = FakeState()
-      ..streakCount = 12
-      ..hasStudyToday = true;
+    final state = FakeState()..streakCount = 12;
     final home = HomeHarness(state: state)..clock = () => now;
     await home.pump(tester);
-    expect(find.textContaining('3'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('Studied today')), findsOneWidget);
+    expect(find.text('December 3'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('12 day streak')), findsOneWidget);
 
     now = DateTime(2026, 12, 4);
-    state.hasStudyToday = false;
+    state.streakCount = 13;
     await tester.pump(const Duration(minutes: 1));
     await tester.pump();
-    expect(find.textContaining('4'), findsOneWidget);
-    expect(find.textContaining('3'), findsNothing);
-    expect(find.bySemanticsLabel(RegExp('Studied today')), findsNothing);
+    expect(find.text('December 4'), findsOneWidget);
+    expect(find.text('December 3'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('13 day streak')), findsOneWidget);
     expect(state.dayRefreshes, 1);
 
     now = DateTime(2026, 12, 6, 9);
-    state.hasStudyToday = true;
+    state.streakCount = 1;
     for (final phase in [
       AppLifecycleState.inactive,
       AppLifecycleState.resumed,
@@ -37,8 +35,8 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(phase);
     }
     await tester.pump();
-    expect(find.textContaining('6'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('Studied today')), findsOneWidget);
+    expect(find.text('December 6'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('1 day streak')), findsOneWidget);
   });
 
   testWidgets('the buttons stay on a screen without a status bar', (
@@ -53,7 +51,7 @@ void main() {
     );
     home.grid(tester).enterEdit();
     await waitHome(tester);
-    expect(home.screen(tester).anchors.plusRect!.top, greaterThanOrEqualTo(0));
+    expect(home.plus(tester).top, greaterThanOrEqualTo(0));
   });
 
   testWidgets('the avatar stands on the line of the date', (tester) async {

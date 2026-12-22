@@ -19,9 +19,6 @@ class _State extends ChangeNotifier implements AppState {
   int streakCount = 7;
 
   @override
-  bool hasStudyToday = false;
-
-  @override
   String? get profileName => 'Aru';
 
   @override
@@ -34,21 +31,19 @@ class _State extends ChangeNotifier implements AppState {
   Uint8List? get profileAvatarImage => null;
 
   @override
-  void refreshDay() => notifyListeners();
-
-  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {
   late StreakFlight flight;
   late SharedPreferences prefs;
-  var now = DateTime(2026, 12, 26, 9);
+  late ValueNotifier<DateTime?> openedDay;
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
     flight = StreakFlight();
-    now = DateTime(2026, 12, 26, 9);
+    openedDay = ValueNotifier(DateTime(2026, 12, 26, 9));
+    addTearDown(openedDay.dispose);
   });
 
   Future<_State> pump(
@@ -61,10 +56,10 @@ void main() {
     addTearDown(flight.dispose);
     final state = _State()..streakCount = count;
     addTearDown(state.dispose);
-    final app = StreakOpening(
-      flight: flight,
-      uid: 'u1',
-      clock: () => now,
+    final app = ValueListenableBuilder(
+      valueListenable: openedDay,
+      builder: (context, day, child) =>
+          StreakOpening(flight: flight, uid: 'u1', day: day, child: child!),
       child: Align(
         alignment: Alignment.topRight,
         child: GestureDetector(
@@ -163,17 +158,21 @@ void main() {
   });
 
   testWidgets('a new day in an open app plays it again', (tester) async {
-    await pump(tester);
+    final state = await pump(tester);
     await wait(tester, 40);
-    now = DateTime(2026, 12, 27, 8);
-    for (final phase in [
-      AppLifecycleState.inactive,
-      AppLifecycleState.resumed,
-    ]) {
-      tester.binding.handleAppLifecycleStateChanged(phase);
-    }
+    state.streakCount = 8;
+    openedDay.value = DateTime(2026, 12, 27, 8);
     await tester.pump();
     expect(scene, findsOneWidget);
+    expect(tester.widget<StreakScene>(scene).story.before, 7);
+    expect(tester.widget<StreakScene>(scene).story.count, 8);
+    await wait(tester, 40);
+
+    state.streakCount = 1;
+    openedDay.value = DateTime(2026, 12, 29, 8);
+    await tester.pump();
+    expect(tester.widget<StreakScene>(scene).story.before, 0);
+    expect(tester.widget<StreakScene>(scene).story.count, 1);
     await wait(tester, 40);
     expect(scene, findsNothing);
     await leave(tester);
@@ -221,10 +220,10 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('nothing plays after the first run', (tester) async {
+  testWidgets('nothing plays over the tour of the first run', (tester) async {
     final entrance = EntranceController(const Entrance(EntrancePhase.waiting));
     addTearDown(entrance.dispose);
-    await pump(tester, entrance: entrance);
+    await pump(tester, entrance: entrance, count: 1);
     entrance.value = const Entrance(EntrancePhase.playing, firstRun: true);
     await tester.pump();
     expect(scene, findsNothing);

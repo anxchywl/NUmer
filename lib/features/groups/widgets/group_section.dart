@@ -5,6 +5,7 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/tour_mark.dart';
 
 import '../data/group_service.dart';
 import '../invites/invite_sheet.dart';
@@ -125,11 +126,14 @@ class GroupBody extends StatelessWidget {
     }
     final known = group.data;
     if (known == null) return NumerEmptyState(message: l10n.groupNotFound);
-    return GroupLeaderboard(
-      groupId: known.id,
-      currentUserId: uid,
-      memberCount: known.memberCount,
-      hasNudges: known.rules.nudges,
+    return TourMark(
+      'groups-leaderboard',
+      child: GroupLeaderboard(
+        groupId: known.id,
+        currentUserId: uid,
+        memberCount: known.memberCount,
+        hasNudges: known.rules.nudges,
+      ),
     );
   }
 }
