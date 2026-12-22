@@ -133,11 +133,17 @@ class _TodayRingState extends State<TodayRing>
           if (session != null && widget.showsClock)
             SessionClock(session: session, style: context.text.labelStrong)
           else
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                _goalLine(l10n),
-                style: context.text.label.copyWith(fontWeight: FontWeight.w400),
+            // the ring is narrower this far below its middle
+            SizedBox(
+              width: widget.size * 0.6,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  _goalLine(l10n),
+                  style: context.text.label.copyWith(
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
               ),
             ),
         ],

@@ -1086,7 +1086,7 @@
       }
     }
   },
-  "homeGoalReached": "Цель достигнута",
+  "homeGoalReached": "Готово",
   "homeNoCourses": "Курсов пока нет",
   "homeNoStudyToday": "Сегодня занятий ещё не было",
   "homeSessionNow": "{course}, сейчас",

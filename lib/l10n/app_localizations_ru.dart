@@ -2079,7 +2079,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get homeGoalReached => 'Цель достигнута';
+  String get homeGoalReached => 'Готово';
 
   @override
   String get homeNoCourses => 'Курсов пока нет';
