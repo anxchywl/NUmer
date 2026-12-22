@@ -12,12 +12,16 @@ class TourCue {
     this.target, {
     this.press = false,
     this.scroll = false,
+    this.covers = false,
     this.radius = 22,
   });
 
   final BuildContext? target;
   final bool press;
   final bool scroll;
+
+  // the press opens a sheet over what is shown
+  final bool covers;
   final double radius;
 }
 
@@ -74,7 +78,9 @@ TourCue tourCue(TourStageState stage, TourStop stop, int beat) {
       stage.mark(beat == 0 ? 'home-habits' : 'home-today'),
     ),
     TourStop.week => TourCue(
-      stage.mark(beat == 0 ? 'home-upcoming' : 'home-week'),
+      // plans have no tile without events and the piano room
+      (beat == 0 ? stage.mark('home-upcoming') : null) ??
+          stage.mark('home-week'),
       scroll: true,
     ),
     TourStop.streak => TourCue(
@@ -98,6 +104,7 @@ TourCue tourCue(TourStageState stage, TourStop stop, int beat) {
           ? row(words.tourGames)
           : find((widget) => widget is NumerSheetFrame),
       press: beat == 0,
+      covers: beat == 0,
     ),
     TourStop.muto => TourCue(
       icon(beat == 0 ? Icons.favorite_outline_rounded : Icons.favorite_rounded),
@@ -167,6 +174,7 @@ TourCue tourCue(TourStageState stage, TourStop stop, int beat) {
       },
       press: beat < 4,
       scroll: beat > 0 && beat < 4,
+      covers: beat == 0,
     ),
   };
 }

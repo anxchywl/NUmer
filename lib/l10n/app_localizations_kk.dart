@@ -3245,40 +3245,28 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String get tourRingsTitle => 'Бүкіл күніңіз';
+  String get tourRingsTitle => 'Бүкіл күн басты бетте';
 
   @override
-  String get tourRingsBody => 'Әдет, оқу мен жоспар бір қарағанда';
-
-  @override
-  String get tourHabitsTitle => 'Тоқтатпаңыз';
+  String get tourRingsBody => 'Оқу, әдеттер мен жоспарлар қатар';
 
   @override
   String get tourHabitsBody => 'Орындағанда дөңгелекті басыңыз';
 
   @override
-  String get tourStudyTitle => 'GPA өзі есептеледі';
+  String get tourStudyTitle => 'Бағалар және GPA';
 
   @override
-  String get tourStudyBody => 'Таймерді қосып, бағаны енгізіңіз';
+  String get tourStudyBody => 'Орташа балл өзі есептеледі';
 
   @override
-  String get tourGroupsTitle => 'Достарыңыздан озыңыз';
+  String get tourGroupsBody => 'Достарыңызбен бірге оқыңыз';
 
   @override
-  String get tourGroupsBody => 'Оқыған әр сағат сізді көтереді';
+  String get tourCampusBody => 'Университет өмірі бір жерде';
 
   @override
-  String get tourCampusTitle => 'Кампус қалтада';
-
-  @override
-  String get tourCampusBody => 'Іс-шара, маркет, пианино, сабақтар';
-
-  @override
-  String get tourPianoTitle => 'Пианиноны алыңыз';
-
-  @override
-  String get tourPianoBody => 'Бос сағатты таңдаңыз, сіздікі';
+  String get tourPianoBody => 'Бос сағатты таңдаңыз';
 
   @override
   String get tourRead => '20 бет оқу';
@@ -3311,53 +3299,34 @@ class AppLocalizationsKk extends AppLocalizations {
   String get tourWeekTitle => 'Жоспарлар және оқу уақыты';
 
   @override
-  String get tourWeekBody =>
-      'Алдағы жоспарларды және осы аптада қанша оқығаныңызды көріңіз';
+  String get tourWeekBody => 'Алда не бар және қанша жасалды';
 
   @override
-  String get tourStreakTitle => 'Сіздің серияңыз';
+  String get tourStreakTitle => 'Күндер сериясы';
 
   @override
-  String get tourStreakBody => 'Күнде кіріңіз, сонда серия өседі';
+  String get tourStreakBody => 'Күн сайын кіріңіз, ол өседі';
 
   @override
-  String get tourHabitDone => 'Бүгін бір әдет орындалды';
+  String get tourHabitDone => 'Бүгінге біреуі дайын';
 
   @override
-  String get tourStudyWithoutGpa => 'Курстар мен оқу уақыты бір жерде';
+  String get tourStudyWithoutGpa => 'Курстар мен оқу уақыты бірге';
 
   @override
-  String get tourEventsTitle => 'Іс-шара табыңыз';
+  String get tourEventsBody => 'Қайда баратыныңызды таңдаңыз';
 
   @override
-  String get tourEventsBody => 'Күнді таңдап, қызық іс-шараны ашыңыз';
+  String get tourMarketBody => 'Ұнағанын сақтап қойыңыз';
 
   @override
-  String get tourMarketTitle => 'Кампуста сатып алыңыз және сатыңыз';
+  String get tourRoomsBody => 'Қазір және кейін қайсысы бос';
 
   @override
-  String get tourMarketBody => 'Хабарландыруды сақтау үшін жүрекшені басыңыз';
+  String get tourScheduleBody => 'Өзіңізге ыңғайлы апта құрыңыз';
 
   @override
-  String get tourRoomsTitle => 'Бос аудиторияны табыңыз';
-
-  @override
-  String get tourRoomsBody =>
-      'Қазір немесе кейін қай аудитория бос екенін көріңіз';
-
-  @override
-  String get tourScheduleTitle => 'Апта кестесін құрыңыз';
-
-  @override
-  String get tourScheduleBody =>
-      'Сабақты жылжытыңыз, апталарды ауыстырыңыз, қанша керек болса, сонша кесте сақтаңыз';
-
-  @override
-  String get tourSettingsTitle => 'Өзіңізге ыңғайлаңыз';
-
-  @override
-  String get tourSettingsBody =>
-      'Қолданба түстерін өзгерту үшін аватар арқылы баптауларды ашыңыз';
+  String get tourSettingsBody => 'Өз түсіңізді таңдаңыз';
 
   @override
   String get tourGames => 'Үстел ойындары кеші';

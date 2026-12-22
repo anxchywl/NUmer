@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/account/account.dart';
@@ -12,6 +14,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/tour_mark.dart';
 import 'package:numer_ui/numer_ui.dart';
 
+import '../tour_guide.dart';
 import '../tour_stop.dart';
 import 'sample_events.dart';
 import 'sample_market.dart';
@@ -20,6 +23,7 @@ import 'sample_providers.dart';
 import 'sample_state.dart';
 import 'sample_timetable.dart';
 import 'stage_input.dart';
+import 'tour_direction.dart';
 
 class TourStage extends StatefulWidget {
   const TourStage({
@@ -51,7 +55,18 @@ class TourStageState extends State<TourStage> {
   Iterable<BuildContext> find(bool Function(Widget) matches) =>
       input.find(matches);
 
-  Rect? get viewport => bounds(_surface.currentContext);
+  double _covered = 0;
+
+  Rect? get viewport {
+    final whole = bounds(_surface.currentContext);
+    if (whole == null) return null;
+    return Rect.fromLTRB(
+      whole.left,
+      whole.top,
+      whole.right,
+      whole.bottom - _covered,
+    );
+  }
 
   Future<void> showBase(String tab) async {
     final route = _pushed;
@@ -67,11 +82,7 @@ class TourStageState extends State<TourStage> {
     await WidgetsBinding.instance.endOfFrame;
   }
 
-  Future<void> showDoor(
-    TourStop stop,
-    Rect? door, {
-    required bool reduced,
-  }) async {
+  Future<void> showDoor(TourStop stop) async {
     if (!mounted) return;
     final words = AppLocalizations.of(context)!;
     final clock = stop == TourStop.schedule || stop == TourStop.rooms
@@ -97,29 +108,39 @@ class TourStageState extends State<TourStage> {
       TourStop.settings => const SettingsScreen(),
       _ => throw StateError('a tab is not a pushed screen'),
     };
-    final area = viewport;
-    final origin = area == null ? null : door?.shift(-area.topLeft);
-    final route = PageRouteBuilder<void>(
-      transitionDuration: Duration(milliseconds: reduced ? 160 : 540),
-      reverseTransitionDuration: Duration(milliseconds: reduced ? 130 : 470),
-      pageBuilder: (_, _, _) => page,
-      transitionsBuilder: (_, progress, _, child) => origin == null || reduced
-          ? FadeTransition(opacity: progress, child: child)
-          : AnimatedBuilder(
-              animation: progress,
-              child: child,
-              builder: (_, child) => ClipRect(
-                clipper: _DoorClip(
-                  origin,
-                  Curves.easeInOutCubic.transform(progress.value),
-                ),
-                child: child,
-              ),
-            ),
-    );
+    final route = MaterialPageRoute<void>(builder: (_) => page);
     _pushed = route;
     _navigator.currentState?.push(route);
     await WidgetsBinding.instance.endOfFrame;
+  }
+
+  // waits until what the tour shows next has come to rest
+  Future<TourCue> settled(TourStop stop, int beat) async {
+    var cue = tourCue(this, stop, beat);
+    Rect? last;
+    var still = 0;
+    for (var frame = 0; frame < 90 && still < 3; frame++) {
+      if (cue.target?.mounted != true) cue = tourCue(this, stop, beat);
+      final now = bounds(cue.target);
+      final rests =
+          now != null &&
+          last != null &&
+          (now.topLeft - last.topLeft).distance < 0.5 &&
+          (now.bottomRight - last.bottomRight).distance < 0.5;
+      still = rests ? still + 1 : 0;
+      last = now;
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return cue;
+    }
+    return cue;
+  }
+
+  Rect? shown(BuildContext? target) {
+    final rect = bounds(target)?.inflate(5);
+    final area = viewport?.deflate(3);
+    if (rect == null || area == null) return null;
+    final part = rect.intersect(area);
+    return part.isEmpty ? null : part;
   }
 
   Future<Rect?> reveal(BuildContext? target, {bool scroll = false}) async {
@@ -128,7 +149,12 @@ class TourStageState extends State<TourStage> {
     if (area == null) return null;
     final before = bounds(target);
     if (scroll || before == null || !area.deflate(8).contains(before.center)) {
-      await Scrollable.ensureVisible(target, alignment: 0.45);
+      await Scrollable.ensureVisible(
+        target,
+        alignment: 0.45,
+        duration: NumerMotion.of(context, const Duration(milliseconds: 420)),
+        curve: Curves.easeInOutCubic,
+      );
       await WidgetsBinding.instance.endOfFrame;
     } else if (before.left < area.left || before.right > area.right) {
       final line = Scrollable.maybeOf(target, axis: Axis.horizontal);
@@ -139,8 +165,7 @@ class TourStageState extends State<TourStage> {
       }
     }
     if (!target.mounted) return null;
-    final rect = bounds(target)?.inflate(5).intersect(area.deflate(3));
-    return rect == null || rect.isEmpty ? null : rect;
+    return shown(target);
   }
 
   bool tap(Rect? target) => target != null && input.tap(target.center);
@@ -167,9 +192,15 @@ class TourStageState extends State<TourStage> {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final media = MediaQuery.of(context);
+                  _covered = constraints is TourStageConstraints
+                      ? constraints.covered
+                      : 0;
+                  final inset = math.max(_covered, media.padding.bottom);
                   return MediaQuery(
                     data: media.copyWith(
                       size: constraints.biggest,
+                      padding: media.padding.copyWith(bottom: inset),
+                      viewPadding: media.viewPadding.copyWith(bottom: inset),
                       // the words of the tour below keep the full size
                       textScaler: media.textScaler.clamp(maxScaleFactor: 1.2),
                     ),
@@ -229,18 +260,4 @@ class TourStageState extends State<TourStage> {
       ),
     );
   }
-}
-
-class _DoorClip extends CustomClipper<Rect> {
-  const _DoorClip(this.origin, this.progress);
-
-  final Rect origin;
-  final double progress;
-
-  @override
-  Rect getClip(Size size) => Rect.lerp(origin, Offset.zero & size, progress)!;
-
-  @override
-  bool shouldReclip(_DoorClip oldClipper) =>
-      oldClipper.progress != progress || oldClipper.origin != origin;
 }

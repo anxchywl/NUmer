@@ -3304,37 +3304,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourRingsTitle => 'Your whole day';
 
   @override
-  String get tourRingsBody => 'Habits, study time and plans, one look';
-
-  @override
-  String get tourHabitsTitle => 'Keep it going';
+  String get tourRingsBody => 'Study, habits and plans side by side';
 
   @override
   String get tourHabitsBody => 'Tap the ring when it’s done';
 
   @override
-  String get tourStudyTitle => 'GPA counts itself';
+  String get tourStudyTitle => 'Grades and GPA';
 
   @override
-  String get tourStudyBody => 'Run the timer, drop in your grades';
+  String get tourStudyBody => 'Your average counts itself';
 
   @override
-  String get tourGroupsTitle => 'Outstudy your friends';
+  String get tourGroupsBody => 'Study along with your friends';
 
   @override
-  String get tourGroupsBody => 'Every hour you study moves you up';
+  String get tourCampusBody => 'University life in one place';
 
   @override
-  String get tourCampusTitle => 'Campus in pocket';
-
-  @override
-  String get tourCampusBody => 'Events, market, piano and your classes';
-
-  @override
-  String get tourPianoTitle => 'Grab the piano';
-
-  @override
-  String get tourPianoBody => 'Pick a free hour and it\'s yours';
+  String get tourPianoBody => 'Pick a free hour';
 
   @override
   String get tourRead => 'Read 20 pages';
@@ -3367,8 +3355,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourWeekTitle => 'Plans and study time';
 
   @override
-  String get tourWeekBody =>
-      'See what’s next and how much you studied this week';
+  String get tourWeekBody => 'What’s next and how much is done';
 
   @override
   String get tourStreakTitle => 'Your streak';
@@ -3377,41 +3364,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourStreakBody => 'Come every day and it grows';
 
   @override
-  String get tourHabitDone => 'One habit done for today';
+  String get tourHabitDone => 'One done for today';
 
   @override
-  String get tourStudyWithoutGpa => 'Keep your courses and study time together';
+  String get tourStudyWithoutGpa => 'Courses and study time together';
 
   @override
-  String get tourEventsTitle => 'Find an event';
+  String get tourEventsBody => 'Choose where to go';
 
   @override
-  String get tourEventsBody => 'Pick a day and open what interests you';
+  String get tourMarketBody => 'Save what you like';
 
   @override
-  String get tourMarketTitle => 'Buy and sell on campus';
+  String get tourRoomsBody => 'What’s free now and later';
 
   @override
-  String get tourMarketBody => 'Tap the heart to save a listing';
+  String get tourScheduleBody => 'Put together a week that suits you';
 
   @override
-  String get tourRoomsTitle => 'Find a free classroom';
-
-  @override
-  String get tourRoomsBody => 'See which rooms are free now or later';
-
-  @override
-  String get tourScheduleTitle => 'Build your week';
-
-  @override
-  String get tourScheduleBody =>
-      'Move a class, turn the weeks, keep as many schedules as you like';
-
-  @override
-  String get tourSettingsTitle => 'Make it yours';
-
-  @override
-  String get tourSettingsBody => 'Open your avatar to change the app’s colours';
+  String get tourSettingsBody => 'Pick your own colour';
 
   @override
   String get tourGames => 'Board game night';

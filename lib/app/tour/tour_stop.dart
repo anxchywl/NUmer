@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/core/navigation/tab_order.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
@@ -35,23 +36,31 @@ enum TourStop {
     week => (l10n.tourWeekTitle, l10n.tourWeekBody),
     streak => (l10n.tourStreakTitle, l10n.tourStreakBody),
     habits => (
-      l10n.tourHabitsTitle,
+      l10n.habitsNavLabel,
       beat == 0 ? l10n.tourHabitsBody : l10n.tourHabitDone,
     ),
     study =>
       gpa
           ? (l10n.tourStudyTitle, l10n.tourStudyBody)
           : (l10n.navStudy, l10n.tourStudyWithoutGpa),
-    groups => (l10n.tourGroupsTitle, l10n.tourGroupsBody),
-    campus => (l10n.tourCampusTitle, l10n.tourCampusBody),
-    events => (l10n.tourEventsTitle, l10n.tourEventsBody),
-    muto => (l10n.tourMarketTitle, l10n.tourMarketBody),
-    clavis => (l10n.tourPianoTitle, l10n.tourPianoBody),
-    rooms => (l10n.tourRoomsTitle, l10n.tourRoomsBody),
-    schedule => (l10n.tourScheduleTitle, l10n.tourScheduleBody),
-    settings => (l10n.tourSettingsTitle, l10n.tourSettingsBody),
+    groups => (l10n.groups, l10n.tourGroupsBody),
+    campus => (l10n.navCampus, l10n.tourCampusBody),
+    events => (l10n.moduleEventsTitle, l10n.tourEventsBody),
+    muto => (l10n.moduleMutoTitle, l10n.tourMarketBody),
+    clavis => (l10n.moduleClavisTitle, l10n.tourPianoBody),
+    rooms => (l10n.moduleRoomsTitle, l10n.tourRoomsBody),
+    schedule => (l10n.moduleScheduleTitle, l10n.tourScheduleBody),
+    settings => (l10n.settingsTitle, l10n.tourSettingsBody),
   };
 }
+
+List<TourStop> tourStops(List<ModuleDescriptor> modules) => [
+  for (final stop in TourStop.values)
+    if (stop == TourStop.campus
+        ? modules.isNotEmpty
+        : !stop.isModule || modules.any((module) => module.id == stop.name))
+      stop,
+];
 
 List<TabChoice> tourTabs(BuildContext context, bool hasCampus) {
   final l10n = AppLocalizations.of(context)!;

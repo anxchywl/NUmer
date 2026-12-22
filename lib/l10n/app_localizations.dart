@@ -5629,14 +5629,8 @@ abstract class AppLocalizations {
   /// No description provided for @tourRingsBody.
   ///
   /// In en, this message translates to:
-  /// **'Habits, study time and plans, one look'**
+  /// **'Study, habits and plans side by side'**
   String get tourRingsBody;
-
-  /// No description provided for @tourHabitsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep it going'**
-  String get tourHabitsTitle;
 
   /// No description provided for @tourHabitsBody.
   ///
@@ -5647,49 +5641,31 @@ abstract class AppLocalizations {
   /// No description provided for @tourStudyTitle.
   ///
   /// In en, this message translates to:
-  /// **'GPA counts itself'**
+  /// **'Grades and GPA'**
   String get tourStudyTitle;
 
   /// No description provided for @tourStudyBody.
   ///
   /// In en, this message translates to:
-  /// **'Run the timer, drop in your grades'**
+  /// **'Your average counts itself'**
   String get tourStudyBody;
-
-  /// No description provided for @tourGroupsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Outstudy your friends'**
-  String get tourGroupsTitle;
 
   /// No description provided for @tourGroupsBody.
   ///
   /// In en, this message translates to:
-  /// **'Every hour you study moves you up'**
+  /// **'Study along with your friends'**
   String get tourGroupsBody;
-
-  /// No description provided for @tourCampusTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Campus in pocket'**
-  String get tourCampusTitle;
 
   /// No description provided for @tourCampusBody.
   ///
   /// In en, this message translates to:
-  /// **'Events, market, piano and your classes'**
+  /// **'University life in one place'**
   String get tourCampusBody;
-
-  /// No description provided for @tourPianoTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Grab the piano'**
-  String get tourPianoTitle;
 
   /// No description provided for @tourPianoBody.
   ///
   /// In en, this message translates to:
-  /// **'Pick a free hour and it\'s yours'**
+  /// **'Pick a free hour'**
   String get tourPianoBody;
 
   /// No description provided for @tourRead.
@@ -5755,7 +5731,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourWeekBody.
   ///
   /// In en, this message translates to:
-  /// **'See what’s next and how much you studied this week'**
+  /// **'What’s next and how much is done'**
   String get tourWeekBody;
 
   /// No description provided for @tourStreakTitle.
@@ -5773,73 +5749,43 @@ abstract class AppLocalizations {
   /// No description provided for @tourHabitDone.
   ///
   /// In en, this message translates to:
-  /// **'One habit done for today'**
+  /// **'One done for today'**
   String get tourHabitDone;
 
   /// No description provided for @tourStudyWithoutGpa.
   ///
   /// In en, this message translates to:
-  /// **'Keep your courses and study time together'**
+  /// **'Courses and study time together'**
   String get tourStudyWithoutGpa;
-
-  /// No description provided for @tourEventsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Find an event'**
-  String get tourEventsTitle;
 
   /// No description provided for @tourEventsBody.
   ///
   /// In en, this message translates to:
-  /// **'Pick a day and open what interests you'**
+  /// **'Choose where to go'**
   String get tourEventsBody;
-
-  /// No description provided for @tourMarketTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Buy and sell on campus'**
-  String get tourMarketTitle;
 
   /// No description provided for @tourMarketBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap the heart to save a listing'**
+  /// **'Save what you like'**
   String get tourMarketBody;
-
-  /// No description provided for @tourRoomsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Find a free classroom'**
-  String get tourRoomsTitle;
 
   /// No description provided for @tourRoomsBody.
   ///
   /// In en, this message translates to:
-  /// **'See which rooms are free now or later'**
+  /// **'What’s free now and later'**
   String get tourRoomsBody;
-
-  /// No description provided for @tourScheduleTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Build your week'**
-  String get tourScheduleTitle;
 
   /// No description provided for @tourScheduleBody.
   ///
   /// In en, this message translates to:
-  /// **'Move a class, turn the weeks, keep as many schedules as you like'**
+  /// **'Put together a week that suits you'**
   String get tourScheduleBody;
-
-  /// No description provided for @tourSettingsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Make it yours'**
-  String get tourSettingsTitle;
 
   /// No description provided for @tourSettingsBody.
   ///
   /// In en, this message translates to:
-  /// **'Open your avatar to change the app’s colours'**
+  /// **'Pick your own colour'**
   String get tourSettingsBody;
 
   /// No description provided for @tourGames.

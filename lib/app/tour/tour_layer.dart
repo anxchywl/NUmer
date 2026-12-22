@@ -7,6 +7,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import '../launch/liquid_mark.dart';
+import 'liquid/tour_focus.dart';
 import 'liquid/tour_liquid.dart';
 import 'liquid/tour_painter.dart';
 import 'stage/sample_state.dart';
@@ -42,21 +43,12 @@ class _TourLayerState extends State<TourLayer>
   final _logo = LiquidMark();
   final _delays = <Timer, Completer<void>>{};
   late final _liquid = TourLiquid(this);
+  late final _focus = TourFocus(
+    _liquid,
+    boundsOf: (shown) => _stage.currentState?.shown(shown),
+  );
   late final _state = TourState(widget.accent);
-  late final _stops = [
-    TourStop.rings,
-    TourStop.week,
-    TourStop.streak,
-    TourStop.habits,
-    TourStop.study,
-    TourStop.groups,
-    if (widget.modules.isNotEmpty) TourStop.campus,
-    for (final stop in TourStop.values)
-      if (stop.isModule &&
-          widget.modules.any((module) => module.id == stop.name))
-        stop,
-    TourStop.settings,
-  ];
+  late final _stops = tourStops(widget.modules);
   int _index = 0;
   int _beat = 0;
   int _version = 0;
@@ -66,8 +58,8 @@ class _TourLayerState extends State<TourLayer>
   bool _guide = false;
   bool _showStage = true;
   Timer? _automatic;
-  Rect? _target;
   Rect? _action;
+  bool _covers = false;
   double _swipe = 0;
 
   TourStop get _stop => _stops[_index];
@@ -165,7 +157,7 @@ class _TourLayerState extends State<TourLayer>
     _automatic?.cancel();
     _busy = true;
     if (old.isPushed || old.tab != next.tab || next.isPushed) {
-      if (_target case final target?) _liquid.drop(target.center);
+      _focus.release();
       await stage.showBase(next.tab);
       if (!_current(version)) return;
     }
@@ -173,10 +165,11 @@ class _TourLayerState extends State<TourLayer>
       final mark = next.isModule ? 'campus-${next.name}' : 'home-avatar';
       final anchor = await stage.reveal(stage.mark(mark), scroll: true);
       if (!_current(version)) return;
-      if (anchor != null) _open(anchor, 25);
+      if (anchor != null) _focus.open(anchor, 25);
       await _wait(360);
       if (!_current(version)) return;
-      await stage.showDoor(next, anchor, reduced: _reduced);
+      _focus.release();
+      await stage.showDoor(next);
       if (!_current(version)) return;
     }
 
@@ -188,7 +181,7 @@ class _TourLayerState extends State<TourLayer>
       _index = index;
       _beat = 0;
     });
-    await _wait(next.isPushed ? 720 : 300);
+    await _wait(next.isPushed ? 420 : 300);
     if (!_current(version)) return;
     await _frame(version);
     _ready();
@@ -197,15 +190,18 @@ class _TourLayerState extends State<TourLayer>
   Future<void> _frame(int version) async {
     final stage = _stage.currentState;
     if (stage == null) return;
-    final cue = tourCue(stage, _stop, _beat);
+    final cue = await stage.settled(_stop, _beat);
+    if (!_current(version)) return;
+    _liquid.stir();
     final target = await stage.reveal(cue.target, scroll: cue.scroll);
     if (!_current(version)) return;
     _action = cue.press ? target : null;
+    _covers = cue.covers;
     final area = stage.viewport;
     if (target != null) {
-      _open(target, cue.radius);
+      _focus.open(target, cue.radius, shown: cue.target);
     } else if (area != null && _beat == 0) {
-      _open(
+      _focus.open(
         Rect.fromLTRB(
           area.left + 12,
           area.top + 12,
@@ -215,13 +211,6 @@ class _TourLayerState extends State<TourLayer>
         cue.radius,
       );
     }
-  }
-
-  void _open(Rect global, double radius) {
-    _target = global;
-    final box = _box;
-    if (box == null) return;
-    _liquid.open(global.shift(-box.localToGlobal(Offset.zero)), radius: radius);
   }
 
   void _ready() {
@@ -264,7 +253,12 @@ class _TourLayerState extends State<TourLayer>
     final stage = _stage.currentState;
     stage?.tap(_action);
     if (_stop == TourStop.streak) _state.showStreak(13);
-    await _wait(390);
+    if (_covers) {
+      await _wait(90);
+      if (!_current(version)) return;
+      _focus.release();
+    }
+    await _wait(_covers ? 300 : 390);
     if (!_current(version)) return;
     setState(() => _beat++);
     await _frame(version);
@@ -276,7 +270,8 @@ class _TourLayerState extends State<TourLayer>
     _closing = true;
     _automatic?.cancel();
     setState(() => _guide = false);
-    final was = _target;
+    final was = _focus.target;
+    _focus.rest();
     final box = _box;
     if (box != null && was != null && !_reduced) {
       _liquid.drop(box.globalToLocal(was.center));
@@ -315,8 +310,6 @@ class _TourLayerState extends State<TourLayer>
     final words = AppLocalizations.of(context)!;
     final (title, body) = _stop.words(words, _beat, gpa: widget.hasGpa);
     final scheme = Theme.of(context).colorScheme;
-    final dark = scheme.brightness == Brightness.dark;
-    final guideColor = dark ? scheme.surface : scheme.inverseSurface;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (popped, _) {
@@ -331,7 +324,9 @@ class _TourLayerState extends State<TourLayer>
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
         onTapUp: (details) {
-          if (_target?.contains(details.globalPosition) ?? false) _advance();
+          if (_focus.target?.contains(details.globalPosition) ?? false) {
+            _advance();
+          }
         },
         dragStartBehavior: DragStartBehavior.down,
         onHorizontalDragStart: (_) => _swipe = 0,
@@ -341,7 +336,7 @@ class _TourLayerState extends State<TourLayer>
         },
         child: CustomMultiChildLayout(
           key: _root,
-          delegate: TourLayout(hasGuide: _guide, hasStage: _showStage),
+          delegate: TourLayout(hasStage: _showStage),
           children: [
             if (_showStage)
               LayoutId(
@@ -371,14 +366,17 @@ class _TourLayerState extends State<TourLayer>
                 ),
               ),
             ),
-            if (_guide)
-              LayoutId(
-                id: TourLayoutPart.guide,
+            LayoutId(
+              id: TourLayoutPart.guide,
+              child: AnimatedOpacity(
+                opacity: _guide ? 1 : 0,
+                duration: NumerMotion.of(context, NumerMotion.slow),
                 child: Material(
-                  color: guideColor,
+                  type: MaterialType.transparency,
                   child: _controls(title, body),
                 ),
               ),
+            ),
           ],
         ),
       ),

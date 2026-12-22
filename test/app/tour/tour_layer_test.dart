@@ -106,6 +106,23 @@ Future<void> _mount(
 int _step(WidgetTester tester) =>
     tester.widget<TourGuide>(find.byType(TourGuide).hitTestable()).step;
 
+// a step waits for its screen to rest, so the time it takes is not fixed
+Future<void> _go(WidgetTester tester, Finder arrow, int step) async {
+  await tester.tap(arrow);
+  for (var i = 0; i < 40 && _step(tester) != step; i++) {
+    await _frames(tester, 1);
+  }
+  expect(_step(tester), step);
+  await _frames(tester, 6);
+}
+
+Future<void> _ended(WidgetTester tester, bool Function() isOver) async {
+  for (var i = 0; i < 1500 && !isOver(); i++) {
+    await _frames(tester, 1);
+  }
+  await _frames(tester, 6);
+}
+
 void main() {
   tearDown(() {
     TestWidgetsFlutterBinding.instance.platformDispatcher.clearAllTestValues();
@@ -139,8 +156,7 @@ void main() {
             reason: 'step $index in $language',
           );
           if (index < _screens.length - 1) {
-            await tester.tap(_next);
-            await _frames(tester, 18);
+            await _go(tester, _next, index + 1);
           }
         }
         await tester.pumpWidget(const SizedBox());
@@ -154,14 +170,10 @@ void main() {
     addTearDown(tester.view.reset);
     await _mount(tester, compact: true);
     for (var index = 1; index < _screens.length; index++) {
-      await tester.tap(_next);
-      await _frames(tester, 18);
-      expect(_step(tester), index);
+      await _go(tester, _next, index);
     }
     for (var index = _screens.length - 2; index >= 0; index--) {
-      await tester.tap(_back);
-      await _frames(tester, 18);
-      expect(_step(tester), index);
+      await _go(tester, _back, index);
     }
     for (var i = 0; i < 20; i++) {
       await tester.tap(i % 3 == 0 ? _back : _next);
@@ -177,8 +189,7 @@ void main() {
       var finished = 0;
       await _mount(tester, compact: true, onFinished: () => finished++);
       for (var index = 0; index < stop.index; index++) {
-        await tester.tap(_next);
-        await _frames(tester, 18);
+        await _go(tester, _next, index + 1);
       }
       await tester.tap(_finish);
       await _frames(tester, 20);
@@ -204,7 +215,7 @@ void main() {
       tester.widget<TourGuide>(find.byType(TourGuide).hitTestable()).count,
       7,
     );
-    await _frames(tester, 400);
+    await _ended(tester, () => finished > 0);
     expect(finished, 1);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
@@ -216,8 +227,7 @@ void main() {
     addTearDown(tester.view.reset);
     await _mount(tester, compact: true);
     for (var i = 0; i < 3; i++) {
-      await tester.tap(_next);
-      await _frames(tester, 12);
+      await _go(tester, _next, i + 1);
     }
     final stage = tester.element(find.byType(HabitsScreen));
     final habits = stage.read<HabitService>();
@@ -239,10 +249,8 @@ void main() {
       addTearDown(tester.view.reset);
       await _mount(tester, modules: [scheduleModule]);
       for (var i = 0; i < 7; i++) {
-        await tester.tap(_next);
-        await _frames(tester, 18);
+        await _go(tester, _next, i + 1);
       }
-      expect(_step(tester), 7);
       expect(
         find.byKey(const ValueKey<Object>(('MATH 162', 'R', 0))),
         findsOneWidget,
@@ -281,10 +289,9 @@ void main() {
     'settings changes the sample accent and restores the starting accent',
     (tester) async {
       addTearDown(tester.view.reset);
-      await _mount(tester, compact: true, campus: false);
+      await _mount(tester, campus: false);
       for (var i = 0; i < 6; i++) {
-        await tester.tap(_next);
-        await _frames(tester, 18);
+        await _go(tester, _next, i + 1);
       }
       final state = tester
           .element(find.byType(SettingsScreen))
@@ -293,7 +300,9 @@ void main() {
       final changed = <Color>[];
       void observe() => changed.add(state.accentColor);
       state.addListener(observe);
-      await _frames(tester, 85);
+      for (var i = 0; i < 200 && !changed.contains(accent); i++) {
+        await _frames(tester, 1);
+      }
       state.removeListener(observe);
       expect(
         changed,
@@ -325,7 +334,7 @@ void main() {
       autoplay: true,
       onFinished: () => finished++,
     );
-    await _frames(tester, 900);
+    await _ended(tester, () => finished > 0);
     expect(finished, 1);
     expect(writes, isEmpty);
     expect(tester.takeException(), isNull);

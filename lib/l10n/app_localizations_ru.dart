@@ -3350,40 +3350,28 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get tourRingsTitle => 'Весь ваш день';
+  String get tourRingsTitle => 'Весь день на главной';
 
   @override
-  String get tourRingsBody => 'Привычки, учёба и планы с одного взгляда';
+  String get tourRingsBody => 'Учёба, привычки и планы рядом';
 
   @override
-  String get tourHabitsTitle => 'Не бросайте';
+  String get tourHabitsBody => 'Нажмите на кружок, когда сделано';
 
   @override
-  String get tourHabitsBody => 'Нажмите на кружок, когда всё сделано';
+  String get tourStudyTitle => 'Оценки и GPA';
 
   @override
-  String get tourStudyTitle => 'GPA посчитается сам';
+  String get tourStudyBody => 'Средний балл считается сам';
 
   @override
-  String get tourStudyBody => 'Включайте таймер и ставьте оценки';
+  String get tourGroupsBody => 'Учитесь вместе с друзьями';
 
   @override
-  String get tourGroupsTitle => 'Обгоните друзей';
+  String get tourCampusBody => 'Жизнь университета в одном месте';
 
   @override
-  String get tourGroupsBody => 'Каждый час учёбы поднимает вас выше';
-
-  @override
-  String get tourCampusTitle => 'Кампус под рукой';
-
-  @override
-  String get tourCampusBody => 'События, маркет, пианино и ваши пары';
-
-  @override
-  String get tourPianoTitle => 'Займите пианино';
-
-  @override
-  String get tourPianoBody => 'Выберите свободный час, и он ваш';
+  String get tourPianoBody => 'Выберите свободный час';
 
   @override
   String get tourRead => 'Читать 20 страниц';
@@ -3416,54 +3404,34 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tourWeekTitle => 'Планы и время учёбы';
 
   @override
-  String get tourWeekBody =>
-      'Посмотрите, что впереди и сколько вы учились за неделю';
+  String get tourWeekBody => 'Что впереди и сколько сделано';
 
   @override
-  String get tourStreakTitle => 'Ваша серия';
+  String get tourStreakTitle => 'Серия дней';
 
   @override
-  String get tourStreakBody => 'Заходите каждый день, и серия вырастет';
+  String get tourStreakBody => 'Заходите каждый день, и она растёт';
 
   @override
-  String get tourHabitDone => 'Одна привычка на сегодня выполнена';
+  String get tourHabitDone => 'На сегодня одна готова';
 
   @override
-  String get tourStudyWithoutGpa => 'Курсы и время учёбы в одном месте';
+  String get tourStudyWithoutGpa => 'Курсы и время учёбы вместе';
 
   @override
-  String get tourEventsTitle => 'Найдите событие';
+  String get tourEventsBody => 'Выберите, куда пойти';
 
   @override
-  String get tourEventsBody => 'Выберите день и откройте интересное событие';
+  String get tourMarketBody => 'Сохраняйте то, что понравилось';
 
   @override
-  String get tourMarketTitle => 'Покупайте и продавайте в кампусе';
+  String get tourRoomsBody => 'Где свободно сейчас и позже';
 
   @override
-  String get tourMarketBody =>
-      'Нажмите на сердечко, чтобы сохранить объявление';
+  String get tourScheduleBody => 'Соберите удобную неделю';
 
   @override
-  String get tourRoomsTitle => 'Найдите свободную аудиторию';
-
-  @override
-  String get tourRoomsBody =>
-      'Посмотрите, какие аудитории свободны сейчас или позже';
-
-  @override
-  String get tourScheduleTitle => 'Соберите свою неделю';
-
-  @override
-  String get tourScheduleBody =>
-      'Переносите пары, листайте недели и храните сколько угодно расписаний';
-
-  @override
-  String get tourSettingsTitle => 'Настройте под себя';
-
-  @override
-  String get tourSettingsBody =>
-      'Откройте настройки через аватар, чтобы изменить цвета';
+  String get tourSettingsBody => 'Выберите свой цвет';
 
   @override
   String get tourGames => 'Вечер настольных игр';

@@ -368,13 +368,14 @@ First-run tour ([implementation](../lib/app/tour/)), once per new account:
 
 - Use the real app screens, the real tab bar and the account’s accent. The tour brings its
   own sample data. The launch mark releases its dot, which opens into an uneven accent rim
-  around the current target. The dimming is a hard-edged scrim with a cutout.
+  around the current target. The dimming is a scrim with a hard-edged cutout.
 - Keep the Calm pace. The rim stretches on takeoff, settles after opening and stops moving
-  after a brief idle period. Modules expand from their Campus panels and shrink back to
-  them. Settings opens from the avatar. At the end the drop returns to the centre mark,
+  after a brief idle period. Modules and Settings open and close as ordinary pages. The rim
+  waits until a screen has come to rest, and moves with what it frames. At the end the drop returns to the centre mark,
   holds briefly and gives way to Home.
-- Put the title, copy, progress dots, back arrow, Finish and forward arrow on the dark area
-  below the demonstrated content. Arrows and swipes move the tour; the example can be
+- The screen fills the phone and sinks into the dark at its lower end. There stand the progress
+  dots, the title and one short line, centred, then the back arrow, Finish and the forward
+  arrow, without a panel, below the demonstrated content. Arrows and swipes move the tour; the example can be
   advanced by tapping the highlighted area. Keep the copy below the demo at large text sizes.
 - With reduced motion, fade the highlight and the pushed screens. Screen readers hear the
   step and its copy together, followed by the three controls.
@@ -1242,7 +1243,7 @@ It fails when a count rises or a new file contains a pattern. The baseline may o
 
 | Pattern | Banned because | Allowed where |
 |---|---|---|
-| `LinearGradient`, `RadialGradient`, `SweepGradient` | decorative gradients | the colour picker's hue control |
+| `LinearGradient`, `RadialGradient`, `SweepGradient` | decorative gradients | the colour picker's hue control; the dark end of the screen under the words of the first-run tour |
 | `BackdropFilter`, `ImageFilter.blur` | glass | `NumerTabBar` in `numer_ui` |
 | `BoxShadow`, `elevation:` above 0 | flat surfaces | the toast |
 | `Chip(`, `ChoiceChip`, `FilterChip`, `InputChip`, `ActionChip`, `Badge(` | no chips or badge clusters | nowhere |

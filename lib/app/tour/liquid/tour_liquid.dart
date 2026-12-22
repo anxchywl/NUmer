@@ -82,6 +82,18 @@ class TourLiquid extends ChangeNotifier {
     );
   }
 
+  // rides along with what it shows while the screen moves
+  void carry(Offset by) {
+    _target = _target?.shift(by);
+    _fadeTarget = _fadeTarget?.shift(by);
+    _goal = [for (final point in _goal) point + by];
+    for (var i = 0; i < _points; i++) {
+      _positions[i] += by;
+    }
+  }
+
+  void stir() => _wake();
+
   void _fadeTo(Rect? target) {
     _fadeFrom = _fade >= 0.5 ? _fadeTarget : _fadeFrom;
     _fadeTarget = target;
