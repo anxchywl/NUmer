@@ -94,7 +94,8 @@ class _TodayRingState extends State<TodayRing>
       animation: _move,
       builder: (context, _) {
         final arcs = _at(_move.value).values.toList();
-        final hasEnd = arcs.isNotEmpty && data.goalSeconds > 0;
+        final hasEnd =
+            arcs.isNotEmpty && data.goalSeconds > 0 && !data.isGoalReached;
         return FaceRing(
           size: widget.size,
           stroke: widget.size / 12,
@@ -103,7 +104,6 @@ class _TodayRingState extends State<TodayRing>
           ).colorScheme.onSurface.withValues(alpha: 0.08),
           arcs: arcs,
           end: hasEnd ? arcs.last.start + arcs.last.sweep : null,
-          isDone: data.isGoalReached,
           child: center,
         );
       },

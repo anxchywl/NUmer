@@ -54,7 +54,10 @@ class TodayFaceData {
     final total = totalSeconds;
     if (total == 0) return const {};
     final whole = math.max(goalSeconds, total);
-    final gap = studied.length > 1 || total >= whole ? _gap : 0.0;
+    if (studied.length == 1 && total >= whole) {
+      return {studied.single.id: RingArc(0, 1, studied.single.color)};
+    }
+    final gap = studied.length > 1 ? _gap : 0.0;
     final result = <String, RingArc>{};
     var from = 0.0;
     for (final course in studied) {

@@ -31,7 +31,6 @@ class FaceRing extends StatelessWidget {
     required this.track,
     required this.arcs,
     this.end,
-    this.isDone = false,
     this.child,
   });
 
@@ -43,8 +42,6 @@ class FaceRing extends StatelessWidget {
   // where the dot sits, null draws none
   final double? end;
 
-  // a check in place of the dot
-  final bool isDone;
   final Widget? child;
 
   @override
@@ -56,7 +53,6 @@ class FaceRing extends StatelessWidget {
         track: track,
         arcs: arcs,
         end: end,
-        isDone: isDone,
         mark: Theme.of(context).colorScheme.surface,
       ),
       child: SizedBox.square(
@@ -73,7 +69,6 @@ class _RingPainter extends CustomPainter {
     required this.track,
     required this.arcs,
     required this.end,
-    required this.isDone,
     required this.mark,
   });
 
@@ -81,7 +76,6 @@ class _RingPainter extends CustomPainter {
   final Color track;
   final List<RingArc> arcs;
   final double? end;
-  final bool isDone;
   final Color mark;
 
   @override
@@ -111,24 +105,7 @@ class _RingPainter extends CustomPainter {
     if (at == null) return;
     final angle = (at - 0.25) * 2 * math.pi;
     final spot = center + Offset.fromDirection(angle, radius);
-    if (!isDone) {
-      canvas.drawCircle(spot, stroke * 0.3, Paint()..color = mark);
-      return;
-    }
-    final unit = stroke / 10;
-    final check = Path()
-      ..moveTo(spot.dx - 3.4 * unit, spot.dy + 0.2 * unit)
-      ..relativeLineTo(2.2 * unit, 2.2 * unit)
-      ..relativeLineTo(4.6 * unit, -4.6 * unit);
-    canvas.drawPath(
-      check,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2 * unit
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round
-        ..color = mark,
-    );
+    canvas.drawCircle(spot, stroke * 0.3, Paint()..color = mark);
   }
 
   @override
@@ -136,7 +113,6 @@ class _RingPainter extends CustomPainter {
       old.stroke != stroke ||
       old.track != track ||
       old.end != end ||
-      old.isDone != isDone ||
       old.mark != mark ||
       !listEquals(old.arcs, arcs);
 }

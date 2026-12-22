@@ -18,7 +18,7 @@ class HabitRing extends StatelessWidget {
   final double stroke;
   final double progress;
 
-  // the dot, and the check in its place on a full ring
+  // the dot, a full ring has none
   final bool hasEnd;
   final Widget? child;
 
@@ -34,8 +34,7 @@ class HabitRing extends StatelessWidget {
           stroke: stroke,
           track: primary.withValues(alpha: 0.15),
           arcs: [if (shown > 0.001) RingArc(0, shown, primary)],
-          end: hasEnd && shown > 0.001 ? shown : null,
-          isDone: progress >= 1,
+          end: hasEnd && shown > 0.001 && progress < 1 ? shown : null,
           child: child,
         );
       },
