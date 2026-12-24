@@ -111,7 +111,17 @@ class TourClassPlans extends ChangeNotifier implements ClassPlanStore {
 
   // the guide only switches between the two weeks
   @override
-  Future<String?> add(String termId, List<ClassPick> picks) async => null;
+  Future<String?> add(
+    String termId,
+    List<ClassPick> picks, {
+    String name = '',
+  }) async => null;
+
+  @override
+  String nameOf(String id) => '';
+
+  @override
+  Future<void> rename(String id, String name) async {}
 
   @override
   Future<void> remove(String termId, String id) async {}

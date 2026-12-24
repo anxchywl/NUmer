@@ -1,11 +1,35 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../data/class_changes.dart';
+import '../data/class_plans.dart';
 import '../data/class_timetable.dart';
 import 'class_texts.dart';
+import 'shown_week.dart';
+
+// the new hours count as seen once the sheet was closed
+Future<void> acknowledgeChanges(
+  BuildContext context, {
+  required ClassPlanStore plans,
+  required String id,
+  required ShownTerm shown,
+  required List<ClassChange> changes,
+}) async {
+  await showChangesSheet(context, changes);
+  if (!context.mounted || !plans.idsOf(shown.term.id).contains(id)) return;
+  final picks = plans.picksOf(id);
+  final checkedAt = shown.timetable.checkedAt;
+  if (!listEquals(picks, shown.plan.picks) ||
+      picks.any(
+        (pick) => (pick.seen?.atMs ?? 0) > checkedAt.millisecondsSinceEpoch,
+      )) {
+    return;
+  }
+  await plans.save(id, rememberHours(picks, shown.term, checkedAt));
+}
 
 Future<void> showChangesSheet(
   BuildContext context,

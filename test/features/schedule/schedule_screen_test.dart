@@ -47,7 +47,8 @@ void main() {
     final grid = tester.element(find.byType(WeekGrid));
     await tester.tap(find.byTooltip('Build'));
     await tester.pumpAndSettle();
-    expect(find.text('Build'), findsOneWidget);
+    expect(find.text('Spring ’27'), findsOneWidget);
+    expect(find.text('Schedule'), findsNothing);
     expect(find.text('Fewer days'), findsOneWidget);
     expect(tester.element(find.byType(WeekGrid)), same(grid));
 
@@ -100,7 +101,7 @@ void main() {
     expect(find.text('SoE'), findsOneWidget);
     await tester.tap(find.byTooltip('Change the time'));
     await tester.pumpAndSettle();
-    expect(find.text('Build'), findsOneWidget);
+    expect(find.byTooltip('Courses'), findsOneWidget);
     expect(find.text('Mon, Wed 09:00'), findsOneWidget);
   });
 
@@ -199,7 +200,7 @@ void main() {
     await tester.tap(find.byTooltip('Save'));
     await tester.pumpAndSettle();
     expect(plans.picksOf('826'), hasLength(2));
-    expect(find.text('Build'), findsNothing);
+    expect(find.text('Schedule'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

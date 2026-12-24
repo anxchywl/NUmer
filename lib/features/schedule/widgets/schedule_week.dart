@@ -57,13 +57,6 @@ List<Widget> scheduleWeekSlivers(
             : null,
       ),
     ),
-    SliverToBoxAdapter(
-      child: Reveal(
-        child: builder != null && empty == null
-            ? BuildTop(builder: builder)
-            : null,
-      ),
-    ),
     if (empty != null)
       scheduleNoteSliver(empty)
     else ...[

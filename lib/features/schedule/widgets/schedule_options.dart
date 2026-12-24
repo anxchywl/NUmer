@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
@@ -11,10 +9,10 @@ import '../data/class_timetable.dart';
 import 'class_texts.dart';
 
 // a week of a semester, a semester can have any number of them
-typedef SemesterPlan = ({ClassTerm term, String id, int place});
+typedef SemesterPlan = ({ClassTerm term, String id, int place, String name});
 
 List<SemesterPlan> semesterPlans(
-  ClassTimetable timetable,
+  ClassTimetable? timetable,
   ClassPlanStore plans,
 ) {
   // a semester without a week still has its place in the line
@@ -24,15 +22,20 @@ List<SemesterPlan> semesterPlans(
   }
 
   return [
-    for (final term in timetable.terms)
+    for (final term in timetable?.terms ?? const <ClassTerm>[])
       for (final (place, id) in idsOf(term).indexed)
-        (term: term, id: id, place: place),
+        (term: term, id: id, place: place, name: plans.nameOf(id)),
   ];
 }
 
-String semesterPlanText(AppLocalizations l10n, SemesterPlan plan) {
-  final name = semesterText(l10n, plan.term, short: true);
-  return plan.place == 0 ? name : '$name (${plan.place + 1})';
+String semesterPlanText(AppLocalizations l10n, SemesterPlan plan) =>
+    plan.name.isEmpty
+    ? unnamedPlanText(l10n, plan.term, plan.place)
+    : plan.name;
+
+String unnamedPlanText(AppLocalizations l10n, ClassTerm term, int place) {
+  final semester = semesterText(l10n, term, short: true);
+  return place == 0 ? semester : '$semester (${place + 1})';
 }
 
 class ScheduleOptions extends StatelessWidget {
@@ -42,30 +45,14 @@ class ScheduleOptions extends StatelessWidget {
     required this.selected,
     required this.onSelect,
     required this.onAdd,
-    required this.onDelete,
+    required this.onHold,
   });
 
   final List<SemesterPlan> plans;
   final String? selected;
   final ValueChanged<SemesterPlan> onSelect;
   final VoidCallback? onAdd;
-  final ValueChanged<SemesterPlan> onDelete;
-
-  // the last week of a semester stays
-  bool _canDelete(SemesterPlan plan) =>
-      plans.where((one) => one.term.id == plan.term.id).length > 1;
-
-  Future<void> _delete(BuildContext context, SemesterPlan plan) async {
-    if (!_canDelete(plan)) return;
-    final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showNumerConfirm(
-      context,
-      title: l10n.scheduleDeletePlan(semesterPlanText(l10n, plan)),
-      confirmLabel: l10n.delete,
-      destructive: true,
-    );
-    if (context.mounted && confirmed) onDelete(plan);
-  }
+  final ValueChanged<SemesterPlan> onHold;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +62,7 @@ class ScheduleOptions extends StatelessWidget {
       labelOf: (plan) => semesterPlanText(l10n, plan),
       selected: plans.where((plan) => plan.id == selected).firstOrNull,
       onSelect: onSelect,
-      onHold: (plan) => unawaited(_delete(context, plan)),
+      onHold: onHold,
       trailing: onAdd == null
           ? null
           : NumerIconAction(

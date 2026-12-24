@@ -5,9 +5,12 @@ import 'package:numer_app/l10n/app_localizations.dart';
 
 // says whether the page shows the week or builds one
 class ScheduleTitle extends StatelessWidget {
-  const ScheduleTitle(this.text, {super.key});
+  const ScheduleTitle(this.text, {super.key, this.onTap});
 
   final String text;
+
+  // of a schedule being built, its name opens for a change
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
@@ -16,19 +19,27 @@ class ScheduleTitle extends StatelessWidget {
       alignment: Alignment.centerLeft,
       children: [...previous, ?current],
     ),
-    child: NumerFittedTitle(text, key: ValueKey(text)),
+    child: onTap == null
+        ? NumerFittedTitle(text, key: ValueKey(text))
+        : DefaultTextStyle.merge(
+            key: ValueKey((text, true)),
+            style: context.text.pageTitle,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: NumerTitleButton(label: text, onTap: onTap!),
+            ),
+          ),
   );
 }
 
 List<Widget> scheduleActions(
   BuildContext context, {
   required bool isBuilding,
-  required bool hasPicks,
   required VoidCallback? onSave,
   required VoidCallback onEdit,
 }) {
   final l10n = AppLocalizations.of(context)!;
-  final isAdding = isBuilding || !hasPicks;
   return [
     NumerSheetBarAction(
       icon: Icons.check_rounded,
@@ -40,8 +51,8 @@ List<Widget> scheduleActions(
       icon: AnimatedSwitcher(
         duration: NumerMotion.of(context, NumerMotion.slow),
         child: Icon(
-          isAdding ? Icons.add_rounded : Icons.edit_outlined,
-          key: ValueKey(isAdding),
+          isBuilding ? Icons.add_rounded : Icons.edit_outlined,
+          key: ValueKey(isBuilding),
         ),
       ),
       tooltip: isBuilding ? l10n.courseList : l10n.buildTitle,

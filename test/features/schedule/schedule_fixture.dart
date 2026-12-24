@@ -134,7 +134,17 @@ class FakePlans extends ChangeNotifier implements ClassPlanStore {
 
   final saved = <String, List<ClassPick>>{};
   final selected = <String, String>{};
+  final names = <String, String>{};
   int _nextSlot = 2;
+
+  @override
+  String nameOf(String id) => names[id] ?? '';
+
+  @override
+  Future<void> rename(String id, String name) async {
+    names[id] = name;
+    notifyListeners();
+  }
 
   @override
   List<String> idsOf(String termId) =>
@@ -150,8 +160,13 @@ class FakePlans extends ChangeNotifier implements ClassPlanStore {
   }
 
   @override
-  Future<String?> add(String termId, List<ClassPick> picks) async {
-    final id = '$termId~${_nextSlot++}';
+  Future<String?> add(
+    String termId,
+    List<ClassPick> picks, {
+    String name = '',
+  }) async {
+    final id = idsOf(termId).isEmpty ? termId : '$termId~${_nextSlot++}';
+    names[id] = name;
     await save(id, picks);
     return id;
   }
