@@ -3132,11 +3132,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String scheduleLost(String codes) {
-    return 'Missing from the timetable: $codes';
-  }
-
-  @override
   String scheduleChooseAgain(String codes) {
     return 'Choose again: $codes';
   }
@@ -3252,6 +3247,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get buildFewerDays => 'Fewer days';
+
+  @override
+  String get buildMornings => 'Mornings';
 
   @override
   String get buildLaterStart => 'Later start';

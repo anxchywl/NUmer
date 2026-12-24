@@ -1920,14 +1920,6 @@
       }
     }
   },
-  "scheduleLost": "Missing from the timetable: {codes}",
-  "@scheduleLost": {
-    "placeholders": {
-      "codes": {
-        "type": "String"
-      }
-    }
-  },
   "scheduleChooseAgain": "Choose again: {codes}",
   "@scheduleChooseAgain": {
     "placeholders": {
@@ -2003,6 +1995,7 @@
   "courseList": "Courses",
   "buildTitle": "Build",
   "buildFewerDays": "Fewer days",
+  "buildMornings": "Mornings",
   "buildLaterStart": "Later start",
   "buildFewerGaps": "Fewer gaps",
   "buildWeekOf": "{at} of {count}",

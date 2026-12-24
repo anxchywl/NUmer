@@ -29,7 +29,7 @@ List<Widget> scheduleWeekSlivers(
   required bool isForward,
   required ValueChanged<int> onTurn,
   required ValueChanged<PlannedClass> onOpen,
-  required VoidCallback? onChooseAgain,
+  required VoidCallback onChooseAgain,
   required ValueChanged<List<ClassChange>> onChanges,
   required VoidCallback onAside,
 }) {

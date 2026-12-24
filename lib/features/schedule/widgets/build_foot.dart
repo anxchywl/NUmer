@@ -81,7 +81,12 @@ class BuildFoot extends StatelessWidget {
   }
 
   Widget _wishes(AppLocalizations l10n) => NumerModeSwitch(
-    labels: [l10n.buildFewerDays, l10n.buildLaterStart, l10n.buildFewerGaps],
+    labels: [
+      l10n.buildFewerDays,
+      l10n.buildMornings,
+      l10n.buildLaterStart,
+      l10n.buildFewerGaps,
+    ],
     selected: builder.way?.index ?? -1,
     onSelect: (index) => builder.choose(WeekWay.values[index]),
   );

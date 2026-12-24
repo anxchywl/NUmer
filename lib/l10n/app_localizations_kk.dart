@@ -3078,11 +3078,6 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String scheduleLost(String codes) {
-    return 'Кестеде жоқ: $codes';
-  }
-
-  @override
   String scheduleChooseAgain(String codes) {
     return 'Қайта таңдаңыз: $codes';
   }
@@ -3197,6 +3192,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get buildFewerDays => 'Күн аз';
+
+  @override
+  String get buildMornings => 'Таңертең';
 
   @override
   String get buildLaterStart => 'Кеш басталу';

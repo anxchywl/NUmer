@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'week_slots.dart';
 
-enum WeekWay { fewerDays, laterStart, fewerGaps }
+enum WeekWay { fewerDays, mornings, laterStart, fewerGaps }
 
 // a spot for every slot, in the order of the slots
 typedef Week = List<int>;
@@ -178,28 +178,34 @@ class _Partial {
 
 // when each day starts and ends and how much of it is taken
 class _Days {
-  const _Days(this._from, this._to, this._taken);
+  const _Days(this._from, this._to, this._taken, this._hours);
 
   static final empty = _Days(
     List.filled(8, 24 * 60),
     List.filled(8, 0),
     List.filled(8, 0),
+    0,
   );
 
   final List<int> _from;
   final List<int> _to;
   final List<int> _taken;
 
+  // the starts of all classes together
+  final int _hours;
+
   _Days plus(ClassSpot spot) {
     if (spot.meets.isEmpty) return this;
     final (from, to, taken) = ([..._from], [..._to], [..._taken]);
+    var hours = _hours;
     for (final meet in spot.meets) {
+      hours += meet.from;
       final day = meet.weekday;
       if (meet.from < from[day]) from[day] = meet.from;
       if (meet.to > to[day]) to[day] = meet.to;
       taken[day] += meet.to - meet.from;
     }
-    return _Days(from, to, taken);
+    return _Days(from, to, taken, hours);
   }
 
   double cost(WeekWay way) {
@@ -215,6 +221,7 @@ class _Days {
     if (days == 0) return 0;
     return switch (way) {
       WeekWay.fewerDays => days * 1e4 + gaps,
+      WeekWay.mornings => _hours + gaps / 1e4,
       WeekWay.laterStart => starts / days * 100 + gaps / 10,
       WeekWay.fewerGaps => gaps * 100.0 + days,
     };

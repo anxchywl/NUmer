@@ -3179,11 +3179,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String scheduleLost(String codes) {
-    return 'Нет в расписании: $codes';
-  }
-
-  @override
   String scheduleChooseAgain(String codes) {
     return 'Выберите заново: $codes';
   }
@@ -3300,6 +3295,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get buildFewerDays => 'Меньше дней';
+
+  @override
+  String get buildMornings => 'С утра';
 
   @override
   String get buildLaterStart => 'Позже начало';

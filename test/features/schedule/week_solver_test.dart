@@ -63,6 +63,23 @@ void main() {
     expect(weeks.where((week) => overlaps(slots, week)), isEmpty);
   });
 
+  test('mornings bring every class forward, a later start does not', () {
+    final fixed = course('ART 1', {
+      'L': [
+        section('1L', [meet(1, 960, 1010)]),
+      ],
+    });
+    final free = course('BIO 1', {
+      'L': [
+        section('1L', [meet(1, 900, 950)]),
+        section('2L', [meet(1, 660, 710)]),
+      ],
+    });
+    final solver = WeekSolver(slotsOf([fixed, free]));
+    expect(solver.solve(way: WeekWay.mornings).first, [0, 1]);
+    expect(solver.solve(way: WeekWay.laterStart).first, [0, 0]);
+  });
+
   test('a full class comes only after the weeks with seats', () {
     final early = section('1L', [meet(1, 540, 590)], taken: 10);
     final late = section('2L', [meet(5, 1000, 1050)]);

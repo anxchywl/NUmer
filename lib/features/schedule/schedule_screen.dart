@@ -63,8 +63,6 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   ClassTerm? get _term =>
       _timetable?.termOf(_termId) ?? _timetable?.defaultTerm(_now.day);
 
-  bool _canEdit(ClassTerm term) => !_timetable!.hasEnded(term, _now.day);
-
   String _shownId(ClassTerm term, List<String> ids) {
     final selected = _plans.selectedOf(term.id);
     return ids.contains(selected) ? selected! : ids.firstOrNull ?? term.id;
@@ -112,10 +110,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
   void _followTerm(String? previous) {
     final term = _term;
-    if (term?.id != previous || term == null || !_canEdit(term)) {
-      _editing = false;
-    }
-    if (term?.id != previous) _monday = null;
+    if (term?.id == previous) return;
+    _editing = false;
+    _monday = null;
   }
 
   Future<void> _load() async {
@@ -170,7 +167,6 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       _termId = term.id;
       _monday = null;
       _isForward = previous == null || term.from.isAfter(previous.from);
-      if (!_canEdit(term)) _editing = false;
     });
   }
 
@@ -178,7 +174,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       _builders.putIfAbsent(id, () => WeekBuilder(term, _plans.picksOf(id)));
 
   void _build(ClassTerm term, String id, {PartId? part}) {
-    if (_term?.id != term.id || !_canEdit(term)) return;
+    if (_term?.id != term.id) return;
     final builder = _builderOf(term, id);
     builder.openPart(
       builder.classes.any((one) => one.id == part) ? part : null,
@@ -202,7 +198,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
   Future<void> _save(String id, WeekBuilder builder) async {
     final term = _timetable!.termOf(builder.term.id);
-    if (term == null || !_canEdit(term)) return;
+    if (term == null) return;
     await _plans.save(
       id,
       rememberHours(builder.picks, term, _timetable!.checkedAt),
@@ -233,7 +229,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       context,
       plans: _plans,
       shown: shown,
-      terms: _timetable!.terms.where(_canEdit).toList(),
+      terms: _timetable!.terms,
     );
     if (added == null || !mounted) return;
     await _plans.select(added.term.id, added.id);
@@ -262,7 +258,6 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       context,
       planned: planned,
       rules: _rules.of(term.id, code),
-      canChange: !shown.isPast,
     );
     if (!mounted || !isChanging) return;
     _build(term, id, part: (code: code, kind: planned.part.kind));
@@ -273,9 +268,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     final term = _term;
     final ids = term == null ? const <String>[] : _plans.idsOf(term.id);
     final id = term == null ? null : _shownId(term, ids);
-    final builder = _editing && term != null && _canEdit(term)
-        ? _builderOf(term, id!)
-        : null;
+    final builder = _editing && term != null ? _builderOf(term, id!) : null;
     return ListenableBuilder(
       listenable: builder ?? const AlwaysStoppedAnimation(0),
       builder: (context, _) => _page(term, ids, id, builder),
@@ -296,7 +289,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             timetable: timetable!,
             term: term,
             plan: ClassPlan(term, _plans.picksOf(id!)),
-            isPast: !_canEdit(term),
+            isPast: timetable.hasEnded(term, _now.day),
           );
     final all = semesterPlans(timetable, _plans);
     final built = builder == null ? null : all.firstWhere((p) => p.id == id);
@@ -314,7 +307,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           onTap: built == null ? null : () => unawaited(_change(built)),
         ),
         onBack: builder == null ? null : () => _goBack(builder),
-        actions: shown == null || shown.isPast
+        actions: shown == null
             ? const []
             : scheduleActions(
                 context,
@@ -351,7 +344,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                         plans: all,
                         selected: id,
                         onSelect: (plan) => _select(shown, plan),
-                        onAdd: shown == null || shown.isPast || ids.isEmpty
+                        onAdd: shown == null || ids.isEmpty
                             ? null
                             : () => unawaited(_add(shown)),
                         onHold: (plan) => unawaited(_change(plan)),
@@ -383,7 +376,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       isForward: _isForward,
       onTurn: (step) => _turn(shown, monday, step),
       onOpen: (planned) => unawaited(_open(shown, id, planned)),
-      onChooseAgain: shown.isPast ? null : () => _build(shown.term, id),
+      onChooseAgain: () => _build(shown.term, id),
       onChanges: (changes) => unawaited(
         acknowledgeChanges(
           context,

@@ -88,8 +88,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('23'), findsOneWidget);
     expect(find.text('PHYS 161'), findsWidgets);
-    expect(find.byTooltip('Build'), findsNothing);
-    expect(find.byTooltip('Copy variant'), findsNothing);
+    expect(find.byTooltip('Build'), findsOneWidget);
   });
 
   testWidgets('a class opens with what the course asks for', (tester) async {

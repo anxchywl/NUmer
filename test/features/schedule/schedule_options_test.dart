@@ -63,14 +63,13 @@ void main() {
     await _tap(tester, find.text('Fall ’26'));
     expect(_line(tester).selected, '825');
     expect(find.text('Nothing yet'), findsOneWidget);
-    expect(find.byTooltip('Build'), findsNothing);
-    expect(find.byTooltip('New schedule'), findsNothing);
+    expect(find.byTooltip('Build'), findsOneWidget);
   });
 
   testWidgets(
-    'between semesters the next opens, and past classes only show details',
+    'between semesters the next opens, and a past one is edited too',
     (tester) async {
-      await openSchedule(
+      final plans = await openSchedule(
         tester,
         shown: _fourTerms,
         picks: const [physicsPick],
@@ -79,10 +78,14 @@ void main() {
       expect(_line(tester).selected, '827');
       await _tap(tester, find.text('Spring ’27'));
       expect(find.text('23'), findsOneWidget);
-      expect(find.byTooltip('New schedule'), findsNothing);
       await _tap(tester, find.text('PHYS 161').first);
       expect(find.text('Teacher 1L'), findsOneWidget);
-      expect(find.byTooltip('Change the time'), findsNothing);
+      await _tap(tester, find.byTooltip('Change the time'));
+      await _tap(tester, find.text('Lab').last);
+      await _tap(tester, find.text('15:00'));
+      await _tap(tester, find.byTooltip('Save'));
+      expect(plans.picksOf('826').single.sections['Lb'], '3Lb');
+      expect(find.byTooltip('New schedule'), findsOneWidget);
     },
   );
 

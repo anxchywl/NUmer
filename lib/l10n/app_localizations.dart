@@ -5350,12 +5350,6 @@ abstract class AppLocalizations {
   /// **'Delete {name}?'**
   String scheduleDeletePlan(String name);
 
-  /// No description provided for @scheduleLost.
-  ///
-  /// In en, this message translates to:
-  /// **'Missing from the timetable: {codes}'**
-  String scheduleLost(String codes);
-
   /// No description provided for @scheduleChooseAgain.
   ///
   /// In en, this message translates to:
@@ -5553,6 +5547,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fewer days'**
   String get buildFewerDays;
+
+  /// No description provided for @buildMornings.
+  ///
+  /// In en, this message translates to:
+  /// **'Mornings'**
+  String get buildMornings;
 
   /// No description provided for @buildLaterStart.
   ///
