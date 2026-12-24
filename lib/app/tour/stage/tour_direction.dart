@@ -95,7 +95,8 @@ TourCue tourCue(TourStageState stage, TourStop stop, int beat) {
       radius: 24,
     ),
     TourStop.study => TourCue(
-      beat == 0 ? stage.mark('study-courses') : row('MATH 162'),
+      // the figure is not there while the grades are switched off
+      (beat == 0 ? stage.mark('study-gpa') : null) ?? row('MATH 162'),
     ),
     TourStop.groups => TourCue(stage.mark('groups-leaderboard')),
     TourStop.campus => TourCue(stage.mark('campus-list')),

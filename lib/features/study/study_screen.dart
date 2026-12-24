@@ -239,10 +239,7 @@ class _StudyScreenState extends State<StudyScreen>
                   SliverToBoxAdapter(
                     child: SlideTransition(
                       position: _slide,
-                      child: TourMark(
-                        'study-courses',
-                        child: _top(grades.overview),
-                      ),
+                      child: _top(grades.overview),
                     ),
                   ),
                   _courses(state.courses, grades),
@@ -300,7 +297,8 @@ class _StudyScreenState extends State<StudyScreen>
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_hasGrades(grades)) GpaSection(semester: _semester(grades)),
+        if (_hasGrades(grades))
+          TourMark('study-gpa', child: GpaSection(semester: _semester(grades))),
         Padding(
           padding: const EdgeInsets.only(top: 20, bottom: NumerSpace.xs),
           child: Semantics(
