@@ -1007,8 +1007,8 @@ Settings.
 
 One picture (`lib/app/launch/`) lies above every page from the first Flutter frame until Home:
 a tide in the accent rises, a drop lets go of it and the icon's liquid N with its dot stays, then the
-water leaves upwards and Home comes in below it. The letter is white, on very pale accents dark, by the
-same cutoff as the app icon.
+water leaves upwards, carries the letter off in one piece, and Home comes in below it. The letter is
+white, on very pale accents dark, by the same cutoff as the app icon.
 
 | Case | What plays |
 |---|---|

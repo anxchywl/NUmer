@@ -44,6 +44,7 @@ class LaunchPainter extends CustomPainter {
     if (exit >= 0.49) return;
     final half = size.height * 0.5;
     final drain = smooth(0, 0.49, exit);
+    final gone = drain * (size.height + 104);
     final rise = max(0.0, 1 - t / 0.27);
     final level =
         85 +
@@ -69,7 +70,7 @@ class LaunchPainter extends CustomPainter {
     } else {
       if (exit > 0) {
         // the water leaves upwards, so what is left hangs from the top
-        final foot = half + 52 - drain * (size.height + 104);
+        final foot = half + 52 - gone;
         final swell = 34 * sin(pi * drain);
         _surface(size.width * 0.5, -half, foot, swell, phase);
       } else {
@@ -77,10 +78,8 @@ class LaunchPainter extends CustomPainter {
       }
       canvas.drawPath(_wave, _paint);
     }
-    if (level < 110 && exit < 0.28 && (t >= 0.62 || level - amplitude < 76)) {
-      _paint.color = _letter.at(
-        controller.light * (1 - smooth(0.08, 0.28, exit)),
-      );
+    if (level < 110 && (t >= 0.62 || level - amplitude < 76)) {
+      _paint.color = _letter.at(controller.light);
       if (!full && (exit > 0 || _paintNeedsClip)) canvas.clipPath(_wave);
       if (t < 0.62) {
         canvas.scale(markScale);
@@ -88,12 +87,10 @@ class LaunchPainter extends CustomPainter {
       } else {
         final breath = controller.breath;
         canvas.scale(1 + 0.024 * breath);
-        canvas.translate(0, -150 * drain - 3 * breath);
-        canvas.scale(
-          markScale * (1 + 0.18 * drain),
-          markScale * (1 - 0.55 * drain),
-        );
-        _mark.drawReleased(canvas, _paint, t, breath, drain);
+        // the water carries the letter away in one piece
+        canvas.translate(0, -gone / (1 + 0.024 * breath) - 3 * breath);
+        canvas.scale(markScale);
+        _mark.drawReleased(canvas, _paint, t, breath);
       }
     }
     canvas.restore();
