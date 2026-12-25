@@ -2481,32 +2481,15 @@ class AppLocalizationsKk extends AppLocalizations {
   String get termsTitle => 'Пайдалану шарттары';
 
   @override
-  String get termsIntro =>
-      'NUmer қолданбасында қорлайтын және орынсыз контентке мүлдем жол берілмейді.';
-
-  @override
-  String get termsRuleContent =>
-      'Қорлау, өшпенділік, қудалау, жыныстық, зорлық-зомбылық сипатындағы немесе заңсыз контент жарияламаңыз.';
-
-  @override
-  String get termsRuleMarketplace =>
-      'Маркетплейсте хабарландыруға шағымданып, сатушыны бұғаттауға болады.';
-
-  @override
-  String termsRuleGroups(String email) {
-    return 'Топқа шағымдану үшін $email мекенжайына жазыңыз.';
+  String termsAgreement(String terms, String privacy) {
+    return 'Жалғастыра отырып, сіз $terms мен $privacy қабылдайсыз.';
   }
 
   @override
-  String get termsRuleEnforcement =>
-      'Ережені бұзатын контент өшіріледі, ал аккаунт тоқтатылуы мүмкін.';
+  String get termsAgreementTerms => 'пайдалану шарттары';
 
   @override
-  String get termsAgreement =>
-      '«Қабылдау» түймесін басу арқылы пайдалану шарттары мен құпиялық саясатына келісесіз.';
-
-  @override
-  String get termsReadFull => 'Шарттардың толық мәтіні';
+  String get termsAgreementPrivacy => 'құпиялық саясатын';
 
   @override
   String get termsAccept => 'Қабылдау';

@@ -439,7 +439,7 @@ text field keeps only the field being typed in and one action.
 - **Sign-up:** email and password, then a 6-digit code sent to that email, then profile setup.
   An unverified account stays on the code screen.
 - **Profile setup:** the name from sign-up is filled in, one button generates another character, major
-  and contact can stay empty, and an icon in the upper right corner signs out. An account that left it
+  and contact can stay empty, a major is picked from the programmes of the university while typing, and an icon in the upper right corner signs out. An account that left it
   in the middle sees it again at the next start. An account made with an older version never does.
 - **Password reset:** email, 6-digit code, new password, all in the app. A reset signs out the
   account's other sessions once their current token expires (up to an hour).
@@ -453,7 +453,7 @@ text field keeps only the field being typed in and one action.
 
 - Every account accepts the [terms of use](TERMS.md) once: a new one after its email code and
   before profile setup, an existing one at the first start or sign-in with this version.
-- The screen shows the key points, links to the full terms and the privacy policy, one Accept
+- The screen shows one sentence with links to the terms and the privacy policy, one Accept
   button and Sign out. Nothing else of the app opens without accepting.
 - The accepted version and time are saved on the account, with the server's time of arrival,
   so accepting works offline and holds on the account's other devices. A new terms version asks

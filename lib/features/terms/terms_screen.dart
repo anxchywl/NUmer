@@ -5,9 +5,10 @@ import 'package:hive/hive.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:numer_app/core/config/about_links.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
+
+import 'terms_agreement.dart';
 
 class TermsScreen extends StatefulWidget {
   const TermsScreen({
@@ -51,47 +52,6 @@ class _TermsScreenState extends State<TermsScreen> {
     showAppMessage(context, message, isError: true);
   }
 
-  List<Widget> _keyPoints(AppLocalizations l10n) => [
-    for (final point in [
-      l10n.termsRuleContent,
-      l10n.termsRuleMarketplace,
-      l10n.termsRuleGroups(supportEmail),
-      l10n.termsRuleEnforcement,
-    ]) ...[
-      Text(point, style: context.text.body),
-      const SizedBox(height: NumerSpace.md),
-    ],
-  ];
-
-  Widget _actions(AppLocalizations l10n) {
-    return Padding(
-      padding: const EdgeInsets.all(NumerSpace.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.termsAgreement,
-            style: context.text.meta,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: NumerSpace.md),
-          FilledButton(
-            onPressed: _saving ? null : _accept,
-            child: NumerButtonChild(
-              label: l10n.termsAccept,
-              loading: _saving,
-              loadingHint: l10n.loadingHint,
-            ),
-          ),
-          TextButton(
-            onPressed: _saving ? null : widget.onSignOut,
-            child: Text(l10n.signOut),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -101,30 +61,21 @@ class _TermsScreenState extends State<TermsScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  NumerSpace.lg,
-                  NumerSpace.xxl,
-                  NumerSpace.lg,
-                  NumerSpace.lg,
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(NumerSpace.xxl),
+                  child: Column(
+                    children: [
+                      Text(
+                        l10n.termsTitle,
+                        style: context.text.screenTitle,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: NumerSpace.md),
+                      TermsAgreement(onOpen: _open),
+                    ],
+                  ),
                 ),
-                children: [
-                  Text(l10n.termsTitle, style: context.text.screenTitle),
-                  const SizedBox(height: NumerSpace.sm),
-                  Text(l10n.termsIntro, style: context.text.sectionTitle),
-                  const SizedBox(height: NumerSpace.xl),
-                  ..._keyPoints(l10n),
-                  NumerRow(
-                    title: l10n.termsReadFull,
-                    showChevron: true,
-                    onTap: () => _open(termsOfUseUrl),
-                  ),
-                  NumerRow(
-                    title: l10n.privacyPolicy,
-                    showChevron: true,
-                    onTap: () => _open(privacyPolicyUrl),
-                  ),
-                ],
               ),
             ),
             _actions(l10n),
@@ -133,4 +84,25 @@ class _TermsScreenState extends State<TermsScreen> {
       ),
     );
   }
+
+  Widget _actions(AppLocalizations l10n) => Padding(
+    padding: const EdgeInsets.all(NumerSpace.lg),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilledButton(
+          onPressed: _saving ? null : _accept,
+          child: NumerButtonChild(
+            label: l10n.termsAccept,
+            loading: _saving,
+            loadingHint: l10n.loadingHint,
+          ),
+        ),
+        TextButton(
+          onPressed: _saving ? null : widget.onSignOut,
+          child: Text(l10n.signOut),
+        ),
+      ],
+    ),
+  );
 }

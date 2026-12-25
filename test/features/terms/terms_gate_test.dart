@@ -82,8 +82,13 @@ void main() {
 
     expect(find.text(_inside), findsNothing);
     expect(find.text('Terms of use'), findsOneWidget);
-    expect(find.text('Full terms of use'), findsOneWidget);
-    expect(find.text('Privacy policy'), findsOneWidget);
+    expect(
+      find.text(
+        'By continuing, you agree to the terms of use and the privacy policy.',
+        findRichText: true,
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(FilledButton), findsOneWidget);
   });
 

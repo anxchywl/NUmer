@@ -1519,20 +1519,19 @@
   "mutoContactsLoadFailed": "Could not load your contacts.",
   "mutoContactsSaveFailed": "Could not save. Try again.",
   "termsTitle": "Terms of use",
-  "termsIntro": "NUmer has zero tolerance for objectionable or abusive content.",
-  "termsRuleContent": "Do not post anything offensive, hateful, harassing, sexual, violent or illegal.",
-  "termsRuleMarketplace": "In Marketplace you can report a listing and block its seller.",
-  "termsRuleGroups": "To complain about a group, email {email}.",
-  "@termsRuleGroups": {
+  "termsAgreement": "By continuing, you agree to the {terms} and the {privacy}.",
+  "@termsAgreement": {
     "placeholders": {
-      "email": {
+      "terms": {
+        "type": "String"
+      },
+      "privacy": {
         "type": "String"
       }
     }
   },
-  "termsRuleEnforcement": "Content that breaks the rules is removed, and accounts can be suspended.",
-  "termsAgreement": "By accepting, you agree to the terms of use and the privacy policy.",
-  "termsReadFull": "Full terms of use",
+  "termsAgreementTerms": "terms of use",
+  "termsAgreementPrivacy": "privacy policy",
   "termsAccept": "Accept",
   "termsAcceptFailed": "Could not save your answer. Try again.",
   "courseCredits": "Credits",

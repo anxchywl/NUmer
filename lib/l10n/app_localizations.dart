@@ -4360,47 +4360,23 @@ abstract class AppLocalizations {
   /// **'Terms of use'**
   String get termsTitle;
 
-  /// No description provided for @termsIntro.
-  ///
-  /// In en, this message translates to:
-  /// **'NUmer has zero tolerance for objectionable or abusive content.'**
-  String get termsIntro;
-
-  /// No description provided for @termsRuleContent.
-  ///
-  /// In en, this message translates to:
-  /// **'Do not post anything offensive, hateful, harassing, sexual, violent or illegal.'**
-  String get termsRuleContent;
-
-  /// No description provided for @termsRuleMarketplace.
-  ///
-  /// In en, this message translates to:
-  /// **'In Marketplace you can report a listing and block its seller.'**
-  String get termsRuleMarketplace;
-
-  /// No description provided for @termsRuleGroups.
-  ///
-  /// In en, this message translates to:
-  /// **'To complain about a group, email {email}.'**
-  String termsRuleGroups(String email);
-
-  /// No description provided for @termsRuleEnforcement.
-  ///
-  /// In en, this message translates to:
-  /// **'Content that breaks the rules is removed, and accounts can be suspended.'**
-  String get termsRuleEnforcement;
-
   /// No description provided for @termsAgreement.
   ///
   /// In en, this message translates to:
-  /// **'By accepting, you agree to the terms of use and the privacy policy.'**
-  String get termsAgreement;
+  /// **'By continuing, you agree to the {terms} and the {privacy}.'**
+  String termsAgreement(String terms, String privacy);
 
-  /// No description provided for @termsReadFull.
+  /// No description provided for @termsAgreementTerms.
   ///
   /// In en, this message translates to:
-  /// **'Full terms of use'**
-  String get termsReadFull;
+  /// **'terms of use'**
+  String get termsAgreementTerms;
+
+  /// No description provided for @termsAgreementPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'privacy policy'**
+  String get termsAgreementPrivacy;
 
   /// No description provided for @termsAccept.
   ///

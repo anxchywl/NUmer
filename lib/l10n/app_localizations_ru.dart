@@ -2566,32 +2566,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get termsTitle => 'Условия использования';
 
   @override
-  String get termsIntro =>
-      'В NUmer недопустим оскорбительный и неприемлемый контент.';
-
-  @override
-  String get termsRuleContent =>
-      'Не публикуйте оскорбления, разжигание ненависти, травлю, сексуальный, жестокий или незаконный контент.';
-
-  @override
-  String get termsRuleMarketplace =>
-      'В Маркетплейсе можно пожаловаться на объявление и заблокировать продавца.';
-
-  @override
-  String termsRuleGroups(String email) {
-    return 'Чтобы пожаловаться на группу, напишите на $email.';
+  String termsAgreement(String terms, String privacy) {
+    return 'Продолжая, вы принимаете $terms и $privacy.';
   }
 
   @override
-  String get termsRuleEnforcement =>
-      'Контент, нарушающий правила, удаляется, а аккаунт могут приостановить.';
+  String get termsAgreementTerms => 'условия использования';
 
   @override
-  String get termsAgreement =>
-      'Нажимая «Принять», вы соглашаетесь с условиями использования и политикой конфиденциальности.';
-
-  @override
-  String get termsReadFull => 'Полный текст условий';
+  String get termsAgreementPrivacy => 'политику конфиденциальности';
 
   @override
   String get termsAccept => 'Принять';

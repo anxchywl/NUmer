@@ -2529,32 +2529,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get termsTitle => 'Terms of use';
 
   @override
-  String get termsIntro =>
-      'NUmer has zero tolerance for objectionable or abusive content.';
-
-  @override
-  String get termsRuleContent =>
-      'Do not post anything offensive, hateful, harassing, sexual, violent or illegal.';
-
-  @override
-  String get termsRuleMarketplace =>
-      'In Marketplace you can report a listing and block its seller.';
-
-  @override
-  String termsRuleGroups(String email) {
-    return 'To complain about a group, email $email.';
+  String termsAgreement(String terms, String privacy) {
+    return 'By continuing, you agree to the $terms and the $privacy.';
   }
 
   @override
-  String get termsRuleEnforcement =>
-      'Content that breaks the rules is removed, and accounts can be suspended.';
+  String get termsAgreementTerms => 'terms of use';
 
   @override
-  String get termsAgreement =>
-      'By accepting, you agree to the terms of use and the privacy policy.';
-
-  @override
-  String get termsReadFull => 'Full terms of use';
+  String get termsAgreementPrivacy => 'privacy policy';
 
   @override
   String get termsAccept => 'Accept';
