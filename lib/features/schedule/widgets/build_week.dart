@@ -7,6 +7,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import '../data/class_timetable.dart';
 import '../weeks/week_builder.dart';
 import '../weeks/week_slots.dart';
+import 'build_detail.dart';
 import 'class_colors.dart';
 import 'class_texts.dart';
 import 'week_block.dart';
@@ -17,7 +18,7 @@ const _minHour = 40.0;
 const _lastHour = 18;
 
 // what stands around the grid, the hours share the rest of the screen
-const _around = 260.0;
+const _around = 188.0;
 
 // why there is no week to show, null when there is one
 String? unbuiltNote(AppLocalizations l10n, WeekBuilder builder) {
@@ -39,7 +40,11 @@ StagedWeek builtWeek(BuildContext context, WeekBuilder builder) {
   ];
   final hours = hoursOf(meets, to: _lastHour);
   final media = MediaQuery.of(context);
-  final room = media.size.height - media.padding.vertical - _around;
+  final room =
+      media.size.height -
+      media.padding.vertical -
+      _around -
+      (builder.part == null ? 0 : buildDetailHeight);
   return StagedWeek(
     days: daysOf(meets),
     hours: hours,

@@ -244,7 +244,7 @@ void main() {
   });
 
   testWidgets(
-    'the real builder opens, offers a different slot and turns the week',
+    'the real builder opens, offers a different slot and takes a wish',
     (tester) async {
       addTearDown(tester.view.reset);
       await _mount(tester, modules: [scheduleModule]);
@@ -271,7 +271,14 @@ void main() {
       }
 
       await until(choices);
-      await until(find.textContaining('2 of '));
+      await until(
+        find.ancestor(
+          of: find.text('Mornings'),
+          matching: find.byWidgetPredicate(
+            (widget) => widget is NumerPressable && (widget.selected ?? false),
+          ),
+        ),
+      );
       expect(choices, findsNothing);
       await until(
         find.byWidgetPredicate(

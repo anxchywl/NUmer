@@ -192,10 +192,15 @@ void main() {
     }
     await tester.tapAt(const Offset(195, 20));
     await tester.pumpAndSettle();
-    expect(find.text('1 of 3'), findsOneWidget);
-    await tester.tap(find.byTooltip('Next week'));
+    // the builder shows the best week only, a swipe leaves it
+    List<Object?> hours() => [
+      for (final block in tester.widget<WeekGrid>(find.byType(WeekGrid)).blocks)
+        (block.key, block.meet.weekday, block.meet.from),
+    ];
+    final shown = hours();
+    await tester.fling(find.byType(WeekGrid), const Offset(-200, 0), 800);
     await tester.pumpAndSettle();
-    expect(find.text('2 of 3'), findsOneWidget);
+    expect(hours(), shown);
     await tester.tap(find.byTooltip('Save'));
     await tester.pumpAndSettle();
     expect(plans.picksOf('826'), hasLength(2));

@@ -5566,24 +5566,6 @@ abstract class AppLocalizations {
   /// **'Fewer gaps'**
   String get buildFewerGaps;
 
-  /// No description provided for @buildWeekOf.
-  ///
-  /// In en, this message translates to:
-  /// **'{at} of {count}'**
-  String buildWeekOf(int at, int count);
-
-  /// No description provided for @buildWeekBefore.
-  ///
-  /// In en, this message translates to:
-  /// **'Week before'**
-  String get buildWeekBefore;
-
-  /// No description provided for @buildWeekAfter.
-  ///
-  /// In en, this message translates to:
-  /// **'Next week'**
-  String get buildWeekAfter;
-
   /// No description provided for @buildNoWeek.
   ///
   /// In en, this message translates to:
@@ -5595,12 +5577,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No week fits with {codes}'**
   String buildNoWeekWith(String codes);
-
-  /// No description provided for @buildFull.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{{count} full class} other{{count} full classes}}'**
-  String buildFull(int count);
 
   /// No description provided for @buildSectionBefore.
   ///

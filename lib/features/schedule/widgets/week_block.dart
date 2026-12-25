@@ -11,8 +11,10 @@ const _dimmed = 0.4;
 const _veil = 0.55;
 const _under = 0.35;
 
-// below it there is room for two lines only
+// below it there is no room for the kind, and then not for the name either
 const _short = 64.0;
+const _tight = 44.0;
+const _underTight = 0.15;
 
 @immutable
 class WeekBlock {
@@ -83,7 +85,11 @@ class ClassBlock extends StatelessWidget {
                 children: [
                   AnimatedOpacity(
                     duration: duration,
-                    opacity: over == null ? 1 : _under,
+                    opacity: over == null
+                        ? 1
+                        : box.maxHeight < _tight
+                        ? _underTight
+                        : _under,
                     child: _words(
                       context,
                       ink,
@@ -91,7 +97,7 @@ class ClassBlock extends StatelessWidget {
                       isShort ? '' : block.label,
                     ),
                   ),
-                  if (over != null) _Over(over, ink, isShort: isShort),
+                  if (over != null) _Over(over, ink),
                 ],
               );
             },
@@ -145,18 +151,16 @@ class ClassBlock extends StatelessWidget {
 }
 
 class _Over extends StatelessWidget {
-  const _Over(this.text, this.ink, {required this.isShort});
+  const _Over(this.text, this.ink);
 
   final String text;
   final Color ink;
-  final bool isShort;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(NumerSpace.xs, 0, NumerSpace.xs, 3),
+    padding: const EdgeInsets.symmetric(horizontal: NumerSpace.xs),
     child: FittedBox(
       fit: BoxFit.scaleDown,
-      alignment: isShort ? Alignment.bottomCenter : Alignment.center,
       child: Text(text, style: context.text.labelStrong.copyWith(color: ink)),
     ),
   );

@@ -75,11 +75,7 @@ List<Widget> scheduleWeekSlivers(
           now: now,
           hasDates: builder == null,
           isForward: isForward,
-          onTurn: builder == null
-              ? onTurn
-              : builder.part == null
-              ? builder.turn
-              : (_) {},
+          onTurn: builder == null ? onTurn : null,
           onAside: builder?.part == null ? null : onAside,
         ),
       ),

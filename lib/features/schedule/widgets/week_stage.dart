@@ -42,7 +42,7 @@ class WeekStage extends StatelessWidget {
     required this.now,
     required this.hasDates,
     required this.isForward,
-    required this.onTurn,
+    this.onTurn,
     this.onAside,
   });
 
@@ -53,7 +53,7 @@ class WeekStage extends StatelessWidget {
   // the builder puts together any week, not one of the calendar
   final bool hasDates;
   final bool isForward;
-  final ValueChanged<int> onTurn;
+  final ValueChanged<int>? onTurn;
 
   // a tap beside the classes
   final VoidCallback? onAside;

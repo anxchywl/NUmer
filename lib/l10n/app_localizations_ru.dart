@@ -3306,34 +3306,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get buildFewerGaps => 'Меньше окон';
 
   @override
-  String buildWeekOf(int at, int count) {
-    return '$at из $count';
-  }
-
-  @override
-  String get buildWeekBefore => 'Предыдущая неделя';
-
-  @override
-  String get buildWeekAfter => 'Следующая неделя';
-
-  @override
   String get buildNoWeek => 'Неделя не складывается';
 
   @override
   String buildNoWeekWith(String codes) {
     return 'Не складывается с $codes';
-  }
-
-  @override
-  String buildFull(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count пар без мест',
-      few: '$count пары без мест',
-      one: '$count пара без мест',
-    );
-    return '$_temp0';
   }
 
   @override

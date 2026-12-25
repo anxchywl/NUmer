@@ -159,7 +159,7 @@ TourCue tourCue(TourStageState stage, TourStop stop, int beat) {
             };
       }).firstOrNull,
       3 => key(('MATH 162', 'R', 0)),
-      4 => tip(words.buildWeekAfter),
+      4 => text(words.buildMornings),
       5 => tip(words.save),
       6 => find(
         (widget) => widget is NumerWordChoice && widget.label.endsWith('(2)'),

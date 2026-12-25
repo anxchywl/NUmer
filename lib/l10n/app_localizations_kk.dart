@@ -3203,32 +3203,11 @@ class AppLocalizationsKk extends AppLocalizations {
   String get buildFewerGaps => 'Бос аралық аз';
 
   @override
-  String buildWeekOf(int at, int count) {
-    return '$count ішінен $at';
-  }
-
-  @override
-  String get buildWeekBefore => 'Алдыңғы апта';
-
-  @override
-  String get buildWeekAfter => 'Келесі апта';
-
-  @override
   String get buildNoWeek => 'Апта құралмайды';
 
   @override
   String buildNoWeekWith(String codes) {
     return '$codes сыймайды';
-  }
-
-  @override
-  String buildFull(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count сабақта орын жоқ',
-    );
-    return '$_temp0';
   }
 
   @override

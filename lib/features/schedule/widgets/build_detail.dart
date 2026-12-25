@@ -10,27 +10,6 @@ import 'class_texts.dart';
 const buildDetailHeight = 72.0;
 const _maxScale = 1.2;
 
-// which of the weeks is shown and how many of its classes have no seat
-class WeekTurner extends StatelessWidget {
-  const WeekTurner({super.key, required this.builder});
-
-  final WeekBuilder builder;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final full = builder.fullCount;
-    return _Turner(
-      title: l10n.buildWeekOf(builder.at + 1, builder.count),
-      under: full == 0 ? '' : l10n.buildFull(full),
-      before: l10n.buildWeekBefore,
-      after: l10n.buildWeekAfter,
-      onBefore: builder.at > 0 ? () => builder.turn(-1) : null,
-      onAfter: builder.at < builder.count - 1 ? () => builder.turn(1) : null,
-    );
-  }
-}
-
 // the class being placed, the arrows go through sections at the same time
 class PartDetail extends StatelessWidget {
   const PartDetail({super.key, required this.builder, required this.shown});

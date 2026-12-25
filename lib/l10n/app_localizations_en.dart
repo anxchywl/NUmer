@@ -3258,33 +3258,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get buildFewerGaps => 'Fewer gaps';
 
   @override
-  String buildWeekOf(int at, int count) {
-    return '$at of $count';
-  }
-
-  @override
-  String get buildWeekBefore => 'Week before';
-
-  @override
-  String get buildWeekAfter => 'Next week';
-
-  @override
   String get buildNoWeek => 'No week fits';
 
   @override
   String buildNoWeekWith(String codes) {
     return 'No week fits with $codes';
-  }
-
-  @override
-  String buildFull(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count full classes',
-      one: '$count full class',
-    );
-    return '$_temp0';
   }
 
   @override

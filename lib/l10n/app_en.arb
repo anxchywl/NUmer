@@ -1998,33 +1998,12 @@
   "buildMornings": "Mornings",
   "buildLaterStart": "Later start",
   "buildFewerGaps": "Fewer gaps",
-  "buildWeekOf": "{at} of {count}",
-  "@buildWeekOf": {
-    "placeholders": {
-      "at": {
-        "type": "int"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "buildWeekBefore": "Week before",
-  "buildWeekAfter": "Next week",
   "buildNoWeek": "No week fits",
   "buildNoWeekWith": "No week fits with {codes}",
   "@buildNoWeekWith": {
     "placeholders": {
       "codes": {
         "type": "String"
-      }
-    }
-  },
-  "buildFull": "{count, plural, one{{count} full class} other{{count} full classes}}",
-  "@buildFull": {
-    "placeholders": {
-      "count": {
-        "type": "int"
       }
     }
   },

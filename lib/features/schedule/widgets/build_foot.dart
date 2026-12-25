@@ -13,8 +13,8 @@ import 'reveal.dart';
 
 const _choiceHeight = 48.0;
 
-// all that changes the week, in reach of the thumb: its courses, which week it
-// is and the wishes, or the parts of the opened course in the same places
+// all that changes the week, in reach of the thumb: its courses and the wishes,
+// or the class being placed and the parts of its course
 class BuildFoot extends StatelessWidget {
   const BuildFoot({super.key, required this.builder, required this.onCourses});
 
@@ -43,35 +43,32 @@ class BuildFoot extends StatelessWidget {
             onSelect: builder.hasWeek ? _openCourse : (_) => onCourses(),
           ),
           Reveal(
+            child: active == null
+                ? null
+                : SizedBox(
+                    height: buildDetailHeight,
+                    child: _Swap(
+                      shown: '$part',
+                      child: PartDetail(builder: builder, shown: active),
+                    ),
+                  ),
+          ),
+          Reveal(
             child: !builder.hasWeek && active == null
                 ? null
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SizedBox(
-                        height: buildDetailHeight,
-                        child: _Swap(
-                          shown: active == null ? '' : '$part',
-                          child: active == null
-                              ? WeekTurner(builder: builder)
-                              : PartDetail(builder: builder, shown: active),
+                : SizedBox(
+                    height: _choiceHeight,
+                    child: _Swap(
+                      shown: part?.code ?? '',
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: NumerSpace.sm,
                         ),
+                        child: part == null
+                            ? _wishes(l10n)
+                            : _kinds(l10n, part),
                       ),
-                      SizedBox(
-                        height: _choiceHeight,
-                        child: _Swap(
-                          shown: part?.code ?? '',
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: NumerSpace.sm,
-                            ),
-                            child: part == null
-                                ? _wishes(l10n)
-                                : _kinds(l10n, part),
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
           ),
           const SizedBox(height: NumerSpace.sm),
