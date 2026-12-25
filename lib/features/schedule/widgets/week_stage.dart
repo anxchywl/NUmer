@@ -4,6 +4,7 @@ import 'package:numer_ui/numer_ui.dart';
 import 'day_head.dart';
 import 'schedule_line.dart';
 import 'side_switcher.dart';
+import 'week_block.dart';
 import 'week_grid.dart';
 
 typedef CampusNow = ({DateTime day, int minute});
@@ -41,7 +42,7 @@ class WeekStage extends StatelessWidget {
     required this.now,
     required this.hasDates,
     required this.isForward,
-    required this.onTurn,
+    this.onTurn,
     this.onAside,
   });
 
@@ -52,7 +53,7 @@ class WeekStage extends StatelessWidget {
   // the builder puts together any week, not one of the calendar
   final bool hasDates;
   final bool isForward;
-  final ValueChanged<int> onTurn;
+  final ValueChanged<int>? onTurn;
 
   // a tap beside the classes
   final VoidCallback? onAside;

@@ -17,6 +17,7 @@ class NumerSheetBar extends StatelessWidget {
     required this.title,
     this.onBack,
     this.hasBack = true,
+    this.leading,
     this.actions = const [],
   });
 
@@ -27,6 +28,9 @@ class NumerSheetBar extends StatelessWidget {
 
   // false on the first step of a sheet
   final bool hasBack;
+
+  // stands where the way back would, on a first step
+  final NumerSheetBarAction? leading;
   final List<NumerSheetBarAction> actions;
 
   @override
@@ -51,14 +55,18 @@ class NumerSheetBar extends StatelessWidget {
               ),
             ),
           ),
-          if (hasBack)
+          if (hasBack || leading != null)
             PositionedDirectional(
               start: -(_target - _iconSize) / 2,
-              child: NumerSheetBarAction(
-                icon: Icons.arrow_back_rounded,
-                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                onPressed: onBack,
-              ),
+              child: hasBack
+                  ? NumerSheetBarAction(
+                      icon: Icons.arrow_back_rounded,
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).backButtonTooltip,
+                      onPressed: onBack,
+                    )
+                  : leading!,
             ),
           PositionedDirectional(
             end: -(_target - _iconSize) / 2,

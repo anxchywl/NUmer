@@ -60,7 +60,8 @@ class SideSwitcher extends StatelessWidget {
 class SideSwipe extends StatelessWidget {
   const SideSwipe({super.key, required this.onTurn, required this.child});
 
-  final ValueChanged<int> onTurn;
+  // null while there is nothing to turn to
+  final ValueChanged<int>? onTurn;
   final Widget child;
 
   @override
@@ -69,7 +70,7 @@ class SideSwipe extends StatelessWidget {
     excludeFromSemantics: true,
     onHorizontalDragEnd: (details) {
       final speed = details.primaryVelocity ?? 0;
-      if (speed.abs() > 100) onTurn(speed < 0 ? 1 : -1);
+      if (speed.abs() > 100) onTurn?.call(speed < 0 ? 1 : -1);
     },
     child: child,
   );

@@ -3179,11 +3179,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String scheduleLost(String codes) {
-    return 'Нет в расписании: $codes';
-  }
-
-  @override
   String scheduleChooseAgain(String codes) {
     return 'Выберите заново: $codes';
   }
@@ -3288,6 +3283,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get courseGone => 'Больше нет в расписании';
 
   @override
+  String scheduleSeatsAt(String seats, String time) {
+    return '$seats, данные на $time';
+  }
+
+  @override
   String scheduleOld(String date) {
     return 'Расписание от $date, время и места могли измениться';
   }
@@ -3299,43 +3299,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get buildTitle => 'Сборка';
 
   @override
-  String get buildFewerDays => 'Меньше дней';
-
-  @override
-  String get buildLaterStart => 'Позже начало';
-
-  @override
-  String get buildFewerGaps => 'Меньше окон';
-
-  @override
-  String buildWeekOf(int at, int count) {
-    return '$at из $count';
-  }
-
-  @override
-  String get buildWeekBefore => 'Предыдущая неделя';
-
-  @override
-  String get buildWeekAfter => 'Следующая неделя';
-
-  @override
   String get buildNoWeek => 'Неделя не складывается';
 
   @override
   String buildNoWeekWith(String codes) {
     return 'Не складывается с $codes';
-  }
-
-  @override
-  String buildFull(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count пар без мест',
-      few: '$count пары без мест',
-      one: '$count пара без мест',
-    );
-    return '$_temp0';
   }
 
   @override

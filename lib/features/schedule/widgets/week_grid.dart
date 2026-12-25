@@ -2,46 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 import '../data/class_timetable.dart';
-import 'class_texts.dart';
-import 'dashed_border.dart';
+import 'week_block.dart';
 
 const weekGutter = 30.0;
 const _gap = 2.0;
 const _firstHour = 9;
 const _lastHour = 19;
 const _dot = 8.0;
-const _dimmed = 0.4;
 const _maxLanes = 3;
-
-@immutable
-class WeekBlock {
-  const WeekBlock({
-    required this.key,
-    required this.meet,
-    required this.title,
-    required this.label,
-    required this.fill,
-    required this.semantics,
-    required this.onTap,
-    this.ink,
-    this.isDimmed = false,
-    this.isPlace = false,
-  });
-
-  // the same class glides when its time changes
-  final Object key;
-  final ClassMeet meet;
-  final String title;
-  final String label;
-  final Color fill;
-  final Color? ink;
-  final String semantics;
-  final VoidCallback? onTap;
-  final bool isDimmed;
-
-  // a time the class could take, drawn with a dashed edge
-  final bool isPlace;
-}
 
 // one hour of a class, the same in the schedule and in the builder
 Object blockKey(String code, String kind, int index) => (code, kind, index);
@@ -195,7 +163,7 @@ class WeekGrid extends StatelessWidget {
       width: width - (of > 1 ? 1 : 0),
       top: _top(meet.from) + 1,
       height: (meet.to - meet.from) / 60 * hourHeight - 1,
-      child: _Arrival(block.isPlace ? _FreePlace(block) : _Class(block)),
+      child: _Arrival(block.isPlace ? FreePlace(block) : ClassBlock(block)),
     );
   }
 
@@ -248,98 +216,5 @@ class _Arrival extends StatelessWidget {
     builder: (_, shown, child) =>
         FadeTransition(opacity: AlwaysStoppedAnimation(shown), child: child),
     child: child,
-  );
-}
-
-class _Class extends StatelessWidget {
-  const _Class(this.block);
-
-  final WeekBlock block;
-
-  @override
-  Widget build(BuildContext context) {
-    final duration = NumerMotion.of(context, NumerMotion.slow);
-    final ink = block.ink ?? Theme.of(context).colorScheme.onSurface;
-    return AnimatedOpacity(
-      duration: duration,
-      opacity: block.isDimmed ? _dimmed : 1,
-      child: NumerPressable(
-        onTap: block.onTap,
-        style: NumerPressStyle.tile,
-        semanticLabel: block.semantics,
-        child: AnimatedContainer(
-          duration: duration,
-          clipBehavior: Clip.hardEdge,
-          padding: const EdgeInsets.fromLTRB(6, 5, 2, 0),
-          decoration: BoxDecoration(
-            color: block.fill,
-            borderRadius: BorderRadius.circular(NumerRadius.md),
-          ),
-          // a short class shows as much as it has room for
-          child: OverflowBox(
-            alignment: Alignment.topLeft,
-            minHeight: 0,
-            maxHeight: double.infinity,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    block.title,
-                    style: context.text.labelStrong.copyWith(color: ink),
-                  ),
-                ),
-                AnimatedSwitcher(
-                  duration: duration,
-                  layoutBuilder: (current, previous) => Stack(
-                    alignment: Alignment.topLeft,
-                    children: [...previous, ?current],
-                  ),
-                  child: Text(
-                    block.label.replaceAll('/', '/\u200b'),
-                    key: ValueKey(block.label),
-                    maxLines: 2,
-                    overflow: TextOverflow.clip,
-                    style: context.text.micro.copyWith(color: ink),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _FreePlace extends StatelessWidget {
-  const _FreePlace(this.block);
-
-  final WeekBlock block;
-
-  @override
-  Widget build(BuildContext context) => NumerPressable(
-    onTap: block.onTap,
-    style: NumerPressStyle.tile,
-    semanticLabel: block.semantics,
-    child: CustomPaint(
-      foregroundPainter: DashedBorder(block.ink!, NumerRadius.md),
-      child: Container(
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: block.fill,
-          borderRadius: BorderRadius.circular(NumerRadius.md),
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            clockText(block.meet.from),
-            style: context.text.micro.copyWith(color: block.ink),
-          ),
-        ),
-      ),
-    ),
   );
 }

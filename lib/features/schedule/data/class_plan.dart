@@ -72,11 +72,25 @@ String? encodePicks(List<ClassPick> picks) => picks.isEmpty
     ? null
     : jsonEncode([for (final pick in picks) pick.toJson()]);
 
+// a week without a name of its own stays a plain list
+String encodePlan(List<ClassPick> picks, String name) => name.isEmpty
+    ? encodePicks(picks) ?? '[]'
+    : jsonEncode({
+        'name': name,
+        'picks': [for (final pick in picks) pick.toJson()],
+      });
+
+String planNameIn(String? source) => switch (jsonDecode(source ?? '[]')) {
+  {'name': final String name} => name,
+  _ => '',
+};
+
 List<ClassPick> decodePicks(String? source) {
   if (source == null) return const [];
+  final json = jsonDecode(source);
+  final picks = json is Map ? json['picks'] : json;
   return [
-    for (final pick
-        in (jsonDecode(source) as List).cast<Map<String, dynamic>>())
+    for (final pick in (picks as List).cast<Map<String, dynamic>>())
       ClassPick(
         code: pick['code'] as String,
         color: pick['color'] as int,

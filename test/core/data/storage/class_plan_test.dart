@@ -119,10 +119,31 @@ void main() {
       for (final id in ['826', c, d, copy]) {
         await onTablet.remove('826', id);
       }
-      expect(onTablet.idsOf('826'), [copy]);
+      expect(onTablet.idsOf('826'), isEmpty);
       await sync(tablet);
       await sync(phone);
-      expect(plans.idsOf('826'), [copy]);
+      expect(plans.idsOf('826'), isEmpty);
+    },
+  );
+
+  test(
+    'a name travels with its week and stays when the week changes',
+    () async {
+      final (phone, tablet) = (uid(), '${uid()}-tablet');
+      final plans = StoredClassPlans();
+      addTearDown(plans.dispose);
+      await plans.save('826', [physicsPick]);
+      expect(plans.nameOf('826'), isEmpty);
+      await plans.rename('826', 'Plan A');
+      await plans.save('826', [algebraPick]);
+      await sync(phone);
+      await sync(tablet);
+      final onTablet = StoredClassPlans();
+      addTearDown(onTablet.dispose);
+      expect(onTablet.nameOf('826'), 'Plan A');
+      expect(onTablet.picksOf('826'), [algebraPick]);
+      await onTablet.rename('826', '');
+      expect(ClassPlanStorage.picksOf('826'), startsWith('['));
     },
   );
 

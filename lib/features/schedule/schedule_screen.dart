@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
@@ -15,10 +14,11 @@ import 'data/class_timetable_source.dart';
 import 'data/course_rules.dart';
 import 'weeks/week_builder.dart';
 import 'weeks/week_slots.dart';
-import 'widgets/build_week.dart';
+import 'widgets/build_foot.dart';
 import 'widgets/changes_sheet.dart';
 import 'widgets/class_sheet.dart';
 import 'widgets/courses_sheet.dart';
+import 'widgets/plan_changes.dart';
 import 'widgets/reveal.dart';
 import 'widgets/schedule_options.dart';
 import 'widgets/schedule_title.dart';
@@ -27,7 +27,10 @@ import 'widgets/shown_week.dart';
 import 'widgets/week_stage.dart';
 
 const _tick = Duration(seconds: 20);
-const _askAgain = Duration(hours: 1);
+
+// as often as the server reads the seats while students register
+const _askAgain = Duration(minutes: 15);
+
 const _trusted = Duration(days: 3);
 
 class ScheduleScreen extends StatefulWidget {
@@ -56,15 +59,12 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   DateTime? _monday;
   bool _editing = false;
   bool _isForward = true;
-  bool _adding = false;
   bool _failed = false;
   late DateTime _askedAt = widget.now();
   late CampusNow _now = campusTime(widget.now());
   late final Timer _clock = Timer.periodic(_tick, (_) => _follow());
   ClassTerm? get _term =>
       _timetable?.termOf(_termId) ?? _timetable?.defaultTerm(_now.day);
-
-  bool _canEdit(ClassTerm term) => !_timetable!.hasEnded(term, _now.day);
 
   String _shownId(ClassTerm term, List<String> ids) {
     final selected = _plans.selectedOf(term.id);
@@ -113,10 +113,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
   void _followTerm(String? previous) {
     final term = _term;
-    if (term?.id != previous || term == null || !_canEdit(term)) {
-      _editing = false;
-    }
-    if (term?.id != previous) _monday = null;
+    if (term?.id == previous) return;
+    _editing = false;
+    _monday = null;
   }
 
   Future<void> _load() async {
@@ -171,7 +170,6 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       _termId = term.id;
       _monday = null;
       _isForward = previous == null || term.from.isAfter(previous.from);
-      if (!_canEdit(term)) _editing = false;
     });
   }
 
@@ -179,7 +177,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       _builders.putIfAbsent(id, () => WeekBuilder(term, _plans.picksOf(id)));
 
   void _build(ClassTerm term, String id, {PartId? part}) {
-    if (_term?.id != term.id || !_canEdit(term)) return;
+    if (_term?.id != term.id) return;
     final builder = _builderOf(term, id);
     builder.openPart(
       builder.classes.any((one) => one.id == part) ? part : null,
@@ -203,16 +201,13 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
   Future<void> _save(String id, WeekBuilder builder) async {
     final term = _timetable!.termOf(builder.term.id);
-    if (term == null || !_canEdit(term)) return;
+    if (term == null) return;
     await _plans.save(
       id,
       rememberHours(builder.picks, term, _timetable!.checkedAt),
     );
-    if (!mounted ||
-        _term?.id != term.id ||
-        _shownId(term, _plans.idsOf(term.id)) != id) {
-      return;
-    }
+    if (!mounted || _term?.id != term.id) return;
+    if (_shownId(term, _plans.idsOf(term.id)) != id) return;
     NumerFeedback.play(NumerTouch.done);
     setState(() => _editing = false);
   }
@@ -232,40 +227,32 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     unawaited(_plans.select(shown.term.id, id));
   }
 
-  Future<void> _add(ShownTerm shown, WeekBuilder? builder) async {
-    final term = shown.term;
-    if (_adding || !_canEdit(term)) return;
-    _adding = true;
-    try {
-      final picks = builder != null && builder.hasWeek && builder.canSave
-          ? rememberHours(builder.picks, term, shown.timetable.checkedAt)
-          : shown.plan.picks;
-      final id = await _plans.add(term.id, picks);
-      if (!mounted || id == null) return;
-      await _plans.select(term.id, id);
-      if (mounted) _build(term, id);
-    } finally {
-      _adding = false;
-    }
+  Future<void> _add(ShownTerm shown) async {
+    final added = await addPlan(
+      context,
+      plans: _plans,
+      shown: shown,
+      terms: _timetable!.terms,
+    );
+    if (added == null || !mounted) return;
+    await _plans.select(added.term.id, added.id);
+    if (!mounted) return;
+    _selectTerm(added.term);
+    _build(added.term, added.id);
   }
 
-  Future<void> _showChanges(
-    String id,
-    ShownTerm shown,
-    List<ClassChange> changes,
-  ) async {
-    await showChangesSheet(context, changes);
-    if (!mounted || !_plans.idsOf(shown.term.id).contains(id)) return;
-    final picks = _plans.picksOf(id);
-    final checkedAt = shown.timetable.checkedAt;
-    if (!listEquals(picks, shown.plan.picks) ||
-        picks.any(
-          (pick) => (pick.seen?.atMs ?? 0) > checkedAt.millisecondsSinceEpoch,
-        )) {
-      return;
-    }
-    await _plans.save(id, rememberHours(picks, shown.term, checkedAt));
-  }
+  Future<void> _change(SemesterPlan plan) => changePlan(
+    context,
+    plans: _plans,
+    plan: plan,
+    onDelete: () => setState(() {
+      final ids = _plans.idsOf(plan.term.id);
+      if (_term?.id == plan.term.id && _shownId(plan.term, ids) == plan.id) {
+        _editing = false;
+      }
+      _builders.remove(plan.id)?.dispose();
+    }),
+  );
 
   Future<void> _open(ShownTerm shown, String id, PlannedClass planned) async {
     final term = shown.term;
@@ -274,7 +261,6 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       context,
       planned: planned,
       rules: _rules.of(term.id, code),
-      canChange: !shown.isPast,
     );
     if (!mounted || !isChanging) return;
     _build(term, id, part: (code: code, kind: planned.part.kind));
@@ -285,9 +271,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     final term = _term;
     final ids = term == null ? const <String>[] : _plans.idsOf(term.id);
     final id = term == null ? null : _shownId(term, ids);
-    final builder = _editing && term != null && _canEdit(term)
-        ? _builderOf(term, id!)
-        : null;
+    final builder = _editing && term != null ? _builderOf(term, id!) : null;
     return ListenableBuilder(
       listenable: builder ?? const AlwaysStoppedAnimation(0),
       builder: (context, _) => _page(term, ids, id, builder),
@@ -308,8 +292,10 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             timetable: timetable!,
             term: term,
             plan: ClassPlan(term, _plans.picksOf(id!)),
-            isPast: !_canEdit(term),
+            isPast: timetable.hasEnded(term, _now.day),
           );
+    final all = semesterPlans(timetable, _plans);
+    final built = builder == null ? null : all.firstWhere((p) => p.id == id);
     final holdsBack = builder != null && TickerMode.of(context);
     return PopScope(
       canPop: !holdsBack,
@@ -318,15 +304,17 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       },
       child: NumerScrollPage(
         title: ScheduleTitle(
-          builder == null ? l10n.moduleScheduleTitle : l10n.buildTitle,
+          built == null
+              ? l10n.moduleScheduleTitle
+              : semesterPlanText(l10n, built),
+          onTap: built == null ? null : () => unawaited(_change(built)),
         ),
         onBack: builder == null ? null : () => _goBack(builder),
-        actions: shown == null || shown.isPast
+        actions: shown == null
             ? const []
             : scheduleActions(
                 context,
                 isBuilding: builder != null,
-                hasPicks: shown.plan.picks.isNotEmpty,
                 onSave: builder != null && builder.canSave
                     ? () => unawaited(_save(id!, builder))
                     : null,
@@ -339,6 +327,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               ? null
               : BuildFoot(
                   builder: builder,
+                  seatsAt: timetable!.checkedAt,
+                  today: _now.day,
                   onCourses: () => _openCourses(builder),
                 ),
         ),
@@ -352,15 +342,18 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             scheduleNoteSliver(l10n.scheduleNoTerm)
           else ...[
             SliverToBoxAdapter(
-              child: ScheduleOptions(
-                plans: semesterPlans(timetable, _plans),
-                selected: id,
-                onSelect: (plan) => _select(shown, plan),
-                onAdd: shown == null || shown.isPast || ids.isEmpty
+              child: Reveal(
+                child: builder != null
                     ? null
-                    : () => unawaited(_add(shown, builder)),
-                onDelete: (plan) =>
-                    unawaited(_plans.remove(plan.term.id, plan.id)),
+                    : ScheduleOptions(
+                        plans: all,
+                        selected: id,
+                        onSelect: (plan) => _select(shown, plan),
+                        onAdd: shown == null || ids.isEmpty
+                            ? null
+                            : () => unawaited(_add(shown)),
+                        onHold: (plan) => unawaited(_change(plan)),
+                      ),
               ),
             ),
             if (shown == null)
@@ -388,8 +381,16 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       isForward: _isForward,
       onTurn: (step) => _turn(shown, monday, step),
       onOpen: (planned) => unawaited(_open(shown, id, planned)),
-      onChooseAgain: shown.isPast ? null : () => _build(shown.term, id),
-      onChanges: (changes) => unawaited(_showChanges(id, shown, changes)),
+      onChooseAgain: () => _build(shown.term, id),
+      onChanges: (changes) => unawaited(
+        acknowledgeChanges(
+          context,
+          plans: _plans,
+          id: id,
+          shown: shown,
+          changes: changes,
+        ),
+      ),
       onAside: () => _goBack(builder!),
     );
   }

@@ -18,7 +18,12 @@ abstract interface class ClassPlanStore implements Listenable {
 
   Future<void> save(String id, List<ClassPick> picks);
 
-  Future<String?> add(String termId, List<ClassPick> picks);
+  Future<String?> add(String termId, List<ClassPick> picks, {String name});
+
+  // empty while it goes by its semester
+  String nameOf(String id);
+
+  Future<void> rename(String id, String name);
 
   Future<void> remove(String termId, String id);
 
@@ -105,23 +110,36 @@ class StoredClassPlans extends ChangeNotifier implements ClassPlanStore {
         (picks.isEmpty || id != termOfPlan(id) || idsOf(id).isNotEmpty)) {
       return;
     }
-    await ClassPlanStorage.put(id, encodePicks(picks) ?? '[]');
+    await ClassPlanStorage.put(id, encodePlan(picks, nameOf(id)));
   }
 
   @override
-  Future<String?> add(String termId, List<ClassPick> picks) async {
-    final ids = idsOf(termId);
-    if (ids.isEmpty) return null;
+  String nameOf(String id) =>
+      _isOpen ? planNameIn(ClassPlanStorage.picksOf(id)) : '';
+
+  @override
+  Future<void> rename(String id, String name) async {
+    if (!_isOpen || nameOf(id) == name) return;
+    await ClassPlanStorage.put(id, encodePlan(picksOf(id), name));
+  }
+
+  @override
+  Future<String?> add(
+    String termId,
+    List<ClassPick> picks, {
+    String name = '',
+  }) async {
+    if (!_isOpen) return null;
     final slots = _slotsOf(termId).keys.toList()..sort();
-    final id = '$termId~${slots.last + 1}';
-    await ClassPlanStorage.put(id, encodePicks(picks) ?? '[]');
+    final id = idsOf(termId).isEmpty ? termId : '$termId~${slots.last + 1}';
+    await ClassPlanStorage.put(id, encodePlan(picks, name));
     return _isOpen ? id : null;
   }
 
   @override
   Future<void> remove(String termId, String id) async {
     final ids = idsOf(termId);
-    if (ids.length <= 1 || !ids.contains(id)) return;
+    if (!ids.contains(id)) return;
     await ClassPlanStorage.put(id, null);
     final remaining = idsOf(termId).firstOrNull;
     if (selectedOf(termId) == id && remaining != null) {

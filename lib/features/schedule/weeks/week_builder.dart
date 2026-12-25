@@ -31,9 +31,9 @@ class WeekBuilder extends ChangeNotifier {
   // the section picked for a part, also the one a saved week had
   final _sections = <PartId, String>{};
   WeekSolver _solver = WeekSolver(const []);
-  var _weeks = <Week>[];
-  var _at = 0;
-  WeekWay? _way;
+
+  // the best one, null when the courses cannot fit
+  Week? _week;
   PartId? _part;
   var _open = <int>{};
 
@@ -42,17 +42,12 @@ class WeekBuilder extends ChangeNotifier {
 
   List<String> get gone => [for (final pick in _gone) pick.code];
 
-  // null while the saved week leads
-  WeekWay? get way => _way;
   PartId? get part => _part;
-  int get at => _at;
-  int get count => _weeks.length;
-  bool get hasWeek => _weeks.isNotEmpty;
+  bool get hasWeek => _week != null;
 
   void start() {
     _sections.clear();
     _kept.clear();
-    _way = null;
     _part = null;
     _take(saved);
     _build(near: _savedWeek);
@@ -126,7 +121,7 @@ class WeekBuilder extends ChangeNotifier {
     final now = _chosenIds();
     change();
     // once a week is saved its classes stay where they are while they can
-    final isStaying = saved.isNotEmpty && _way == null;
+    final isStaying = saved.isNotEmpty;
     if (isStaying) {
       for (final MapEntry(:key, :value) in now.entries) {
         if (has(key.code)) _sections[key] = value;
@@ -136,22 +131,7 @@ class WeekBuilder extends ChangeNotifier {
     notifyListeners();
   }
 
-  // an order starts afresh and lets go of what was moved by hand
-  void choose(WeekWay way) {
-    _way = way;
-    _kept.clear();
-    _build();
-    notifyListeners();
-  }
-
-  void turn(int step) {
-    final next = _at + step;
-    if (next < 0 || next >= _weeks.length) return;
-    _at = next;
-    notifyListeners();
-  }
-
-  // null leaves the part and shows whole weeks again
+  // null leaves the part
   void openPart(PartId? id) {
     _part = id;
     _readOpen();
@@ -165,9 +145,7 @@ class WeekBuilder extends ChangeNotifier {
     final slot = _slotOf(id);
     _sections[id] = _solver.slots[slot].spots[spot].sections.first.id;
     _kept.add(id);
-    final near = _weeks.isEmpty ? null : [..._weeks[_at]];
-    near?[slot] = spot;
-    _build(near: near);
+    _build(near: _week?..[slot] = spot);
     notifyListeners();
   }
 
@@ -205,8 +183,6 @@ class WeekBuilder extends ChangeNotifier {
         if (index != now && _open.contains(index)) (index: index, spot: spot),
     ];
   }
-
-  int get fullCount => classes.where((one) => one.section.isFull).length;
 
   // the courses without any of which the rest would fit
   List<String> get inTheWay {
@@ -248,7 +224,7 @@ class WeekBuilder extends ChangeNotifier {
   int _slotOf(PartId id) => _solver.slots.indexWhere((slot) => slot.id == id);
 
   int? _spotIn(int slot) {
-    if (_weeks.isNotEmpty) return _weeks[_at][slot];
+    if (_week case final week?) return week[slot];
     final id = _solver.slots[slot].id;
     return _kept.contains(id)
         ? _solver.slots[slot].spotOf(_sections[id])
@@ -288,12 +264,7 @@ class WeekBuilder extends ChangeNotifier {
     _kept.removeWhere(
       (id) => _solver.slots[_slotOf(id)].spotOf(_sections[id]) == null,
     );
-    _weeks = _solver.solve(
-      way: _way ?? WeekWay.fewerDays,
-      locks: _locks,
-      near: near,
-    );
-    _at = 0;
+    _week = _solver.solve(locks: _locks, near: near).firstOrNull;
     _readOpen();
   }
 

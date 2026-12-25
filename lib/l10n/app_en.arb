@@ -1920,14 +1920,6 @@
       }
     }
   },
-  "scheduleLost": "Missing from the timetable: {codes}",
-  "@scheduleLost": {
-    "placeholders": {
-      "codes": {
-        "type": "String"
-      }
-    }
-  },
   "scheduleChooseAgain": "Choose again: {codes}",
   "@scheduleChooseAgain": {
     "placeholders": {
@@ -1992,6 +1984,17 @@
   "courseInstead": "Not after",
   "coursePriorities": "Who registers first",
   "courseGone": "Not in the timetable any more",
+  "scheduleSeatsAt": "{seats} as of {time}",
+  "@scheduleSeatsAt": {
+    "placeholders": {
+      "seats": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "scheduleOld": "The timetable is from {date}, times and seats may have changed",
   "@scheduleOld": {
     "placeholders": {
@@ -2002,36 +2005,12 @@
   },
   "courseList": "Courses",
   "buildTitle": "Build",
-  "buildFewerDays": "Fewer days",
-  "buildLaterStart": "Later start",
-  "buildFewerGaps": "Fewer gaps",
-  "buildWeekOf": "{at} of {count}",
-  "@buildWeekOf": {
-    "placeholders": {
-      "at": {
-        "type": "int"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "buildWeekBefore": "Week before",
-  "buildWeekAfter": "Next week",
   "buildNoWeek": "No week fits",
   "buildNoWeekWith": "No week fits with {codes}",
   "@buildNoWeekWith": {
     "placeholders": {
       "codes": {
         "type": "String"
-      }
-    }
-  },
-  "buildFull": "{count, plural, one{{count} full class} other{{count} full classes}}",
-  "@buildFull": {
-    "placeholders": {
-      "count": {
-        "type": "int"
       }
     }
   },

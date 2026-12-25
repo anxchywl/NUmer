@@ -76,7 +76,7 @@ void main() {
     expect(slots[2].spots[weeks.first[2]].sections.first.id, '2L');
   });
 
-  test('the way decides the order', () {
+  test('fewer days come before fewer gaps', () {
     final slots = slotsOf([
       course('A 1', {
         'L': [
@@ -92,7 +92,6 @@ void main() {
     ]);
     final solver = WeekSolver(slots);
     expect(solver.solve().first, [0, 0]);
-    expect(solver.solve(way: WeekWay.fewerGaps).first, [0, 1]);
   });
 
   test('a locked class stays and near moves as little as it can', () {
@@ -139,16 +138,14 @@ void main() {
         'KAZ 201',
       ]);
       final watch = Stopwatch()..start();
-      for (final way in WeekWay.values) {
-        final solver = WeekSolver(slots);
-        final weeks = solver.solve(way: way);
-        expect(weeks, hasLength(maxWeeks));
-        expect(weeks.where((week) => overlaps(slots, week)), isEmpty);
-        for (var slot = 0; slot < slots.length; slot++) {
-          solver.open(slot);
-        }
+      final solver = WeekSolver(slots);
+      final weeks = solver.solve();
+      expect(weeks, hasLength(maxWeeks));
+      expect(weeks.where((week) => overlaps(slots, week)), isEmpty);
+      for (var slot = 0; slot < slots.length; slot++) {
+        solver.open(slot);
       }
-      expect(watch.elapsedMilliseconds, lessThan(5000));
+      expect(watch.elapsedMilliseconds, lessThan(2000));
     });
 
     // 30 random terms against a plain search through every week

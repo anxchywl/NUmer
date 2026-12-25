@@ -5350,12 +5350,6 @@ abstract class AppLocalizations {
   /// **'Delete {name}?'**
   String scheduleDeletePlan(String name);
 
-  /// No description provided for @scheduleLost.
-  ///
-  /// In en, this message translates to:
-  /// **'Missing from the timetable: {codes}'**
-  String scheduleLost(String codes);
-
   /// No description provided for @scheduleChooseAgain.
   ///
   /// In en, this message translates to:
@@ -5530,6 +5524,12 @@ abstract class AppLocalizations {
   /// **'Not in the timetable any more'**
   String get courseGone;
 
+  /// No description provided for @scheduleSeatsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{seats} as of {time}'**
+  String scheduleSeatsAt(String seats, String time);
+
   /// No description provided for @scheduleOld.
   ///
   /// In en, this message translates to:
@@ -5548,42 +5548,6 @@ abstract class AppLocalizations {
   /// **'Build'**
   String get buildTitle;
 
-  /// No description provided for @buildFewerDays.
-  ///
-  /// In en, this message translates to:
-  /// **'Fewer days'**
-  String get buildFewerDays;
-
-  /// No description provided for @buildLaterStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Later start'**
-  String get buildLaterStart;
-
-  /// No description provided for @buildFewerGaps.
-  ///
-  /// In en, this message translates to:
-  /// **'Fewer gaps'**
-  String get buildFewerGaps;
-
-  /// No description provided for @buildWeekOf.
-  ///
-  /// In en, this message translates to:
-  /// **'{at} of {count}'**
-  String buildWeekOf(int at, int count);
-
-  /// No description provided for @buildWeekBefore.
-  ///
-  /// In en, this message translates to:
-  /// **'Week before'**
-  String get buildWeekBefore;
-
-  /// No description provided for @buildWeekAfter.
-  ///
-  /// In en, this message translates to:
-  /// **'Next week'**
-  String get buildWeekAfter;
-
   /// No description provided for @buildNoWeek.
   ///
   /// In en, this message translates to:
@@ -5595,12 +5559,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No week fits with {codes}'**
   String buildNoWeekWith(String codes);
-
-  /// No description provided for @buildFull.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{{count} full class} other{{count} full classes}}'**
-  String buildFull(int count);
 
   /// No description provided for @buildSectionBefore.
   ///

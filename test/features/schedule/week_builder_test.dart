@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/schedule/weeks/week_builder.dart';
-import 'package:numer_app/features/schedule/weeks/week_solver.dart';
 
 import 'schedule_fixture.dart';
 
@@ -30,9 +29,6 @@ void main() {
     final builder = WeekBuilder(term(), const [physicsPick, algebraPick]);
     expect(builder.picks, const [physicsPick, algebraPick]);
     expect(builder.canSave, isFalse);
-    builder.turn(1);
-    expect(builder.at, 1);
-    expect(builder.canSave, isTrue);
   });
 
   test('a course added to a saved week leaves its classes in place', () {
@@ -48,11 +44,6 @@ void main() {
     builder.moveTo(other.index);
     expect(sectionOf(builder, 'MATH 161', 'L'), '1L');
     expect(sectionOf(builder, 'PHYS 161', 'Lb'), '3Lb');
-    expect(builder.count, 1);
-
-    // an order starts afresh
-    builder.choose(WeekWay.laterStart);
-    expect(builder.count, 3);
   });
 
   test('sections at the same time can be turned through', () {
@@ -60,7 +51,7 @@ void main() {
       ..openPart((code: 'PHYS 161', kind: 'Lb'))
       ..turnSection(1);
     expect(sectionOf(builder, 'PHYS 161', 'Lb'), '2Lb');
-    expect(builder.fullCount, 1);
+    expect(builder.classes.where((one) => one.section.isFull), hasLength(1));
     builder.turnSection(1);
     expect(sectionOf(builder, 'PHYS 161', 'Lb'), '1Lb');
   });

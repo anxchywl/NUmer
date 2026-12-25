@@ -19,4 +19,4 @@ export { sendEmailVerificationCode, verifyEmailCode } from './auth/email_verific
 export { requestPasswordResetCode, verifyPasswordResetCode, confirmPasswordReset } from './auth/password_reset';
 export { publishAnnouncement, retractAnnouncement } from './feed/announcements';
 export { composeFeedScheduled, onAnnouncementWrite } from './feed/triggers';
-export { syncRoomsScheduled } from './rooms/triggers';
+export { syncRoomsScheduled, syncSeatsScheduled } from './rooms/triggers';

@@ -3132,11 +3132,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String scheduleLost(String codes) {
-    return 'Missing from the timetable: $codes';
-  }
-
-  @override
   String scheduleChooseAgain(String codes) {
     return 'Choose again: $codes';
   }
@@ -3240,6 +3235,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courseGone => 'Not in the timetable any more';
 
   @override
+  String scheduleSeatsAt(String seats, String time) {
+    return '$seats as of $time';
+  }
+
+  @override
   String scheduleOld(String date) {
     return 'The timetable is from $date, times and seats may have changed';
   }
@@ -3251,42 +3251,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get buildTitle => 'Build';
 
   @override
-  String get buildFewerDays => 'Fewer days';
-
-  @override
-  String get buildLaterStart => 'Later start';
-
-  @override
-  String get buildFewerGaps => 'Fewer gaps';
-
-  @override
-  String buildWeekOf(int at, int count) {
-    return '$at of $count';
-  }
-
-  @override
-  String get buildWeekBefore => 'Week before';
-
-  @override
-  String get buildWeekAfter => 'Next week';
-
-  @override
   String get buildNoWeek => 'No week fits';
 
   @override
   String buildNoWeekWith(String codes) {
     return 'No week fits with $codes';
-  }
-
-  @override
-  String buildFull(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count full classes',
-      one: '$count full class',
-    );
-    return '$_temp0';
   }
 
   @override

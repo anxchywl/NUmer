@@ -3078,11 +3078,6 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String scheduleLost(String codes) {
-    return 'Кестеде жоқ: $codes';
-  }
-
-  @override
   String scheduleChooseAgain(String codes) {
     return 'Қайта таңдаңыз: $codes';
   }
@@ -3185,6 +3180,11 @@ class AppLocalizationsKk extends AppLocalizations {
   String get courseGone => 'Кестеде енді жоқ';
 
   @override
+  String scheduleSeatsAt(String seats, String time) {
+    return '$seats, $time';
+  }
+
+  @override
   String scheduleOld(String date) {
     return 'Кесте $date күнгі, уақыт пен орындар өзгерген болуы мүмкін';
   }
@@ -3196,41 +3196,11 @@ class AppLocalizationsKk extends AppLocalizations {
   String get buildTitle => 'Құрастыру';
 
   @override
-  String get buildFewerDays => 'Күн аз';
-
-  @override
-  String get buildLaterStart => 'Кеш басталу';
-
-  @override
-  String get buildFewerGaps => 'Бос аралық аз';
-
-  @override
-  String buildWeekOf(int at, int count) {
-    return '$count ішінен $at';
-  }
-
-  @override
-  String get buildWeekBefore => 'Алдыңғы апта';
-
-  @override
-  String get buildWeekAfter => 'Келесі апта';
-
-  @override
   String get buildNoWeek => 'Апта құралмайды';
 
   @override
   String buildNoWeekWith(String codes) {
     return '$codes сыймайды';
-  }
-
-  @override
-  String buildFull(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count сабақта орын жоқ',
-    );
-    return '$_temp0';
   }
 
   @override

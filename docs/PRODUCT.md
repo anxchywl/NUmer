@@ -355,27 +355,28 @@ Shown when switched on for you. It has nothing to do with the courses in Study.
 
 - Opens on the whole week: every class at its hours with its room, and a line at the present minute.
   A swipe turns the week. On a weekend without classes it opens on the week to come.
-- The semester chooser stays above the week and the builder. Schedule starts on the current semester
-  or the next one between semesters. When only past semesters are available, choose one to view it.
-  A past semester opens on its last week of classes and its classes cannot be edited.
+- The semester chooser stays above the week and goes while you build. Schedule starts on the current semester
+  or the next one between semesters. When only past semesters are available, choose one.
+  A past semester opens on its last week of classes and is edited like any other.
 - Before the term it opens on the first week of classes. A break has no classes, and during exams the
   screen says so, because the timetable does not hold their dates.
 - A tap on a class shows its time, room, section and teacher, what the course asks for, course by
   course with the grade, and who registers first.
 - The pencil turns the page into the builder in place, and the back arrow turns it back. You find courses in the university's timetable, by code, title or teacher,
-  and the app puts together up to 24 weeks without overlaps. Weeks where every class has seats come
-  first. "Fewer days", "Later start" and "Fewer gaps" change the order.
+  and the app puts together the best week without overlaps, one where every class has seats if there is any,
+  then the one with the fewest days and the fewest hours between classes.
 - A tap on a class in the builder shows its other times right on the week. A tap on one moves the
-  class there and it stays there. Choosing an order starts afresh.
-- Classes without seats are marked, never hidden. Seats are as old as the timetable.
+  class there and it stays there. The cross beside its parts takes the course out of the week.
+- Classes without seats are marked, never hidden. The server reads seats every 15 minutes while students
+  register and five times a day otherwise. Their hour stands beside them while a class is moved.
 - If courses cannot fit together, the builder names the pair that overlaps. The check saves edits.
 - A semester can hold any number of schedules. They stand in the line of semesters as "Spring ’27",
-  "Spring ’27 (2)" and so on. The plus copies the displayed week and opens the copy in the builder.
-  The device remembers the chosen schedule of each semester. Hold a name to delete a schedule, the
-  numbers close the gap and the last one stays.
+  "Spring ’27 (2)" and so on. The plus asks for a name and a semester,
+  copies the displayed week and opens the copy in the builder. The device remembers the chosen
+  schedule of each semester. Tap the name in the builder, or hold it in the line, to rename or delete
+  a schedule. The numbers of the unnamed ones close the gap.
 - A chosen section or course that left the timetable is named with "Choose again". A course that is
-  gone waits in the list of courses until it comes back or you remove it. A past semester names the
-  missing courses without opening the builder.
+  gone waits in the list of courses until it comes back or you remove it.
 - When the time or the room of a chosen class changed, a line names the course. A tap shows what it was and
   what it is now, and then the line goes for that schedule. It is told in Schedule, there is no notification.
 - When the timetable is over three days old, the screen says its day. A section without numbers

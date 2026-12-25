@@ -1,7 +1,7 @@
 import * as admin from 'firebase-admin';
 import type { DocumentReference, Firestore } from 'firebase-admin/firestore';
 import * as logger from 'firebase-functions/logger';
-import { lastDayOf, Period, periods } from './calendar';
+import { isRegistration, lastDayOf, Period, periods } from './calendar';
 import { classSheetOf, ClassTerm, lostClasses, readClasses } from './classes';
 import { lostTooMuch, readTimetable, Term, termIdsOf } from './timetable';
 import { readFirstSheet } from './xls';
@@ -64,6 +64,12 @@ function campusDate(now: number): string {
   return new Date(now + 5 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
+async function sheetOf(source: RoomSource, id: string) {
+  return classSheetOf(readFirstSheet(await source.file(id)), (counts) => {
+    logger.info('timetable rows', { termId: id, ...counts });
+  });
+}
+
 export async function readCampus(source: RoomSource, now: number): Promise<Campus> {
   const ids = termIdsOf(await source.page()).slice(0, classTermsRead);
   if (ids.length === 0) throw new Error('registrar lists no terms');
@@ -72,9 +78,7 @@ export async function readCampus(source: RoomSource, now: number): Promise<Campu
   const classes: (ClassTerm & { madeAt: string })[] = [];
   for (const [index, id] of ids.entries()) {
     await source.pause();
-    const sheet = classSheetOf(readFirstSheet(await source.file(id)), (counts) => {
-      logger.info('timetable rows', { termId: id, ...counts });
-    });
+    const sheet = await sheetOf(source, id);
     classes.push({ ...readClasses(id, sheet), madeAt: sheet.madeAt });
     if (index < roomTermsRead) {
       const { term, madeAt } = readTimetable(id, sheet);
@@ -176,5 +180,28 @@ export async function syncRooms(db: Firestore, source: RoomSource, now: number):
     ];
     for (const { target, data } of planned) transaction.set(target, data);
     return planned.some(({ changed }) => changed);
+  });
+}
+
+// seats go within minutes while students register, so only the open terms are read again
+export async function syncSeats(db: Firestore, source: RoomSource, now: number): Promise<boolean> {
+  const today = campusDate(now);
+  if (!isRegistration(today)) return false;
+  const target = db.doc('classSchedule/current');
+  const known = storedSchedule<ClassSchedule>((await target.get()).data()?.data);
+  const open = known?.terms.filter(({ to }) => lastDayOf(to) >= today) ?? [];
+  if (open.length === 0) return false;
+  const terms: ClassSchedule['terms'] = [];
+  for (const [index, { id }] of open.entries()) {
+    if (index > 0) await source.pause();
+    const sheet = await sheetOf(source, id);
+    terms.push({ ...readClasses(id, sheet), madeAt: sheet.madeAt });
+  }
+  const read: ClassSchedule = { version: 1, madeAt: terms[0].madeAt!, terms, periods };
+  return db.runTransaction(async (transaction) => {
+    const previous = storedSchedule<ClassSchedule>((await transaction.get(target)).data()?.data);
+    const { data, changed } = writePlan(target, previous, planClasses(read, previous, now), now);
+    transaction.set(target, data);
+    return changed;
   });
 }

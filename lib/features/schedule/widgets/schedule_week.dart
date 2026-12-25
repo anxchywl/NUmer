@@ -29,7 +29,7 @@ List<Widget> scheduleWeekSlivers(
   required bool isForward,
   required ValueChanged<int> onTurn,
   required ValueChanged<PlannedClass> onOpen,
-  required VoidCallback? onChooseAgain,
+  required VoidCallback onChooseAgain,
   required ValueChanged<List<ClassChange>> onChanges,
   required VoidCallback onAside,
 }) {
@@ -57,13 +57,6 @@ List<Widget> scheduleWeekSlivers(
             : null,
       ),
     ),
-    SliverToBoxAdapter(
-      child: Reveal(
-        child: builder != null && empty == null
-            ? BuildTop(builder: builder)
-            : null,
-      ),
-    ),
     if (empty != null)
       scheduleNoteSliver(empty)
     else ...[
@@ -82,11 +75,7 @@ List<Widget> scheduleWeekSlivers(
           now: now,
           hasDates: builder == null,
           isForward: isForward,
-          onTurn: builder == null
-              ? onTurn
-              : builder.part == null
-              ? builder.turn
-              : (_) {},
+          onTurn: builder == null ? onTurn : null,
           onAside: builder?.part == null ? null : onAside,
         ),
       ),

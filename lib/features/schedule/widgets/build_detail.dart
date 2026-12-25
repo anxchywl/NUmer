@@ -8,34 +8,24 @@ import '../data/class_timetable.dart';
 import 'class_texts.dart';
 
 const buildDetailHeight = 72.0;
+const buildKindsHeight = 48.0;
 const _maxScale = 1.2;
-
-// which of the weeks is shown and how many of its classes have no seat
-class WeekTurner extends StatelessWidget {
-  const WeekTurner({super.key, required this.builder});
-
-  final WeekBuilder builder;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final full = builder.fullCount;
-    return _Turner(
-      title: l10n.buildWeekOf(builder.at + 1, builder.count),
-      under: full == 0 ? '' : l10n.buildFull(full),
-      before: l10n.buildWeekBefore,
-      after: l10n.buildWeekAfter,
-      onBefore: builder.at > 0 ? () => builder.turn(-1) : null,
-      onAfter: builder.at < builder.count - 1 ? () => builder.turn(1) : null,
-    );
-  }
-}
 
 // the class being placed, the arrows go through sections at the same time
 class PartDetail extends StatelessWidget {
-  const PartDetail({super.key, required this.builder, required this.shown});
+  const PartDetail({
+    super.key,
+    required this.builder,
+    required this.shown,
+    required this.seatsAt,
+    required this.today,
+  });
 
   final WeekBuilder builder;
+
+  // when the registrar counted the seats
+  final DateTime seatsAt;
+  final DateTime today;
   final BuiltClass shown;
 
   @override
@@ -46,10 +36,12 @@ class PartDetail extends StatelessWidget {
     return _Turner(
       title: _time(context, l10n, section),
       under: [
-        section.id,
-        if (section.teachers.isNotEmpty) section.teachers,
-        ?seatsText(l10n, section),
-      ].join(', '),
+        [
+          section.id,
+          if (section.teachers.isNotEmpty) section.teachers,
+        ].join(', '),
+        ?seatsTextAt(context, section, at: seatsAt, today: today),
+      ],
       before: l10n.buildSectionBefore,
       after: l10n.buildSectionAfter,
       hasArrows: hasMore,
@@ -83,7 +75,7 @@ class _Turner extends StatelessWidget {
   });
 
   final String title;
-  final String under;
+  final List<String> under;
   final String before;
   final String after;
   final VoidCallback? onBefore;
@@ -108,11 +100,12 @@ class _Turner extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     child: Text(title, style: context.text.heading),
                   ),
-                  if (under.isNotEmpty)
+                  for (final line in under)
                     Text(
-                      under,
-                      maxLines: 2,
-                      textAlign: TextAlign.center,
+                      line,
+                      maxLines: 1,
+                      overflow: TextOverflow.fade,
+                      softWrap: false,
                       style: context.text.label,
                     ),
                 ],

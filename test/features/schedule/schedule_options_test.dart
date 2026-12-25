@@ -59,20 +59,17 @@ void main() {
   ) async {
     await openSchedule(tester, shown: _fourTerms, picks: const [physicsPick]);
     expect(_line(tester).selected, '826');
-    await _tap(tester, find.byTooltip('Build'));
     expect(_line(tester).plans, hasLength(4));
-    expect(_line(tester).selected, '826');
     await _tap(tester, find.text('Fall ’26'));
     expect(_line(tester).selected, '825');
     expect(find.text('Nothing yet'), findsOneWidget);
-    expect(find.byTooltip('Build'), findsNothing);
-    expect(find.byTooltip('New schedule'), findsNothing);
+    expect(find.byTooltip('Build'), findsOneWidget);
   });
 
   testWidgets(
-    'between semesters the next opens, and past classes only show details',
+    'between semesters the next opens, and a past one is edited too',
     (tester) async {
-      await openSchedule(
+      final plans = await openSchedule(
         tester,
         shown: _fourTerms,
         picks: const [physicsPick],
@@ -81,33 +78,57 @@ void main() {
       expect(_line(tester).selected, '827');
       await _tap(tester, find.text('Spring ’27'));
       expect(find.text('23'), findsOneWidget);
-      expect(find.byTooltip('New schedule'), findsNothing);
       await _tap(tester, find.text('PHYS 161').first);
       expect(find.text('Teacher 1L'), findsOneWidget);
-      expect(find.byTooltip('Change the time'), findsNothing);
+      await _tap(tester, find.byTooltip('Change the time'));
+      await _tap(tester, find.text('Lab').last);
+      await _tap(tester, find.text('15:00'));
+      await _tap(tester, find.byTooltip('Save'));
+      expect(plans.picksOf('826').single.sections['Lb'], '3Lb');
+      expect(find.byTooltip('New schedule'), findsOneWidget);
     },
   );
 
-  testWidgets('copy and edit a schedule without changing the first', (
+  testWidgets('a new schedule gets its name first, then opens as a copy', (
     tester,
   ) async {
     final plans = await openSchedule(tester, picks: const [physicsPick]);
-    expect(find.text('Spring ’27'), findsOneWidget);
     await _tap(tester, find.byTooltip('New schedule'));
+    expect(plans.idsOf('826'), ['826']);
+    expect(find.text('New schedule'), findsOneWidget);
+    expect(find.text('Spring ’27 (2)'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Late mornings');
+    await tester.pumpAndSettle();
+    await _tap(tester, find.byTooltip('Save').last);
     expect(plans.picksOf('826~2'), [physicsPick]);
     expect(plans.selectedOf('826'), '826~2');
-    expect(find.text('Build'), findsOneWidget);
-    expect(find.text('Spring ’27'), findsOneWidget);
 
-    await _tap(tester, find.text('Spring ’27'));
-    expect(plans.selectedOf('826'), '826');
-    expect(find.text('Build'), findsOneWidget);
-    await _tap(tester, find.text('Spring ’27 (2)'));
+    expect(find.byType(ScheduleOptions), findsNothing);
+    expect(find.text('Late mornings'), findsOneWidget);
+    expect(find.byIcon(Icons.add_rounded), findsOneWidget);
     await _tap(tester, find.text('Lab'));
     await _tap(tester, find.text('15:00'));
     await _tap(tester, find.byTooltip('Save'));
     expect(plans.picksOf('826~2').single.sections['Lb'], '3Lb');
     expect(plans.picksOf('826').single.sections['Lb'], '1Lb');
+    expect(find.text('Late mornings'), findsOneWidget);
+  });
+
+  testWidgets('a new schedule of another semester starts empty there', (
+    tester,
+  ) async {
+    final plans = await openSchedule(
+      tester,
+      shown: _fourTerms,
+      picks: const [physicsPick],
+    );
+    await _tap(tester, find.byTooltip('New schedule'));
+    await _tap(tester, find.text('Summer ’27').last);
+    await _tap(tester, find.byTooltip('Save').last);
+    expect(plans.idsOf('827'), ['827']);
+    expect(plans.picksOf('827'), isEmpty);
+    expect(find.text('Summer ’27'), findsOneWidget);
+    expect(find.byTooltip('Courses'), findsOneWidget);
   });
 
   testWidgets('a changed class glides within the same week grid', (
@@ -137,37 +158,46 @@ void main() {
     expect(tester.element(lab), same(element));
   });
 
-  testWidgets('any number of schedules, deletion asks before closing the gap', (
+  testWidgets('the name of a schedule being built renames and deletes it', (
+    tester,
+  ) async {
+    final plans = FakePlans([physicsPick])
+      ..saved['826~2'] = [algebraPick]
+      ..saved['826~3'] = [physicsPick]
+      ..selected['826'] = '826~2';
+    await openSchedule(tester, stored: plans);
+    await _tap(tester, find.byTooltip('Build'));
+    await _tap(tester, find.text('Spring ’27 (2)'));
+    await tester.enterText(find.byType(TextField), 'Plan B');
+    await tester.pumpAndSettle();
+    await _tap(tester, find.byTooltip('Save').last);
+    expect(plans.nameOf('826~2'), 'Plan B');
+
+    await _tap(tester, find.text('Plan B'));
+    await _tap(tester, find.byTooltip('Delete'));
+    expect(find.text('Delete Plan B?'), findsOneWidget);
+    await _tap(tester, find.text('Cancel'));
+    expect(plans.idsOf('826'), ['826', '826~2', '826~3']);
+    await _tap(tester, find.byTooltip('Delete'));
+    await _tap(tester, find.text('Delete'));
+    expect(plans.idsOf('826'), ['826', '826~3']);
+    expect(find.text('Schedule'), findsOneWidget);
+    expect(find.text('Spring ’27 (2)'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a held name opens the same pop-up, the last one can go too', (
     tester,
   ) async {
     final plans = await openSchedule(tester, picks: const [physicsPick]);
     await _bring(tester, find.text('Spring ’27'));
     await tester.longPress(find.text('Spring ’27'));
     await tester.pumpAndSettle();
-    expect(find.text('Delete Spring ’27?'), findsNothing);
-
-    for (var number = 2; number <= 4; number++) {
-      await _tap(tester, find.byTooltip('New schedule'));
-      expect(find.text('Spring ’27 ($number)'), findsOneWidget);
-    }
-    expect(find.byTooltip('New schedule'), findsOneWidget);
-    await _bring(tester, find.text('Spring ’27 (2)'));
-    await tester.longPress(find.text('Spring ’27 (2)'));
-    await tester.pumpAndSettle();
-    expect(find.text('Delete Spring ’27 (2)?'), findsOneWidget);
-    await _tap(tester, find.text('Cancel'));
-    expect(plans.idsOf('826'), ['826', '826~2', '826~3', '826~4']);
-
-    await _bring(tester, find.text('Spring ’27 (2)'));
-    await tester.longPress(find.text('Spring ’27 (2)'));
-    await tester.pumpAndSettle();
+    await _tap(tester, find.byTooltip('Delete'));
     await _tap(tester, find.text('Delete'));
-    expect(plans.idsOf('826'), ['826', '826~3', '826~4']);
-    expect(find.text('Spring ’27 (4)'), findsNothing);
-    expect(find.text('Spring ’27 (3)'), findsOneWidget);
-    expect(find.text('Build'), findsOneWidget);
-    await _tap(tester, find.byTooltip('New schedule'));
-    expect(plans.idsOf('826'), ['826', '826~3', '826~4', '826~5']);
+    expect(plans.idsOf('826'), isEmpty);
+    expect(find.text('Nothing yet'), findsOneWidget);
+    expect(find.byTooltip('Build'), findsOneWidget);
   });
 
   testWidgets(

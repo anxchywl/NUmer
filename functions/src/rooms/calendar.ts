@@ -9,6 +9,17 @@ export const periods: Period[] = [
   { from: '2027-07-22', to: '2027-07-23', kind: 'exams' },
 ];
 
+// the registrar names only the month, so these are wide and end with the last day to add a course
+const registrations = [
+  { from: '2026-12-22', to: '2027-01-22' },
+  { from: '2027-05-01', to: '2027-06-04' },
+  { from: '2027-07-15', to: '2027-08-31' },
+];
+
+export function isRegistration(day: string): boolean {
+  return registrations.some(({ from, to }) => from <= day && day <= to);
+}
+
 const examSeasonMs = 28 * 24 * 60 * 60 * 1000;
 
 // the exams after the classes belong to the term, as the app counts them
