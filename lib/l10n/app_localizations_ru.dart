@@ -3283,6 +3283,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get courseGone => 'Больше нет в расписании';
 
   @override
+  String scheduleSeatsAt(String seats, String time) {
+    return '$seats, данные на $time';
+  }
+
+  @override
   String scheduleOld(String date) {
     return 'Расписание от $date, время и места могли измениться';
   }

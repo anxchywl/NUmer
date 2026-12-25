@@ -1,6 +1,6 @@
 import * as logger from 'firebase-functions/logger';
 import { db } from '../../src/shared/admin';
-import { registrar, RoomSchedule, RoomSource, syncRooms } from '../../src/rooms/sync';
+import { registrar, RoomSchedule, RoomSource, syncRooms, syncSeats } from '../../src/rooms/sync';
 import { syncRoomsScheduled } from '../../src/rooms/triggers';
 import { xlsFile } from '../unit/xls_file';
 
@@ -13,9 +13,9 @@ const page = ['826', '825']
   .map((id) => `Course schedules for x <a href="?name=xls_school_schedule_by_term&amp;termid=${id}">`)
   .join('');
 
-function file(count: number, last = '23-APR-27', time = '09:00 AM-09:50 AM', madeAt = '2027-01-20 11:00:00', nameless = 0): Buffer {
+function file(count: number, last = '23-APR-27', time = '09:00 AM-09:50 AM', madeAt = '2027-01-20 11:00:00', nameless = 0, enrolled = '28'): Buffer {
   const rooms = Array.from({ length: count }, (_, i) => [
-    `MATH ${100 + i}`, i < nameless ? '1' : '1L', 'Mathematics', '11-JAN-27', last, 'M', time, `6.${600 + i} - cap:30`, 'A Teacher', '28', '30',
+    `MATH ${100 + i}`, i < nameless ? '1' : '1L', 'Mathematics', '11-JAN-27', last, 'M', time, `6.${600 + i} - cap:30`, 'A Teacher', enrolled, '30',
   ]);
   const blank = Array(10).fill('');
   return xlsFile([
@@ -147,6 +147,40 @@ describe('room schedule sync', () => {
       { severity: 'ERROR', event: 'registrar_refresh_error', reason, message },
     ]]);
     expect(await copies()).toEqual(before);
+  });
+
+  it('reads only the seats of open terms while students register', async () => {
+    await syncRooms(db, source(file(30)), now);
+    const rooms = (await target.get()).data();
+    const full = source(file(30, undefined, undefined, '2027-01-20 11:15:00', 0, '30'));
+    const read = jest.spyOn(full, 'file');
+    const page = jest.spyOn(full, 'page');
+    const later = now + 15 * 60000;
+    expect(await syncSeats(db, full, later)).toBe(true);
+    expect(read.mock.calls).toEqual([['826']]);
+    expect(page).not.toHaveBeenCalled();
+    const saved = (await classes.get()).data();
+    const { terms } = JSON.parse(saved?.data);
+    expect(terms.map((term: { id: string }) => term.id)).toEqual(['826', '825']);
+    expect(terms[0].courses[0].groups[0][1][0].slice(3)).toEqual([30, 30]);
+    expect(saved?.checkedAt.toMillis()).toBe(later);
+    expect((await target.get()).data()).toEqual(rooms);
+  });
+
+  it('asks for no seats outside registration or before the first timetable', async () => {
+    const idle = source(file(30));
+    const read = jest.spyOn(idle, 'file');
+    expect(await syncSeats(db, idle, now)).toBe(false);
+    await syncRooms(db, source(file(30)), now);
+    expect(await syncSeats(db, idle, Date.UTC(2027, 1, 10))).toBe(false);
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it('keeps the seats when the registrar sends a broken file', async () => {
+    await syncRooms(db, source(file(30)), now);
+    const before = (await classes.get()).data();
+    await expect(syncSeats(db, source(Buffer.from('<html>')), now)).rejects.toThrow('not an excel file');
+    expect((await classes.get()).data()).toEqual(before);
   });
 
   it('accepts one fresh term and ignores old files before teaching begins', async () => {

@@ -32,6 +32,7 @@ describe('exports', () => {
       'setUserRoles',
       'sweepDeletedUsers',
       'syncRoomsScheduled',
+      'syncSeatsScheduled',
       'updateGroupInvite',
       'verifyEmailCode',
       'verifyPasswordResetCode',

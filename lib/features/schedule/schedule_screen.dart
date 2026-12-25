@@ -27,7 +27,10 @@ import 'widgets/shown_week.dart';
 import 'widgets/week_stage.dart';
 
 const _tick = Duration(seconds: 20);
-const _askAgain = Duration(hours: 1);
+
+// as often as the server reads the seats while students register
+const _askAgain = Duration(minutes: 15);
+
 const _trusted = Duration(days: 3);
 
 class ScheduleScreen extends StatefulWidget {
@@ -324,6 +327,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               ? null
               : BuildFoot(
                   builder: builder,
+                  seatsAt: timetable!.checkedAt,
+                  today: _now.day,
                   onCourses: () => _openCourses(builder),
                 ),
         ),

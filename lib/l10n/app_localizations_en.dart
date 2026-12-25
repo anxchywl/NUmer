@@ -3235,6 +3235,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courseGone => 'Not in the timetable any more';
 
   @override
+  String scheduleSeatsAt(String seats, String time) {
+    return '$seats as of $time';
+  }
+
+  @override
   String scheduleOld(String date) {
     return 'The timetable is from $date, times and seats may have changed';
   }

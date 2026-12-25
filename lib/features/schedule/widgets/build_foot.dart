@@ -16,9 +16,19 @@ const _choiceHeight = 48.0;
 // all that changes the week, in reach of the thumb: its courses and the wishes,
 // or the class being placed and the parts of its course
 class BuildFoot extends StatelessWidget {
-  const BuildFoot({super.key, required this.builder, required this.onCourses});
+  const BuildFoot({
+    super.key,
+    required this.builder,
+    required this.seatsAt,
+    required this.today,
+    required this.onCourses,
+  });
 
   final WeekBuilder builder;
+
+  // when the registrar counted the seats
+  final DateTime seatsAt;
+  final DateTime today;
   final VoidCallback onCourses;
 
   void _openCourse(String code) {
@@ -49,7 +59,12 @@ class BuildFoot extends StatelessWidget {
                     height: buildDetailHeight,
                     child: _Swap(
                       shown: '$part',
-                      child: PartDetail(builder: builder, shown: active),
+                      child: PartDetail(
+                        builder: builder,
+                        shown: active,
+                        seatsAt: seatsAt,
+                        today: today,
+                      ),
                     ),
                   ),
           ),

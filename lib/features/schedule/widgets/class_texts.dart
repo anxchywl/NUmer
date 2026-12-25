@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
+import 'package:numer_app/core/campus/campus_time.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../data/class_timetable.dart';
@@ -37,6 +38,25 @@ String? seatsText(AppLocalizations l10n, ClassSection section) =>
     : section.isFull
     ? l10n.classFull
     : l10n.classSeatsLeft(section.seatsLeft);
+
+// seats go fast while students register, so the hour of the count is told
+String? seatsTextAt(
+  BuildContext context,
+  ClassSection section, {
+  required DateTime at,
+  required DateTime today,
+}) {
+  final l10n = AppLocalizations.of(context)!;
+  final seats = seatsText(l10n, section);
+  if (seats == null) return null;
+  final (:day, :minute) = campusTime(at);
+  final language = Localizations.localeOf(context).languageCode;
+  final time = [
+    if (day != today) DateFormat.MMMd(language).format(day),
+    clockText(minute),
+  ].join(', ');
+  return l10n.scheduleSeatsAt(seats, time);
+}
 
 // the first of the codes a course of two schools has
 String shortCode(String code) => code.split('/').first;

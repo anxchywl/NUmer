@@ -5524,6 +5524,12 @@ abstract class AppLocalizations {
   /// **'Not in the timetable any more'**
   String get courseGone;
 
+  /// No description provided for @scheduleSeatsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{seats} as of {time}'**
+  String scheduleSeatsAt(String seats, String time);
+
   /// No description provided for @scheduleOld.
   ///
   /// In en, this message translates to:

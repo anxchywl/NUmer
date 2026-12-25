@@ -208,6 +208,21 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  for (final (now, said) in [
+    (DateTime.utc(2027, 1, 1, 1), 'seats left as of 05:00'),
+    (DateTime.utc(2027, 1, 2, 1), 'seats left as of Jan 1, 05:00'),
+  ]) {
+    testWidgets('an opened class says "$said"', (tester) async {
+      await openSchedule(tester, picks: const [physicsPick], now: now);
+      await tester.tap(find.byTooltip('Build'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(said), findsNothing);
+      await tester.tap(find.text('Lab'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(said).hitTestable(), findsOneWidget);
+    });
+  }
+
   testWidgets('a tapped class shows its other times and moves there', (
     tester,
   ) async {

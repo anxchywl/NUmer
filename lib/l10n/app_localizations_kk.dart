@@ -3180,6 +3180,11 @@ class AppLocalizationsKk extends AppLocalizations {
   String get courseGone => 'Кестеде енді жоқ';
 
   @override
+  String scheduleSeatsAt(String seats, String time) {
+    return '$seats, $time';
+  }
+
+  @override
   String scheduleOld(String date) {
     return 'Кесте $date күнгі, уақыт пен орындар өзгерген болуы мүмкін';
   }

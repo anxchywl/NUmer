@@ -1717,6 +1717,7 @@
   "courseInstead": "Нельзя после",
   "coursePriorities": "Кто записывается первым",
   "courseGone": "Больше нет в расписании",
+  "scheduleSeatsAt": "{seats}, данные на {time}",
   "scheduleOld": "Расписание от {date}, время и места могли измениться",
   "courseList": "Курсы",
   "buildTitle": "Сборка",

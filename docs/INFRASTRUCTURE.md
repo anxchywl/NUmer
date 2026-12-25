@@ -491,9 +491,10 @@ user, except the three password reset ones.
 | `composeFeedScheduled` | every 30 minutes | `feed` | rebuild `feed/current` | `FEED_EVENTS_URL` |
 | `onAnnouncementWrite` | write of an announcement | `feed` | rebuild `feed/current` | `FEED_EVENTS_URL` |
 | `syncRoomsScheduled` | 8:00, 11:00, 14:00, 17:00 and 20:00 Almaty time | `rooms` | rebuild `roomSchedule/current` and `classSchedule/current` ([Classrooms](#classrooms)) | none |
+| `syncSeatsScheduled` | every 15 minutes, at 7, 22, 37 and 52 past | `rooms` | read the seats of the open terms again while students register | none |
 
-The four schedules (`composeFeedScheduled`, `retryAccountEvents`, `sweepDeletedUsers` and
-`syncRoomsScheduled`) create one Cloud Scheduler job each on deploy.
+The five schedules (`composeFeedScheduled`, `retryAccountEvents`, `sweepDeletedUsers`,
+`syncRoomsScheduled` and `syncSeatsScheduled`) create one Cloud Scheduler job each on deploy.
 
 ### Switches and secrets
 
@@ -879,6 +880,11 @@ schedule only moves `checkedAt` and can record a newer file date.
   leaving room for the Firestore 1 MiB document limit. If the open terms alone exceed the budget,
   the refresh fails.
 
+`syncSeatsScheduled` does nothing outside the registration dates of `functions/src/rooms/calendar.ts`.
+Within them it reads the files of the terms that have not ended and writes `classSchedule/current`
+under the same checks. The registrar makes a file at the moment it is asked, with the enrollment of
+that minute.
+
 Both server documents are written in one transaction. Older files, unexpected columns, fewer than
 20 rooms or courses in the respective reader, or fewer than 70% of the previous rooms, lessons,
 courses or sections fail the refresh. During teaching, at least one open term's file must be no more
@@ -896,7 +902,7 @@ ever asked for.
 
 | By hand | When | Where |
 |---|---|---|
-| breaks and exams | once a year, from the registrar's calendar | `functions/src/rooms/calendar.ts` |
+| breaks, exams and registration | once a year, from the registrar's calendar, registration again once its days are named | `functions/src/rooms/calendar.ts` |
 | rooms open to booking | once a term, from the list on the portal | `functions/src/rooms/portal_rooms.ts` |
 | the copies that ship with the app | before a release | `assets/rooms/schedule.json` and `assets/schedule/classes.json`, written by the command below |
 | requirements and priorities | when the registrar puts out the list of a term | `assets/schedule/requirements.json`, written by `functions/scripts/requirements_snapshot.js`, which needs `pdftotext` |
@@ -907,7 +913,7 @@ ever asked for.
 ```
 
 The app (`lib/features/rooms/` and `lib/features/schedule/`) shows the newest of the shipped copy, the Firestore cache and the
-server, asks again every hour while it is open, and counts in campus time (UTC+5) whatever the
+server, asks again while it is open (Classrooms every hour, Schedule every 15 minutes), and counts in campus time (UTC+5) whatever the
 phone's zone. Saved schedules use the existing Hive class plan and `users/{uid}/classPlans` sync.
 The first schedule of a term uses the term id and later ones append `~<n>` from 2 onward. Deletion syncs via
 the existing flag. Visible numbers are positions among the surviving ones. The selected id is a

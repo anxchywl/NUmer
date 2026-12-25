@@ -367,7 +367,8 @@ Shown when switched on for you. It has nothing to do with the courses in Study.
   "Fewer days", "Mornings", "Later start" and "Fewer gaps" say what is best, for all courses at once.
 - A tap on a class in the builder shows its other times right on the week. A tap on one moves the
   class there and it stays there. Choosing an order starts afresh.
-- Classes without seats are marked, never hidden. Seats are as old as the timetable.
+- Classes without seats are marked, never hidden. The server reads seats every 15 minutes while students
+  register and five times a day otherwise. Their hour stands beside them while a class is moved.
 - If courses cannot fit together, the builder names the pair that overlaps. The check saves edits.
 - A semester can hold any number of schedules. They stand in the line of semesters as "Spring ’27",
   "Spring ’27 (2)" and so on. The plus asks for a name and a semester,

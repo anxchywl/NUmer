@@ -1984,6 +1984,17 @@
   "courseInstead": "Not after",
   "coursePriorities": "Who registers first",
   "courseGone": "Not in the timetable any more",
+  "scheduleSeatsAt": "{seats} as of {time}",
+  "@scheduleSeatsAt": {
+    "placeholders": {
+      "seats": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "scheduleOld": "The timetable is from {date}, times and seats may have changed",
   "@scheduleOld": {
     "placeholders": {
