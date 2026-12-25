@@ -6,6 +6,7 @@ import '../data/class_plan.dart';
 import '../data/class_timetable.dart';
 import 'class_colors.dart';
 import 'class_texts.dart';
+import 'week_block.dart';
 import 'week_grid.dart';
 import 'week_stage.dart';
 

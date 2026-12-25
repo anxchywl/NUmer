@@ -4,6 +4,7 @@ import 'package:numer_ui/numer_ui.dart';
 import 'day_head.dart';
 import 'schedule_line.dart';
 import 'side_switcher.dart';
+import 'week_block.dart';
 import 'week_grid.dart';
 
 typedef CampusNow = ({DateTime day, int minute});

@@ -9,6 +9,7 @@ import '../weeks/week_builder.dart';
 import '../weeks/week_slots.dart';
 import 'class_colors.dart';
 import 'class_texts.dart';
+import 'week_block.dart';
 import 'week_grid.dart';
 import 'week_stage.dart';
 
@@ -70,7 +71,8 @@ WeekBlock _block(
     key: blockKey(one.id.code, one.id.kind, index),
     meet: meet,
     title: shortCode(one.id.code),
-    label: one.section.isFull ? l10n.classFull : kind,
+    label: kind,
+    over: one.section.isFull ? l10n.classFull : null,
     fill: color.tint,
     isDimmed: part != null && !isActive,
     semantics: [
@@ -106,6 +108,7 @@ WeekBlock _place(
     title: '',
     label: '',
     isPlace: true,
+    over: isFull ? l10n.classFull : null,
     fill: color.faint,
     ink: isFull ? color.ink.withValues(alpha: 0.45) : color.ink,
     semantics: [

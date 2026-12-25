@@ -220,6 +220,28 @@ void main() {
     expect(plans.picksOf('826').single.sections['Lb'], '3Lb');
   });
 
+  testWidgets('a full class says so across its faded words', (tester) async {
+    final full = course('ART 1', {
+      'L': [
+        section('1L', [meet(1, 600, 780)], taken: 10),
+      ],
+    });
+    await openSchedule(
+      tester,
+      shown: timetable([
+        term([full]),
+      ]),
+      picks: const [
+        ClassPick(code: 'ART 1', color: 0, sections: {'L': '1L'}),
+      ],
+    );
+    expect(find.text('Full'), findsNothing);
+    await tester.tap(find.byTooltip('Build'));
+    await tester.pumpAndSettle();
+    expect(find.text('Full'), findsOneWidget);
+    expect(find.text('Lecture'), findsOneWidget);
+  });
+
   for (final locale in AppLocalizations.supportedLocales) {
     testWidgets('fits a small phone with large text, ${locale.languageCode}', (
       tester,
