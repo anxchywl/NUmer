@@ -34,7 +34,9 @@ class BuildFoot extends StatelessWidget {
   void _openCourse(String code) {
     if (builder.part?.code == code) return builder.openPart(null);
     final first = builder.classes.where((one) => one.id.code == code);
-    if (first.isNotEmpty) builder.openPart(first.first.id);
+    // a course without sections has nothing to move, only the list shows it
+    if (first.isEmpty) return onCourses();
+    builder.openPart(first.first.id);
   }
 
   @override
@@ -112,11 +114,22 @@ class BuildFoot extends StatelessWidget {
               .parts)
         if (one.sections.isNotEmpty) one.kind,
     ];
-    return NumerModeSwitch(
-      labels: [for (final kind in kinds) kindText(l10n, kind)],
-      selected: kinds.indexOf(part.kind),
-      onSelect: (index) =>
-          builder.openPart((code: part.code, kind: kinds[index])),
+    return Row(
+      children: [
+        Expanded(
+          child: NumerModeSwitch(
+            labels: [for (final kind in kinds) kindText(l10n, kind)],
+            selected: kinds.indexOf(part.kind),
+            onSelect: (index) =>
+                builder.openPart((code: part.code, kind: kinds[index])),
+          ),
+        ),
+        NumerIconAction(
+          icon: const Icon(Icons.close_rounded),
+          tooltip: l10n.courseRemove,
+          onPressed: () => builder.remove(part.code),
+        ),
+      ],
     );
   }
 }

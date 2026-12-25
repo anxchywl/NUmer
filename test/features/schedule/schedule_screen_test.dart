@@ -208,6 +208,29 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the cross takes an opened course out of the week', (
+    tester,
+  ) async {
+    final plans = await openSchedule(
+      tester,
+      picks: const [physicsPick, algebraPick],
+    );
+    await tester.tap(find.byTooltip('Build'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Remove the course'), findsNothing);
+    await tester.tap(find.text('Lab'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Remove the course'));
+    await tester.pumpAndSettle();
+    expect(find.text('PHYS 161'), findsNothing);
+    expect(find.text('Fewer days'), findsOneWidget);
+    // the saved week changes with the check only
+    expect(plans.picksOf('826'), hasLength(2));
+    await tester.tap(find.byTooltip('Save'));
+    await tester.pumpAndSettle();
+    expect(plans.picksOf('826').single.code, 'MATH 161');
+  });
+
   for (final (now, said) in [
     (DateTime.utc(2027, 1, 1, 1), 'seats left as of 05:00'),
     (DateTime.utc(2027, 1, 2, 1), 'seats left as of Jan 1, 05:00'),
