@@ -18,7 +18,7 @@ const _minHour = 40.0;
 const _lastHour = 18;
 
 // what stands around the grid, the hours share the rest of the screen
-const _around = 188.0;
+const _around = 140.0;
 
 // why there is no week to show, null when there is one
 String? unbuiltNote(AppLocalizations l10n, WeekBuilder builder) {
@@ -44,7 +44,7 @@ StagedWeek builtWeek(BuildContext context, WeekBuilder builder) {
       media.size.height -
       media.padding.vertical -
       _around -
-      (builder.part == null ? 0 : buildDetailHeight);
+      (builder.part == null ? 0 : buildDetailHeight + buildKindsHeight);
   return StagedWeek(
     days: daysOf(meets),
     hours: hours,

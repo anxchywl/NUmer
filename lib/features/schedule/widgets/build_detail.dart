@@ -8,6 +8,7 @@ import '../data/class_timetable.dart';
 import 'class_texts.dart';
 
 const buildDetailHeight = 72.0;
+const buildKindsHeight = 48.0;
 const _maxScale = 1.2;
 
 // the class being placed, the arrows go through sections at the same time

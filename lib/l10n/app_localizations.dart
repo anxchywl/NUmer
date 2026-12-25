@@ -5548,30 +5548,6 @@ abstract class AppLocalizations {
   /// **'Build'**
   String get buildTitle;
 
-  /// No description provided for @buildFewerDays.
-  ///
-  /// In en, this message translates to:
-  /// **'Fewer days'**
-  String get buildFewerDays;
-
-  /// No description provided for @buildMornings.
-  ///
-  /// In en, this message translates to:
-  /// **'Mornings'**
-  String get buildMornings;
-
-  /// No description provided for @buildLaterStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Later start'**
-  String get buildLaterStart;
-
-  /// No description provided for @buildFewerGaps.
-  ///
-  /// In en, this message translates to:
-  /// **'Fewer gaps'**
-  String get buildFewerGaps;
-
   /// No description provided for @buildNoWeek.
   ///
   /// In en, this message translates to:

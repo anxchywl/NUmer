@@ -363,10 +363,10 @@ Shown when switched on for you. It has nothing to do with the courses in Study.
 - A tap on a class shows its time, room, section and teacher, what the course asks for, course by
   course with the grade, and who registers first.
 - The pencil turns the page into the builder in place, and the back arrow turns it back. You find courses in the university's timetable, by code, title or teacher,
-  and the app puts together the best week without overlaps, one where every class has seats if there is any.
-  "Fewer days", "Mornings", "Later start" and "Fewer gaps" say what is best, for all courses at once.
+  and the app puts together the best week without overlaps, one where every class has seats if there is any,
+  then the one with the fewest days and the fewest hours between classes.
 - A tap on a class in the builder shows its other times right on the week. A tap on one moves the
-  class there and it stays there. The cross beside its parts takes the course out of the week. Choosing an order starts afresh.
+  class there and it stays there. The cross beside its parts takes the course out of the week.
 - Classes without seats are marked, never hidden. The server reads seats every 15 minutes while students
   register and five times a day otherwise. Their hour stands beside them while a class is moved.
 - If courses cannot fit together, the builder names the pair that overlaps. The check saves edits.

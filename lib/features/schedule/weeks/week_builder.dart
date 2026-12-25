@@ -34,7 +34,6 @@ class WeekBuilder extends ChangeNotifier {
 
   // the best one, null when the courses cannot fit
   Week? _week;
-  WeekWay? _way;
   PartId? _part;
   var _open = <int>{};
 
@@ -43,15 +42,12 @@ class WeekBuilder extends ChangeNotifier {
 
   List<String> get gone => [for (final pick in _gone) pick.code];
 
-  // null while the saved week leads
-  WeekWay? get way => _way;
   PartId? get part => _part;
   bool get hasWeek => _week != null;
 
   void start() {
     _sections.clear();
     _kept.clear();
-    _way = null;
     _part = null;
     _take(saved);
     _build(near: _savedWeek);
@@ -125,21 +121,13 @@ class WeekBuilder extends ChangeNotifier {
     final now = _chosenIds();
     change();
     // once a week is saved its classes stay where they are while they can
-    final isStaying = saved.isNotEmpty && _way == null;
+    final isStaying = saved.isNotEmpty;
     if (isStaying) {
       for (final MapEntry(:key, :value) in now.entries) {
         if (has(key.code)) _sections[key] = value;
       }
     }
     _build(near: isStaying ? _savedWeek : null);
-    notifyListeners();
-  }
-
-  // an order starts afresh and lets go of what was moved by hand
-  void choose(WeekWay way) {
-    _way = way;
-    _kept.clear();
-    _build();
     notifyListeners();
   }
 
@@ -276,9 +264,7 @@ class WeekBuilder extends ChangeNotifier {
     _kept.removeWhere(
       (id) => _solver.slots[_slotOf(id)].spotOf(_sections[id]) == null,
     );
-    _week = _solver
-        .solve(way: _way ?? WeekWay.fewerDays, locks: _locks, near: near)
-        .firstOrNull;
+    _week = _solver.solve(locks: _locks, near: near).firstOrNull;
     _readOpen();
   }
 

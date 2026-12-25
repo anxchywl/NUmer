@@ -3299,18 +3299,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get buildTitle => 'Сборка';
 
   @override
-  String get buildFewerDays => 'Меньше дней';
-
-  @override
-  String get buildMornings => 'С утра';
-
-  @override
-  String get buildLaterStart => 'Позже начало';
-
-  @override
-  String get buildFewerGaps => 'Меньше окон';
-
-  @override
   String get buildNoWeek => 'Неделя не складывается';
 
   @override

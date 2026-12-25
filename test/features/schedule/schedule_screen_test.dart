@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/schedule/data/class_changes.dart';
 import 'package:numer_app/features/schedule/data/class_plan.dart';
+import 'package:numer_app/features/schedule/widgets/course_line.dart';
 import 'package:numer_app/features/schedule/widgets/week_grid.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
@@ -49,13 +50,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Spring ’27'), findsOneWidget);
     expect(find.text('Schedule'), findsNothing);
-    expect(find.text('Fewer days'), findsOneWidget);
+    expect(find.byType(CourseLine), findsOneWidget);
     expect(tester.element(find.byType(WeekGrid)), same(grid));
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('Schedule'), findsOneWidget);
-    expect(find.text('Fewer days'), findsNothing);
     expect(tester.element(find.byType(WeekGrid)), same(grid));
   });
 
@@ -223,7 +223,7 @@ void main() {
     await tester.tap(find.byTooltip('Remove the course'));
     await tester.pumpAndSettle();
     expect(find.text('PHYS 161'), findsNothing);
-    expect(find.text('Fewer days'), findsOneWidget);
+    expect(find.byTooltip('Remove the course'), findsNothing);
     // the saved week changes with the check only
     expect(plans.picksOf('826'), hasLength(2));
     await tester.tap(find.byTooltip('Save'));

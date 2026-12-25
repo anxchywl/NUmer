@@ -3196,18 +3196,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get buildTitle => 'Құрастыру';
 
   @override
-  String get buildFewerDays => 'Күн аз';
-
-  @override
-  String get buildMornings => 'Таңертең';
-
-  @override
-  String get buildLaterStart => 'Кеш басталу';
-
-  @override
-  String get buildFewerGaps => 'Бос аралық аз';
-
-  @override
   String get buildNoWeek => 'Апта құралмайды';
 
   @override

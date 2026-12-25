@@ -3251,18 +3251,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get buildTitle => 'Build';
 
   @override
-  String get buildFewerDays => 'Fewer days';
-
-  @override
-  String get buildMornings => 'Mornings';
-
-  @override
-  String get buildLaterStart => 'Later start';
-
-  @override
-  String get buildFewerGaps => 'Fewer gaps';
-
-  @override
   String get buildNoWeek => 'No week fits';
 
   @override

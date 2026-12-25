@@ -2005,10 +2005,6 @@
   },
   "courseList": "Courses",
   "buildTitle": "Build",
-  "buildFewerDays": "Fewer days",
-  "buildMornings": "Mornings",
-  "buildLaterStart": "Later start",
-  "buildFewerGaps": "Fewer gaps",
   "buildNoWeek": "No week fits",
   "buildNoWeekWith": "No week fits with {codes}",
   "@buildNoWeekWith": {

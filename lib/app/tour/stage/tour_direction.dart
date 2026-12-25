@@ -159,13 +159,12 @@ TourCue tourCue(TourStageState stage, TourStop stop, int beat) {
             };
       }).firstOrNull,
       3 => key(('MATH 162', 'R', 0)),
-      4 => text(words.buildMornings),
-      5 => tip(words.save),
-      6 => find(
+      4 => tip(words.save),
+      5 => find(
         (widget) => widget is NumerWordChoice && widget.label.endsWith('(2)'),
       ),
       _ => key('grid'),
-    }, press: beat < 7),
+    }, press: beat < 6),
     TourStop.settings => TourCue(
       switch (beat) {
         0 => stage.mark('settings-look'),
@@ -192,6 +191,6 @@ int tourBeats(TourStop stop) => switch (stop) {
   TourStop.rooms => 2,
   TourStop.clavis => 3,
   TourStop.settings => 5,
-  TourStop.schedule => 8,
+  TourStop.schedule => 7,
   _ => 1,
 };

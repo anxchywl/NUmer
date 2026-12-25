@@ -244,7 +244,7 @@ void main() {
   });
 
   testWidgets(
-    'the real builder opens, offers a different slot and takes a wish',
+    'the real builder opens, offers a different slot and moves the class',
     (tester) async {
       addTearDown(tester.view.reset);
       await _mount(tester, modules: [scheduleModule]);
@@ -271,14 +271,7 @@ void main() {
       }
 
       await until(choices);
-      await until(
-        find.ancestor(
-          of: find.text('Mornings'),
-          matching: find.byWidgetPredicate(
-            (widget) => widget is NumerPressable && (widget.selected ?? false),
-          ),
-        ),
-      );
+      await until(find.byTooltip('Build'));
       expect(choices, findsNothing);
       await until(
         find.byWidgetPredicate(

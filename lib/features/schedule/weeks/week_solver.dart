@@ -2,8 +2,6 @@ import 'dart:typed_data';
 
 import 'week_slots.dart';
 
-enum WeekWay { fewerDays, mornings, laterStart, fewerGaps }
-
 // a spot for every slot, in the order of the slots
 typedef Week = List<int>;
 
@@ -13,7 +11,7 @@ const maxWeeks = 24;
 const _width = 300;
 const _maxSteps = 40000;
 
-// a full class weighs more than any order of the week, a kept one more than both
+// a full class weighs more than days and gaps, a kept one more than both
 const _fullCost = 1e7;
 const _moveCost = 1e9;
 
@@ -48,11 +46,7 @@ class WeekSolver {
       _clash[(_start[slotA] + spotA) * _count + _start[slotB] + spotB] == 1;
 
   // locks name a slot and its spot, near is the week to leave as it is where possible
-  List<Week> solve({
-    WeekWay way = WeekWay.fewerDays,
-    Map<int, int> locks = const {},
-    Week? near,
-  }) {
+  List<Week> solve({Map<int, int> locks = const {}, Week? near}) {
     if (slots.isEmpty) return const [];
     final options = _options(locks);
     final order = _order(options);
@@ -67,7 +61,7 @@ class WeekSolver {
         }
       }
       for (final state in next) {
-        state.cost = state.base + state.days.cost(way);
+        state.cost = state.base + state.days.cost;
       }
       next.sort((a, b) => a.cost.compareTo(b.cost));
       states = next.length > _width ? next.sublist(0, _width) : next;
@@ -178,52 +172,40 @@ class _Partial {
 
 // when each day starts and ends and how much of it is taken
 class _Days {
-  const _Days(this._from, this._to, this._taken, this._hours);
+  const _Days(this._from, this._to, this._taken);
 
   static final empty = _Days(
     List.filled(8, 24 * 60),
     List.filled(8, 0),
     List.filled(8, 0),
-    0,
   );
 
   final List<int> _from;
   final List<int> _to;
   final List<int> _taken;
 
-  // the starts of all classes together
-  final int _hours;
-
   _Days plus(ClassSpot spot) {
     if (spot.meets.isEmpty) return this;
     final (from, to, taken) = ([..._from], [..._to], [..._taken]);
-    var hours = _hours;
     for (final meet in spot.meets) {
-      hours += meet.from;
       final day = meet.weekday;
       if (meet.from < from[day]) from[day] = meet.from;
       if (meet.to > to[day]) to[day] = meet.to;
       taken[day] += meet.to - meet.from;
     }
-    return _Days(from, to, taken, hours);
+    return _Days(from, to, taken);
   }
 
-  double cost(WeekWay way) {
-    var (days, gaps, starts) = (0, 0, 0);
+  // fewer days first, then fewer hours between classes
+  double get cost {
+    var (days, gaps) = (0, 0);
     for (var day = 1; day < 8; day++) {
       if (_taken[day] == 0) continue;
       days++;
-      starts += 24 * 60 - _from[day];
       // two halves of a term may share an hour
       final free = _to[day] - _from[day] - _taken[day];
       if (free > 0) gaps += free;
     }
-    if (days == 0) return 0;
-    return switch (way) {
-      WeekWay.fewerDays => days * 1e4 + gaps,
-      WeekWay.mornings => _hours + gaps / 1e4,
-      WeekWay.laterStart => starts / days * 100 + gaps / 10,
-      WeekWay.fewerGaps => gaps * 100.0 + days,
-    };
+    return days * 1e4 + gaps;
   }
 }

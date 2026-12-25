@@ -5,16 +5,13 @@ import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../weeks/week_builder.dart';
 import '../weeks/week_slots.dart';
-import '../weeks/week_solver.dart';
 import 'build_detail.dart';
 import 'class_texts.dart';
 import 'course_line.dart';
 import 'reveal.dart';
 
-const _choiceHeight = 48.0;
-
-// all that changes the week, in reach of the thumb: its courses and the wishes,
-// or the class being placed and the parts of its course
+// all that changes the week, in reach of the thumb: its courses, and under them
+// the class being placed and the parts of its course
 class BuildFoot extends StatelessWidget {
   const BuildFoot({
     super.key,
@@ -55,37 +52,35 @@ class BuildFoot extends StatelessWidget {
             onSelect: builder.hasWeek ? _openCourse : (_) => onCourses(),
           ),
           Reveal(
-            child: active == null
+            child: part == null || active == null
                 ? null
-                : SizedBox(
-                    height: buildDetailHeight,
-                    child: _Swap(
-                      shown: '$part',
-                      child: PartDetail(
-                        builder: builder,
-                        shown: active,
-                        seatsAt: seatsAt,
-                        today: today,
-                      ),
-                    ),
-                  ),
-          ),
-          Reveal(
-            child: !builder.hasWeek && active == null
-                ? null
-                : SizedBox(
-                    height: _choiceHeight,
-                    child: _Swap(
-                      shown: part?.code ?? '',
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: NumerSpace.sm,
+                : Column(
+                    children: [
+                      SizedBox(
+                        height: buildDetailHeight,
+                        child: _Swap(
+                          shown: '$part',
+                          child: PartDetail(
+                            builder: builder,
+                            shown: active,
+                            seatsAt: seatsAt,
+                            today: today,
+                          ),
                         ),
-                        child: part == null
-                            ? _wishes(l10n)
-                            : _kinds(l10n, part),
                       ),
-                    ),
+                      SizedBox(
+                        height: buildKindsHeight,
+                        child: _Swap(
+                          shown: part.code,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: NumerSpace.sm,
+                            ),
+                            child: _kinds(l10n, part),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
           ),
           const SizedBox(height: NumerSpace.sm),
@@ -93,17 +88,6 @@ class BuildFoot extends StatelessWidget {
       ),
     );
   }
-
-  Widget _wishes(AppLocalizations l10n) => NumerModeSwitch(
-    labels: [
-      l10n.buildFewerDays,
-      l10n.buildMornings,
-      l10n.buildLaterStart,
-      l10n.buildFewerGaps,
-    ],
-    selected: builder.way?.index ?? -1,
-    onSelect: (index) => builder.choose(WeekWay.values[index]),
-  );
 
   Widget _kinds(AppLocalizations l10n, PartId part) {
     final kinds = [
