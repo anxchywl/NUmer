@@ -103,7 +103,7 @@ void main() {
         expect(width(), closeTo(still, 0.1));
       });
 
-      testWidgets('a text field is filled and outlined only on focus', (
+      testWidgets('a text field is filled and has no outline on focus', (
         tester,
       ) async {
         await tester.pumpWidget(
@@ -122,8 +122,7 @@ void main() {
         expect(decoration().fillColor, scheme.surfaceContainerHighest);
         expect(idle.borderSide, BorderSide.none);
         expect(idle.borderRadius, BorderRadius.circular(28));
-        expect(focused.borderSide.color, scheme.primary);
-        expect(focused.borderSide.width, 2);
+        expect(focused.borderSide, BorderSide.none);
         expect(focused.isOutline, isFalse);
       });
 

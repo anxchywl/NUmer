@@ -69,14 +69,15 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         ),
       ],
       slivers: [
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(
-            NumerSpace.lg,
-            NumerSpace.lg,
-            NumerSpace.lg,
-            MediaQuery.paddingOf(context).bottom + NumerSpace.xl,
-          ),
-          sliver: SliverToBoxAdapter(
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              NumerSpace.lg,
+              NumerSpace.lg,
+              NumerSpace.lg,
+              MediaQuery.paddingOf(context).bottom + NumerSpace.xl,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),

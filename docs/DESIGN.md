@@ -170,8 +170,8 @@ half its height (32).
 - Blur exists in one component, `NumerTabBar`: `surface` at 70% (64% in dark) over a blur of
   22, with a 1 px `onSurface` line at 8%. `check_design` exempts that one file.
 - An element gets at most one of: a fill, a border. Never both, and never a fill plus a
-  border plus a tint. Two exceptions: a filled input shows focus or an error with a
-  2 px border (`primary` or `error`) on top of its fill, and the tab bar has its line.
+  border plus a tint. Two exceptions: a filled input shows an error with a
+  2 px `error` border on top of its fill, and the tab bar has its line.
 - No coloured stripe on the side of a container.
 
 ### 2.6 Icons
@@ -316,7 +316,7 @@ when it is chosen in the settings.
 | Account tab ("Settings") | Settings screen, opened from the avatar |
 | Calendar export | Settings, its own pop-up |
 | Reflection sheet after a session | removed with the notes |
-| Profile setup dialog | a page after the terms, with sign out in the upper right corner like Settings |
+| Profile setup dialog | a page after the terms, its form in the middle of the screen, with sign out in the upper right corner like Settings |
 | `/timer` screen, `/alarms` screen | no entry point (none exists today); removed as dead code in the shell task |
 | Connections feature | stays hidden |
 | GPA (Gradus) | inside the course sheet; its GPA stands on Study and Home |
@@ -676,7 +676,7 @@ One scrolling page under the tab header, with add and the calendar as actions.
 
 ### 4.8 Sign in and register
 
-Pages on `surface` without a card, side padding 24, fields without a border until focused.
+Pages on `surface` without a card, side padding 24, fields without a border.
 
 - Sign in: the app icon (84), "NUmer" and a greeting, then email, password, "Sign in", "Create
   account" in `primary` and "Forgot password?". Theme and language stand in the top corners.
@@ -744,8 +744,9 @@ Two kinds only.
 ### 5.5 Inputs and choices
 
 - Text field: Material's filled style, fill `surfaceContainerHighest`, radius `field`, height 56,
-  the floating label inside the fill (never across its top edge). No visible border at rest; a
-  2 pt `primary` border only when focused, a 2 pt `error` border in the error state. Helper
+  the floating label inside the fill (never across its top edge). No border at rest or when
+  focused, the caret and the label in `primary` say where one types; a 2 pt `error` border in the
+  error state. Only number boxes side by side (time, mark) keep a 2 pt `primary` border on focus. Helper
   and error text below in `meta` (`error` colour for errors).
 - Text field of a form (Create group, Manage group, Profile): `NumerFormField`.
   The label in `primary` over the field with the used and allowed length beside it, a short hint

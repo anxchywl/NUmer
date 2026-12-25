@@ -7,47 +7,9 @@ import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../data/auth_code_api.dart';
 
-const double _borderWidth = 2;
 const int _defaultRetrySeconds = 60;
 
 typedef StateMessage = String Function(AppLocalizations l10n);
-
-// a rounded border on all sides that keeps the floating label inside the fill
-class _FilledFieldBorder extends OutlineInputBorder {
-  const _FilledFieldBorder({super.borderSide, super.borderRadius});
-
-  @override
-  bool get isOutline => false;
-
-  // the decorator still reports a gap for a label that no longer sits on the edge
-  @override
-  void paint(
-    Canvas canvas,
-    Rect rect, {
-    double? gapStart,
-    double gapExtent = 0,
-    double gapPercentage = 0,
-    TextDirection? textDirection,
-  }) => super.paint(canvas, rect, textDirection: textDirection);
-
-  // the inherited lerps return a plain outline border, which brings the gap back
-  @override
-  ShapeBorder? lerpFrom(ShapeBorder? a, double t) =>
-      a is _FilledFieldBorder ? _lerp(a, this, t) : super.lerpFrom(a, t);
-
-  @override
-  ShapeBorder? lerpTo(ShapeBorder? b, double t) =>
-      b is _FilledFieldBorder ? _lerp(this, b, t) : super.lerpTo(b, t);
-
-  static _FilledFieldBorder _lerp(
-    _FilledFieldBorder a,
-    _FilledFieldBorder b,
-    double t,
-  ) => _FilledFieldBorder(
-    borderSide: BorderSide.lerp(a.borderSide, b.borderSide, t),
-    borderRadius: b.borderRadius,
-  );
-}
 
 mixin ResetSubmit<T extends StatefulWidget> on State<T> {
   Timer? _countdown;
@@ -110,22 +72,11 @@ InputDecoration resetFieldDecoration(
   required String label,
   bool hasError = false,
 }) {
-  final colors = Theme.of(context).colorScheme;
-  InputBorder border([Color? color]) => _FilledFieldBorder(
-    borderRadius: BorderRadius.circular(NumerRadius.field),
-    borderSide: color == null
-        ? BorderSide.none
-        : BorderSide(color: color, width: _borderWidth),
-  );
-  final resting = border(hasError ? colors.error : null);
-
+  final fields = Theme.of(context).inputDecorationTheme;
   return InputDecoration(
     labelText: label,
-    filled: true,
-    fillColor: colors.surfaceContainerHighest,
-    border: resting,
-    enabledBorder: resting,
-    focusedBorder: border(hasError ? colors.error : colors.primary),
+    enabledBorder: hasError ? fields.errorBorder : null,
+    focusedBorder: hasError ? fields.errorBorder : null,
   );
 }
 
