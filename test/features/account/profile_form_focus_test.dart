@@ -77,6 +77,34 @@ void main() {
     expect(find.text('Save profile'), findsOneWidget);
   });
 
+  testWidgets('a major is picked from the list, free text is not kept', (
+    tester,
+  ) async {
+    stopMotion(tester);
+    await openSheet(tester, _open);
+    await typeIn(tester, _field('Major'));
+    await tester.enterText(_field('Major'), 'aero');
+    await tester.pumpAndSettle();
+    expectAboveKeyboard(tester, find.widgetWithText(FilledButton, 'Done'));
+
+    await tester.tap(find.text('Mechanical and Aerospace Engineering'));
+    await tester.pumpAndSettle();
+    tester.view.resetViewInsets();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Save profile'), findsOneWidget);
+    expect(find.text('Mechanical and Aerospace Engineering'), findsOneWidget);
+
+    await typeIn(tester, _field('Major'));
+    await tester.enterText(_field('Major'), 'wizardry');
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing found'), findsOneWidget);
+    await tapDone(tester);
+
+    expect(find.text('wizardry'), findsNothing);
+    expect(find.text('Mechanical and Aerospace Engineering'), findsOneWidget);
+  });
+
   testWidgets('done after another field leaves nothing focused', (
     tester,
   ) async {

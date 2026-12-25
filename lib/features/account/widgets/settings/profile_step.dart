@@ -7,6 +7,7 @@ import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../../monster/monster_generator.dart';
+import '../major_field.dart';
 import '../profile_fields.dart';
 
 class ProfileStep extends StatefulWidget {
@@ -23,7 +24,7 @@ class _ProfileStepState extends State<ProfileStep> {
   final _focus = NumerSheetFocusMode();
   late final AppState _state = context.read<AppState>();
   late final _name = TextEditingController(text: _state.profileName);
-  late final _major = TextEditingController(text: _state.major);
+  late final _major = MajorController(major: _state.major);
   late final _contact = TextEditingController(text: _state.profileContact);
   late final _goal = TextEditingController(text: _state.profileGoal);
   late int? _avatar = _state.profileAvatarIndex;
@@ -51,14 +52,14 @@ class _ProfileStepState extends State<ProfileStep> {
 
   bool get _isChanged =>
       _avatar != _state.profileAvatarIndex ||
-      _differs(_name, _state.profileName) ||
-      _differs(_major, _state.major) ||
-      _differs(_contact, _state.profileContact) ||
-      _differs(_goal, _state.profileGoal);
+      _differs(_name.text, _state.profileName) ||
+      _differs(_major.chosen, _state.major) ||
+      _differs(_contact.text, _state.profileContact) ||
+      _differs(_goal.text, _state.profileGoal);
 
   // spaces around it are not saved either
-  bool _differs(TextEditingController field, String? saved) =>
-      field.text.trim() != (saved ?? '').trim();
+  bool _differs(String typed, String? saved) =>
+      typed.trim() != (saved ?? '').trim();
 
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
@@ -68,7 +69,7 @@ class _ProfileStepState extends State<ProfileStep> {
     context.read<AuthController>().updateDisplayName(name);
     await _state.saveProfile(
       name: name,
-      majorText: _major.text,
+      majorText: _major.chosen,
       contact: _contact.text,
       goal: _goal.text,
       avatarIndex: _avatar,

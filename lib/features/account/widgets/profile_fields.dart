@@ -5,8 +5,8 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../data/profile_name.dart';
+import 'major_field.dart';
 
-const _maxMajor = 32;
 const _maxContact = 32;
 const _maxGoal = 88;
 
@@ -24,7 +24,7 @@ class ProfileFields extends StatefulWidget {
   });
 
   final TextEditingController name;
-  final TextEditingController major;
+  final MajorController major;
   final TextEditingController contact;
 
   // null leaves the field out
@@ -41,9 +41,14 @@ class ProfileFields extends StatefulWidget {
 }
 
 class _ProfileFieldsState extends State<ProfileFields> {
+  FocusNode? _ownNode;
+  late final FocusNode _majorNode =
+      widget.focus?.nodeFor('major') ?? (_ownNode = FocusNode());
+
   @override
   void initState() {
     super.initState();
+    _majorNode.addListener(_settleMajor);
     final focus = widget.focus;
     if (focus == null || !widget.autofocusName) return;
     // asked once, since autofocus would fire again each time the fold rebuilds the field
@@ -53,12 +58,23 @@ class _ProfileFieldsState extends State<ProfileFields> {
   }
 
   @override
+  void dispose() {
+    _majorNode.removeListener(_settleMajor);
+    _ownNode?.dispose();
+    super.dispose();
+  }
+
+  void _settleMajor() {
+    if (!_majorNode.hasFocus) widget.major.settle();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         _folded('name', _nameField(context)),
         _gap(),
-        _folded('major', _majorField(context)),
+        _folded('major', _majorField()),
         _gap(),
         _folded('contact', _contactField(context)),
         if (widget.goal case final goal?) ...[
@@ -105,19 +121,13 @@ class _ProfileFieldsState extends State<ProfileFields> {
     );
   }
 
-  Widget _majorField(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return NumerFormField(
-      hint: l10n.majorHint,
-      controller: widget.major,
-      focusNode: widget.focus?.nodeFor('major'),
-      onSubmitted: _moveTo('contact'),
-      isOnSheet: widget.isOnSheet,
-      maxLength: _maxMajor,
-      capitalization: TextCapitalization.words,
-      formatters: [LengthLimitingTextInputFormatter(_maxMajor)],
-    );
-  }
+  Widget _majorField() => MajorField(
+    controller: widget.major,
+    focusNode: _majorNode,
+    onChosen: widget.focus?.release ?? _majorNode.unfocus,
+    onSubmitted: _moveTo('contact'),
+    isOnSheet: widget.isOnSheet,
+  );
 
   Widget _contactField(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

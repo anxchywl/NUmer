@@ -240,7 +240,7 @@ void main() {
   testWidgets('the profile takes every character', (tester) async {
     final state = await _open(tester, 'Aru Bek');
     for (final (index, text) in [
-      (1, 'Bio-chemistry & maths'),
+      (1, 'economics'),
       (2, 't.me/aru.bek+1'),
       (3, 'Read (more)! "Why?"'),
     ]) {
@@ -251,7 +251,7 @@ void main() {
 
     expect(state.saved.single, {
       ...state.saved.single,
-      'major': 'Bio-chemistry & maths',
+      'major': 'Economics',
       'contact': 't.me/aru.bek+1',
       'goal': 'Read (more)! "Why?"',
     });
