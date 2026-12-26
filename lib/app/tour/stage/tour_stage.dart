@@ -165,7 +165,15 @@ class TourStageState extends State<TourStage> {
     return shown(target);
   }
 
-  bool tap(Rect? target) => target != null && input.tap(target.center);
+  Future<void> press(TourCue? cue, Rect? at) async {
+    if (cue == null || !cue.press || at == null) return;
+    final to = bounds(cue.carryTo);
+    if (to == null) {
+      input.tap(at.center);
+    } else {
+      await input.carry(at.center, to.center);
+    }
+  }
 
   @override
   void dispose() {

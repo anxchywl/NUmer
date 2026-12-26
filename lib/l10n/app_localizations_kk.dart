@@ -3032,6 +3032,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get tourRingsBody => 'Оқу, әдеттер мен жоспарлар қатар';
 
   @override
+  String get tourRingsMove => 'Виджетті басып тұрып жылжытыңыз';
+
+  @override
   String get tourHabitsBody => 'Орындағанда дөңгелекті басыңыз';
 
   @override

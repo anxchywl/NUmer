@@ -3137,6 +3137,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tourRingsBody => 'Учёба, привычки и планы рядом';
 
   @override
+  String get tourRingsMove => 'Зажмите виджет и передвиньте';
+
+  @override
   String get tourHabitsBody => 'Нажмите на кружок, когда сделано';
 
   @override

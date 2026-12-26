@@ -1640,6 +1640,7 @@
   "buildMoveHere": "Перенести на {time}",
   "tourRingsTitle": "Весь день на главной",
   "tourRingsBody": "Учёба, привычки и планы рядом",
+  "tourRingsMove": "Зажмите виджет и передвиньте",
   "tourHabitsBody": "Нажмите на кружок, когда сделано",
   "tourStudyTitle": "Оценки и GPA",
   "tourStudyBody": "Средний балл считается сам",

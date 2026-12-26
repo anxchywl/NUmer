@@ -44,6 +44,7 @@ class _TourLayerState extends State<TourLayer>
   final _stage = GlobalKey<TourStageState>();
   final _logo = LiquidMark();
   final _pace = TourPace();
+  late final _wait = _pace.wait;
   late final _liquid = TourLiquid(this);
   late final _focus = TourFocus(
     _liquid,
@@ -64,7 +65,7 @@ class _TourLayerState extends State<TourLayer>
   bool _showStage = true;
   Timer? _automatic;
   Rect? _action;
-  bool _covers = false;
+  TourCue? _cue;
   double _swipe = 0;
 
   TourStop get _stop => _stops[_index];
@@ -104,8 +105,6 @@ class _TourLayerState extends State<TourLayer>
       _plan();
     }
   }
-
-  Future<void> _wait(int milliseconds) => _pace.wait(milliseconds);
 
   bool _current(int version) => mounted && !_closing && version == _version;
 
@@ -190,7 +189,7 @@ class _TourLayerState extends State<TourLayer>
     final target = await stage.reveal(cue.target, scroll: cue.scroll);
     if (!_current(version)) return;
     _action = cue.press ? target : null;
-    _covers = cue.covers;
+    _cue = cue;
     final area = stage.viewport;
     final said = _say(target);
     if (target != null) {
@@ -265,16 +264,17 @@ class _TourLayerState extends State<TourLayer>
     if (_action != null && !_reduced) {
       _liquid.push();
       await _wait(150);
-      _liquid.lift();
-      if (!_current(version)) return;
     }
-    stage?.tap(_action);
-    if (_covers && _reduced) {
+    if (_current(version)) await stage?.press(_cue, _action);
+    _liquid.lift();
+    if (!_current(version)) return;
+    final covers = _cue?.covers ?? false;
+    if (covers && _reduced) {
       await _wait(90);
       if (!_current(version)) return;
       _focus.release();
     }
-    await _wait(_covers ? 300 : 390);
+    await _wait(covers ? 300 : 390);
     if (!_current(version)) return;
     setState(() => _beat++);
     await _frame(version);

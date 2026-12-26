@@ -5272,6 +5272,12 @@ abstract class AppLocalizations {
   /// **'Study, habits and plans side by side'**
   String get tourRingsBody;
 
+  /// No description provided for @tourRingsMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold a widget to move it'**
+  String get tourRingsMove;
+
   /// No description provided for @tourHabitsBody.
   ///
   /// In en, this message translates to:
@@ -5335,25 +5341,25 @@ abstract class AppLocalizations {
   /// No description provided for @tourDaniyar.
   ///
   /// In en, this message translates to:
-  /// **'Daniyar'**
+  /// **'Daniel'**
   String get tourDaniyar;
 
   /// No description provided for @tourMadi.
   ///
   /// In en, this message translates to:
-  /// **'Madi'**
+  /// **'Maya'**
   String get tourMadi;
 
   /// No description provided for @tourStudent.
   ///
   /// In en, this message translates to:
-  /// **'Aruzhan'**
+  /// **'Alice'**
   String get tourStudent;
 
   /// No description provided for @tourAmina.
   ///
   /// In en, this message translates to:
-  /// **'Amina'**
+  /// **'Emma'**
   String get tourAmina;
 
   /// No description provided for @tourHabitDone.

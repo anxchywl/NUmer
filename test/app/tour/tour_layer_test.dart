@@ -222,6 +222,37 @@ void main() {
     },
   );
 
+  for (final compact in [false, true]) {
+    testWidgets('a widget is carried to another place, compact $compact', (
+      tester,
+    ) async {
+      addTearDown(tester.view.reset);
+      final touches = <NumerTouch>[];
+      final player = NumerFeedback.player;
+      NumerFeedback.player = touches.add;
+      addTearDown(() => NumerFeedback.player = player);
+      await _mount(tester, compact: compact);
+      final home = tester.state<HomeScreenState>(find.byType(HomeScreen));
+      List<HomeWidgetKind> kinds() => [
+        for (final tile in home.grid.tiles.take(2)) tile.kind,
+      ];
+      expect(kinds(), [HomeWidgetKind.today, HomeWidgetKind.habits]);
+
+      var wasEditing = false;
+      for (var i = 0; i < 90; i++) {
+        await _frames(tester, 1);
+        wasEditing |= home.grid.isEditing;
+      }
+
+      expect(wasEditing, isTrue);
+      expect(kinds(), [HomeWidgetKind.habits, HomeWidgetKind.today]);
+      expect(home.grid.isEditing, isFalse);
+      expect(_step(tester), 0);
+      expect(touches, isEmpty);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
   testWidgets('the real habit ring fills through a scripted tap', (
     tester,
   ) async {

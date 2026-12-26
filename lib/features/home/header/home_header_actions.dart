@@ -3,6 +3,7 @@ import 'package:numer_ui/numer_ui.dart';
 
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/tour_mark.dart';
 
 import '../grid/home_grid_controller.dart';
 
@@ -62,15 +63,18 @@ class HomeHeaderActions extends StatelessWidget {
           onPressed: onAdd,
           icon: _plus(scheme),
         ),
-        NumerPressable(
-          onTap: controller.leaveEdit,
-          child: Container(
-            height: _target,
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: NumerSpace.sm),
-            child: Text(
-              l10n.done,
-              style: context.text.itemStrong.copyWith(color: scheme.primary),
+        TourMark(
+          'home-done',
+          child: NumerPressable(
+            onTap: controller.leaveEdit,
+            child: Container(
+              height: _target,
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: NumerSpace.sm),
+              child: Text(
+                l10n.done,
+                style: context.text.itemStrong.copyWith(color: scheme.primary),
+              ),
             ),
           ),
         ),

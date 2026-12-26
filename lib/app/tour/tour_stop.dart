@@ -24,7 +24,10 @@ enum TourStop {
     int beat, {
     required bool gpa,
   }) => switch (this) {
-    rings => (l10n.tourRingsTitle, l10n.tourRingsBody),
+    rings => (
+      l10n.tourRingsTitle,
+      beat == 0 ? l10n.tourRingsBody : l10n.tourRingsMove,
+    ),
     habits => (
       l10n.habitsNavLabel,
       beat == 0 ? l10n.tourHabitsBody : l10n.tourHabitDone,

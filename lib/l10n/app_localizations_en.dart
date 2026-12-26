@@ -3087,6 +3087,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourRingsBody => 'Study, habits and plans side by side';
 
   @override
+  String get tourRingsMove => 'Hold a widget to move it';
+
+  @override
   String get tourHabitsBody => 'Tap the ring when it’s done';
 
   @override
@@ -3117,16 +3120,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourSquad => 'Study squad';
 
   @override
-  String get tourDaniyar => 'Daniyar';
+  String get tourDaniyar => 'Daniel';
 
   @override
-  String get tourMadi => 'Madi';
+  String get tourMadi => 'Maya';
 
   @override
-  String get tourStudent => 'Aruzhan';
+  String get tourStudent => 'Alice';
 
   @override
-  String get tourAmina => 'Amina';
+  String get tourAmina => 'Emma';
 
   @override
   String get tourHabitDone => 'One done for today';

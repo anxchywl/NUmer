@@ -116,8 +116,17 @@ class _TourConfig extends AppConfigService {
 class _TourLayout extends HomeLayoutStore {
   _TourLayout(super.prefs);
 
+  // moved by the tour, kept only while it runs
   @override
-  List<HomePlacement> tiles(String uid) => const [
+  Future<void> reorder(String uid, List<int> ids) async {
+    _shown = [for (final id in ids) _shown.firstWhere((tile) => tile.id == id)];
+    notifyListeners();
+  }
+
+  @override
+  List<HomePlacement> tiles(String uid) => _shown;
+
+  List<HomePlacement> _shown = const [
     HomePlacement(
       id: 1,
       kind: HomeWidgetKind.today,

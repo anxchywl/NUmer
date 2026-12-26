@@ -1702,6 +1702,7 @@
   "buildMoveHere": "{time} уақытына ауыстыру",
   "tourRingsTitle": "Бүкіл күн басты бетте",
   "tourRingsBody": "Оқу, әдеттер мен жоспарлар қатар",
+  "tourRingsMove": "Виджетті басып тұрып жылжытыңыз",
   "tourHabitsBody": "Орындағанда дөңгелекті басыңыз",
   "tourStudyTitle": "Бағалар және GPA",
   "tourStudyBody": "Орташа балл өзі есептеледі",

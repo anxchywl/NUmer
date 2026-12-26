@@ -15,6 +15,7 @@ class TourCue {
     this.scroll = false,
     this.covers = false,
     this.radius = 22,
+    this.carryTo,
   });
 
   final BuildContext? target;
@@ -24,6 +25,9 @@ class TourCue {
   // the press opens a sheet over what is shown
   final bool covers;
   final double radius;
+
+  // the press holds on and takes the target there
+  final BuildContext? carryTo;
 }
 
 TourCue tourCue(TourStageState stage, TourStop stop, int beat) {
@@ -86,7 +90,13 @@ TourCue tourCue(TourStageState stage, TourStop stop, int beat) {
   );
   return switch (stop) {
     TourStop.rings => TourCue(
-      stage.mark(beat == 0 ? 'home-habits' : 'home-today'),
+      stage.mark(switch (beat) {
+        0 => 'home-today',
+        2 => 'home-done',
+        _ => 'home-habits',
+      }),
+      press: beat == 1 || beat == 2,
+      carryTo: beat == 1 ? stage.mark('home-today') : null,
     ),
     TourStop.habits => TourCue(
       stage.mark('habit-$tourHabitId'),
@@ -176,6 +186,7 @@ TourCue tourCue(TourStageState stage, TourStop stop, int beat) {
 }
 
 int tourBeats(TourStop stop) => switch (stop) {
+  TourStop.rings => 4,
   TourStop.clavis => 3,
   TourStop.schedule => 7,
   _ => 2,
