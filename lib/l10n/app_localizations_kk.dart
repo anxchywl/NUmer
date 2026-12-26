@@ -3044,9 +3044,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get tourGroupsBody => 'Достарыңызбен бірге оқыңыз';
 
   @override
-  String get tourCampusBody => 'Университет өмірі бір жерде';
-
-  @override
   String get tourPianoBody => 'Бос сағатты таңдаңыз';
 
   @override
@@ -3077,18 +3074,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get tourAmina => 'Амина';
 
   @override
-  String get tourWeekTitle => 'Жоспарлар және оқу уақыты';
-
-  @override
-  String get tourWeekBody => 'Алда не бар және қанша жасалды';
-
-  @override
-  String get tourStreakTitle => 'Күндер сериясы';
-
-  @override
-  String get tourStreakBody => 'Күн сайын кіріңіз, ол өседі';
-
-  @override
   String get tourHabitDone => 'Бүгінге біреуі дайын';
 
   @override
@@ -3098,16 +3083,22 @@ class AppLocalizationsKk extends AppLocalizations {
   String get tourEventsBody => 'Қайда баратыныңызды таңдаңыз';
 
   @override
-  String get tourMarketBody => 'Ұнағанын сақтап қойыңыз';
+  String get tourMarketBody => 'Басқа студенттерден сатып алыңыз';
 
   @override
-  String get tourRoomsBody => 'Қазір және кейін қайсысы бос';
+  String get tourMarketContact => 'Сатушыға бірден жазыңыз';
+
+  @override
+  String get tourGroupMember => 'Қатысушыны басып, уақытын көріңіз';
+
+  @override
+  String get tourLampNote => 'Жылы жарық, жақсы жұмыс істейді';
+
+  @override
+  String get tourAgain => 'Қолданбамен танысу';
 
   @override
   String get tourScheduleBody => 'Өзіңізге ыңғайлы апта құрыңыз';
-
-  @override
-  String get tourSettingsBody => 'Өз түсіңізді таңдаңыз';
 
   @override
   String get tourGames => 'Үстел ойындары кеші';
@@ -3147,9 +3138,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get tourPrevious => 'Артқа';
-
-  @override
-  String get tourOriginalAccent => 'Бастапқы түс';
 
   @override
   String tourStep(int step, int total) {

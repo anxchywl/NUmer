@@ -5296,12 +5296,6 @@ abstract class AppLocalizations {
   /// **'Study along with your friends'**
   String get tourGroupsBody;
 
-  /// No description provided for @tourCampusBody.
-  ///
-  /// In en, this message translates to:
-  /// **'University life in one place'**
-  String get tourCampusBody;
-
   /// No description provided for @tourPianoBody.
   ///
   /// In en, this message translates to:
@@ -5362,30 +5356,6 @@ abstract class AppLocalizations {
   /// **'Amina'**
   String get tourAmina;
 
-  /// No description provided for @tourWeekTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Plans and study time'**
-  String get tourWeekTitle;
-
-  /// No description provided for @tourWeekBody.
-  ///
-  /// In en, this message translates to:
-  /// **'What’s next and how much is done'**
-  String get tourWeekBody;
-
-  /// No description provided for @tourStreakTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your streak'**
-  String get tourStreakTitle;
-
-  /// No description provided for @tourStreakBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Come every day and it grows'**
-  String get tourStreakBody;
-
   /// No description provided for @tourHabitDone.
   ///
   /// In en, this message translates to:
@@ -5407,26 +5377,38 @@ abstract class AppLocalizations {
   /// No description provided for @tourMarketBody.
   ///
   /// In en, this message translates to:
-  /// **'Save what you like'**
+  /// **'Buy from other students'**
   String get tourMarketBody;
 
-  /// No description provided for @tourRoomsBody.
+  /// No description provided for @tourMarketContact.
   ///
   /// In en, this message translates to:
-  /// **'What’s free now and later'**
-  String get tourRoomsBody;
+  /// **'Write to the seller right away'**
+  String get tourMarketContact;
+
+  /// No description provided for @tourGroupMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap anyone to see their study time'**
+  String get tourGroupMember;
+
+  /// No description provided for @tourLampNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm light, works well'**
+  String get tourLampNote;
+
+  /// No description provided for @tourAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'App tour'**
+  String get tourAgain;
 
   /// No description provided for @tourScheduleBody.
   ///
   /// In en, this message translates to:
   /// **'Put together a week that suits you'**
   String get tourScheduleBody;
-
-  /// No description provided for @tourSettingsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick your own colour'**
-  String get tourSettingsBody;
 
   /// No description provided for @tourGames.
   ///
@@ -5505,12 +5487,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get tourPrevious;
-
-  /// No description provided for @tourOriginalAccent.
-  ///
-  /// In en, this message translates to:
-  /// **'Original accent'**
-  String get tourOriginalAccent;
 
   /// No description provided for @tourStep.
   ///

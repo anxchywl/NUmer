@@ -14,6 +14,7 @@ import 'stage/sample_state.dart';
 import 'stage/tour_direction.dart';
 import 'stage/tour_stage.dart';
 import 'tour_guide.dart';
+import 'tour_pace.dart';
 import 'tour_stop.dart';
 
 class TourLayer extends StatefulWidget {
@@ -39,9 +40,10 @@ class TourLayer extends StatefulWidget {
 class _TourLayerState extends State<TourLayer>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   final _root = GlobalKey();
+  final _words = GlobalKey();
   final _stage = GlobalKey<TourStageState>();
   final _logo = LiquidMark();
-  final _delays = <Timer, Completer<void>>{};
+  final _pace = TourPace();
   late final _liquid = TourLiquid(this);
   late final _focus = TourFocus(
     _liquid,
@@ -56,6 +58,9 @@ class _TourLayerState extends State<TourLayer>
   bool _busy = true;
   bool _closing = false;
   bool _guide = false;
+  bool _isAbove = false;
+  bool _isSpeaking = true;
+  int _spoken = 0;
   bool _showStage = true;
   Timer? _automatic;
   Rect? _action;
@@ -79,7 +84,8 @@ class _TourLayerState extends State<TourLayer>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _liquid.reduced = MediaQuery.disableAnimationsOf(context);
-    _state.localize(AppLocalizations.of(context)!, widget.accent);
+    _pace.isShort = _liquid.reduced;
+    _state.localize(AppLocalizations.of(context)!);
   }
 
   bool _background = false;
@@ -99,18 +105,7 @@ class _TourLayerState extends State<TourLayer>
     }
   }
 
-  Future<void> _wait(int milliseconds) {
-    final completer = Completer<void>();
-    final duration = Duration(
-      milliseconds: _reduced ? (milliseconds * 0.4).round() : milliseconds,
-    );
-    final timer = Timer(duration, () {
-      _delays.removeWhere((_, value) => value == completer);
-      completer.complete();
-    });
-    _delays[timer] = completer;
-    return completer.future;
-  }
+  Future<void> _wait(int milliseconds) => _pace.wait(milliseconds);
 
   bool _current(int version) => mounted && !_closing && version == _version;
 
@@ -156,14 +151,17 @@ class _TourLayerState extends State<TourLayer>
     final version = ++_version;
     _automatic?.cancel();
     _busy = true;
-    if (old.isPushed || old.tab != next.tab || next.isPushed) {
+    setState(() => _isSpeaking = false);
+    if (old.tab != next.tab || next.isModule) {
       _focus.release();
       await stage.showBase(next.tab);
       if (!_current(version)) return;
     }
-    if (next.isPushed) {
-      final mark = next.isModule ? 'campus-${next.name}' : 'home-avatar';
-      final anchor = await stage.reveal(stage.mark(mark), scroll: true);
+    if (next.isModule) {
+      final anchor = await stage.reveal(
+        stage.mark('campus-${next.name}'),
+        scroll: true,
+      );
       if (!_current(version)) return;
       if (anchor != null) _focus.open(anchor, 25);
       await _wait(360);
@@ -173,15 +171,11 @@ class _TourLayerState extends State<TourLayer>
       if (!_current(version)) return;
     }
 
-    if (next == TourStop.streak) _state.showStreak(12);
-    if (next == TourStop.settings) await _state.setAccentColor(widget.accent);
-    if (!_current(version)) return;
-
     setState(() {
       _index = index;
-      _beat = 0;
+      _beat = _spoken = 0;
     });
-    await _wait(next.isPushed ? 420 : 300);
+    await _wait(next.isModule ? 420 : 300);
     if (!_current(version)) return;
     await _frame(version);
     _ready();
@@ -198,20 +192,38 @@ class _TourLayerState extends State<TourLayer>
     _action = cue.press ? target : null;
     _covers = cue.covers;
     final area = stage.viewport;
+    final said = _say(target);
     if (target != null) {
       final points = cue.press && !_reduced;
       _focus.open(target, cue.radius, shown: cue.target, points: points);
     } else if (area != null && _beat == 0) {
-      _focus.open(
-        Rect.fromLTRB(
-          area.left + 12,
-          area.top + 12,
-          area.right - 12,
-          area.bottom - 12,
-        ),
-        cue.radius,
-      );
+      _focus.open(area.deflate(12), cue.radius);
     }
+    await said;
+  }
+
+  // the words change once their place is known, and fade when it is another one
+  Future<void> _say(Rect? target) async {
+    final screen = _box?.size;
+    final height = _words.currentContext?.size?.height;
+    if (screen == null || height == null) return;
+    // the lower end is home, so each stop starts from there
+    final isAbove = wordsStandAbove(
+      target,
+      screen,
+      height,
+      isAbove: _isAbove && _beat > 0,
+    );
+    if (isAbove != _isAbove) {
+      setState(() => _guide = false);
+      await _wait(220);
+      if (!mounted || _closing) return;
+    }
+    setState(() {
+      _isAbove = isAbove;
+      _guide = _isSpeaking = true;
+      _spoken = _beat;
+    });
   }
 
   void _ready() {
@@ -231,7 +243,7 @@ class _TourLayerState extends State<TourLayer>
     final more = _beat + 1 < tourBeats(_stop);
     if (_background || (!more && !widget.autoplay)) return;
     _automatic = Timer(
-      Duration(milliseconds: _action != null ? 1000 : (more ? 1350 : 2450)),
+      Duration(milliseconds: _action != null ? 1400 : (more ? 1600 : 2450)),
       _advance,
     );
   }
@@ -257,7 +269,6 @@ class _TourLayerState extends State<TourLayer>
       if (!_current(version)) return;
     }
     stage?.tap(_action);
-    if (_stop == TourStop.streak) _state.showStreak(13);
     if (_covers && _reduced) {
       await _wait(90);
       if (!_current(version)) return;
@@ -300,11 +311,7 @@ class _TourLayerState extends State<TourLayer>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _automatic?.cancel();
-    for (final entry in _delays.entries) {
-      entry.key.cancel();
-      entry.value.complete();
-    }
-    _delays.clear();
+    _pace.dispose();
     _liquid.dispose();
     _state.dispose();
     super.dispose();
@@ -313,7 +320,7 @@ class _TourLayerState extends State<TourLayer>
   @override
   Widget build(BuildContext context) {
     final words = AppLocalizations.of(context)!;
-    final (title, body) = _stop.words(words, _beat, gpa: widget.hasGpa);
+    final (title, body) = _stop.words(words, _spoken, gpa: widget.hasGpa);
     final scheme = Theme.of(context).colorScheme;
     return PopScope(
       canPop: false,
@@ -341,7 +348,7 @@ class _TourLayerState extends State<TourLayer>
         },
         child: CustomMultiChildLayout(
           key: _root,
-          delegate: TourLayout(hasStage: _showStage),
+          delegate: TourLayout(hasStage: _showStage, isAbove: _isAbove),
           children: [
             if (_showStage)
               LayoutId(
@@ -356,18 +363,8 @@ class _TourLayerState extends State<TourLayer>
             LayoutId(
               id: TourLayoutPart.liquid,
               child: IgnorePointer(
-                child: ListenableBuilder(
-                  listenable: _state,
-                  builder: (context, _) => CustomPaint(
-                    painter: TourPainter(
-                      _liquid,
-                      NumerTheme.build(
-                        seed: _state.accentColor,
-                        brightness: scheme.brightness,
-                      ).colorScheme,
-                      _logo,
-                    ),
-                  ),
+                child: CustomPaint(
+                  painter: TourPainter(_liquid, scheme, _logo),
                 ),
               ),
             ),
@@ -389,10 +386,13 @@ class _TourLayerState extends State<TourLayer>
   }
 
   Widget _controls(String title, String body) => TourGuide(
+    key: _words,
     title: title,
     body: body,
     step: _index,
     count: _stops.length,
+    isAbove: _isAbove,
+    isSpeaking: _isSpeaking,
     onBack: _index == 0 ? null : () => _move(-1),
     onFinish: () => unawaited(_finish()),
     onNext: () => _move(1),

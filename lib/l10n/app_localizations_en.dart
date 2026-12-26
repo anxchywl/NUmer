@@ -3099,9 +3099,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourGroupsBody => 'Study along with your friends';
 
   @override
-  String get tourCampusBody => 'University life in one place';
-
-  @override
   String get tourPianoBody => 'Pick a free hour';
 
   @override
@@ -3132,18 +3129,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourAmina => 'Amina';
 
   @override
-  String get tourWeekTitle => 'Plans and study time';
-
-  @override
-  String get tourWeekBody => 'What’s next and how much is done';
-
-  @override
-  String get tourStreakTitle => 'Your streak';
-
-  @override
-  String get tourStreakBody => 'Come every day and it grows';
-
-  @override
   String get tourHabitDone => 'One done for today';
 
   @override
@@ -3153,16 +3138,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourEventsBody => 'Choose where to go';
 
   @override
-  String get tourMarketBody => 'Save what you like';
+  String get tourMarketBody => 'Buy from other students';
 
   @override
-  String get tourRoomsBody => 'What’s free now and later';
+  String get tourMarketContact => 'Write to the seller right away';
+
+  @override
+  String get tourGroupMember => 'Tap anyone to see their study time';
+
+  @override
+  String get tourLampNote => 'Warm light, works well';
+
+  @override
+  String get tourAgain => 'App tour';
 
   @override
   String get tourScheduleBody => 'Put together a week that suits you';
-
-  @override
-  String get tourSettingsBody => 'Pick your own colour';
 
   @override
   String get tourGames => 'Board game night';
@@ -3202,9 +3193,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourPrevious => 'Back';
-
-  @override
-  String get tourOriginalAccent => 'Original accent';
 
   @override
   String tourStep(int step, int total) {

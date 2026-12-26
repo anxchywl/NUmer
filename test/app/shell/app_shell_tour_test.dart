@@ -2,6 +2,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
+import 'package:numer_app/core/navigation/tour_replay.dart';
 import 'package:numer_app/core/notifications/notification_payload.dart';
 import 'package:numer_app/core/notifications/notification_permission.dart';
 import 'package:numer_app/core/notifications/notification_taps.dart';
@@ -129,5 +130,26 @@ void main() {
     await pump(tester);
     expect(find.byType(TourLayer), findsNothing);
     expect(find.text(_prompt), findsOneWidget);
+  });
+
+  testWidgets('the settings can play it again', (tester) async {
+    await pump(tester);
+    await tester.tap(find.text('Finish'));
+    await _wait(tester, 20);
+    await tester.tapAt(const Offset(20, 20));
+    await _wait(tester);
+    tester.widget<NumerTabBar>(find.byType(NumerTabBar)).onTap(1);
+    await _wait(tester);
+
+    TourReplay.instance.ask();
+    await _wait(tester);
+    expect(find.byType(TourLayer), findsOneWidget);
+    await tester.tap(find.text('Finish'));
+    await _wait(tester, 20);
+    expect(find.byType(TourLayer), findsNothing);
+    expect(
+      tester.widget<NumerTabBar>(find.byType(NumerTabBar)).currentIndex,
+      0,
+    );
   });
 }

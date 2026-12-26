@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/app/tour/stage/sample_state.dart';
 import 'package:provider/provider.dart';
 import 'package:numer_app/app/modules/module_registry.dart';
@@ -11,12 +10,10 @@ import 'package:numer_app/app/tour/tour_guide.dart';
 import 'package:numer_app/app/tour/tour_layer.dart';
 import 'package:numer_app/app/tour/tour_stop.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
-import 'package:numer_app/features/account/account.dart';
-import 'package:numer_app/features/campus/campus.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/home/home.dart';
-import 'package:numer_app/features/rooms/rooms.dart';
+import 'package:numer_app/features/muto/muto.dart';
 import 'package:numer_app/features/schedule/schedule.dart';
 import 'package:numer_app/features/study/study.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
@@ -31,18 +28,13 @@ final _finish = find.byKey(const ValueKey('tour-finish'));
 
 const _screens = [
   HomeScreen,
-  HomeScreen,
-  HomeScreen,
   HabitsScreen,
   StudyScreen,
   GroupsScreen,
-  CampusScreen,
   EventsFeature,
   MutoFeature,
   PianoRoomFeature,
-  RoomsScreen,
   ScheduleScreen,
-  SettingsScreen,
 ];
 
 Future<void> _frames(WidgetTester tester, [int count = 10]) async {
@@ -72,7 +64,6 @@ Future<void> _mount(
     await Future.wait([
       rootBundle.loadString('assets/schedule/classes.json'),
       rootBundle.loadString('assets/schedule/requirements.json'),
-      rootBundle.loadString('assets/rooms/schedule.json'),
     ]);
   });
   const accent = Color(0xFF725084);
@@ -103,8 +94,17 @@ Future<void> _mount(
   await _frames(tester);
 }
 
-int _step(WidgetTester tester) =>
-    tester.widget<TourGuide>(find.byType(TourGuide).hitTestable()).step;
+TourGuide _guide(WidgetTester tester) =>
+    tester.widget(find.byType(TourGuide).hitTestable());
+
+int _step(WidgetTester tester) => _guide(tester).step;
+
+Future<void> _until(WidgetTester tester, Finder finder) async {
+  for (var i = 0; i < 100 && finder.evaluate().isEmpty; i++) {
+    await _frames(tester, 1);
+  }
+  expect(finder, findsWidgets);
+}
 
 // a step waits for its screen to rest, so the time it takes is not fixed
 Future<void> _go(WidgetTester tester, Finder arrow, int step) async {
@@ -199,36 +199,35 @@ void main() {
     });
   }
 
-  testWidgets('autoplay skips Campus when the account has no visible modules', (
-    tester,
-  ) async {
-    addTearDown(tester.view.reset);
-    var finished = 0;
-    await _mount(
-      tester,
-      campus: false,
-      compact: true,
-      autoplay: true,
-      onFinished: () => finished++,
-    );
-    expect(
-      tester.widget<TourGuide>(find.byType(TourGuide).hitTestable()).count,
-      7,
-    );
-    await _ended(tester, () => finished > 0);
-    expect(finished, 1);
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox());
-  });
+  testWidgets(
+    'autoplay skips the modules when the account has no visible modules',
+    (tester) async {
+      addTearDown(tester.view.reset);
+      var finished = 0;
+      await _mount(
+        tester,
+        campus: false,
+        compact: true,
+        autoplay: true,
+        onFinished: () => finished++,
+      );
+      expect(
+        tester.widget<TourGuide>(find.byType(TourGuide).hitTestable()).count,
+        4,
+      );
+      await _ended(tester, () => finished > 0);
+      expect(finished, 1);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 
   testWidgets('the real habit ring fills through a scripted tap', (
     tester,
   ) async {
     addTearDown(tester.view.reset);
     await _mount(tester, compact: true);
-    for (var i = 0; i < 3; i++) {
-      await _go(tester, _next, i + 1);
-    }
+    await _go(tester, _next, 1);
     final stage = tester.element(find.byType(HabitsScreen));
     final habits = stage.read<HabitService>();
     bool done = false;
@@ -237,7 +236,7 @@ void main() {
     });
     await tester.pump();
     expect(done, isFalse);
-    await _frames(tester, 23);
+    await _frames(tester, 27);
     expect(done, isTrue);
     unawaited(subscription.cancel());
     await tester.pumpWidget(const SizedBox());
@@ -248,11 +247,11 @@ void main() {
     (tester) async {
       addTearDown(tester.view.reset);
       await _mount(tester, modules: [scheduleModule]);
-      for (var i = 0; i < 7; i++) {
+      for (var i = 0; i < 4; i++) {
         await _go(tester, _next, i + 1);
       }
       expect(
-        find.byKey(const ValueKey<Object>(('MATH 162', 'R', 0))),
+        find.byKey(const ValueKey<Object>((tourMath, 'R', 0))),
         findsOneWidget,
       );
       final choices = find.byWidgetPredicate((widget) {
@@ -263,17 +262,11 @@ void main() {
               _ => false,
             };
       });
-      Future<void> until(Finder finder) async {
-        for (var i = 0; i < 100 && finder.evaluate().isEmpty; i++) {
-          await _frames(tester, 1);
-        }
-        expect(finder, findsWidgets);
-      }
-
-      await until(choices);
-      await until(find.byTooltip('Build'));
+      await _until(tester, choices);
+      await _until(tester, find.byTooltip('Build'));
       expect(choices, findsNothing);
-      await until(
+      await _until(
+        tester,
         find.byWidgetPredicate(
           (widget) =>
               widget is NumerWordChoice &&
@@ -285,36 +278,72 @@ void main() {
     },
   );
 
-  testWidgets(
-    'settings changes the sample accent and restores the starting accent',
-    (tester) async {
-      addTearDown(tester.view.reset);
-      await _mount(tester, campus: false);
-      for (var i = 0; i < 6; i++) {
-        await _go(tester, _next, i + 1);
-      }
-      final state = tester
-          .element(find.byType(SettingsScreen))
-          .read<AppState>();
-      final accent = state.accentColor;
-      final changed = <Color>[];
-      void observe() => changed.add(state.accentColor);
-      state.addListener(observe);
-      for (var i = 0; i < 200 && !changed.contains(accent); i++) {
-        await _frames(tester, 1);
-      }
-      state.removeListener(observe);
-      expect(
-        changed,
-        containsAllInOrder([
-          const Color(0xFF10B981),
-          const Color(0xFFFF7F50),
-          accent,
-        ]),
-      );
-      await tester.pumpWidget(const SizedBox());
-    },
-  );
+  testWidgets('a press on a member opens their courses under raised words', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    await _mount(tester);
+    for (var i = 0; i < 3; i++) {
+      await _go(tester, _next, i + 1);
+    }
+    expect(_guide(tester).isAbove, isFalse);
+    await _until(tester, find.byType(UserSubjectsBottomSheet));
+    await _until(tester, find.text('Tap anyone to see their study time'));
+    await _frames(tester, 6);
+    expect(
+      find.descendant(
+        of: find.byType(UserSubjectsBottomSheet),
+        matching: find.text(tourMath),
+      ),
+      findsOneWidget,
+    );
+    expect(_guide(tester).isAbove, isTrue);
+    expect(
+      tester.getBottomLeft(find.byType(TourGuide)).dy - tourFade,
+      lessThan(tester.getTopLeft(find.byType(UserSubjectsBottomSheet)).dy),
+    );
+
+    await _go(tester, _back, 2);
+    await _frames(tester, 6);
+    expect(find.byType(UserSubjectsBottomSheet), findsNothing);
+    expect(_guide(tester).isAbove, isFalse);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a listing opens on the ways to write to its seller', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    await _mount(tester, modules: [mutoModule]);
+    for (var i = 0; i < 4; i++) {
+      await _go(tester, _next, i + 1);
+    }
+    await _until(tester, find.text('Write to the seller right away'));
+    await _frames(tester, 6);
+    expect(find.text('Telegram').hitTestable(), findsNothing);
+    expect(find.text('Telegram'), findsOneWidget);
+    expect(_guide(tester).isAbove, isTrue);
+    expect(
+      tester.getBottomLeft(find.text('Telegram')).dy,
+      greaterThan(780),
+      reason: 'the page keeps its real lower end',
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  test('the words leave their side only when they hide what is shown', () {
+    const screen = Size(400, 800);
+    bool above(Rect? target, {bool isAbove = false}) =>
+        wordsStandAbove(target, screen, 260, isAbove: isAbove);
+    expect(above(const Rect.fromLTWH(0, 100, 400, 300)), isFalse);
+    expect(above(const Rect.fromLTWH(0, 700, 400, 60)), isTrue);
+    expect(above(null, isAbove: true), isTrue);
+    expect(above(const Rect.fromLTWH(0, 300, 400, 200), isAbove: true), isTrue);
+    expect(above(const Rect.fromLTWH(0, 0, 400, 80), isAbove: true), isFalse);
+    // both sides hide a part of it
+    expect(above(const Rect.fromLTWH(0, 200, 400, 600)), isTrue);
+    expect(above(const Rect.fromLTWH(0, 20, 400, 600)), isFalse);
+  });
 
   testWidgets('the sample never writes device preferences', (tester) async {
     addTearDown(tester.view.reset);

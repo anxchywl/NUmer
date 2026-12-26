@@ -364,21 +364,25 @@ Grid (`lib/features/home/grid/`):
 - Moving, resizing and removing are also accessibility actions of each tile. With a keyboard the
   arrows move a tile and Enter opens its bar.
 
-First-run tour ([implementation](../lib/app/tour/)), once per new account:
+First-run tour ([implementation](../lib/app/tour/)), once per new account and again from
+Settings:
 
 - Use the real app screens, the real tab bar and the account’s accent. The tour brings its
   own sample data. The launch mark releases its dot, which opens into an uneven accent rim
   around the current target. The dimming is a scrim with a hard-edged cutout.
 - Keep the Calm pace. The rim stretches on takeoff, settles after opening and stops moving
-  after a brief idle period. Modules and Settings open and close as ordinary pages. The rim
+  after a brief idle period. Modules open and close as ordinary pages. The rim
   waits until a screen has come to rest, and moves with what it frames. Where the tour presses
   something, the drop is a plain, slightly uneven cursor in the accent that points at it and dips. At the end the drop returns to the centre mark,
   holds briefly and gives way to Home.
-- The screen fills the phone and sinks into the dark at its lower end. There stand the progress
-  dots, the title and one short line, centred, then the back arrow, Finish and the forward
-  arrow, without a panel, below the demonstrated content. The tab bar keeps its place under
-  them, dimmed; on a small phone or with large text the words cover it. Arrows and swipes move the tour; the example can be
-  advanced by tapping the highlighted area. Keep the copy below the demo at large text sizes.
+- The screen fills the phone exactly as in the app and is never pushed together to make room
+  for the words. They stand at its lower end, in the dark it sinks into: the progress dots, the
+  title and one short line, centred, then the back arrow, Finish and the forward arrow, without
+  a panel. The tab bar keeps its place under them, dimmed; on a small phone or with large text
+  the words cover it.
+- Where the words would hide what is shown they fade out and return at the upper end. They keep
+  their side within a stop while it is free, and each stop starts at the lower end.
+- Arrows and swipes move the tour; the example can be advanced by tapping the highlighted area.
 - With reduced motion, fade the highlight and the pushed screens. Screen readers hear the
   step and its copy together, followed by the three controls.
 
@@ -683,7 +687,6 @@ which address it takes. Theme and language stand in the top corners. The theme s
 phone's and switches between light and dark only, "System" is a choice of the settings.
 
 On profile setup the field one types in and "Done" stand right over the keyboard.
-
 
 ---
 

@@ -252,7 +252,8 @@ longer holds for; 1.0.3 ignores the field and judges every day by the current go
 
 ### First-run tour
 
-The shell owns the tour’s eligibility and records completion per account. TourLayer builds
+The shell owns the tour’s eligibility and records completion per account. Settings ask for it
+again through `TourReplay` (`lib/core/navigation/tour_replay.dart`). TourLayer builds
 the real screens in a private Navigator under sample providers. The stage mounts the current
 tab and uses a pushed route for its current module. Tab changes dispose the previous screen.
 TourMark gives the stage access to geometry for a few controls. Sample gestures hit test only

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:numer_app/core/config/about_links.dart';
+import 'package:numer_app/core/navigation/tour_replay.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'settings_panel.dart';
@@ -39,6 +40,11 @@ class MorePanel extends StatelessWidget {
           icon: Icons.ios_share_outlined,
           title: l10n.exportToCalendar,
           onTap: onExport,
+        ),
+        SettingsRow(
+          icon: Icons.play_circle_outline_rounded,
+          title: l10n.tourAgain,
+          onTap: TourReplay.instance.ask,
         ),
         SettingsRow(
           icon: Icons.email_outlined,

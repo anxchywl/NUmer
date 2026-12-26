@@ -26,12 +26,17 @@ Widget sampleMarket(AppLocalizations words, DateTime now) {
             'kind': price == 0 ? 'giveaway' : 'sale',
             'status': 'active',
             'title': name,
+            if (index == 0) 'description': words.tourLampNote,
             'condition': 'good',
             'category': category,
             if (price != 0) 'price': {'minor_units': price, 'currency': 'KZT'},
             'images': [
               {'id': 'sample-0${index + 1}', 'version': 'v1'},
             ],
+            'contact': {
+              'telegram_username': 'tour_student',
+              'whatsapp_phone': '+70000000000',
+            },
             'seller_id': 'tour-seller-$index',
             'seller_display_name': [
               words.tourAmina,

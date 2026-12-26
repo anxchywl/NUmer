@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:numer_app/app/app_state.dart';
-import 'package:numer_app/core/app_icon/app_icon.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/data/sync/sync_service.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
-import 'package:numer_app/core/navigation/tab_order.dart';
 import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
@@ -20,7 +18,7 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../tour_stop.dart';
+import 'sample_groups.dart';
 import 'sample_state.dart';
 
 class TourProviders extends StatelessWidget {
@@ -62,7 +60,10 @@ class TourProviders extends StatelessWidget {
           create: (_) => TourHabits(words, now),
           dispose: (_, habits) => (habits as TourHabits).dispose(),
         ),
-        Provider<GroupService>(create: (_) => TourGroups(words, now)),
+        Provider<GroupService>(
+          create: (_) => TourGroups(words, now, state.courses),
+        ),
+        Provider<PublicProfileSource>(create: (_) => TourProfiles(words)),
         ChangeNotifierProvider<AppConfigService>(
           create: (_) => _TourConfig(prefs, {
             if (hasGpa) gpaFlag,
@@ -78,25 +79,11 @@ class TourProviders extends StatelessWidget {
             upcoming: context.read<UpcomingStore>(),
           ),
         ),
-        ChangeNotifierProvider<AppIcon>(create: (_) => AppIcon(prefs)),
         ChangeNotifierProvider<AvatarMotion>(
           create: (_) => AvatarMotion(prefs),
         ),
-        ChangeNotifierProvider<TabOrder>(create: (_) => TabOrder(prefs)),
-        Provider<TabCatalog>.value(
-          value: TabCatalog((context) => tourTabs(context, modules.isNotEmpty)),
-        ),
       ],
-      child: Consumer<AppState>(
-        builder: (context, state, child) => Theme(
-          data: NumerTheme.build(
-            seed: state.accentColor,
-            brightness: Theme.of(context).brightness,
-          ).copyWith(platform: Theme.of(context).platform),
-          child: child!,
-        ),
-        child: NumerLocalSheets(child: child),
-      ),
+      child: NumerLocalSheets(child: child),
     );
   }
 }

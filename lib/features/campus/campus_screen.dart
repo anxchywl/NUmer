@@ -50,12 +50,9 @@ class _CampusScreenState extends State<CampusScreen> {
                   if (shown.isEmpty)
                     NumerEmptyState(message: l10n.campusNoMatch)
                   else
-                    TourMark(
-                      'campus-list',
-                      child: _panels(
-                        shown,
-                        hasSoon: !searchable || _search.text.isEmpty,
-                      ),
+                    _panels(
+                      shown,
+                      hasSoon: !searchable || _search.text.isEmpty,
                     ),
                 ],
               ),

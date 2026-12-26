@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -9,6 +11,8 @@ class TourGuide extends StatelessWidget {
     required this.body,
     required this.step,
     required this.count,
+    required this.isAbove,
+    required this.isSpeaking,
     required this.onBack,
     required this.onFinish,
     required this.onNext,
@@ -18,6 +22,10 @@ class TourGuide extends StatelessWidget {
   final String body;
   final int step;
   final int count;
+
+  // the words stand at the upper end while they would hide what is shown
+  final bool isAbove;
+  final bool isSpeaking;
   final VoidCallback? onBack;
   final VoidCallback onFinish;
   final VoidCallback onNext;
@@ -30,28 +38,39 @@ class TourGuide extends StatelessWidget {
     final color = dark ? scheme.onSurface : scheme.onInverseSurface;
     // a small phone has no height to spare for the tab bar below the words
     final showsBar =
+        !isAbove &&
         MediaQuery.sizeOf(context).height >= 700 &&
         MediaQuery.textScalerOf(context).scale(1) <= 1.3;
     return DecoratedBox(
       decoration: BoxDecoration(gradient: _shade(scheme, showsBar)),
       child: SafeArea(
-        top: false,
+        top: isAbove,
+        bottom: !isAbove,
         minimum: EdgeInsets.only(
-          bottom: showsBar ? NumerTabBar.topOf(context) : NumerSpace.sm,
+          top: isAbove ? NumerSpace.sm : 0,
+          bottom: isAbove
+              ? 0
+              : showsBar
+              ? NumerTabBar.topOf(context)
+              : NumerSpace.sm,
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             NumerSpace.sm,
-            _fade,
+            isAbove ? 0 : tourFade,
             NumerSpace.sm,
-            0,
+            isAbove ? tourFade : 0,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             spacing: NumerSpace.sm,
             children: [
               _dots(context, color),
-              _text(context, words, color),
+              AnimatedOpacity(
+                opacity: isSpeaking ? 1 : 0,
+                duration: NumerMotion.of(context, NumerMotion.base),
+                child: _text(context, words, color),
+              ),
               _controls(words, color),
             ],
           ),
@@ -64,8 +83,8 @@ class TourGuide extends StatelessWidget {
   Gradient _shade(ColorScheme scheme, bool showsBar) {
     final shade = tourShade(scheme);
     return LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
+      begin: isAbove ? Alignment.bottomCenter : Alignment.topCenter,
+      end: isAbove ? Alignment.topCenter : Alignment.bottomCenter,
       stops: const [0, 0.18, 0.66, 0.78, 1],
       colors: [
         shade.withValues(alpha: 0),
@@ -162,34 +181,34 @@ class TourGuide extends StatelessWidget {
   );
 }
 
-const _fade = 40.0;
+const tourFade = 40.0;
 
 Color tourShade(ColorScheme scheme) => scheme.brightness == Brightness.dark
     ? scheme.surface
     : scheme.inverseSurface;
 
-// the screen fills the phone but keeps what it shows above the words
-class TourStageConstraints extends BoxConstraints {
-  TourStageConstraints(super.size, this.covered) : super.tight();
-
-  final double covered;
-
-  @override
-  bool operator ==(Object other) =>
-      super == other &&
-      other is TourStageConstraints &&
-      other.covered == covered;
-
-  @override
-  int get hashCode => Object.hash(super.hashCode, covered);
+// keeps the side it has while that hides nothing, else takes the freer one
+bool wordsStandAbove(
+  Rect? target,
+  Size screen,
+  double height, {
+  required bool isAbove,
+}) {
+  if (target == null) return isAbove;
+  final solid = height - tourFade / 2;
+  final above = math.max(0.0, solid - target.top);
+  final below = math.max(0.0, target.bottom - (screen.height - solid));
+  if ((isAbove ? above : below) == 0) return isAbove;
+  return above < below;
 }
 
 enum TourLayoutPart { stage, liquid, guide }
 
 class TourLayout extends MultiChildLayoutDelegate {
-  TourLayout({required this.hasStage});
+  TourLayout({required this.hasStage, required this.isAbove});
 
   final bool hasStage;
+  final bool isAbove;
 
   @override
   void performLayout(Size size) {
@@ -201,17 +220,17 @@ class TourLayout extends MultiChildLayoutDelegate {
         maxHeight: size.height,
       ),
     );
-    positionChild(TourLayoutPart.guide, Offset(0, size.height - guide.height));
+    positionChild(
+      TourLayoutPart.guide,
+      Offset(0, isAbove ? 0 : size.height - guide.height),
+    );
     if (hasStage) {
-      layoutChild(
-        TourLayoutPart.stage,
-        TourStageConstraints(size, guide.height - NumerSpace.sm),
-      );
+      layoutChild(TourLayoutPart.stage, BoxConstraints.tight(size));
     }
     layoutChild(TourLayoutPart.liquid, BoxConstraints.tight(size));
   }
 
   @override
   bool shouldRelayout(TourLayout oldDelegate) =>
-      hasStage != oldDelegate.hasStage;
+      hasStage != oldDelegate.hasStage || isAbove != oldDelegate.isAbove;
 }

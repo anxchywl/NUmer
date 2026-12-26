@@ -3149,9 +3149,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tourGroupsBody => 'Учитесь вместе с друзьями';
 
   @override
-  String get tourCampusBody => 'Жизнь университета в одном месте';
-
-  @override
   String get tourPianoBody => 'Выберите свободный час';
 
   @override
@@ -3182,18 +3179,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tourAmina => 'Амина';
 
   @override
-  String get tourWeekTitle => 'Планы и время учёбы';
-
-  @override
-  String get tourWeekBody => 'Что впереди и сколько сделано';
-
-  @override
-  String get tourStreakTitle => 'Серия дней';
-
-  @override
-  String get tourStreakBody => 'Заходите каждый день, и она растёт';
-
-  @override
   String get tourHabitDone => 'На сегодня одна готова';
 
   @override
@@ -3203,16 +3188,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tourEventsBody => 'Выберите, куда пойти';
 
   @override
-  String get tourMarketBody => 'Сохраняйте то, что понравилось';
+  String get tourMarketBody => 'Покупайте у других студентов';
 
   @override
-  String get tourRoomsBody => 'Где свободно сейчас и позже';
+  String get tourMarketContact => 'Напишите продавцу сразу';
+
+  @override
+  String get tourGroupMember => 'Нажмите на участника и увидите его время';
+
+  @override
+  String get tourLampNote => 'Тёплый свет, работает хорошо';
+
+  @override
+  String get tourAgain => 'Знакомство с приложением';
 
   @override
   String get tourScheduleBody => 'Соберите удобную неделю';
-
-  @override
-  String get tourSettingsBody => 'Выберите свой цвет';
 
   @override
   String get tourGames => 'Вечер настольных игр';
@@ -3252,9 +3243,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tourPrevious => 'Назад';
-
-  @override
-  String get tourOriginalAccent => 'Исходный цвет';
 
   @override
   String tourStep(int step, int total) {

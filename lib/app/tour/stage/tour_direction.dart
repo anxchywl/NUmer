@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:piano_room_feature/piano_room_feature.dart';
@@ -27,8 +28,20 @@ class TourCue {
 
 TourCue tourCue(TourStageState stage, TourStop stop, int beat) {
   final words = AppLocalizations.of(stage.context)!;
-  BuildContext? find(bool Function(Widget) matches, {bool visible = false}) {
-    final bounds = stage.viewport;
+  BuildContext? find(
+    bool Function(Widget) matches, {
+    bool visible = false,
+    double below = 0,
+  }) {
+    final whole = stage.viewport;
+    final bounds = whole == null
+        ? null
+        : Rect.fromLTRB(
+            whole.left,
+            whole.top + whole.height * below,
+            whole.right,
+            whole.bottom,
+          );
     final shown = stage
         .find(matches)
         .where(
@@ -44,10 +57,9 @@ TourCue tourCue(TourStageState stage, TourStop stop, int beat) {
 
   BuildContext? text(String value) =>
       find((widget) => widget is Text && widget.data == value);
-  // the whole row around a word, as wide as most of the screen
-  BuildContext? row(String value) {
-    final word = text(value);
-    final wide = (stage.viewport?.width ?? 0) * 0.7;
+  // the whole row around something, as wide as most of the screen
+  BuildContext? row(BuildContext? word, {double part = 0.7}) {
+    final wide = (stage.viewport?.width ?? 0) * part;
     BuildContext? found;
     word?.visitAncestorElements((element) {
       if ((stage.bounds(element)?.width ?? 0) < wide) return true;
@@ -61,32 +73,20 @@ TourCue tourCue(TourStageState stage, TourStop stop, int beat) {
     (widget) =>
         widget.key is ValueKey && (widget.key as ValueKey).value == value,
   );
-  BuildContext? icon(IconData data) =>
-      find((widget) => widget is Icon && widget.icon == data, visible: true);
+  BuildContext? button(String named) => find(
+    (widget) =>
+        widget is NumerPressable &&
+        (widget.semanticLabel?.contains(named) ?? false),
+  );
   BuildContext? tip(String value) => find(
     (widget) =>
         widget is NumerIconAction && widget.tooltip == value ||
         widget is NumerSheetBarAction && widget.tooltip == value ||
         widget is Tooltip && widget.message == value,
   );
-  BuildContext? swatch(String label) => find(
-    (widget) => widget is NumerPressable && widget.semanticLabel == label,
-  );
-
   return switch (stop) {
     TourStop.rings => TourCue(
       stage.mark(beat == 0 ? 'home-habits' : 'home-today'),
-    ),
-    TourStop.week => TourCue(
-      // plans have no tile without events and the piano room
-      (beat == 0 ? stage.mark('home-upcoming') : null) ??
-          stage.mark('home-week'),
-      scroll: true,
-    ),
-    TourStop.streak => TourCue(
-      stage.mark('home-avatar'),
-      scroll: true,
-      radius: 28,
     ),
     TourStop.habits => TourCue(
       stage.mark('habit-$tourHabitId'),
@@ -96,20 +96,29 @@ TourCue tourCue(TourStageState stage, TourStop stop, int beat) {
     ),
     TourStop.study => TourCue(
       // the figure is not there while the grades are switched off
-      (beat == 0 ? stage.mark('study-gpa') : null) ?? row('MATH 162'),
+      (beat == 0 ? stage.mark('study-gpa') : null) ?? row(text(tourMath)),
     ),
-    TourStop.groups => TourCue(stage.mark('groups-leaderboard')),
-    TourStop.campus => TourCue(stage.mark('campus-list')),
+    TourStop.groups => TourCue(
+      beat == 0
+          ? button(words.tourDaniyar)
+          : find((widget) => widget is UserSubjectsBottomSheet),
+      press: beat == 0,
+      covers: beat == 0,
+    ),
     TourStop.events => TourCue(
       beat == 0
-          ? row(words.tourGames)
+          ? row(text(words.tourGames))
           : find((widget) => widget is NumerSheetFrame),
       press: beat == 0,
       covers: beat == 0,
     ),
+    // the ways to write are only shown, a press would open another app
     TourStop.muto => TourCue(
-      icon(beat == 0 ? Icons.favorite_outline_rounded : Icons.favorite_rounded),
+      beat == 0
+          ? button(words.tourLamp)
+          : row(find((widget) => widget is FilledButton), part: 0.85),
       press: beat == 0,
+      covers: beat == 0,
     ),
     TourStop.clavis => TourCue(
       switch (beat) {
@@ -124,6 +133,8 @@ TourCue tourCue(TourStageState stage, TourStop stop, int beat) {
                   ) ==
                   true,
           visible: true,
+          // low enough to stay in sight once the words have moved up
+          below: 0.35,
         ),
         1 => find(
           (widget) => widget is FilledButton && widget.onPressed != null,
@@ -143,13 +154,9 @@ TourCue tourCue(TourStageState stage, TourStop stop, int beat) {
       press: beat < 2,
       radius: 16,
     ),
-    TourStop.rooms => TourCue(
-      beat == 0 ? tip(words.roomsShowDay) : stage.mark('rooms-content'),
-      press: beat == 0,
-    ),
     TourStop.schedule => TourCue(switch (beat) {
       0 => tip(words.buildTitle),
-      1 => key(('MATH 162', 'R', 0)),
+      1 => key((tourMath, 'R', 0)),
       2 => stage.find((widget) {
         final value = widget.key;
         return value is ValueKey &&
@@ -158,39 +165,18 @@ TourCue tourCue(TourStageState stage, TourStop stop, int beat) {
               _ => false,
             };
       }).firstOrNull,
-      3 => key(('MATH 162', 'R', 0)),
+      3 => key((tourMath, 'R', 0)),
       4 => tip(words.save),
       5 => find(
         (widget) => widget is NumerWordChoice && widget.label.endsWith('(2)'),
       ),
       _ => key('grid'),
     }, press: beat < 6),
-    TourStop.settings => TourCue(
-      switch (beat) {
-        0 => stage.mark('settings-look'),
-        1 => swatch(words.emeraldPreset),
-        2 => swatch(words.coralPreset),
-        3 => swatch(words.tourOriginalAccent),
-        _ => stage.mark('settings-palette'),
-      },
-      press: beat < 4,
-      scroll: beat > 0 && beat < 4,
-      covers: beat == 0,
-    ),
   };
 }
 
 int tourBeats(TourStop stop) => switch (stop) {
-  TourStop.rings ||
-  TourStop.week ||
-  TourStop.streak ||
-  TourStop.study ||
-  TourStop.habits ||
-  TourStop.events ||
-  TourStop.muto ||
-  TourStop.rooms => 2,
   TourStop.clavis => 3,
-  TourStop.settings => 5,
   TourStop.schedule => 7,
-  _ => 1,
+  _ => 2,
 };

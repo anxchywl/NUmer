@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/tour_mark.dart';
 
 import '../data/sign_out.dart';
 import '../widgets/settings/look_steps.dart';
@@ -29,9 +28,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _isLeaving = false;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_info == null && TourMarkScope.maybeOf(context) == null) _loadInfo();
+  void initState() {
+    super.initState();
+    _loadInfo();
   }
 
   Future<void> _loadInfo() async {
@@ -107,12 +106,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     void open(SettingsStep step) =>
         showSettingsSheet(context, step: step, uid: uid);
     return [
-      TourMark(
-        'settings-identity',
-        child: SettingsIdentity(
-          // what is not here yet would be saved as empty
-          onTap: isReady ? () => open(SettingsStep.profile) : null,
-        ),
+      SettingsIdentity(
+        // what is not here yet would be saved as empty
+        onTap: isReady ? () => open(SettingsStep.profile) : null,
       ),
       const SizedBox(height: NumerSpace.xl),
       LookPanel(uid: uid, onOpen: open),

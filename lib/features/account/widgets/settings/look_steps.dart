@@ -9,7 +9,6 @@ import 'package:numer_app/core/app_icon/app_icon.dart';
 import 'package:numer_app/core/navigation/tab_order.dart';
 import 'package:numer_app/features/muto/muto.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
-import 'package:numer_app/shared/widgets/tour_mark.dart';
 
 import '../../data/avatar_motion.dart';
 import '../accent_color_picker.dart';
@@ -55,14 +54,11 @@ class LookPanel extends StatelessWidget {
     ];
     return SettingsPanel(
       children: [
-        TourMark(
-          'settings-look',
-          child: SettingsRow(
-            icon: Icons.dark_mode_outlined,
-            title: l10n.appearance,
-            value: _labelOf(_themes(l10n), state.themeMode),
-            onTap: () => onOpen(SettingsStep.look),
-          ),
+        SettingsRow(
+          icon: Icons.dark_mode_outlined,
+          title: l10n.appearance,
+          value: _labelOf(_themes(l10n), state.themeMode),
+          onTap: () => onOpen(SettingsStep.look),
         ),
         SettingsRow(
           icon: Icons.space_dashboard_outlined,
@@ -170,12 +166,7 @@ class _LookStepState extends State<LookStep> {
           onSelect: (index) => state.setThemeMode(themes[index].$1),
         ),
         const SizedBox(height: NumerSpace.md),
-        TourMark(
-          'settings-palette',
-          child: AccentColorPicker(
-            onMix: () => setState(() => _isMixing = true),
-          ),
-        ),
+        AccentColorPicker(onMix: () => setState(() => _isMixing = true)),
         const SizedBox(height: NumerSpace.sm),
         NumerSwitchRow(
           title: l10n.iconInAccent,

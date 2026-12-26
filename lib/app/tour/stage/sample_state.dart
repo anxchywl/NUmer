@@ -10,17 +10,14 @@ import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
-import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 const tourUid = 'tour-student';
-
-// the place of the student among the people of the group
-const _self = 2;
+const tourMath = 'MATH 161';
 
 // a new cast each time the app starts, the student has one face everywhere
-final _monsters = List.generate(4, (_) => generateAvatarIndex());
+final tourMonsters = List.generate(4, (_) => generateAvatarIndex());
 const tourHabitId = 'tour-reading';
 
 mixin _SampleOnly {
@@ -32,46 +29,28 @@ class TourState extends ChangeNotifier with _SampleOnly implements AppState {
   TourState(this.accentColor);
 
   @override
-  Color accentColor;
+  final Color accentColor;
 
-  @override
-  Future<void> setAccentColor(Color color) async {
-    if (accentColor == color) return;
-    accentColor = color;
-    notifyListeners();
-  }
-
-  void localize(AppLocalizations words, Color original) {
-    profileName = words.tourStudent;
-    userColorPresets = [
-      (name: words.tourOriginalAccent, colorValue: original.toARGB32()),
-    ];
-  }
+  void localize(AppLocalizations words) => profileName = words.tourStudent;
 
   @override
   String? profileName;
   @override
-  int? get profileAvatarIndex => _monsters[_self];
+  int? get profileAvatarIndex => tourMonsters[2];
   @override
   int? get profileAvatarColorValue => null;
   @override
   Uint8List? get profileAvatarImage => null;
   @override
-  int streakCount = 12;
-
-  void showStreak(int count) {
-    if (streakCount == count) return;
-    streakCount = count;
-    notifyListeners();
-  }
+  int get streakCount => 12;
 
   @override
   final courses = [
     for (final (index, code) in [
-      'MATH 162',
+      tourMath,
       'PHYS 161',
-      'CSCI 151',
       'HST 100',
+      'CSCI 151',
     ].indexed)
       Course(
         id: code,
@@ -106,8 +85,6 @@ class TourState extends ChangeNotifier with _SampleOnly implements AppState {
   Map<String, bool> get stopwatchRunning => const {};
   @override
   Map<String, bool> get pomodoroRunning => const {};
-  @override
-  List<({String name, int colorValue})> userColorPresets = const [];
   @override
   void refreshDay() {}
   @override
@@ -280,74 +257,4 @@ class TourHabits with _SampleOnly implements HabitService {
   }
 
   void dispose() => unawaited(_changes.close());
-}
-
-class TourGroups with _SampleOnly implements GroupService {
-  TourGroups(this.words, this.now);
-
-  final AppLocalizations words;
-  final DateTime now;
-  static const _groupId = 'tour-group';
-
-  @override
-  Stream<List<GroupMembership>?> watchKnownMemberships(String userId) =>
-      Stream.value([
-        GroupMembership(
-          groupId: _groupId,
-          role: GroupRole.member,
-          joinedAt: now.subtract(const Duration(days: 12)),
-        ),
-      ]);
-
-  @override
-  Stream<Group?> watchGroup(String groupId) => Stream.value(
-    Group(
-      id: _groupId,
-      name: words.tourSquad,
-      description: '',
-      visibility: GroupVisibility.private,
-      createdBy: 'tour-friend-0',
-      createdAt: now.subtract(const Duration(days: 25)),
-      updatedAt: now,
-      memberCount: 4,
-      rules: const GroupRules(nudges: false),
-    ),
-  );
-
-  @override
-  Stream<GroupStatistics> watchGroupStatistics(
-    String groupId,
-    StatisticsPeriod period,
-  ) => Stream.value(
-    GroupStatistics(
-      groupId: groupId,
-      periodStart: now.subtract(const Duration(days: 7)),
-      periodEnd: now,
-      members: [
-        for (final (index, name) in [
-          words.tourDaniyar,
-          words.tourMadi,
-          words.tourStudent,
-          words.tourAmina,
-        ].indexed)
-          MemberStudyData(
-            userId: index == _self ? tourUid : 'tour-friend-$index',
-            name: name,
-            avatarIndex: _monsters[index],
-            avatarColorValue: 0,
-            studyTimeSeconds: [11040, 9120, 8400, 6600][index],
-            todayStudyTimeSeconds: [6600, 5100, 4200, 2700][index],
-            monthStudyTimeSeconds: [33000, 27000, 23500, 18500][index],
-            isLeader: index == 0,
-            isCurrentUser: index == _self,
-            dailyBreakdown: const [],
-            allowsNudges: false,
-          ),
-      ],
-    ),
-  );
-
-  @override
-  Stream<DateTime?> watchNudgeCooldown({required String targetUserId}) =>
-      const Stream.empty();
 }
