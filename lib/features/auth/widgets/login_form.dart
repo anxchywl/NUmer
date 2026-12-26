@@ -47,7 +47,7 @@ class _LoginFormState extends State<LoginForm> {
             : AutovalidateMode.disabled,
         child: Column(
           mainAxisAlignment: widget.focus.hidesChrome
-              ? MainAxisAlignment.center
+              ? MainAxisAlignment.end
               : MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -155,14 +155,23 @@ class _LoginFormState extends State<LoginForm> {
           ),
         ),
         const SizedBox(height: NumerSpace.xs),
-        TextButton(
-          style: TextButton.styleFrom(foregroundColor: accent),
-          onPressed: widget.isBusy ? null : widget.onCreateAccount,
-          child: Text(l10n.createAccount),
-        ),
-        TextButton(
-          onPressed: widget.isBusy ? null : _openResetPasswordSheet,
-          child: Text(l10n.forgotPassword),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
+              child: TextButton(
+                onPressed: widget.isBusy ? null : _openResetPasswordSheet,
+                child: Text(l10n.forgotPassword),
+              ),
+            ),
+            Flexible(
+              child: TextButton(
+                style: TextButton.styleFrom(foregroundColor: accent),
+                onPressed: widget.isBusy ? null : widget.onCreateAccount,
+                child: Text(l10n.createAccount, textAlign: TextAlign.end),
+              ),
+            ),
+          ],
         ),
       ],
     );

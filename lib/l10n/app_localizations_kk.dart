@@ -939,9 +939,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get register => 'Тіркелу';
 
   @override
-  String get loginSubtitle => 'Сізді сағындық';
-
-  @override
   String get registerSubtitle => '<3';
 
   @override

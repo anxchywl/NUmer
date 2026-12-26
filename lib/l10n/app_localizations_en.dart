@@ -937,9 +937,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get register => 'Register';
 
   @override
-  String get loginSubtitle => 'We missed you pal';
-
-  @override
   String get registerSubtitle => '<3';
 
   @override

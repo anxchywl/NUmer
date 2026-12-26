@@ -78,7 +78,11 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               NumerSpace.lg,
               MediaQuery.paddingOf(context).bottom + NumerSpace.xl,
             ),
-            child: Center(
+            child: Align(
+              // what is typed stands right over the keyboard
+              alignment: _focus.hidesChrome
+                  ? Alignment.bottomCenter
+                  : Alignment.center,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
                 child: _form(l10n),

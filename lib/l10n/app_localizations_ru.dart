@@ -942,9 +942,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get register => 'Регистрация';
 
   @override
-  String get loginSubtitle => 'Мы скучали';
-
-  @override
   String get registerSubtitle => '<3';
 
   @override

@@ -100,6 +100,8 @@ class _AuthScreenState extends State<AuthScreen> {
   // the page fills the screen and scrolls once large text or the keyboard need more
   Widget _scrolled(Widget form) => LayoutBuilder(
     builder: (context, constraints) => SingleChildScrollView(
+      // what is typed stands right over the keyboard
+      reverse: _focus.hidesChrome,
       padding: const EdgeInsets.all(NumerSpace.xl),
       child: Center(
         child: ConstrainedBox(

@@ -1840,12 +1840,6 @@ abstract class AppLocalizations {
   /// **'Register'**
   String get register;
 
-  /// No description provided for @loginSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'We missed you pal'**
-  String get loginSubtitle;
-
   /// No description provided for @registerSubtitle.
   ///
   /// In en, this message translates to:

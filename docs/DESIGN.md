@@ -678,8 +678,11 @@ One scrolling page under the tab header, with add and the calendar as actions.
 
 Pages on `surface` without a card, side padding 24, fields without a border.
 
-- Sign in: the app icon (84), "NUmer" and a greeting, then email, password, "Sign in", "Create
-  account" in `primary` and "Forgot password?". Theme and language stand in the top corners.
+- Sign in: the app icon (84) and "NUmer", then email, password, "Sign in" and under it
+  "Forgot password?" on the left and "Create account" in `primary` on the right. Theme and language
+  stand in the top corners. The theme starts as the phone's and switches between light and dark
+  only, "System" is a choice of the settings.
+- While one types, the field and "Done" stand right over the keyboard, on profile setup too.
 - Register asks one question a page: name, email, password. A back arrow, the question in
   `screenTitle` over its field, "Next" or "Create account" at the bottom. The keyboard's next goes on
   to the following question. Back returns a page and keeps every answer.

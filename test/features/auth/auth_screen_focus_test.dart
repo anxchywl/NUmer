@@ -48,7 +48,13 @@ void main() {
 
     expect(find.byType(TextField), findsOneWidget);
     expect(find.text('NUmer'), findsNothing);
-    expectAboveKeyboard(tester, find.widgetWithText(FilledButton, 'Done'));
+    final done = find.widgetWithText(FilledButton, 'Done');
+    expectAboveKeyboard(tester, done);
+    final view = tester.view;
+    final keyboard =
+        (view.physicalSize.height - view.viewInsets.bottom) /
+        view.devicePixelRatio;
+    expect(keyboard - tester.getBottomLeft(done).dy, lessThan(40));
     // a password manager fills both at once
     expect(_anyField(), findsNWidgets(2));
 

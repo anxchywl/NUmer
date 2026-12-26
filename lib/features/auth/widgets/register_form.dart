@@ -48,7 +48,7 @@ class _RegisterFormState extends State<RegisterForm> {
     return AutofillGroup(
       child: Column(
         mainAxisAlignment: isTyping
-            ? MainAxisAlignment.center
+            ? MainAxisAlignment.end
             : MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
