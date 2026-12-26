@@ -100,7 +100,7 @@ One pass on both phones; anything that fails stops the release.
 
 | Check | Source |
 |---|---|
-| Sign up with a code, wrong code five times, reset password | C-4 |
+| Sign in with Google: a new NU account, one that had a password, one outside NU is refused | A-1a |
 | Two-device sync | B-7 |
 | Tabs, Settings behind the avatar, About, every confirm sheet and focus-mode sheet | B-2, E-1, E-4 |
 | Notification taps: foreground, background, cold start, for a timer and a nudge | P5-01a |
@@ -396,7 +396,8 @@ release.
    git push origin v2.0.0
    ```
 
-5. Switch to the production native files:
+5. Google sign-in is on in production ([A-1a](USER_ACTIONS.md)) and its new native files are
+   saved. Switch to them:
 
    ```bash
    ./scripts/use_firebase_env.sh production

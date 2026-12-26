@@ -34,6 +34,22 @@ reporting. Sign-in stays email and password with 6-digit codes for verification 
 O-2 (Resend, with the sender in `functions/.env.example`), O-6 (keep the glyphs) and O-8 (the
 reference device in `docs/PERFORMANCE.md`). Still open: O-3.
 
+**Changed (2026-12-29):** sign-in is one Google button with an @nu.edu.kz account. The email
+form, the codes and the password reset are gone from the app; their functions stay for 1.0.3.
+
+### A-1a Switch on Google sign-in
+**Waits:** every sign-in of 2.0.0. Do it in `lendings-killer` first, in `numer-60744` before
+[section 4 of the release](RELEASE.md#4-release-200).
+1. Firebase console, Authentication, Sign-in method: add Google and choose a support email.
+   Leave Email/Password on for 1.0.3.
+2. Project settings, the Android app: the SHA-1 and SHA-256 of the key that signs the build
+   must be there. For the store build that is the Play App Signing key.
+3. Download `google-services.json` and `GoogleService-Info.plist` again, save them as the
+   `*.staging.*` or `*.production.*` copies and run `./scripts/use_firebase_env.sh` with the name.
+4. On a phone sign in with a real NU account, then with one that had a password in NUmer
+   before: it must keep its courses. NU may block apps it does not know; then ask NU IT.
+5. Create or ask for an NU Google account without a second step for App Review.
+
 ### A-2 See the real Firebase numbers
 **Why:** the cost model rests on an assumed usage pattern. **Waits:** nothing blocks, but it
 tells you whether P0-08 worked.
