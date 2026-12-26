@@ -65,6 +65,7 @@ const thingKinds = [
         '<path d="M-26 6Q0-12 26 6z" fill="{1}" stroke="{1}" stroke-width="4" stroke-linejoin="round"/><circle cx="0" cy="-9" r="7" fill="{3}"/>',
   ),
   MonsterKind(
+    hasCrest: true,
     top: 46,
     faceY: 88,
     peak: 30,
@@ -74,7 +75,8 @@ const thingKinds = [
     hasFixedPeak: true,
     isPlain: true,
     back:
-        '<path d="M82 52C80 26 120 26 118 52" fill="none" stroke="{3}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 80Q34 100 40 150L52 150z" fill="{1}" stroke="{1}" stroke-width="4" stroke-linejoin="round"/>',
+        '$_strap<path d="M82 52C80 26 120 26 118 52" fill="none" stroke="{3}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>',
+    backUnderHat: _strap,
     front:
         '<path d="M58 66Q100 50 142 66" fill="none" stroke="{8}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="62" y="156" width="76" height="60" rx="12" fill="{1}"/><path d="M70 168H130" fill="none" stroke="{6}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M124 168v10" fill="none" stroke="{6}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
   ),
@@ -88,13 +90,15 @@ const thingKinds = [
     hasFixedPeak: true,
     head: MonsterHead.bare,
     isPlain: true,
-    tones: '4D566B 353C4D 9AA5BC 161A24',
+    tones: '7E879B 4D566B 9AA5BC 161A24',
     front:
-        '<rect x="40" y="40" width="120" height="16" rx="0" fill="#E8A33A"/><rect x="60" y="152" width="80" height="30" rx="5" fill="#232835"/><rect x="64" y="156" width="13" height="22" rx="2" fill="#F2545B"/><text x="108" y="173" font-size="15" fill="#F6F1E4">1%</text>',
+        '<rect x="40" y="40" width="120" height="16" rx="0" fill="#E8A33A"/><rect x="60" y="152" width="80" height="30" rx="5" fill="#232835"/><rect x="64" y="156" width="13" height="22" rx="2" fill="#F2545B"/>',
+    chestPrint: '<text x="108" y="173" font-size="15" fill="#F6F1E4">1%</text>',
     crown:
         '<rect x="-14" y="-12" width="28" height="16" rx="3" fill="#C9D2DE"/>',
   ),
   MonsterKind(
+    brimLimit: 50,
     top: 34,
     faceY: 96,
     peak: 28,
@@ -105,12 +109,12 @@ const thingKinds = [
     isPlain: true,
     tones: '5E6B8C 434D68 AEB9D4 1B2030',
     front:
-        '<rect x="58" y="42" width="84" height="24" rx="4" fill="#C4DDB6"/><text x="108" y="60" font-size="16" fill="#2F4A2A">2+2=5</text><rect x="62" y="150" width="14" height="11" rx="3" fill="#E9E5DA"/><rect x="82" y="150" width="14" height="11" rx="3" fill="#E9E5DA"/><rect x="102" y="150" width="14" height="11" rx="3" fill="#E9E5DA"/><rect x="122" y="150" width="14" height="11" rx="3" fill="#E8A33A"/><rect x="62" y="166" width="14" height="11" rx="3" fill="#E9E5DA"/><rect x="82" y="166" width="14" height="11" rx="3" fill="#E9E5DA"/><rect x="102" y="166" width="14" height="11" rx="3" fill="#E9E5DA"/><rect x="122" y="166" width="14" height="11" rx="3" fill="#E8A33A"/><rect x="62" y="182" width="14" height="11" rx="3" fill="#E9E5DA"/><rect x="82" y="182" width="14" height="11" rx="3" fill="#E9E5DA"/><rect x="102" y="182" width="14" height="11" rx="3" fill="#E9E5DA"/><rect x="122" y="182" width="14" height="11" rx="3" fill="#E8A33A"/>',
+        '<rect x="58" y="52" width="84" height="19" rx="4" fill="#C4DDB6"/><text x="100" y="62" font-size="14" fill="#2F4A2A">2+2=5</text><rect x="62" y="150" width="14" height="11" rx="3" fill="#E9E5DA"/><rect x="82" y="150" width="14" height="11" rx="3" fill="#E9E5DA"/><rect x="102" y="150" width="14" height="11" rx="3" fill="#E9E5DA"/><rect x="122" y="150" width="14" height="11" rx="3" fill="#E8A33A"/><rect x="62" y="166" width="14" height="11" rx="3" fill="#E9E5DA"/><rect x="82" y="166" width="14" height="11" rx="3" fill="#E9E5DA"/><rect x="102" y="166" width="14" height="11" rx="3" fill="#E9E5DA"/><rect x="122" y="166" width="14" height="11" rx="3" fill="#E8A33A"/><rect x="62" y="182" width="14" height="11" rx="3" fill="#E9E5DA"/><rect x="82" y="182" width="14" height="11" rx="3" fill="#E9E5DA"/><rect x="102" y="182" width="14" height="11" rx="3" fill="#E9E5DA"/><rect x="122" y="182" width="14" height="11" rx="3" fill="#E8A33A"/>',
   ),
   MonsterKind(
     top: 30,
     faceY: 84,
-    peak: 18,
+    peak: -4,
     profile: '34 38 55 76 47 110 35 132 40 160 44 230',
     neckY: 137,
     shoulderY: 148,
@@ -119,14 +123,14 @@ const thingKinds = [
     isPlain: true,
     tones: 'FFE27A E0B23A FFF6CC 6B4F08',
     back:
-        '<path d="M100 14V6M44 30l-8-8M156 30l8-8M28 78H16M172 78h12" fill="none" stroke="#FFE27A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+        '<path d="M100 14V6M54 37l-7-7M146 37l7-7M31 78H21M169 78h10" fill="none" stroke="#FFE27A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
     front:
         '<ellipse cx="72" cy="58" rx="8" ry="14" fill="#FFF9DF" transform="rotate(30 72 58)"/><rect x="40" y="140" width="120" height="100" rx="0" fill="#9AA5B5"/><path d="M40 156Q100 168 160 154M40 172Q100 184 160 170M40 188Q100 200 160 186" fill="none" stroke="#6B7686" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
   ),
   MonsterKind(
     top: 58,
     faceY: 98,
-    peak: 36,
+    peak: 10,
     profile: '46 59 55 68 55 110 55 160 55 230',
     neckY: 137,
     shoulderY: 148,
@@ -135,7 +139,9 @@ const thingKinds = [
     isPlain: true,
     tones: 'D2A36C A9793F EBCB9E 53340E',
     front:
-        '<rect x="88" y="50" width="24" height="22" rx="0" fill="#EAD9B0"/><path d="M44 146H156" fill="none" stroke="{1}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="100" y="176" font-size="17" fill="#8E2C35">FRAGILE</text><path d="M68 184h64" fill="none" stroke="#8E2C35" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+        '<rect x="88" y="50" width="24" height="22" rx="0" fill="#EAD9B0"/><path d="M44 146H156" fill="none" stroke="{1}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+    chestPrint:
+        '<text x="100" y="176" font-size="17" fill="#8E2C35">FRAGILE</text><path d="M68 184h64" fill="none" stroke="#8E2C35" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
     crown:
         '<path d="M-52 2L-70-16-24-22-4 0z" fill="{0}" stroke="{0}" stroke-width="4" stroke-linejoin="round"/><path d="M52 2L70-16 24-22 4 0z" fill="{1}" stroke="{1}" stroke-width="4" stroke-linejoin="round"/>',
   ),
@@ -187,16 +193,16 @@ const thingKinds = [
   MonsterKind(
     top: 66,
     faceY: 98,
-    peak: 10,
+    peak: -7,
     profile: '52 67 57 76 56 112 54 160 54 230',
     neckY: 137,
     shoulderY: 148,
     hasFixedPeak: true,
     head: MonsterHead.bare,
     isPlain: true,
-    tones: '3E465A 2B3142 8794B4 12151F',
+    tones: '747D90 3E465A 8794B4 12151F',
     back:
-        '<path d="M66 74L48 16" fill="none" stroke="#2B3142" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M134 74L152 16" fill="none" stroke="#2B3142" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="15" r="5" fill="#5B6375"/><circle cx="152" cy="15" r="5" fill="#5B6375"/>',
+        '<path d="M66 74L50 23" fill="none" stroke="#2B3142" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M134 74L150 23" fill="none" stroke="#2B3142" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="22" r="5" fill="#5B6375"/><circle cx="150" cy="22" r="5" fill="#5B6375"/>',
     front:
         '<circle cx="78" cy="178" r="4" fill="#7ED07A"><animate attributeName="opacity" values="1;.35;1" dur="1.6s" begin="-0s" repeatCount="indefinite"/></circle><circle cx="92" cy="178" r="4" fill="#7ED07A"><animate attributeName="opacity" values="1;.35;1" dur="1.6s" begin="-0.5s" repeatCount="indefinite"/></circle><circle cx="106" cy="178" r="4" fill="#F9D94C"><animate attributeName="opacity" values="1;.35;1" dur="1.6s" begin="-0.9s" repeatCount="indefinite"/></circle><circle cx="120" cy="178" r="4" fill="#F2545B"/>',
   ),
@@ -211,6 +217,11 @@ const thingKinds = [
     isPlain: true,
     tones: '3F57A6 2C3E7C A9B8E6 121C40',
     front:
-        '<rect x="66" y="30" width="66" height="34" rx="3" fill="#C9D2DE"/><rect x="108" y="36" width="14" height="22" rx="2" fill="#3F4A63"/><rect x="60" y="150" width="80" height="60" rx="4" fill="#FBF7EE"/><text x="100" y="170" font-size="12" fill="#4A4658">final_v9</text><path d="M70 180h60" fill="none" stroke="#C9C6DC" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+        '<rect x="66" y="30" width="66" height="34" rx="3" fill="#C9D2DE"/><rect x="108" y="36" width="14" height="22" rx="2" fill="#3F4A63"/><rect x="60" y="150" width="80" height="60" rx="4" fill="#FBF7EE"/>',
+    chestPrint:
+        '<text x="100" y="170" font-size="12" fill="#4A4658">final_v9</text><path d="M70 180h60" fill="none" stroke="#C9C6DC" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
   ),
 ];
+
+const _strap =
+    '<path d="M50 80Q34 100 40 150L52 150z" fill="{1}" stroke="{1}" stroke-width="4" stroke-linejoin="round"/>';

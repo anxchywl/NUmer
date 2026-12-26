@@ -2,6 +2,9 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/account/monster/data/monster_chances.dart';
+import 'package:numer_app/features/account/monster/data/monster_kinds_1.dart';
+import 'package:numer_app/features/account/monster/data/monster_kinds_things.dart';
+import 'package:numer_app/features/account/monster/data/monster_kinds_winter.dart';
 import 'package:numer_app/features/account/monster/data/monster_legends.dart';
 import 'package:numer_app/features/account/monster/data/monster_subcultures.dart';
 import 'package:numer_app/features/account/monster/monster_index.dart';
@@ -18,11 +21,28 @@ int _printOf(int number) => buildMonster(
 void main() {
   test('a saved number keeps its character', () {
     expect(monsterCount, 129024000000000);
+    for (final (number, kind, hat, clothes, item) in [
+      (0, monsterKinds1.first, 19, 4, 0),
+      (80, monsterKinds1[8], 3, 3, 19),
+      (1234567, monsterKinds1.first, 19, 7, 4),
+      (9876543210, thingKinds[5], 19, 7, 19),
+      (monsterCount - 1, winterKinds.last, 19, 0, 19),
+    ]) {
+      final traits = MonsterTraits(number);
+      expect(
+        (traits.kind, traits.hat, traits.clothes, traits.item),
+        (kind, hat, clothes, item),
+        reason: '$number',
+      );
+    }
+  });
+
+  test('the live drawings match their snapshots', () {
     expect([0, 1234567, 9876543210, monsterCount - 1].map(_printOf), const [
-      280887033,
-      761770470,
-      883187541,
-      606885386,
+      1045472787,
+      270372393,
+      237344758,
+      12957326,
     ]);
   });
 

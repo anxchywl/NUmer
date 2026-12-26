@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/features/account/monster/data/monster_kind.dart';
 import 'package:numer_app/features/account/monster/data/monster_signs.dart';
 import 'package:numer_app/features/account/monster/data/monster_types.dart';
 import 'package:numer_app/features/account/monster/monster_frame.dart';
@@ -80,6 +81,25 @@ void main() {
       expect(top, greaterThanOrEqualTo(y - 1.2), reason: '${traits.number}');
     }
     expect(worn, greaterThan(100));
+  });
+
+  test('every face has lens positions and room above the collar', () {
+    for (var kind = 0; kind < 96; kind++) {
+      for (final mood in [0, 1]) {
+        final traits = MonsterTraits(kind * 10 + mood);
+        final frame = MonsterFrame(traits, isLive: false);
+        expect(
+          frame.lenses,
+          hasLength(traits.kind.eyes == MonsterEyes.single ? 1 : 2),
+          reason: 'kind $kind, mood $mood',
+        );
+        expect(
+          frame.neckY,
+          greaterThanOrEqualTo(frame.lipY + 20 * frame.mouthSize),
+          reason: 'kind $kind',
+        );
+      }
+    }
   });
 
   test('arms leave the body below a scarf', () {

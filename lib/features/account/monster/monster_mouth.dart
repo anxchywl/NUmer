@@ -119,21 +119,13 @@ String _yawning(MonsterFrame frame) {
 
 String _trunk(MonsterFrame frame) {
   final mouth = frame.traits.isTired
-      ? line('M74 112Q82 122 92 118', inkColour, 3)
-      : fill('M66 108Q80 116 92 114 92 132 82 130 70 126 66 108z', inkColour) +
-            egg(82, 125, 6, 4, pinkColour);
+      ? line('M75 118Q82 111 94 116', inkColour, 3)
+      : fill('M72 110Q83 116 96 109Q94 127 84 125Q76 124 72 110z', inkColour) +
+            egg(84, 122, 5, 3, pinkColour);
   final trunk =
-      line(
-        'M101 98C102 122 98 138 114 142 126 143 128 134 126 128',
-        '{1}',
-        21,
-      ) +
-      line(
-        'M100 97C101 121 97 136 113 140 125 141 127 132 125 126',
-        '{0}',
-        17.5,
-      ) +
-      line('M94 110h9M94 120h9M96 130l8-3', '{1}', 3);
+      line('M101 100C101 119 100 132 114 133Q128 134 127 118', '{1}', 20) +
+      line('M100 99C100 118 99 130 113 131Q125 132 126 117', '{0}', 16) +
+      line('M94 108h8M94 116h8M96 124l7-3', '{1}', 3);
   return mouth + outlined(moving('t', 100, 98, trunk));
 }
 
@@ -145,7 +137,7 @@ String _tentacles(MonsterFrame frame) {
         final d =
             'M${100 + x} ${n(y)}C${n(96 + x * 1.2)} ${n(y + 18)} '
             '${n(106 + x * 1.3)} ${n(y + 24)} '
-            '${n(100 + x * 1.7)} ${n(y + (i > 1 ? 38 : 28))}';
+            '${n(100 + x * 1.7)} ${n(y + (i > 1 ? 31 : 23))}';
         return moving(
           i.isOdd ? 't' : 't u',
           100 + x,
@@ -176,7 +168,7 @@ String _tusks(MonsterFrame frame) {
   final y = frame.mouthY;
   final smile = frame.traits.isTired
       ? ''
-      : place(100, y + 12, tuskMouth, scale: 1.15);
+      : place(100, y + 12, tuskMouth, scale: 1);
   return smile +
       mirrored(
         (side) => soft(

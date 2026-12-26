@@ -29,18 +29,20 @@ List<T> carrySteps<T>(T rest, T dip, T mid, T there, T tip, T up, [T? settle]) {
 // where the hand goes and how the thing leans once it gets there
 ({_Spot at, double lean})? _goalOf(MonsterFrame frame) {
   if (frame.hasHelmet) return null;
+  // only the magnifier can reach past a trunk or a beak
+  if (!frame.canChew && frame.traits.item != 7) return null;
   final y = frame.lipY;
-  final hasPair =
-      frame.lenses.length > 1 ||
-      frame.lenses.isEmpty && frame.kind.head != MonsterHead.stalk;
   return switch (frame.traits.item) {
     1 => (at: (127, y + 21), lean: -3),
     2 => (at: (118, y + 50), lean: 4),
     3 => (at: (110, y + 41), lean: -14),
-    5 => (at: (111, y + 28), lean: -12),
+    5 => (at: (123, y + 37), lean: -12),
     6 => (at: (119, y + 49), lean: -24),
     7 => (
-      at: (100 + (hasPair ? 18 * frame.eyeScale : 0), frame.kind.faceY + 36),
+      at: (
+        100 + frame.lenses.last[0] * frame.eyeScale,
+        frame.kind.faceY + frame.lenses.last[1] * frame.eyeScale + 36,
+      ),
       lean: 0,
     ),
     18 || 21 || 23 => (at: (118, y + 44), lean: -22),
@@ -59,7 +61,7 @@ MonsterFront drawCarry(MonsterFrame frame, MonsterArms arms, MonsterItem item) {
   final id = frame.traits.item, clock = frame.clock, isLive = frame.isLive;
   final goal = _goalOf(frame);
   final rest = _restOf(frame, item);
-  final lean = goal?.lean ?? (id == 4 ? -10 : -14);
+  final lean = goal?.lean ?? item.tilt - 2;
   final path = _path(frame, item, rest, goal?.at);
   final inward = goal == null
       ? 0.0
@@ -67,7 +69,7 @@ MonsterFront drawCarry(MonsterFrame frame, MonsterArms arms, MonsterItem item) {
   final poses = _poses(frame, path, inward);
   final spots = [for (final (x, y) in path) '${r1(x)} ${r1(y)}'];
   final tipped = goal == null
-      ? lean + 7
+      ? lean + 3
       : lean - (id == 1 ? 2 : (id == 3 ? -9 : 3));
   final act = goal == null || !frame.canChew ? null : _actOf(id, item);
   final joins = goal != null && frame.canChew;
@@ -88,7 +90,7 @@ MonsterFront drawCarry(MonsterFrame frame, MonsterArms arms, MonsterItem item) {
           for (final turn in carrySteps<num>(
             item.tilt,
             item.tilt - 1,
-            item.tilt + 5,
+            item.tilt + (goal == null ? 1 : 5),
             lean,
             tipped,
             lean,
@@ -118,20 +120,39 @@ MonsterAct? _actOf(int id, MonsterItem item) => item.isBitten
       };
 
 _Spot _restOf(MonsterFrame frame, MonsterItem item) {
-  final y = frame.shoulderY, shoulder = frame.shoulder;
-  final aside = item.grip == MonsterGrip.cup || item.offset != 0
-      ? shoulder + 29
-      : math.max(
-          shoulder + 25,
-          frame.outline.widestBetween(y - 48, y) + item.half + 9,
-        );
-  return (math.min(100 + aside, 174), y + 2 - item.lift);
+  // long handles need room below the fist and wide tops need room beside it
+  final besidePads = item.isSign && frame.traits.clothes == 5;
+  final y = besidePads ? 150.0 : math.min(frame.shoulderY, 145.0) - item.lift;
+  final reach = frame.outline.widestBetween(y - 48, y) + item.half + 12;
+  final x = switch (frame.traits.item) {
+    1 => 176.0,
+    2 || 4 || 22 => 171.0,
+    7 || 20 || 27 => 160.0,
+    9 || 15 => 166.0,
+    12 || 26 => 163.0,
+    11 || 16 => 162.0,
+    _ => (100 + reach).clamp(160.0, 165.0),
+  };
+  return (x, y);
 }
 
 List<_Spot> _path(MonsterFrame frame, MonsterItem item, _Spot rest, _Spot? at) {
-  final (x, y) = at ?? (rest.$1 - 5, rest.$2 - 9);
+  // a gesture beside the cheek must not swing a sign across the eyes
+  if (at == null) {
+    final (x, y) = rest;
+    return [
+      rest,
+      (x, y + 2),
+      (x + 1, y - 2),
+      (x, y - 5),
+      (x - 1, y - 7),
+      (x, y - 4),
+      (x, y + 1),
+    ];
+  }
+  final (x, y) = at;
   final nudges = item.isBitten
-      ? const [0.0, 14.0, 14.0]
+      ? const [0.0, 9.0, 9.0]
       : switch (frame.traits.item) {
           1 => const [-2.0, -4.5, -3.0],
           2 => const [3.0, 3.0, 4.0],
@@ -177,6 +198,13 @@ String _thing(MonsterFrame frame, MonsterItem item, {required bool isEaten}) {
       inkColour,
       room: _signRoom,
     );
+  }
+  if (item.isSign) {
+    // slide the board down the handle to leave space for the ear pad
+    final handle =
+        pill(-3, -34, 6, 51, '#9A6A41', 2) + pill(1, -34, 2, 51, '#7B5230', 0);
+    final board = place(0, frame.traits.clothes == 5 ? 17 : 0, body);
+    body = place(0, 0, handle + board, scale: .9);
   }
   if (item.isBitten) {
     body = body

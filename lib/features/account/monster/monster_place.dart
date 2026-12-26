@@ -32,7 +32,7 @@ const _confetti = [
 // how much of the height is left for the figure
 double roomOf(MonsterPlace place) => switch (place) {
   MonsterPlace.rain => 137,
-  MonsterPlace.shower => 156,
+  MonsterPlace.shower => 149,
   _ => 178,
 };
 
@@ -43,13 +43,15 @@ MonsterSurroundings drawSurroundings(MonsterFrame frame) =>
       MonsterPlace.none => (back: '', front: ''),
       MonsterPlace.police => (back: _heights, front: _flash(frame)),
       MonsterPlace.rain => (
-        back: _rain(const [84, 98, 112]),
-        front: _rain(const [72, 126]) + outlined(_cloud),
+        back: _rain(const [80, 98, 116]),
+        front: _rain(const [69, 137]) + outlined(_cloud),
       ),
       MonsterPlace.papers => (back: _papers, front: ''),
       MonsterPlace.snow => (
-        back: _flakes(const [30, 74, 116, 164], 3.6),
-        front: _flakes(const [48, 146], 4.4),
+        back:
+            _flakes(const [30, 74, 116, 164], 3.6) +
+            _flakes(const [48, 174], 4.4),
+        front: '',
       ),
       MonsterPlace.night => (back: nightBack, front: ''),
       MonsterPlace.desk => (back: '', front: ''),
@@ -121,7 +123,7 @@ final _cloud = place(
 
 String _rain(List<int> places) => [
   for (final (i, x) in places.indexed)
-    '<g>${loop('translate', '$x 34;${x - 10} ${r1(96 + _reach(x - 105))}', .9, (i * 5 + x) % 9 * .1)}'
+    '<g>${loop('translate', '$x 40;${x - 10} ${r1(96 + _reach(x - 105))}', .9, (i * .27 + x * .02) % .8)}'
         '${line('M0 0l-1.6 12', '#6FB0EA', 4)}</g>',
 ].join();
 
@@ -130,8 +132,8 @@ String _flakes(List<int> places, num size) => [
     _falling(i, x, 6 + i % 3 * .8, dot(0, 0, size, whiteColour)),
 ].join();
 
-String _falling(int i, num x, num seconds, String body) {
-  final half = _reach(x - 100) - 6;
+String _falling(int i, num x, num seconds, String body, {double margin = 6}) {
+  final half = _reach(x - 100) - margin;
   final phase = round1(i * 7 % 11 * seconds / 11);
   final sway = i.isEven ? 7 : -7;
   return '<g>${loop('translate', '$x ${r1(100 - half)};${x + sway} 100;'
@@ -154,10 +156,10 @@ String _pieces(List<int> places) => [
 
 final _papers = [
   for (final (i, (x, mark)) in [
-    (24, 'F'),
+    (32, 'F'),
     (82, '?'),
     (150, 'C'),
-    (176, 'F'),
+    (168, 'F'),
   ].indexed)
     _falling(
       i,
@@ -166,5 +168,6 @@ final _papers = [
       outlined(pill(-10, -13, 20, 26, _paper, 1.5)) +
           words(mark, 0, 0, 15, '#D23B3B', room: 14) +
           line('M-5 9H5', '#B9B4A6', 1.6),
+      margin: 23,
     ),
 ].join();

@@ -54,14 +54,16 @@ class MonsterArms {
   String _arm(String d, [String motion = '']) {
     final arm = _tube(d, _skin, _thickness, motion);
     if (!_hasSleeve || _hasHood) return arm;
-    return '$arm<path d="$d" pathLength="100" stroke-dasharray="46 200" '
-        'fill="none" stroke="{5}" stroke-width="${_thickness + 4}">'
-        '$motion</path>';
+    String sleeve(String colour, int width, int length) =>
+        '<path d="$d" pathLength="100" stroke-dasharray="$length 200" '
+        'fill="none" stroke="$colour" stroke-width="$width">$motion</path>';
+    return arm + sleeve(inkColour, 22, 46) + sleeve('{5}', 19, 42);
   }
 
   // hides the seam where the arm leaves the body
-  String _joint(int side) =>
-      dot(100 + side * (_x - 3.5), _y - 1, 9, _hasSleeve ? '{5}' : '{0}');
+  String _joint(int side) => _hasSleeve && !_hasHood
+      ? dot(100 + side * (_x - 2), _y, 10, '{5}')
+      : dot(100 + side * (_x - 3.5), _y - 1, 9, _skin);
 
   String limb(int side, String d, [String motion = '']) {
     final arm = _arm(d, motion);

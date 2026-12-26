@@ -5,7 +5,7 @@ const monsterLegends = [
   MonsterLegend(
     id: 'starman',
     hair: MonsterHat(
-      height: 36,
+      height: 50,
       dip: 10,
       body:
           '<path d="M-42 8C-50-14-40-30-24-34L-20-44-6-38 4-48 14-38 28-42 28-32C44-24 50-8 42 8L32-4 24 6 14-6 4 6-6-6-16 6-26-4z" fill="#DE5427" stroke="#DE5427" stroke-width="4" stroke-linejoin="round"/><path d="M-20-30Q-24-18-22-8M0-36V-10M20-32Q24-20 20-8" fill="none" stroke="#B9401F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -14,7 +14,7 @@ const monsterLegends = [
     back:
         '<path d="M-42-6C-56 20-54 50-60 74L-46 66-40 84-26 60H26L40 84 46 66 60 74C54 50 56 20 42-6z" fill="#B9401F" stroke="#B9401F" stroke-width="4" stroke-linejoin="round"/>',
     paint:
-        '<path d="M6-36L34-38 24-14 38-14 6 34 14 0 2 0z" fill="#3F86D8" stroke="#3F86D8" stroke-width="5" stroke-linejoin="round"/><path d="M8-34L31-36 21-12 35-12 9 28 17-3 5-3z" fill="#E8383F" stroke="#E8383F" stroke-width="2" stroke-linejoin="round"/>',
+        '<path d="M6-36L34-38 24-14 38-14 6 21 14 0 2 0z" fill="#3F86D8" stroke="#3F86D8" stroke-width="5" stroke-linejoin="round"/><path d="M8-34L31-36 21-12 35-12 9 18 17-3 5-3z" fill="#E8383F" stroke="#E8383F" stroke-width="2" stroke-linejoin="round"/>',
   ),
   MonsterLegend(
     id: 'stadium',
@@ -31,7 +31,7 @@ const monsterLegends = [
     back:
         '<path d="M-39 12C-47-12-30-26 0-26 30-26 47-12 39 12z" fill="#26222F" stroke="#26222F" stroke-width="4" stroke-linejoin="round"/>',
     lip:
-        '<path d="M0-8C-6-14-18-12-22-2-12 0-6 0 0-3 6 0 12 0 22-2 18-12 6-14 0-8z" fill="#26222F" stroke="#26222F" stroke-width="3" stroke-linejoin="round"/>',
+        '<path d="M0-9C-6-15-18-13-22-4-12-2-6-2 0-5 6-2 12-2 22-4 18-13 6-15 0-9z" fill="#26222F" stroke="#26222F" stroke-width="3" stroke-linejoin="round"/>',
     neck:
         '<path d="M-34 24H-14M14 24H34M-34 38H-14M14 38H34" fill="none" stroke="#C23B36" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
   ),
@@ -50,8 +50,8 @@ const monsterLegends = [
   MonsterLegend(
     id: 'goth',
     hair: MonsterHat(
-      height: 46,
-      dip: 6,
+      height: 60,
+      dip: 15,
       body:
           '<path d="M-42 10L-56-6-42-14-50-32-30-32-30-50-12-42 0-58 12-42 30-50 30-32 50-32 42-14 56-6 42 10 30 0 22 12 12-2 2 14-8-1-18 11-28 0z" fill="#26222F" stroke="#26222F" stroke-width="5" stroke-linejoin="round"/><path d="M-22-32L-14-12M2-42V-14M24-32L16-12" fill="none" stroke="#4A4458" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
     ),
@@ -139,7 +139,7 @@ const monsterLegends = [
     back:
         '<path d="M-38 0C-54 26-46 48-54 74M-30 0C-44 40-38 60-42 88M38 0C54 26 46 48 54 74M30 0C44 40 38 60 42 88" fill="none" stroke="#3A2A22" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-54" cy="76" r="5" fill="#EDB83A"/><circle cx="42" cy="90" r="5" fill="#F2545B"/><circle cx="54" cy="76" r="5" fill="#5B8DEF"/><circle cx="-42" cy="90" r="5" fill="#F6F1E4"/>',
     lip:
-        '<path d="M-3-7Q-12-10-20-2M3-7Q12-10 20-2" fill="none" stroke="#3A2A22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5 14L-7 28M5 14L7 28" fill="none" stroke="#3A2A22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-7" cy="30" r="3.4" fill="#EDB83A"/><circle cx="7" cy="30" r="3.4" fill="#EDB83A"/>',
+        '<path d="M-3-8Q-12-12-20-4M3-8Q12-12 20-4" fill="none" stroke="#3A2A22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5 14L-7 28M5 14L7 28" fill="none" stroke="#3A2A22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-7" cy="30" r="3.4" fill="#EDB83A"/><circle cx="7" cy="30" r="3.4" fill="#EDB83A"/>',
   ),
   MonsterLegend(
     id: 'diva',
@@ -177,7 +177,7 @@ const monsterLegends = [
   MonsterLegend(
     id: 'genius',
     hair: MonsterHat(
-      height: 34,
+      height: 48,
       dip: 8,
       body:
           '<path d="M-40 6L-54-8-40-14-44-30-26-28-20-44-6-34 6-46 16-32 32-40 34-24 48-22 42-10 54 0 40 6C26-10-26-10-40 6z" fill="#F6F6F9" stroke="#F6F6F9" stroke-width="5" stroke-linejoin="round"/><path d="M-22-26L-16-14M4-34V-18M26-26L20-14" fill="none" stroke="#C9C9D4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -188,13 +188,13 @@ const monsterLegends = [
     back:
         '<path d="M-34-10L-64-20-54-4-72 6-54 14-66 32-44 32-36 44H36L44 32 66 32 54 14 72 6 54-4 64-20 34-10z" fill="#E9E9EE" stroke="#E9E9EE" stroke-width="7" stroke-linejoin="round"/>',
     lip:
-        '<path d="M0-9C-8-16-22-12-27 1-18 3-8 3 0-2 8 3 18 3 27 1 22-12 8-16 0-9z" fill="#F1F1F5" stroke="#F1F1F5" stroke-width="4" stroke-linejoin="round"/><path d="M-16-6L-12-1M16-6L12-1" fill="none" stroke="#C9C9D4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+        '<path d="M0-10C-8-17-22-13-27-2-18 0-8 0 0-4 8 0 18 0 27-2 22-13 8-17 0-10z" fill="#F1F1F5" stroke="#F1F1F5" stroke-width="4" stroke-linejoin="round"/><path d="M-16-8L-12-4M16-8L12-4" fill="none" stroke="#C9C9D4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
   ),
   MonsterLegend(
     id: 'changes',
     hair: MonsterHat(
-      height: 26,
-      dip: 7,
+      height: 34,
+      dip: 16,
       body:
           '<path d="M-42 14C-50-12-34-30-6-28 26-34 50-14 42 14L34 2 26 14 14-2 4 12-8-2-18 13-28 1z" fill="#26222F" stroke="#26222F" stroke-width="4" stroke-linejoin="round"/><path d="M-20-18Q-14-10-14-4M2-22V-6M22-18Q20-10 20-4" fill="none" stroke="#4A4458" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
     ),

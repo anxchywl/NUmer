@@ -74,7 +74,7 @@ const winterKinds = [
     isPlain: true,
     hasMarks: true,
     front:
-        '<ellipse cx="66" cy="68" rx="7" ry="13" fill="#FFFFFF" transform="rotate(35 66 68)"/><path d="M40 120l10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8" fill="none" stroke="{6}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+        '<ellipse cx="66" cy="68" rx="7" ry="13" fill="#FFFFFF" transform="rotate(35 66 68)"/><path d="M40 137l10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8" fill="none" stroke="{6}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
     crown:
         '<path d="M-6-14Q0-30 6-14" fill="none" stroke="#C28F22" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="-13" y="-14" width="26" height="18" rx="4" fill="#EDB83A"/><path d="M-6-12V2M2-12V2M9-12V2" fill="none" stroke="#C28F22" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
   ),

@@ -25,14 +25,14 @@ const monsterSubcultures = [
       dip: 8,
       fall: 36,
       body:
-          '<path d="M-42 30C-54-8-36-36-4-35 32-38 52-12 45 36L38 26 34 46 24 34 14 44C16 22 6 6-12-2-24 4-32 14-34 26z" fill="#26222F" stroke="#26222F" stroke-width="4" stroke-linejoin="round"/><path d="M-6-28C16-22 32-4 32 26M8-30C28-24 40-6 40 14" fill="none" stroke="#E23D7D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+          '<path d="M-42 30C-54-8-36-36-4-35 32-38 52-12 45 36L38 26 35 42 29 32 21 38C21 20 7 3-12-2-24 4-32 14-34 26z" fill="#26222F" stroke="#26222F" stroke-width="4" stroke-linejoin="round"/><path d="M-6-28C16-22 32-4 32 26M8-30C28-24 40-6 40 14" fill="none" stroke="#E23D7D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
     ),
     cloth: '2B2833',
     clothes: 8,
     item: 4,
     back:
         '<path d="M-40-6C-56 20-50 46-58 66L-44 58-38 74-26 56H26L38 74 44 58 58 66C50 46 56 20 40-6z" fill="#26222F" stroke="#26222F" stroke-width="4" stroke-linejoin="round"/>',
-    paint: '<ellipse cx="-18" cy="1" rx="20" ry="19" fill="#26222F"/>',
+    paint: '<ellipse cx="-18" cy="1" rx="20" ry="19" fill="#6B4A72"/>',
   ),
   MonsterLegend(
     id: 'raven',
@@ -90,9 +90,9 @@ const monsterSubcultures = [
     back:
         '<path d="M-40-8C-60 14-52 40-62 70L-50 66-56 96-38 86-30 100H30L38 86 56 96 50 66 62 70C52 40 60 14 40-8z" fill="#55301A" stroke="#55301A" stroke-width="4" stroke-linejoin="round"/>',
     paint:
-        '<path d="M-38-4L-24-28-18-19-10-26-2-2-10 14-18 34-24 16z" fill="#26222F" stroke="#26222F" stroke-width="3" stroke-linejoin="round"/><path d="M38-4L24-28 18-19 10-26 2-2 10 14 18 34 24 16z" fill="#26222F" stroke="#26222F" stroke-width="3" stroke-linejoin="round"/>',
+        '<path d="M-38-4L-24-28-18-19-10-26-2-2-10 14-18 20-24 16z" fill="#26222F" stroke="#26222F" stroke-width="3" stroke-linejoin="round"/><path d="M38-4L24-28 18-19 10-26 2-2 10 14 18 20 24 16z" fill="#26222F" stroke="#26222F" stroke-width="3" stroke-linejoin="round"/>',
     underLip:
-        '<path d="M-20-3L-28 6-15 9-8 22 0 11 8 22 15 9 28 6 20-3Q0-10-20-3z" fill="#26222F" stroke="#26222F" stroke-width="3" stroke-linejoin="round"/>',
+        '<path d="M-22 1L-28 10-16 14-9 26 0 15 9 26 16 14 28 10 22 1Q0 25-22 1z" fill="#26222F" stroke="#26222F" stroke-width="3" stroke-linejoin="round"/>',
   ),
   MonsterLegend(
     id: 'gopnik',
@@ -121,8 +121,8 @@ const monsterSubcultures = [
     cloth: 'B8433C',
     clothes: 4,
     item: 1,
-    lip:
-        '<path d="M0-9C-10-17-24-13-31-19-34-2-33 24-14 38 -6 43 6 43 14 38 33 24 34-2 31-19 24-13 10-17 0-9z" fill="#7A4327" stroke="#7A4327" stroke-width="4" stroke-linejoin="round"/><path d="M-11 3Q0 11 11 3Q8 14 0 14T-11 3z" fill="#1F1B2B"/>',
+    underLip:
+        '<path d="M-31-12Q-22-2 0-7T31-12C35 14 25 38 0 38S-35 14-31-12z" fill="#7A4327" stroke="#7A4327" stroke-width="4" stroke-linejoin="round"/><ellipse cx="0" cy="6" rx="21" ry="15" fill="{2}"/><path d="M-9 27l2 4M4 26l-1 6" fill="none" stroke="#5B311D" stroke-width="3" stroke-linecap="round"/>',
   ),
   MonsterLegend(
     id: 'raver',
@@ -147,7 +147,7 @@ const monsterSubcultures = [
       dip: 9,
       fall: 30,
       body:
-          '<path d="M-40-8L-38-48-14-26zM40-8L38-48 14-26z" fill="#26222F" stroke="#26222F" stroke-width="4" stroke-linejoin="round"/><path d="M-34-20L-33-38-21-27zM34-20L33-38 21-27z" fill="#FF9FC2" stroke="#FF9FC2" stroke-width="2" stroke-linejoin="round"/><path d="M-42 30C-50-10-32-28 0-28 32-28 50-10 42 30L34 4 24 12 14-4 4 12-6-4-16 12-26-2-34 6z" fill="#FF8AB8" stroke="#FF8AB8" stroke-width="4" stroke-linejoin="round"/><path d="M-26-14Q-12-22 4-20" fill="none" stroke="#FFC2DA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+          '<path d="M-40-8L-38-48-14-26zM40-8L38-48 14-26z" fill="#26222F" stroke="#26222F" stroke-width="4" stroke-linejoin="round"/><path d="M-34-20L-33-38-21-27zM34-20L33-38 21-27z" fill="#FF9FC2" stroke="#FF9FC2" stroke-width="2" stroke-linejoin="round"/><path d="M-42 30C-50-10-32-28 0-28 32-28 50-10 42 30L34 4 24 8 14-6 4 8-6-6-16 8-26-2-34 6z" fill="#FF8AB8" stroke="#FF8AB8" stroke-width="4" stroke-linejoin="round"/><path d="M-26-14Q-12-22 4-20" fill="none" stroke="#FFC2DA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
     ),
     cloth: '5B6FD8',
     item: 19,

@@ -91,7 +91,8 @@ const foodKinds = [
   ),
   MonsterKind(
     top: 32,
-    faceY: 80,
+    faceY: 75,
+    mouthScale: .84,
     peak: 26,
     profile: '34 35 59 62 59 88 57 110 60 124 56 150 55 230',
     neckY: 137,
@@ -101,7 +102,7 @@ const foodKinds = [
     isPlain: true,
     tones: 'DB984E AE6D27 F4D39A 5B3208',
     front:
-        '<ellipse cx="66" cy="56" rx="4" ry="2.6" fill="#FBE7BE" transform="rotate(-30 66 56)"/><ellipse cx="84" cy="45" rx="4" ry="2.6" fill="#FBE7BE" transform="rotate(10 84 45)"/><ellipse cx="108" cy="42" rx="4" ry="2.6" fill="#FBE7BE" transform="rotate(-15 108 42)"/><ellipse cx="130" cy="50" rx="4" ry="2.6" fill="#FBE7BE" transform="rotate(25 130 50)"/><ellipse cx="144" cy="68" rx="4" ry="2.6" fill="#FBE7BE" transform="rotate(40 144 68)"/><rect x="30" y="122" width="140" height="14" rx="2" fill="#6B3B22"/><path d="M30 116Q40 126 50 118 60 128 72 118 84 128 96 118 108 128 120 118 132 128 144 118 156 126 170 116V111H30z" fill="#6DB84A" stroke="#6DB84A" stroke-width="3" stroke-linejoin="round"/><path d="M34 135H166L150 137 136 148 120 137H86L76 146 64 137z" fill="#F4BE3B" stroke="#F4BE3B" stroke-width="3" stroke-linejoin="round"/>',
+        '<ellipse cx="66" cy="56" rx="4" ry="2.6" fill="#FBE7BE" transform="rotate(-30 66 56)"/><ellipse cx="84" cy="45" rx="4" ry="2.6" fill="#FBE7BE" transform="rotate(10 84 45)"/><ellipse cx="108" cy="42" rx="4" ry="2.6" fill="#FBE7BE" transform="rotate(-15 108 42)"/><ellipse cx="130" cy="50" rx="4" ry="2.6" fill="#FBE7BE" transform="rotate(25 130 50)"/><ellipse cx="144" cy="68" rx="4" ry="2.6" fill="#FBE7BE" transform="rotate(40 144 68)"/><rect x="30" y="122" width="140" height="14" rx="2" fill="#6B3B22"/><path d="M30 124Q40 131 50 124 60 132 72 124 84 132 96 124 108 132 120 124 132 132 144 124 156 131 170 124V119H30z" fill="#6DB84A" stroke="#6DB84A" stroke-width="3" stroke-linejoin="round"/><path d="M34 135H166L150 137 136 148 120 137H86L76 146 64 137z" fill="#F4BE3B" stroke="#F4BE3B" stroke-width="3" stroke-linejoin="round"/>',
   ),
   MonsterKind(
     top: 44,
@@ -237,8 +238,8 @@ const foodKinds = [
     isPlain: true,
     tones: 'F8F3E6 D8D0BC FFFFFF 6B1118',
     front:
-        '<path d="M46 50H60L62 240H52z" fill="#D8434A" stroke="#D8434A" stroke-width="0.1" stroke-linejoin="round"/><path d="M74 50H88L87 240H77z" fill="#D8434A" stroke="#D8434A" stroke-width="0.1" stroke-linejoin="round"/><path d="M112 50H126L121 240H111z" fill="#D8434A" stroke="#D8434A" stroke-width="0.1" stroke-linejoin="round"/><path d="M140 50H154L145 240H135z" fill="#D8434A" stroke="#D8434A" stroke-width="0.1" stroke-linejoin="round"/>',
+        '<path d="M46 50H60L62 240H52z" fill="#D8434A" stroke="#D8434A" stroke-width="0.1" stroke-linejoin="round"/><path d="M67 50H77L79 240H69z" fill="#D8434A" stroke="#D8434A" stroke-width="0.1" stroke-linejoin="round"/><path d="M123 50H133L131 240H121z" fill="#D8434A" stroke="#D8434A" stroke-width="0.1" stroke-linejoin="round"/><path d="M140 50H154L145 240H135z" fill="#D8434A" stroke="#D8434A" stroke-width="0.1" stroke-linejoin="round"/>',
     crown:
-        '<circle cx="-36" cy="-2" r="14" fill="#F6D77A"/><circle cx="36" cy="-2" r="14" fill="#FFF0BE"/><circle cx="-18" cy="-12" r="15" fill="#FFF3CC"/><circle cx="18" cy="-13" r="15" fill="#F6D77A"/><circle cx="0" cy="-22" r="14" fill="#FFF0BE"/><circle cx="0" cy="-2" r="15" fill="#FFF3CC"/><circle cx="-14" cy="-8" r="4" fill="#E0B045"/><circle cx="20" cy="-18" r="4" fill="#E0B045"/><circle cx="34" cy="0" r="4" fill="#E0B045"/>',
+        '<circle cx="-36" cy="-2" r="14" fill="#F6D77A"/><circle cx="36" cy="-2" r="14" fill="#FFF0BE"/><circle cx="-18" cy="-12" r="15" fill="#FFF3CC"/><circle cx="18" cy="-13" r="15" fill="#F6D77A"/><circle cx="0" cy="-22" r="14" fill="#FFF0BE"/><circle cx="0" cy="-6" r="14" fill="#FFF3CC"/><circle cx="-14" cy="-8" r="4" fill="#E0B045"/><circle cx="20" cy="-18" r="4" fill="#E0B045"/><circle cx="34" cy="0" r="4" fill="#E0B045"/>',
   ),
 ];

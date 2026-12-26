@@ -18,6 +18,8 @@ class MonsterKind {
     this.mouthScale = 1,
     this.eyeScale = 1,
     this.hasFixedPeak = false,
+    this.brimLimit,
+    this.hasCrest = false,
     this.eyes = MonsterEyes.pair,
     this.lips = MonsterLips.mouth,
     this.head = MonsterHead.hat,
@@ -31,6 +33,7 @@ class MonsterKind {
     this.back = '',
     this.backUnderHat,
     this.front = '',
+    this.chestPrint = '',
     this.over = '',
     this.crown = '',
   });
@@ -49,6 +52,8 @@ class MonsterKind {
   final double mouthScale;
   final double eyeScale;
   final bool hasFixedPeak;
+  final double? brimLimit;
+  final bool hasCrest;
   final MonsterEyes eyes;
   final MonsterLips lips;
   final MonsterHead head;
@@ -68,6 +73,7 @@ class MonsterKind {
   final String back;
   final String? backUnderHat;
   final String front;
+  final String chestPrint;
   final String over;
   final String crown;
 }
@@ -79,6 +85,9 @@ class MonsterHat {
     required this.body,
     this.brim,
     this.edge = 0,
+    this.corner,
+    this.badge = '',
+    this.badgeX = 0,
     this.fall = 0,
     this.isPerched = false,
     this.isSmall = false,
@@ -90,11 +99,18 @@ class MonsterHat {
   final double dip;
   final String body;
 
+  // round details stay round when the brim stretches
+  final String badge;
+  final double badgeX;
+
   // half the width it has to cover, without one the head stays whole
   final double? brim;
 
   // how far under the brim line the head may stop
   final double edge;
+
+  // wide corners can hit the circle before the top does
+  final (double, double)? corner;
 
   // how far long hair hangs under the brim line, it is as wide as the face there
   final double fall;

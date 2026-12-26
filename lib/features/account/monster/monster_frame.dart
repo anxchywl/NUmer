@@ -6,7 +6,7 @@ import 'monster_markup.dart';
 import 'monster_outline.dart';
 import 'monster_traits.dart';
 
-const _scarfDepth = 23.0;
+const _scarfDepth = 25.0;
 const _necklaceDepth = 15.0;
 const _necklaceRise = 6.0;
 
@@ -35,6 +35,7 @@ class MonsterFrame {
 
   // the highest point so far, clothes and hats can raise it
   double peak;
+  (double, double)? brimCorner;
 
   // the body, a hat hides what is above its brim
   late String body = outline.path;
@@ -49,12 +50,7 @@ class MonsterFrame {
 
   bool get hasHelmet => kind.head == MonsterHead.helmet;
   bool get hasHood => traits.clothes == 7;
-  bool get isDressed =>
-      !hasHelmet && (traits.clothes == 7 || traits.clothes == 8);
-
-  // a trunk or tentacles hang where a collar would be
-  bool get hidesNeck =>
-      kind.lips == MonsterLips.trunk || kind.lips == MonsterLips.tentacles;
+  bool get isDressed => hasHood || traits.clothes == 8;
   bool get canChew => kind.lips == MonsterLips.mouth;
 
   // x, y and radius of each eye
@@ -68,26 +64,31 @@ class MonsterFrame {
       .map(double.parse)
       .toList();
 
-  late final double neckWidth = outline.widthAt(kind.neckY);
+  // leave the tongue, chin or helmet ring clear even on short bodies
+  late final double neckY = switch (kind.lips) {
+    MonsterLips.trunk || MonsterLips.tentacles => 146,
+    MonsterLips.tusks => mouthY + 39,
+    _ when hasHelmet => 149,
+    _ => math.max(kind.neckY, lipY + 23 * mouthSize + 2),
+  };
+  late final double neckWidth = outline.widthAt(neckY);
+  bool get hasScarf => traits.clothes == 1;
 
-  bool get hasScarf => traits.clothes == 1 && !hasHelmet && !hidesNeck;
-
-  // a chain, a tie or beads go round the neck and end behind it
   late final bool hasNecklace =
-      !hasHelmet &&
-      (const [2, 3, 9].contains(traits.clothes) && !hidesNeck ||
-          (traits.legend?.hasNecklace ?? false));
-  late final double necklaceY = kind.neckY - _necklaceRise;
+      const [2, 3, 9].contains(traits.clothes) ||
+      (traits.legend?.hasNecklace ?? false);
+  late final double necklaceY = neckY - _necklaceRise;
   late final double necklaceWidth = outline.widthAt(necklaceY);
 
-  // the arms leave the body below what is worn round the neck, not out of it
+  // the cuff and shoulder must start below the collar
   late final double shoulderY = math.max(
     kind.shoulderY,
-    hasScarf
-        ? kind.neckY + _scarfDepth
-        : hasNecklace
-        ? kind.neckY + _necklaceDepth
-        : 0,
+    neckY +
+        switch (traits.clothes) {
+          1 || 7 => _scarfDepth,
+          8 => 21.0,
+          _ => hasNecklace ? _necklaceDepth : 0.0,
+        },
   );
   late final double shoulder = outline.widthAt(shoulderY) - 8;
 
@@ -99,7 +100,7 @@ class MonsterFrame {
 
   // across the neck, wider by the first and hanging by the second
   String neckline(num wider, num hang) =>
-      'M${r1(100 - neckWidth - wider)} ${r1(kind.neckY)}'
-      'Q100 ${r1(kind.neckY + hang)} '
-      '${r1(100 + neckWidth + wider)} ${r1(kind.neckY)}';
+      'M${r1(100 - neckWidth - wider)} ${r1(neckY)}'
+      'Q100 ${r1(neckY + hang)} '
+      '${r1(100 + neckWidth + wider)} ${r1(neckY)}';
 }

@@ -59,7 +59,7 @@ MonsterEvent drawEvent(MonsterFrame frame) {
   }
   if (traits.hasBook) return _yawn(frame);
   if (traits.clothes == 5) {
-    return wearsHeadphones(frame) ? _music : _apple(frame);
+    return hasHeadband(frame) ? _music : _apple(frame);
   }
   if (!traits.isBare || frame.kind.isBusy) return _yawn(frame);
   return switch (traits.seed % 8) {

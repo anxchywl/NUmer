@@ -13,11 +13,11 @@ MonsterHeadwear drawHead(MonsterFrame frame) {
   final kind = frame.kind;
   var (:back, :crown, :shade) = _hat(frame);
   if (kind.head == MonsterHead.mushroom) {
-    (crown, shade) = (_mushroom, egg(100, 80, 48, 13, '{1}'));
+    (crown, shade) = (_mushroom, egg(100, 74, 48, 11, '{1}'));
     frame.peak = 28;
   }
   if (kind.head == MonsterHead.eggshell) {
-    (crown, shade) = (_eggshell, line('M46 84Q100 92 154 84', '{1}', 12));
+    (crown, shade) = (_eggshell, line('M46 71Q100 78 154 71', '{1}', 12));
     frame.peak = 32;
   }
   if (kind.crown.isNotEmpty) {
@@ -38,70 +38,105 @@ MonsterHeadwear drawHead(MonsterFrame frame) {
 MonsterHeadwear _hat(MonsterFrame frame) {
   final kind = frame.kind, hat = frame.hat, outline = frame.outline;
   if (hat == null) return (back: kind.back, crown: '', shade: '');
-  final brim = hat.brim;
-  final y = _brimHeight(frame, hat);
-  final half = [
-    17.0,
-    outline.widthAt(y),
-    if (hat.fall > 0) outline.widestBetween(y, y + hat.fall),
-  ].reduce(math.max);
-  final size = hat.isPerched
-      ? .9
-      : brim != null
-      ? ((half + 3) / brim).clamp(.7, 1.3)
-      : math.min(hat.fall > 0 ? _widestHair : 1.0, (half + 2) / 38);
-  if (brim != null && !hat.isPerched) {
-    frame.body = outline.pathBelow(y + hat.edge * size - 1);
+  final fit = _fit(frame, hat);
+  final y = fit.y;
+  if (hat.corner case (final x, final dy)) {
+    frame.brimCorner = (x * fit.width, y + dy * fit.height);
+  }
+  if (hat.brim != null && !hat.isPerched) {
+    frame.body = outline.pathBelow(y + hat.edge * fit.height);
   }
   frame.peak = math.min(
-    y - hat.height * size,
-    kind.hasFixedPeak ? frame.peak : 99,
+    y - hat.height * fit.height,
+    kind.hasFixedPeak || hat.brim == null && frame.traits.legend == null
+        ? frame.peak
+        : 99,
   );
+  String fitted(String body) => body.isEmpty
+      ? ''
+      : '<g transform="translate(100 ${r1(y)}) scale(${n(fit.width)} ${n(fit.height)})">$body</g>';
+  final hair = frame.traits.legend;
+  final badge = hat.badge.isEmpty
+      ? ''
+      : '<g transform="translate(${n(hat.badgeX)} 0) scale(${n(fit.height / fit.width)} 1)">${hat.badge}</g>';
+  // tuck crests under the crown while keeping wings and side ears
+  final back = hair != null && hat.fall > 0
+      ? kind.hasBigEars
+            ? kind.back
+            : ''
+      : (!kind.hasCrest && (hat.isPerched || hat.brim == null && hair == null))
+      ? kind.back
+      : kind.backUnderHat ?? kind.back;
+  final half = outline.widthAt(y + hat.dip * fit.height) + 4;
+  final shadow = y + hat.dip * fit.height - 4;
   return (
-    back:
-        (hat.fall > 0 && !kind.hasBigEars
-            ? ''
-            : kind.backUnderHat ?? kind.back) +
-        place(100, y, frame.traits.legend?.back ?? '', scale: size),
-    crown: place(
-      100,
-      y,
-      moving(hat.isPerched ? '' : 'h', 0, 4, hat.body),
-      scale: size,
-    ),
-    shade: hat.isPerched
+    back: back + fitted(hair?.back ?? ''),
+    crown: fitted(moving(hat.isPerched ? '' : 'h', 0, 4, hat.body + badge)),
+    shade: hat.isPerched || hair != null
         ? ''
         : line(
-            'M${r1(100 - half - 4)} ${r1(y + 8 * size)}'
-                'Q100 ${r1(y + 26 * size)} '
-                '${r1(100 + half + 4)} ${r1(y + 8 * size)}',
+            'M${r1(100 - half)} ${r1(shadow - 6)}Q100 ${r1(shadow + 10)} '
+                '${r1(100 + half)} ${r1(shadow - 6)}',
             '{1}',
-            10 * size,
+            8,
           ),
   );
 }
 
-double _brimHeight(MonsterFrame frame, MonsterHat hat) {
-  final kind = frame.kind, brim = hat.brim, outline = frame.outline;
+typedef _Fit = ({double y, double width, double height});
+
+_Fit _fit(MonsterFrame frame, MonsterHat hat) {
+  final kind = frame.kind, outline = frame.outline;
+  final top = kind.top;
   if (hat.isPerched) {
-    final tip = brim == null ? kind.top : outline.heightFor(brim) - 3;
-    return math.max(kind.top, math.min(tip, kind.top + 26)) - 1;
+    final y = hat.brim == null ? top : outline.heightFor(hat.brim!) - 4;
+    return (y: y.clamp(top - 2, top + 9), width: .9, height: .9);
   }
-  final lid = kind.faceY - 15 * frame.eyeScale - hat.dip;
-  final wide = outline.heightFor(hat.isSmall ? 24 : 37);
-  return math.max(kind.top + 1, math.min(lid, wide));
+  final clearance = frame.traits.clothes == 4 ? 24 : 21;
+  final limit = math.min(
+    kind.brimLimit ?? double.infinity,
+    kind.faceY - clearance * frame.eyeScale,
+  );
+  if (frame.traits.legend != null) {
+    final y = math.max(top + 1, limit - hat.dip);
+    final half = outline.widestBetween(y, y + math.max(10, hat.fall));
+    final width = ((half + 2) / 38).clamp(
+      .91,
+      hat.fall > 0 ? _widestHair : 1.1,
+    );
+    return (y: y, width: width, height: 1);
+  }
+
+  if (hat.brim == null) {
+    final y = math.max(top + 3, limit - hat.dip);
+    return (y: y, width: outline.widthAt(y + 4) / 36, height: 1);
+  }
+
+  // a flat forehead needs a wide band without making the hat taller
+  final height = ((limit - top - 2) / (hat.dip - hat.edge)).clamp(.68, 1.0);
+  final y = math.max(
+    top + 1 - hat.edge * height,
+    math.min(
+      limit - hat.dip * height,
+      outline.heightFor(hat.isSmall ? 29 : 40),
+    ),
+  );
+  final seam = y + hat.edge * height;
+  final half = outline.widestBetween(seam - .5, seam + 5);
+  final width = math.max(.76, (half + 2) / hat.brim!);
+  return (y: y, width: width, height: height);
 }
 
 final _mushroom =
-    '<g class="h" style="transform-origin:100px 78px">'
-    '${soft('M36 72C34 14 166 14 164 72 150 86 50 86 36 72z', '{5}', 6)}'
-    '${fill('M34 73C60 84 140 84 166 73 160 90 40 90 34 73z', '{8}')}'
+    '<g class="h" style="transform-origin:100px 72px">'
+    '${soft('M36 67C34 12 166 12 164 67 150 80 50 80 36 67z', '{5}', 6)}'
+    '${fill('M34 68C60 78 140 78 166 68 160 83 40 83 34 68z', '{8}')}'
     '${egg(74, 48, 12, 9, '{6}', -18)}${egg(114, 38, 9, 7, '{6}', 14)}'
     '${egg(142, 58, 8, 9, '{6}', -24)}${egg(102, 63, 7, 5, '{6}')}</g>';
 
 final _eggshell =
     '<g class="h" style="transform-origin:100px 80px">'
-    '${soft('M48 78C48 22 152 22 152 78L138 68 124 82 110 68 95 83 80 68 64 82z', '#F1E6CF', 5)}'
+    '${soft('M48 72C48 21 152 21 152 72L139 62 126 75 113 62 100 75 87 62 74 75 61 62z', '#F1E6CF', 5)}'
     '${line('M118 40Q134 48 138 60', whiteColour, 5)}'
     '${egg(72, 54, 4, 3, '#CDB890')}${egg(98, 44, 3, 2.5, '#CDB890')}</g>';
 

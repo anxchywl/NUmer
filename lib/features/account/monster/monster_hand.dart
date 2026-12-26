@@ -28,8 +28,8 @@ String _knuckles(num tips, num y) => [
 // in front of the thing, or under one that lies on it
 String drawGrip(MonsterItem item) => switch (item.grip) {
   MonsterGrip.cup => _mitt(-item.half * 1.1, 13),
-  MonsterGrip.fist => _mitt(-item.half - 7, item.half + 9),
-  MonsterGrip.palm => _shape(-item.half * .5 - 10, 19, 10),
+  MonsterGrip.fist => _mitt(-item.half - 7, item.half + 8),
+  MonsterGrip.palm => _mitt(-item.half * .5 - 10, 17, 6),
 };
 
 // one hand at the side of a thing two hands hold

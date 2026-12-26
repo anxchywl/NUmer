@@ -26,7 +26,7 @@ const happyLooks = [
     lenses: '-17 0 13 17 0 13',
     isStill: true,
     body:
-        '<g transform="translate(-18 0)"><path d="M0 -13L3.8 -5.3L12.4 -4L6.2 2L7.6 10.5L0 6.5L-7.6 10.5L-6.2 2L-12.4 -4L-3.8 -5.3z" fill="#EDB83A" stroke="#EDB83A" stroke-width="3" stroke-linejoin="round"/></g><g transform="translate(18 0)"><path d="M0 -13L3.8 -5.3L12.4 -4L6.2 2L7.6 10.5L0 6.5L-7.6 10.5L-6.2 2L-12.4 -4L-3.8 -5.3z" fill="#EDB83A" stroke="#EDB83A" stroke-width="3" stroke-linejoin="round"/></g><g transform="translate(-18 -24) rotate(-9)"><path d="M-10.5 1L-3.5-1.5 10.5-.5 7 1.5z" fill="{3}" stroke="{3}" stroke-width="3" stroke-linejoin="round"/></g><g transform="translate(18 -24) rotate(9)"><path d="M-10.5 1L-3.5-1.5 10.5-.5 7 1.5z" fill="{3}" stroke="{3}" stroke-width="3" stroke-linejoin="round"/></g>',
+        '<g transform="translate(-18 0)"><path d="M0 -13L3.8 -5.3L12.4 -4L6.2 2L7.6 10.5L0 6.5L-7.6 10.5L-6.2 2L-12.4 -4L-3.8 -5.3z" fill="#EDB83A" stroke="#1F1B2B" stroke-width="2" stroke-linejoin="round"/></g><g transform="translate(18 0)"><path d="M0 -13L3.8 -5.3L12.4 -4L6.2 2L7.6 10.5L0 6.5L-7.6 10.5L-6.2 2L-12.4 -4L-3.8 -5.3z" fill="#EDB83A" stroke="#1F1B2B" stroke-width="2" stroke-linejoin="round"/></g><g transform="translate(-18 -24) rotate(-9)"><path d="M-10.5 1L-3.5-1.5 10.5-.5 7 1.5z" fill="{3}" stroke="{3}" stroke-width="3" stroke-linejoin="round"/></g><g transform="translate(18 -24) rotate(9)"><path d="M-10.5 1L-3.5-1.5 10.5-.5 7 1.5z" fill="{3}" stroke="{3}" stroke-width="3" stroke-linejoin="round"/></g>',
   ),
   MonsterLook(
     lenses: '-17 0 13 17 0 13',
@@ -69,14 +69,17 @@ const happyLooks = [
 
 const happyLooksOf = {
   MonsterEyes.stalks: MonsterLook(
+    lenses: '-27 0 13 27 0 13',
     body:
         '<circle cx="-27" cy="0" r="15.8" fill="#1F1B2B"/><circle cx="-27" cy="0" r="14" fill="#FBFAF4"/><g class="q"><g class="l"><g transform="translate(-27 -2.2) scale(1.167)"><path d="M-2.6-1.2L-.6-2.9 1.4-1.9 2.8-.4 1.7 1.9-.3 2.7-2.4 1.5z" fill="#1F1B2B" stroke="#1F1B2B" stroke-width="1.4" stroke-linejoin="round"/></g></g></g><g transform="translate(-27 0)"><path d="M-13.4 6.2Q0 -2.5 13.4 6.2A14.8 14.8 0 0 1 -13.4 6.2z" fill="{0}" stroke="#1F1B2B" stroke-width="2.2" stroke-linejoin="round"/></g><circle cx="27" cy="0" r="15.8" fill="#1F1B2B"/><circle cx="27" cy="0" r="14" fill="#FBFAF4"/><g class="q"><g class="l"><g transform="translate(27 -2.2) scale(1.167)"><path d="M-2.6-1.2L-.6-2.9 1.4-1.9 2.8-.4 1.7 1.9-.3 2.7-2.4 1.5z" fill="#1F1B2B" stroke="#1F1B2B" stroke-width="1.4" stroke-linejoin="round"/></g></g></g><g transform="translate(27 0)"><path d="M-13.4 6.2Q0 -2.5 13.4 6.2A14.8 14.8 0 0 1 -13.4 6.2z" fill="{0}" stroke="#1F1B2B" stroke-width="2.2" stroke-linejoin="round"/></g>',
   ),
   MonsterEyes.visor: MonsterLook(
+    lenses: '-17 0 13 17 0 13',
     body:
         '<rect x="-37" y="-14" width="74" height="27" rx="13" fill="#1F1B2B"/><g class="q"><g class="l"><path d="M-23 4Q-15-10 -7 4" fill="none" stroke="#7BE3C6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 4Q15-10 23 4" fill="none" stroke="#7BE3C6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g><path d="M-25-9h9" fill="none" stroke="#5B5485" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
   ),
   MonsterEyes.single: MonsterLook(
+    lenses: '0 0 20',
     body:
         '<circle cx="0" cy="0" r="21.8" fill="#1F1B2B"/><circle cx="0" cy="0" r="20" fill="#FBFAF4"/><g class="q"><g class="l"><g transform="translate(0 -3.2) scale(1.6669999999999998)"><path d="M-2.6-1.2L-.6-2.9 1.4-1.9 2.8-.4 1.7 1.9-.3 2.7-2.4 1.5z" fill="#1F1B2B" stroke="#1F1B2B" stroke-width="1.4" stroke-linejoin="round"/></g></g></g><g transform="translate(0 0)"><path d="M-18.9 8.7Q0 -3.7 18.9 8.7A20.8 20.8 0 0 1 -18.9 8.7z" fill="{0}" stroke="#1F1B2B" stroke-width="2.2" stroke-linejoin="round"/></g>',
   ),
@@ -107,14 +110,17 @@ const tiredLooks = [
 
 const tiredLooksOf = {
   MonsterEyes.stalks: MonsterLook(
+    lenses: '-27 0 13 27 0 13',
     body:
         '<path d="M-40.3 6.3Q-27 31.5 -13.7 6.3z" fill="rgba(38,20,66,.38)"/><circle cx="-27" cy="0" r="15.8" fill="#1F1B2B"/><circle cx="-27" cy="0" r="14" fill="#FBFAF4"/><g class="q"><g class="l"><g transform="translate(-27 4.2) scale(0.7929999999999999)"><path d="M-2.6-1.2L-.6-2.9 1.4-1.9 2.8-.4 1.7 1.9-.3 2.7-2.4 1.5z" fill="#1F1B2B" stroke="#1F1B2B" stroke-width="1.4" stroke-linejoin="round"/></g></g></g><g transform="translate(-27 0) rotate(-8)"><path d="M-14.8 -1.2A14.8 14.8 0 0 1 14.8 -1.2z" fill="{0}" stroke="#1F1B2B" stroke-width="2.2" stroke-linejoin="round"/></g><path d="M13.7 6.3Q27 31.5 40.3 6.3z" fill="rgba(38,20,66,.38)"/><circle cx="27" cy="0" r="15.8" fill="#1F1B2B"/><circle cx="27" cy="0" r="14" fill="#FBFAF4"/><g class="q"><g class="l"><g transform="translate(27 6.3) scale(0.7929999999999999)"><path d="M-2.6-1.2L-.6-2.9 1.4-1.9 2.8-.4 1.7 1.9-.3 2.7-2.4 1.5z" fill="#1F1B2B" stroke="#1F1B2B" stroke-width="1.4" stroke-linejoin="round"/></g></g></g><g transform="translate(27 0) rotate(8)"><path d="M-14.4 3.6A14.8 14.8 0 1 1 14.4 3.6z" fill="{0}" stroke="#1F1B2B" stroke-width="2.2" stroke-linejoin="round"/></g>',
   ),
   MonsterEyes.visor: MonsterLook(
+    lenses: '-17 0 13 17 0 13',
     body:
         '<rect x="-37" y="-14" width="74" height="27" rx="13" fill="#1F1B2B"/><g class="q"><g class="l"><path d="M-23-2l14 4M23-2L9 2" fill="none" stroke="#E9A04B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g><path d="M-25-9h9" fill="none" stroke="#5B5485" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
   ),
   MonsterEyes.single: MonsterLook(
+    lenses: '0 0 20',
     body:
         '<path d="M-19 9Q0 45 19 9z" fill="rgba(38,20,66,.38)"/><circle cx="0" cy="0" r="21.8" fill="#1F1B2B"/><circle cx="0" cy="0" r="20" fill="#FBFAF4"/><g class="q"><g class="l"><g transform="translate(0 6) scale(1.133)"><path d="M-2.6-1.2L-.6-2.9 1.4-1.9 2.8-.4 1.7 1.9-.3 2.7-2.4 1.5z" fill="#1F1B2B" stroke="#1F1B2B" stroke-width="1.4" stroke-linejoin="round"/></g></g></g><g transform="translate(0 0)"><path d="M-20.7 -1.7A20.8 20.8 0 0 1 20.7 -1.7z" fill="{0}" stroke="#1F1B2B" stroke-width="2.2" stroke-linejoin="round"/></g>',
   ),
