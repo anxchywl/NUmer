@@ -951,53 +951,25 @@ class AppLocalizationsKk extends AppLocalizations {
   String get displayName => 'Көрсетілетін ат';
 
   @override
-  String get createAccount => 'Есептік жазба жасау';
+  String get authContinueWithGoogle => 'Google арқылы кіру';
 
   @override
-  String get authNameStep => 'Атыңыз кім';
+  String get authUniversityHint => '@nu.edu.kz поштасымен';
 
   @override
-  String get authEmailStep => 'Поштаңыз';
+  String get authUniversityOnly => '@nu.edu.kz аккаунтын таңдаңыз.';
 
   @override
-  String get authPasswordStep => 'Құпиясөз ойлаңыз';
-
-  @override
-  String get authNext => 'Келесі';
-
-  @override
-  String get afterCreatingAccount =>
-      'Есептік жазба жасағаннан кейін қолданбаны пайдалану үшін эл. поштаны растау қажет болады.';
-
-  @override
-  String get signedInSuccessfully => 'Сәтті кірдіңіз';
-
-  @override
-  String get enterEmail => 'Эл. поштаңызды енгізіңіз.';
-
-  @override
-  String get invalidEmail => 'Дұрыс эл. пошта мекенжайын енгізіңіз.';
-
-  @override
-  String get enterPassword => 'Құпиясөзді енгізіңіз.';
+  String get deleteAccountOtherAccount =>
+      'NUmer-де қолданатын аккаунтты таңдаңыз.';
 
   @override
   String get displayNameLength =>
       'Көрсетілетін ат кемінде 2 таңба болуы керек.';
 
   @override
-  String get passwordLength => 'Құпиясөз кемінде 8 таңба болуы керек.';
-
-  @override
-  String get passwordInvalidChars =>
-      'Тек A–Z, a–z, 0–9 және рұқсат етілген белгілерге қолдау көрсетіледі.';
-
-  @override
   String get displayNameInvalidChars =>
       'Көрсетілетін ат тек әріптерден, сандардан, дефис пен апострофтан тұруы мүмкін.';
-
-  @override
-  String get min8Chars => 'Кемінде 8 таңба.';
 
   @override
   String get loadingProfile => 'Профиль жүктелуде';
@@ -1006,20 +978,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get loggingOut => 'Аккаунттан шығу...';
 
   @override
-  String get forgotPassword => 'Құпиясөзді ұмыттыңыз ба?';
-
-  @override
-  String get resetPasswordTitle => 'Құпиясөзді қалпына келтіру';
-
-  @override
-  String get resetPasswordSubtitle =>
-      'Поштаңызды енгізіңіз. 6 таңбалы код жібереміз.';
-
-  @override
   String get backToSignIn => 'Кіру бетіне оралу';
-
-  @override
-  String get invalidEmailFormat => 'Дұрыс email енгізіңіз.';
 
   @override
   String get failedToPrepareData => 'Деректерді дайындау мүмкін болмады.';
@@ -1603,109 +1562,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get updateRequiredAction => 'Жаңарту';
 
   @override
-  String get codeScreenTitle => 'Кодты енгізіңіз';
-
-  @override
-  String codeScreenSubtitle(String email) {
-    return '$email мекенжайына 6 таңбалы код жібердік';
-  }
-
-  @override
-  String get codeFieldLabel => '6 таңбалы код';
-
-  @override
-  String get verifyCodeButton => 'Растау';
-
-  @override
-  String get resendCode => 'Қайта жіберу';
-
-  @override
-  String resendCodeIn(int seconds) {
-    return '$seconds с кейін қайта жіберу';
-  }
-
-  @override
-  String get newCodeSent => 'Жаңа код жіберілді.';
-
-  @override
-  String codeInvalid(int count) {
-    return 'Код қате. $count мүмкіндік қалды.';
-  }
-
-  @override
-  String get codeInvalidOrExpired =>
-      'Код қате немесе мерзімі өткен. Жаңасын сұраңыз.';
-
-  @override
-  String get codeExpired => 'Кодтың мерзімі өтті. Жаңасын сұраңыз.';
-
-  @override
-  String get codeTooManyAttempts => 'Қате әрекет тым көп. Жаңа код сұраңыз.';
-
-  @override
-  String codeRateLimited(int seconds) {
-    return 'Сұраныс тым көп. $seconds с кейін қайталаңыз.';
-  }
-
-  @override
-  String get codeDeliveryFailed =>
-      'Хатты жіберу мүмкін болмады. Қайталап көріңіз.';
-
-  @override
-  String get codeCheckFailed =>
-      'Кодты тексеру мүмкін болмады. Қайталап көріңіз.';
-
-  @override
   String get codeOffline => 'Байланыс жоқ. Желіні тексеріп, қайталаңыз.';
-
-  @override
-  String get emailVerifiedMessage => 'Пошта расталды.';
-
-  @override
-  String get sendResetCode => 'Код жіберу';
-
-  @override
-  String resetCodeSentGeneric(String email) {
-    return '$email мекенжайымен аккаунт бар болса, код жіберіледі.';
-  }
-
-  @override
-  String get newPasswordTitle => 'Жаңа құпиясөз орнатыңыз';
-
-  @override
-  String get newPasswordLabel => 'Жаңа құпиясөз';
-
-  @override
-  String get confirmPasswordLabel => 'Құпиясөзді қайталаңыз';
-
-  @override
-  String get passwordsDontMatch => 'Құпиясөздер сәйкес келмейді.';
-
-  @override
-  String get savePasswordButton => 'Құпиясөзді сақтау';
-
-  @override
-  String get passwordResetSuccess =>
-      'Құпиясөз өзгертілді. Жаңа құпиясөзбен кіріңіз.';
-
-  @override
-  String get passwordResetUnconfirmed =>
-      'Жаңа құпиясөзбен кіріңіз. Кіре алмасаңыз, оны қайта қалпына келтіріңіз.';
-
-  @override
-  String get resetSessionExpired =>
-      'Қалпына келтіру уақыты өтті. Қайта бастаңыз.';
-
-  @override
-  String get resetStartOver => 'Қайта бастау';
-
-  @override
-  String get resetRequestFailed =>
-      'Сұранысты жіберу мүмкін болмады. Қайталап көріңіз.';
-
-  @override
-  String get passwordSaveFailed =>
-      'Құпиясөзді сақтау мүмкін болмады. Қайталап көріңіз.';
 
   @override
   String get loadingHint => 'Жүктелуде';
@@ -1718,10 +1575,6 @@ class AppLocalizationsKk extends AppLocalizations {
       'Бұл поштамен аккаунт бар. Кіріңіз немесе құпиясөзді қалпына келтіріңіз.';
 
   @override
-  String get authWrongCredentials =>
-      'Пошта немесе құпиясөз қате. Қайталап көріңіз.';
-
-  @override
   String get authAccountDisabled =>
       'Бұл аккаунт өшірілген. Басқа аккаунтпен кіріңіз.';
 
@@ -1731,22 +1584,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get authSignInFailed => 'Кіру мүмкін болмады. Қайталап көріңіз.';
-
-  @override
-  String get authAccountCreationFailed =>
-      'Аккаунт жасау мүмкін болмады. Қайталап көріңіз.';
-
-  @override
-  String get authNotSignedIn =>
-      'Аккаунттан шығып кеттіңіз. Кіріп, қайталап көріңіз.';
-
-  @override
-  String get authEmailNotVerified =>
-      'Пошта әлі расталмаған. Жіберілген кодты енгізіңіз.';
-
-  @override
-  String get authVerificationCheckFailed =>
-      'Растауды тексеру мүмкін болмады. Қайталап көріңіз.';
 
   @override
   String get authDataDownloadFailed =>
@@ -2972,12 +2809,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get roomsPortalOnly => 'Бос уақыты тек порталда көрінеді';
-
-  @override
-  String get showPassword => 'Құпиясөзді көрсету';
-
-  @override
-  String get hidePassword => 'Құпиясөзді жасыру';
 
   @override
   String get timerDoneTitle => 'Таймер аяқталды';

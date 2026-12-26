@@ -45,7 +45,8 @@ class DeletePhraseStep extends StatefulWidget {
   });
 
   final VoidCallback onBack;
-  final VoidCallback onTyped;
+  // deletes at once or opens the step that asks for the password
+  final Future<DeleteAccountFailure?> Function() onTyped;
 
   @override
   State<DeletePhraseStep> createState() => _DeletePhraseStepState();
@@ -54,6 +55,8 @@ class DeletePhraseStep extends StatefulWidget {
 class _DeletePhraseStepState extends State<DeletePhraseStep> {
   final _phrase = TextEditingController();
   final _focus = NumerSheetFocusMode();
+  bool _isDeleting = false;
+  DeleteAccountFailure? _failure;
 
   @override
   void dispose() {
@@ -62,9 +65,18 @@ class _DeletePhraseStepState extends State<DeletePhraseStep> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     _focus.release();
-    widget.onTyped();
+    setState(() {
+      _isDeleting = true;
+      _failure = null;
+    });
+    final failure = await widget.onTyped();
+    if (failure == null || !mounted) return;
+    setState(() {
+      _isDeleting = false;
+      _failure = failure;
+    });
   }
 
   @override
@@ -75,7 +87,7 @@ class _DeletePhraseStepState extends State<DeletePhraseStep> {
     return _OneField(
       title: l10n.deleteAccountFinalTitle,
       focus: _focus,
-      onBack: widget.onBack,
+      onBack: _isDeleting ? null : widget.onBack,
       // the phrase to copy stays on screen while typing
       children: [
         Text(
@@ -87,6 +99,7 @@ class _DeletePhraseStepState extends State<DeletePhraseStep> {
         TextField(
           controller: _phrase,
           focusNode: _focus.nodeFor('phrase'),
+          enabled: !_isDeleting,
           onChanged: (_) => setState(() {}),
           style: context.text.heading.copyWith(fontWeight: FontWeight.w400),
           decoration: numerFieldDecoration(
@@ -94,20 +107,33 @@ class _DeletePhraseStepState extends State<DeletePhraseStep> {
             isOnSheet: true,
             hint: l10n.deleteAccountPhraseHint,
             error: typed.isEmpty || matches
-                ? null
+                ? _errorText(l10n, _failure)
                 : l10n.deleteAccountPhraseMismatch,
           ),
         ),
         const SizedBox(height: NumerSpace.lg),
         FilledButton(
           style: NumerTheme.destructive(Theme.of(context).colorScheme),
-          onPressed: matches ? _submit : null,
-          child: Text(l10n.deleteAccountContinue),
+          onPressed: matches && !_isDeleting ? _submit : null,
+          child: NumerButtonChild(
+            label: l10n.deleteAccountContinue,
+            loading: _isDeleting,
+            loadingHint: l10n.loadingHint,
+          ),
         ),
       ],
     );
   }
 }
+
+String? _errorText(AppLocalizations l10n, DeleteAccountFailure? failure) =>
+    switch (failure) {
+      null || DeleteAccountFailure.cancelled => null,
+      DeleteAccountFailure.wrongPassword => l10n.deleteAccountWrongPassword,
+      DeleteAccountFailure.otherAccount => l10n.deleteAccountOtherAccount,
+      DeleteAccountFailure.network => l10n.deleteAccountNetworkError,
+      DeleteAccountFailure.failed => l10n.deleteAccountFailed,
+    };
 
 typedef DeleteAccountAction =
     Future<DeleteAccountFailure?> Function(String password);
@@ -154,13 +180,6 @@ class _DeletePasswordStepState extends State<DeletePasswordStep> {
     });
   }
 
-  String? _error(AppLocalizations l10n) => switch (_failure) {
-    null => null,
-    DeleteAccountFailure.wrongPassword => l10n.deleteAccountWrongPassword,
-    DeleteAccountFailure.network => l10n.deleteAccountNetworkError,
-    DeleteAccountFailure.failed => l10n.deleteAccountFailed,
-  };
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -183,7 +202,7 @@ class _DeletePasswordStepState extends State<DeletePasswordStep> {
             context,
             isOnSheet: true,
             hint: l10n.password,
-            error: _error(l10n),
+            error: _errorText(l10n, _failure),
           ),
         ),
         const SizedBox(height: NumerSpace.lg),

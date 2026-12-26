@@ -427,28 +427,15 @@
   "emailAddress": "Email address",
   "password": "Password",
   "displayName": "Display name",
-  "createAccount": "Create account",
-  "authNameStep": "Your name",
-  "authEmailStep": "Your email",
-  "authPasswordStep": "A password",
-  "authNext": "Next",
-  "afterCreatingAccount": "After creating an account, you'll need to verify your email to start using the app.",
-  "signedInSuccessfully": "Signed in successfully",
-  "enterEmail": "Please enter your email address.",
-  "invalidEmail": "Please enter a valid email address.",
-  "enterPassword": "Enter your password.",
+  "authContinueWithGoogle": "Continue with Google",
+  "authUniversityHint": "With your @nu.edu.kz email",
+  "authUniversityOnly": "Choose your @nu.edu.kz account.",
+  "deleteAccountOtherAccount": "Choose the account you use in NUmer.",
   "displayNameLength": "Display name must be at least 2 characters.",
-  "passwordLength": "Password must be at least 8 characters.",
-  "passwordInvalidChars": "Only A–Z, a–z, 0–9 and allowed symbols are supported.",
   "displayNameInvalidChars": "Display name can contain only letters, numbers, hyphens and apostrophes.",
-  "min8Chars": "Minimum 8 characters.",
   "loadingProfile": "Loading your profile",
   "loggingOut": "Logging out of account...",
-  "forgotPassword": "Forgot password?",
-  "resetPasswordTitle": "Reset password",
-  "resetPasswordSubtitle": "Enter your email. We will send a 6-digit code.",
   "backToSignIn": "Back to sign in",
-  "invalidEmailFormat": "Enter a valid email address.",
   "failedToPrepareData": "Failed to prepare offline data.",
   "skip": "Skip",
   "nudgeWaitMinutes": "Please wait {minutes} {minutes, plural, one{minute} other{minutes}} before nudging again.",
@@ -896,81 +883,13 @@
   "updateRequiredTitle": "Update NUmer",
   "updateRequiredBody": "This version is no longer supported. Install the latest version to continue.",
   "updateRequiredAction": "Update",
-  "codeScreenTitle": "Enter the code",
-  "codeScreenSubtitle": "We sent a 6-digit code to {email}",
-  "@codeScreenSubtitle": {
-    "placeholders": {
-      "email": {
-        "type": "String"
-      }
-    }
-  },
-  "codeFieldLabel": "6-digit code",
-  "verifyCodeButton": "Verify",
-  "resendCode": "Resend code",
-  "resendCodeIn": "Resend code in {seconds} s",
-  "@resendCodeIn": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "newCodeSent": "New code sent.",
-  "codeInvalid": "Wrong code. {count, plural, one{1 attempt left.} other{{count} attempts left.}}",
-  "@codeInvalid": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "codeInvalidOrExpired": "Wrong or expired code. Request a new one.",
-  "codeExpired": "Code expired. Request a new one.",
-  "codeTooManyAttempts": "Too many wrong attempts. Request a new code.",
-  "codeRateLimited": "Too many requests. Try again in {seconds} s.",
-  "@codeRateLimited": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "codeDeliveryFailed": "Could not send the email. Try again.",
-  "codeCheckFailed": "Could not check the code. Try again.",
   "codeOffline": "No connection. Check the network and try again.",
-  "emailVerifiedMessage": "Email verified.",
-  "sendResetCode": "Send code",
-  "resetCodeSentGeneric": "If an account exists for {email}, a code is on its way.",
-  "@resetCodeSentGeneric": {
-    "placeholders": {
-      "email": {
-        "type": "String"
-      }
-    }
-  },
-  "newPasswordTitle": "Set a new password",
-  "newPasswordLabel": "New password",
-  "confirmPasswordLabel": "Repeat the password",
-  "passwordsDontMatch": "The passwords do not match.",
-  "savePasswordButton": "Save password",
-  "passwordResetSuccess": "Password changed. Sign in with the new password.",
-  "passwordResetUnconfirmed": "Sign in with the new password. If that fails, reset it again.",
-  "resetSessionExpired": "This reset expired. Start again.",
-  "resetStartOver": "Start again",
-  "resetRequestFailed": "Could not send the request. Try again.",
-  "passwordSaveFailed": "Could not save the password. Try again.",
   "loadingHint": "Loading",
   "focusDone": "Done",
   "emailInUseHint": "This email already has an account. Sign in or reset the password.",
-  "authWrongCredentials": "Wrong email or password. Try again.",
   "authAccountDisabled": "This account is disabled. Use a different account.",
   "authTooManyAttempts": "Too many attempts. Wait a moment and try again.",
   "authSignInFailed": "Could not sign in. Try again.",
-  "authAccountCreationFailed": "Could not create the account. Try again.",
-  "authNotSignedIn": "You are signed out. Sign in and try again.",
-  "authEmailNotVerified": "Email not verified yet. Enter the code we sent.",
-  "authVerificationCheckFailed": "Could not check verification. Try again.",
   "authDataDownloadFailed": "Could not download your data. Check the connection and try again.",
   "loadingProfileFailed": "Could not load your profile.",
   "authSignedOutElsewhere": "You were signed out because your account is now used on another device.",
@@ -1871,8 +1790,6 @@
   "roomsOpenFailed": "Could not open the site. Try again.",
   "roomsNotBookable": "not for booking",
   "roomsPortalOnly": "Only the portal shows when these are free",
-  "showPassword": "Show password",
-  "hidePassword": "Hide password",
   "timerDoneTitle": "Timer finished",
   "timerDoneBody": "Time for {course} is saved",
   "@timerDoneBody": {
@@ -2065,5 +1982,14 @@
   "tourPrevious": "Back",
   "tourOriginalAccent": "Original accent",
   "tourStep": "Step {step} of {total}",
-  "@tourStep": {"placeholders": {"step": {"type": "int"}, "total": {"type": "int"}}}
+  "@tourStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

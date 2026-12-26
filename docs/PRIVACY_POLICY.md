@@ -23,7 +23,7 @@ Contact: numer.app.team@gmail.com.
 
 This section applies to the NUmer app, operated by <operator name, owner fills>.
 
-- **In the app:** tap your avatar, choose Delete account, confirm and enter your password.
+- **In the app:** tap your avatar, choose Delete account, confirm and choose your Google account.
 - **Without the app:** email numer.app.team@gmail.com from the address of your NUmer account with
   the subject "Delete my account". You do not need to install the app again. We complete the request
   within 30 days.
@@ -38,7 +38,7 @@ without the optional items, without groups and without the campus modules.
 
 | What | Details | Why |
 |------|---------|-----|
-| Account | email address, password (kept by Firebase Authentication in scrambled form, we cannot read it), name, account identifier, the version of the terms you accepted and when | to create and protect your account |
+| Account | university email address and name from your Google account, its Google identifier and picture address, a password if you made your account with version 1.0.3 (kept by Firebase Authentication in scrambled form, we cannot read it), account identifier, the version of the terms you accepted and when | to create and protect your account |
 | Profile | name, and if you add them: major, contact, personal goal. A generated avatar, or a photo or icon saved by an older version | to show you to people in your groups |
 | Study | courses, credits, colours, weekly goals, study sessions with start, end and type. Notes on sessions written in versions before 2.0 | timers, statistics, your goals |
 | Grades | semesters, assignments, weights, scores and course grades | your GPA |

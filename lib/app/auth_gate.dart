@@ -21,7 +21,7 @@ import 'package:numer_app/features/terms/terms.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 import 'package:numer_app/shared/widgets/loading_screen.dart';
 
-// picks which screen to show based on auth, email verification and profile state
+// picks which screen to show based on auth and profile state
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
 
@@ -142,17 +142,6 @@ class _AuthGateState extends State<AuthGate> {
         });
       }
       return _screen(const AuthScreen());
-    }
-
-    if (auth.requiresEmailVerification) {
-      final appState = context.read<AppState>();
-      if (appState.isLoaded) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
-          context.read<AppState>().unload();
-        });
-      }
-      return _screen(const EmailCodeScreen());
     }
 
     // a failed preparation never becomes ready, so its error comes before the loader

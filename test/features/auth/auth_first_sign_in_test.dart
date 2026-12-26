@@ -11,7 +11,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/data/recording_firestore.dart';
 import 'auth_preparation_fakes.dart';
-import 'fake_auth_code_api.dart';
 
 // a first sign-in against a server that is slow to answer, end to end through the real sync
 void main() {
@@ -59,7 +58,6 @@ void main() {
       final controller = AuthController(
         auth: auth,
         firestore: server,
-        codeApi: FakeAuthCodeApi(),
         bootstrapLimit: const Duration(seconds: 5),
       )..attachSyncService(sync);
       auth.users.add(FakeUser(uid));
@@ -96,7 +94,6 @@ void main() {
       final controller = AuthController(
         auth: auth,
         firestore: server,
-        codeApi: FakeAuthCodeApi(),
         bootstrapLimit: const Duration(seconds: 3),
       )..attachSyncService(sync);
       auth.users.add(FakeUser(uid));

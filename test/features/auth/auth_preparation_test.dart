@@ -13,7 +13,6 @@ import 'package:numer_app/features/auth/auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'auth_preparation_fakes.dart';
-import 'fake_auth_code_api.dart';
 
 // ignore: subtype_of_sealed_class
 class _FakeSnapshot implements DocumentSnapshot<Map<String, dynamic>> {
@@ -194,7 +193,6 @@ void main() {
     final controller = AuthController(
       auth: auth,
       firestore: firestore,
-      codeApi: FakeAuthCodeApi(),
       bootstrapLimit: bootstrapLimit,
     )..attachSyncService(sync);
     auth.users.add(FakeUser(uid));
@@ -355,7 +353,7 @@ void main() {
       _FlakySyncService(firestore, online: false),
     );
 
-    auth.users.add(FakeUser('verifying', emailVerified: false));
+    auth.users.add(FakeUser('next'));
     await Future<void>.delayed(const Duration(milliseconds: 300));
 
     expect(controller.profile, isNull);

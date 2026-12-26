@@ -10,7 +10,6 @@ import 'package:numer_app/core/data/sync/sync_service.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'fake_auth_code_api.dart';
 import 'push_fakes.dart';
 
 // a first pull that never answers, so the preparation stays unfinished
@@ -88,7 +87,6 @@ void main() {
       auth: auth,
       firestore: firestore,
       messaging: FakeMessaging(log),
-      codeApi: FakeAuthCodeApi(),
     )..attachSyncService(sync);
     auth.users.add(FakeUser('u1'));
     await _until(() => sync.starts == 1);

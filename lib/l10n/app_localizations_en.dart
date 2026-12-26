@@ -949,52 +949,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get displayName => 'Display name';
 
   @override
-  String get createAccount => 'Create account';
+  String get authContinueWithGoogle => 'Continue with Google';
 
   @override
-  String get authNameStep => 'Your name';
+  String get authUniversityHint => 'With your @nu.edu.kz email';
 
   @override
-  String get authEmailStep => 'Your email';
+  String get authUniversityOnly => 'Choose your @nu.edu.kz account.';
 
   @override
-  String get authPasswordStep => 'A password';
-
-  @override
-  String get authNext => 'Next';
-
-  @override
-  String get afterCreatingAccount =>
-      'After creating an account, you\'ll need to verify your email to start using the app.';
-
-  @override
-  String get signedInSuccessfully => 'Signed in successfully';
-
-  @override
-  String get enterEmail => 'Please enter your email address.';
-
-  @override
-  String get invalidEmail => 'Please enter a valid email address.';
-
-  @override
-  String get enterPassword => 'Enter your password.';
+  String get deleteAccountOtherAccount =>
+      'Choose the account you use in NUmer.';
 
   @override
   String get displayNameLength => 'Display name must be at least 2 characters.';
 
   @override
-  String get passwordLength => 'Password must be at least 8 characters.';
-
-  @override
-  String get passwordInvalidChars =>
-      'Only A–Z, a–z, 0–9 and allowed symbols are supported.';
-
-  @override
   String get displayNameInvalidChars =>
       'Display name can contain only letters, numbers, hyphens and apostrophes.';
-
-  @override
-  String get min8Chars => 'Minimum 8 characters.';
 
   @override
   String get loadingProfile => 'Loading your profile';
@@ -1003,20 +975,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loggingOut => 'Logging out of account...';
 
   @override
-  String get forgotPassword => 'Forgot password?';
-
-  @override
-  String get resetPasswordTitle => 'Reset password';
-
-  @override
-  String get resetPasswordSubtitle =>
-      'Enter your email. We will send a 6-digit code.';
-
-  @override
   String get backToSignIn => 'Back to sign in';
-
-  @override
-  String get invalidEmailFormat => 'Enter a valid email address.';
 
   @override
   String get failedToPrepareData => 'Failed to prepare offline data.';
@@ -1641,111 +1600,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateRequiredAction => 'Update';
 
   @override
-  String get codeScreenTitle => 'Enter the code';
-
-  @override
-  String codeScreenSubtitle(String email) {
-    return 'We sent a 6-digit code to $email';
-  }
-
-  @override
-  String get codeFieldLabel => '6-digit code';
-
-  @override
-  String get verifyCodeButton => 'Verify';
-
-  @override
-  String get resendCode => 'Resend code';
-
-  @override
-  String resendCodeIn(int seconds) {
-    return 'Resend code in $seconds s';
-  }
-
-  @override
-  String get newCodeSent => 'New code sent.';
-
-  @override
-  String codeInvalid(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count attempts left.',
-      one: '1 attempt left.',
-    );
-    return 'Wrong code. $_temp0';
-  }
-
-  @override
-  String get codeInvalidOrExpired =>
-      'Wrong or expired code. Request a new one.';
-
-  @override
-  String get codeExpired => 'Code expired. Request a new one.';
-
-  @override
-  String get codeTooManyAttempts =>
-      'Too many wrong attempts. Request a new code.';
-
-  @override
-  String codeRateLimited(int seconds) {
-    return 'Too many requests. Try again in $seconds s.';
-  }
-
-  @override
-  String get codeDeliveryFailed => 'Could not send the email. Try again.';
-
-  @override
-  String get codeCheckFailed => 'Could not check the code. Try again.';
-
-  @override
   String get codeOffline => 'No connection. Check the network and try again.';
-
-  @override
-  String get emailVerifiedMessage => 'Email verified.';
-
-  @override
-  String get sendResetCode => 'Send code';
-
-  @override
-  String resetCodeSentGeneric(String email) {
-    return 'If an account exists for $email, a code is on its way.';
-  }
-
-  @override
-  String get newPasswordTitle => 'Set a new password';
-
-  @override
-  String get newPasswordLabel => 'New password';
-
-  @override
-  String get confirmPasswordLabel => 'Repeat the password';
-
-  @override
-  String get passwordsDontMatch => 'The passwords do not match.';
-
-  @override
-  String get savePasswordButton => 'Save password';
-
-  @override
-  String get passwordResetSuccess =>
-      'Password changed. Sign in with the new password.';
-
-  @override
-  String get passwordResetUnconfirmed =>
-      'Sign in with the new password. If that fails, reset it again.';
-
-  @override
-  String get resetSessionExpired => 'This reset expired. Start again.';
-
-  @override
-  String get resetStartOver => 'Start again';
-
-  @override
-  String get resetRequestFailed => 'Could not send the request. Try again.';
-
-  @override
-  String get passwordSaveFailed => 'Could not save the password. Try again.';
 
   @override
   String get loadingHint => 'Loading';
@@ -1758,9 +1613,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This email already has an account. Sign in or reset the password.';
 
   @override
-  String get authWrongCredentials => 'Wrong email or password. Try again.';
-
-  @override
   String get authAccountDisabled =>
       'This account is disabled. Use a different account.';
 
@@ -1770,21 +1622,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authSignInFailed => 'Could not sign in. Try again.';
-
-  @override
-  String get authAccountCreationFailed =>
-      'Could not create the account. Try again.';
-
-  @override
-  String get authNotSignedIn => 'You are signed out. Sign in and try again.';
-
-  @override
-  String get authEmailNotVerified =>
-      'Email not verified yet. Enter the code we sent.';
-
-  @override
-  String get authVerificationCheckFailed =>
-      'Could not check verification. Try again.';
 
   @override
   String get authDataDownloadFailed =>
@@ -3026,12 +2863,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roomsPortalOnly => 'Only the portal shows when these are free';
-
-  @override
-  String get showPassword => 'Show password';
-
-  @override
-  String get hidePassword => 'Hide password';
 
   @override
   String get timerDoneTitle => 'Timer finished';

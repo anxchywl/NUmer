@@ -583,7 +583,8 @@ Version
 - **Notifications**: a `Switch` in each row, and the whole row flips it. While the phone blocks
   notifications and one is on, a text button under them says so and opens the phone's settings.
 - Signing out asks first. Deleting takes a hold of five seconds (one action for a screen
-  reader), a typed phrase and the password.
+  reader) and a typed phrase, then Google asks for the account. A session of an older version types
+  its password instead.
   Nothing closes the pop-up meanwhile.
 - No row for sync: it runs by itself, and Home says when it could not.
 
@@ -674,19 +675,15 @@ One scrolling page under the tab header, with add and the calendar as actions.
   sheet into the palette alone: a pad, a hue bar, back and Done.
 - Tracking is three full-width rows with an example each. The goal opens under the chosen one.
 
-### 4.8 Sign in and register
+### 4.8 Sign in
 
-Pages on `surface` without a card, side padding 24, fields without a border.
+One page on `surface` without a card, side padding 24: the app icon (84) and "NUmer" in the middle,
+at the bottom one button "Continue with Google" with the logo of Google and under it, in `meta`,
+which address it takes. Theme and language stand in the top corners. The theme starts as the
+phone's and switches between light and dark only, "System" is a choice of the settings.
 
-- Sign in: the app icon (84) and "NUmer", then email, password, "Sign in" and under it
-  "Forgot password?" on the left and "Create account" in `primary` on the right. Theme and language
-  stand in the top corners. The theme starts as the phone's and switches between light and dark
-  only, "System" is a choice of the settings.
-- While one types, the field and "Done" stand right over the keyboard, on profile setup too.
-- Register asks one question a page: name, email, password. A back arrow, the question in
-  `screenTitle` over its field, "Next" or "Create account" at the bottom. The keyboard's next goes on
-  to the following question. Back returns a page and keeps every answer.
-- The account is made in one call after the last answer.
+On profile setup the field one types in and "Done" stand right over the keyboard.
+
 
 ---
 
@@ -823,7 +820,6 @@ it from Muto, so all of the owner's apps behave alike). The form's `State` creat
 in `initState` and disposes it in `dispose`, builds a `NumerSheetBody` with it, and is opened
 with `showNumerFormSheet`. A sheet or dialog that keeps an older layout wraps it in
 `SheetFocusBuilder` and ends with `SheetDoneActions` (`lib/shared/widgets/sheet_focus.dart`).
-Sign in and register keep the folded fields offstage, so a password manager still fills them, and
 Manage group keeps its members offstage, so they do not load again. The score and the maximum of an
 assignment stay together with their title, whose pencil has no other place.
 A form with one field keeps its own submit button, with its loading and disabled states, and
@@ -1019,7 +1015,7 @@ white, on very pale accents dark, by the same cutoff as the app icon.
 | Home is ready at once | the tide; Home starts to appear about 0.85 s after the first frame |
 | Home needs longer | the letter breathes in the water until Home is ready, which then appears within 0.8 s |
 | The account finished its profile setup just now | the same picture slower, 2.4 s until Home appears |
-| Sign-in, code, terms, profile setup, required update, a load error, a page a notification opened over Home | the picture fades away in 240 ms and takes no touches |
+| Sign-in, terms, profile setup, required update, a load error, a page a notification opened over Home | the picture fades away in 240 ms and takes no touches |
 | Reduce motion | no tide: the splash colour fades to the page in 200 ms; a wait over 1 s shows the plain loading message |
 
 - It starts from the native splash colours and has no text. Screen readers hear the loading
@@ -1074,10 +1070,6 @@ Use these as the model. If an existing ARB term differs, the existing term wins.
 | Empty courses | Nothing yet | Пока ничего нет | Әзірге ештеңе жоқ |
 | Habits summary | 3 of 5 done | 3 из 5 выполнено | 5-тен 3 орындалды |
 | Stale feed | Updated 10 min ago | Обновлено 10 мин назад | 10 мин бұрын жаңартылды |
-| Code screen subtitle | We sent a 6-digit code to a.student@nu.edu.kz | Мы отправили 6-значный код на a.student@nu.edu.kz | a.student@nu.edu.kz мекенжайына 6 таңбалы код жібердік |
-| Wrong code | Wrong code. 4 attempts left. (plural form in the ARB string) | Неверный код. Осталось попыток: 4. | Код қате. 4 мүмкіндік қалды. |
-| Expired code | Code expired. Request a new one. | Код устарел. Запросите новый. | Кодтың мерзімі өтті. Жаңасын сұраңыз. |
-| Resend timer | Resend code in 45 s | Отправить снова через 45 с | 45 с кейін қайта жіберу |
 | Offline | No connection. Your changes are saved on this device. | Нет соединения. Изменения сохранены на устройстве. | Байланыс жоқ. Өзгерістер құрылғыда сақталды. |
 | Load error | Could not load events. | Не удалось загрузить события. | Іс-шараларды жүктеу мүмкін болмады. |
 | Retry | Retry | Повторить | Қайталау |

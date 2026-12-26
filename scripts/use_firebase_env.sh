@@ -46,4 +46,13 @@ done
 
 cp "$android_source" "$android_active"
 cp "$ios_source" "$ios_active"
+
+# google returns to the app through this scheme, the file has it once google sign-in is on
+google_xcconfig=ios/Flutter/GoogleSignIn.xcconfig
+if scheme=$(/usr/bin/plutil -extract REVERSED_CLIENT_ID raw "$ios_active" 2>/dev/null); then
+  echo "GOOGLE_URL_SCHEME=$scheme" > "$google_xcconfig"
+else
+  rm -f "$google_xcconfig"
+  echo "google sign-in is not in $ios_source, download it again once the provider is on" >&2
+fi
 echo "native firebase config switched to $1"

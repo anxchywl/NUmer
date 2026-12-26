@@ -52,7 +52,10 @@ class _FakeUser implements User {
 
 class SettingsAuth extends ChangeNotifier implements AuthController {
   final names = <String>[];
-  final passwords = <String>[];
+  final passwords = <String?>[];
+
+  @override
+  bool deletesWithPassword = true;
   DeleteAccountFailure? failure;
 
   // held open while a test looks at the loading state
@@ -66,7 +69,7 @@ class SettingsAuth extends ChangeNotifier implements AuthController {
 
   @override
   Future<DeleteAccountFailure?> deleteAccount({
-    required String password,
+    String? password,
     Future<void> Function()? beforeDelete,
   }) async {
     passwords.add(password);

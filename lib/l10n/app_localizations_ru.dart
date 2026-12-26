@@ -954,52 +954,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get displayName => 'Отображаемое имя';
 
   @override
-  String get createAccount => 'Создать аккаунт';
+  String get authContinueWithGoogle => 'Войти через Google';
 
   @override
-  String get authNameStep => 'Как вас зовут';
+  String get authUniversityHint => 'С почтой @nu.edu.kz';
 
   @override
-  String get authEmailStep => 'Ваша почта';
+  String get authUniversityOnly => 'Выберите аккаунт @nu.edu.kz.';
 
   @override
-  String get authPasswordStep => 'Придумайте пароль';
-
-  @override
-  String get authNext => 'Далее';
-
-  @override
-  String get afterCreatingAccount =>
-      'После создания аккаунта вам нужно будет подтвердить эл. почту, чтобы начать пользоваться приложением.';
-
-  @override
-  String get signedInSuccessfully => 'Вход выполнен успешно';
-
-  @override
-  String get enterEmail => 'Пожалуйста, введите адрес эл. почты.';
-
-  @override
-  String get invalidEmail => 'Пожалуйста, введите корректный адрес эл. почты.';
-
-  @override
-  String get enterPassword => 'Введите пароль.';
+  String get deleteAccountOtherAccount =>
+      'Выберите аккаунт, с которым вы в NUmer.';
 
   @override
   String get displayNameLength => 'Имя должно быть не менее 2 символов.';
 
   @override
-  String get passwordLength => 'Пароль должен быть не менее 8 символов.';
-
-  @override
-  String get passwordInvalidChars =>
-      'Поддерживаются только A–Z, a–z, 0–9 и разрешенные символы.';
-
-  @override
   String get displayNameInvalidChars =>
       'Отображаемое имя может содержать только буквы, цифры, дефис и апостроф.';
-
-  @override
-  String get min8Chars => 'Минимум 8 символов.';
 
   @override
   String get loadingProfile => 'Загрузка профиля';
@@ -1008,20 +980,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loggingOut => 'Выход из аккаунта...';
 
   @override
-  String get forgotPassword => 'Забыли пароль?';
-
-  @override
-  String get resetPasswordTitle => 'Сброс пароля';
-
-  @override
-  String get resetPasswordSubtitle =>
-      'Введите почту. Мы отправим 6-значный код.';
-
-  @override
   String get backToSignIn => 'Назад к входу';
-
-  @override
-  String get invalidEmailFormat => 'Введите корректный email.';
 
   @override
   String get failedToPrepareData => 'Не удалось подготовить данные.';
@@ -1672,107 +1631,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get updateRequiredAction => 'Обновить';
 
   @override
-  String get codeScreenTitle => 'Введите код';
-
-  @override
-  String codeScreenSubtitle(String email) {
-    return 'Мы отправили 6-значный код на $email';
-  }
-
-  @override
-  String get codeFieldLabel => '6-значный код';
-
-  @override
-  String get verifyCodeButton => 'Подтвердить';
-
-  @override
-  String get resendCode => 'Отправить снова';
-
-  @override
-  String resendCodeIn(int seconds) {
-    return 'Отправить снова через $seconds с';
-  }
-
-  @override
-  String get newCodeSent => 'Новый код отправлен.';
-
-  @override
-  String codeInvalid(int count) {
-    return 'Неверный код. Осталось попыток: $count.';
-  }
-
-  @override
-  String get codeInvalidOrExpired =>
-      'Неверный или устаревший код. Запросите новый.';
-
-  @override
-  String get codeExpired => 'Код устарел. Запросите новый.';
-
-  @override
-  String get codeTooManyAttempts =>
-      'Слишком много неверных попыток. Запросите новый код.';
-
-  @override
-  String codeRateLimited(int seconds) {
-    return 'Слишком много запросов. Повторите через $seconds с.';
-  }
-
-  @override
-  String get codeDeliveryFailed =>
-      'Не удалось отправить письмо. Попробуйте ещё раз.';
-
-  @override
-  String get codeCheckFailed => 'Не удалось проверить код. Попробуйте ещё раз.';
-
-  @override
   String get codeOffline => 'Нет соединения. Проверьте сеть и повторите.';
-
-  @override
-  String get emailVerifiedMessage => 'Почта подтверждена.';
-
-  @override
-  String get sendResetCode => 'Отправить код';
-
-  @override
-  String resetCodeSentGeneric(String email) {
-    return 'Если аккаунт с адресом $email существует, код уже отправлен.';
-  }
-
-  @override
-  String get newPasswordTitle => 'Задайте новый пароль';
-
-  @override
-  String get newPasswordLabel => 'Новый пароль';
-
-  @override
-  String get confirmPasswordLabel => 'Повторите пароль';
-
-  @override
-  String get passwordsDontMatch => 'Пароли не совпадают.';
-
-  @override
-  String get savePasswordButton => 'Сохранить пароль';
-
-  @override
-  String get passwordResetSuccess => 'Пароль изменён. Войдите с новым паролем.';
-
-  @override
-  String get passwordResetUnconfirmed =>
-      'Войдите с новым паролем. Если не получится, сбросьте его ещё раз.';
-
-  @override
-  String get resetSessionExpired => 'Время сброса истекло. Начните заново.';
-
-  @override
-  String get resetStartOver => 'Начать заново';
-
-  @override
-  String get resetRequestFailed =>
-      'Не удалось отправить запрос. Попробуйте ещё раз.';
-
-  @override
-  String get passwordSaveFailed =>
-      'Не удалось сохранить пароль. Попробуйте ещё раз.';
 
   @override
   String get loadingHint => 'Загрузка';
@@ -1785,10 +1644,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Аккаунт с этой почтой уже есть. Войдите или сбросьте пароль.';
 
   @override
-  String get authWrongCredentials =>
-      'Неверная почта или пароль. Попробуйте ещё раз.';
-
-  @override
   String get authAccountDisabled =>
       'Этот аккаунт отключён. Войдите в другой аккаунт.';
 
@@ -1798,22 +1653,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get authSignInFailed => 'Не удалось войти. Попробуйте ещё раз.';
-
-  @override
-  String get authAccountCreationFailed =>
-      'Не удалось создать аккаунт. Попробуйте ещё раз.';
-
-  @override
-  String get authNotSignedIn =>
-      'Вы вышли из аккаунта. Войдите и попробуйте ещё раз.';
-
-  @override
-  String get authEmailNotVerified =>
-      'Почта ещё не подтверждена. Введите присланный код.';
-
-  @override
-  String get authVerificationCheckFailed =>
-      'Не удалось проверить подтверждение. Попробуйте ещё раз.';
 
   @override
   String get authDataDownloadFailed =>
@@ -3073,12 +2912,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get roomsPortalOnly => 'Занятость видна только на портале';
-
-  @override
-  String get showPassword => 'Показать пароль';
-
-  @override
-  String get hidePassword => 'Скрыть пароль';
 
   @override
   String get timerDoneTitle => 'Таймер завершён';

@@ -1864,65 +1864,29 @@ abstract class AppLocalizations {
   /// **'Display name'**
   String get displayName;
 
-  /// No description provided for @createAccount.
+  /// No description provided for @authContinueWithGoogle.
   ///
   /// In en, this message translates to:
-  /// **'Create account'**
-  String get createAccount;
+  /// **'Continue with Google'**
+  String get authContinueWithGoogle;
 
-  /// No description provided for @authNameStep.
+  /// No description provided for @authUniversityHint.
   ///
   /// In en, this message translates to:
-  /// **'Your name'**
-  String get authNameStep;
+  /// **'With your @nu.edu.kz email'**
+  String get authUniversityHint;
 
-  /// No description provided for @authEmailStep.
+  /// No description provided for @authUniversityOnly.
   ///
   /// In en, this message translates to:
-  /// **'Your email'**
-  String get authEmailStep;
+  /// **'Choose your @nu.edu.kz account.'**
+  String get authUniversityOnly;
 
-  /// No description provided for @authPasswordStep.
+  /// No description provided for @deleteAccountOtherAccount.
   ///
   /// In en, this message translates to:
-  /// **'A password'**
-  String get authPasswordStep;
-
-  /// No description provided for @authNext.
-  ///
-  /// In en, this message translates to:
-  /// **'Next'**
-  String get authNext;
-
-  /// No description provided for @afterCreatingAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'After creating an account, you\'ll need to verify your email to start using the app.'**
-  String get afterCreatingAccount;
-
-  /// No description provided for @signedInSuccessfully.
-  ///
-  /// In en, this message translates to:
-  /// **'Signed in successfully'**
-  String get signedInSuccessfully;
-
-  /// No description provided for @enterEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter your email address.'**
-  String get enterEmail;
-
-  /// No description provided for @invalidEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter a valid email address.'**
-  String get invalidEmail;
-
-  /// No description provided for @enterPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your password.'**
-  String get enterPassword;
+  /// **'Choose the account you use in NUmer.'**
+  String get deleteAccountOtherAccount;
 
   /// No description provided for @displayNameLength.
   ///
@@ -1930,29 +1894,11 @@ abstract class AppLocalizations {
   /// **'Display name must be at least 2 characters.'**
   String get displayNameLength;
 
-  /// No description provided for @passwordLength.
-  ///
-  /// In en, this message translates to:
-  /// **'Password must be at least 8 characters.'**
-  String get passwordLength;
-
-  /// No description provided for @passwordInvalidChars.
-  ///
-  /// In en, this message translates to:
-  /// **'Only A–Z, a–z, 0–9 and allowed symbols are supported.'**
-  String get passwordInvalidChars;
-
   /// No description provided for @displayNameInvalidChars.
   ///
   /// In en, this message translates to:
   /// **'Display name can contain only letters, numbers, hyphens and apostrophes.'**
   String get displayNameInvalidChars;
-
-  /// No description provided for @min8Chars.
-  ///
-  /// In en, this message translates to:
-  /// **'Minimum 8 characters.'**
-  String get min8Chars;
 
   /// No description provided for @loadingProfile.
   ///
@@ -1966,35 +1912,11 @@ abstract class AppLocalizations {
   /// **'Logging out of account...'**
   String get loggingOut;
 
-  /// No description provided for @forgotPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Forgot password?'**
-  String get forgotPassword;
-
-  /// No description provided for @resetPasswordTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset password'**
-  String get resetPasswordTitle;
-
-  /// No description provided for @resetPasswordSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your email. We will send a 6-digit code.'**
-  String get resetPasswordSubtitle;
-
   /// No description provided for @backToSignIn.
   ///
   /// In en, this message translates to:
   /// **'Back to sign in'**
   String get backToSignIn;
-
-  /// No description provided for @invalidEmailFormat.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a valid email address.'**
-  String get invalidEmailFormat;
 
   /// No description provided for @failedToPrepareData.
   ///
@@ -2992,179 +2914,11 @@ abstract class AppLocalizations {
   /// **'Update'**
   String get updateRequiredAction;
 
-  /// No description provided for @codeScreenTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the code'**
-  String get codeScreenTitle;
-
-  /// No description provided for @codeScreenSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'We sent a 6-digit code to {email}'**
-  String codeScreenSubtitle(String email);
-
-  /// No description provided for @codeFieldLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'6-digit code'**
-  String get codeFieldLabel;
-
-  /// No description provided for @verifyCodeButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Verify'**
-  String get verifyCodeButton;
-
-  /// No description provided for @resendCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Resend code'**
-  String get resendCode;
-
-  /// No description provided for @resendCodeIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Resend code in {seconds} s'**
-  String resendCodeIn(int seconds);
-
-  /// No description provided for @newCodeSent.
-  ///
-  /// In en, this message translates to:
-  /// **'New code sent.'**
-  String get newCodeSent;
-
-  /// No description provided for @codeInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Wrong code. {count, plural, one{1 attempt left.} other{{count} attempts left.}}'**
-  String codeInvalid(int count);
-
-  /// No description provided for @codeInvalidOrExpired.
-  ///
-  /// In en, this message translates to:
-  /// **'Wrong or expired code. Request a new one.'**
-  String get codeInvalidOrExpired;
-
-  /// No description provided for @codeExpired.
-  ///
-  /// In en, this message translates to:
-  /// **'Code expired. Request a new one.'**
-  String get codeExpired;
-
-  /// No description provided for @codeTooManyAttempts.
-  ///
-  /// In en, this message translates to:
-  /// **'Too many wrong attempts. Request a new code.'**
-  String get codeTooManyAttempts;
-
-  /// No description provided for @codeRateLimited.
-  ///
-  /// In en, this message translates to:
-  /// **'Too many requests. Try again in {seconds} s.'**
-  String codeRateLimited(int seconds);
-
-  /// No description provided for @codeDeliveryFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not send the email. Try again.'**
-  String get codeDeliveryFailed;
-
-  /// No description provided for @codeCheckFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not check the code. Try again.'**
-  String get codeCheckFailed;
-
   /// No description provided for @codeOffline.
   ///
   /// In en, this message translates to:
   /// **'No connection. Check the network and try again.'**
   String get codeOffline;
-
-  /// No description provided for @emailVerifiedMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Email verified.'**
-  String get emailVerifiedMessage;
-
-  /// No description provided for @sendResetCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Send code'**
-  String get sendResetCode;
-
-  /// No description provided for @resetCodeSentGeneric.
-  ///
-  /// In en, this message translates to:
-  /// **'If an account exists for {email}, a code is on its way.'**
-  String resetCodeSentGeneric(String email);
-
-  /// No description provided for @newPasswordTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Set a new password'**
-  String get newPasswordTitle;
-
-  /// No description provided for @newPasswordLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'New password'**
-  String get newPasswordLabel;
-
-  /// No description provided for @confirmPasswordLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Repeat the password'**
-  String get confirmPasswordLabel;
-
-  /// No description provided for @passwordsDontMatch.
-  ///
-  /// In en, this message translates to:
-  /// **'The passwords do not match.'**
-  String get passwordsDontMatch;
-
-  /// No description provided for @savePasswordButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Save password'**
-  String get savePasswordButton;
-
-  /// No description provided for @passwordResetSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Password changed. Sign in with the new password.'**
-  String get passwordResetSuccess;
-
-  /// No description provided for @passwordResetUnconfirmed.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in with the new password. If that fails, reset it again.'**
-  String get passwordResetUnconfirmed;
-
-  /// No description provided for @resetSessionExpired.
-  ///
-  /// In en, this message translates to:
-  /// **'This reset expired. Start again.'**
-  String get resetSessionExpired;
-
-  /// No description provided for @resetStartOver.
-  ///
-  /// In en, this message translates to:
-  /// **'Start again'**
-  String get resetStartOver;
-
-  /// No description provided for @resetRequestFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not send the request. Try again.'**
-  String get resetRequestFailed;
-
-  /// No description provided for @passwordSaveFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not save the password. Try again.'**
-  String get passwordSaveFailed;
 
   /// No description provided for @loadingHint.
   ///
@@ -3184,12 +2938,6 @@ abstract class AppLocalizations {
   /// **'This email already has an account. Sign in or reset the password.'**
   String get emailInUseHint;
 
-  /// No description provided for @authWrongCredentials.
-  ///
-  /// In en, this message translates to:
-  /// **'Wrong email or password. Try again.'**
-  String get authWrongCredentials;
-
   /// No description provided for @authAccountDisabled.
   ///
   /// In en, this message translates to:
@@ -3207,30 +2955,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not sign in. Try again.'**
   String get authSignInFailed;
-
-  /// No description provided for @authAccountCreationFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not create the account. Try again.'**
-  String get authAccountCreationFailed;
-
-  /// No description provided for @authNotSignedIn.
-  ///
-  /// In en, this message translates to:
-  /// **'You are signed out. Sign in and try again.'**
-  String get authNotSignedIn;
-
-  /// No description provided for @authEmailNotVerified.
-  ///
-  /// In en, this message translates to:
-  /// **'Email not verified yet. Enter the code we sent.'**
-  String get authEmailNotVerified;
-
-  /// No description provided for @authVerificationCheckFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not check verification. Try again.'**
-  String get authVerificationCheckFailed;
 
   /// No description provided for @authDataDownloadFailed.
   ///
@@ -5163,18 +4887,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only the portal shows when these are free'**
   String get roomsPortalOnly;
-
-  /// No description provided for @showPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Show password'**
-  String get showPassword;
-
-  /// No description provided for @hidePassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide password'**
-  String get hidePassword;
 
   /// No description provided for @timerDoneTitle.
   ///

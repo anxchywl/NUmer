@@ -332,6 +332,23 @@ void main() {
     expect(state.stops, 0);
   });
 
+  testWidgets('a google account is asked for no password', (tester) async {
+    final auth = SettingsAuth()
+      ..deletesWithPassword = false
+      ..failure = DeleteAccountFailure.otherAccount;
+    final state = await _open(tester, 'Delete account', auth: auth);
+    await _toPassword(tester);
+
+    expect(auth.passwords, [null]);
+    expect(find.text('Choose the account you use in NUmer.'), findsOneWidget);
+    expect(state.stops, 0);
+
+    auth.failure = null;
+    await _tap(tester, find.widgetWithText(FilledButton, 'Continue'));
+    expect(state.stops, 1);
+    expect(find.byType(TextField), findsNothing);
+  });
+
   testWidgets('nothing closes the pop-up while it deletes', (tester) async {
     final answer = Completer<void>();
     final auth = SettingsAuth()..answer = answer.future;

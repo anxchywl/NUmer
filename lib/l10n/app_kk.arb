@@ -420,28 +420,15 @@
   "emailAddress": "Эл. пошта",
   "password": "Құпиясөз",
   "displayName": "Көрсетілетін ат",
-  "createAccount": "Есептік жазба жасау",
-  "authNameStep": "Атыңыз кім",
-  "authEmailStep": "Поштаңыз",
-  "authPasswordStep": "Құпиясөз ойлаңыз",
-  "authNext": "Келесі",
-  "afterCreatingAccount": "Есептік жазба жасағаннан кейін қолданбаны пайдалану үшін эл. поштаны растау қажет болады.",
-  "signedInSuccessfully": "Сәтті кірдіңіз",
-  "enterEmail": "Эл. поштаңызды енгізіңіз.",
-  "invalidEmail": "Дұрыс эл. пошта мекенжайын енгізіңіз.",
-  "enterPassword": "Құпиясөзді енгізіңіз.",
+  "authContinueWithGoogle": "Google арқылы кіру",
+  "authUniversityHint": "@nu.edu.kz поштасымен",
+  "authUniversityOnly": "@nu.edu.kz аккаунтын таңдаңыз.",
+  "deleteAccountOtherAccount": "NUmer-де қолданатын аккаунтты таңдаңыз.",
   "displayNameLength": "Көрсетілетін ат кемінде 2 таңба болуы керек.",
-  "passwordLength": "Құпиясөз кемінде 8 таңба болуы керек.",
-  "passwordInvalidChars": "Тек A–Z, a–z, 0–9 және рұқсат етілген белгілерге қолдау көрсетіледі.",
   "displayNameInvalidChars": "Көрсетілетін ат тек әріптерден, сандардан, дефис пен апострофтан тұруы мүмкін.",
-  "min8Chars": "Кемінде 8 таңба.",
   "loadingProfile": "Профиль жүктелуде",
   "loggingOut": "Аккаунттан шығу...",
-  "forgotPassword": "Құпиясөзді ұмыттыңыз ба?",
-  "resetPasswordTitle": "Құпиясөзді қалпына келтіру",
-  "resetPasswordSubtitle": "Поштаңызды енгізіңіз. 6 таңбалы код жібереміз.",
   "backToSignIn": "Кіру бетіне оралу",
-  "invalidEmailFormat": "Дұрыс email енгізіңіз.",
   "failedToPrepareData": "Деректерді дайындау мүмкін болмады.",
   "skip": "Өткізіп жіберу",
   "nudgeWaitMinutes": "Қайта түртпес бұрын {minutes} минут күте тұрыңыз.",
@@ -889,81 +876,13 @@
   "updateRequiredTitle": "NUmer қолданбасын жаңартыңыз",
   "updateRequiredBody": "Бұл нұсқаға енді қолдау көрсетілмейді. Жалғастыру үшін соңғы нұсқаны орнатыңыз.",
   "updateRequiredAction": "Жаңарту",
-  "codeScreenTitle": "Кодты енгізіңіз",
-  "codeScreenSubtitle": "{email} мекенжайына 6 таңбалы код жібердік",
-  "@codeScreenSubtitle": {
-    "placeholders": {
-      "email": {
-        "type": "String"
-      }
-    }
-  },
-  "codeFieldLabel": "6 таңбалы код",
-  "verifyCodeButton": "Растау",
-  "resendCode": "Қайта жіберу",
-  "resendCodeIn": "{seconds} с кейін қайта жіберу",
-  "@resendCodeIn": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "newCodeSent": "Жаңа код жіберілді.",
-  "codeInvalid": "Код қате. {count} мүмкіндік қалды.",
-  "@codeInvalid": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "codeInvalidOrExpired": "Код қате немесе мерзімі өткен. Жаңасын сұраңыз.",
-  "codeExpired": "Кодтың мерзімі өтті. Жаңасын сұраңыз.",
-  "codeTooManyAttempts": "Қате әрекет тым көп. Жаңа код сұраңыз.",
-  "codeRateLimited": "Сұраныс тым көп. {seconds} с кейін қайталаңыз.",
-  "@codeRateLimited": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "codeDeliveryFailed": "Хатты жіберу мүмкін болмады. Қайталап көріңіз.",
-  "codeCheckFailed": "Кодты тексеру мүмкін болмады. Қайталап көріңіз.",
   "codeOffline": "Байланыс жоқ. Желіні тексеріп, қайталаңыз.",
-  "emailVerifiedMessage": "Пошта расталды.",
-  "sendResetCode": "Код жіберу",
-  "resetCodeSentGeneric": "{email} мекенжайымен аккаунт бар болса, код жіберіледі.",
-  "@resetCodeSentGeneric": {
-    "placeholders": {
-      "email": {
-        "type": "String"
-      }
-    }
-  },
-  "newPasswordTitle": "Жаңа құпиясөз орнатыңыз",
-  "newPasswordLabel": "Жаңа құпиясөз",
-  "confirmPasswordLabel": "Құпиясөзді қайталаңыз",
-  "passwordsDontMatch": "Құпиясөздер сәйкес келмейді.",
-  "savePasswordButton": "Құпиясөзді сақтау",
-  "passwordResetSuccess": "Құпиясөз өзгертілді. Жаңа құпиясөзбен кіріңіз.",
-  "passwordResetUnconfirmed": "Жаңа құпиясөзбен кіріңіз. Кіре алмасаңыз, оны қайта қалпына келтіріңіз.",
-  "resetSessionExpired": "Қалпына келтіру уақыты өтті. Қайта бастаңыз.",
-  "resetStartOver": "Қайта бастау",
-  "resetRequestFailed": "Сұранысты жіберу мүмкін болмады. Қайталап көріңіз.",
-  "passwordSaveFailed": "Құпиясөзді сақтау мүмкін болмады. Қайталап көріңіз.",
   "loadingHint": "Жүктелуде",
   "focusDone": "Дайын",
   "emailInUseHint": "Бұл поштамен аккаунт бар. Кіріңіз немесе құпиясөзді қалпына келтіріңіз.",
-  "authWrongCredentials": "Пошта немесе құпиясөз қате. Қайталап көріңіз.",
   "authAccountDisabled": "Бұл аккаунт өшірілген. Басқа аккаунтпен кіріңіз.",
   "authTooManyAttempts": "Әрекет тым көп. Біраз күтіп, қайталап көріңіз.",
   "authSignInFailed": "Кіру мүмкін болмады. Қайталап көріңіз.",
-  "authAccountCreationFailed": "Аккаунт жасау мүмкін болмады. Қайталап көріңіз.",
-  "authNotSignedIn": "Аккаунттан шығып кеттіңіз. Кіріп, қайталап көріңіз.",
-  "authEmailNotVerified": "Пошта әлі расталмаған. Жіберілген кодты енгізіңіз.",
-  "authVerificationCheckFailed": "Растауды тексеру мүмкін болмады. Қайталап көріңіз.",
   "authDataDownloadFailed": "Деректеріңізді жүктеу мүмкін болмады. Байланысты тексеріп, қайталап көріңіз.",
   "loadingProfileFailed": "Профильді жүктеу мүмкін болмады.",
   "authSignedOutElsewhere": "Аккаунтқа басқа құрылғыдан кіргендіктен, бұл құрылғыдан шықтыңыз.",
@@ -1719,8 +1638,6 @@
   "roomsOpenFailed": "Сайтты ашу мүмкін болмады. Қайталап көріңіз.",
   "roomsNotBookable": "брондалмайды",
   "roomsPortalOnly": "Бос уақыты тек порталда көрінеді",
-  "showPassword": "Құпиясөзді көрсету",
-  "hidePassword": "Құпиясөзді жасыру",
   "timerDoneTitle": "Таймер аяқталды",
   "timerDoneBody": "{course} уақыты сақталды",
   "stopwatchDoneTitle": "Секундомер тоқтады",

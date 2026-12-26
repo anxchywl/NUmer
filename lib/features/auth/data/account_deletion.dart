@@ -1,7 +1,16 @@
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
-enum DeleteAccountFailure { wrongPassword, network, failed }
+import 'google_chooser.dart';
+
+enum DeleteAccountFailure {
+  wrongPassword,
+  otherAccount,
+  cancelled,
+  network,
+  failed,
+}
 
 DeleteAccountFailure deleteAccountFailureFor(String code) {
   switch (code) {
@@ -9,6 +18,8 @@ DeleteAccountFailure deleteAccountFailureFor(String code) {
     case 'invalid-credential':
     case 'invalid-login-credentials':
       return DeleteAccountFailure.wrongPassword;
+    case 'user-mismatch':
+      return DeleteAccountFailure.otherAccount;
     case 'network-request-failed':
       return DeleteAccountFailure.network;
     default:
@@ -23,10 +34,38 @@ Future<DeleteAccountFailure?> reauthenticateForDeletion(
 ) async {
   final email = user.email;
   if (email == null) return DeleteAccountFailure.failed;
+  return _reauthenticate(
+    user,
+    EmailAuthProvider.credential(email: email, password: password),
+  );
+}
+
+Future<DeleteAccountFailure?> reauthenticateWithGoogle(
+  User user,
+  GoogleChooser google,
+) async {
   try {
-    await user.reauthenticateWithCredential(
-      EmailAuthProvider.credential(email: email, password: password),
+    final account = await google.choose();
+    if (account == null) return DeleteAccountFailure.cancelled;
+    final failure = await _reauthenticate(
+      user,
+      GoogleAuthProvider.credential(idToken: account.idToken),
     );
+    // there was no password to get wrong
+    return failure == DeleteAccountFailure.wrongPassword
+        ? DeleteAccountFailure.failed
+        : failure;
+  } on GoogleSignInException {
+    return DeleteAccountFailure.failed;
+  }
+}
+
+Future<DeleteAccountFailure?> _reauthenticate(
+  User user,
+  AuthCredential credential,
+) async {
+  try {
+    await user.reauthenticateWithCredential(credential);
     await user.getIdToken(true);
     return null;
   } on FirebaseAuthException catch (e) {

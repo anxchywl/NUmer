@@ -8,7 +8,6 @@ import 'package:numer_app/core/data/storage/storage.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'fake_auth_code_api.dart';
 import 'push_fakes.dart';
 
 Future<void> _until(bool Function() done) async {
@@ -53,7 +52,6 @@ void main() {
       auth: auth,
       firestore: firestore,
       messaging: messaging,
-      codeApi: FakeAuthCodeApi(),
     );
   });
 

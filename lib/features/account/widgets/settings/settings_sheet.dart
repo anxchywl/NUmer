@@ -50,7 +50,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
     if (_steps.length > 1) _steps.removeLast();
   });
 
-  Future<DeleteAccountFailure?> _delete(String password) async {
+  Future<DeleteAccountFailure?> _delete([String? password]) async {
     final navigator = Navigator.of(context);
     final auth = context.read<AuthController>();
     final state = context.read<AppState>();
@@ -112,7 +112,13 @@ class _SettingsSheetState extends State<SettingsSheet> {
     ),
     SettingsStep.phrase => DeletePhraseStep(
       onBack: _back,
-      onTyped: () => _go(SettingsStep.password),
+      onTyped: () async {
+        if (!context.read<AuthController>().deletesWithPassword) {
+          return _delete();
+        }
+        _go(SettingsStep.password);
+        return null;
+      },
     ),
     SettingsStep.password => DeletePasswordStep(
       onBack: _back,

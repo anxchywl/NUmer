@@ -436,22 +436,23 @@ text field keeps only the field being typed in and one action.
 
 ## Accounts and verification — `auth`
 
-- **Sign-up:** email and password, then a 6-digit code sent to that email, then profile setup.
-  An unverified account stays on the code screen.
-- **Profile setup:** the name from sign-up is filled in, one button generates another character, major
+- **Sign-in:** only with Google and only with an `@nu.edu.kz` address, which also makes the account.
+  There is no password, code or reset. An account made with a password earlier keeps its data when
+  the same address comes back through Google.
+- An older account with another address stays signed in on its device, and cannot come back after
+  signing out.
+- **Profile setup:** the name from Google is filled in, one button generates another character, major
   and contact can stay empty, a major is picked from the programmes of the university while typing, and an icon in the upper right corner signs out. An account that left it
   in the middle sees it again at the next start. An account made with an older version never does.
-- **Password reset:** email, 6-digit code, new password, all in the app. A reset signs out the
-  account's other sessions once their current token expires (up to an hour).
 - **One device at a time:** signing in on another device signs this one out. A device that
   started offline claims the account when it comes online, which signs out another device that
   was active in the meantime.
-- Installed 1.0.3 apps keep using link emails.
+- Installed 1.0.3 apps keep their passwords and link emails.
 - Module access uses the same account; there is no separate module sign-in.
 
 ### Terms of use — `terms`
 
-- Every account accepts the [terms of use](TERMS.md) once: a new one after its email code and
+- Every account accepts the [terms of use](TERMS.md) once: a new one after its first sign-in and
   before profile setup, an existing one at the first start or sign-in with this version.
 - The screen shows one sentence with links to the terms and the privacy policy, one Accept
   button and Sign out. Nothing else of the app opens without accepting.
@@ -462,7 +463,8 @@ text field keeps only the field being typed in and one action.
 
 ### Deleting the account
 
-Settings asks for a warning confirmation (hold, then type a phrase) and the password. The
+Settings asks for a warning confirmation (hold, then type a phrase) and for the Google account once
+more, or the password when the session began with one. The
 account is disabled at once and its data purged by the server. When the answer of the server is
 lost, the app looks whether the account is gone before it reports a failure.
 
@@ -484,7 +486,7 @@ for up to 72 hours. A disabled account changes nothing in the modules.
 
 | Area | Works offline | Needs a connection | What the user sees offline |
 |---|---|---|---|
-| Sign-in, codes, password reset | an already signed-in device stays signed in | signing in, signing up, codes, reset | an error asking to reconnect |
+| Sign-in | an already signed-in device stays signed in | signing in | an error asking to reconnect |
 | Home | every widget, with cached group data | sync | the offline sync line |
 | Habits | everything | sync | local data |
 | Courses, timers, statistics, history, exports | everything | sync | local data |

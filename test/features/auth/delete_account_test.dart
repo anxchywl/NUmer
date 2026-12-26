@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/core/data/storage/storage.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fake_google.dart';
+import 'push_fakes.dart' show FakeFirestore, FakeMessaging;
 
 class _FakeUser implements User {
   _FakeUser({this.email = 'a@x.test'});
@@ -20,10 +22,16 @@ class _FakeUser implements User {
   AuthCredential? credential;
 
   @override
+  String? get displayName => 'Aru';
+
+  @override
   String get uid => 'deleting-user';
 
   @override
-  bool get emailVerified => false;
+  bool get emailVerified => true;
+
+  @override
+  List<UserInfo> get providerData => [];
 
   @override
   Future<UserCredential> reauthenticateWithCredential(
@@ -114,11 +122,6 @@ class _FakeFunctions implements FirebaseFunctions {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _FakeFirestore implements FirebaseFirestore {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
 void main() {
   group('deleteAccountFailureFor', () {
     test('maps every wrong password code', () {
@@ -136,6 +139,10 @@ void main() {
 
     test('maps a network failure and anything else', () {
       expect(
+        deleteAccountFailureFor('user-mismatch'),
+        DeleteAccountFailure.otherAccount,
+      );
+      expect(
         deleteAccountFailureFor('network-request-failed'),
         DeleteAccountFailure.network,
       );
@@ -149,6 +156,7 @@ void main() {
   group('deleteAccount', () {
     late _FakeAuth auth;
     late _FakeFunctions functions;
+    late FakeGoogle google;
     late AuthController controller;
 
     Future<void> signIn(User user) async {
@@ -157,12 +165,17 @@ void main() {
     }
 
     setUp(() {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      SharedPreferences.setMockInitialValues({});
       auth = _FakeAuth();
       functions = _FakeFunctions();
+      google = FakeGoogle();
       controller = AuthController(
         auth: auth,
-        firestore: _FakeFirestore(),
+        firestore: FakeFirestore([]),
+        messaging: FakeMessaging([]),
         functions: functions,
+        google: google,
       );
     });
 
@@ -181,6 +194,26 @@ void main() {
       expect(prepared, isFalse);
       expect(functions.called, isEmpty);
       expect(auth.signOuts, 0);
+      expect(controller.currentUser, same(user));
+      expect(controller.isBusy, isFalse);
+    });
+
+    test('google confirms an account that signed in with it', () async {
+      final user = _FakeUser();
+      await signIn(user);
+
+      expect(await controller.deleteAccount(), DeleteAccountFailure.failed);
+      expect(user.credential, isA<OAuthCredential>());
+      expect(functions.called, isEmpty);
+    });
+
+    test('closing the page of google deletes nothing', () async {
+      final user = _FakeUser();
+      google.account = null;
+      await signIn(user);
+
+      expect(await controller.deleteAccount(), DeleteAccountFailure.cancelled);
+      expect(user.credential, isNull);
       expect(controller.currentUser, same(user));
       expect(controller.isBusy, isFalse);
     });
