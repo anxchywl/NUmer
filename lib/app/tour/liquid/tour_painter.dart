@@ -3,6 +3,21 @@ import 'package:flutter/material.dart';
 import '../../launch/liquid_mark.dart';
 import 'tour_liquid.dart';
 
+// moves on a layer of its own, so the words and the screen are not painted again
+class TourVeil extends StatelessWidget {
+  const TourVeil(this.liquid, this.logo, {super.key});
+
+  final TourLiquid liquid;
+  final LiquidMark logo;
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: CustomPaint(
+      painter: TourPainter(liquid, Theme.of(context).colorScheme, logo),
+    ),
+  );
+}
+
 class TourPainter extends CustomPainter {
   TourPainter(this.liquid, this.scheme, this.logo) : super(repaint: liquid);
 

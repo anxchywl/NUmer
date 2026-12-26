@@ -27,7 +27,6 @@ class TourLiquid extends ChangeNotifier {
   double _gap = 0;
   double _gapVelocity = 0;
   double _gapGoal = 0;
-  double _holeDelay = 0;
   double _dimGoal = 1;
   Offset? tip;
   double cursor = 0;
@@ -38,7 +37,11 @@ class TourLiquid extends ChangeNotifier {
   double mark = 1;
   bool wholeMark = true;
   double _markGoal = 1;
+  // the form a frame is given, and the one that is shown on its way there
   double _seed = 1;
+  double _shape = 1;
+  double _phase = 0;
+  double _size = 0;
   double _wob = 0;
   bool _open = false;
   bool reduced = false;
@@ -61,14 +64,15 @@ class TourLiquid extends ChangeNotifier {
     _wake();
   }
 
-  void open(Rect target, {double radius = 24}) {
+  // the same frame around something that changes its size keeps its form
+  void open(Rect target, {double radius = 24, bool isSame = false}) {
     if (_target == target && _open) return;
     _target = target;
     _open = true;
     tip = null;
     _dimGoal = 1;
-    _seed += 2.1;
-    _holeDelay = _gap < 0.05 ? 0.15 : 0;
+    if (!isSame) _seed += 2.1;
+    _size = target.inflate(_rim).shortestSide / 2;
     if (reduced) _fadeTo(target);
     _aim(
       target.inflate(_rim),
@@ -82,7 +86,6 @@ class TourLiquid extends ChangeNotifier {
   void point(Offset at) {
     _target = null;
     _open = false;
-    _gapGoal = 0;
     _dimGoal = 0.8;
     tip = at;
     _move(tourCursor(at), at + const Offset(14, 14), 0.3, false);
@@ -104,7 +107,6 @@ class TourLiquid extends ChangeNotifier {
     _open = false;
     tip = null;
     _dimGoal = 1;
-    _gapGoal = 0;
     if (reduced) _fadeTo(null);
     _aim(
       Rect.fromCircle(center: center, radius: radius),
@@ -184,13 +186,11 @@ class TourLiquid extends ChangeNotifier {
 
   void _move(Path path, Offset center, double spread, bool jump) {
     final contour = path.computeMetrics().first;
-    _goal = List.generate(
-      _points,
-      (index) => contour
-          .getTangentForOffset(contour.length * index / _points)!
-          .position,
-    );
     final start = _center();
+    _goal = _turned([
+      for (var i = 0; i < _points; i++)
+        contour.getTangentForOffset(contour.length * i / _points)!.position,
+    ], center - start);
     final travel = center - start;
     final distance = travel.distance;
     for (var i = 0; i < _points; i++) {
@@ -206,6 +206,31 @@ class TourLiquid extends ChangeNotifier {
       }
     }
     _wake();
+  }
+
+  // each point goes to the nearest side of the new form, so nothing twists
+  List<Offset> _turned(List<Offset> goal, Offset travel) {
+    var turn = 0;
+    var nearest = double.infinity;
+    for (var by = 0; by < _points; by++) {
+      var way = 0.0;
+      for (var i = 0; i < _points; i += 4) {
+        way +=
+            (goal[(i + by) % _points] - travel - _positions[i]).distanceSquared;
+      }
+      if (way >= nearest) continue;
+      nearest = way;
+      turn = by;
+    }
+    return [for (var i = 0; i < _points; i++) goal[(i + turn) % _points]];
+  }
+
+  double _reach(Offset center) {
+    var result = 0.0;
+    for (final point in _positions) {
+      result += (point - center).distance;
+    }
+    return result / _points;
   }
 
   Offset _center() {
@@ -228,8 +253,14 @@ class TourLiquid extends ChangeNotifier {
     _last = time;
     _age += elapsed;
     final dt = elapsed / _calm;
-    _holeDelay -= dt;
-    if (_open && _holeDelay <= 0) _gapGoal = 1;
+    // it comes to rest instead of stopping short
+    _phase += elapsed * (1 - _age / 2.4).clamp(0.0, 1.0);
+    _shape = _approach(_shape, _seed, dt, 3);
+    // the opening keeps to the size of the drop, so the rim stays thin
+    final reach = _reach(_center());
+    _gapGoal = _open
+        ? (reach >= math.min(26, _size * 0.6) ? 1 : 0)
+        : (reach > 34 ? 1 : 0);
     dim = _approach(dim, _dimGoal, dt, 9);
     mark = _approach(mark, _markGoal, dt, 10);
     cursor = _approach(cursor, tip == null ? 0 : 1, dt, 12);
@@ -257,15 +288,15 @@ class TourLiquid extends ChangeNotifier {
       final wave =
           _wob *
           (1.3 +
-              1.1 * math.sin(angle * 2 + _seed + _age * 0.55) +
-              0.6 * math.sin(angle * 3 + _seed * 2.3 - _age * 0.8));
+              1.1 * math.sin(angle * 2 + _shape + _phase * 0.55) +
+              0.6 * math.sin(angle * 3 + _shape * 2.3 - _phase * 0.8));
       final normal = length == 0
           ? Offset.zero
           : Offset(tangent.dy, -tangent.dx) / length;
       final neighbor =
           (_positions[a] + _positions[b] - _goal[a] - _goal[b]) / 2;
       final k = 230 * _stiffness[i];
-      final damping = 2 * math.sqrt(k) * (_open ? 0.62 : 0.84);
+      final damping = 2 * math.sqrt(k) * (_open ? 0.78 : 0.9);
       final error = _positions[i] - _goal[i];
       final outset = (_positions[i] - center).distance < 2
           ? Offset.zero
@@ -309,7 +340,7 @@ class TourLiquid extends ChangeNotifier {
         final rim =
             _rim +
             2.5 *
-                math.sin(i * 2 * math.pi / _points + _seed - _age * 0.45) *
+                math.sin(i * 2 * math.pi / _points + _shape - _phase * 0.45) *
                 _wob +
             math.min(16, speed * 0.012);
         final inside = tangent.distance == 0

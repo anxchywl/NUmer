@@ -68,7 +68,8 @@ class TourGuide extends StatelessWidget {
               _dots(context, color),
               AnimatedOpacity(
                 opacity: isSpeaking ? 1 : 0,
-                duration: NumerMotion.of(context, NumerMotion.base),
+                duration: NumerMotion.of(context, NumerMotion.slow),
+                curve: Curves.easeInOut,
                 child: _text(context, words, color),
               ),
               _controls(words, color),
@@ -118,7 +119,7 @@ class TourGuide extends StatelessWidget {
 
   Widget _text(BuildContext context, AppLocalizations words, Color color) =>
       Semantics(
-        key: ValueKey(step),
+        key: ValueKey((step, isAbove)),
         container: true,
         liveRegion: true,
         label: '${words.tourStep(step + 1, count)}. $title. $body',
@@ -128,14 +129,12 @@ class TourGuide extends StatelessWidget {
           child: Column(
             spacing: NumerSpace.xs,
             children: [
-              Text(
+              _TourLine(
                 title,
-                textAlign: TextAlign.center,
                 style: context.text.pageTitle.copyWith(color: color),
               ),
-              Text(
+              _TourLine(
                 body,
-                textAlign: TextAlign.center,
                 style: context.text.body.copyWith(
                   color: color.withValues(alpha: 0.8),
                 ),
@@ -178,6 +177,26 @@ class TourGuide extends StatelessWidget {
         icon: const Icon(Icons.arrow_forward_rounded),
       ),
     ],
+  );
+}
+
+// the old words are gone before the new ones come
+class _TourLine extends StatelessWidget {
+  const _TourLine(this.words, {required this.style});
+
+  final String words;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: NumerMotion.of(context, NumerMotion.slow * 2),
+    switchInCurve: const Interval(0.5, 1, curve: Curves.easeOut),
+    switchOutCurve: const Interval(0.5, 1, curve: Curves.easeIn),
+    child: SizedBox(
+      key: ValueKey(words),
+      width: double.infinity,
+      child: Text(words, textAlign: TextAlign.center, style: style),
+    ),
   );
 }
 

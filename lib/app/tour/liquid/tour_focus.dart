@@ -20,6 +20,7 @@ class TourFocus {
     double radius, {
     BuildContext? shown,
     bool points = false,
+    bool isSame = false,
   }) {
     _shown = shown;
     _points = points;
@@ -28,7 +29,7 @@ class TourFocus {
     if (points) {
       _liquid.point(rect.center);
     } else {
-      _liquid.open(rect, radius: radius);
+      _liquid.open(rect, radius: radius, isSame: isSame);
     }
   }
 
@@ -53,7 +54,7 @@ class TourFocus {
       _liquid.carry(now.center - was.center);
       target = now;
     } else {
-      open(now, _radius, shown: _shown);
+      open(now, _radius, shown: _shown, isSame: true);
     }
   }
 }

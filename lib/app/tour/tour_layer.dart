@@ -151,11 +151,13 @@ class _TourLayerState extends State<TourLayer>
     _automatic?.cancel();
     _busy = true;
     setState(() => _isSpeaking = false);
-    if (old.tab != next.tab || next.isModule) {
-      _focus.release();
-      await stage.showBase(next.tab);
-      if (!_current(version)) return;
-    }
+    final leaves = old.tab != next.tab || next.isModule;
+    if (leaves) _focus.release();
+    // a new screen holds up a frame, so it comes once nothing moves
+    await _wait(360);
+    if (!_current(version)) return;
+    if (leaves) await stage.showBase(next.tab);
+    if (!_current(version)) return;
     if (next.isModule) {
       final anchor = await stage.reveal(
         stage.mark('campus-${next.name}'),
@@ -166,6 +168,8 @@ class _TourLayerState extends State<TourLayer>
       await _wait(360);
       if (!_current(version)) return;
       _focus.release();
+      await _wait(300);
+      if (!_current(version)) return;
       await stage.showDoor(next);
       if (!_current(version)) return;
     }
@@ -174,7 +178,7 @@ class _TourLayerState extends State<TourLayer>
       _index = index;
       _beat = _spoken = 0;
     });
-    await _wait(next.isModule ? 420 : 300);
+    await _wait(next.isModule ? 420 : 120);
     if (!_current(version)) return;
     await _frame(version);
     _ready();
@@ -215,7 +219,7 @@ class _TourLayerState extends State<TourLayer>
     );
     if (isAbove != _isAbove) {
       setState(() => _guide = false);
-      await _wait(220);
+      await _wait(260);
       if (!mounted || _closing) return;
     }
     setState(() {
@@ -266,7 +270,7 @@ class _TourLayerState extends State<TourLayer>
       await _wait(150);
     }
     if (_current(version)) await stage?.press(_cue, _action);
-    _liquid.lift();
+    if (mounted) _liquid.lift();
     if (!_current(version)) return;
     final covers = _cue?.covers ?? false;
     if (covers && _reduced) {
@@ -321,7 +325,6 @@ class _TourLayerState extends State<TourLayer>
   Widget build(BuildContext context) {
     final words = AppLocalizations.of(context)!;
     final (title, body) = _stop.words(words, _spoken, gpa: widget.hasGpa);
-    final scheme = Theme.of(context).colorScheme;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (popped, _) {
@@ -362,17 +365,14 @@ class _TourLayerState extends State<TourLayer>
               ),
             LayoutId(
               id: TourLayoutPart.liquid,
-              child: IgnorePointer(
-                child: CustomPaint(
-                  painter: TourPainter(_liquid, scheme, _logo),
-                ),
-              ),
+              child: TourVeil(_liquid, _logo),
             ),
             LayoutId(
               id: TourLayoutPart.guide,
               child: AnimatedOpacity(
                 opacity: _guide ? 1 : 0,
                 duration: NumerMotion.of(context, NumerMotion.slow),
+                curve: Curves.easeInOut,
                 child: Material(
                   type: MaterialType.transparency,
                   child: _controls(title, body),
