@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:numer_app/core/config/about_links.dart';
 import 'package:numer_app/core/navigation/tour_replay.dart';
+import 'package:numer_app/features/terms/terms.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'settings_panel.dart';
@@ -60,7 +61,7 @@ class MorePanel extends StatelessWidget {
         SettingsRow(
           icon: Icons.description_outlined,
           title: l10n.termsTitle,
-          onTap: () => _open(termsOfUseUrl),
+          onTap: () => showTermsSheet(context),
         ),
       ],
     );

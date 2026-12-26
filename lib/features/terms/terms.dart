@@ -2,3 +2,4 @@
 export 'terms_acceptance.dart';
 export 'terms_gate.dart';
 export 'terms_screen.dart';
+export 'terms_sheet.dart';

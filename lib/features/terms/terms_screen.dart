@@ -5,10 +5,12 @@ import 'package:hive/hive.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:numer_app/core/config/about_links.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 
 import 'terms_agreement.dart';
+import 'terms_sheet.dart';
 
 class TermsScreen extends StatefulWidget {
   const TermsScreen({
@@ -44,8 +46,10 @@ class _TermsScreenState extends State<TermsScreen> {
     }
   }
 
-  Future<void> _open(String url) =>
-      widget.launch(Uri.parse(url), mode: LaunchMode.externalApplication);
+  Future<void> _openPrivacy() => widget.launch(
+    Uri.parse(privacyPolicyUrl),
+    mode: LaunchMode.externalApplication,
+  );
 
   void _showError(String message) {
     if (!mounted) return;
@@ -72,7 +76,10 @@ class _TermsScreenState extends State<TermsScreen> {
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: NumerSpace.md),
-                      TermsAgreement(onOpen: _open),
+                      TermsAgreement(
+                        onTerms: () => showTermsSheet(context),
+                        onPrivacy: _openPrivacy,
+                      ),
                     ],
                   ),
                 ),

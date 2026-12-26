@@ -456,7 +456,8 @@ text field keeps only the field being typed in and one action.
 - Every account accepts the [terms of use](TERMS.md) once: a new one after its first sign-in and
   before profile setup, an existing one at the first start or sign-in with this version.
 - The screen shows one sentence with links to the terms and the privacy policy, one Accept
-  button and Sign out. Nothing else of the app opens without accepting.
+  button and Sign out. The terms open in a sheet from the copy in the app, the policy opens in
+  the browser. Nothing else of the app opens without accepting.
 - The accepted version and time are saved on the account, with the server's time of arrival,
   so accepting works offline and holds on the account's other devices. A new terms version asks
   again.

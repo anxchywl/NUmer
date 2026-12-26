@@ -519,9 +519,9 @@ backends of section 4 step 8, which the policy's statements describe.
 4. Open https://anxchywl.github.io/NUmer/privacy/#delete-your-account in a private window. It
    must jump to "Delete your account".
 5. Update App Privacy and Data safety (R-4).
-6. The terms of use, which the app links to at https://anxchywl.github.io/NUmer/terms/: fill
-   the placeholders in `docs/TERMS.md`, approve the text and commit it on `main`. This command
-   must print nothing:
+6. The terms of use, which the app shows from `docs/TERMS.md`: fill the placeholders, approve
+   the text and commit it on `main` before the release build, because the app leaves out a line
+   with a placeholder. This command must print nothing:
 
    ```bash
    grep -nE "owner (fills|confirms)" docs/TERMS.md

@@ -2,7 +2,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
-import 'package:numer_app/core/config/about_links.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 const _termsMark = '\u0001';
@@ -11,19 +10,23 @@ final _marks = RegExp('[$_termsMark$_privacyMark]');
 
 // one sentence, the two documents in it are links
 class TermsAgreement extends StatefulWidget {
-  const TermsAgreement({super.key, required this.onOpen});
+  const TermsAgreement({
+    super.key,
+    required this.onTerms,
+    required this.onPrivacy,
+  });
 
-  final void Function(String url) onOpen;
+  final VoidCallback onTerms;
+  final VoidCallback onPrivacy;
 
   @override
   State<TermsAgreement> createState() => _TermsAgreementState();
 }
 
 class _TermsAgreementState extends State<TermsAgreement> {
-  late final _terms = TapGestureRecognizer()
-    ..onTap = () => widget.onOpen(termsOfUseUrl);
+  late final _terms = TapGestureRecognizer()..onTap = () => widget.onTerms();
   late final _privacy = TapGestureRecognizer()
-    ..onTap = () => widget.onOpen(privacyPolicyUrl);
+    ..onTap = () => widget.onPrivacy();
 
   @override
   void dispose() {
@@ -40,6 +43,8 @@ class _TermsAgreementState extends State<TermsAgreement> {
     final link = words.copyWith(
       color: scheme.primary,
       fontWeight: FontWeight.w500,
+      decoration: TextDecoration.underline,
+      decorationColor: scheme.primary,
     );
     final spans = <InlineSpan>[];
     // each language puts the links where its sentence needs them

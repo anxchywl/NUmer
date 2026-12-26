@@ -92,6 +92,20 @@ void main() {
     expect(find.byType(FilledButton), findsOneWidget);
   });
 
+  testWidgets('the terms can be read before accepting', (tester) async {
+    await open(tester, 'reader');
+    await pumpGate(tester, 'reader');
+
+    await tester.runAsync(() async {
+      await tester.tapOnText(find.textRange.ofSubstring('terms of use'));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pumpAndSettle();
+
+    expect(find.text('Reporting and blocking'), findsOneWidget);
+    expect(find.textContaining('<'), findsNothing);
+  });
+
   testWidgets('an existing account accepts once, across a restart', (
     tester,
   ) async {
