@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
+import 'package:numer_app/core/navigation/tour_replay.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/home/home.dart';
@@ -26,6 +27,24 @@ mixin ShellTour on State<AppShell>, ShellHooks {
   bool get canShowStreak => tourGate.isOpen && !_didShowTour;
 
   bool get canStartTour;
+
+  void showHome();
+
+  @override
+  void initState() {
+    super.initState();
+    TourReplay.instance.addListener(_replay);
+  }
+
+  void _replay() {
+    if (_showTour || !_tourDecided) return;
+    Navigator.of(
+      context,
+      rootNavigator: true,
+    ).popUntil((route) => route.isFirst);
+    showHome();
+    setState(() => _showTour = _didShowTour = true);
+  }
 
   @override
   void didChangeDependencies() {
@@ -114,6 +133,7 @@ mixin ShellTour on State<AppShell>, ShellHooks {
   @override
   void dispose() {
     _tourWait?.cancel();
+    TourReplay.instance.removeListener(_replay);
     super.dispose();
   }
 }

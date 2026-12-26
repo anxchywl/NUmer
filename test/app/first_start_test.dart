@@ -57,8 +57,6 @@ class _Auth extends ChangeNotifier implements AuthController {
   @override
   bool get isBusy => false;
   @override
-  bool get requiresEmailVerification => false;
-  @override
   bool get preparationFailed => false;
   @override
   bool get wasForcedLoggedOut => false;

@@ -5,8 +5,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/features/auth/auth.dart';
 
-import 'fake_auth_code_api.dart';
-
 class _FakeAuth implements FirebaseAuth {
   @override
   Stream<User?> authStateChanges() => const Stream.empty();
@@ -22,11 +20,7 @@ class _FakeFirestore implements FirebaseFirestore {
 
 void main() {
   test('a profile saved offline lets the gate go on before sync', () {
-    final auth = AuthController(
-      auth: _FakeAuth(),
-      firestore: _FakeFirestore(),
-      codeApi: FakeAuthCodeApi(),
-    );
+    final auth = AuthController(auth: _FakeAuth(), firestore: _FakeFirestore());
 
     auth.applyLocalProfile('Aru');
 

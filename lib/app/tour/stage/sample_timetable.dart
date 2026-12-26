@@ -3,10 +3,12 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:numer_app/core/campus/campus_time.dart';
-import 'package:numer_app/features/rooms/rooms.dart';
 import 'package:numer_app/features/schedule/schedule.dart';
 
-const _term = '826';
+import 'sample_state.dart';
+
+// an autumn with the courses of a first year
+const _term = '825';
 
 class TourTimetable implements ClassTimetableSource {
   const TourTimetable(this.now);
@@ -17,12 +19,13 @@ class TourTimetable implements ClassTimetableSource {
     final term = timetable.termOf(_term) ?? timetable.terms.first;
     final day = campusTime(now).day;
     final last = term.to.subtract(const Duration(days: 14));
-    return (day.isBefore(term.from)
-            ? term.from
-            : day.isAfter(last)
-            ? last
-            : day)
-        .add(const Duration(hours: 5));
+    final shown = day.isBefore(term.from)
+        ? term.from
+        : day.isAfter(last)
+        ? last
+        : day;
+    // early on a Monday, so no class of the week is over yet
+    return shown.subtract(Duration(days: shown.weekday - 1, hours: -3));
   }
 
   @override
@@ -63,8 +66,8 @@ class TourTimetable implements ClassTimetableSource {
 
 class TourClassPlans extends ChangeNotifier implements ClassPlanStore {
   final _saved = <String, List<ClassPick>>{
-    _term: _week(math: '4R', lab: '2PLb', physics: '2R', history: '3S'),
-    '$_term~2': _week(math: '5R', lab: '4PLb', physics: '4R', history: '7S'),
+    _term: _week(math: '1R', lab: '24PLb', physics: '7R', history: '12S'),
+    '$_term~2': _week(math: '4R', lab: '9PLb', physics: '13R', history: '5S'),
   };
   String _shown = _term;
 
@@ -74,16 +77,16 @@ class TourClassPlans extends ChangeNotifier implements ClassPlanStore {
     required String physics,
     required String history,
   }) => [
-    ClassPick(code: 'MATH 162', color: 0, sections: {'L': '1L', 'R': math}),
+    ClassPick(code: tourMath, color: 0, sections: {'L': '1L', 'R': math}),
     ClassPick(
       code: 'PHYS 161',
       color: 1,
-      sections: {'L': '1L', 'PLb': lab, 'R': physics},
+      sections: {'L': '2L', 'PLb': lab, 'R': physics},
     ),
     const ClassPick(
       code: 'CSCI 151',
       color: 2,
-      sections: {'L': '1L', 'CLb': '1CLb'},
+      sections: {'L': '2L', 'CLb': '3CLb'},
     ),
     ClassPick(code: 'HST 100', color: 3, sections: {'L': '1L', 'S': history}),
   ];
@@ -125,18 +128,4 @@ class TourClassPlans extends ChangeNotifier implements ClassPlanStore {
 
   @override
   Future<void> remove(String termId, String id) async {}
-}
-
-class TourRooms implements RoomScheduleSource {
-  const TourRooms(this.now);
-  final DateTime now;
-
-  @override
-  Future<RoomSchedule> saved() async => RoomSchedule.parse(
-    await rootBundle.loadString('assets/rooms/schedule.json'),
-    checkedAt: now,
-  );
-
-  @override
-  Future<RoomSchedule?> latest() async => null;
 }

@@ -3,113 +3,96 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:numer_app/features/auth/data/auth_service.dart';
-import 'package:numer_app/shared/widgets/sheet_focus.dart';
+import 'package:numer_app/l10n/app_localizations.dart';
 
-import '../widgets/auth_draft.dart';
+import '../widgets/auth_brand.dart';
+import '../widgets/auth_error_text.dart';
 import '../widgets/auth_toggles.dart';
-import '../widgets/login_form.dart';
-import '../widgets/register_form.dart';
 
 const _maxWidth = 520.0;
+const _logoSize = 20.0;
+const _logoAsset = 'assets/brand/google.png';
 
-class AuthScreen extends StatefulWidget {
+class AuthScreen extends StatelessWidget {
   const AuthScreen({super.key});
 
   @override
-  State<AuthScreen> createState() => _AuthScreenState();
-}
-
-class _AuthScreenState extends State<AuthScreen> {
-  final _focus = NumerSheetFocusMode();
-  final _draft = AuthDraft();
-
-  // null is the sign-in page
-  RegisterStep? _step;
-
-  @override
-  void dispose() {
-    _focus.dispose();
-    _draft.dispose();
-    super.dispose();
-  }
-
-  void _show(RegisterStep? step) {
-    _focus.release();
-    setState(() => _step = step);
-  }
-
-  void _back() {
-    final step = _step!;
-    _show(step.index == 0 ? null : RegisterStep.values[step.index - 1]);
-  }
-
-  @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: _step == null,
-    onPopInvokedWithResult: (didPop, _) {
-      if (!didPop) _back();
-    },
-    child: SheetFocusBuilder(focus: _focus, builder: _page),
-  );
-
-  Widget _page(BuildContext context) {
-    final step = _step;
-    final isBusy = context.watch<AuthController>().isBusy;
-
-    return Scaffold(
-      body: SafeArea(
-        child: Stack(
-          children: [
-            _scrolled(
-              step == null
-                  ? LoginForm(
-                      key: const ValueKey('login'),
-                      draft: _draft,
-                      focus: _focus,
-                      isBusy: isBusy,
-                      onCreateAccount: () => _show(RegisterStep.name),
-                    )
-                  : RegisterForm(
-                      key: const ValueKey('register'),
-                      draft: _draft,
-                      focus: _focus,
-                      isBusy: isBusy,
-                      step: step,
-                      onStep: (next) => setState(() => _step = next),
-                      onBack: _back,
-                    ),
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: Stack(
+        children: [
+          LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              padding: const EdgeInsets.all(NumerSpace.xl),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: constraints.maxHeight - NumerSpace.xl * 2,
+                    maxWidth: _maxWidth,
+                  ),
+                  child: const Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [SizedBox.shrink(), AuthBrand(), _SignIn()],
+                  ),
+                ),
+              ),
             ),
-            if (step == null && !_focus.hidesChrome) ...const [
-              Positioned(
-                top: NumerSpace.sm,
-                left: NumerSpace.md,
-                child: AuthThemeToggle(),
-              ),
-              Positioned(
-                top: NumerSpace.sm,
-                right: NumerSpace.md,
-                child: AuthLanguageToggle(),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  // the page fills the screen and scrolls once large text or the keyboard need more
-  Widget _scrolled(Widget form) => LayoutBuilder(
-    builder: (context, constraints) => SingleChildScrollView(
-      padding: const EdgeInsets.all(NumerSpace.xl),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: constraints.maxHeight - NumerSpace.xl * 2,
-            maxWidth: _maxWidth,
           ),
-          child: form,
-        ),
+          const Positioned(
+            top: NumerSpace.sm,
+            left: NumerSpace.md,
+            child: AuthThemeToggle(),
+          ),
+          const Positioned(
+            top: NumerSpace.sm,
+            right: NumerSpace.md,
+            child: AuthLanguageToggle(),
+          ),
+        ],
       ),
     ),
   );
+}
+
+class _SignIn extends StatelessWidget {
+  const _SignIn();
+
+  Future<void> _submit(BuildContext context) async {
+    final error = await context.read<AuthController>().signInWithGoogle();
+    if (error == null || !context.mounted) return;
+    showAuthError(context, error);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final isBusy = context.select<AuthController, bool>((auth) => auth.isBusy);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilledButton(
+          onPressed: isBusy ? null : () => _submit(context),
+          child: NumerButtonChild(
+            icon: Image.asset(
+              _logoAsset,
+              width: _logoSize,
+              height: _logoSize,
+              excludeFromSemantics: true,
+            ),
+            label: l10n.authContinueWithGoogle,
+            loading: isBusy,
+            loadingHint: l10n.loadingHint,
+          ),
+        ),
+        const SizedBox(height: NumerSpace.md),
+        Text(
+          l10n.authUniversityHint,
+          textAlign: TextAlign.center,
+          style: context.text.meta,
+        ),
+      ],
+    );
+  }
 }

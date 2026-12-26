@@ -33,14 +33,12 @@ class AuthThemeToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final mode = context.watch<AppState>().themeMode;
-    final (icon, name) = switch (mode) {
-      ThemeMode.system => (Icons.settings_suggest_outlined, l10n.system),
-      ThemeMode.light => (Icons.light_mode_outlined, l10n.light),
-      ThemeMode.dark => (Icons.dark_mode_outlined, l10n.dark),
-    };
-    const modes = ThemeMode.values;
-    final next = modes[(mode.index + 1) % modes.length];
+    // rebuilds when the mode changes, the phone's own shows as what it is now
+    context.select<AppState, ThemeMode>((state) => state.themeMode);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final (icon, name, next) = isDark
+        ? (Icons.dark_mode_outlined, l10n.dark, ThemeMode.light)
+        : (Icons.light_mode_outlined, l10n.light, ThemeMode.dark);
 
     return _Toggle(
       label: '${l10n.appearance}, $name',

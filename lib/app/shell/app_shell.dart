@@ -219,6 +219,9 @@ class _ShellState extends State<AppShell>
   bool get canStartTour =>
       _tabs.isNotEmpty && _tabs[_index].destination == ShellDestination.home;
 
+  @override
+  void showHome() => _selectDestination(ShellDestination.home);
+
   void _openTappedNotification() {
     // a prompt keeps the tap queued, routing would close it unanswered
     if (!mounted || _tabs.isEmpty || isPromptOpen) return;

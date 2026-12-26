@@ -12,7 +12,7 @@ import '../tokens/numer_tile_text.dart';
 import 'button_press.dart';
 
 const double _off = 0.38;
-const double _focusBorderWidth = 2;
+const double _errorBorderWidth = 2;
 
 // how far apart the channels of a colour are before it has a hue
 const double _hueSpread = 0.1;
@@ -170,7 +170,7 @@ abstract final class NumerTheme {
         borderRadius: BorderRadius.circular(NumerRadius.field),
         borderSide: color == null
             ? BorderSide.none
-            : BorderSide(color: color, width: _focusBorderWidth),
+            : BorderSide(color: color, width: _errorBorderWidth),
       );
     }
 
@@ -183,7 +183,8 @@ abstract final class NumerTheme {
       ),
       border: border(),
       enabledBorder: border(),
-      focusedBorder: border(scheme.primary),
+      // the caret and the label say where one types
+      focusedBorder: border(),
       errorBorder: border(scheme.error),
       focusedErrorBorder: border(scheme.error),
     );

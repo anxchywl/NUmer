@@ -2,19 +2,16 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
-import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/campus/campus.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/home/home.dart';
-import 'package:numer_app/features/rooms/rooms.dart';
 import 'package:numer_app/features/schedule/schedule.dart';
 import 'package:numer_app/features/study/study.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/tour_mark.dart';
 import 'package:numer_ui/numer_ui.dart';
 
-import '../tour_guide.dart';
 import '../tour_stop.dart';
 import 'sample_events.dart';
 import 'sample_market.dart';
@@ -55,24 +52,29 @@ class TourStageState extends State<TourStage> {
   Iterable<BuildContext> find(bool Function(Widget) matches) =>
       input.find(matches);
 
-  double _covered = 0;
-  late MediaQueryData _phone;
-
+  // what the tab bar leaves free, whatever lies over it has the whole phone
   Rect? get viewport {
     final whole = bounds(_surface.currentContext);
     if (whole == null) return null;
+    final isCovered = _navigator.currentState?.canPop() ?? false;
+    final bar = isCovered ? 0.0 : NumerTabBar.topOf(context);
     return Rect.fromLTRB(
       whole.left,
       whole.top,
       whole.right,
-      whole.bottom - _covered,
+      whole.bottom - bar,
     );
   }
 
   Future<void> showBase(String tab) async {
-    final route = _pushed;
-    if (route != null) {
-      _pushed = null;
+    Route<void>? top;
+    _navigator.currentState?.popUntil((one) {
+      top ??= one;
+      return true;
+    });
+    final route = _pushed ?? top;
+    _pushed = null;
+    if (route is TransitionRoute<void> && !route.isFirst) {
       NumerFeedback.silently(
         () => _navigator.currentState?.popUntil((one) => one.isFirst),
       );
@@ -86,7 +88,7 @@ class TourStageState extends State<TourStage> {
   Future<void> showDoor(TourStop stop) async {
     if (!mounted) return;
     final words = AppLocalizations.of(context)!;
-    final clock = stop == TourStop.schedule || stop == TourStop.rooms
+    final clock = stop == TourStop.schedule
         ? await TourTimetable.clock(_now)
         : _now;
     if (!mounted) return;
@@ -94,19 +96,11 @@ class TourStageState extends State<TourStage> {
       TourStop.events => sampleEvents(words, _now),
       TourStop.muto => sampleMarket(words, _now),
       TourStop.clavis => samplePiano(words.tourStudent, _now),
-      TourStop.rooms => RoomsScreen(
-        source: TourRooms(clock),
-        now: () => clock,
-        open: (_) async => false,
-        initialBlock: '7',
-        rememberBlock: false,
-      ),
       TourStop.schedule => ScheduleScreen(
         source: TourTimetable(clock),
         openPlans: TourClassPlans.new,
         now: () => clock,
       ),
-      TourStop.settings => const SettingsScreen(),
       _ => throw StateError('a tab is not a pushed screen'),
     };
     final route = MaterialPageRoute<void>(builder: (_) => page);
@@ -192,34 +186,23 @@ class TourStageState extends State<TourStage> {
               modules: widget.modules,
               hasGpa: widget.hasGpa,
               now: _now,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final media = MediaQuery.of(context);
-                  _phone = media;
-                  _covered = constraints is TourStageConstraints
-                      ? constraints.covered
-                      : 0;
-                  final inset = math.max(_covered, media.padding.bottom);
-                  return MediaQuery(
-                    data: media.copyWith(
-                      size: constraints.biggest,
-                      padding: media.padding.copyWith(bottom: inset),
-                      viewPadding: media.viewPadding.copyWith(bottom: inset),
-                      // the words of the tour below keep the full size
-                      textScaler: media.textScaler.clamp(maxScaleFactor: 1.2),
+              child: MediaQuery(
+                // the words of the tour keep the full size
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: MediaQuery.textScalerOf(
+                    context,
+                  ).clamp(maxScaleFactor: 1.2),
+                ),
+                child: Navigator(
+                  key: _navigator,
+                  requestFocus: false,
+                  onGenerateRoute: (_) => MaterialPageRoute<void>(
+                    builder: (_) => ValueListenableBuilder(
+                      valueListenable: _tab,
+                      builder: (context, id, _) => _root(context, id),
                     ),
-                    child: Navigator(
-                      key: _navigator,
-                      requestFocus: false,
-                      onGenerateRoute: (_) => MaterialPageRoute<void>(
-                        builder: (_) => ValueListenableBuilder(
-                          valueListenable: _tab,
-                          builder: (context, id, _) => _root(context, id),
-                        ),
-                      ),
-                    ),
-                  );
-                },
+                  ),
+                ),
               ),
             ),
           ),
@@ -250,21 +233,17 @@ class TourStageState extends State<TourStage> {
     return Scaffold(
       extendBody: true,
       body: ClipRect(child: page),
-      // the bar stands where it does in the app, only the page makes room
-      bottomNavigationBar: MediaQuery(
-        data: _phone,
-        child: NumerTabBar(
-          currentIndex: tabs.indexWhere((tab) => tab.id == id),
-          onTap: (_) {},
-          items: [
-            for (final tab in tabs)
-              NumerTabItem(
-                label: tab.label,
-                icon: tab.icon,
-                selectedIcon: tab.selectedIcon,
-              ),
-          ],
-        ),
+      bottomNavigationBar: NumerTabBar(
+        currentIndex: tabs.indexWhere((tab) => tab.id == id),
+        onTap: (_) {},
+        items: [
+          for (final tab in tabs)
+            NumerTabItem(
+              label: tab.label,
+              icon: tab.icon,
+              selectedIcon: tab.selectedIcon,
+            ),
+        ],
       ),
     );
   }

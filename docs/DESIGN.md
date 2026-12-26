@@ -170,8 +170,8 @@ half its height (32).
 - Blur exists in one component, `NumerTabBar`: `surface` at 70% (64% in dark) over a blur of
   22, with a 1 px `onSurface` line at 8%. `check_design` exempts that one file.
 - An element gets at most one of: a fill, a border. Never both, and never a fill plus a
-  border plus a tint. Two exceptions: a filled input shows focus or an error with a
-  2 px border (`primary` or `error`) on top of its fill, and the tab bar has its line.
+  border plus a tint. Two exceptions: a filled input shows an error with a
+  2 px `error` border on top of its fill, and the tab bar has its line.
 - No coloured stripe on the side of a container.
 
 ### 2.6 Icons
@@ -316,7 +316,7 @@ when it is chosen in the settings.
 | Account tab ("Settings") | Settings screen, opened from the avatar |
 | Calendar export | Settings, its own pop-up |
 | Reflection sheet after a session | removed with the notes |
-| Profile setup dialog | a page after the terms, with sign out in the upper right corner like Settings |
+| Profile setup dialog | a page after the terms, its form in the middle of the screen, with sign out in the upper right corner like Settings |
 | `/timer` screen, `/alarms` screen | no entry point (none exists today); removed as dead code in the shell task |
 | Connections feature | stays hidden |
 | GPA (Gradus) | inside the course sheet; its GPA stands on Study and Home |
@@ -364,21 +364,25 @@ Grid (`lib/features/home/grid/`):
 - Moving, resizing and removing are also accessibility actions of each tile. With a keyboard the
   arrows move a tile and Enter opens its bar.
 
-First-run tour ([implementation](../lib/app/tour/)), once per new account:
+First-run tour ([implementation](../lib/app/tour/)), once per new account and again from
+Settings:
 
 - Use the real app screens, the real tab bar and the account’s accent. The tour brings its
   own sample data. The launch mark releases its dot, which opens into an uneven accent rim
   around the current target. The dimming is a scrim with a hard-edged cutout.
 - Keep the Calm pace. The rim stretches on takeoff, settles after opening and stops moving
-  after a brief idle period. Modules and Settings open and close as ordinary pages. The rim
+  after a brief idle period. Modules open and close as ordinary pages. The rim
   waits until a screen has come to rest, and moves with what it frames. Where the tour presses
   something, the drop is a plain, slightly uneven cursor in the accent that points at it and dips. At the end the drop returns to the centre mark,
   holds briefly and gives way to Home.
-- The screen fills the phone and sinks into the dark at its lower end. There stand the progress
-  dots, the title and one short line, centred, then the back arrow, Finish and the forward
-  arrow, without a panel, below the demonstrated content. The tab bar keeps its place under
-  them, dimmed; on a small phone or with large text the words cover it. Arrows and swipes move the tour; the example can be
-  advanced by tapping the highlighted area. Keep the copy below the demo at large text sizes.
+- The screen fills the phone exactly as in the app and is never pushed together to make room
+  for the words. They stand at its lower end, in the dark it sinks into: the progress dots, the
+  title and one short line, centred, then the back arrow, Finish and the forward arrow, without
+  a panel. The tab bar keeps its place under them, dimmed; on a small phone or with large text
+  the words cover it.
+- Where the words would hide what is shown they fade out and return at the upper end. They keep
+  their side within a stop while it is free, and each stop starts at the lower end.
+- Arrows and swipes move the tour; the example can be advanced by tapping the highlighted area.
 - With reduced motion, fade the highlight and the pushed screens. Screen readers hear the
   step and its copy together, followed by the three controls.
 
@@ -583,7 +587,8 @@ Version
 - **Notifications**: a `Switch` in each row, and the whole row flips it. While the phone blocks
   notifications and one is on, a text button under them says so and opens the phone's settings.
 - Signing out asks first. Deleting takes a hold of five seconds (one action for a screen
-  reader), a typed phrase and the password.
+  reader) and a typed phrase, then Google asks for the account. A session of an older version types
+  its password instead.
   Nothing closes the pop-up meanwhile.
 - No row for sync: it runs by itself, and Home says when it could not.
 
@@ -674,16 +679,14 @@ One scrolling page under the tab header, with add and the calendar as actions.
   sheet into the palette alone: a pad, a hue bar, back and Done.
 - Tracking is three full-width rows with an example each. The goal opens under the chosen one.
 
-### 4.8 Sign in and register
+### 4.8 Sign in
 
-Pages on `surface` without a card, side padding 24, fields without a border until focused.
+One page on `surface` without a card, side padding 24: the app icon (84) and "NUmer" in the middle,
+at the bottom one button "Continue with Google" with the logo of Google and under it, in `meta`,
+which address it takes. Theme and language stand in the top corners. The theme starts as the
+phone's and switches between light and dark only, "System" is a choice of the settings.
 
-- Sign in: the app icon (84), "NUmer" and a greeting, then email, password, "Sign in", "Create
-  account" in `primary` and "Forgot password?". Theme and language stand in the top corners.
-- Register asks one question a page: name, email, password. A back arrow, the question in
-  `screenTitle` over its field, "Next" or "Create account" at the bottom. The keyboard's next goes on
-  to the following question. Back returns a page and keeps every answer.
-- The account is made in one call after the last answer.
+On profile setup the field one types in and "Done" stand right over the keyboard.
 
 ---
 
@@ -744,8 +747,9 @@ Two kinds only.
 ### 5.5 Inputs and choices
 
 - Text field: Material's filled style, fill `surfaceContainerHighest`, radius `field`, height 56,
-  the floating label inside the fill (never across its top edge). No visible border at rest; a
-  2 pt `primary` border only when focused, a 2 pt `error` border in the error state. Helper
+  the floating label inside the fill (never across its top edge). No border at rest or when
+  focused, the caret and the label in `primary` say where one types; a 2 pt `error` border in the
+  error state. Only number boxes side by side (time, mark) keep a 2 pt `primary` border on focus. Helper
   and error text below in `meta` (`error` colour for errors).
 - Text field of a form (Create group, Manage group, Profile): `NumerFormField`.
   The label in `primary` over the field with the used and allowed length beside it, a short hint
@@ -819,7 +823,6 @@ it from Muto, so all of the owner's apps behave alike). The form's `State` creat
 in `initState` and disposes it in `dispose`, builds a `NumerSheetBody` with it, and is opened
 with `showNumerFormSheet`. A sheet or dialog that keeps an older layout wraps it in
 `SheetFocusBuilder` and ends with `SheetDoneActions` (`lib/shared/widgets/sheet_focus.dart`).
-Sign in and register keep the folded fields offstage, so a password manager still fills them, and
 Manage group keeps its members offstage, so they do not load again. The score and the maximum of an
 assignment stay together with their title, whose pencil has no other place.
 A form with one field keeps its own submit button, with its loading and disabled states, and
@@ -1015,7 +1018,7 @@ white, on very pale accents dark, by the same cutoff as the app icon.
 | Home is ready at once | the tide; Home starts to appear about 0.85 s after the first frame |
 | Home needs longer | the letter breathes in the water until Home is ready, which then appears within 0.8 s |
 | The account finished its profile setup just now | the same picture slower, 2.4 s until Home appears |
-| Sign-in, code, terms, profile setup, required update, a load error, a page a notification opened over Home | the picture fades away in 240 ms and takes no touches |
+| Sign-in, terms, profile setup, required update, a load error, a page a notification opened over Home | the picture fades away in 240 ms and takes no touches |
 | Reduce motion | no tide: the splash colour fades to the page in 200 ms; a wait over 1 s shows the plain loading message |
 
 - It starts from the native splash colours and has no text. Screen readers hear the loading
@@ -1070,10 +1073,6 @@ Use these as the model. If an existing ARB term differs, the existing term wins.
 | Empty courses | Nothing yet | Пока ничего нет | Әзірге ештеңе жоқ |
 | Habits summary | 3 of 5 done | 3 из 5 выполнено | 5-тен 3 орындалды |
 | Stale feed | Updated 10 min ago | Обновлено 10 мин назад | 10 мин бұрын жаңартылды |
-| Code screen subtitle | We sent a 6-digit code to a.student@nu.edu.kz | Мы отправили 6-значный код на a.student@nu.edu.kz | a.student@nu.edu.kz мекенжайына 6 таңбалы код жібердік |
-| Wrong code | Wrong code. 4 attempts left. (plural form in the ARB string) | Неверный код. Осталось попыток: 4. | Код қате. 4 мүмкіндік қалды. |
-| Expired code | Code expired. Request a new one. | Код устарел. Запросите новый. | Кодтың мерзімі өтті. Жаңасын сұраңыз. |
-| Resend timer | Resend code in 45 s | Отправить снова через 45 с | 45 с кейін қайта жіберу |
 | Offline | No connection. Your changes are saved on this device. | Нет соединения. Изменения сохранены на устройстве. | Байланыс жоқ. Өзгерістер құрылғыда сақталды. |
 | Load error | Could not load events. | Не удалось загрузить события. | Іс-шараларды жүктеу мүмкін болмады. |
 | Retry | Retry | Повторить | Қайталау |

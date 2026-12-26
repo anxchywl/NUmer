@@ -30,6 +30,9 @@ class FakeAuth implements FirebaseAuth {
   Stream<User?> authStateChanges() => users.stream;
 
   @override
+  Future<void> signOut() async => users.add(null);
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 

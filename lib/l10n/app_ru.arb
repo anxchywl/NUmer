@@ -353,33 +353,19 @@
   "addCourseFirst": "Сначала добавьте курс",
   "signIn": "Войти",
   "register": "Регистрация",
-  "loginSubtitle": "Мы скучали",
   "registerSubtitle": "<3",
   "emailAddress": "Эл. почта",
   "password": "Пароль",
   "displayName": "Отображаемое имя",
-  "createAccount": "Создать аккаунт",
-  "authNameStep": "Как вас зовут",
-  "authEmailStep": "Ваша почта",
-  "authPasswordStep": "Придумайте пароль",
-  "authNext": "Далее",
-  "afterCreatingAccount": "После создания аккаунта вам нужно будет подтвердить эл. почту, чтобы начать пользоваться приложением.",
-  "signedInSuccessfully": "Вход выполнен успешно",
-  "enterEmail": "Пожалуйста, введите адрес эл. почты.",
-  "invalidEmail": "Пожалуйста, введите корректный адрес эл. почты.",
-  "enterPassword": "Введите пароль.",
+  "authContinueWithGoogle": "Войти через Google",
+  "authUniversityHint": "С почтой @nu.edu.kz",
+  "authUniversityOnly": "Выберите аккаунт @nu.edu.kz.",
+  "deleteAccountOtherAccount": "Выберите аккаунт, с которым вы в NUmer.",
   "displayNameLength": "Имя должно быть не менее 2 символов.",
-  "passwordLength": "Пароль должен быть не менее 8 символов.",
-  "passwordInvalidChars": "Поддерживаются только A–Z, a–z, 0–9 и разрешенные символы.",
   "displayNameInvalidChars": "Отображаемое имя может содержать только буквы, цифры, дефис и апостроф.",
-  "min8Chars": "Минимум 8 символов.",
   "loadingProfile": "Загрузка профиля",
   "loggingOut": "Выход из аккаунта...",
-  "forgotPassword": "Забыли пароль?",
-  "resetPasswordTitle": "Сброс пароля",
-  "resetPasswordSubtitle": "Введите почту. Мы отправим 6-значный код.",
   "backToSignIn": "Назад к входу",
-  "invalidEmailFormat": "Введите корректный email.",
   "failedToPrepareData": "Не удалось подготовить данные.",
   "skip": "Пропустить",
   "nudgeWaitMinutes": "Пожалуйста, подождите {minutes} {minutes, plural, one{минуту} few{минуты} other{минут}} перед повторным подталкиванием.",
@@ -828,81 +814,13 @@
   "updateRequiredTitle": "Обновите NUmer",
   "updateRequiredBody": "Эта версия больше не поддерживается. Установите последнюю версию, чтобы продолжить.",
   "updateRequiredAction": "Обновить",
-  "codeScreenTitle": "Введите код",
-  "codeScreenSubtitle": "Мы отправили 6-значный код на {email}",
-  "@codeScreenSubtitle": {
-    "placeholders": {
-      "email": {
-        "type": "String"
-      }
-    }
-  },
-  "codeFieldLabel": "6-значный код",
-  "verifyCodeButton": "Подтвердить",
-  "resendCode": "Отправить снова",
-  "resendCodeIn": "Отправить снова через {seconds} с",
-  "@resendCodeIn": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "newCodeSent": "Новый код отправлен.",
-  "codeInvalid": "Неверный код. Осталось попыток: {count}.",
-  "@codeInvalid": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "codeInvalidOrExpired": "Неверный или устаревший код. Запросите новый.",
-  "codeExpired": "Код устарел. Запросите новый.",
-  "codeTooManyAttempts": "Слишком много неверных попыток. Запросите новый код.",
-  "codeRateLimited": "Слишком много запросов. Повторите через {seconds} с.",
-  "@codeRateLimited": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "codeDeliveryFailed": "Не удалось отправить письмо. Попробуйте ещё раз.",
-  "codeCheckFailed": "Не удалось проверить код. Попробуйте ещё раз.",
   "codeOffline": "Нет соединения. Проверьте сеть и повторите.",
-  "emailVerifiedMessage": "Почта подтверждена.",
-  "sendResetCode": "Отправить код",
-  "resetCodeSentGeneric": "Если аккаунт с адресом {email} существует, код уже отправлен.",
-  "@resetCodeSentGeneric": {
-    "placeholders": {
-      "email": {
-        "type": "String"
-      }
-    }
-  },
-  "newPasswordTitle": "Задайте новый пароль",
-  "newPasswordLabel": "Новый пароль",
-  "confirmPasswordLabel": "Повторите пароль",
-  "passwordsDontMatch": "Пароли не совпадают.",
-  "savePasswordButton": "Сохранить пароль",
-  "passwordResetSuccess": "Пароль изменён. Войдите с новым паролем.",
-  "passwordResetUnconfirmed": "Войдите с новым паролем. Если не получится, сбросьте его ещё раз.",
-  "resetSessionExpired": "Время сброса истекло. Начните заново.",
-  "resetStartOver": "Начать заново",
-  "resetRequestFailed": "Не удалось отправить запрос. Попробуйте ещё раз.",
-  "passwordSaveFailed": "Не удалось сохранить пароль. Попробуйте ещё раз.",
   "loadingHint": "Загрузка",
   "focusDone": "Готово",
   "emailInUseHint": "Аккаунт с этой почтой уже есть. Войдите или сбросьте пароль.",
-  "authWrongCredentials": "Неверная почта или пароль. Попробуйте ещё раз.",
   "authAccountDisabled": "Этот аккаунт отключён. Войдите в другой аккаунт.",
   "authTooManyAttempts": "Слишком много попыток. Подождите немного и попробуйте ещё раз.",
   "authSignInFailed": "Не удалось войти. Попробуйте ещё раз.",
-  "authAccountCreationFailed": "Не удалось создать аккаунт. Попробуйте ещё раз.",
-  "authNotSignedIn": "Вы вышли из аккаунта. Войдите и попробуйте ещё раз.",
-  "authEmailNotVerified": "Почта ещё не подтверждена. Введите присланный код.",
-  "authVerificationCheckFailed": "Не удалось проверить подтверждение. Попробуйте ещё раз.",
   "authDataDownloadFailed": "Не удалось загрузить ваши данные. Проверьте соединение и попробуйте ещё раз.",
   "loadingProfileFailed": "Не удалось загрузить профиль.",
   "authSignedOutElsewhere": "Вы вышли, потому что в аккаунт вошли на другом устройстве.",
@@ -1426,13 +1344,9 @@
   "mutoContactsLoadFailed": "Не удалось загрузить контакты.",
   "mutoContactsSaveFailed": "Не удалось сохранить. Попробуйте ещё раз.",
   "termsTitle": "Условия использования",
-  "termsIntro": "В NUmer недопустим оскорбительный и неприемлемый контент.",
-  "termsRuleContent": "Не публикуйте оскорбления, разжигание ненависти, травлю, сексуальный, жестокий или незаконный контент.",
-  "termsRuleMarketplace": "В Маркетплейсе можно пожаловаться на объявление и заблокировать продавца.",
-  "termsRuleGroups": "Чтобы пожаловаться на группу, напишите на {email}.",
-  "termsRuleEnforcement": "Контент, нарушающий правила, удаляется, а аккаунт могут приостановить.",
-  "termsAgreement": "Нажимая «Принять», вы соглашаетесь с условиями использования и политикой конфиденциальности.",
-  "termsReadFull": "Полный текст условий",
+  "termsAgreement": "Продолжая, вы принимаете {terms} и {privacy}.",
+  "termsAgreementTerms": "условия использования",
+  "termsAgreementPrivacy": "политику конфиденциальности",
   "termsAccept": "Принять",
   "termsAcceptFailed": "Не удалось сохранить ответ. Попробуйте ещё раз.",
   "courseCredits": "Кредиты",
@@ -1662,8 +1576,6 @@
   "roomsOpenFailed": "Не удалось открыть сайт. Попробуйте ещё раз.",
   "roomsNotBookable": "без брони",
   "roomsPortalOnly": "Занятость видна только на портале",
-  "showPassword": "Показать пароль",
-  "hidePassword": "Скрыть пароль",
   "timerDoneTitle": "Таймер завершён",
   "timerDoneBody": "Время для {course} сохранено",
   "stopwatchDoneTitle": "Секундомер остановлен",
@@ -1732,7 +1644,6 @@
   "tourStudyTitle": "Оценки и GPA",
   "tourStudyBody": "Средний балл считается сам",
   "tourGroupsBody": "Учитесь вместе с друзьями",
-  "tourCampusBody": "Жизнь университета в одном месте",
   "tourPianoBody": "Выберите свободный час",
   "tourRead": "Читать 20 страниц",
   "tourWater": "Пить воду",
@@ -1743,17 +1654,15 @@
   "tourMadi": "Мади",
   "tourStudent": "Аружан",
   "tourAmina": "Амина",
-  "tourWeekTitle": "Планы и время учёбы",
-  "tourWeekBody": "Что впереди и сколько сделано",
-  "tourStreakTitle": "Серия дней",
-  "tourStreakBody": "Заходите каждый день, и она растёт",
   "tourHabitDone": "На сегодня одна готова",
   "tourStudyWithoutGpa": "Курсы и время учёбы вместе",
   "tourEventsBody": "Выберите, куда пойти",
-  "tourMarketBody": "Сохраняйте то, что понравилось",
-  "tourRoomsBody": "Где свободно сейчас и позже",
+  "tourMarketBody": "Покупайте у других студентов",
+  "tourMarketContact": "Напишите продавцу сразу",
+  "tourGroupMember": "Нажмите на участника и увидите его время",
+  "tourLampNote": "Тёплый свет, работает хорошо",
+  "tourAgain": "Знакомство с приложением",
   "tourScheduleBody": "Соберите удобную неделю",
-  "tourSettingsBody": "Выберите свой цвет",
   "tourGames": "Вечер настольных игр",
   "tourWinterRun": "Зимний забег",
   "tourAtrium": "Главный атриум",
@@ -1767,6 +1676,5 @@
   "tourFinish": "Закончить",
   "tourNext": "Далее",
   "tourPrevious": "Назад",
-  "tourOriginalAccent": "Исходный цвет",
   "tourStep": "Шаг {step} из {total}"
 }

@@ -163,7 +163,7 @@ class HabitField extends StatelessWidget {
           ),
           border: border(BorderSide.none),
           enabledBorder: border(BorderSide.none),
-          focusedBorder: border(BorderSide(color: scheme.primary, width: 2)),
+          focusedBorder: border(BorderSide.none),
         ),
       ),
     );

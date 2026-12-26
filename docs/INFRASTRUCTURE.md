@@ -337,7 +337,12 @@ code), `authRateLimits.expiresAt`, `mailQueue.expiresAt`, `authAudit.expiresAt`,
 
 ## Firebase
 
-- **Auth**: email and password, with the address verified by an emailed 6-digit code.
+- **Auth**: Google, with `@nu.edu.kz` addresses. The app refuses any other address before it signs in;
+  the server does not check the domain. Email and password stay on, with the code functions, until
+  1.0.3 is gone. Turning Google on in a project: Authentication, Sign-in method, Google; add the
+  SHA-1 and SHA-256 of the Android signing keys, Play's own included; download both native config
+  files again and run `./scripts/use_firebase_env.sh`, which also writes the return address of iOS
+  (`GOOGLE_URL_SCHEME`) to `ios/Flutter`. The emulator signs in one made-up student without Google.
 - **Firestore**: the cloud store. Rules are in `firestore/firestore.rules`, indexes in
   `firestore/firestore.indexes.json`, both wired in `firebase.json`.
 - **Cloud Functions**: Node.js 22 and TypeScript in `functions/`.
@@ -642,7 +647,7 @@ group against `GROUP_BLOCKED_WORDS`.
 
 ### Account deletion
 
-The client re-authenticates with the password, then `deleteAccountCallable` disables the Auth
+The client re-authenticates with Google (a session of an older version with its password), then `deleteAccountCallable` disables the Auth
 user, revokes its refresh tokens and creates `deletedUsers/{uid}` (`pending`, no expiry).
 `onUserDeletionRequested` runs `purgeUser`: it leaves every group the way `leaveGroup` does, so an
 owned group passes to another member and is deleted only when nobody can take it. Then it removes

@@ -9,6 +9,7 @@ import 'package:numer_ui/numer_ui.dart';
 
 import '../monster/monster_generator.dart';
 import '../monster/monster_index.dart';
+import 'major_field.dart';
 import 'profile_fields.dart';
 
 class ProfileFormData {
@@ -70,7 +71,7 @@ class ProfileForm extends StatefulWidget {
 class _ProfileFormState extends State<ProfileForm> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameCtrl;
-  late final TextEditingController _majorCtrl;
+  late final MajorController _majorCtrl;
   late final TextEditingController _contactCtrl;
   late final TextEditingController _goalCtrl;
 
@@ -84,7 +85,7 @@ class _ProfileFormState extends State<ProfileForm> {
   void initState() {
     super.initState();
     _nameCtrl = TextEditingController(text: widget.initialName);
-    _majorCtrl = TextEditingController(text: widget.initialMajor ?? '');
+    _majorCtrl = MajorController(major: widget.initialMajor);
     _contactCtrl = TextEditingController(text: widget.initialContact ?? '');
     _goalCtrl = TextEditingController(text: widget.initialGoal ?? '');
     // nobody starts without a character
@@ -105,8 +106,8 @@ class _ProfileFormState extends State<ProfileForm> {
       _nameCtrl.text = widget.initialName;
     }
     if (oldWidget.initialMajor != widget.initialMajor &&
-        widget.initialMajor != _majorCtrl.text) {
-      _majorCtrl.text = widget.initialMajor ?? '';
+        widget.initialMajor != _majorCtrl.chosen) {
+      _majorCtrl.choose(widget.initialMajor ?? '');
     }
     if (oldWidget.initialContact != widget.initialContact &&
         widget.initialContact != _contactCtrl.text) {
@@ -163,7 +164,7 @@ class _ProfileFormState extends State<ProfileForm> {
 
     final data = ProfileFormData(
       name: _nameCtrl.text.trim(),
-      major: _majorCtrl.text.trim().isEmpty ? null : _majorCtrl.text.trim(),
+      major: _majorCtrl.chosen.isEmpty ? null : _majorCtrl.chosen,
       contact: _contactCtrl.text.trim().isEmpty
           ? null
           : _contactCtrl.text.trim(),

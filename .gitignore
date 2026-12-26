@@ -60,6 +60,7 @@ ios/Flutter/.last_build_id
 ios/Flutter/flutter_export_environment.sh
 ios/Runner.xcworkspace/
 ios/Runner/GoogleService-Info.plist
+ios/Flutter/GoogleSignIn.xcconfig
 *.xcworkspace
 *.xcuserstate
 DerivedData/

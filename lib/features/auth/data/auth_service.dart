@@ -13,13 +13,11 @@ import 'package:numer_app/core/data/storage/user_storage.dart';
 import 'package:numer_app/core/data/storage/local_database.dart';
 import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'account_deletion.dart';
-import 'auth_code_api.dart';
 import 'auth_error_kind.dart';
 import 'bootstrap_wait.dart';
-import 'email_verification.dart';
+import 'google_account_sign_in.dart';
+import 'google_chooser.dart';
 import 'local_user_data.dart';
-import 'password_reset.dart';
-import 'password_sign_in.dart';
 import 'device_id.dart';
 import 'profile_document.dart';
 import 'pending_nudges.dart';
@@ -32,12 +30,12 @@ export 'auth_error_kind.dart';
 export 'bootstrap_wait.dart' show AuthFailure;
 
 class AuthController extends ChangeNotifier
-    with EmailVerification, PasswordReset, PasswordSignIn, SavedSessionCheck {
+    with GoogleAccountSignIn, SavedSessionCheck {
   AuthController({
     FirebaseAuth? auth,
     FirebaseFirestore? firestore,
     FirebaseFunctions? functions,
-    AuthCodeApi? codeApi,
+    GoogleChooser? google,
     CrashReporter? crashReporter,
     FirebaseMessaging? messaging,
     this.bootstrapLimit = const Duration(seconds: 15),
@@ -45,7 +43,7 @@ class AuthController extends ChangeNotifier
        _firestore = firestore ?? FirebaseFirestore.instance,
        _functionsOverride = functions,
        _crash = crashReporter ?? NoopCrashReporter(),
-       codeApi = codeApi ?? FunctionsAuthCodeApi() {
+       google = google ?? PluginGoogleChooser() {
     _push = PushRegistration(_firestore, _crash, messaging);
     _subscription = _auth.authStateChanges().listen(_handleAuthState);
   }
@@ -56,7 +54,7 @@ class AuthController extends ChangeNotifier
   final FirebaseFirestore _firestore;
   final FirebaseFunctions? _functionsOverride;
   @override
-  final AuthCodeApi codeApi;
+  final GoogleChooser google;
   SyncService? _syncService;
   late final StreamSubscription<User?> _subscription;
   StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _profileSub;
@@ -71,7 +69,6 @@ class AuthController extends ChangeNotifier
   Future<void>? _initializingUser;
   bool _syncReady = false;
   bool _forcedLoggedOut = false;
-  bool _requiresEmailVerification = false;
   bool _pendingAccountDeletedMessage = false;
   bool _isBootstrapping = false;
   bool _isSigningOut = false;
@@ -87,7 +84,6 @@ class AuthController extends ChangeNotifier
   bool get isInitialized => _initialized;
   bool get isSyncReady => _currentUser == null || _syncReady;
   bool get wasForcedLoggedOut => _forcedLoggedOut;
-  bool get requiresEmailVerification => _requiresEmailVerification;
   bool get isBootstrapping => _isBootstrapping;
   bool get isSigningOut => _isSigningOut;
 
@@ -136,7 +132,11 @@ class AuthController extends ChangeNotifier
     notifyListeners();
   }
 
-  void _handleAuthState(User? user) {
+  void _handleAuthState(User? session) {
+    // an older version could leave an address nobody confirmed, google confirms it anew
+    final isUnconfirmed = session != null && !session.emailVerified;
+    if (isUnconfirmed) unawaited(_auth.signOut());
+    final user = isUnconfirmed ? null : session;
     final previousUid = _currentUser?.uid;
     _currentUser = user;
     _initialized = true;
@@ -144,7 +144,6 @@ class AuthController extends ChangeNotifier
     if (user?.uid != previousUid) _localProfile = null;
 
     if (user == null) {
-      _requiresEmailVerification = false;
       lastPreparationError = null;
       _syncReady = false;
       _initializingUser = null;
@@ -163,20 +162,6 @@ class AuthController extends ChangeNotifier
       return;
     }
 
-    if (!user.emailVerified) {
-      _requiresEmailVerification = true;
-      _syncService?.stop();
-      _syncReady = false;
-      _initializingUser = null;
-      _profileData = null;
-      _profileReady = false;
-      _isBootstrapping = false;
-      UserStorage.setCurrentUser(null);
-      notifyListeners();
-      return;
-    }
-
-    _requiresEmailVerification = false;
     _isSigningOut = false;
     // creating the profile writes fcmEnabled false, so the token must be saved after it
     unawaited(
@@ -291,36 +276,11 @@ class AuthController extends ChangeNotifier
     await signOut();
   }
 
-  @override
-  Future<AuthErrorKind?> checkEmailVerified() async {
-    try {
-      final user = _auth.currentUser;
-      if (user == null) {
-        return AuthErrorKind.notSignedIn;
-      }
-
-      await user.reload();
-      final refreshed = _auth.currentUser;
-
-      if (refreshed != null && refreshed.emailVerified) {
-        _handleAuthState(refreshed);
-        return null;
-      }
-
-      return AuthErrorKind.emailNotVerified;
-    } on FirebaseAuthException catch (e) {
-      return authErrorKindFor(e.code);
-    } catch (e) {
-      return AuthErrorKind.verificationCheckFailed;
-    }
-  }
-
   Future<void> signOut() async {
     _isSigningOut = true;
     notifyListeners();
     _syncReady = false;
     _initializingUser = null;
-    _requiresEmailVerification = false;
     _isBootstrapping = false;
     final uid = _currentUser?.uid;
     try {
@@ -334,9 +294,16 @@ class AuthController extends ChangeNotifier
     }
   }
 
-  // re-authentication comes first so a wrong password leaves sync and local data untouched
+  // only a session of an older version still has a password to ask for
+  bool get deletesWithPassword =>
+      !(_currentUser?.providerData.any(
+            (info) => info.providerId == GoogleAuthProvider.PROVIDER_ID,
+          ) ??
+          false);
+
+  // re-authentication comes first so a refused one leaves sync and local data untouched
   Future<DeleteAccountFailure?> deleteAccount({
-    required String password,
+    String? password,
     Future<void> Function()? beforeDelete,
   }) async {
     final user = _currentUser;
@@ -344,7 +311,9 @@ class AuthController extends ChangeNotifier
 
     setBusy(true);
     try {
-      final failure = await reauthenticateForDeletion(user, password);
+      final failure = password == null
+          ? await reauthenticateWithGoogle(user, google)
+          : await reauthenticateForDeletion(user, password);
       if (failure != null) return failure;
 
       await beforeDelete?.call();
@@ -362,7 +331,6 @@ class AuthController extends ChangeNotifier
       _currentUser = null;
       _profileData = null;
       _profileReady = false;
-      _requiresEmailVerification = false;
       await _auth.signOut();
       notifyListeners();
       return null;

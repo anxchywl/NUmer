@@ -92,6 +92,8 @@ Future<void> _activateAppCheck({required bool useEmulator}) async {
 }
 
 // app entrypoint, preloads the stored theme then mounts the bootstrap widget
+const _useEmulator = bool.fromEnvironment('USE_FIRESTORE_EMULATOR');
+
 Future<void> startApp() async {
   LinkReceiver.start(WidgetsFlutterBinding.ensureInitialized());
   StartupMetrics.markAppStart();
@@ -106,11 +108,7 @@ Future<void> startApp() async {
   final initialTheme = _parseThemeMode(storedTheme);
   AppState.setInitialThemeMode(initialTheme);
 
-  const useEmulator = bool.fromEnvironment(
-    'USE_FIRESTORE_EMULATOR',
-    defaultValue: false,
-  );
-  if (useEmulator && kReleaseMode && appEnv == 'production') {
+  if (_useEmulator && kReleaseMode && appEnv == 'production') {
     throw StateError(
       'USE_FIRESTORE_EMULATOR is refused in a production release build',
     );
@@ -123,7 +121,7 @@ Future<void> startApp() async {
       : NoopCrashReporter();
   final initFuture = _initializeApp(
     firebaseOptions: firebaseOptions,
-    useEmulator: useEmulator,
+    useEmulator: _useEmulator,
     crashReporter: crashReporter,
   );
 
@@ -349,7 +347,12 @@ class NumerBootstrapApp extends StatelessWidget {
           create: (context) => GradesStore(prefs, context.read<AppState>()),
         ),
         ChangeNotifierProxyProvider<SyncService, AuthController>(
-          create: (_) => AuthController(crashReporter: crashReporter),
+          create: (_) => AuthController(
+            crashReporter: crashReporter,
+            google: _useEmulator
+                ? const EmulatorGoogleChooser('student@$universityDomain')
+                : null,
+          ),
           update: (_, syncService, authController) =>
               authController!..attachSyncService(syncService),
         ),

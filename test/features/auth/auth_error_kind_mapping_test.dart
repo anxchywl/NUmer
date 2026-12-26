@@ -13,33 +13,23 @@ void main() {
     });
   }
 
-  test('a registered address maps to the sign in or reset hint', () {
-    final l10n = lookupAppLocalizations(
-      AppLocalizations.supportedLocales.first,
+  test('codes of the server map to what the person can do', () {
+    expect(
+      {
+        for (final code in [
+          'user-disabled',
+          'too-many-requests',
+          'network-request-failed',
+          'internal-error',
+        ])
+          code: authErrorKindFor(code),
+      },
+      {
+        'user-disabled': AuthErrorKind.accountDisabled,
+        'too-many-requests': AuthErrorKind.tooManyAttempts,
+        'network-request-failed': AuthErrorKind.offline,
+        'internal-error': AuthErrorKind.signInFailed,
+      },
     );
-    final kind = authErrorKindFor('email-already-in-use');
-
-    expect(kind, AuthErrorKind.emailInUse);
-    expect(authErrorText(l10n, kind), l10n.emailInUseHint);
-  });
-
-  test('a refused password and a missing connection say so', () {
-    for (final code in [
-      'invalid-credential',
-      'invalid-login-credentials',
-      'wrong-password',
-      'user-not-found',
-    ]) {
-      expect(authErrorKindFor(code), AuthErrorKind.wrongCredentials);
-    }
-    for (final locale in AppLocalizations.supportedLocales) {
-      final l10n = lookupAppLocalizations(locale);
-      final kind = authErrorKindFor('network-request-failed');
-      expect(authErrorText(l10n, kind), l10n.codeOffline);
-    }
-  });
-
-  test('an unlisted code maps to the general failure', () {
-    expect(authErrorKindFor('internal-error'), AuthErrorKind.signInFailed);
   });
 }
