@@ -27,10 +27,10 @@
 body {
   min-height: 100dvh;
   display: grid;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: 1fr auto auto;
   justify-items: center;
-  gap: 56px;
-  padding: 72px 24px 32px;
+  gap: 44px;
+  padding: 56px 24px 32px;
   background: var(--page);
   color: var(--ink);
   font: 400 17px/1.5 system-ui, sans-serif;
@@ -103,8 +103,8 @@ main {
 .home dl {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 36px 32px;
-  margin-top: 72px;
+  gap: 32px;
+  margin-top: 56px;
   text-align: left;
 }
 
@@ -175,6 +175,30 @@ footer a {
 
 footer a:hover {
   color: var(--accent);
+}
+
+/* they stand on the edge of the window */
+
+.crowd {
+  display: flex;
+  justify-content: center;
+  width: calc(100% + 48px);
+  height: 140px;
+  margin: 0 -24px -32px;
+  overflow: hidden;
+}
+
+.crowd img {
+  flex: none;
+  width: auto;
+  height: 100%;
+  margin: 0 -10px;
+}
+
+@media (max-width: 720px) {
+  .crowd {
+    height: 110px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

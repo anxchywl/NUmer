@@ -17,10 +17,16 @@
 {{ content }}
     </main>
     <footer>
+      {% if page.class != "home" %}
       <a href="/NUmer/">Home</a>
+      {% endif %}
       <a href="/NUmer/privacy/">Privacy</a>
       <a href="mailto:numer.app.team@gmail.com">Support</a>
       <a href="https://github.com/anxchywl/NUmer">GitHub</a>
     </footer>
+    {% if page.class == "home" %}
+    <div class="crowd" aria-hidden="true"></div>
+    <script src="/NUmer/characters.js"></script>
+    {% endif %}
   </body>
 </html>
