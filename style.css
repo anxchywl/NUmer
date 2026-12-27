@@ -49,6 +49,7 @@ main {
 
 .home {
   align-self: center;
+  width: min(100%, 880px);
   text-align: center;
 }
 
@@ -101,8 +102,8 @@ main {
 
 .home dl {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 32px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 36px 32px;
   margin-top: 72px;
   text-align: left;
 }
@@ -117,18 +118,11 @@ main {
   font-size: 15px;
 }
 
-.note {
-  margin-top: 48px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-@media (max-width: 620px) {
+@media (max-width: 720px) {
   .home dl {
-    grid-template-columns: 1fr;
-    gap: 24px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px 24px;
     margin-top: 56px;
-    text-align: center;
   }
 }
 
