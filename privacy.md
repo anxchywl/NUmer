@@ -1,6 +1,8 @@
 ---
 title: NUmer privacy policy
 permalink: /privacy/
+layout: default
+class: text
 ---
 
 # NUmer privacy policy
