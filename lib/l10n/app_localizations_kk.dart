@@ -954,7 +954,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get authContinueWithGoogle => 'Google арқылы кіру';
 
   @override
-  String get authUniversityHint => '@nu.edu.kz поштасымен';
+  String get authUniversityHint => 'Тек @nu.edu.kz поштасы';
 
   @override
   String get authUniversityOnly => '@nu.edu.kz аккаунтын таңдаңыз.';

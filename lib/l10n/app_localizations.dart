@@ -1873,7 +1873,7 @@ abstract class AppLocalizations {
   /// No description provided for @authUniversityHint.
   ///
   /// In en, this message translates to:
-  /// **'With your @nu.edu.kz email'**
+  /// **'Only @nu.edu.kz email'**
   String get authUniversityHint;
 
   /// No description provided for @authUniversityOnly.

@@ -421,7 +421,7 @@
   "password": "Құпиясөз",
   "displayName": "Көрсетілетін ат",
   "authContinueWithGoogle": "Google арқылы кіру",
-  "authUniversityHint": "@nu.edu.kz поштасымен",
+  "authUniversityHint": "Тек @nu.edu.kz поштасы",
   "authUniversityOnly": "@nu.edu.kz аккаунтын таңдаңыз.",
   "deleteAccountOtherAccount": "NUmer-де қолданатын аккаунтты таңдаңыз.",
   "displayNameLength": "Көрсетілетін ат кемінде 2 таңба болуы керек.",

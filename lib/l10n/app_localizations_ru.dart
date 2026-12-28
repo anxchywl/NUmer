@@ -957,7 +957,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authContinueWithGoogle => 'Войти через Google';
 
   @override
-  String get authUniversityHint => 'С почтой @nu.edu.kz';
+  String get authUniversityHint => 'Только почта @nu.edu.kz';
 
   @override
   String get authUniversityOnly => 'Выберите аккаунт @nu.edu.kz.';

@@ -952,7 +952,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authContinueWithGoogle => 'Continue with Google';
 
   @override
-  String get authUniversityHint => 'With your @nu.edu.kz email';
+  String get authUniversityHint => 'Only @nu.edu.kz email';
 
   @override
   String get authUniversityOnly => 'Choose your @nu.edu.kz account.';

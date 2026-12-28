@@ -31,12 +31,9 @@ class AuthScreen extends StatelessWidget {
                     maxWidth: _maxWidth,
                   ),
                   child: const Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      AuthBrand(),
-                      SizedBox(height: NumerSpace.xxl),
-                      _SignIn(),
-                    ],
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [SizedBox.shrink(), AuthBrand(), _SignIn()],
                   ),
                 ),
               ),
@@ -73,6 +70,7 @@ class _SignIn extends StatelessWidget {
     final isBusy = context.select<AuthController, bool>((auth) => auth.isBusy);
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FilledButton(
           onPressed: isBusy ? null : () => _submit(context),

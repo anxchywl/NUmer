@@ -428,7 +428,7 @@
   "password": "Password",
   "displayName": "Display name",
   "authContinueWithGoogle": "Continue with Google",
-  "authUniversityHint": "With your @nu.edu.kz email",
+  "authUniversityHint": "Only @nu.edu.kz email",
   "authUniversityOnly": "Choose your @nu.edu.kz account.",
   "deleteAccountOtherAccount": "Choose the account you use in NUmer.",
   "displayNameLength": "Display name must be at least 2 characters.",

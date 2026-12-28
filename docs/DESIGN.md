@@ -682,8 +682,8 @@ One scrolling page under the tab header, with add and the calendar as actions.
 ### 4.8 Sign in
 
 One page on `surface` without a card, side padding 24: the app icon (84) and "NUmer" in the middle,
-right under them one button "Continue with Google" with the logo of Google, as wide as its words,
-and under it, in `meta`, which address it takes. Theme and language stand in the top corners. The
+at the bottom one button "Continue with Google" with the logo of Google and under it, in `meta`,
+that it takes only an @nu.edu.kz email. Theme and language stand in the top corners. The
 theme starts as the phone's and switches between light and dark only, "System" is a choice of the
 settings.
 

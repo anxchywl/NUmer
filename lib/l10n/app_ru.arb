@@ -358,7 +358,7 @@
   "password": "Пароль",
   "displayName": "Отображаемое имя",
   "authContinueWithGoogle": "Войти через Google",
-  "authUniversityHint": "С почтой @nu.edu.kz",
+  "authUniversityHint": "Только почта @nu.edu.kz",
   "authUniversityOnly": "Выберите аккаунт @nu.edu.kz.",
   "deleteAccountOtherAccount": "Выберите аккаунт, с которым вы в NUmer.",
   "displayNameLength": "Имя должно быть не менее 2 символов.",
