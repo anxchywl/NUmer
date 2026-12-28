@@ -682,9 +682,10 @@ One scrolling page under the tab header, with add and the calendar as actions.
 ### 4.8 Sign in
 
 One page on `surface` without a card, side padding 24: the app icon (84) and "NUmer" in the middle,
-at the bottom one button "Continue with Google" with the logo of Google and under it, in `meta`,
-which address it takes. Theme and language stand in the top corners. The theme starts as the
-phone's and switches between light and dark only, "System" is a choice of the settings.
+right under them one button "Continue with Google" with the logo of Google, as wide as its words,
+and under it, in `meta`, which address it takes. Theme and language stand in the top corners. The
+theme starts as the phone's and switches between light and dark only, "System" is a choice of the
+settings.
 
 On profile setup the field one types in and "Done" stand right over the keyboard.
 
