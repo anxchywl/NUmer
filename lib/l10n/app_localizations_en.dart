@@ -3201,4 +3201,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String tourStep(int step, int total) {
     return 'Step $step of $total';
   }
+
+  @override
+  String get streakLevels => 'Streak levels';
+
+  @override
+  String streakLevelOf(int level, int count) {
+    return '$level of $count';
+  }
+
+  @override
+  String get streakReached => 'Reached';
+
+  @override
+  String streakDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days left',
+      one: '$count day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streakPieceStar => 'First star';
+
+  @override
+  String get streakPieceSecondStar => 'Second star';
+
+  @override
+  String get streakPieceShootingStar => 'Shooting stars';
+
+  @override
+  String get streakPieceOrbit => 'Orbit';
+
+  @override
+  String get streakPieceSecondOrbit => 'Second orbit';
+
+  @override
+  String get streakPieceStardust => 'Stardust';
+
+  @override
+  String get streakPieceGalaxy => 'Galaxy';
+
+  @override
+  String get streakPieceGoldStar => 'Gold star';
+
+  @override
+  String get streakPieceAllGold => 'All in gold';
 }

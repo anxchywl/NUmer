@@ -3,6 +3,7 @@ import 'package:numer_ui/numer_ui.dart';
 
 enum SettingsStep {
   profile,
+  streak,
   look,
   tabs,
   marketplace,

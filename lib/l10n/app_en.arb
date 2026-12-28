@@ -1988,5 +1988,35 @@
         "type": "int"
       }
     }
-  }
+  },
+  "streakLevels": "Streak levels",
+  "streakLevelOf": "{level} of {count}",
+  "@streakLevelOf": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakReached": "Reached",
+  "streakDaysLeft": "{count, plural, one{{count} day left} other{{count} days left}}",
+  "@streakDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakPieceStar": "First star",
+  "streakPieceSecondStar": "Second star",
+  "streakPieceShootingStar": "Shooting stars",
+  "streakPieceOrbit": "Orbit",
+  "streakPieceSecondOrbit": "Second orbit",
+  "streakPieceStardust": "Stardust",
+  "streakPieceGalaxy": "Galaxy",
+  "streakPieceGoldStar": "Gold star",
+  "streakPieceAllGold": "All in gold"
 }

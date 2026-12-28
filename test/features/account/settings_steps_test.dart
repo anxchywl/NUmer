@@ -69,6 +69,22 @@ Future<void> _toPassword(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('the streak levels can be looked through', (tester) async {
+    // the stars never stand still otherwise
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await _open(tester, 'Streak levels');
+
+    expect(find.text('First star'), findsOneWidget);
+
+    await tester.drag(find.byType(PageView), const Offset(-250, 0));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Second star'), findsOneWidget);
+    expect(find.text('3 days left'), findsOneWidget);
+  });
+
   testWidgets('sounds and vibration are switched off on their own', (
     tester,
   ) async {

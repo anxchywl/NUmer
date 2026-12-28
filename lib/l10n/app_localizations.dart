@@ -5499,6 +5499,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Step {step} of {total}'**
   String tourStep(int step, int total);
+
+  /// No description provided for @streakLevels.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak levels'**
+  String get streakLevels;
+
+  /// No description provided for @streakLevelOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{level} of {count}'**
+  String streakLevelOf(int level, int count);
+
+  /// No description provided for @streakReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Reached'**
+  String get streakReached;
+
+  /// No description provided for @streakDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} day left} other{{count} days left}}'**
+  String streakDaysLeft(int count);
+
+  /// No description provided for @streakPieceStar.
+  ///
+  /// In en, this message translates to:
+  /// **'First star'**
+  String get streakPieceStar;
+
+  /// No description provided for @streakPieceSecondStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Second star'**
+  String get streakPieceSecondStar;
+
+  /// No description provided for @streakPieceShootingStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Shooting stars'**
+  String get streakPieceShootingStar;
+
+  /// No description provided for @streakPieceOrbit.
+  ///
+  /// In en, this message translates to:
+  /// **'Orbit'**
+  String get streakPieceOrbit;
+
+  /// No description provided for @streakPieceSecondOrbit.
+  ///
+  /// In en, this message translates to:
+  /// **'Second orbit'**
+  String get streakPieceSecondOrbit;
+
+  /// No description provided for @streakPieceStardust.
+  ///
+  /// In en, this message translates to:
+  /// **'Stardust'**
+  String get streakPieceStardust;
+
+  /// No description provided for @streakPieceGalaxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Galaxy'**
+  String get streakPieceGalaxy;
+
+  /// No description provided for @streakPieceGoldStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold star'**
+  String get streakPieceGoldStar;
+
+  /// No description provided for @streakPieceAllGold.
+  ///
+  /// In en, this message translates to:
+  /// **'All in gold'**
+  String get streakPieceAllGold;
 }
 
 class _AppLocalizationsDelegate

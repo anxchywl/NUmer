@@ -3251,4 +3251,55 @@ class AppLocalizationsRu extends AppLocalizations {
   String tourStep(int step, int total) {
     return 'Шаг $step из $total';
   }
+
+  @override
+  String get streakLevels => 'Уровни серии';
+
+  @override
+  String streakLevelOf(int level, int count) {
+    return '$level из $count';
+  }
+
+  @override
+  String get streakReached => 'Получено';
+
+  @override
+  String streakDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Осталось $count дня',
+      many: 'Осталось $count дней',
+      few: 'Осталось $count дня',
+      one: 'Остался $count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streakPieceStar => 'Первая звезда';
+
+  @override
+  String get streakPieceSecondStar => 'Вторая звезда';
+
+  @override
+  String get streakPieceShootingStar => 'Падающие звёзды';
+
+  @override
+  String get streakPieceOrbit => 'Орбита';
+
+  @override
+  String get streakPieceSecondOrbit => 'Вторая орбита';
+
+  @override
+  String get streakPieceStardust => 'Звёздная пыль';
+
+  @override
+  String get streakPieceGalaxy => 'Галактика';
+
+  @override
+  String get streakPieceGoldStar => 'Золотая звезда';
+
+  @override
+  String get streakPieceAllGold => 'Всё в золоте';
 }

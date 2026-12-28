@@ -12,6 +12,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 
 import '../../data/avatar_motion.dart';
 import '../accent_color_picker.dart';
+import '../streak/streak_level.dart';
 import 'alerts_step.dart';
 import 'choice_step.dart';
 import 'settings_panel.dart';
@@ -54,6 +55,15 @@ class LookPanel extends StatelessWidget {
     ];
     return SettingsPanel(
       children: [
+        SettingsRow(
+          icon: Icons.star_outline_rounded,
+          title: l10n.streakLevels,
+          value: l10n.streakLevelOf(
+            streakLevelOf(state.streakCount),
+            streakLevels.length,
+          ),
+          onTap: () => onOpen(SettingsStep.streak),
+        ),
         SettingsRow(
           icon: Icons.dark_mode_outlined,
           title: l10n.appearance,

@@ -1739,5 +1739,18 @@
   "tourFinish": "Аяқтау",
   "tourNext": "Келесі",
   "tourPrevious": "Артқа",
-  "tourStep": "{total} қадамның {step}-қадамы"
+  "tourStep": "{total} қадамның {step}-қадамы",
+  "streakLevels": "Серия деңгейлері",
+  "streakLevelOf": "{count} ішінен {level}",
+  "streakReached": "Алынды",
+  "streakDaysLeft": "{count, plural, one{{count} күн қалды} other{{count} күн қалды}}",
+  "streakPieceStar": "Бірінші жұлдыз",
+  "streakPieceSecondStar": "Екінші жұлдыз",
+  "streakPieceShootingStar": "Аққан жұлдыздар",
+  "streakPieceOrbit": "Орбита",
+  "streakPieceSecondOrbit": "Екінші орбита",
+  "streakPieceStardust": "Жұлдызды шаң",
+  "streakPieceGalaxy": "Галактика",
+  "streakPieceGoldStar": "Алтын жұлдыз",
+  "streakPieceAllGold": "Түгел алтын"
 }

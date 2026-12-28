@@ -550,7 +550,7 @@ A pushed screen opened from the avatar.
 Title                                       actions: sign out, an icon
 Avatar 104 with the streak, name, email     opens the profile
 
-Panel  Appearance, Tabs, Marketplace, Language, Week starts on, Progress bar, Notifications,
+Panel  Streak levels, Appearance, Tabs, Marketplace, Language, Week starts on, Progress bar, Notifications,
        Sounds and vibration
 Panel  Export to calendar, Contact support, Privacy policy, Terms of use
 
@@ -904,6 +904,8 @@ badge (`StreakBadge`) at the ring's foot. Without a streak it is the plain avata
 | 200 | a golden star | a third pair of wings |
 | 365 | the first star turns to gold | all of it gold |
 
+- Settings, Streak levels: the levels on the user's own avatar, one to a page, with the name of the
+  new piece and "Reached" or the days left. The ring is filled as far as the streak has come.
 - The first start of a day, or a new day in an open app, plays the streak over the page: the
   user's avatar in large, the ring fills and the number turns from yesterday's count to today's,
   then all of it flies to its place in the header. It takes

@@ -14,6 +14,7 @@ import 'delete_steps.dart';
 import 'look_steps.dart';
 import 'profile_step.dart';
 import 'settings_step.dart';
+import 'streak_levels_step.dart';
 import 'support_step.dart';
 import 'tabs_step.dart';
 import 'touch_step.dart';
@@ -94,6 +95,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
     SettingsStep.profile => ProfileStep(
       onSaved: () => Navigator.of(context).pop(),
     ),
+    SettingsStep.streak => const StreakLevelsStep(),
     SettingsStep.look => const LookStep(),
     SettingsStep.tabs => const TabsStep(),
     SettingsStep.marketplace => MarketplaceStep(

@@ -1677,5 +1677,18 @@
   "tourFinish": "Закончить",
   "tourNext": "Далее",
   "tourPrevious": "Назад",
-  "tourStep": "Шаг {step} из {total}"
+  "tourStep": "Шаг {step} из {total}",
+  "streakLevels": "Уровни серии",
+  "streakLevelOf": "{level} из {count}",
+  "streakReached": "Получено",
+  "streakDaysLeft": "{count, plural, one{Остался {count} день} few{Осталось {count} дня} many{Осталось {count} дней} other{Осталось {count} дня}}",
+  "streakPieceStar": "Первая звезда",
+  "streakPieceSecondStar": "Вторая звезда",
+  "streakPieceShootingStar": "Падающие звёзды",
+  "streakPieceOrbit": "Орбита",
+  "streakPieceSecondOrbit": "Вторая орбита",
+  "streakPieceStardust": "Звёздная пыль",
+  "streakPieceGalaxy": "Галактика",
+  "streakPieceGoldStar": "Золотая звезда",
+  "streakPieceAllGold": "Всё в золоте"
 }

@@ -3146,4 +3146,53 @@ class AppLocalizationsKk extends AppLocalizations {
   String tourStep(int step, int total) {
     return '$total қадамның $step-қадамы';
   }
+
+  @override
+  String get streakLevels => 'Серия деңгейлері';
+
+  @override
+  String streakLevelOf(int level, int count) {
+    return '$count ішінен $level';
+  }
+
+  @override
+  String get streakReached => 'Алынды';
+
+  @override
+  String streakDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count күн қалды',
+      one: '$count күн қалды',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streakPieceStar => 'Бірінші жұлдыз';
+
+  @override
+  String get streakPieceSecondStar => 'Екінші жұлдыз';
+
+  @override
+  String get streakPieceShootingStar => 'Аққан жұлдыздар';
+
+  @override
+  String get streakPieceOrbit => 'Орбита';
+
+  @override
+  String get streakPieceSecondOrbit => 'Екінші орбита';
+
+  @override
+  String get streakPieceStardust => 'Жұлдызды шаң';
+
+  @override
+  String get streakPieceGalaxy => 'Галактика';
+
+  @override
+  String get streakPieceGoldStar => 'Алтын жұлдыз';
+
+  @override
+  String get streakPieceAllGold => 'Түгел алтын';
 }
