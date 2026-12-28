@@ -41,7 +41,8 @@ form, the codes and the password reset are gone from the app; their functions st
 **Waits:** every sign-in of 2.0.0. Do it in `lendings-killer` first, in `numer-60744` before
 [section 4 of the release](RELEASE.md#4-release-200).
 1. Firebase console, Authentication, Sign-in method: add Google and choose a support email.
-   Leave Email/Password on for 1.0.3.
+   Leave Email/Password on for 1.0.3. In Project settings the public-facing name must be
+   "NUmer": Google shows it on its sign-in page.
 2. Project settings, the Android app: the SHA-1 and SHA-256 of the key that signs the build
    must be there. For the store build that is the Play App Signing key.
 3. Download `google-services.json` and `GoogleService-Info.plist` again, save them as the
