@@ -10,7 +10,11 @@ import 'package:numer_ui/numer_ui.dart';
 
 import '../../../shared/sheet_focus_harness.dart';
 
-Future<List<int>> _pump(WidgetTester tester, {int? index}) async {
+Future<List<int>> _pump(
+  WidgetTester tester, {
+  int? index,
+  int longestStreak = 0,
+}) async {
   final made = <int>[];
   int? shown = index;
   await tester.pumpWidget(
@@ -26,6 +30,7 @@ Future<List<int>> _pump(WidgetTester tester, {int? index}) async {
           builder: (context, setState) => MonsterGenerator(
             index: shown,
             name: 'Aru',
+            longestStreak: longestStreak,
             onChanged: (next) => setState(() => made.add(shown = next)),
           ),
         ),
@@ -41,6 +46,20 @@ List<int> _numbers(WidgetTester tester) => [
 ];
 
 void main() {
+  testWidgets('a long streak gives characters of its own', (tester) async {
+    final made = await _pump(
+      tester,
+      index: monsterOffset + 42,
+      longestStreak: 30,
+    );
+    expect(find.bySemanticsLabel('Comet'), findsOneWidget);
+    expect(find.bySemanticsLabel('Galaxy'), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel('Planet'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(made, [rewardAvatarIndex(1)]);
+  });
+
   testWidgets('a tap replaces the character, the old one leaves', (
     tester,
   ) async {

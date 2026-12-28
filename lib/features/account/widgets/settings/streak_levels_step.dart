@@ -9,7 +9,10 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
+import '../../monster/data/monster_rewards.dart';
 import '../../monster/monster_avatar.dart';
+import '../../monster/monster_index.dart';
+import '../../monster/monster_reward_row.dart';
 import '../streak/streak_badge.dart';
 import '../streak/streak_figure.dart';
 import '../streak/streak_level.dart';
@@ -34,6 +37,9 @@ List<String> _pieces(AppLocalizations l10n) => [
   l10n.streakPieceGoldStar,
   l10n.streakPieceAllGold,
 ];
+
+int _rewardAt(int from) =>
+    monsterRewards.indexWhere((reward) => reward.from == from);
 
 // every level on the user's own avatar, one to a page
 class StreakLevelsStep extends StatefulWidget {
@@ -116,13 +122,14 @@ class _StreakLevelsStepState extends State<StreakLevelsStep>
   Widget _figure(AppLocalizations l10n, int index, int streak) {
     final state = context.watch<AppState>();
     final from = streakLevels[index];
+    final reward = _rewardAt(from);
     return Semantics(
       container: true,
       image: true,
       excludeSemantics: true,
       label: [
         l10n.homeHabitDays(from),
-        _pieces(l10n)[index],
+        _title(l10n, index),
         _status(l10n, from, streak),
       ].join(', '),
       child: AnimatedBuilder(
@@ -146,15 +153,28 @@ class _StreakLevelsStepState extends State<StreakLevelsStep>
                   state.profileName ??
                   context.read<AuthController>().currentUser?.displayName ??
                   '',
-              avatarIndex: state.profileAvatarIndex,
+              avatarIndex: reward < 0
+                  ? state.profileAvatarIndex
+                  : rewardAvatarIndex(reward),
               avatarColorValue: state.profileAvatarColorValue,
-              avatarImageBytes: state.profileAvatarImage,
+              avatarImageBytes: reward < 0 ? state.profileAvatarImage : null,
               size: _avatarSize,
               isLive: index == _index,
             ),
           ),
         ),
       ),
+    );
+  }
+
+  // the new piece and the character that comes with it
+  String _title(AppLocalizations l10n, int index) {
+    final piece = _pieces(l10n)[index];
+    final reward = _rewardAt(streakLevels[index]);
+    if (reward < 0) return piece;
+    return l10n.streakPieceAndCharacter(
+      piece,
+      rewardName(l10n, monsterRewards[reward]),
     );
   }
 
@@ -169,7 +189,7 @@ class _StreakLevelsStepState extends State<StreakLevelsStep>
       spacing: NumerSpace.xs,
       children: [
         Text(
-          _pieces(l10n)[_index],
+          _title(l10n, _index),
           textAlign: TextAlign.center,
           style: context.text.figureSmall,
         ),

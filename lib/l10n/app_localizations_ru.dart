@@ -3295,11 +3295,28 @@ class AppLocalizationsRu extends AppLocalizations {
   String get streakPieceStardust => 'Звёздная пыль';
 
   @override
-  String get streakPieceGalaxy => 'Галактика';
+  String get streakPieceGalaxy => 'Звёздные рукава';
 
   @override
   String get streakPieceGoldStar => 'Золотая звезда';
 
   @override
   String get streakPieceAllGold => 'Всё в золоте';
+
+  @override
+  String streakPieceAndCharacter(String piece, String character) {
+    return '$piece и $character';
+  }
+
+  @override
+  String get streakRewardComet => 'Комета';
+
+  @override
+  String get streakRewardPlanet => 'Планета';
+
+  @override
+  String get streakRewardGalaxy => 'Галактика';
+
+  @override
+  String get streakRewardSun => 'Солнце';
 }

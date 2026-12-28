@@ -6,6 +6,7 @@ import 'package:numer_app/features/account/monster/data/monster_kinds_1.dart';
 import 'package:numer_app/features/account/monster/data/monster_kinds_things.dart';
 import 'package:numer_app/features/account/monster/data/monster_kinds_winter.dart';
 import 'package:numer_app/features/account/monster/data/monster_legends.dart';
+import 'package:numer_app/features/account/monster/data/monster_rewards.dart';
 import 'package:numer_app/features/account/monster/data/monster_subcultures.dart';
 import 'package:numer_app/features/account/monster/monster_index.dart';
 import 'package:numer_app/features/account/monster/monster_markup_builder.dart';
@@ -170,8 +171,28 @@ void main() {
     }
   });
 
+  test('a reward keeps its number and is never generated', () {
+    for (final (at, reward) in monsterRewards.indexed) {
+      final number = monsterNumberOf(rewardAvatarIndex(at))!;
+      expect(MonsterTraits(number).kind, same(reward.kind));
+      expect(MonsterTraits(number).isBare, isTrue);
+      expect(MonsterTraits(number).isTired, isFalse);
+      expect(MonsterTraits(number).place, MonsterPlace.none);
+    }
+    expect(
+      [for (final reward in monsterRewards) (reward.from, reward.id)],
+      [(7, 'comet'), (30, 'planet'), (100, 'galaxy'), (365, 'sun')],
+    );
+  });
+
   test('icons, initials and broken numbers are no characters', () {
-    for (final index in [null, -1, 0, 999, monsterOffset + monsterCount]) {
+    for (final index in [
+      null,
+      -1,
+      0,
+      999,
+      rewardAvatarIndex(monsterRewards.length),
+    ]) {
       expect(monsterNumberOf(index), isNull);
     }
     expect(monsterNumberOf(monsterOffset), 0);

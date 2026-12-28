@@ -871,6 +871,9 @@ Characters (`lib/features/account/monster/`):
   thing at most. One with wings, a mane or a shell (`MonsterKind.isBusy`), food and objects get
   one. A scene brings its own and nothing is added. Stripes, dots and small events are only for
   those with nothing on.
+- A streak of 7, 30, 100 and 365 days gives a character nobody can generate (`data/monster_rewards.dart`):
+  Comet, Planet, Galaxy and Sun. The earned ones stand above "Generate" and stay after a missed day.
+  They have the numbers after all the generated ones.
 - A hat is as wide as the head at its brim (`MonsterHat.brim`), and the head stops under it, so
   nothing shows above or beside it on any body.
 - A hand is one soft round shape with two short lines for the fingers, the same for everything it
@@ -905,7 +908,7 @@ badge (`StreakBadge`) at the ring's foot. Without a streak it is the plain avata
 | 365 | the first star turns to gold | all of it gold |
 
 - Settings, Streak levels: the levels on the user's own avatar, one to a page, with the name of the
-  new piece and "Reached" or the days left. The ring is filled as far as the streak has come.
+  new piece and "Reached" or the days left. A level that gives a character shows that one instead. The ring is filled as far as the streak has come.
 - The first start of a day, or a new day in an open app, plays the streak over the page: the
   user's avatar in large, the ring fills and the number turns from yesterday's count to today's,
   then all of it flies to its place in the header. It takes

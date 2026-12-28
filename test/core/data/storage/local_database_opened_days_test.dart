@@ -64,6 +64,14 @@ void main() {
     );
   });
 
+  test('the longest streak survives a missed day', () {
+    expect(longestStreak({}), 0);
+    expect(
+      longestStreak({20261230, 20261231, 20270101, 20270103, 20270104}),
+      3,
+    );
+  });
+
   test('erasing the account removes opened days', () async {
     final uid = db.currentUid!;
     await db.recordOpenedDay(uid, DateTime(2026, 12, 29));

@@ -3243,11 +3243,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get streakPieceStardust => 'Stardust';
 
   @override
-  String get streakPieceGalaxy => 'Galaxy';
+  String get streakPieceGalaxy => 'Star arms';
 
   @override
   String get streakPieceGoldStar => 'Gold star';
 
   @override
   String get streakPieceAllGold => 'All in gold';
+
+  @override
+  String streakPieceAndCharacter(String piece, String character) {
+    return '$piece and $character';
+  }
+
+  @override
+  String get streakRewardComet => 'Comet';
+
+  @override
+  String get streakRewardPlanet => 'Planet';
+
+  @override
+  String get streakRewardGalaxy => 'Galaxy';
+
+  @override
+  String get streakRewardSun => 'Sun';
 }

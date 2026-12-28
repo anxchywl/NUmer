@@ -5563,7 +5563,7 @@ abstract class AppLocalizations {
   /// No description provided for @streakPieceGalaxy.
   ///
   /// In en, this message translates to:
-  /// **'Galaxy'**
+  /// **'Star arms'**
   String get streakPieceGalaxy;
 
   /// No description provided for @streakPieceGoldStar.
@@ -5577,6 +5577,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All in gold'**
   String get streakPieceAllGold;
+
+  /// No description provided for @streakPieceAndCharacter.
+  ///
+  /// In en, this message translates to:
+  /// **'{piece} and {character}'**
+  String streakPieceAndCharacter(String piece, String character);
+
+  /// No description provided for @streakRewardComet.
+  ///
+  /// In en, this message translates to:
+  /// **'Comet'**
+  String get streakRewardComet;
+
+  /// No description provided for @streakRewardPlanet.
+  ///
+  /// In en, this message translates to:
+  /// **'Planet'**
+  String get streakRewardPlanet;
+
+  /// No description provided for @streakRewardGalaxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Galaxy'**
+  String get streakRewardGalaxy;
+
+  /// No description provided for @streakRewardSun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get streakRewardSun;
 }
 
 class _AppLocalizationsDelegate

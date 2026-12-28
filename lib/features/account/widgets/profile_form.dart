@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
+import 'package:numer_app/core/data/calendar_days.dart';
+import 'package:numer_app/core/data/storage/local_database.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
 import 'package:numer_app/shared/widgets/sheet_focus.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -75,6 +77,9 @@ class _ProfileFormState extends State<ProfileForm> {
   late final TextEditingController _contactCtrl;
   late final TextEditingController _goalCtrl;
 
+  late final int _longestStreak = longestStreak(
+    LocalDatabase.instance.activeDays(),
+  );
   int? _avatarIndex;
   int? _avatarColorValue;
   bool _saving = false;
@@ -212,6 +217,7 @@ class _ProfileFormState extends State<ProfileForm> {
               index: _avatarIndex,
               name: _nameCtrl.text,
               colorValue: _avatarColorValue,
+              longestStreak: _longestStreak,
               onChanged: (index) => setState(() => _avatarIndex = index),
             ),
           ),

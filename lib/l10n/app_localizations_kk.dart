@@ -3188,11 +3188,28 @@ class AppLocalizationsKk extends AppLocalizations {
   String get streakPieceStardust => 'Жұлдызды шаң';
 
   @override
-  String get streakPieceGalaxy => 'Галактика';
+  String get streakPieceGalaxy => 'Жұлдызды иірім';
 
   @override
   String get streakPieceGoldStar => 'Алтын жұлдыз';
 
   @override
   String get streakPieceAllGold => 'Түгел алтын';
+
+  @override
+  String streakPieceAndCharacter(String piece, String character) {
+    return '$piece және $character';
+  }
+
+  @override
+  String get streakRewardComet => 'Комета';
+
+  @override
+  String get streakRewardPlanet => 'Планета';
+
+  @override
+  String get streakRewardGalaxy => 'Галактика';
+
+  @override
+  String get streakRewardSun => 'Күн';
 }

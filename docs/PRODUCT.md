@@ -40,7 +40,9 @@ the server deploys that go with it ([status](numer2/STATUS.md),
   counts the local day, even offline. A new day also counts if the app is still in front at
   midnight. Days with saved study sessions still count, and a missed day starts the streak over.
   Stars fly around the avatar on every tab and in Settings, and the badge carries the count.
-  Both get richer at 3, 7, 14, 30, 50, 100, 200 and 365 days. The first opening of a day shows the
+  Both get richer at 3, 7, 14, 30, 50, 100, 200 and 365 days, and Settings, "Streak levels", shows
+  them all. The longest streak of 7, 30, 100 and 365 days each give a character for the profile that
+  stays after a missed day. The first opening of a day shows the
   streak large for a moment. A sync line appears when offline or after a failed sync. A running
   session shows its bar.
 - Below it is a grid of widgets: today's study, habits, upcoming, this week, study group,

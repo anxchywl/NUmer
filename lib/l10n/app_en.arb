@@ -2016,7 +2016,22 @@
   "streakPieceOrbit": "Orbit",
   "streakPieceSecondOrbit": "Second orbit",
   "streakPieceStardust": "Stardust",
-  "streakPieceGalaxy": "Galaxy",
+  "streakPieceGalaxy": "Star arms",
   "streakPieceGoldStar": "Gold star",
-  "streakPieceAllGold": "All in gold"
+  "streakPieceAllGold": "All in gold",
+  "streakPieceAndCharacter": "{piece} and {character}",
+  "@streakPieceAndCharacter": {
+    "placeholders": {
+      "piece": {
+        "type": "String"
+      },
+      "character": {
+        "type": "String"
+      }
+    }
+  },
+  "streakRewardComet": "Comet",
+  "streakRewardPlanet": "Planet",
+  "streakRewardGalaxy": "Galaxy",
+  "streakRewardSun": "Sun"
 }

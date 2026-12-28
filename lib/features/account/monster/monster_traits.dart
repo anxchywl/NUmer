@@ -13,6 +13,7 @@ import 'data/monster_kinds_things.dart';
 import 'data/monster_kinds_winter.dart';
 import 'data/monster_legends.dart';
 import 'data/monster_signs.dart';
+import 'data/monster_rewards.dart';
 import 'data/monster_subcultures.dart';
 import 'data/monster_types.dart';
 import 'monster_night.dart';
@@ -48,9 +49,10 @@ final _legendKinds = [
 // who a number draws, the same on every phone
 class MonsterTraits {
   MonsterTraits(this.number)
-    : assert(number >= 0 && number < monsterCount),
-      seed = number % 9973 {
-    var rest = number;
+    : assert(number >= 0 && number < monsterCount + monsterRewards.length),
+      reward = _rewardOf(number),
+      seed = (_rewardOf(number)?.look ?? number) % 9973 {
+    var rest = reward?.look ?? number;
     final parts = [
       for (final size in _sizes)
         () {
@@ -59,7 +61,7 @@ class MonsterTraits {
           return part;
         }(),
     ];
-    final theme = pickBy(themeChances, parts[10]);
+    final theme = reward == null ? pickBy(themeChances, parts[10]) : '';
     colour = parts[0];
     eyes = parts[2];
     mouth = parts[3];
@@ -72,10 +74,12 @@ class MonsterTraits {
     };
     // four in five have a type
     final typeRoll = seed ~/ 8 % 28;
-    type = legend == null && typeRoll < monsterTypes.length
+    type = legend == null && reward == null && typeRoll < monsterTypes.length
         ? monsterTypes[typeRoll]
         : null;
-    kind = legend == null
+    kind = reward != null
+        ? reward!.kind
+        : legend == null
         ? _kinds[parts[1]]
         : _legendKinds[parts[1] % _legendKinds.length];
     place = _placeOf(theme);
@@ -89,12 +93,14 @@ class MonsterTraits {
       holdsSign: theme == 'sign',
     );
     hat = switch (place) {
+      _ when reward != null => _nothing,
       MonsterPlace.snow => _santaHat,
       MonsterPlace.shower => _showerCap,
       _ => someHat,
     };
-    clothes = legend?.clothes ?? someClothes;
+    clothes = reward == null ? legend?.clothes ?? someClothes : 0;
     item = switch (theme) {
+      _ when reward != null => _nothing,
       // a placard takes both hands
       'police' || 'asleep' || 'desk' => _nothing,
       'sign' => _signItem,
@@ -129,6 +135,9 @@ class MonsterTraits {
   }
 
   final int number;
+
+  // the numbers after all the generated ones
+  final MonsterReward? reward;
   final int seed;
   late final MonsterType? type;
   late final MonsterLegend? legend;
@@ -146,6 +155,9 @@ class MonsterTraits {
   // no hat, no clothes and empty hands
   late final bool isBare;
   late final int tilt;
+
+  static MonsterReward? _rewardOf(int number) =>
+      number < monsterCount ? null : monsterRewards[number - monsterCount];
 
   static int _pick(List<int>? choices, Map<int, int>? chances, int part) {
     if (choices != null) return choices[part % choices.length];

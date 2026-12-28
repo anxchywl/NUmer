@@ -5,6 +5,15 @@ const _openedDayPrefix = 'opened_day_v1_';
 extension LocalDatabaseOpenedDays on LocalDatabase {
   Set<int> openedDays() => _openedDayVersions().keys.toSet();
 
+  // days with a study session count as opened
+  Set<int> activeDays() => _currentUid == null
+      ? {}
+      : {
+          ...openedDays(),
+          for (final session in sessions())
+            DateTime.fromMillisecondsSinceEpoch(session.startUtcMs).dayNumber,
+        };
+
   Map<int, int> dirtyOpenedDays() =>
       _openedDayVersions()..removeWhere((_, updatedAtMs) => updatedAtMs == 0);
 

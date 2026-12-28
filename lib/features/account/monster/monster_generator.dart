@@ -4,6 +4,7 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'monster_index.dart';
+import 'monster_reward_row.dart';
 import 'monster_stage.dart';
 
 const _size = 176.0;
@@ -16,11 +17,13 @@ class MonsterGenerator extends StatelessWidget {
     required this.name,
     required this.onChanged,
     this.colorValue,
+    this.longestStreak = 0,
   });
 
   final int? index;
   final String name;
   final int? colorValue;
+  final int longestStreak;
   final ValueChanged<int> onChanged;
 
   @override
@@ -38,6 +41,11 @@ class MonsterGenerator extends StatelessWidget {
               colorValue: colorValue,
             ),
           ),
+        ),
+        MonsterRewardRow(
+          longest: longestStreak,
+          index: index,
+          onChanged: onChanged,
         ),
         const SizedBox(height: NumerSpace.lg),
         FilledButton(

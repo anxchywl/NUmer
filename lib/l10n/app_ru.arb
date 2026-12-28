@@ -1688,7 +1688,12 @@
   "streakPieceOrbit": "Орбита",
   "streakPieceSecondOrbit": "Вторая орбита",
   "streakPieceStardust": "Звёздная пыль",
-  "streakPieceGalaxy": "Галактика",
+  "streakPieceGalaxy": "Звёздные рукава",
   "streakPieceGoldStar": "Золотая звезда",
-  "streakPieceAllGold": "Всё в золоте"
+  "streakPieceAllGold": "Всё в золоте",
+  "streakPieceAndCharacter": "{piece} и {character}",
+  "streakRewardComet": "Комета",
+  "streakRewardPlanet": "Планета",
+  "streakRewardGalaxy": "Галактика",
+  "streakRewardSun": "Солнце"
 }

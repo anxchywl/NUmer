@@ -936,11 +936,7 @@ class AppState extends ChangeNotifier {
   void _updateStreak() {
     final db = LocalDatabase.instance;
     if (db.currentUid == null) return;
-    _streakCount = calendarStreak({
-      ...db.openedDays(),
-      for (final session in db.sessions())
-        DateTime.fromMillisecondsSinceEpoch(session.startUtcMs).dayNumber,
-    }, _now());
+    _streakCount = calendarStreak(db.activeDays(), _now());
   }
 
   // a run saved again after a kill rewrites the same sessions and adds only the time since

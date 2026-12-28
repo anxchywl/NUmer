@@ -21,6 +21,23 @@ bool isDayNumber(int number) {
       number;
 }
 
+// the days without a gap that lasted longest
+int longestStreak(Set<int> days) {
+  var longest = 0;
+  for (final day in days) {
+    final date = DateTime.utc(day ~/ 10000, day ~/ 100 % 100, day % 100);
+    if (days.contains(date.subtract(const Duration(days: 1)).dayNumber)) {
+      continue;
+    }
+    var count = 1;
+    while (days.contains(date.add(Duration(days: count)).dayNumber)) {
+      count++;
+    }
+    if (count > longest) longest = count;
+  }
+  return longest;
+}
+
 int calendarStreak(Set<int> days, DateTime today) {
   const oneDay = Duration(days: 1);
   var day = DateTime.utc(today.year, today.month, today.day);

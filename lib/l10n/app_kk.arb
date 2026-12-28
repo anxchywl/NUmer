@@ -1750,7 +1750,12 @@
   "streakPieceOrbit": "Орбита",
   "streakPieceSecondOrbit": "Екінші орбита",
   "streakPieceStardust": "Жұлдызды шаң",
-  "streakPieceGalaxy": "Галактика",
+  "streakPieceGalaxy": "Жұлдызды иірім",
   "streakPieceGoldStar": "Алтын жұлдыз",
-  "streakPieceAllGold": "Түгел алтын"
+  "streakPieceAllGold": "Түгел алтын",
+  "streakPieceAndCharacter": "{piece} және {character}",
+  "streakRewardComet": "Комета",
+  "streakRewardPlanet": "Планета",
+  "streakRewardGalaxy": "Галактика",
+  "streakRewardSun": "Күн"
 }
