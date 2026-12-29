@@ -554,18 +554,20 @@ A pushed screen opened from the avatar.
 
 ```
 Title                                       actions: sign out, an icon
-Avatar 104 with the streak, name, email     opens the profile
+Avatar 72 with the streak, beside it name and email     opens the profile
 
-Panel  Streak levels, Appearance, Tabs, Marketplace, Language, Week starts on, Progress bar, Notifications,
-       Sounds and vibration
-Panel  Export to calendar, Contact support, Privacy policy, Terms of use
+Panel  Streak levels, Marketplace
+Panel  Appearance, Tabs, Language, Notifications, Sounds and vibration
+Panel  Week starts on, Progress bar, Export to calendar
+Panel  App tour, Contact support
 
+Privacy policy   Terms of use               words in `label`, side by side where they fit
 Delete account
 Version
 ```
 
 - A panel is `surfaceContainerLow` with radius `tile` and no lines inside. A row (`SettingsRow`) is
-  52 high: an outlined icon, the title in `item` and its value in the same style and
+  48 high: an outlined icon, the title in `item` and its value in the same style and
   `onSurfaceVariant` (`RollingText`: a new value rolls in over the old one). A press shrinks it.
 - Each row opens one pop-up. Everything further happens inside it: a step takes the place of the
   one before and has a back arrow, no second pop-up opens over it.
@@ -860,7 +862,7 @@ recoverable error. One sentence. No raw `SnackBar`.
 
 ### 5.11 Avatar
 
-`UniversalAvatar`, sizes 32 (header), 40 (rows), 48 (member lists), 104 (settings). It shows a
+`UniversalAvatar`, sizes 32 (header), 40 (rows), 48 (member lists), 72 (settings). It shows a
 saved photo, else a character, else the icon chosen in an older version. Without any it is a
 `primaryContainer` circle with the initials of the first two words of the name in
 `onPrimaryContainer`, or a person icon when there is no name.

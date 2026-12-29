@@ -7,6 +7,8 @@ export 'models/profile_avatar.dart';
 export 'monster/monster_company.dart' show companyOfThisStart;
 export 'monster/monster_index.dart' show generateAvatarIndex;
 export 'screens/settings_screen.dart';
+export 'widgets/accent_color_picker.dart'
+    show coralAccent, emeraldAccent, firstAccent;
 export 'widgets/profile_form.dart';
 export 'widgets/shell_header.dart';
 export 'widgets/streak/streak_avatar.dart';

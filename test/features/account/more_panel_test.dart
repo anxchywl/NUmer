@@ -18,7 +18,6 @@ Future<List<(Uri, LaunchMode)>> _pump(
     tester,
     Scaffold(
       body: MorePanel(
-        onExport: () {},
         onNoMail: onNoMail ?? () {},
         privacyUrl: privacyUrl,
         launch: (url, {mode = LaunchMode.platformDefault}) async {

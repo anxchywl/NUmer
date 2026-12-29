@@ -40,6 +40,7 @@ List<(ProgressView, String)> _progressViews(AppLocalizations l10n) => [
 String _labelOf<T>(List<(T, String)> choices, T value) =>
     choices.firstWhere((choice) => choice.$1 == value).$2;
 
+// the user, the app and the study, each on its own panel
 class LookPanel extends StatelessWidget {
   const LookPanel({super.key, required this.uid, required this.onOpen});
 
@@ -53,64 +54,83 @@ class LookPanel extends StatelessWidget {
     final tabs = [
       for (final tab in context.read<TabCatalog>().of(context)) tab.id,
     ];
-    return SettingsPanel(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: NumerSpace.md,
       children: [
-        SettingsRow(
-          icon: Icons.star_outline_rounded,
-          title: l10n.streakLevels,
-          value: l10n.streakLevelOf(
-            streakLevelOf(state.streakCount),
-            streakLevels.length,
-          ),
-          onTap: () => onOpen(SettingsStep.streak),
+        SettingsPanel(
+          children: [
+            SettingsRow(
+              icon: Icons.star_outline_rounded,
+              title: l10n.streakLevels,
+              value: l10n.streakLevelOf(
+                streakLevelOf(state.streakCount),
+                streakLevels.length,
+              ),
+              onTap: () => onOpen(SettingsStep.streak),
+            ),
+            if (watchMarketplaceVisible(context, uid))
+              SettingsRow(
+                icon: Icons.storefront_outlined,
+                title: l10n.moduleMutoTitle,
+                value: watchMarketplaceContactsLabel(context, uid),
+                onTap: () => onOpen(SettingsStep.marketplace),
+              ),
+          ],
         ),
-        SettingsRow(
-          icon: Icons.dark_mode_outlined,
-          title: l10n.appearance,
-          value: _labelOf(_themes(l10n), state.themeMode),
-          onTap: () => onOpen(SettingsStep.look),
+        SettingsPanel(
+          children: [
+            SettingsRow(
+              icon: Icons.dark_mode_outlined,
+              title: l10n.appearance,
+              value: _labelOf(_themes(l10n), state.themeMode),
+              onTap: () => onOpen(SettingsStep.look),
+            ),
+            SettingsRow(
+              icon: Icons.space_dashboard_outlined,
+              title: l10n.tabsTitle,
+              value: '${context.watch<TabOrder>().shown(tabs).length}',
+              onTap: () => onOpen(SettingsStep.tabs),
+            ),
+            SettingsRow(
+              icon: Icons.language,
+              title: l10n.language,
+              value: _labelOf(_languages, l10n.localeName),
+              onTap: () => onOpen(SettingsStep.language),
+            ),
+            SettingsRow(
+              icon: Icons.notifications_outlined,
+              title: l10n.notificationsTitle,
+              value: watchAlertsLabel(context, uid),
+              onTap: () => onOpen(SettingsStep.alerts),
+            ),
+            SettingsRow(
+              icon: Icons.touch_app_outlined,
+              title: l10n.touchFeedbackTitle,
+              onTap: () => onOpen(SettingsStep.touch),
+            ),
+          ],
         ),
-        SettingsRow(
-          icon: Icons.space_dashboard_outlined,
-          title: l10n.tabsTitle,
-          value: '${context.watch<TabOrder>().shown(tabs).length}',
-          onTap: () => onOpen(SettingsStep.tabs),
-        ),
-        if (watchMarketplaceVisible(context, uid))
-          SettingsRow(
-            icon: Icons.storefront_outlined,
-            title: l10n.moduleMutoTitle,
-            value: watchMarketplaceContactsLabel(context, uid),
-            onTap: () => onOpen(SettingsStep.marketplace),
-          ),
-        SettingsRow(
-          icon: Icons.language,
-          title: l10n.language,
-          value: _labelOf(_languages, l10n.localeName),
-          onTap: () => onOpen(SettingsStep.language),
-        ),
-        SettingsRow(
-          icon: Icons.calendar_today_outlined,
-          title: l10n.weekStartsOn,
-          value: _labelOf(_weekStarts(l10n), state.weekStart),
-          onTap: () => onOpen(SettingsStep.week),
-        ),
-        SettingsRow(
-          icon: Icons.linear_scale,
-          title: l10n.displayProgressBar,
-          value: _labelOf(_progressViews(l10n), state.progressView),
-          onTap: () => onOpen(SettingsStep.progress),
-        ),
-        SettingsRow(
-          icon: Icons.notifications_outlined,
-          title: l10n.notificationsTitle,
-          value: watchAlertsLabel(context, uid),
-          onTap: () => onOpen(SettingsStep.alerts),
-        ),
-        SettingsRow(
-          icon: Icons.touch_app_outlined,
-          title: l10n.touchFeedbackTitle,
-          onTap: () => onOpen(SettingsStep.touch),
+        SettingsPanel(
+          children: [
+            SettingsRow(
+              icon: Icons.calendar_today_outlined,
+              title: l10n.weekStartsOn,
+              value: _labelOf(_weekStarts(l10n), state.weekStart),
+              onTap: () => onOpen(SettingsStep.week),
+            ),
+            SettingsRow(
+              icon: Icons.linear_scale,
+              title: l10n.displayProgressBar,
+              value: _labelOf(_progressViews(l10n), state.progressView),
+              onTap: () => onOpen(SettingsStep.progress),
+            ),
+            SettingsRow(
+              icon: Icons.ios_share_outlined,
+              title: l10n.exportToCalendar,
+              onTap: () => onOpen(SettingsStep.export),
+            ),
+          ],
         ),
       ],
     );

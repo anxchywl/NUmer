@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -186,8 +187,8 @@ TourCue tourCue(TourStageState stage, TourStop stop, int beat) {
     TourStop.settings => TourCue(
       switch (beat) {
         0 => row(text(words.appearance)),
-        1 => swatch(const Color(0xFF10B981)),
-        2 => swatch(const Color(0xFFFF7F50)),
+        1 => swatch(emeraldAccent),
+        2 => swatch(coralAccent),
         3 => swatch(stage.widget.state.original),
         _ => find((widget) => widget is NumerSheetFrame),
       },

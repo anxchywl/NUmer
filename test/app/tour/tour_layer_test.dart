@@ -397,7 +397,7 @@ void main() {
     for (var i = 0; i < 200 && !tried.contains(first); i++) {
       await _frames(tester, 1);
     }
-    expect(tried, [const Color(0xFF10B981), const Color(0xFFFF7F50), first]);
+    expect(tried, [emeraldAccent, coralAccent, first]);
     state.removeListener(note);
     await tester.pumpWidget(const SizedBox());
   });

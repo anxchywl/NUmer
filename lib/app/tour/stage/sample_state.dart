@@ -45,7 +45,7 @@ class TourState extends ChangeNotifier with _SampleOnly implements AppState {
   @override
   List<({String name, int colorValue})> get userColorPresets => [
     // the first one of the picker is there already
-    if (original != const Color(0xFF448AFF))
+    if (original != firstAccent)
       (name: profileName ?? '', colorValue: original.toARGB32()),
   ];
 

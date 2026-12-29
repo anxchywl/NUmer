@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
-const _rowHeight = 52.0;
+const _rowHeight = 48.0;
 
 // rows that belong together
 class SettingsPanel extends StatelessWidget {

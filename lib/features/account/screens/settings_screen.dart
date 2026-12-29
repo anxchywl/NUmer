@@ -114,12 +114,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       LookPanel(uid: uid, onOpen: open),
       const SizedBox(height: NumerSpace.md),
       MorePanel(
-        onExport: () => open(SettingsStep.export),
         onNoMail: () {
           if (mounted) open(SettingsStep.support);
         },
       ),
-      const SizedBox(height: NumerSpace.lg),
       Center(
         child: TextButton(
           style: NumerTheme.destructive(Theme.of(context).colorScheme).copyWith(
@@ -130,7 +128,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: Text(l10n.deleteAccount),
         ),
       ),
-      const SizedBox(height: NumerSpace.sm),
       if (_info case final info?)
         Text(
           '${l10n.appVersion} ${info.version}',

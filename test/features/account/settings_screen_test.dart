@@ -78,6 +78,7 @@ void main() {
       await pumpSettings(tester, const SettingsScreen());
 
       await tester.ensureVisible(find.text(row));
+      await tester.pump();
       await tester.tap(find.text(row));
       await tester.pumpAndSettle();
 
@@ -97,6 +98,7 @@ void main() {
       );
       for (final row in settingsRows[language]!) {
         await tester.ensureVisible(find.text(row));
+        await tester.pump();
         await tester.tap(find.text(row));
         await tester.pumpAndSettle();
         expect(find.widgetWithText(NumerSheetBar, row), findsOneWidget);

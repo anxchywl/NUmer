@@ -392,8 +392,8 @@ Shown when switched on for you. It has nothing to do with the courses in Study.
 
 ### Settings and profile — `account`
 
-The screen shows who is signed in, sign out in the upper right corner, two groups of rows
-that open pop-ups, and under them delete account and the app version:
+The screen shows who is signed in, sign out in the upper right corner, four groups of rows
+(the user, the app, studying, help), and under them the privacy policy, the terms, delete account and the app version:
 
 - Profile, behind the avatar: name, major, contact, study goal and the avatar. One button generates
   a new character; a new account starts with one. An icon or colour chosen earlier stays until then.

@@ -8,6 +8,10 @@ import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/shared/widgets/color_swatches.dart';
 
+const firstAccent = Color(0xFF448AFF);
+const emeraldAccent = Color(0xFF10B981);
+const coralAccent = Color(0xFFFF7F50);
+
 // recolouring the whole app takes longer than a frame of the drag
 const _settle = Duration(milliseconds: 120);
 
@@ -22,13 +26,13 @@ class AccentColorPicker extends StatelessWidget {
     final [_, orange, yellow, _, _, _, _, lime, _, cyan, brown, magenta, pink] =
         namedCourseColors(l10n);
     return [
-      (const Color(0xFF448AFF), l10n.defaultPreset),
+      (firstAccent, l10n.defaultPreset),
       cyan,
-      (const Color(0xFF10B981), l10n.emeraldPreset),
+      (emeraldAccent, l10n.emeraldPreset),
       lime,
       yellow,
       orange,
-      (const Color(0xFFFF7F50), l10n.coralPreset),
+      (coralAccent, l10n.coralPreset),
       (const Color(0xFFF43F5E), l10n.rosePreset),
       pink,
       magenta,
