@@ -9,7 +9,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import '../streak/streak_avatar.dart';
 import '../universal_avatar.dart';
 
-const _avatarSize = 72.0;
+const _avatarSize = 104.0;
 const _arrowSize = 24.0;
 
 // who is signed in, opens the profile
@@ -43,43 +43,41 @@ class SettingsIdentity extends StatelessWidget {
         if (streak > 0) '$streak ${l10n.homeDayStreak(streak)}',
       ].join(', '),
       onTap: onTap,
-      child: Row(
-        spacing: NumerSpace.xl,
+      child: Column(
         children: [
-          Padding(
-            // the count hangs below the ring
-            padding: EdgeInsets.fromLTRB(
-              NumerSpace.md,
-              0,
-              0,
-              streak > 0 ? NumerSpace.lg : 0,
-            ),
-            child: StreakAvatar(
+          StreakAvatar(
+            size: _avatarSize,
+            child: UniversalAvatar(
+              name: name,
+              avatarIndex: state.profileAvatarIndex,
+              avatarColorValue: state.profileAvatarColorValue,
+              avatarImageBytes: state.profileAvatarImage,
               size: _avatarSize,
-              child: UniversalAvatar(
-                name: name,
-                avatarIndex: state.profileAvatarIndex,
-                avatarColorValue: state.profileAvatarColorValue,
-                avatarImageBytes: state.profileAvatarImage,
-                size: _avatarSize,
-                isLive: true,
+              isLive: true,
+            ),
+          ),
+          // the count hangs below the ring
+          SizedBox(height: streak > 0 ? NumerSpace.xxl : NumerSpace.md),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // as wide as the arrow, the name stays in the middle
+              const SizedBox(width: _arrowSize),
+              Flexible(
+                child: Text(
+                  name,
+                  textAlign: TextAlign.center,
+                  style: context.text.figureSmall,
+                ),
               ),
-            ),
+              Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: _arrowSize,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ],
           ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(name, style: context.text.figureSmall),
-                Text(login, style: context.text.label),
-              ],
-            ),
-          ),
-          Icon(
-            Icons.keyboard_arrow_down_rounded,
-            size: _arrowSize,
-            color: Theme.of(context).colorScheme.primary,
-          ),
+          Text(login, textAlign: TextAlign.center, style: context.text.label),
         ],
       ),
     );

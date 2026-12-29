@@ -554,7 +554,7 @@ A pushed screen opened from the avatar.
 
 ```
 Title                                       actions: sign out, an icon
-Avatar 72 with the streak, beside it name and email     opens the profile
+Avatar 104 with the streak, name, email     opens the profile
 
 Panel  Streak levels, Marketplace
 Panel  Appearance, Tabs, Language, Notifications, Sounds and vibration
@@ -862,7 +862,7 @@ recoverable error. One sentence. No raw `SnackBar`.
 
 ### 5.11 Avatar
 
-`UniversalAvatar`, sizes 32 (header), 40 (rows), 48 (member lists), 72 (settings). It shows a
+`UniversalAvatar`, sizes 32 (header), 40 (rows), 48 (member lists), 104 (settings). It shows a
 saved photo, else a character, else the icon chosen in an older version. Without any it is a
 `primaryContainer` circle with the initials of the first two words of the name in
 `onPrimaryContainer`, or a person icon when there is no name.
