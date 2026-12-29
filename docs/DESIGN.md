@@ -556,7 +556,7 @@ A pushed screen opened from the avatar.
 Title                                       actions: sign out, an icon
 Avatar 104 with the streak, name, email     opens the profile
 
-Panel  Streak levels, Marketplace
+Panel  Streak levels, Marketplace, Telegram
 Panel  Appearance, Tabs, Language, Notifications, Sounds and vibration
 Panel  Week starts on, Progress bar, Export to calendar
 Panel  App tour, Contact support
@@ -588,6 +588,10 @@ Version
   and the community rules, each a step with a back arrow that keeps what was typed. The value names
   the first open contact and counts the rest ("Telegram +1"), or says "Add contacts". It is the last
   one this device saw; Settings asks the server nothing until the row is opened.
+- **Telegram** (`TelegramStep`), while Events is visible, shows the last known name or "Link".
+  It leaves the value blank until the first answer. The pop-up shows one line and "Link Telegram",
+  or the name and "Unlink". Unlinking asks in place. A link from the bot puts the name in the
+  question above a reminder to confirm only a link you opened yourself.
 - **Contact support** opens a mail to the address. A phone without a mail app shows the address in a
   pop-up instead, a tap copies it. A link that does not open says nothing.
 - **Language, week start, progress bar** (`ChoiceStep`): the choices under each other with a check

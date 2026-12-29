@@ -16,6 +16,7 @@ import 'package:numer_app/core/notifications/notification_permission.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/course.dart';
+import 'package:numer_app/features/events/events.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/habits/habits.dart';
@@ -199,6 +200,7 @@ Future<void> pumpShell(
   AppConfigService config, {
   List<ModuleDescriptor> registry = const [],
   AppState? state,
+  ModuleSession? session,
   NotificationPermission? permission,
   CampusReminderSetting? campus,
   GroupInvites invites = const GroupInvites(),
@@ -215,6 +217,10 @@ Future<void> pumpShell(
         ),
         Provider<GroupInvites>.value(value: invites),
         ...shellProviders(prefs),
+        if (session != null) Provider<ModuleSession>.value(value: session),
+        ChangeNotifierProvider<TelegramLinks>(
+          create: (_) => TelegramLinks(prefs),
+        ),
         if (campus != null)
           ChangeNotifierProvider<CampusReminderSetting>.value(value: campus),
         if (permission != null)

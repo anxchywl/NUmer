@@ -2354,6 +2354,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mutoBlockedSellers => 'Blocked sellers';
 
   @override
+  String get telegramTitle => 'Telegram';
+
+  @override
+  String get telegramLink => 'Link';
+
+  @override
+  String get telegramLinked => 'Linked';
+
+  @override
+  String get telegramLinkAction => 'Link Telegram';
+
+  @override
+  String get telegramBenefit => 'Reminders and saved events in the bot.';
+
+  @override
+  String get telegramUnlink => 'Unlink';
+
+  @override
+  String get telegramUnlinkTitle => 'Unlink Telegram?';
+
+  @override
+  String get telegramUnlinkBody =>
+      'Your events stay in NUmer. Reminders will no longer come to the bot.';
+
+  @override
+  String telegramOfferTitle(String name) {
+    return 'Link $name?';
+  }
+
+  @override
+  String get telegramOfferHint =>
+      'Only if you opened this yourself in the bot.';
+
+  @override
+  String get telegramExpired => 'This link has expired';
+
+  @override
+  String get telegramSignIn => 'Sign in to link Telegram';
+
+  @override
+  String get telegramTaken =>
+      'This Telegram is linked to another NUmer account.';
+
+  @override
+  String get telegramNumerTaken =>
+      'Another Telegram is linked to this NUmer account.';
+
+  @override
+  String get telegramAccountDeleted => 'This account has been deleted.';
+
+  @override
+  String get telegramLoadFailed => 'Could not check the Telegram link.';
+
+  @override
+  String get telegramLinkFailed => 'Could not link Telegram. Try again.';
+
+  @override
+  String get telegramUnlinkFailed => 'Could not unlink Telegram. Try again.';
+
+  @override
   String get mutoContactsLoadFailed => 'Could not load your contacts.';
 
   @override

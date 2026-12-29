@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'invite_inbox.dart';
 import 'invite_link.dart';
+import 'telegram_inbox.dart';
 
 // from the first frame on, because ios hands over the link before the app is ready
 class LinkReceiver with WidgetsBindingObserver {
@@ -23,7 +24,7 @@ class LinkReceiver with WidgetsBindingObserver {
     _started = null;
   }
 
-  // links name nothing but invites, a navigator would look for a page of that name
+  // a navigator would look for a page of that name
   @override
   Future<bool> didPushRouteInformation(
     RouteInformation routeInformation,
@@ -33,6 +34,8 @@ class LinkReceiver with WidgetsBindingObserver {
   }
 
   void _receive(String link) {
+    final code = telegramCodeIn(link);
+    if (code != null) return TelegramInbox.instance.add(code);
     final token = inviteTokenIn(link);
     if (token != null) InviteInbox.instance.add(token);
   }

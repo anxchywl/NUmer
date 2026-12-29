@@ -49,6 +49,7 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="numer" android:host="g"/>
+                <data android:scheme="numer" android:host="t"/>
             </intent-filter>
         </activity>
         <!-- icons, scripts/make_app_icons.py -->

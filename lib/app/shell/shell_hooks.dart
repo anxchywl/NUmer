@@ -23,8 +23,6 @@ mixin ShellHooks on State<AppShell> {
   CampusReminderSetting? _campus;
   NotificationSwitchWatch? _switchWatch;
 
-  bool isInviteOpen = false;
-
   // the shell opens it when the tour is over or there is none
   final tourGate = HomeTourGate();
 

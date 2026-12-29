@@ -99,6 +99,15 @@ is on, gives it an account token and closes it when the account changes. It does
 it is opened. The contract is in [AGENTS.md](../AGENTS.md#modules), the tokens in
 [identity](INFRASTRUCTURE.md#identity).
 
+The Telegram row reads only the last answer for this account on this device. Sign-out clears
+it. Opening the row or a [link from the bot](INFRASTRUCTURE.md#telegram-links) creates a
+short-lived Events client bound to the signed-in uid. Each visit checks again because My events
+and the bot can also change the link. An offer names a candidate until the user accepts it.
+
+`LinkReceiver` keeps the latest group invite and Telegram offer in separate in-memory inboxes.
+Links wait for sign-in and the shell's opening prompts. Changing accounts drops pending links
+from the previous account and closes open sheets.
+
 ## Sync in detail
 
 ### What is stored where

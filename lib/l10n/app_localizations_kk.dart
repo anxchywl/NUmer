@@ -2306,6 +2306,70 @@ class AppLocalizationsKk extends AppLocalizations {
   String get mutoBlockedSellers => 'Бұғатталған сатушылар';
 
   @override
+  String get telegramTitle => 'Telegram';
+
+  @override
+  String get telegramLink => 'Байланыстыру';
+
+  @override
+  String get telegramLinked => 'Байланыстырылған';
+
+  @override
+  String get telegramLinkAction => 'Telegram-ды байланыстыру';
+
+  @override
+  String get telegramBenefit =>
+      'Боттағы еске салулар мен сақталған іс-шаралар.';
+
+  @override
+  String get telegramUnlink => 'Ажырату';
+
+  @override
+  String get telegramUnlinkTitle => 'Telegram-ды ажырату керек пе?';
+
+  @override
+  String get telegramUnlinkBody =>
+      'Іс-шаралар NUmer-де қалады, еске салулар ботқа келмейді.';
+
+  @override
+  String telegramOfferTitle(String name) {
+    return '$name аккаунтын байланыстыру керек пе?';
+  }
+
+  @override
+  String get telegramOfferHint =>
+      'Сілтемені ботта өзіңіз ашсаңыз ғана растаңыз.';
+
+  @override
+  String get telegramExpired => 'Сілтеменің мерзімі өтті';
+
+  @override
+  String get telegramSignIn => 'Telegram-ды байланыстыру үшін кіріңіз';
+
+  @override
+  String get telegramTaken =>
+      'Бұл Telegram басқа NUmer аккаунтына байланыстырылған.';
+
+  @override
+  String get telegramNumerTaken =>
+      'Бұл NUmer аккаунтына басқа Telegram байланыстырылған.';
+
+  @override
+  String get telegramAccountDeleted => 'Бұл аккаунт жойылған.';
+
+  @override
+  String get telegramLoadFailed =>
+      'Telegram байланысын тексеру мүмкін болмады.';
+
+  @override
+  String get telegramLinkFailed =>
+      'Telegram-ды байланыстыру мүмкін болмады. Қайталап көріңіз.';
+
+  @override
+  String get telegramUnlinkFailed =>
+      'Telegram-ды ажырату мүмкін болмады. Қайталап көріңіз.';
+
+  @override
   String get mutoContactsLoadFailed => 'Контактілер жүктелмеді.';
 
   @override

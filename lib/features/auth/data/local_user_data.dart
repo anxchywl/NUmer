@@ -48,6 +48,7 @@ Future<void> _clearUserPreferences(String uid) async {
   }
   await prefs.remove('fcm_saved_token_$uid');
   await prefs.remove('muto_rules_accepted_v1_$uid');
+  await prefs.remove('events_telegram_v1_$uid');
   await prefs.remove('notifications_campus_v1_$uid');
   await prefs.remove('clavis_opening_v1_$uid');
   await prefs.remove('campus_language_v1_$uid');

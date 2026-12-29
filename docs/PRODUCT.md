@@ -285,9 +285,9 @@ Shown when switched on for you.
   form is kept on the device and can be started over. Your event can be edited and sent again,
   deleted, and an approved one shows its analytics.
 - Holders of the events administrator role also review requests and see analytics.
-- An icon in My events links the user's Telegram account, so that events, the Going list and requests
-  are the same in both. The bot asks once and joins what both sides had. It can be unlinked in NUmer
-  and in the bot.
+- Link Telegram from My events or Settings and confirm in the bot, or start in the bot and
+  confirm the name in NUmer. Neither direction needs a password or a typed code. Both accounts
+  then share events, the Going list and requests. Unlink in NUmer or the bot.
 - With a linked account the person chooses who reminds of events, NUmer (the default) or Telegram,
   never both. The bot tells about a moved or cancelled event they go to either way.
 - Moderators with a linked account also get requests in the bot and can decide there.
@@ -406,6 +406,8 @@ The screen shows who is signed in, sign out in the upper right corner, four grou
   list; new ones are not saved by name.
 - Tabs: which of them stand in the bar and in what order.
 - Marketplace, while the module is shown: contacts, blocked sellers and the community rules.
+- Telegram, while Events is shown, lets you link or unlink the bot. Returning from the bot
+  refreshes the name. An expired link offers to start again from NUmer.
 - Language, that of the phone until one is chosen, week start and progress bar.
 - Notifications: study sessions, group nudges and campus reminders.
 - Calendar export, contact support, the privacy policy and the terms of use.
@@ -502,7 +504,7 @@ for up to 72 hours. A disabled account changes nothing in the modules.
 | Classrooms | everything, on the last timetable | a newer timetable, booking on the university's sites | the date of the timetable, with a warning when it is over three days old |
 | Schedule | everything, on the last timetable; the chosen classes sync later | newer times, rooms and seats | the last timetable, with its day when it is over three days old |
 | Piano room | Upcoming rows and reminders for bookings already made | schedule, booking, release | an offline message; availability is not shown as verified |
-| Settings | profile and preferences, saved locally and synced later | privacy policy page | local data |
+| Settings | profile and preferences, saved locally and synced later | privacy policy page, Telegram linking | local data and the last known Telegram name |
 | Terms of use | accepting | the linked pages | the same screen |
 | Delete account | no | yes | a network error, nothing is deleted |
 

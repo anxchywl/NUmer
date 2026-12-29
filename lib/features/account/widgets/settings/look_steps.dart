@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/app_icon/app_icon.dart';
 import 'package:numer_app/core/navigation/tab_order.dart';
+import 'package:numer_app/features/events/events.dart';
 import 'package:numer_app/features/muto/muto.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
@@ -75,6 +76,14 @@ class LookPanel extends StatelessWidget {
                 title: l10n.moduleMutoTitle,
                 value: watchMarketplaceContactsLabel(context, uid),
                 onTap: () => onOpen(SettingsStep.marketplace),
+              ),
+            if (watchTelegramVisible(context, uid))
+              SettingsRow(
+                icon: Icons.send_outlined,
+                title: l10n.telegramTitle,
+                value: watchTelegramLabel(context, uid),
+                valueFlex: 4,
+                onTap: () => onOpen(SettingsStep.telegram),
               ),
           ],
         ),

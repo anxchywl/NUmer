@@ -44,6 +44,7 @@ import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/core/modules/module_shots.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/features/events/events.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/habits/habits.dart';
@@ -60,10 +61,7 @@ const _launchAccentKey = 'launch_accent_v1';
 
 // activates firebase app check, skipped on web, emulator and non-release builds
 Future<void> _activateAppCheck({required bool useEmulator}) async {
-  if (useEmulator) return;
-  if (kIsWeb) {
-    return;
-  }
+  if (useEmulator || kIsWeb) return;
 
   final enableAppCheck =
       kReleaseMode ||
@@ -98,8 +96,7 @@ Future<void> startApp() async {
   LinkReceiver.start(WidgetsFlutterBinding.ensureInitialized());
   StartupMetrics.markAppStart();
 
-  // Preload stored theme to avoid initial flicker to system theme.
-  // This MUST happen before runApp() so the first frame uses the correct theme.
+  // resolve the theme before the first frame to avoid a flash
   final (prefs, packageInfo) = await (
     SharedPreferences.getInstance(),
     PackageInfo.fromPlatform(),
@@ -329,6 +326,9 @@ class NumerBootstrapApp extends StatelessWidget {
           create: (_) => AvatarMotion(prefs),
         ),
         ChangeNotifierProvider<AppIcon>(create: (_) => AppIcon(prefs)),
+        ChangeNotifierProvider<TelegramLinks>(
+          create: (_) => TelegramLinks(prefs),
+        ),
         ChangeNotifierProvider<MarketplaceContacts>(
           create: (_) => MarketplaceContacts(prefs),
         ),

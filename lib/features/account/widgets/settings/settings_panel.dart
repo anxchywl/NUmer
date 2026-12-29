@@ -31,12 +31,14 @@ class SettingsRow extends StatelessWidget {
     required this.icon,
     required this.title,
     this.value = '',
+    this.valueFlex = 2,
     required this.onTap,
   });
 
   final IconData icon;
   final String title;
   final String value;
+  final int valueFlex;
   final VoidCallback? onTap;
 
   @override
@@ -56,7 +58,10 @@ class SettingsRow extends StatelessWidget {
               Icon(icon, color: muted),
               Expanded(flex: 3, child: Text(title, style: context.text.item)),
               if (value.isNotEmpty)
-                Expanded(flex: 2, child: NumerRollingText(value, style: style)),
+                Expanded(
+                  flex: valueFlex,
+                  child: NumerRollingText(value, style: style),
+                ),
             ],
           ),
         ),
