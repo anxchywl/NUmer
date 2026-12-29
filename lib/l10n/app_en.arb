@@ -881,7 +881,7 @@
   "memberFallbackName": "Member",
   "sessionNotificationAction": "Start session",
   "updateRequiredTitle": "Update NUmer",
-  "updateRequiredBody": "This version is no longer supported. Install the latest version to continue.",
+  "updateRequiredBody": "A new version is out. Install it to continue.",
   "updateRequiredAction": "Update",
   "codeOffline": "No connection. Check the network and try again.",
   "loadingHint": "Loading",

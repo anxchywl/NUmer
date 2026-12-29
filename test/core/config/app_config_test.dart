@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/core/config/app_config.dart';
 
@@ -109,6 +110,23 @@ void main() {
     expect(_visible(config), isFalse);
     expect(_visible(config, build: 11), isTrue);
   });
+
+  for (final (platform, expected) in [
+    (TargetPlatform.iOS, 40),
+    (TargetPlatform.android, 33),
+  ]) {
+    test('the minimum of $platform wins over the common one', () {
+      debugDefaultTargetPlatformOverride = platform;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final config = AppConfig.fromMap(const {
+        'minSupportedBuild': 33,
+        'minSupportedBuildIos': 40,
+      });
+
+      expect(config.minSupportedBuild, expected);
+      expect(AppConfig.fromJson(config.toJson()).minSupportedBuild, expected);
+    });
+  }
 
   test('a non int minSupportedBuild counts as 0 and keeps modules', () {
     final config = AppConfig.fromMap({

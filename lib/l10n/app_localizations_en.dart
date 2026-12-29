@@ -1594,7 +1594,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateRequiredBody =>
-      'This version is no longer supported. Install the latest version to continue.';
+      'A new version is out. Install it to continue.';
 
   @override
   String get updateRequiredAction => 'Update';

@@ -1556,7 +1556,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get updateRequiredBody =>
-      'Бұл нұсқаға енді қолдау көрсетілмейді. Жалғастыру үшін соңғы нұсқаны орнатыңыз.';
+      'Жаңа нұсқа шықты. Жалғастыру үшін оны орнатыңыз.';
 
   @override
   String get updateRequiredAction => 'Жаңарту';

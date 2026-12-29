@@ -687,6 +687,9 @@ that it takes only an @nu.edu.kz email. Theme and language stand in the top corn
 theme starts as the phone's and switches between light and dark only, "System" is a choice of the
 settings.
 
+The required update looks the same: the icon, "Update NUmer" and one sentence in the middle, the
+button to the store at the bottom, no way past it.
+
 On profile setup the field one types in and "Done" stand right over the keyboard.
 
 ---

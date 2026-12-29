@@ -5,7 +5,9 @@ const _iconSize = 84.0;
 const _iconAsset = 'assets/icon/app_icon.png';
 
 class AuthBrand extends StatelessWidget {
-  const AuthBrand({super.key});
+  const AuthBrand({super.key, this.title = 'NUmer'});
+
+  final String title;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +27,8 @@ class AuthBrand extends StatelessWidget {
         ),
         const SizedBox(height: NumerSpace.lg),
         Text(
-          'NUmer',
+          title,
+          textAlign: TextAlign.center,
           style: theme.textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.w700,
           ),

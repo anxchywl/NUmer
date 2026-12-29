@@ -812,7 +812,7 @@
   "memberFallbackName": "Участник",
   "sessionNotificationAction": "Начать сессию",
   "updateRequiredTitle": "Обновите NUmer",
-  "updateRequiredBody": "Эта версия больше не поддерживается. Установите последнюю версию, чтобы продолжить.",
+  "updateRequiredBody": "Вышла новая версия. Установите её, чтобы продолжить.",
   "updateRequiredAction": "Обновить",
   "codeOffline": "Нет соединения. Проверьте сеть и повторите.",
   "loadingHint": "Загрузка",

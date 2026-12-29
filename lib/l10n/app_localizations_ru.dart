@@ -1625,7 +1625,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get updateRequiredBody =>
-      'Эта версия больше не поддерживается. Установите последнюю версию, чтобы продолжить.';
+      'Вышла новая версия. Установите её, чтобы продолжить.';
 
   @override
   String get updateRequiredAction => 'Обновить';

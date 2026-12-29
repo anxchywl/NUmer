@@ -874,7 +874,7 @@
   "memberFallbackName": "Мүше",
   "sessionNotificationAction": "Сессияны бастау",
   "updateRequiredTitle": "NUmer қолданбасын жаңартыңыз",
-  "updateRequiredBody": "Бұл нұсқаға енді қолдау көрсетілмейді. Жалғастыру үшін соңғы нұсқаны орнатыңыз.",
+  "updateRequiredBody": "Жаңа нұсқа шықты. Жалғастыру үшін оны орнатыңыз.",
   "updateRequiredAction": "Жаңарту",
   "codeOffline": "Байланыс жоқ. Желіні тексеріп, қайталаңыз.",
   "loadingHint": "Жүктелуде",

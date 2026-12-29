@@ -932,14 +932,17 @@ device preference keyed by account and term and cleared on sign-out.
 
 ```text
 minSupportedBuild: int
+minSupportedBuildIos: int, minSupportedBuildAndroid: int
 modules: { <id>: { enabled: bool, rollout: 0..100, allow: [uid], minBuild: int, baseUrl: string } }
 ```
 
 A module is visible when `enabled`, the app build is at least `minBuild`, and the uid is in
 `allow` or its stable hash modulo 100 is below `rollout`. A missing document or field turns
 modules off, and a module entry with a field of the wrong type is ignored. A build below
-`minSupportedBuild` shows only the update-required screen. This binds only versions that contain
-the check. The gated features are the `gradus`, `clavis`, `events`, `muto`, `rooms` and `schedule` modules.
+`minSupportedBuild` shows only the update-required screen, and open pages close. The optional
+field of a platform wins over the common one, since a release reaches the two stores on different
+days. Raise a number only once everyone can install that build from its store, so after a staged
+rollout reached 100%. This binds only versions that contain the check, 2.0.0 and later. The gated features are the `gradus`, `clavis`, `events`, `muto`, `rooms` and `schedule` modules.
 
 `baseUrl` is optional, the `https` address of a module backend. Any other value counts as absent
 and the entry is kept; so does an address with user info, a query or a fragment. `gradus` without
@@ -951,7 +954,7 @@ stores user data is listed in [account events](#account-events) first.
 
 `AppConfigService` (`lib/core/config/`) starts from the copy cached on the device and never delays
 startup. It reads the document from the server when a user is signed in at launch, on sign-in
-and on resume, at most once in 6 hours after a successful read. While the update-required screen
+and on resume, at most once in an hour after a successful read. While the update-required screen
 is shown it reads again on every resume and every 60 seconds while the app is visible, without
 that limit, and the screen closes as soon as the build is allowed.
 

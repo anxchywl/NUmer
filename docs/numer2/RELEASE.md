@@ -437,6 +437,10 @@ release.
     `firebase deploy --only firestore:rules --project numer-60744`. In 1.0.3 the leaderboard then
     keeps old names and avatars, the member card does not load and a sign-up reports a false
     error. Rollback: publish the saved rules.
+12. After every later release close the older versions (owner's decision of 2026-12-29): once the
+    App Store offers the build to everyone set `minSupportedBuildIos` in `config/app` to its
+    number, once Google Play does set `minSupportedBuildAndroid`. Never earlier, or people are
+    locked out without an update to install. 1.0.3 has no such check and keeps working.
 
 A store accepts a build number once. If an uploaded build needs a fix, raise it (`2.0.0+34`),
 move on to a new tag and repeat from step 4; `minSupportedBuild: 33` in section 6 still holds.
@@ -488,7 +492,7 @@ Rollback, per step:
 
 | Step | Undo |
 |---|---|
-| Flag (F-2) | set `modules.<id>.enabled: false`. An app reads it at its next start, or on resume once 6 hours have passed since its last read |
+| Flag (F-2) | set `modules.<id>.enabled: false`. An app reads it at its next start, or on resume once an hour has passed since its last read |
 | Base URL | restore the earlier value, or remove it; Clavis, Muto and Events are hidden without one |
 | Account events target | close the flag first. Keep the target listed while the module holds user data, and fix the handler within 72 hours, after which an event is no longer retried |
 | Backend | redeploy the previous tag with its previous env file (D-3); restore the backup only if the data is damaged |

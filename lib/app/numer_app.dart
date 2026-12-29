@@ -34,6 +34,7 @@ class AppRoot extends StatefulWidget {
 
 class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
   late final AuthController _auth;
+  late final AppConfigService _config;
   String? _uid;
   bool _sawSignedOut = false;
   bool _hasHinted = false;
@@ -47,6 +48,7 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     InviteInbox.instance.addListener(_handleInvite);
     _auth = context.read<AuthController>()..addListener(_handleAuthChanged);
+    _config = context.read<AppConfigService>()..addListener(_handleConfig);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       StartupMetrics.markFirstFrame();
       _syncActiveSessions();
@@ -63,6 +65,7 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _auth.removeListener(_handleAuthChanged);
+    _config.removeListener(_handleConfig);
     InviteInbox.instance.removeListener(_handleInvite);
     super.dispose();
   }
@@ -131,7 +134,13 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
 
   void _refreshConfig() {
     // deliberately not awaited, startup must not wait for the network
-    context.read<AppConfigService>().refresh();
+    _config.refresh();
+  }
+
+  // an open page or sheet would cover the update screen
+  void _handleConfig() {
+    if (!_config.updateRequired) return;
+    rootNavigatorKey.currentState?.popUntil((route) => route.isFirst);
   }
 
   void _syncActiveSessions() {

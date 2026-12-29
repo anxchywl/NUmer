@@ -18,7 +18,7 @@ class AppConfigService extends ChangeNotifier {
   }
 
   static const _cacheKey = 'app_config_v1';
-  static const _refreshInterval = Duration(hours: 6);
+  static const _refreshInterval = Duration(hours: 1);
 
   final SharedPreferences _prefs;
   final Future<Map<String, dynamic>?> Function() _fetch;

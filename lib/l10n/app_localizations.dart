@@ -2905,7 +2905,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateRequiredBody.
   ///
   /// In en, this message translates to:
-  /// **'This version is no longer supported. Install the latest version to continue.'**
+  /// **'A new version is out. Install it to continue.'**
   String get updateRequiredBody;
 
   /// No description provided for @updateRequiredAction.

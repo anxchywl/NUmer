@@ -140,10 +140,7 @@ void main() {
 
     expect(find.text('Update NUmer'), findsOneWidget);
     expect(
-      find.text(
-        'This version is no longer supported. '
-        'Install the latest version to continue.',
-      ),
+      find.text('A new version is out. Install it to continue.'),
       findsOneWidget,
     );
     expect(find.widgetWithText(FilledButton, 'Update'), findsOneWidget);
@@ -159,7 +156,7 @@ void main() {
 
       expect(tester.takeException(), isNull);
       final button = tester.getSize(find.byType(FilledButton));
-      expect(button.width, 320 - 32);
+      expect(button.width, 320 - 48);
       expect(button.height, greaterThanOrEqualTo(48));
     });
   }

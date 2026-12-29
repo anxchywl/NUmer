@@ -2,13 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 const _appStoreUrl = 'https://apps.apple.com/kz/app/numer-app/id6759787785';
 const _googlePlayUrl =
     'https://play.google.com/store/apps/details?id=app.anx.numer';
+const _maxWidth = 520.0;
 
 // shown instead of the app when this build is older than the supported minimum
 class UpdateRequiredScreen extends StatefulWidget {
@@ -74,41 +77,42 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 32),
-              Text(
-                l10n.updateRequiredTitle,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.primary,
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            padding: const EdgeInsets.all(NumerSpace.xl),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: constraints.maxHeight - NumerSpace.xl * 2,
+                  maxWidth: _maxWidth,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox.shrink(),
+                    Column(
+                      children: [
+                        AuthBrand(title: l10n.updateRequiredTitle),
+                        const SizedBox(height: NumerSpace.sm),
+                        Text(
+                          l10n.updateRequiredBody,
+                          textAlign: TextAlign.center,
+                          style: context.text.meta,
+                        ),
+                        const SizedBox(height: NumerSpace.xl),
+                      ],
+                    ),
+                    FilledButton(
+                      onPressed: _openStore,
+                      child: Text(l10n.updateRequiredAction),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.updateRequiredBody,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: _openStore,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: Text(l10n.updateRequiredAction),
-              ),
-            ],
+            ),
           ),
         ),
       ),

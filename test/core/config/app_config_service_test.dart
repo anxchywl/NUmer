@@ -113,7 +113,7 @@ void main() {
     await expectLater(service.refresh(), throwsFormatException);
   });
 
-  test('refreshes again within 6 hours only when forced', () async {
+  test('refreshes again within an hour only when forced', () async {
     final fetch = _FakeFetch();
     final service = await _service(fetch);
 

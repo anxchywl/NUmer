@@ -6,6 +6,7 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/app/modules/open_module.dart';
 import 'package:numer_app/app/numer_app.dart';
 import 'package:numer_app/app/routes.dart';
+import 'package:numer_app/app/update_required_screen.dart';
 import 'package:numer_app/core/app_icon/app_icon.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/identity/module_session.dart';
@@ -108,6 +109,7 @@ Future<UpcomingStore> _pumpApp(
   WidgetTester tester,
   _Auth auth, {
   List<int>? cancelled,
+  Future<Map<String, dynamic>?> Function()? fetch,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
@@ -120,7 +122,7 @@ Future<UpcomingStore> _pumpApp(
   }
   final config = AppConfigService(
     prefs: prefs,
-    fetch: () async => null,
+    fetch: fetch ?? () async => null,
     build: 1,
   );
   await tester.pumpWidget(
@@ -231,6 +233,26 @@ void main() {
     await _settle(tester);
 
     expect(find.byType(_ModuleBody), findsNothing);
+  });
+
+  testWidgets('a required update closes an open module', (tester) async {
+    var minimum = 1;
+    await _pumpApp(
+      tester,
+      _Auth(),
+      fetch: () async => {'minSupportedBuild': minimum},
+    );
+    final context = rootNavigatorKey.currentContext!;
+    openModule(context, _module);
+    await _settle(tester);
+    expect(find.byType(_ModuleBody), findsOneWidget);
+
+    minimum = 2;
+    await context.read<AppConfigService>().refresh(force: true);
+    await _settle(tester);
+
+    expect(find.byType(_ModuleBody), findsNothing);
+    expect(find.byType(UpdateRequiredScreen), findsOneWidget);
   });
 
   testWidgets('a change for the same account keeps it open', (tester) async {

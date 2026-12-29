@@ -65,7 +65,15 @@ class AppConfig {
 
   factory AppConfig.fromMap(Map<String, dynamic>? map) {
     if (map == null) return defaults;
-    final minSupportedBuild = map['minSupportedBuild'];
+    // a release reaches the two stores on different days
+    final ownMinimum = switch (defaultTargetPlatform) {
+      TargetPlatform.iOS => map['minSupportedBuildIos'],
+      TargetPlatform.android => map['minSupportedBuildAndroid'],
+      _ => null,
+    };
+    final minSupportedBuild = ownMinimum is int
+        ? ownMinimum
+        : map['minSupportedBuild'];
     final rawModules = map['modules'];
     final modules = <String, ModuleFlag>{};
     if (rawModules is Map) {
