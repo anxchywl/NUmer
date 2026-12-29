@@ -27,6 +27,8 @@ Future<void> _open(
     textScale: textScale,
     size: size,
   );
+  await tester.ensureVisible(find.text(title));
+  await tester.pump();
   await tester.tap(find.text(title));
   await tester.pumpAndSettle();
 }

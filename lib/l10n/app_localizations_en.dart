@@ -2908,9 +2908,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pomodoroDone => 'Pomodoro finished';
 
   @override
-  String get languageSystem => 'System';
-
-  @override
   String get notificationsBlocked => 'Off in the phone\'s settings';
 
   @override

@@ -287,19 +287,20 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Done'), findsOneWidget);
   });
 
-  testWidgets('the language can follow the phone again', (tester) async {
+  testWidgets('the language of the phone is checked until one is chosen', (
+    tester,
+  ) async {
     final state = await _open(tester, 'Language');
-    await _tap(tester, find.widgetWithText(ChoiceRow, 'Русский'));
-    await _tap(tester, find.text('Language'));
     bool isChosen(String label) => tester
         .widget<ChoiceRow>(find.widgetWithText(ChoiceRow, label))
         .isChosen;
-    expect((isChosen('Русский'), isChosen('System')), (true, false));
-    await _tap(tester, find.text('System'));
-    expect(state.locales, [const Locale('ru'), null]);
+    expect(find.byType(ChoiceRow), findsNWidgets(3));
+    expect((isChosen('English'), isChosen('Русский')), (true, false));
 
+    await _tap(tester, find.widgetWithText(ChoiceRow, 'Русский'));
+    expect(state.locales, [const Locale('ru')]);
     await _tap(tester, find.text('Language'));
-    expect((isChosen('English'), isChosen('System')), (false, true));
+    expect((isChosen('English'), isChosen('Русский')), (false, true));
   });
 
   testWidgets('letting go before five seconds deletes nothing', (tester) async {

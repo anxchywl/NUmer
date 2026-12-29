@@ -406,7 +406,7 @@ The screen shows who is signed in, sign out in the upper right corner, four grou
   list; new ones are not saved by name.
 - Tabs: which of them stand in the bar and in what order.
 - Marketplace, while the module is shown: contacts, blocked sellers and the community rules.
-- Language, which can follow the phone, week start and progress bar.
+- Language, that of the phone until one is chosen, week start and progress bar.
 - Notifications: study sessions, group nudges and campus reminders.
 - Calendar export, contact support, the privacy policy and the terms of use.
 

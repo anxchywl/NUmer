@@ -4966,12 +4966,6 @@ abstract class AppLocalizations {
   /// **'Pomodoro finished'**
   String get pomodoroDone;
 
-  /// No description provided for @languageSystem.
-  ///
-  /// In en, this message translates to:
-  /// **'System'**
-  String get languageSystem;
-
   /// No description provided for @notificationsBlocked.
   ///
   /// In en, this message translates to:
