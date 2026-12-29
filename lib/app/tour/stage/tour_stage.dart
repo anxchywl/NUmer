@@ -17,6 +17,7 @@ import 'package:numer_ui/numer_ui.dart';
 
 import '../tour_stop.dart';
 import 'sample_events.dart';
+import 'sample_layout.dart';
 import 'sample_market.dart';
 import 'sample_piano.dart';
 import 'sample_providers.dart';
@@ -235,15 +236,17 @@ class TourStageState extends State<TourStage> {
   Widget _root(BuildContext context, String id) {
     final tabs = tourTabs(context, widget.modules.isNotEmpty);
     final page = switch (id) {
-      'home' => HomeScreen(
-        clock: () => _now,
-        actions: HomeActions(
-          openStudy: () {},
-          openHabits: () {},
-          openGroups: () {},
-          openGpa: widget.hasGpa ? () {} : null,
-          openableModules: {for (final module in widget.modules) module.id},
-          openUpcoming: (_, _) => false,
+      'home' => TourHome(
+        child: HomeScreen(
+          clock: () => _now,
+          actions: HomeActions(
+            openStudy: () {},
+            openHabits: () {},
+            openGroups: () {},
+            openGpa: widget.hasGpa ? () {} : null,
+            openableModules: {for (final module in widget.modules) module.id},
+            openUpcoming: (_, _) => false,
+          ),
         ),
       ),
       'habits' => HabitsScreen(now: () => _now),

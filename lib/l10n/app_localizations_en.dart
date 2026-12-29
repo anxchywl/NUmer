@@ -3147,6 +3147,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourRingsMove => 'Hold a widget to move it';
 
   @override
+  String get tourRingsSize => 'Tap it to change the size';
+
+  @override
+  String get tourRingsAdd => 'Add the ones you need';
+
+  @override
   String get tourHabitsBody => 'Tap the ring when it’s done';
 
   @override

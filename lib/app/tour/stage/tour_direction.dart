@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/groups/groups.dart';
+import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/hold_menu_item.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:piano_room_feature/piano_room_feature.dart';
 
@@ -102,14 +104,27 @@ TourCue tourCue(TourStageState stage, TourStop stop, int beat) {
           _ => false,
         },
   );
+  // the grades are not offered while they are switched off
+  final newWidget = stage.widget.hasGpa
+      ? HomeWidgetKind.gpa
+      : HomeWidgetKind.group;
   return switch (stop) {
     TourStop.rings => TourCue(
-      stage.mark(switch (beat) {
-        0 => 'home-today',
-        2 => 'home-done',
-        _ => 'home-habits',
-      }),
-      press: beat == 1 || beat == 2,
+      switch (beat) {
+        0 => stage.mark('home-today'),
+        1 || 2 => stage.mark('home-habits'),
+        3 => find(
+          (widget) =>
+              widget is HoldMenuItem && widget.label == words.homeSizeMedium,
+        ),
+        4 => tip(words.homeAddWidget),
+        5 => key(newWidget),
+        6 => find((widget) => widget is FilledButton),
+        7 => stage.mark('home-done'),
+        _ => stage.mark('home-${newWidget.name}'),
+      },
+      press: beat > 0 && beat < 8,
+      covers: beat == 4,
       carryTo: beat == 1 ? stage.mark('home-today') : null,
     ),
     TourStop.habits => TourCue(
@@ -218,9 +233,23 @@ TourCue tourCue(TourStageState stage, TourStop stop, int beat) {
 }
 
 int tourBeats(TourStop stop) => switch (stop) {
-  TourStop.rings => 4,
+  TourStop.rings => 9,
   TourStop.clavis => 3,
   TourStop.schedule => 7,
   TourStop.settings => 5,
   _ => 2,
 };
+
+// long enough to read what is new, a step without new words follows sooner
+Duration tourPause(
+  TourStop stop,
+  int beat, {
+  required bool isSaid,
+  required bool presses,
+}) => Duration(
+  milliseconds: switch (presses) {
+    _ when beat + 1 >= tourBeats(stop) => 2450,
+    false => 1600,
+    true => isSaid ? 900 : 1400,
+  },
+);

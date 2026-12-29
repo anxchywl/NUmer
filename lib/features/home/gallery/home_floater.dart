@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
@@ -14,17 +16,21 @@ class HomeFloater {
   final _entries = <OverlayEntry>{};
 
   // flies from the sheet to the slot it was given
-  void fly(OverlayState overlay, HomePlacement tile, Rect from, Widget face) =>
-      _insert(
-        overlay,
-        (done) => _FlyingTile(
-          controller: _controller,
-          tile: tile,
-          from: from,
-          face: face,
-          onDone: done,
-        ),
-      );
+  void fly(OverlayState overlay, HomePlacement tile, Rect from, Widget face) {
+    // the tour adds one without a sound, which its zone carries
+    final land = Zone.current.bindCallback(() => _controller.land(tile.id));
+    _insert(
+      overlay,
+      (done) => _FlyingTile(
+        controller: _controller,
+        tile: tile,
+        from: from,
+        face: face,
+        onLand: land,
+        onDone: done,
+      ),
+    );
+  }
 
   // stays under the finger while the sheet leaves
   void carry(
@@ -74,6 +80,7 @@ class _FlyingTile extends StatefulWidget {
     required this.tile,
     required this.from,
     required this.face,
+    required this.onLand,
     required this.onDone,
   });
 
@@ -81,6 +88,7 @@ class _FlyingTile extends StatefulWidget {
   final HomePlacement tile;
   final Rect from;
   final Widget face;
+  final VoidCallback onLand;
   final VoidCallback onDone;
 
   @override
@@ -101,7 +109,7 @@ class _FlyingTileState extends State<_FlyingTile>
     super.initState();
     _path.springTo(1, NumerSpring.settle).then((_) {
       if (!mounted) return;
-      widget.controller.land(widget.tile.id);
+      widget.onLand();
       _fade.reverse().then((_) => widget.onDone());
     });
   }

@@ -370,6 +370,8 @@ Settings:
 - Use the real app screens, the real tab bar and the account’s accent. The tour brings its
   own sample data. The launch mark releases its dot, which opens into an uneven accent rim
   around the current target. The dimming is a scrim with a hard-edged cutout.
+- It arrives in 800 ms: the own page darkens, then the sample one fades in under the dark, and
+  only then the dot moves. At the end the sample one fades back the same way.
 - Keep the Calm pace. The rim stretches on takeoff, settles after opening and stops moving
   after a brief idle period. Modules open and close as ordinary pages. The rim
   waits until a screen has come to rest, and moves with what it frames. Where the tour presses
@@ -382,6 +384,7 @@ Settings:
   the words cover it.
 - Where the words would hide what is shown they fade out and return at the upper end. They keep
   their side within a stop while it is free, and each stop starts at the lower end.
+- A step that says nothing new follows after 900 ms, one with new words after 1400 ms.
 - Arrows and swipes move the tour; the example can be advanced by tapping the highlighted area.
 - With reduced motion, fade the highlight and the pushed screens. Screen readers hear the
   step and its copy together, followed by the three controls.

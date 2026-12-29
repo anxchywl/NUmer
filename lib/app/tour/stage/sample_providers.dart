@@ -50,9 +50,6 @@ class TourProviders extends StatelessWidget {
         ChangeNotifierProvider<AppState>.value(value: state),
         ChangeNotifierProvider<AuthController>(create: (_) => TourAuth()),
         ChangeNotifierProvider<SyncService>(create: (_) => TourSync()),
-        ChangeNotifierProvider<HomeLayoutStore>(
-          create: (_) => _TourLayout(prefs),
-        ),
         ChangeNotifierProvider<HomeTourGate>(create: (_) => HomeTourGate()),
         ChangeNotifierProvider<UpcomingStore>(
           create: (_) => _TourUpcoming(prefs, words, now, modules),
@@ -64,10 +61,10 @@ class TourProviders extends StatelessWidget {
           create: (_) => TourHabits(words, now),
           dispose: (_, habits) => (habits as TourHabits).dispose(),
         ),
-        Provider<GroupService>(
-          create: (_) => TourGroups(words, now, state.courses),
+        Provider<GroupService>(create: (_) => TourGroups(words, now, state)),
+        Provider<PublicProfileSource>(
+          create: (_) => TourProfiles(words, state),
         ),
-        Provider<PublicProfileSource>(create: (_) => TourProfiles(words)),
         ChangeNotifierProvider<AppConfigService>(
           create: (_) => _TourConfig(prefs, {
             if (hasGpa) gpaFlag,
@@ -132,43 +129,6 @@ class _TourConfig extends AppConfigService {
 
   @override
   Uri? moduleBaseUrl(String id) => visible.contains(id) ? Uri() : null;
-}
-
-class _TourLayout extends HomeLayoutStore {
-  _TourLayout(super.prefs);
-
-  // moved by the tour, kept only while it runs
-  @override
-  Future<void> reorder(String uid, List<int> ids) async {
-    _shown = [for (final id in ids) _shown.firstWhere((tile) => tile.id == id)];
-    notifyListeners();
-  }
-
-  @override
-  List<HomePlacement> tiles(String uid) => _shown;
-
-  List<HomePlacement> _shown = const [
-    HomePlacement(
-      id: 1,
-      kind: HomeWidgetKind.today,
-      size: HomeWidgetSize.small,
-    ),
-    HomePlacement(
-      id: 2,
-      kind: HomeWidgetKind.habits,
-      size: HomeWidgetSize.small,
-    ),
-    HomePlacement(
-      id: 3,
-      kind: HomeWidgetKind.upcoming,
-      size: HomeWidgetSize.medium,
-    ),
-    HomePlacement(
-      id: 4,
-      kind: HomeWidgetKind.week,
-      size: HomeWidgetSize.medium,
-    ),
-  ];
 }
 
 class _TourUpcoming extends UpcomingStore {

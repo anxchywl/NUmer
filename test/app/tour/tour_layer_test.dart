@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/tour/liquid/tour_painter.dart';
 import 'package:numer_app/app/tour/stage/sample_state.dart';
+import 'package:numer_app/app/tour/stage/tour_stage.dart';
+import 'package:numer_app/app/tour/tour_arrival.dart';
 import 'package:provider/provider.dart';
 import 'package:numer_app/app/modules/module_registry.dart';
 import 'package:numer_app/app/tour/tour_guide.dart';
@@ -59,8 +61,10 @@ Future<void> _mount(
   String language = 'en',
   Brightness brightness = Brightness.light,
   bool compact = false,
+  int frames = 10,
   bool autoplay = false,
   bool campus = true,
+  AppState? own,
   List<ModuleDescriptor> modules = moduleRegistry,
   VoidCallback? onFinished,
 }) async {
@@ -93,6 +97,7 @@ Future<void> _mount(
         body: TourLayer(
           key: UniqueKey(),
           accent: accent,
+          own: own,
           modules: campus ? modules : const [],
           autoplay: autoplay,
           onFinished: onFinished ?? () {},
@@ -100,7 +105,12 @@ Future<void> _mount(
       ),
     ),
   );
-  await _frames(tester);
+  await _frames(tester, frames);
+}
+
+class _Pictured extends AppState {
+  @override
+  int? get profileAvatarIndex => 4242;
 }
 
 TourGuide _guide(WidgetTester tester) =>
@@ -202,6 +212,52 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('the student wears the picture of the account', (tester) async {
+    await _mount(tester, own: TourState(Colors.teal, own: _Pictured()));
+    Finder faces() => find.byWidgetPredicate(
+      (widget) => widget is UniversalAvatar && widget.avatarIndex == 4242,
+    );
+    expect(faces(), findsWidgets);
+    for (var i = 1; i < 4; i++) {
+      await _go(tester, _next, i);
+    }
+    await _frames(tester, 6);
+    expect(
+      find.descendant(of: find.byType(GroupsScreen), matching: faces()),
+      findsWidgets,
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the own page darkens before the sample one takes over', (
+    tester,
+  ) async {
+    await _mount(tester, frames: 0);
+    double shown(Finder of) => tester
+        .widget<FadeTransition>(
+          find
+              .descendant(
+                of: find.ancestor(of: of, matching: find.byType(TourArrival)),
+                matching: find.byType(FadeTransition),
+              )
+              .first,
+        )
+        .opacity
+        .value;
+    final veil = find.byType(TourVeil);
+    final sample = find.byType(TourStage);
+    expect((shown(veil), shown(sample)), (0, 0));
+
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 240));
+    expect(shown(veil), inExclusiveRange(0.2, 0.9));
+    expect(shown(sample), 0);
+
+    await tester.pump(const Duration(milliseconds: 660));
+    expect((shown(veil), shown(sample)), (1, 1));
+    await _frames(tester, 20);
+  });
+
   for (final stop in TourStop.values) {
     testWidgets('finish from ${stop.name}', (tester) async {
       addTearDown(tester.view.reset);
@@ -242,34 +298,43 @@ void main() {
   );
 
   for (final compact in [false, true]) {
-    testWidgets('a widget is carried to another place, compact $compact', (
-      tester,
-    ) async {
-      addTearDown(tester.view.reset);
-      final touches = <NumerTouch>[];
-      final player = NumerFeedback.player;
-      NumerFeedback.player = touches.add;
-      addTearDown(() => NumerFeedback.player = player);
-      await _mount(tester, compact: compact);
-      final home = tester.state<HomeScreenState>(find.byType(HomeScreen));
-      List<HomeWidgetKind> kinds() => [
-        for (final tile in home.grid.tiles.take(2)) tile.kind,
-      ];
-      expect(kinds(), [HomeWidgetKind.today, HomeWidgetKind.habits]);
+    testWidgets(
+      'a widget is moved, resized and another added, compact $compact',
+      (tester) async {
+        addTearDown(tester.view.reset);
+        final touches = <NumerTouch>[];
+        final player = NumerFeedback.player;
+        NumerFeedback.player = touches.add;
+        addTearDown(() => NumerFeedback.player = player);
+        await _mount(tester, compact: compact);
+        final home = tester.state<HomeScreenState>(find.byType(HomeScreen));
+        List<HomeWidgetKind> kinds() => [
+          for (final tile in home.grid.tiles.take(2)) tile.kind,
+        ];
+        expect(kinds(), [HomeWidgetKind.today, HomeWidgetKind.habits]);
 
-      var wasEditing = false;
-      for (var i = 0; i < 90; i++) {
-        await _frames(tester, 1);
-        wasEditing |= home.grid.isEditing;
-      }
+        var wasEditing = false;
+        for (var i = 0; i < 400 && (!wasEditing || home.grid.isEditing); i++) {
+          await _frames(tester, 1);
+          wasEditing |= home.grid.isEditing;
+        }
 
-      expect(wasEditing, isTrue);
-      expect(kinds(), [HomeWidgetKind.habits, HomeWidgetKind.today]);
-      expect(home.grid.isEditing, isFalse);
-      expect(_step(tester), 0);
-      expect(touches, isEmpty);
-      await tester.pumpWidget(const SizedBox());
-    });
+        expect(wasEditing, isTrue);
+        expect(kinds(), [HomeWidgetKind.habits, HomeWidgetKind.today]);
+        expect(home.grid.isEditing, isFalse);
+        expect(
+          [for (final tile in home.grid.tiles) (tile.kind, tile.size)],
+          containsAll([
+            (HomeWidgetKind.habits, HomeWidgetSize.medium),
+            (HomeWidgetKind.gpa, HomeWidgetSize.small),
+          ]),
+        );
+        expect(home.grid.tiles, hasLength(5));
+        expect(_step(tester), 0);
+        expect(touches, isEmpty);
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
   }
 
   testWidgets('the real habit ring fills through a scripted tap', (

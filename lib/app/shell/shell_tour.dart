@@ -117,6 +117,7 @@ mixin ShellTour on State<AppShell>, ShellHooks {
         if (_showTour)
           TourLayer(
             accent: context.watch<AppState>().accentColor,
+            own: context.read<AppState>(),
             modules: visibleModules(
               ModuleSection.campus,
               config,

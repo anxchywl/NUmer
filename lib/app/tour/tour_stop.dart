@@ -32,7 +32,12 @@ enum TourStop {
   }) => switch (this) {
     rings => (
       l10n.tourRingsTitle,
-      beat == 0 ? l10n.tourRingsBody : l10n.tourRingsMove,
+      switch (beat) {
+        0 => l10n.tourRingsBody,
+        1 => l10n.tourRingsMove,
+        2 || 3 => l10n.tourRingsSize,
+        _ => l10n.tourRingsAdd,
+      },
     ),
     habits => (
       l10n.habitsNavLabel,

@@ -1,4 +1,3 @@
-import 'package:numer_app/features/courses/courses.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
@@ -9,11 +8,11 @@ const _self = 2;
 const _weekly = [11040, 9120, 8400, 6600];
 
 class TourGroups implements GroupService {
-  TourGroups(this.words, this.now, this.courses);
+  TourGroups(this.words, this.now, this.student);
 
   final AppLocalizations words;
   final DateTime now;
-  final List<Course> courses;
+  final TourState student;
   static const _groupId = 'tour-group';
 
   @override
@@ -60,8 +59,8 @@ class TourGroups implements GroupService {
           MemberStudyData(
             userId: index == _self ? tourUid : 'tour-friend-$index',
             name: name,
-            avatarIndex: tourMonsters[index],
-            avatarColorValue: 0,
+            avatarIndex: _faceOf(index, student),
+            avatarColorValue: student.profileAvatarColorValue ?? 0,
             studyTimeSeconds: _weekly[index],
             todayStudyTimeSeconds: [6600, 5100, 4200, 2700][index],
             monthStudyTimeSeconds: [33000, 27000, 23500, 18500][index],
@@ -107,7 +106,7 @@ class TourGroups implements GroupService {
     return MemberSubjectStats(
       totalSeconds: total,
       subjectStats: {
-        for (final (index, course) in courses.indexed)
+        for (final (index, course) in student.courses.indexed)
           course.id: SubjectStat(
             name: course.name,
             colorValue: course.colorValue,
@@ -124,10 +123,14 @@ class TourGroups implements GroupService {
 int _placeOf(String uid) =>
     uid == tourUid ? _self : int.parse(uid.split('-').last);
 
+int? _faceOf(int place, TourState student) =>
+    place == _self ? student.profileAvatarIndex : tourMonsters[place];
+
 class TourProfiles implements PublicProfileSource {
-  const TourProfiles(this.words);
+  const TourProfiles(this.words, this.student);
 
   final AppLocalizations words;
+  final TourState student;
 
   @override
   Stream<PublicProfile?> watch(String uid) => Stream.value(_of(uid));
@@ -151,8 +154,8 @@ class TourProfiles implements PublicProfileSource {
         'Economics',
         'Biological Sciences',
       ][place],
-      avatarIndex: tourMonsters[place],
-      avatarColorValue: 0,
+      avatarIndex: _faceOf(place, student),
+      avatarColorValue: student.profileAvatarColorValue,
       allowNudges: false,
     );
   }

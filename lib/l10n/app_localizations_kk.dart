@@ -3096,6 +3096,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get tourRingsMove => 'Виджетті басып тұрып жылжытыңыз';
 
   @override
+  String get tourRingsSize => 'Түртіп, өлшемін өзгертіңіз';
+
+  @override
+  String get tourRingsAdd => 'Өзіңізге керегін қосыңыз';
+
+  @override
   String get tourHabitsBody => 'Орындағанда дөңгелекті басыңыз';
 
   @override

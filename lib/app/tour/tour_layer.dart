@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -13,6 +13,8 @@ import 'liquid/tour_painter.dart';
 import 'stage/sample_state.dart';
 import 'stage/tour_direction.dart';
 import 'stage/tour_stage.dart';
+import 'tour_arrival.dart';
+import 'tour_gestures.dart';
 import 'tour_guide.dart';
 import 'tour_pace.dart';
 import 'tour_stop.dart';
@@ -21,6 +23,7 @@ class TourLayer extends StatefulWidget {
   const TourLayer({
     super.key,
     required this.accent,
+    this.own,
     required this.onFinished,
     this.modules = const [],
     this.hasGpa = true,
@@ -28,6 +31,7 @@ class TourLayer extends StatefulWidget {
   });
 
   final Color accent;
+  final AppState? own;
   final List<ModuleDescriptor> modules;
   final bool hasGpa;
   final bool autoplay;
@@ -50,26 +54,30 @@ class _TourLayerState extends State<TourLayer>
     _liquid,
     boundsOf: (shown) => _stage.currentState?.shown(shown),
   );
-  late final _state = TourState(widget.accent);
+  late final _state = TourState(widget.accent, own: widget.own);
   late final _stops = tourStops(widget.modules);
   int _index = 0;
   int _beat = 0;
   int _version = 0;
   int? _queued;
   bool _busy = true;
+  bool _background = false;
   bool _closing = false;
   bool _guide = false;
   bool _isAbove = false;
   bool _isSpeaking = true;
   int _spoken = 0;
   bool _showStage = true;
+  bool _isDark = false;
+  bool _isSample = false;
   Timer? _automatic;
   Rect? _action;
   TourCue? _cue;
-  double _swipe = 0;
 
   TourStop get _stop => _stops[_index];
   bool get _reduced => _liquid.reduced;
+  (String, String) _wordsAt(int beat) =>
+      _stop.words(AppLocalizations.of(context)!, beat, gpa: widget.hasGpa);
   RenderBox? get _box => _root.currentContext?.findRenderObject() as RenderBox?;
 
   @override
@@ -89,14 +97,11 @@ class _TourLayerState extends State<TourLayer>
     _state.localize(AppLocalizations.of(context)!);
   }
 
-  bool _background = false;
-
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final paused =
-        state == AppLifecycleState.paused ||
-        state == AppLifecycleState.hidden ||
-        state == AppLifecycleState.detached;
+        state != AppLifecycleState.resumed &&
+        state != AppLifecycleState.inactive;
     _background = paused;
     _liquid.pause(paused);
     if (paused) {
@@ -113,7 +118,8 @@ class _TourLayerState extends State<TourLayer>
     if (size == null) return;
     _liquid.begin(size);
     final version = _version;
-    await _wait(250);
+    setState(() => _isDark = _isSample = true);
+    await _wait(TourArrival.of(context).inMilliseconds + 150);
     if (!_current(version)) return;
     if (!_reduced) {
       final dot = TourLiquid.dotOf(size);
@@ -228,21 +234,18 @@ class _TourLayerState extends State<TourLayer>
   void _ready() {
     if (!mounted || _closing) return;
     _busy = false;
-    final queued = _queued;
+    final queued = _queued ?? 0;
     _queued = null;
-    if (queued != null && (_index > 0 || queued > 0)) {
-      _move(queued);
-    } else {
-      _plan();
-    }
+    queued > 0 || queued < 0 && _index > 0 ? _move(queued) : _plan();
   }
 
   void _plan() {
     _automatic?.cancel();
     final more = _beat + 1 < tourBeats(_stop);
     if (_background || (!more && !widget.autoplay)) return;
+    final isSaid = _beat > 0 && _wordsAt(_beat) == _wordsAt(_beat - 1);
     _automatic = Timer(
-      Duration(milliseconds: _action != null ? 1400 : (more ? 1600 : 2450)),
+      tourPause(_stop, _beat, isSaid: isSaid, presses: _action != null),
       _advance,
     );
   }
@@ -300,9 +303,10 @@ class _TourLayerState extends State<TourLayer>
     await _wait(short ? 420 : 650);
     if (!mounted) return;
     _liquid.land();
-    setState(() => _showStage = false);
-    await _wait(210);
+    setState(() => _isSample = false);
+    await _wait(NumerMotion.slow.inMilliseconds);
     if (!mounted) return;
+    setState(() => _showStage = false);
     _liquid.reveal();
     await _wait(430);
     if (mounted) widget.onFinished();
@@ -320,8 +324,7 @@ class _TourLayerState extends State<TourLayer>
 
   @override
   Widget build(BuildContext context) {
-    final words = AppLocalizations.of(context)!;
-    final (title, body) = _stop.words(words, _spoken, gpa: widget.hasGpa);
+    final (title, body) = _wordsAt(_spoken);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (popped, _) {
@@ -332,20 +335,11 @@ class _TourLayerState extends State<TourLayer>
           unawaited(_finish());
         }
       },
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTapUp: (details) {
-          if (_focus.target?.contains(details.globalPosition) ?? false) {
-            _advance();
-          }
+      child: TourGestures(
+        onTap: (at) {
+          if (_focus.target?.contains(at) ?? false) _advance();
         },
-        dragStartBehavior: DragStartBehavior.down,
-        onHorizontalDragStart: (_) => _swipe = 0,
-        onHorizontalDragUpdate: (details) => _swipe += details.delta.dx,
-        onHorizontalDragEnd: (_) {
-          if (_swipe.abs() >= 42) _move(_swipe < 0 ? 1 : -1);
-        },
+        onSwipe: _move,
         child: CustomMultiChildLayout(
           key: _root,
           delegate: TourLayout(hasStage: _showStage, isAbove: _isAbove),
@@ -353,16 +347,22 @@ class _TourLayerState extends State<TourLayer>
             if (_showStage)
               LayoutId(
                 id: TourLayoutPart.stage,
-                child: TourStage(
-                  key: _stage,
-                  state: _state,
-                  modules: widget.modules,
-                  hasGpa: widget.hasGpa,
+                child: TourArrival.sample(
+                  isShown: _isSample,
+                  child: TourStage(
+                    key: _stage,
+                    state: _state,
+                    modules: widget.modules,
+                    hasGpa: widget.hasGpa,
+                  ),
                 ),
               ),
             LayoutId(
               id: TourLayoutPart.liquid,
-              child: TourVeil(_liquid, _logo, _state),
+              child: TourArrival.dark(
+                isShown: _isDark,
+                child: TourVeil(_liquid, _logo, _state),
+              ),
             ),
             LayoutId(
               id: TourLayoutPart.guide,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 
@@ -23,7 +25,8 @@ Future<void> showHomeGallery(
   required Set<HomeWidgetKind> hidden,
   required HomeFaceBuilder previewBuilder,
 }) {
-  final navigator = Navigator.of(context, rootNavigator: true);
+  final isLocal = NumerLocalSheets.contains(context);
+  final navigator = Navigator.of(context, rootNavigator: !isLocal);
   final reduced = MediaQuery.disableAnimationsOf(context);
   final slide = AnimationController(
     vsync: navigator,
@@ -32,7 +35,7 @@ Future<void> showHomeGallery(
   );
   return showModalBottomSheet<void>(
     context: context,
-    useRootNavigator: true,
+    useRootNavigator: !isLocal,
     isScrollControlled: true,
     useSafeArea: true,
     transitionAnimationController: slide,
@@ -129,7 +132,7 @@ class _GallerySheetState extends State<_GallerySheet>
     final kind = _kind;
     if (kind == null || !_showsSizes || _carried != null) return;
     final reduced = _grid.reduced;
-    final overlay = Overlay.of(context, rootOverlay: true);
+    final overlay = Navigator.of(context).overlay!;
     final tile = _carried = _grid.add(kind, size);
     if (!reduced) {
       widget.floater.fly(
@@ -139,12 +142,15 @@ class _GallerySheetState extends State<_GallerySheet>
         widget.previewBuilder(kind, size),
       );
     }
+    final land = Zone.current.bindCallback(
+      () => _grid.land(tile.id, fade: true),
+    );
     Navigator.of(context).pop();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_grid.slotOf(tile.id) case final slot?) {
         _grid.viewport.reveal(slot, reduced: reduced);
       }
-      if (reduced) _grid.land(tile.id, fade: true);
+      if (reduced) land();
     });
   }
 
@@ -154,7 +160,7 @@ class _GallerySheetState extends State<_GallerySheet>
     final tile = _grid.add(kind, size);
     setState(() => _carried = tile);
     widget.floater.carry(
-      Overlay.of(context, rootOverlay: true),
+      Navigator.of(context).overlay!,
       tile,
       widget.slide,
       widget.previewBuilder(kind, size),

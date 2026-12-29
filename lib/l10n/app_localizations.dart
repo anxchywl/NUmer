@@ -5380,6 +5380,18 @@ abstract class AppLocalizations {
   /// **'Hold a widget to move it'**
   String get tourRingsMove;
 
+  /// No description provided for @tourRingsSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap it to change the size'**
+  String get tourRingsSize;
+
+  /// No description provided for @tourRingsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the ones you need'**
+  String get tourRingsAdd;
+
   /// No description provided for @tourHabitsBody.
   ///
   /// In en, this message translates to:

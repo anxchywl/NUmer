@@ -3198,6 +3198,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tourRingsMove => 'Зажмите виджет и передвиньте';
 
   @override
+  String get tourRingsSize => 'Нажмите, чтобы сменить размер';
+
+  @override
+  String get tourRingsAdd => 'Добавьте те, что нужны вам';
+
+  @override
   String get tourHabitsBody => 'Нажмите на кружок, когда сделано';
 
   @override

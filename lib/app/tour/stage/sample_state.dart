@@ -16,7 +16,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 const tourUid = 'tour-student';
 const tourMath = 'MATH 161';
 
-// a new cast each time the app starts, the student has one face everywhere
+// a new cast each time the app starts, the third is for an account without a picture
 final tourMonsters = List.generate(4, (_) => generateAvatarIndex());
 const tourHabitId = 'tour-reading';
 
@@ -26,7 +26,10 @@ mixin _SampleOnly {
 }
 
 class TourState extends ChangeNotifier with _SampleOnly implements AppState {
-  TourState(this.original) : accentColor = original;
+  TourState(this.original, {this.own}) : accentColor = original;
+
+  // the student of the tour wears the picture of the account
+  final AppState? own;
 
   final Color original;
 
@@ -54,11 +57,13 @@ class TourState extends ChangeNotifier with _SampleOnly implements AppState {
   @override
   String? profileName;
   @override
-  int? get profileAvatarIndex => tourMonsters[2];
+  int? get profileAvatarIndex =>
+      own?.profileAvatarIndex ??
+      (profileAvatarImage == null ? tourMonsters[2] : null);
   @override
-  int? get profileAvatarColorValue => null;
+  int? get profileAvatarColorValue => own?.profileAvatarColorValue;
   @override
-  Uint8List? get profileAvatarImage => null;
+  Uint8List? get profileAvatarImage => own?.profileAvatarImage;
   @override
   int get streakCount => 12;
 

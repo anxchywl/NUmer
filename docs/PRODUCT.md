@@ -59,7 +59,7 @@ the server deploys that go with it ([status](numer2/STATUS.md),
 - Pulling down syncs.
 - After the launch picture on a new account, a guided tour opens Home, Habits, Study,
   Groups and, as far as the account has them, Events, Marketplace, Piano room,
-  Classrooms and Schedule, and at the end the settings. The screens use sample data with the courses of a first year. The tour holds a widget and moves it on Home, fills a habit ring,
+  Classrooms and Schedule, and at the end the settings. The screens use sample data with the courses of a first year and the picture of the account. The tour moves a widget on Home, changes its size and adds another one, fills a habit ring,
   opens a member of the group with their time per course, opens a listing on the ways to write
   to its seller, books a piano hour, turns Classrooms to the whole day, tries two accents in the settings and shows how to change sections and choose another week in
   the schedule builder. "App tour" in Settings plays it again.
