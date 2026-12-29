@@ -20,6 +20,9 @@ const _grows = Duration(milliseconds: 900);
 // a moment in which the still stars stand well
 const _still = 0.6;
 
+// every page has its own avatar, but the stars of all of them are at one moment
+double _shared = _still;
+
 // the user's own avatar with the streak flying around it
 class StreakAvatar extends StatefulWidget {
   const StreakAvatar({super.key, required this.size, required this.child});
@@ -62,9 +65,13 @@ class _StreakAvatarState extends State<StreakAvatar>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final wasInFront = _isInFront;
     _isInFront = TickerMode.of(context);
     _isReduced = MediaQuery.disableAnimationsOf(context);
     _moves = avatarsMove(context);
+    if (_moves && _isInFront && !(wasInFront && _ticker.isActive)) {
+      _seconds.value = _shared;
+    }
     _follow(StreakFlightScope.maybeOf(context));
     _count = Provider.of<AppState>(context).streakCount;
     if (_count > 0) _lastCount = _count;
@@ -94,7 +101,7 @@ class _StreakAvatarState extends State<StreakAvatar>
     final isFlying = flight?.isPlaying ?? false;
     if (_wasFlying && !isFlying && _isInFront) {
       _ticker.stop();
-      _from = _seconds.value = flight!.seconds.value;
+      _from = _shared = _seconds.value = flight!.seconds.value;
       _landing.forward(from: 0);
     }
     _wasFlying = isFlying;
@@ -115,7 +122,7 @@ class _StreakAvatarState extends State<StreakAvatar>
   }
 
   void _run() {
-    final runs = _moves && _count > 0;
+    final runs = _moves && _count > 0 && _isInFront;
     if (runs == _ticker.isActive) return;
     if (!runs) return _ticker.stop();
     _from = _seconds.value;
@@ -127,7 +134,7 @@ class _StreakAvatarState extends State<StreakAvatar>
   void _tick(Duration elapsed) {
     if (elapsed - _drawnAt < _frame) return;
     _drawnAt = elapsed;
-    _seconds.value =
+    _shared = _seconds.value =
         _from + elapsed.inMicroseconds / Duration.microsecondsPerSecond;
   }
 
