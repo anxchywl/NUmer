@@ -13,9 +13,17 @@ const int _maxPanelsWithoutSearch = 8;
 const double _side = 18;
 
 class CampusScreen extends StatefulWidget {
-  const CampusScreen({super.key, required this.modules, required this.onOpen});
+  const CampusScreen({
+    super.key,
+    required this.modules,
+    required this.onOpen,
+    this.soon = const [],
+  });
 
   final List<ModuleDescriptor> modules;
+
+  // named at the end, but cannot be opened yet
+  final List<ModuleDescriptor> soon;
   final void Function(ModuleDescriptor module) onOpen;
 
   @override
@@ -119,7 +127,10 @@ class _CampusScreenState extends State<CampusScreen> {
                 onOpen: () => widget.onOpen(module),
               ),
             ),
-          if (hasSoon) const CampusSoonPanel(),
+          if (hasSoon && widget.soon.isEmpty) const CampusSoonPanel(),
+          if (hasSoon)
+            for (final module in widget.soon)
+              CampusPanel(key: ValueKey(module.id), module: module),
         ],
       ),
     );

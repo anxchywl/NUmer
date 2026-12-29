@@ -139,6 +139,7 @@ List<ShellTab> buildShellTabs(
         selectedIcon: Icons.apartment,
         builder: (context) => CampusScreen(
           modules: campusModules,
+          soon: announcedModules(campusModules, registry: registry),
           onOpen: (module) => open(context, module),
         ),
       ),

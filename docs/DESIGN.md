@@ -536,12 +536,15 @@ Panel  "Coming soon"
   screen starts at 47% of the width, 38 from the top, turned by -9 degrees, and runs out of the panel.
 - The screen is the one this account last saw (`ModuleCamera`, `ModuleShots`), without its header, in
   the current theme, accent and language. It is kept in the cache of the device and goes with the
-  account. Before the first opening a picture
-  from `assets/campus/` stands there: the real screen with the data of the tour and a plain tone for
-  every photo, one for each language and theme, in the hue of the accent.
-  `scripts/take_campus_looks.sh` takes them again when a module looks different.
+  account. Before the first opening the module's `preview`
+  stands there, a drawing without data (Marketplace, Schedule), else a picture from `assets/campus/`:
+  the real screen with the data of the tour and a plain tone for every photo, one for each language
+  and theme, in the hue of the accent. `scripts/take_campus_looks.sh` takes them again when a module
+  looks different.
 - The page opens and closes like any other pushed page.
 - Panel order is the registry order: Events, Marketplace, Piano room, Classrooms, Schedule.
+- A module with `isAnnounced` whose flag is off stands last instead of the "Coming soon" panel: its name
+  with "Coming soon" under it, the screen washed out, not pressable. Piano room is one until the club agrees.
 - When there are more than eight panels, add a search field above them. Not before. "Coming soon" is
   hidden while something is typed.
 

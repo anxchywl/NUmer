@@ -4,6 +4,7 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
+import 'schedule_preview.dart';
 import 'schedule_screen.dart';
 
 const ModuleDescriptor scheduleModule = ModuleDescriptor(
@@ -15,6 +16,7 @@ const ModuleDescriptor scheduleModule = ModuleDescriptor(
   section: ModuleSection.campus,
   flagId: 'schedule',
   builder: _build,
+  preview: buildSchedulePreview,
 );
 
 String _title(AppLocalizations l10n) => l10n.moduleScheduleTitle;

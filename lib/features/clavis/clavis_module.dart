@@ -17,6 +17,7 @@ const ModuleDescriptor clavisModule = ModuleDescriptor(
   needsBaseUrl: true,
   builder: buildClavisModule,
   tabLabel: _tabLabel,
+  isAnnounced: true,
 );
 
 String clavisTitle(AppLocalizations l10n) => l10n.moduleClavisTitle;

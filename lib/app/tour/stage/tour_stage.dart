@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:numer_app/app/modules/module_registry.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/features/campus/campus.dart';
 import 'package:numer_app/features/groups/groups.dart';
@@ -236,7 +237,11 @@ class TourStageState extends State<TourStage> {
       'habits' => HabitsScreen(now: () => _now),
       'study' => StudyScreen(modules: const [], onOpenModule: (_) {}),
       'groups' => const GroupsScreen(),
-      _ => CampusScreen(modules: widget.modules, onOpen: (_) {}),
+      _ => CampusScreen(
+        modules: widget.modules,
+        soon: announcedModules(widget.modules),
+        onOpen: (_) {},
+      ),
     };
     return Scaffold(
       extendBody: true,

@@ -8,9 +8,10 @@ import 'package:numer_app/features/campus/campus_look.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 void main() {
-  test('every campus module has its picture in each language and theme', () {
+  test('a module without a drawing has its picture in each look', () {
     for (final module in moduleRegistry) {
       if (module.section != ModuleSection.campus) continue;
+      if (module.preview != null) continue;
       for (final locale in AppLocalizations.supportedLocales) {
         for (final look in Brightness.values) {
           final name = '${module.id}_${look.name}_${locale.languageCode}.webp';

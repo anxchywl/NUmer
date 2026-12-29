@@ -28,3 +28,12 @@ List<ModuleDescriptor> visibleModules(
             config.moduleBaseUrl(descriptor.flagId) != null))
       descriptor,
 ];
+
+// what stands at the end of campus as coming soon
+List<ModuleDescriptor> announcedModules(
+  List<ModuleDescriptor> visible, {
+  List<ModuleDescriptor> registry = moduleRegistry,
+}) => [
+  for (final descriptor in registry)
+    if (descriptor.isAnnounced && !visible.contains(descriptor)) descriptor,
+];

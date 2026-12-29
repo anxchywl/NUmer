@@ -16,6 +16,8 @@ class ModuleDescriptor {
     required this.section,
     required this.flagId,
     required this.builder,
+    this.preview,
+    this.isAnnounced = false,
     this.tabLabel,
     this.needsBaseUrl = false,
   }) : selectedIcon = selectedIcon ?? icon;
@@ -28,6 +30,12 @@ class ModuleDescriptor {
   final ModuleSection section;
   final String flagId;
   final NumerModuleScaffold Function(BuildContext context) builder;
+
+  // a drawing for its panel instead of the sample picture, until it was opened once
+  final WidgetBuilder? preview;
+
+  // campus names it as coming soon while its flag is off
+  final bool isAnnounced;
 
   // a shorter name for the tab bar
   final String Function(AppLocalizations)? tabLabel;

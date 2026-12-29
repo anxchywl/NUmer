@@ -72,6 +72,7 @@ Future<void> _pump(
   WidgetTester tester,
   List<ModuleDescriptor> modules, {
   void Function(ModuleDescriptor)? onOpen,
+  List<ModuleDescriptor> soon = const [],
   Locale locale = const Locale('en'),
   Brightness brightness = Brightness.light,
   double textScale = 1,
@@ -90,7 +91,11 @@ Future<void> _pump(
           ).copyWith(textScaler: TextScaler.linear(textScale)),
           child: child!,
         ),
-        home: CampusScreen(modules: modules, onOpen: onOpen ?? (_) {}),
+        home: CampusScreen(
+          modules: modules,
+          soon: soon,
+          onOpen: onOpen ?? (_) {},
+        ),
       ),
     ),
   );
@@ -310,4 +315,24 @@ void main() {
       );
     },
   );
+
+  testWidgets('an announced module stands last and cannot be opened', (
+    tester,
+  ) async {
+    final opened = <ModuleDescriptor>[];
+    final modules = _modules(1);
+    await _pump(
+      tester,
+      modules,
+      onOpen: opened.add,
+      soon: announcedModules(modules),
+    );
+
+    expect(_shown(tester), ['Events', 'clavis']);
+    expect(find.text('Coming soon'), findsOneWidget);
+    expect(find.byType(CampusSoonPanel), findsNothing);
+    await tester.tap(find.text('Piano room'), warnIfMissed: false);
+    await tester.pump();
+    expect(opened, isEmpty);
+  });
 }

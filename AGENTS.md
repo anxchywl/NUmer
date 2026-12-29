@@ -177,7 +177,8 @@ Rules for every module host:
    module is online only.
 3. Define its `ModuleDescriptor` in `lib/features/<id>/<id>_module.dart` (`id`, `title` and
    `subtitle` from the localizations, `icon`, `section` of `study` or `campus`, `flagId`,
-   `builder`) and add it to `moduleRegistry` in `lib/app/modules/module_registry.dart`.
+   `builder`, optionally `preview`, a drawing for its Campus panel, and `isAnnounced`, which names it
+   there as coming soon while its flag is off) and add it to `moduleRegistry` in `lib/app/modules/module_registry.dart`.
    Registry order is row order; update `test/app/modules/registry_order_test.dart`.
 4. Gate it with `modules.<flagId>` in `config/app`
    ([flags](docs/INFRASTRUCTURE.md#remote-flags-and-minimum-build)). Set `needsBaseUrl` if it

@@ -25,23 +25,43 @@ const _screenWidth = 0.64;
 const _screenTop = 38.0;
 
 // the others also have colours of their own that keep their meaning
-const _oneColour = {'events', 'muto', 'clavis'};
+const _oneColour = {'events', 'clavis'};
+
+const _soonWash = 0.55;
 
 // a module as its name and a look at its screen
 class CampusPanel extends StatelessWidget {
-  const CampusPanel({super.key, required this.module, required this.onOpen});
+  const CampusPanel({super.key, required this.module, this.onOpen});
 
   final ModuleDescriptor module;
-  final VoidCallback onOpen;
+
+  // null while it is only announced
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final title = module.title(AppLocalizations.of(context)!);
+    final l10n = AppLocalizations.of(context)!;
+    final title = module.title(l10n);
+    final panel = _panel(context, title, isSoon: onOpen == null);
+    if (onOpen == null) {
+      return Semantics(
+        container: true,
+        label: '$title, ${l10n.campusSoon}',
+        excludeSemantics: true,
+        child: panel,
+      );
+    }
     return NumerPressable(
       style: NumerPressStyle.tile,
       semanticLabel: title,
       onTap: onOpen,
-      child: _PanelGround(
+      child: panel,
+    );
+  }
+
+  Widget _panel(BuildContext context, String title, {required bool isSoon}) =>
+      _PanelGround(
+        isFaint: isSoon,
         child: LayoutBuilder(
           builder: (context, box) => Stack(
             clipBehavior: Clip.none,
@@ -55,7 +75,7 @@ class CampusPanel extends StatelessWidget {
                   alignment: AlignmentDirectional.centerStart,
                   child: MediaQuery.withClampedTextScaling(
                     maxScaleFactor: _maxTextScale,
-                    child: Text(title, style: context.text.heading),
+                    child: _name(context, title, isSoon: isSoon),
                   ),
                 ),
               ),
@@ -66,13 +86,28 @@ class CampusPanel extends StatelessWidget {
                 child: Transform.rotate(
                   angle: _tilt,
                   alignment: Alignment.topLeft,
-                  child: _Screen(module: module),
+                  child: _Screen(module: module, isFaint: isSoon),
                 ),
               ),
             ],
           ),
         ),
-      ),
+      );
+
+  Widget _name(BuildContext context, String title, {required bool isSoon}) {
+    if (!isSoon) return Text(title, style: context.text.heading);
+    final color = context.text.meta.color;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: NumerSpace.xs,
+      children: [
+        Text(title, style: context.text.heading.copyWith(color: color)),
+        Text(
+          AppLocalizations.of(context)!.campusSoon,
+          style: context.text.meta,
+        ),
+      ],
     );
   }
 }
@@ -117,9 +152,10 @@ class _PanelGround extends StatelessWidget {
 }
 
 class _Screen extends StatelessWidget {
-  const _Screen({required this.module});
+  const _Screen({required this.module, required this.isFaint});
 
   final ModuleDescriptor module;
+  final bool isFaint;
 
   @override
   Widget build(BuildContext context) {
@@ -137,6 +173,9 @@ class _Screen extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: rounding,
           border: Border.all(color: scheme.outlineVariant),
+          color: isFaint
+              ? scheme.surfaceContainerLow.withValues(alpha: _soonWash)
+              : null,
         ),
         child: ClipRRect(
           borderRadius: rounding,
@@ -147,7 +186,7 @@ class _Screen extends StatelessWidget {
   }
 }
 
-// the last look at the module, or a picture with sample data before the first one
+// the last look at the module, or its stand-in before the first one
 class _Face extends StatelessWidget {
   const _Face({required this.module});
 
@@ -163,7 +202,7 @@ class _Face extends StatelessWidget {
         child: AnimatedSwitcher(
           duration: NumerMotion.of(context, NumerMotion.slow),
           child: shot == null
-              ? _sample(context)
+              ? _before(context)
               : Image.memory(
                   shot,
                   key: ValueKey(shot),
@@ -183,6 +222,18 @@ class _Face extends StatelessWidget {
     if (shots == null) return null;
     final uid = context.read<ModuleSession>().currentUid;
     return uid == null ? null : shots.of(uid, module.id, moduleLookOf(context));
+  }
+
+  Widget _before(BuildContext context) {
+    final preview = module.preview;
+    if (preview == null) return _sample(context);
+    return ClipRect(
+      child: OverflowBox(
+        alignment: Alignment.topCenter,
+        maxHeight: double.infinity,
+        child: MediaQuery.withNoTextScaling(child: preview(context)),
+      ),
+    );
   }
 
   Widget _sample(BuildContext context) {

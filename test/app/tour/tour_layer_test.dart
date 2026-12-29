@@ -414,4 +414,21 @@ void main() {
     }
     expect(veil.dim, lessThanOrEqualTo(0.02));
   });
+
+  testWidgets('says nothing of the piano room while it is off', (tester) async {
+    await _mount(
+      tester,
+      modules: [
+        for (final module in moduleRegistry)
+          if (module.id != 'clavis') module,
+      ],
+    );
+    expect(_guide(tester).count, _screens.length - 1);
+    expect(find.textContaining('Piano'), findsNothing);
+    for (var step = 1; step < _screens.length - 1; step++) {
+      await _go(tester, _next, step);
+      expect(find.byType(PianoRoomFeature), findsNothing);
+      expect(_guide(tester).title, isNot('Piano room'));
+    }
+  });
 }
