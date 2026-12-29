@@ -12,6 +12,8 @@ import 'package:numer_app/core/modules/module_look.dart';
 import 'package:numer_app/core/modules/module_shots.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
+import 'campus_look.dart';
+
 const campusPanelHeight = 146.0;
 
 const _maxTextScale = 1.15;
@@ -21,6 +23,9 @@ const _tilt = -9 * math.pi / 180;
 const _screenStart = 0.47;
 const _screenWidth = 0.64;
 const _screenTop = 38.0;
+
+// the others also have colours of their own that keep their meaning
+const _oneColour = {'events', 'muto', 'clavis'};
 
 // a module as its name and a look at its screen
 class CampusPanel extends StatelessWidget {
@@ -142,7 +147,7 @@ class _Screen extends StatelessWidget {
   }
 }
 
-// the last look at the module, or its drawing before the first one
+// the last look at the module, or a picture with sample data before the first one
 class _Face extends StatelessWidget {
   const _Face({required this.module});
 
@@ -158,7 +163,7 @@ class _Face extends StatelessWidget {
         child: AnimatedSwitcher(
           duration: NumerMotion.of(context, NumerMotion.slow),
           child: shot == null
-              ? _drawing(context)
+              ? _sample(context)
               : Image.memory(
                   shot,
                   key: ValueKey(shot),
@@ -180,13 +185,21 @@ class _Face extends StatelessWidget {
     return uid == null ? null : shots.of(uid, module.id, moduleLookOf(context));
   }
 
-  Widget _drawing(BuildContext context) => ClipRect(
-    child: OverflowBox(
+  Widget _sample(BuildContext context) {
+    final theme = Theme.of(context);
+    final language = Localizations.localeOf(context).languageCode;
+    final image = Image.asset(
+      'assets/campus/${module.id}_${theme.brightness.name}_$language.webp',
+      fit: BoxFit.fitWidth,
       alignment: Alignment.topCenter,
-      maxHeight: double.infinity,
-      child: MediaQuery.withNoTextScaling(
-        child: module.preview?.call(context) ?? const SizedBox.shrink(),
-      ),
-    ),
-  );
+      filterQuality: FilterQuality.medium,
+      excludeFromSemantics: true,
+      errorBuilder: (_, _, _) => const SizedBox.expand(),
+    );
+    if (!_oneColour.contains(module.id)) return image;
+    return ColorFiltered(
+      colorFilter: campusLookTint(theme.colorScheme.primary),
+      child: image,
+    );
+  }
 }

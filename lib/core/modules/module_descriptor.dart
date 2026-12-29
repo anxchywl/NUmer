@@ -16,7 +16,6 @@ class ModuleDescriptor {
     required this.section,
     required this.flagId,
     required this.builder,
-    this.preview,
     this.tabLabel,
     this.needsBaseUrl = false,
   }) : selectedIcon = selectedIcon ?? icon;
@@ -29,9 +28,6 @@ class ModuleDescriptor {
   final ModuleSection section;
   final String flagId;
   final NumerModuleScaffold Function(BuildContext context) builder;
-
-  // a drawing of the screen for its panel, until the module was opened once
-  final WidgetBuilder? preview;
 
   // a shorter name for the tab bar
   final String Function(AppLocalizations)? tabLabel;

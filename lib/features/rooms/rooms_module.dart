@@ -4,7 +4,6 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
-import 'rooms_preview.dart';
 import 'rooms_screen.dart';
 
 const ModuleDescriptor roomsModule = ModuleDescriptor(
@@ -16,7 +15,6 @@ const ModuleDescriptor roomsModule = ModuleDescriptor(
   section: ModuleSection.campus,
   flagId: 'rooms',
   builder: _build,
-  preview: buildRoomsPreview,
 );
 
 String _title(AppLocalizations l10n) => l10n.moduleRoomsTitle;

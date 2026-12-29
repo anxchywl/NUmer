@@ -265,7 +265,8 @@ Part of Study and of every course, shown when switched on for you.
 
 ### Campus tab — `campus`
 
-Shows the visible campus modules as panels, each with its screen as you last saw it, and a place for
+Shows the visible campus modules as panels, each with its screen as you last saw it (a sample before
+the first time), and a place for
 what comes next. The pictures stay on the device and are removed when you sign out. With more than eight, a search over module names and
 descriptions appears. There is no search across module content.
 

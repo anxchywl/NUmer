@@ -5,7 +5,6 @@ import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'clavis_module_body.dart';
-import 'clavis_preview.dart';
 
 const ModuleDescriptor clavisModule = ModuleDescriptor(
   id: 'clavis',
@@ -17,7 +16,6 @@ const ModuleDescriptor clavisModule = ModuleDescriptor(
   flagId: 'clavis',
   needsBaseUrl: true,
   builder: buildClavisModule,
-  preview: buildClavisPreview,
   tabLabel: _tabLabel,
 );
 

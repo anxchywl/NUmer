@@ -5,7 +5,6 @@ import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'events_module_body.dart';
-import 'events_preview.dart';
 
 const ModuleDescriptor eventsModule = ModuleDescriptor(
   id: 'events',
@@ -17,7 +16,6 @@ const ModuleDescriptor eventsModule = ModuleDescriptor(
   flagId: 'events',
   needsBaseUrl: true,
   builder: buildEventsModule,
-  preview: buildEventsPreview,
 );
 
 String eventsTitle(AppLocalizations l10n) => l10n.moduleEventsTitle;

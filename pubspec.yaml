@@ -89,6 +89,7 @@ flutter:
   generate: true
   assets:
     - assets/tour/
+    - assets/campus/
     - docs/TERMS.md
     - assets/icon/app_icon.png
     - assets/brand/

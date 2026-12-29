@@ -28,7 +28,6 @@ void main() {
       icon: scheduleModule.icon,
       section: scheduleModule.section,
       flagId: scheduleModule.flagId,
-      preview: scheduleModule.preview,
       builder: (_) => NumerModuleScaffold.bare(
         title: 'Schedule',
         body: ScheduleScreen(source: source, openPlans: FakePlans.new),

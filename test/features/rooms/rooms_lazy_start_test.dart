@@ -28,7 +28,6 @@ void main() {
       icon: roomsModule.icon,
       section: roomsModule.section,
       flagId: roomsModule.flagId,
-      preview: roomsModule.preview,
       builder: (_) => NumerModuleScaffold.bare(
         title: 'Classrooms',
         body: RoomsScreen(source: source),

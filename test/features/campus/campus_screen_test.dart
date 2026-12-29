@@ -292,4 +292,22 @@ void main() {
       );
     }
   }
+
+  testWidgets(
+    'a module nobody opened shows a sample in the theme and language',
+    (tester) async {
+      await _pump(
+        tester,
+        [moduleRegistry.firstWhere((module) => module.id == 'events')],
+        locale: const Locale('ru'),
+        brightness: Brightness.dark,
+      );
+      await tester.pump();
+      final image = tester.widget<Image>(find.byType(Image).first).image;
+      expect(
+        (image as AssetImage).assetName,
+        'assets/campus/events_dark_ru.webp',
+      );
+    },
+  );
 }

@@ -60,7 +60,7 @@ class ModuleShots extends ChangeNotifier {
       .then((_) => work())
       .catchError(
         (_) {},
-        // without the picture the panel has its drawing
+        // without the picture the panel has its sample
         test: (error) =>
             error is FileSystemException ||
             error is PlatformException ||

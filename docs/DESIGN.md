@@ -292,7 +292,7 @@ Every tab root uses `NumerShellHeader`, a sliver on `surface` with 18 side paddi
 
 A module is one `ModuleDescriptor` in `lib/app/modules/module_registry.dart`:
 `id`, `title`, `subtitle` (both read from the localizations), `icon`, `section` (`study` or
-`campus`), `flagId`, a lazy `builder` and a `preview` drawing. The Study root renders the visible
+`campus`), `flagId` and a lazy `builder`. The Study root renders the visible
 descriptors as rows, the Campus root as panels. A module never enters the tab bar on its own, only
 when it is chosen in the settings.
 
@@ -536,7 +536,10 @@ Panel  "Coming soon"
   screen starts at 47% of the width, 38 from the top, turned by -9 degrees, and runs out of the panel.
 - The screen is the one this account last saw (`ModuleCamera`, `ModuleShots`), without its header, in
   the current theme, accent and language. It is kept in the cache of the device and goes with the
-  account. Before the first opening the module's `preview` stands there, a drawing without data.
+  account. Before the first opening a picture
+  from `assets/campus/` stands there: the real screen with the data of the tour and a plain tone for
+  every photo, one for each language and theme, in the hue of the accent.
+  `scripts/take_campus_looks.sh` takes them again when a module looks different.
 - The page opens and closes like any other pushed page.
 - Panel order is the registry order: Events, Marketplace, Piano room, Classrooms, Schedule.
 - When there are more than eight panels, add a search field above them. Not before. "Coming soon" is
@@ -1026,6 +1029,7 @@ white, on very pale accents dark, by the same cutoff as the app icon.
 |---|---|
 | Home is ready at once | the tide; Home starts to appear about 0.85 s after the first frame |
 | Home needs longer | the letter breathes in the water until Home is ready, which then appears within 0.8 s |
+| Loading after a sign-in or a sign-out | only the letter in the accent on `surface`, its dot sinks into it and lets go again (`LoadingScreen`); no words, a screen reader hears them |
 | The account finished its profile setup just now | the same picture slower, 2.4 s until Home appears |
 | Sign-in, terms, profile setup, required update, a load error, a page a notification opened over Home | the picture fades away in 240 ms and takes no touches |
 | Reduce motion | no tide: the splash colour fades to the page in 200 ms; a wait over 1 s shows the plain loading message |
