@@ -7,7 +7,7 @@
 | Cold start to first frame of the shell | at most 10% above the baseline below | `startup_metrics.dart`, profile build, the reference Android device |
 | Effect of enabling a module on cold start | none | the same measurement with the module flag on and off |
 | Frame time while scrolling Home, a module list | 99th percentile of build plus raster at most 16 ms | `addTimingsCallback`, profile build |
-| Launch picture | nothing before the first frame; Home delayed by at most 0.9 s when ready at once and 0.8 s otherwise; recording a frame under 8 ms in tests | `test/app/launch/launch_timeline_test.dart`, `test/app/launch/undertow_cost_test.dart` |
+| Launch picture | nothing before the first frame; the first page delayed by at most 0.9 s after it is ready; recording a frame under 8 ms in tests | `test/app/launch/launch_timeline_test.dart`, `test/app/launch/undertow_cost_test.dart` |
 | Work at startup per module | zero network calls, zero storage reads, no controller created; the Marketplace widget reads its offers only while it is on Home | a widget test with counting fakes |
 | Download size added by one module | at most 1.0 MB on the arm64 release download | `scripts/measure_size.sh` before and after the mount, in the task report |
 | Arm64 release download size | at most 1,048,576 bytes (1.0 MB) above the recorded baseline | CI runs `scripts/check_size_budget.sh` |

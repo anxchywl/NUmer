@@ -10,6 +10,7 @@ import 'package:numer_app/app/launch/launch_controller.dart';
 import 'package:numer_app/app/launch/launch_host.dart';
 import 'package:numer_app/app/launch/launch_painter.dart';
 import 'package:numer_app/app/launch/launch_scope.dart';
+import 'package:numer_app/app/launch/launch_timeline.dart';
 import 'package:numer_app/shared/launch/entrance_reveal.dart';
 
 const _size = Size(390, 844);
@@ -84,13 +85,14 @@ void main() {
         reduceMotion: false,
         scheme: const ColorScheme.light(),
       );
-      for (var frame = 0; frame < 17; frame++) {
+      for (var frame = 0; frame < 30 && controller.t < homeAt; frame++) {
         controller.tick(0.05);
       }
       final painter = LaunchPainter(
         controller: controller,
         splash: Colors.white,
         accent: Colors.black,
+        mark: Colors.black,
       );
       final recorder = ui.PictureRecorder();
       final canvas = Canvas(recorder)

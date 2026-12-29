@@ -5,6 +5,13 @@ import 'package:flutter/material.dart';
 import 'launch_controller.dart';
 import 'liquid_mark.dart';
 
+// the dot sinks into the letter and comes free while the water passes
+const _dipFrom = 0.24;
+const _dipTo = 0.7;
+
+// how far the water lifts the letter
+const _float = 12.0;
+
 const _white = Color.from(alpha: 1, red: 1, green: 1, blue: 1);
 
 class LaunchPainter extends CustomPainter {
@@ -12,17 +19,19 @@ class LaunchPainter extends CustomPainter {
     required this.controller,
     required this.splash,
     required this.accent,
-  }) : _water = _Fade(accent),
-       _page = _Fade(splash),
-       _letter = _Fade(_markColor(accent, controller.scheme)),
+    required this.mark,
+  }) : _page = _Fade(splash),
+       _letter = _markColor(accent, controller.scheme),
        super(repaint: controller);
 
   final LaunchController controller;
   final Color splash;
   final Color accent;
-  final _Fade _water;
+
+  // the letter of the native splash, which the first frame repeats
+  final Color mark;
   final _Fade _page;
-  final _Fade _letter;
+  final Color _letter;
   final _paint = Paint();
   final _wave = Path();
   final _mark = LiquidMark();
@@ -60,45 +69,64 @@ class LaunchPainter extends CustomPainter {
       }
       canvas.drawRect(_bounds!, _paint..color = _page.at(controller.veil));
     }
-    if (controller.isReduced || t == 0 || level - amplitude >= half) return;
+    if (exit == 0 && controller.veil == 0) return;
 
     canvas.save();
     canvas.translate(size.width * 0.5, half);
-    _paint.color = _water.at(controller.light);
-    if (full) {
-      canvas.drawPaint(_paint);
-    } else {
-      if (exit > 0) {
-        // the water leaves upwards, so what is left hangs from the top
-        final foot = half + 52 - gone;
-        final swell = 34 * sin(pi * drain);
-        _surface(size.width * 0.5, -half, foot, swell, phase);
-      } else {
-        _surface(size.width * 0.5, half, level, amplitude, phase);
-      }
-      canvas.drawPath(_wave, _paint);
+    final isMoving = t > _dipFrom && t < _dipTo;
+    if (isMoving) {
+      final dip = sin(pi * (t - _dipFrom) / (_dipTo - _dipFrom));
+      _mark.shape(markFree + (markSunk - markFree) * dip);
     }
-    if (level < 110 && (t >= 0.62 || level - amplitude < 76)) {
-      _paint.color = _letter.at(controller.light);
-      if (!full && (exit > 0 || _paintNeedsClip)) canvas.clipPath(_wave);
-      if (t < 0.62) {
-        canvas.scale(markScale);
-        _mark.drawRising(canvas, _paint, t, level, amplitude, phase);
+    if (!full && exit == 0) {
+      final own = Color.lerp(mark, accent, smooth(0, 0.25, t))!;
+      _paint.color = own.withValues(alpha: own.a * controller.veil);
+      _drawMark(canvas, t, 0, isMoving: isMoving);
+    }
+    if (!controller.isReduced && level - amplitude < half) {
+      _paint.color = accent;
+      if (full) {
+        canvas.drawPaint(_paint);
       } else {
-        final breath = controller.breath;
-        canvas.scale(1 + 0.024 * breath);
-        // the water carries the letter away in one piece
-        canvas.translate(0, -gone / (1 + 0.024 * breath) - 3 * breath);
-        canvas.scale(markScale);
-        _mark.drawReleased(canvas, _paint, t, breath);
+        if (exit > 0) {
+          // the water leaves upwards, so what is left hangs from the top
+          final foot = half + 52 - gone;
+          final swell = 34 * sin(pi * drain);
+          _surface(size.width * 0.5, -half, foot, swell, phase);
+        } else {
+          _surface(size.width * 0.5, half, level, amplitude, phase);
+        }
+        canvas.drawPath(_wave, _paint);
+        canvas.clipPath(_wave);
       }
+      // only the part of the letter under water has the colour of the icon's letter
+      _paint.color = _letter;
+      _drawMark(canvas, t, gone, isMoving: isMoving);
     }
     canvas.restore();
   }
 
-  // white on white can share the wave edge without a second antialias pass
-  bool get _paintNeedsClip =>
-      splash != _white || _letter.at(1) != _white || controller.light < 1;
+  void _drawMark(
+    Canvas canvas,
+    double t,
+    double gone, {
+    required bool isMoving,
+  }) {
+    final breath = controller.breath;
+    final scale = 1 + 0.024 * breath;
+    final float = _float * sin(pi * smooth(0.22, 0.8, t));
+    canvas.save();
+    canvas.scale(scale);
+    // the water carries the letter away in one piece
+    canvas.translate(0, -gone / scale - 3 * breath - float);
+    canvas.scale(markScale);
+    if (isMoving) {
+      _mark.drawShape(canvas, _paint);
+    } else {
+      _mark.drawReleased(canvas, _paint, breath);
+    }
+    canvas.restore();
+  }
 
   void _surface(
     double width,
@@ -121,7 +149,8 @@ class LaunchPainter extends CustomPainter {
   bool shouldRepaint(LaunchPainter old) =>
       old.controller != controller ||
       old.splash != splash ||
-      old.accent != accent;
+      old.accent != accent ||
+      old.mark != mark;
 }
 
 class _Fade {

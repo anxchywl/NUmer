@@ -19,7 +19,6 @@ enum LaunchStage {
   bool get hidesPage => this == covered || this == warming;
 }
 
-const _screenFade = 0.24;
 const _reducedFade = 0.2;
 const _veilIn = 0.25;
 const _warmAt = 0.62;
@@ -35,18 +34,25 @@ class LaunchController extends ChangeNotifier {
     required bool reduceMotion,
     required this.scheme,
     this.onAccent,
-  }) : _reduced = reduceMotion;
+    this.onReady,
+    double expectedWait = homeAt,
+  }) : _reduced = reduceMotion,
+       _timeline = LaunchTimeline(firstRun: false, expectedWait: expectedWait);
 
   final entrance = EntranceController(const Entrance(EntrancePhase.waiting));
 
   // the account's accent, for the next launch to draw with before it is read
   final ValueChanged<Color>? onAccent;
 
+  // how long the first page took, for the pace of the next launch
+  final ValueChanged<double>? onReady;
+
   // a guess from the last launch until a page of the app itself is up
   ColorScheme scheme;
   bool _reduced;
-  LaunchTimeline _timeline = LaunchTimeline(firstRun: false);
+  LaunchTimeline _timeline;
   LaunchView _view = LaunchView.loading;
+  bool _wasReady = false;
   double _age = 0;
   double _leaving = 0;
 
@@ -54,18 +60,22 @@ class LaunchController extends ChangeNotifier {
 
   final stage = ValueNotifier(LaunchStage.covered);
   double veil = 1;
-  double light = 1;
 
   bool get isReduced => _reduced;
   bool get isFirstRun => _timeline.firstRun;
   double get t => _timeline.t;
   double get breath => _timeline.breath;
-  double get drainTime => _view == LaunchView.home && !_reduced ? _leaving : 0;
+  double get drainTime => _reduced ? 0 : _leaving;
+  bool get _isReady => _view != LaunchView.loading;
   bool get isOver => stage.value == LaunchStage.over;
   bool get _isLeaving => stage.value == LaunchStage.leaving;
 
   void show(LaunchView view) {
-    if (!isOver && !_isLeaving) _view = view;
+    if (isOver || _isLeaving) return;
+    _view = view;
+    if (_wasReady || !_isReady) return;
+    _wasReady = true;
+    if (!isFirstRun) onReady?.call(_age);
   }
 
   Future<void> get finished => isOver ? Future.value() : _finished.future;
@@ -78,7 +88,6 @@ class LaunchController extends ChangeNotifier {
     _age = 0;
     _leaving = 0;
     veil = 0;
-    light = 1;
     entrance.value = Entrance(
       EntrancePhase.waiting,
       firstRun: true,
@@ -104,22 +113,21 @@ class LaunchController extends ChangeNotifier {
   void _cover() {
     if (isFirstRun) veil = min(1, _age / _veilIn);
     if (veil < 1) return;
-    // home paints a little early, so its first paint is not on the reveal
-    final warms = !_reduced && t >= _warmAt && _view == LaunchView.home;
+    // the page paints a little early, so its first paint is not on the reveal
+    final warms = !_reduced && t >= _warmAt && _isReady;
     stage.value = warms ? LaunchStage.warming : LaunchStage.covered;
   }
 
   void _tickReduced() {
     _cover();
     if (veil < 1) return;
-    if (_view != LaunchView.loading || _age > _reducedWait) _startLeaving();
+    if (_isReady || _age > _reducedWait) _startLeaving();
   }
 
   void _tickTide(double seconds) {
-    if (_view == LaunchView.screen) return _startLeaving();
-    _timeline.tick(seconds);
+    _timeline.tick(seconds, isReady: _isReady);
     _cover();
-    if (_timeline.settled && _view == LaunchView.home) _startLeaving();
+    if (_timeline.settled && _isReady) _startLeaving();
   }
 
   void _startLeaving() {
@@ -137,10 +145,9 @@ class LaunchController extends ChangeNotifier {
 
   void _leave(double seconds) {
     _leaving += seconds;
-    if (_view != LaunchView.home || _reduced) {
-      final left = 1 - _leaving / (_reduced ? _reducedFade : _screenFade);
+    if (_reduced) {
+      final left = 1 - _leaving / _reducedFade;
       veil = min(veil, max(0, left));
-      light = max(0, left);
       if (left <= 0) _finish();
       return;
     }

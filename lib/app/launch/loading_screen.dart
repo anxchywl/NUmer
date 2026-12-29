@@ -10,13 +10,6 @@ const _size = 84.0;
 const _scale = 60.0;
 const _round = Duration(milliseconds: 2600);
 
-// the dot leaves the letter and sinks back into it between these moments of the launch
-const _sunk = 0.5;
-const _free = 0.71;
-
-// far above the letter, so no water is drawn
-const _noWater = -4000.0;
-
 // full-screen wait, quiet while the launch picture covers it
 class LoadingScreen extends StatelessWidget {
   const LoadingScreen({super.key, required this.message, this.quiet = false});
@@ -93,14 +86,9 @@ class _MarkPainter extends CustomPainter {
     final sink = (1 - math.cos(turn.value * 2 * math.pi)) / 2;
     canvas.translate(size.width / 2, size.height / 2);
     canvas.scale(_scale);
-    mark.drawRising(
-      canvas,
-      Paint()..color = color,
-      _free + (_sunk - _free) * sink,
-      _noWater,
-      0,
-      0,
-    );
+    mark
+      ..shape(markFree + (markSunk - markFree) * sink)
+      ..drawShape(canvas, Paint()..color = color);
   }
 
   @override

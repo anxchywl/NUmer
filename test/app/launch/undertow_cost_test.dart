@@ -42,6 +42,7 @@ void main() {
             ? const Color(0xff121212)
             : Colors.white,
         accent: Colors.indigo,
+        mark: Colors.indigo,
       );
       final medians = <int, int>{};
       for (var ms = 0; ms <= 2750; ms += 25) {

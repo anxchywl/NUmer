@@ -6,6 +6,7 @@ import 'package:numer_app/app/launch/launch_controller.dart';
 import 'package:numer_app/app/launch/launch_host.dart';
 import 'package:numer_app/app/launch/launch_painter.dart';
 import 'package:numer_app/app/launch/launch_scope.dart';
+import 'package:numer_app/app/launch/launch_timeline.dart';
 import 'package:numer_app/shared/launch/entrance.dart';
 import 'package:numer_app/shared/launch/entrance_reveal.dart';
 import 'package:numer_app/app/launch/loading_screen.dart';
@@ -114,7 +115,7 @@ void main() {
     expect(launch.entrance.takeFirstRun(), isFalse);
   });
 
-  testWidgets('home that is ready at once appears after about 0.85 s', (
+  testWidgets('home that is ready at once appears after about 0.75 s', (
     tester,
   ) async {
     showHome();
@@ -123,7 +124,7 @@ void main() {
       tester,
       () => launch.stage.value == LaunchStage.leaving,
     );
-    expect(wait.inMilliseconds, inInclusiveRange(840, 900));
+    expect(wait.inMilliseconds, inInclusiveRange(700, 800));
   });
 
   testWidgets('late home takes over mid-breath without resetting the mark', (
@@ -149,7 +150,7 @@ void main() {
     await until(tester, () => launch.isOver);
   });
 
-  testWidgets('another screen appears at once and takes touches', (
+  testWidgets('another screen waits for the whole tide, then takes touches', (
     tester,
   ) async {
     final launch = await pump(tester);
@@ -160,19 +161,21 @@ void main() {
       TextButton(onPressed: () => taps++, child: const Text('sign in')),
       key: const ValueKey('app'),
     );
-    await tester.pump(_frame);
+    await until(tester, () => launch.stage.value == LaunchStage.leaving);
+    expect(launch.t, homeAt);
     await tester.pump(_frame);
     await tester.tap(find.text('sign in'));
     expect(taps, 1);
 
-    await tester.pump(const Duration(milliseconds: 240));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(launch.drainTime, greaterThan(0.2));
+    await until(tester, () => launch.isOver);
     await tester.pump();
-    expect(launch.isOver, isTrue);
     expect(_picture, findsNothing);
   });
 
   // as a notification that launched the app does
-  testWidgets('a page opened over home fades in with the picture', (
+  testWidgets('a page opened over home comes in below the leaving water', (
     tester,
   ) async {
     showHome(child: const EntranceReveal.tile(order: 0, child: Text('home')));
@@ -183,14 +186,9 @@ void main() {
     );
     await tester.pump(_frame);
 
-    var last = 1.0;
-    await until(tester, () {
-      expect(last - launch.veil, lessThan(0.2));
-      // no line may stay over a page that is already seen
-      expect(launch.light, lessThanOrEqualTo(launch.veil + 0.01));
-      last = launch.veil;
-      return launch.isOver;
-    });
+    await until(tester, () => launch.stage.value == LaunchStage.leaving);
+    expect(launch.t, homeAt);
+    await until(tester, () => launch.isOver);
     await tester.pump();
     expect(_picture, findsNothing);
     expect(launch.entrance.value.phase, EntrancePhase.done);

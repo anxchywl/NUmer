@@ -19,6 +19,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/app/app_theme.dart';
 import 'package:numer_app/app/launch/launch_host.dart';
+import 'package:numer_app/app/launch/launch_memory.dart';
 import 'package:numer_app/app/launch/launch_scope.dart';
 import 'package:numer_app/app/numer_app.dart';
 import 'package:numer_app/app/shell/shell_tabs.dart';
@@ -52,12 +53,10 @@ import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/features/muto/muto.dart';
 import 'package:numer_app/app/launch/loading_screen.dart';
 
-// the native splash screens use the same two colours
+// the native splash screens use the same page and letter
 const _splashLight = Color(0xFFFFFFFF);
 const _splashDark = Color(0xFF121212);
 const _defaultAccent = Colors.blueAccent;
-
-const _launchAccentKey = 'launch_accent_v1';
 
 // activates firebase app check, skipped on web, emulator and non-release builds
 Future<void> _activateAppCheck({required bool useEmulator}) async {
@@ -225,17 +224,11 @@ class NumerBootstrapApp extends StatelessWidget {
           Brightness.dark,
   };
 
-  void _keepAccent(Color accent) {
-    final value = accent.toARGB32();
-    if (prefs.getInt(_launchAccentKey) == value) return;
-    unawaited(prefs.setInt(_launchAccentKey, value));
-  }
-
   @override
   Widget build(BuildContext context) {
     final isDark = _isDark;
-    final saved = prefs.getInt(_launchAccentKey);
-    final accent = saved == null ? _defaultAccent : Color(saved);
+    final memory = LaunchMemory(prefs);
+    final accent = memory.accent ?? _defaultAccent;
     final theme = buildAppTheme(
       accent,
       isDark ? Brightness.dark : Brightness.light,
@@ -243,9 +236,12 @@ class NumerBootstrapApp extends StatelessWidget {
     // one picture above both loaders, so nothing restarts between them
     return LaunchHost(
       splash: isDark ? _splashDark : _splashLight,
+      mark: _defaultAccent,
       accent: accent,
       scheme: theme.colorScheme,
-      onAccent: _keepAccent,
+      expectedWait: memory.expectedWait,
+      onAccent: memory.keepAccent,
+      onReady: memory.keepWait,
       child: FutureBuilder<void>(
         future: initFuture,
         builder: (context, snapshot) =>

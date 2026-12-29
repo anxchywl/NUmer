@@ -140,6 +140,13 @@ const _completeProfile = <String, dynamic>{
 
 final _failed = find.text('Could not load your profile.');
 
+// long enough for the rise and the leaving water
+Future<void> playTide(WidgetTester tester) async {
+  for (var i = 0; i < 40; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -309,8 +316,7 @@ void main() {
     expect(auth.sessionChecks, 1);
 
     await tester.pump(const Duration(seconds: 1));
-    await tester.pump(const Duration(milliseconds: 16));
-    await tester.pump(const Duration(milliseconds: 16));
+    await playTide(tester);
     await tester.tap(find.text('Retry'));
     expect(_failed, findsOneWidget);
     await tester.pump(const Duration(milliseconds: 300));
@@ -318,9 +324,7 @@ void main() {
     expect(launchOf(tester).isOver, isTrue);
   });
 
-  testWidgets('sign-in and the terms do not wait for the picture', (
-    tester,
-  ) async {
+  testWidgets('sign-in and the terms follow the whole tide', (tester) async {
     for (final signedIn in [false, true]) {
       final auth = _Auth();
       await pumpGate(tester, auth, launching: true);
@@ -331,9 +335,7 @@ void main() {
         await auth.signOut();
       }
       await tester.pump();
-      for (var i = 0; i < 20; i++) {
-        await tester.pump(const Duration(milliseconds: 16));
-      }
+      await playTide(tester);
       expect(find.byType(signedIn ? TermsScreen : AuthScreen), findsOneWidget);
       expect(launchOf(tester).isOver, isTrue);
       await tester.pumpWidget(const SizedBox());
@@ -346,8 +348,7 @@ void main() {
     for (final finishedHere in [true, false]) {
       final auth = _Auth()..profile = {'termsVersion': currentTermsVersion};
       await pumpGate(tester, auth, launching: true);
-      await tester.pump(const Duration(milliseconds: 500));
-      await tester.pump(const Duration(milliseconds: 500));
+      await playTide(tester);
       final launch = launchOf(tester);
       expect(find.byType(ProfileSetupScreen), findsOneWidget);
       expect(launch.isOver, isTrue);

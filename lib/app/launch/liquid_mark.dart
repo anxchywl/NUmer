@@ -3,6 +3,11 @@ import 'dart:typed_data';
 import 'dart:ui';
 
 const markScale = 88.0;
+
+// the dot is inside the letter at the first and free of it at the second
+const markSunk = 0.5;
+const markFree = 0.71;
+
 const _radius = 0.18;
 
 double smooth(double start, double end, double t) {
@@ -35,8 +40,6 @@ class LiquidMark {
   final _outline = Path();
   final _moving = Path();
   final _seen = Uint8List(_side * _side);
-  final _heights = Float64List(_side);
-  final _joins = Float64List(_side);
 
   // only the moving contour uses the coarse lattice, independent of screen density
   static const _side = 67;
@@ -50,33 +53,22 @@ class LiquidMark {
   double _neck = 0;
   bool _hasOutline = false;
 
-  void drawRising(
-    Canvas canvas,
-    Paint paint,
-    double t,
-    double level,
-    double amplitude,
-    double phase,
-  ) {
+  // builds the outline between markSunk and markFree, drawn as often as needed
+  void shape(double t) {
     final grow = smooth(0.16, 0.535, t);
     final lift = smooth(0.35, 0.71, t);
     _inset = 0.055 * (1 - grow);
     _dropY = 0.17 - 0.62 * lift;
     _radiusNow = _radius * grow;
     _neck = 0.25 * (1 - lift) + 0.001;
-    for (var i = 0; i < _side; i++) {
-      final x = (i - _centre) * _step;
-      _heights[i] =
-          (level + amplitude * sin(x * markScale * 0.016 + phase)) / markScale;
-      _joins[i] = 0.19 * smooth(0, 0.22, 0.8 - x.abs()) + 0.001;
-    }
     _moving.reset();
     _seen.fillRange(0, _seen.length, 0);
     for (var row = 1; row < _side - 1; row++) {
       _scan(row);
     }
-    canvas.drawPath(_moving, paint);
   }
+
+  void drawShape(Canvas canvas, Paint paint) => canvas.drawPath(_moving, paint);
 
   // distance bounds the next crossing, so long empty stretches need no samples
   void _scan(int row) {
@@ -100,8 +92,7 @@ class LiquidMark {
     final x = (col - _centre) * _step;
     final y = (row - _centre) * _step;
     final drop = _length(x - 0.4, y - _dropY) - _radiusNow;
-    final letter = _merge(_body(x, y) + _inset, drop, _neck);
-    return _merge(letter, y - _heights[col], _joins[col]);
+    return _merge(_body(x, y) + _inset, drop, _neck);
   }
 
   // walk only crossed edges, keeping the inside vertex on the same side
@@ -148,11 +139,13 @@ class LiquidMark {
     path.close();
   }
 
-  void drawReleased(Canvas canvas, Paint paint, double t, double breath) {
+  void drawReleased(Canvas canvas, Paint paint, double breath) {
     drawBody(canvas, paint);
-    final y = 0.17 - 0.62 * smooth(0.35, 0.71, t);
-    canvas.translate(0.4, y - 6 * breath / markScale);
-    canvas.drawCircle(Offset.zero, _radius, paint);
+    canvas.drawCircle(
+      releasedDot.translate(0, -6 * breath / markScale),
+      _radius,
+      paint,
+    );
   }
 
   static const releasedDot = Offset(0.4, -0.45);

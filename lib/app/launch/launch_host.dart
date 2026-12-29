@@ -4,6 +4,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:numer_app/app/launch/launch_controller.dart';
 import 'package:numer_app/app/launch/launch_painter.dart';
 import 'package:numer_app/app/launch/launch_scope.dart';
+import 'package:numer_app/app/launch/launch_timeline.dart';
 import 'package:numer_app/shared/launch/entrance.dart';
 
 // lays the launch picture over both loaders and the first page after them
@@ -11,16 +12,22 @@ class LaunchHost extends StatefulWidget {
   const LaunchHost({
     super.key,
     required this.splash,
+    this.mark,
     required this.scheme,
     this.accent,
     this.onAccent,
+    this.onReady,
+    this.expectedWait = homeAt,
     required this.child,
   });
 
   final Color splash;
+  final Color? mark;
   final Color? accent;
   final ColorScheme scheme;
   final ValueChanged<Color>? onAccent;
+  final ValueChanged<double>? onReady;
+  final double expectedWait;
   final Widget child;
 
   @override
@@ -50,8 +57,10 @@ class _LaunchHostState extends State<LaunchHost>
       reduceMotion: MediaQuery.maybeDisableAnimationsOf(context) ?? false,
       scheme: widget.scheme,
       onAccent: widget.onAccent,
+      onReady: widget.onReady,
+      expectedWait: widget.expectedWait,
     )..stage.addListener(_handleStage);
-    _begin(widget.splash);
+    _begin(widget.splash, widget.mark);
   }
 
   @override
@@ -61,11 +70,13 @@ class _LaunchHostState extends State<LaunchHost>
     super.dispose();
   }
 
-  void _begin(Color splash) {
+  void _begin(Color splash, [Color? mark]) {
+    final accent = widget.accent ?? widget.scheme.primary;
     _painter = LaunchPainter(
       controller: _controller,
       splash: splash,
-      accent: widget.accent ?? widget.scheme.primary,
+      accent: accent,
+      mark: mark ?? accent,
     );
     _last = Duration.zero;
     if (!_ticker.isActive) _ticker.start();

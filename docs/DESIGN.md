@@ -1030,19 +1030,25 @@ Settings.
 ### 7.3 Launch
 
 One picture (`lib/app/launch/`) lies above every page from the first Flutter frame until Home:
-a tide in the accent rises, a drop lets go of it and the icon's liquid N with its dot stays, then the
-water leaves upwards, carries the letter off in one piece, and Home comes in below it. The letter is
-white, on very pale accents dark, by the same cutoff as the app icon.
+the icon's liquid N stands on the page, a tide in the accent rises through it, lifts it a little and
+dips its dot, then the water leaves upwards, carries the letter off in one piece, and Home comes in
+below it. Under water the letter is white, on very pale accents dark, by the same cutoff as the app
+icon, so its colour changes where the water passes.
 
 | Case | What plays |
 |---|---|
-| Home is ready at once | the tide; Home starts to appear about 0.85 s after the first frame |
-| Home needs longer | the letter breathes in the water until Home is ready, which then appears within 0.8 s |
+| The first page is ready at once, whichever it is: Home, sign-in, terms, profile setup, required update, a load error, a page a notification opened over Home | the whole tide; the page starts to appear about 0.8 s after the first frame |
+| It needs longer | the letter breathes in the water until the page is ready, which then appears within 0.8 s |
 | Loading after a sign-in or a sign-out | only the letter in the accent on `surface`, its dot sinks into it and lets go again (`LoadingScreen`); no words, a screen reader hears them |
 | The account finished its profile setup just now | the same picture slower, 2.4 s until Home appears |
-| Sign-in, terms, profile setup, required update, a load error, a page a notification opened over Home | the picture fades away in 240 ms and takes no touches |
 | Reduce motion | no tide: the splash colour fades to the page in 200 ms; a wait over 1 s shows the plain loading message |
 
+- The tide is never cut short. Its rise takes as long as the first page took in earlier launches
+  (`LaunchMemory`) and a third more, between 0.7 and 2.4 s, and speeds up smoothly when the page
+  is ready sooner. The leaving water takes no touches.
+- The native splash already shows the letter (`LaunchMark`, from Android 12 `splash_icon`), and the
+  first frame repeats it in the same place. It has the default accent there and takes the account's
+  before the water comes.
 - It starts from the native splash colours and has no text. Screen readers hear the loading
   label of the page under it.
 - Pieces of Home come in with `EntranceReveal` (`lib/shared/launch/entrance_reveal.dart`):
