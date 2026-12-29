@@ -68,10 +68,10 @@ class LaunchController extends ChangeNotifier {
   double get drainTime => _reduced ? 0 : _leaving;
   bool get _isReady => _view != LaunchView.loading;
   bool get isOver => stage.value == LaunchStage.over;
-  bool get _isLeaving => stage.value == LaunchStage.leaving;
+  bool get isLeaving => stage.value == LaunchStage.leaving;
 
   void show(LaunchView view) {
-    if (isOver || _isLeaving) return;
+    if (isOver || isLeaving) return;
     _view = view;
     if (_wasReady || !_isReady) return;
     _wasReady = true;
@@ -100,7 +100,7 @@ class LaunchController extends ChangeNotifier {
   void tick(double seconds) {
     if (isOver) return;
     _age += seconds;
-    if (_isLeaving) {
+    if (isLeaving) {
       _leave(seconds);
     } else if (_reduced) {
       _tickReduced();

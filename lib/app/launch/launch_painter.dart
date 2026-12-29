@@ -69,7 +69,8 @@ class LaunchPainter extends CustomPainter {
       }
       canvas.drawRect(_bounds!, _paint..color = _page.at(controller.veil));
     }
-    if (exit == 0 && controller.veil == 0) return;
+    // the first frame of the leaving still shows the full water
+    if (!controller.isLeaving && controller.veil == 0) return;
 
     canvas.save();
     canvas.translate(size.width * 0.5, half);

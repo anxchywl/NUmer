@@ -127,6 +127,22 @@ void main() {
     expect(wait.inMilliseconds, inInclusiveRange(700, 800));
   });
 
+  testWidgets('the water is still full in the first frame of the leaving', (
+    tester,
+  ) async {
+    showHome(child: const EntranceReveal.header(child: Text('home')));
+    final launch = await pump(tester);
+    await until(tester, () => launch.isLeaving);
+    expect(launch.drainTime, 0);
+    expect(launch.veil, 0);
+    final paint = tester.widget<CustomPaint>(_picture);
+    expect(
+      (Canvas canvas) => paint.painter!.paint(canvas, const Size(390, 844)),
+      isNot(paintsNothing),
+    );
+    await until(tester, () => launch.isOver);
+  });
+
   testWidgets('late home takes over mid-breath without resetting the mark', (
     tester,
   ) async {
