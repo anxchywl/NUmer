@@ -2392,6 +2392,67 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mutoBlockedSellers => 'Заблокированные продавцы';
 
   @override
+  String get telegramTitle => 'Telegram';
+
+  @override
+  String get telegramLink => 'Привязать';
+
+  @override
+  String get telegramLinked => 'Привязан';
+
+  @override
+  String get telegramLinkAction => 'Привязать Telegram';
+
+  @override
+  String get telegramBenefit => 'Напоминания и сохранённые события в боте.';
+
+  @override
+  String get telegramUnlink => 'Отвязать';
+
+  @override
+  String get telegramUnlinkTitle => 'Отвязать Telegram?';
+
+  @override
+  String get telegramUnlinkBody =>
+      'События останутся в NUmer, напоминания больше не будут приходить в бот.';
+
+  @override
+  String telegramOfferTitle(String name) {
+    return 'Привязать $name?';
+  }
+
+  @override
+  String get telegramOfferHint => 'Только если вы сами открыли ссылку в боте.';
+
+  @override
+  String get telegramExpired => 'Срок действия ссылки истёк';
+
+  @override
+  String get telegramSignIn => 'Войдите, чтобы привязать Telegram';
+
+  @override
+  String get telegramTaken =>
+      'Этот Telegram привязан к другому аккаунту NUmer.';
+
+  @override
+  String get telegramNumerTaken =>
+      'К этому аккаунту NUmer уже привязан другой Telegram.';
+
+  @override
+  String get telegramAccountDeleted => 'Этот аккаунт удалён.';
+
+  @override
+  String get telegramLoadFailed => 'Не удалось проверить связь с Telegram.';
+
+  @override
+  String get telegramLinkFailed =>
+      'Не удалось привязать Telegram. Попробуйте снова.';
+
+  @override
+  String get telegramUnlinkFailed =>
+      'Не удалось отвязать Telegram. Попробуйте снова.';
+
+  @override
   String get mutoContactsLoadFailed => 'Не удалось загрузить контакты.';
 
   @override

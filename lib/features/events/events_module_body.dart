@@ -10,6 +10,7 @@ import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 
 import 'events_reminders.dart';
+import 'events_session.dart';
 
 class EventsModuleBody extends StatefulWidget {
   const EventsModuleBody({super.key, this.initialEventToken});
@@ -36,12 +37,7 @@ class _EventsModuleBodyState extends State<EventsModuleBody> {
     final baseUrl = context.read<AppConfigService>().moduleBaseUrl('events');
     if (uid == null || baseUrl == null) return;
     _baseUrl = baseUrl;
-    final session = _session;
-    _host = EventsHostSession(
-      idToken: session.idTokenFor(uid),
-      accountId: uid,
-      onSessionExpired: () => session.renewFor(uid),
-    );
+    _host = eventsSession(_session, uid);
   }
 
   @override

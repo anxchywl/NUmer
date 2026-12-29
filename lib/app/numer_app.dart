@@ -16,6 +16,7 @@ import 'package:numer_app/core/app_icon/app_icon.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/data/sync/sync_service.dart';
 import 'package:numer_app/core/links/invite_inbox.dart';
+import 'package:numer_app/core/links/telegram_inbox.dart';
 import 'package:numer_app/core/notifications/notification_taps.dart';
 import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'package:numer_app/core/startup_metrics.dart';
@@ -39,14 +40,15 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
   bool _sawSignedOut = false;
   bool _hasHinted = false;
 
-  // who was signed out while an invite waited, nobody else should find it
-  String? _inviteOwner;
+  final _inboxes = [InviteInbox.instance, TelegramInbox.instance];
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    InviteInbox.instance.addListener(_handleInvite);
+    for (final inbox in _inboxes) {
+      inbox.addListener(_handleLink);
+    }
     _auth = context.read<AuthController>()..addListener(_handleAuthChanged);
     _config = context.read<AppConfigService>()..addListener(_handleConfig);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -66,7 +68,9 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _auth.removeListener(_handleAuthChanged);
     _config.removeListener(_handleConfig);
-    InviteInbox.instance.removeListener(_handleInvite);
+    for (final inbox in _inboxes) {
+      inbox.removeListener(_handleLink);
+    }
     super.dispose();
   }
 
@@ -79,20 +83,24 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
     }
   }
 
-  void _handleInvite() {
+  void _handleLink() {
     _hasHinted = false;
-    _inviteOwner = null;
-    _hintAtInvite();
+    _hintAtLink();
   }
 
-  // the invite waits for an account
-  void _hintAtInvite() {
-    if (_hasHinted || !InviteInbox.instance.hasPending) return;
+  void _hintAtLink() {
+    if (_hasHinted || !_inboxes.any((inbox) => inbox.hasPending)) return;
     if (!_auth.isInitialized || _auth.currentUser != null) return;
     final context = rootNavigatorKey.currentContext;
     if (context == null) return;
     _hasHinted = true;
-    showAppMessage(context, AppLocalizations.of(context)!.inviteSignIn);
+    final words = AppLocalizations.of(context)!;
+    showAppMessage(
+      context,
+      TelegramInbox.instance.hasPending
+          ? words.telegramSignIn
+          : words.inviteSignIn,
+    );
   }
 
   void _handleAuthChanged() {
@@ -100,23 +108,20 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
     final uid = _auth.currentUser?.uid;
     final previous = _uid;
     if (uid == null && _auth.isInitialized) _sawSignedOut = true;
-    if (uid == null) _hintAtInvite();
+    if (uid == null) _hintAtLink();
     if (uid == previous) return;
     // restoring the session at launch is no change, its launch tap must stay
     if (previous != null || _sawSignedOut) NotificationTaps.instance.clear();
     if (previous == null) {
       _refreshConfig();
     } else {
-      if (uid == null) _inviteOwner = previous;
       // a screen opened for one account must not outlive it
       rootNavigatorKey.currentState?.popUntil((route) => route.isFirst);
       // a forced logout skips the sign out flow, its reminders must go too
       unawaited(_clearUpcoming(previous));
     }
-    if (uid != null) {
-      final owner = previous ?? _inviteOwner;
-      if (owner != null && owner != uid) InviteInbox.instance.clear();
-      _inviteOwner = null;
+    for (final inbox in _inboxes) {
+      inbox.accountChanged(previous, uid);
     }
     _uid = uid;
     context.read<CrashReporter>().setUser(uid);

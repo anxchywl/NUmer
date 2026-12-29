@@ -10,6 +10,7 @@ import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/features/events/events.dart';
 import 'package:numer_app/features/gradus/gradus.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/habits/habits.dart';
@@ -72,6 +73,9 @@ class TourProviders extends StatelessWidget {
             if (hasGpa) gpaFlag,
             for (final module in modules) module.flagId,
           }),
+        ),
+        ChangeNotifierProvider<TelegramLinks>(
+          create: (_) => TelegramLinks(prefs),
         ),
         ChangeNotifierProvider<MarketplaceContacts>(
           create: (_) => MarketplaceContacts(prefs),

@@ -4060,6 +4060,114 @@ abstract class AppLocalizations {
   /// **'Blocked sellers'**
   String get mutoBlockedSellers;
 
+  /// No description provided for @telegramTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram'**
+  String get telegramTitle;
+
+  /// No description provided for @telegramLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get telegramLink;
+
+  /// No description provided for @telegramLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked'**
+  String get telegramLinked;
+
+  /// No description provided for @telegramLinkAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Link Telegram'**
+  String get telegramLinkAction;
+
+  /// No description provided for @telegramBenefit.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders and saved events in the bot.'**
+  String get telegramBenefit;
+
+  /// No description provided for @telegramUnlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get telegramUnlink;
+
+  /// No description provided for @telegramUnlinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink Telegram?'**
+  String get telegramUnlinkTitle;
+
+  /// No description provided for @telegramUnlinkBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your events stay in NUmer. Reminders will no longer come to the bot.'**
+  String get telegramUnlinkBody;
+
+  /// No description provided for @telegramOfferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link {name}?'**
+  String telegramOfferTitle(String name);
+
+  /// No description provided for @telegramOfferHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only if you opened this yourself in the bot.'**
+  String get telegramOfferHint;
+
+  /// No description provided for @telegramExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This link has expired'**
+  String get telegramExpired;
+
+  /// No description provided for @telegramSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to link Telegram'**
+  String get telegramSignIn;
+
+  /// No description provided for @telegramTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This Telegram is linked to another NUmer account.'**
+  String get telegramTaken;
+
+  /// No description provided for @telegramNumerTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Another Telegram is linked to this NUmer account.'**
+  String get telegramNumerTaken;
+
+  /// No description provided for @telegramAccountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has been deleted.'**
+  String get telegramAccountDeleted;
+
+  /// No description provided for @telegramLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check the Telegram link.'**
+  String get telegramLoadFailed;
+
+  /// No description provided for @telegramLinkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not link Telegram. Try again.'**
+  String get telegramLinkFailed;
+
+  /// No description provided for @telegramUnlinkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not unlink Telegram. Try again.'**
+  String get telegramUnlinkFailed;
+
   /// No description provided for @mutoContactsLoadFailed.
   ///
   /// In en, this message translates to:

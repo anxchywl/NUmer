@@ -13,6 +13,7 @@ import 'package:numer_app/app/shell/shell_tour.dart';
 import 'package:numer_app/app/shell/tab_page.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/links/invite_inbox.dart';
+import 'package:numer_app/core/links/telegram_inbox.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
 import 'package:numer_app/core/navigation/tab_order.dart';
 import 'package:numer_app/core/notifications/notification_payload.dart';
@@ -20,6 +21,7 @@ import 'package:numer_app/core/notifications/notification_taps.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
+import 'package:numer_app/features/events/events.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/features/sessions/sessions.dart';
@@ -101,6 +103,7 @@ class _RawSafeArea extends StatelessWidget {
 class _ShellState extends State<AppShell>
     with ShellHooks, ShellTour, SingleTickerProviderStateMixin {
   int _index = 0;
+  bool _isLinkOpen = false;
   late final PageController _pageController;
   late final AnimationController _arrival;
   final _homeMenu = HomeMenuLink();
@@ -122,7 +125,8 @@ class _ShellState extends State<AppShell>
       value: 1,
     );
     NotificationTaps.instance.addListener(_openTappedNotification);
-    InviteInbox.instance.addListener(_openInvite);
+    InviteInbox.instance.addListener(_openLink);
+    TelegramInbox.instance.addListener(_openLink);
     // a tap that launched the app is waiting before the tabs exist
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _openTappedNotification();
@@ -132,7 +136,8 @@ class _ShellState extends State<AppShell>
   @override
   void dispose() {
     NotificationTaps.instance.removeListener(_openTappedNotification);
-    InviteInbox.instance.removeListener(_openInvite);
+    InviteInbox.instance.removeListener(_openLink);
+    TelegramInbox.instance.removeListener(_openLink);
     _pageController.dispose();
     _arrival.dispose();
     _homeMenu.dispose();
@@ -193,15 +198,32 @@ class _ShellState extends State<AppShell>
   @override
   void onPromptClosed() {
     _openTappedNotification();
-    unawaited(_openInvite());
+    unawaited(_openLink());
   }
 
-  // waits for the tour and the prompts, an open invite takes the next one itself
-  Future<void> _openInvite() async {
-    if (!mounted || !isSettled || isPromptOpen || isInviteOpen) return;
+  // links wait for the tour, prompts and each other
+  Future<void> _openLink() async {
+    if (!mounted || !isSettled || isPromptOpen || _isLinkOpen) return;
+    final uid = context.read<AuthController>().currentUser?.uid;
+    if (uid == null) return;
+    final code = TelegramInbox.instance.take();
+    if (code != null) {
+      final visible = visibleModules(
+        ModuleSection.campus,
+        context.read<AppConfigService>(),
+        uid,
+        registry: widget.registry,
+      );
+      if (visible.any((module) => module.id == eventsModule.id)) {
+        _isLinkOpen = true;
+        await showTelegramOffer(context, uid, code);
+        _isLinkOpen = false;
+        return _openLink();
+      }
+    }
     final token = InviteInbox.instance.take();
     if (token == null) return;
-    isInviteOpen = true;
+    _isLinkOpen = true;
     final outcome = await showJoinInviteSheet(
       context,
       token,
@@ -211,8 +233,8 @@ class _ShellState extends State<AppShell>
     );
     if (!mounted) return;
     if (outcome != null) showInvitedGroup(context, _selectDestination);
-    isInviteOpen = false;
-    unawaited(_openInvite());
+    _isLinkOpen = false;
+    unawaited(_openLink());
   }
 
   @override

@@ -455,6 +455,14 @@ has one working link at a time, kept in `groupInvites`, which only the server re
   in `hosting/public/.well-known/`. Where it does not, the page offers `numer://g/<token>` and the
   store. The page names no group and loads nothing from other hosts.
 
+### Telegram links
+
+The page opened by the bot hands off `numer://t/<code>` to NUmer. The code matches
+`[A-Za-z0-9_-]{22}`. iOS registers the `numer` scheme and Android accepts the `t` host
+alongside `g` for invites. The shell discards the offer unless Events is visible with a base
+URL. The Events client reads the offer first and accepts it only on confirmation. An expired
+offer starts a fresh link on request. Codes never go into preferences.
+
 ### Cloud Functions (`functions/src/`)
 
 `functions/src/index.ts` only re-exports, one folder per area, and

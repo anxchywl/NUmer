@@ -105,6 +105,8 @@ void main() {
     await prefs.setString('muto_v1_${uid}_draft', '{}');
     await prefs.setString('muto_v1_${uid}_search_history', '[]');
     await prefs.setStringList('muto_v1_${uid}_contacts', ['telegram']);
+    await prefs.setStringList('events_telegram_v1_$uid', ['@student']);
+    await prefs.setStringList('events_telegram_v1_someone', ['@someone']);
     await prefs.setBool('muto_rules_accepted_v1_$uid', true);
     await prefs.setBool('notifications_campus_v1_$uid', false);
     await prefs.setBool('clavis_opening_v1_$uid', true);
@@ -118,6 +120,7 @@ void main() {
     expect(prefs.getKeys(), {
       'user_someone_lastTab',
       'muto_v1_someone_draft',
+      'events_telegram_v1_someone',
       'notifications_campus_v1_someone',
     });
   });

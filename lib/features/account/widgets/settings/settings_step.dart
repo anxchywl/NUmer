@@ -7,6 +7,7 @@ enum SettingsStep {
   look,
   tabs,
   marketplace,
+  telegram,
   language,
   week,
   progress,

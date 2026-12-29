@@ -6,6 +6,7 @@ import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/data/sync/sync_service.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/auth/auth.dart';
+import 'package:numer_app/features/events/events.dart';
 import 'package:numer_app/features/history/history.dart';
 import 'package:numer_app/features/muto/muto.dart';
 
@@ -102,6 +103,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
       uid: widget.uid,
       onSaved: () => Navigator.of(context).pop(),
     ),
+    SettingsStep.telegram => TelegramStep(uid: widget.uid),
     SettingsStep.language => const LanguageStep(),
     SettingsStep.week => const WeekStartStep(),
     SettingsStep.progress => const ProgressStep(),

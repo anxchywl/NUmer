@@ -15,6 +15,7 @@ import 'package:numer_app/core/upcoming/upcoming_store.dart';
 import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/courses/courses.dart';
+import 'package:numer_app/features/events/events.dart';
 import 'package:numer_app/features/muto/muto.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -245,6 +246,7 @@ Future<SettingsState> pumpSettings(
   SettingsSync? sync,
   bool settles = true,
   Uri? marketplace,
+  Uri? events,
   ModuleSession? session,
   NotificationPermission? permission,
   Map<String, Object> stored = const {},
@@ -261,14 +263,15 @@ Future<SettingsState> pumpSettings(
     AppConfig(
       minSupportedBuild: 0,
       modules: {
-        if (marketplace != null)
-          'muto': ModuleFlag(
-            enabled: true,
-            rollout: 100,
-            allow: const [],
-            minBuild: 0,
-            baseUrl: marketplace,
-          ),
+        for (final (id, url) in [('muto', marketplace), ('events', events)])
+          if (url != null)
+            id: ModuleFlag(
+              enabled: true,
+              rollout: 100,
+              allow: const [],
+              minBuild: 0,
+              baseUrl: url,
+            ),
       },
     ).toJson(),
   );
@@ -299,6 +302,9 @@ Future<SettingsState> pumpSettings(
                 currentUid: () => 'u1',
                 signOut: () async {},
               ),
+        ),
+        ChangeNotifierProvider<TelegramLinks>(
+          create: (_) => TelegramLinks(prefs),
         ),
         ChangeNotifierProvider<MarketplaceContacts>(
           create: (_) => MarketplaceContacts(prefs),
