@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:numer_app/app/app_state.dart';
+import 'package:numer_app/core/app_icon/app_icon.dart';
 import 'package:numer_app/core/config/app_config_service.dart';
 import 'package:numer_app/core/data/sync/sync_service.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
+import 'package:numer_app/core/navigation/tab_order.dart';
 import 'package:numer_app/core/notifications/campus_reminder_setting.dart';
 import 'package:numer_app/core/upcoming/upcoming_item.dart';
 import 'package:numer_app/core/upcoming/upcoming_store.dart';
@@ -18,6 +20,7 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../tour_stop.dart';
 import 'sample_groups.dart';
 import 'sample_state.dart';
 
@@ -40,7 +43,7 @@ class TourProviders extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final words = AppLocalizations.of(context)!;
-    final prefs = _EmptyPreferences();
+    final prefs = TourPreferences();
     return MultiProvider(
       providers: [
         ChangeNotifierProvider<AppState>.value(value: state),
@@ -82,14 +85,28 @@ class TourProviders extends StatelessWidget {
         ChangeNotifierProvider<AvatarMotion>(
           create: (_) => AvatarMotion(prefs),
         ),
+        ChangeNotifierProvider<AppIcon>(create: (_) => AppIcon(prefs)),
+        ChangeNotifierProvider<TabOrder>(create: (_) => TabOrder(prefs)),
+        Provider<TabCatalog>.value(
+          value: TabCatalog((context) => tourTabs(context, modules.isNotEmpty)),
+        ),
       ],
-      child: NumerLocalSheets(child: child),
+      child: Consumer<AppState>(
+        builder: (context, state, child) => Theme(
+          data: NumerTheme.build(
+            seed: state.accentColor,
+            brightness: Theme.of(context).brightness,
+          ).copyWith(platform: Theme.of(context).platform),
+          child: child!,
+        ),
+        child: NumerLocalSheets(child: child),
+      ),
     );
   }
 }
 
 // an unbacked adapter for read-only defaults in settings and the home grid
-class _EmptyPreferences implements SharedPreferences {
+class TourPreferences implements SharedPreferences {
   @override
   bool? getBool(String key) => null;
   @override

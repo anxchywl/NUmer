@@ -5404,6 +5404,18 @@ abstract class AppLocalizations {
   /// **'Warm light, works well'**
   String get tourLampNote;
 
+  /// No description provided for @tourRoomsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s free now and later'**
+  String get tourRoomsBody;
+
+  /// No description provided for @tourSettingsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your own colour'**
+  String get tourSettingsBody;
+
   /// No description provided for @tourAgain.
   ///
   /// In en, this message translates to:

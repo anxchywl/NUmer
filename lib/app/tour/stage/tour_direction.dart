@@ -92,6 +92,15 @@ TourCue tourCue(TourStageState stage, TourStop stop, int beat) {
         widget is NumerSheetBarAction && widget.tooltip == value ||
         widget is Tooltip && widget.message == value,
   );
+  BuildContext? swatch(Color color) => find(
+    (widget) =>
+        widget is Container &&
+        switch (widget.decoration) {
+          BoxDecoration(shape: BoxShape.circle, color: final shown) =>
+            shown?.toARGB32() == color.toARGB32(),
+          _ => false,
+        },
+  );
   return switch (stop) {
     TourStop.rings => TourCue(
       stage.mark(switch (beat) {
@@ -170,6 +179,22 @@ TourCue tourCue(TourStageState stage, TourStop stop, int beat) {
       press: beat < 2,
       radius: 16,
     ),
+    TourStop.rooms => TourCue(
+      beat == 0 ? tip(words.roomsShowDay) : stage.mark('rooms-day'),
+      press: beat == 0,
+    ),
+    TourStop.settings => TourCue(
+      switch (beat) {
+        0 => row(text(words.appearance)),
+        1 => swatch(const Color(0xFF10B981)),
+        2 => swatch(const Color(0xFFFF7F50)),
+        3 => swatch(stage.widget.state.original),
+        _ => find((widget) => widget is NumerSheetFrame),
+      },
+      press: beat < 4,
+      covers: beat == 0,
+      isSheet: beat == 4,
+    ),
     TourStop.schedule => TourCue(switch (beat) {
       0 => tip(words.buildTitle),
       1 => key((tourMath, 'R', 0)),
@@ -195,5 +220,6 @@ int tourBeats(TourStop stop) => switch (stop) {
   TourStop.rings => 4,
   TourStop.clavis => 3,
   TourStop.schedule => 7,
+  TourStop.settings => 5,
   _ => 2,
 };

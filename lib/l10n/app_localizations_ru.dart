@@ -3203,6 +3203,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tourLampNote => 'Тёплый свет, работает хорошо';
 
   @override
+  String get tourRoomsBody => 'Где свободно сейчас и позже';
+
+  @override
+  String get tourSettingsBody => 'Выберите свой цвет';
+
+  @override
   String get tourAgain => 'Знакомство с приложением';
 
   @override

@@ -3,10 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:numer_app/app/modules/module_registry.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
+import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/campus/campus.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/home/home.dart';
+import 'package:numer_app/features/rooms/rooms.dart';
 import 'package:numer_app/features/schedule/schedule.dart';
 import 'package:numer_app/features/study/study.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
@@ -82,6 +84,7 @@ class TourStageState extends State<TourStage> {
       await route.completed;
     }
     if (!mounted) return;
+    widget.state.restoreAccent();
     _tab.value = tab;
     await WidgetsBinding.instance.endOfFrame;
   }
@@ -89,14 +92,23 @@ class TourStageState extends State<TourStage> {
   Future<void> showDoor(TourStop stop) async {
     if (!mounted) return;
     final words = AppLocalizations.of(context)!;
-    final clock = stop == TourStop.schedule
-        ? await TourTimetable.clock(_now)
-        : _now;
+    final clock = switch (stop) {
+      TourStop.schedule => await TourTimetable.clock(_now),
+      TourStop.rooms => await TourRooms.clock(_now),
+      _ => _now,
+    };
     if (!mounted) return;
     final page = switch (stop) {
       TourStop.events => sampleEvents(words, _now),
       TourStop.muto => sampleMarket(words, _now),
       TourStop.clavis => samplePiano(words.tourStudent, _now),
+      TourStop.rooms => RoomsScreen(
+        source: TourRooms(clock),
+        prefs: () async => TourPreferences(),
+        now: () => clock,
+        open: (_) async => false,
+      ),
+      TourStop.settings => const SettingsScreen(),
       TourStop.schedule => ScheduleScreen(
         source: TourTimetable(clock),
         openPlans: TourClassPlans.new,

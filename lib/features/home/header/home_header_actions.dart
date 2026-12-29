@@ -29,7 +29,10 @@ class HomeHeaderActions extends StatelessWidget {
       return Stack(
         alignment: Alignment.centerRight,
         children: [
-          _layer(!isEditing, const ShellAvatarButton()),
+          _layer(
+            !isEditing,
+            const TourMark('home-avatar', child: ShellAvatarButton()),
+          ),
           _layer(isEditing, _editing(context)),
         ],
       );

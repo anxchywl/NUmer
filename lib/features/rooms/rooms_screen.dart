@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:numer_app/core/campus/campus_time.dart';
 import 'package:numer_app/core/links/open_outside.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/tour_mark.dart';
 
 import 'block_line.dart';
 import 'room_parts.dart';
@@ -28,11 +29,13 @@ class RoomsScreen extends StatefulWidget {
     this.source = const FirestoreRoomSchedule(),
     this.now = DateTime.now,
     this.open = openOutside,
+    this.prefs = SharedPreferences.getInstance,
   });
 
   final RoomScheduleSource source;
   final DateTime Function() now;
   final LinkOpener open;
+  final Future<SharedPreferences> Function() prefs;
 
   @override
   State<RoomsScreen> createState() => _RoomsScreenState();
@@ -69,7 +72,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await widget.prefs();
     final saved = await widget.source.saved();
     if (!mounted) return;
     setState(() {
@@ -91,7 +94,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
 
   Future<void> _choose(String block) async {
     setState(() => _block = block);
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await widget.prefs();
     await prefs.setString(_blockKey, block);
   }
 
@@ -228,11 +231,14 @@ class _RoomsScreenState extends State<RoomsScreen> {
           onOpen: (room) => _open(room, day),
         ),
       ] else ...[
-        RoomsDayGrid(
-          rooms: tracked,
-          day: day,
-          minute: day == _now.day ? _now.minute : null,
-          onOpen: (room) => _open(room, day),
+        TourMark(
+          'rooms-day',
+          child: RoomsDayGrid(
+            rooms: tracked,
+            day: day,
+            minute: day == _now.day ? _now.minute : null,
+            onOpen: (room) => _open(room, day),
+          ),
         ),
         RoomNote(l10n.roomsLegend),
       ],

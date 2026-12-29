@@ -11,11 +11,17 @@ enum TourStop {
   events,
   muto,
   clavis,
-  schedule;
+  rooms,
+  schedule,
+  settings;
 
-  bool get isModule => index >= events.index;
+  bool get isModule => index >= events.index && this != settings;
+  bool get isPushed => index >= events.index;
+
+  // what is pressed to open it
+  String get door => this == settings ? 'home-avatar' : 'campus-$name';
   String get tab => switch (this) {
-    rings => 'home',
+    rings || settings => 'home',
     _ => isModule ? 'campus' : name,
   };
 
@@ -46,7 +52,9 @@ enum TourStop {
       beat == 0 ? l10n.tourMarketBody : l10n.tourMarketContact,
     ),
     clavis => (l10n.moduleClavisTitle, l10n.tourPianoBody),
+    rooms => (l10n.moduleRoomsTitle, l10n.tourRoomsBody),
     schedule => (l10n.moduleScheduleTitle, l10n.tourScheduleBody),
+    settings => (l10n.settingsTitle, l10n.tourSettingsBody),
   };
 }
 

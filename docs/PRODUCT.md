@@ -58,10 +58,10 @@ the server deploys that go with it ([status](numer2/STATUS.md),
 - The layout is kept per account on this device and does not sync.
 - Pulling down syncs.
 - After the launch picture on a new account, a guided tour opens Home, Habits, Study,
-  Groups and, as far as the account has them, Events, Marketplace, Piano room and Schedule.
-  The screens use sample data with the courses of a first year. The tour holds a widget and moves it on Home, fills a habit ring,
+  Groups and, as far as the account has them, Events, Marketplace, Piano room,
+  Classrooms and Schedule, and at the end the settings. The screens use sample data with the courses of a first year. The tour holds a widget and moves it on Home, fills a habit ring,
   opens a member of the group with their time per course, opens a listing on the ways to write
-  to its seller, books a piano hour and shows how to change sections and choose another week in
+  to its seller, books a piano hour, turns Classrooms to the whole day, tries two accents in the settings and shows how to change sections and choose another week in
   the schedule builder. "App tour" in Settings plays it again.
 - Arrows and swipes go back and forward. Tapping the highlighted area advances the example.
   Finish returns to Home from any stop. The app remembers a finished tour on this device

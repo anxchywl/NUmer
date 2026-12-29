@@ -10,12 +10,17 @@ import 'package:numer_app/app/modules/module_registry.dart';
 import 'package:numer_app/app/tour/tour_guide.dart';
 import 'package:numer_app/app/tour/tour_layer.dart';
 import 'package:numer_app/app/tour/tour_stop.dart';
+import 'package:numer_app/app/app_state.dart';
 import 'package:numer_app/core/modules/module_descriptor.dart';
+import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/features/muto/muto.dart';
+import 'package:numer_app/features/rooms/rooms.dart';
+import 'package:numer_app/features/rooms/rooms_day_grid.dart';
 import 'package:numer_app/features/schedule/schedule.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:numer_app/features/study/study.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
@@ -35,7 +40,9 @@ const _screens = [
   EventsFeature,
   MutoFeature,
   PianoRoomFeature,
+  RoomsScreen,
   ScheduleScreen,
+  SettingsScreen,
 ];
 
 Future<void> _frames(WidgetTester tester, [int count = 10]) async {
@@ -65,6 +72,7 @@ Future<void> _mount(
     await Future.wait([
       rootBundle.loadString('assets/schedule/classes.json'),
       rootBundle.loadString('assets/schedule/requirements.json'),
+      rootBundle.loadString('assets/rooms/schedule.json'),
     ]);
   });
   const accent = Color(0xFF725084);
@@ -125,6 +133,16 @@ Future<void> _ended(WidgetTester tester, bool Function() isOver) async {
 }
 
 void main() {
+  setUp(
+    () => PackageInfo.setMockInitialValues(
+      appName: 'NUmer',
+      packageName: 'numer',
+      version: '2.0.0',
+      buildNumber: '1',
+      buildSignature: '',
+    ),
+  );
+
   tearDown(() {
     TestWidgetsFlutterBinding.instance.platformDispatcher.clearAllTestValues();
   });
@@ -214,7 +232,7 @@ void main() {
       );
       expect(
         tester.widget<TourGuide>(find.byType(TourGuide).hitTestable()).count,
-        4,
+        5,
       );
       await _ended(tester, () => finished > 0);
       expect(finished, 1);
@@ -360,6 +378,38 @@ void main() {
       greaterThan(780),
       reason: 'the page keeps its real lower end',
     );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the settings try two colours and return to the first', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    await _mount(tester, campus: false);
+    for (var i = 0; i < 4; i++) {
+      await _go(tester, _next, i + 1);
+    }
+    final state = tester.element(find.byType(SettingsScreen)).read<AppState>();
+    final first = state.accentColor;
+    final tried = <Color>[];
+    void note() => tried.add(state.accentColor);
+    state.addListener(note);
+    for (var i = 0; i < 200 && !tried.contains(first); i++) {
+      await _frames(tester, 1);
+    }
+    expect(tried, [const Color(0xFF10B981), const Color(0xFFFF7F50), first]);
+    state.removeListener(note);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the classrooms turn to the whole day', (tester) async {
+    addTearDown(tester.view.reset);
+    await _mount(tester, modules: [roomsModule]);
+    for (var i = 0; i < 4; i++) {
+      await _go(tester, _next, i + 1);
+    }
+    expect(find.byType(RoomsDayGrid), findsNothing);
+    await _until(tester, find.byType(RoomsDayGrid));
     await tester.pumpWidget(const SizedBox());
   });
 

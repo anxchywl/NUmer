@@ -3153,6 +3153,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourLampNote => 'Warm light, works well';
 
   @override
+  String get tourRoomsBody => 'What’s free now and later';
+
+  @override
+  String get tourSettingsBody => 'Pick your own colour';
+
+  @override
   String get tourAgain => 'App tour';
 
   @override

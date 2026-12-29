@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:numer_app/core/campus/campus_time.dart';
+import 'package:numer_app/features/rooms/rooms.dart';
 import 'package:numer_app/features/schedule/schedule.dart';
 
 import 'sample_state.dart';
@@ -128,4 +129,26 @@ class TourClassPlans extends ChangeNotifier implements ClassPlanStore {
 
   @override
   Future<void> remove(String termId, String id) async {}
+}
+
+class TourRooms implements RoomScheduleSource {
+  const TourRooms(this.now);
+  final DateTime now;
+
+  // a morning with classes, whatever day it is
+  static Future<DateTime> clock(DateTime now) async {
+    final today = campusTime(now).day;
+    final schedule = await TourRooms(now).saved();
+    final day = schedule.nextClassDay(today) ?? today;
+    return DateTime.utc(day.year, day.month, day.day, 5);
+  }
+
+  @override
+  Future<RoomSchedule> saved() async => RoomSchedule.parse(
+    await rootBundle.loadString('assets/rooms/schedule.json'),
+    checkedAt: now,
+  );
+
+  @override
+  Future<RoomSchedule?> latest() async => null;
 }

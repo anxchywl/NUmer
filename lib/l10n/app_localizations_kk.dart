@@ -3098,6 +3098,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get tourLampNote => 'Жылы жарық, жақсы жұмыс істейді';
 
   @override
+  String get tourRoomsBody => 'Қазір және кейін қайсысы бос';
+
+  @override
+  String get tourSettingsBody => 'Өз түсіңізді таңдаңыз';
+
+  @override
   String get tourAgain => 'Қолданбамен танысу';
 
   @override

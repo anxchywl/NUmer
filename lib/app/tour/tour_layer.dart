@@ -151,18 +151,15 @@ class _TourLayerState extends State<TourLayer>
     _automatic?.cancel();
     _busy = true;
     setState(() => _isSpeaking = false);
-    final leaves = old.tab != next.tab || next.isModule;
+    final leaves = old.tab != next.tab || next.isPushed;
     if (leaves) _focus.release();
     // a new screen holds up a frame, so it comes once nothing moves
     await _wait(360);
     if (!_current(version)) return;
     if (leaves) await stage.showBase(next.tab);
     if (!_current(version)) return;
-    if (next.isModule) {
-      final anchor = await stage.reveal(
-        stage.mark('campus-${next.name}'),
-        scroll: true,
-      );
+    if (next.isPushed) {
+      final anchor = await stage.reveal(stage.mark(next.door), scroll: true);
       if (!_current(version)) return;
       if (anchor != null) _focus.open(anchor, 25);
       await _wait(360);
@@ -178,7 +175,7 @@ class _TourLayerState extends State<TourLayer>
       _index = index;
       _beat = _spoken = 0;
     });
-    await _wait(next.isModule ? 420 : 120);
+    await _wait(next.isPushed ? 420 : 120);
     if (!_current(version)) return;
     await _frame(version);
     _ready();
@@ -287,6 +284,7 @@ class _TourLayerState extends State<TourLayer>
   Future<void> _finish({bool short = true}) async {
     if (_closing) return;
     _closing = true;
+    _state.restoreAccent();
     _automatic?.cancel();
     setState(() => _guide = false);
     final was = _focus.target;
@@ -364,7 +362,7 @@ class _TourLayerState extends State<TourLayer>
               ),
             LayoutId(
               id: TourLayoutPart.liquid,
-              child: TourVeil(_liquid, _logo),
+              child: TourVeil(_liquid, _logo, _state),
             ),
             LayoutId(
               id: TourLayoutPart.guide,

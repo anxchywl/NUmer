@@ -1,19 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:numer_ui/numer_ui.dart';
 
 import '../../launch/liquid_mark.dart';
+import '../stage/sample_state.dart';
 import 'tour_liquid.dart';
 
 // moves on a layer of its own, so the words and the screen are not painted again
 class TourVeil extends StatelessWidget {
-  const TourVeil(this.liquid, this.logo, {super.key});
+  const TourVeil(this.liquid, this.logo, this.state, {super.key});
 
   final TourLiquid liquid;
   final LiquidMark logo;
+  final TourState state;
 
+  // the drop takes the colour that is tried in the settings
   @override
   Widget build(BuildContext context) => RepaintBoundary(
-    child: CustomPaint(
-      painter: TourPainter(liquid, Theme.of(context).colorScheme, logo),
+    child: ListenableBuilder(
+      listenable: state,
+      builder: (context, _) => CustomPaint(
+        painter: TourPainter(
+          liquid,
+          NumerTheme.build(
+            seed: state.accentColor,
+            brightness: Theme.of(context).brightness,
+          ).colorScheme,
+          logo,
+        ),
+      ),
     ),
   );
 }

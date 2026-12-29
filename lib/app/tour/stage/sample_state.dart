@@ -26,10 +26,28 @@ mixin _SampleOnly {
 }
 
 class TourState extends ChangeNotifier with _SampleOnly implements AppState {
-  TourState(this.accentColor);
+  TourState(this.original) : accentColor = original;
+
+  final Color original;
 
   @override
-  final Color accentColor;
+  Color accentColor;
+
+  @override
+  Future<void> setAccentColor(Color color) async {
+    if (accentColor == color) return;
+    accentColor = color;
+    notifyListeners();
+  }
+
+  void restoreAccent() => unawaited(setAccentColor(original));
+
+  @override
+  List<({String name, int colorValue})> get userColorPresets => [
+    // the first one of the picker is there already
+    if (original != const Color(0xFF448AFF))
+      (name: profileName ?? '', colorValue: original.toARGB32()),
+  ];
 
   void localize(AppLocalizations words) => profileName = words.tourStudent;
 
