@@ -197,8 +197,8 @@ packages:
     dependency: "direct main"
     description:
       path: flutter_events
-      ref: "feature-v0.4.1"
-      resolved-ref: f186db29daeb91fbf95e25f3ff251259a5e4b2d1
+      ref: "feature-v0.4.2"
+      resolved-ref: "0a02e7dbf7713c4318c45516a429febcb2755396"
       url: "https://github.com/anxchywl/EventsBot.git"
     source: git
     version: "1.0.0+5"
@@ -723,8 +723,8 @@ packages:
     dependency: "direct main"
     description:
       path: muto_feature
-      ref: "feature-v0.4.1"
-      resolved-ref: "5483a6ba0c6987912cd0123a6a046259f9971682"
+      ref: "feature-v0.4.2"
+      resolved-ref: eb0f5874d1974f287acf4fbf2edd3e708911f9c5
       url: "https://github.com/anxchywl/Muto.git"
     source: git
     version: "0.1.0"
@@ -732,8 +732,8 @@ packages:
     dependency: transitive
     description:
       path: muto_ui
-      ref: "5483a6ba0c6987912cd0123a6a046259f9971682"
-      resolved-ref: "5483a6ba0c6987912cd0123a6a046259f9971682"
+      ref: eb0f5874d1974f287acf4fbf2edd3e708911f9c5
+      resolved-ref: eb0f5874d1974f287acf4fbf2edd3e708911f9c5
       url: "https://github.com/anxchywl/Muto.git"
     source: git
     version: "0.1.0"
@@ -860,8 +860,8 @@ packages:
     dependency: "direct main"
     description:
       path: piano_room_feature
-      ref: "feature-v0.4.0"
-      resolved-ref: "45428240afc0d7189a3725a30cf1fd197bd57599"
+      ref: "feature-v0.4.1"
+      resolved-ref: e91c0a086536ff09faaf80170a50cc0e25ab6262
       url: "https://github.com/anxchywl/Clavis.git"
     source: git
     version: "0.1.0"
