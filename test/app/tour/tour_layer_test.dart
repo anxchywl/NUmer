@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:numer_app/app/tour/liquid/tour_painter.dart';
 import 'package:numer_app/app/tour/stage/sample_state.dart';
 import 'package:provider/provider.dart';
 import 'package:numer_app/app/modules/module_registry.dart';
@@ -399,5 +400,18 @@ void main() {
     expect(writes, isEmpty);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a whole sheet stands without a frame', (tester) async {
+    await _mount(tester);
+    for (var step = 1; step <= 3; step++) {
+      await _go(tester, _next, step);
+    }
+    await _until(tester, find.byType(UserSubjectsBottomSheet));
+    final veil = tester.widget<TourVeil>(find.byType(TourVeil)).liquid;
+    for (var i = 0; i < 40 && veil.dim > 0.02; i++) {
+      await _frames(tester, 1);
+    }
+    expect(veil.dim, lessThanOrEqualTo(0.02));
   });
 }

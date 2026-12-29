@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../stage/tour_direction.dart';
 import 'tour_liquid.dart';
 
 // holds the frame on what the tour shows, so it never lags behind the screen
@@ -14,6 +15,10 @@ class TourFocus {
   double _radius = 0;
   Rect? target;
   bool _points = false;
+
+  void show(TourCue cue, Rect rect, {required bool points}) => cue.isSheet
+      ? _uncover(rect)
+      : open(rect, cue.radius, shown: cue.target, points: points);
 
   void open(
     Rect rect,
@@ -37,6 +42,13 @@ class TourFocus {
     if (target case final rect?) _liquid.drop(rect.center);
     _shown = null;
     target = null;
+  }
+
+  // a whole sheet shows itself, a frame would stick out above it
+  void _uncover(Rect rect) {
+    _shown = null;
+    target = rect;
+    _liquid.clear(rect.center);
   }
 
   void rest() => _shown = null;

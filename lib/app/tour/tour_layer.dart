@@ -197,8 +197,7 @@ class _TourLayerState extends State<TourLayer>
     final area = stage.viewport;
     final said = _say(target);
     if (target != null) {
-      final points = cue.press && !_reduced;
-      _focus.open(target, cue.radius, shown: cue.target, points: points);
+      _focus.show(cue, target, points: cue.press && !_reduced);
     } else if (area != null && _beat == 0) {
       _focus.open(area.deflate(12), cue.radius);
     }

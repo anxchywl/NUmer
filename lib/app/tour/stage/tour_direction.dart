@@ -14,6 +14,7 @@ class TourCue {
     this.press = false,
     this.scroll = false,
     this.covers = false,
+    this.isSheet = false,
     this.radius = 22,
     this.carryTo,
   });
@@ -24,6 +25,9 @@ class TourCue {
 
   // the press opens a sheet over what is shown
   final bool covers;
+
+  // the target is that whole sheet
+  final bool isSheet;
   final double radius;
 
   // the press holds on and takes the target there
@@ -114,6 +118,7 @@ TourCue tourCue(TourStageState stage, TourStop stop, int beat) {
           : find((widget) => widget is UserSubjectsBottomSheet),
       press: beat == 0,
       covers: beat == 0,
+      isSheet: beat == 1,
     ),
     TourStop.events => TourCue(
       beat == 0
@@ -121,6 +126,7 @@ TourCue tourCue(TourStageState stage, TourStop stop, int beat) {
           : find((widget) => widget is NumerSheetFrame),
       press: beat == 0,
       covers: beat == 0,
+      isSheet: beat == 1,
     ),
     // the ways to write are only shown, a press would open another app
     TourStop.muto => TourCue(
