@@ -36,6 +36,5 @@ color_literal	lib/features/courses/course_format.dart	13
 print	lib/features/groups/data/group_service.dart	10
 text_literal	lib/features/habits/models/habit_category.dart	1
 weight	lib/features/history/widgets/add_time_sheet.dart	1
-spinner	lib/shared/widgets/loading_screen.dart	1
 shadow	lib/shared/widgets/tip_icon.dart	1
 color_literal	lib/shared/widgets/tip_icon.dart	1

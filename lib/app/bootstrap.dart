@@ -49,7 +49,7 @@ import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/habits/habits.dart';
 import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/features/muto/muto.dart';
-import 'package:numer_app/shared/widgets/loading_screen.dart';
+import 'package:numer_app/app/launch/loading_screen.dart';
 
 // the native splash screens use the same two colours
 const _splashLight = Color(0xFFFFFFFF);

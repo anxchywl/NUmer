@@ -8,13 +8,18 @@ import 'package:numer_app/app/launch/launch_painter.dart';
 import 'package:numer_app/app/launch/launch_scope.dart';
 import 'package:numer_app/shared/launch/entrance.dart';
 import 'package:numer_app/shared/launch/entrance_reveal.dart';
-import 'package:numer_app/shared/widgets/loading_screen.dart';
+import 'package:numer_app/app/launch/loading_screen.dart';
 
 const _frame = Duration(milliseconds: 16);
 const _label = 'Loading your profile';
 
 final _picture = find.byWidgetPredicate(
   (widget) => widget is CustomPaint && widget.painter is LaunchPainter,
+);
+
+final _letter = find.descendant(
+  of: find.byType(LoadingScreen),
+  matching: find.byType(Center),
 );
 
 ThemeData _theme(Brightness brightness) =>
@@ -213,14 +218,14 @@ void main() {
     expect(fade, lessThan(const Duration(milliseconds: 300)));
   });
 
-  testWidgets('reduce motion shows the message when the wait is long', (
+  testWidgets('reduce motion shows the letter when the wait is long', (
     tester,
   ) async {
     final launch = await pump(tester, reduceMotion: true);
-    expect(find.text(_label), findsNothing);
+    expect(_letter, findsNothing);
     await until(tester, () => launch.isOver);
     await tester.pump();
-    expect(find.text(_label), findsOneWidget);
+    expect(_letter, findsOneWidget);
   });
 
   testWidgets('a screen reader finds one loading label', (tester) async {

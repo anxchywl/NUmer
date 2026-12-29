@@ -19,7 +19,7 @@ import 'package:numer_app/features/account/account.dart';
 import 'package:numer_app/features/auth/auth.dart';
 import 'package:numer_app/features/terms/terms.dart';
 import 'package:numer_app/shared/widgets/app_toast.dart';
-import 'package:numer_app/shared/widgets/loading_screen.dart';
+import 'package:numer_app/app/launch/loading_screen.dart';
 
 // picks which screen to show based on auth and profile state
 class AuthGate extends StatefulWidget {
