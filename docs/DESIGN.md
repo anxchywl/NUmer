@@ -537,7 +537,7 @@ Panel  "Coming soon"
 - The screen is the one this account last saw (`ModuleCamera`, `ModuleShots`), without its header, in
   the current theme, accent and language. It is kept in the cache of the device and goes with the
   account. Before the first opening the module's `preview`
-  stands there, a drawing without data (Marketplace, Schedule), else a picture from `assets/campus/`:
+  stands there, a drawing without data (Marketplace), else a picture from `assets/campus/`:
   the real screen with the data of the tour and a plain tone for every photo, one for each language
   and theme, in the hue of the accent. `scripts/take_campus_looks.sh` takes them again when a module
   looks different.

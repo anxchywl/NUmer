@@ -7,8 +7,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:numer_app/app/tour/stage/sample_events.dart';
 import 'package:numer_app/app/tour/stage/sample_piano.dart';
+import 'package:numer_app/app/tour/stage/sample_timetable.dart';
 import 'package:numer_app/core/modules/module_camera.dart';
 import 'package:numer_app/features/rooms/rooms.dart';
+import 'package:numer_app/features/schedule/schedule.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -56,11 +58,14 @@ void main() {
         final words = await AppLocalizations.delegate.load(locale);
         await tester.runAsync(
           () => Future.wait([
+            rootBundle.loadString('assets/schedule/classes.json'),
+            rootBundle.loadString('assets/schedule/requirements.json'),
             rootBundle.loadString('assets/rooms/schedule.json'),
           ]),
         );
         SharedPreferences.setMockInitialValues({'rooms_block_v1': '7'});
         final now = DateTime.now();
+        final clock = (await tester.runAsync(() => TourTimetable.clock(now)))!;
         final pages = {
           'events': sampleEvents(words, now),
           'clavis': samplePiano(words.tourStudent, now),
@@ -68,6 +73,11 @@ void main() {
             source: _Rooms(_classTime),
             now: () => _classTime,
             open: (_) async => false,
+          ),
+          'schedule': ScheduleScreen(
+            source: TourTimetable(clock),
+            openPlans: TourClassPlans.new,
+            now: () => clock,
           ),
         };
         final base = NumerTheme.build(
