@@ -342,6 +342,36 @@ void main() {
     }
   });
 
+  testWidgets('sign-in fades into the loader without a black flash', (
+    tester,
+  ) async {
+    final auth = _Auth();
+    await pumpGate(tester, auth, launching: true);
+    await tester.pump(const Duration(milliseconds: 600));
+    await auth.signOut();
+    await tester.pump();
+    await playTide(tester);
+    expect(launchOf(tester).isOver, isTrue);
+
+    auth.uid = 'loader';
+    auth.arrive({});
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(find.byType(AuthScreen), findsOneWidget);
+    final behind = tester.widget<ColoredBox>(
+      find
+          .descendant(
+            of: find.byType(AuthGate),
+            matching: find.byType(ColoredBox),
+          )
+          .first,
+    );
+    final context = tester.element(find.byType(AuthGate));
+    expect(behind.color, Theme.of(context).colorScheme.surface);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(AuthScreen), findsNothing);
+  });
+
   testWidgets('only a setup finished in this run starts the long picture', (
     tester,
   ) async {

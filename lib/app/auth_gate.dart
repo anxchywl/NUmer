@@ -93,11 +93,17 @@ class _AuthGateState extends State<AuthGate> {
             : _buildForAuthState(context, auth);
         // nobody sees a fade under the launch picture
         final hidden = LaunchScope.stageOf(context).hidesPage;
-        return AnimatedSwitcher(
-          duration: Duration(milliseconds: hidden ? 0 : 180),
-          switchInCurve: Curves.easeOutCubic,
-          switchOutCurve: Curves.easeInCubic,
-          child: child,
+        // two half-faded screens would let the black window through
+        return ColoredBox(
+          color: Theme.of(context).colorScheme.surface,
+          child: AnimatedSwitcher(
+            duration: Duration(milliseconds: hidden ? 0 : 180),
+            // a screen keeps the times it was built with, also one built under the picture
+            reverseDuration: const Duration(milliseconds: 180),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            child: child,
+          ),
         );
       },
     );
