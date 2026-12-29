@@ -28,7 +28,11 @@ void main() {
     uid = 'u1';
   });
 
-  Future<void> pump(WidgetTester tester, Widget content) => tester.pumpWidget(
+  Future<void> pump(
+    WidgetTester tester,
+    Widget content, {
+    double opacity = 1,
+  }) => tester.pumpWidget(
     MultiProvider(
       providers: [
         ChangeNotifierProvider<ModuleShots>.value(value: shots),
@@ -45,7 +49,12 @@ void main() {
           id: 'events',
           child: NumerScrollPage(
             title: const Text('Events'),
-            slivers: [SliverToBoxAdapter(child: content)],
+            slivers: [
+              SliverFadeTransition(
+                opacity: AlwaysStoppedAnimation(opacity),
+                sliver: SliverToBoxAdapter(child: content),
+              ),
+            ],
           ),
         ),
       ),
@@ -68,6 +77,13 @@ void main() {
 
   testWidgets('a loading page is not', (tester) async {
     await pump(tester, const NumerPending(child: SizedBox(height: 300)));
+    await settle(tester);
+    expect(shots.kept, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a page whose content is still fading in is not', (tester) async {
+    await pump(tester, const SizedBox(height: 300), opacity: 0.4);
     await settle(tester);
     expect(shots.kept, isEmpty);
     await tester.pumpWidget(const SizedBox());

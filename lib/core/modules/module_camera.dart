@@ -142,6 +142,8 @@ class _ModuleCameraState extends State<ModuleCamera> {
     NumerErrorState() || NumerEmptyState() => true,
     // a search is open
     EditableText() => true,
+    // the content is on its way in or out
+    SliverFadeTransition(:final opacity) when opacity.value < 1 => true,
     Scrollable(:final axisDirection) =>
       axisDirectionToAxis(axisDirection) == Axis.vertical &&
           _isScrolled(element),
