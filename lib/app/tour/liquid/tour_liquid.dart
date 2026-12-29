@@ -115,9 +115,9 @@ class TourLiquid extends ChangeNotifier {
     );
   }
 
-  // a sheet dims the screen itself, so the drop and the veil leave it alone
-  void clear(Offset at) {
-    drop(at);
+  // a sheet dims the screen itself, so the veil goes and the drop melts where it pressed
+  void clear() {
+    drop(tip ?? _center(), radius: 2);
     _dimGoal = 0;
   }
 

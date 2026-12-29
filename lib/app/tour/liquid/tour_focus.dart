@@ -48,7 +48,7 @@ class TourFocus {
   void _uncover(Rect rect) {
     _shown = null;
     target = rect;
-    _liquid.clear(rect.center);
+    _liquid.clear();
   }
 
   void rest() => _shown = null;
