@@ -254,9 +254,6 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String get aiAnalysisComingSoon => 'Курс талдауы жақында пайда болады.';
-
-  @override
   String get courseAnalysis => 'Курс талдауы';
 
   @override

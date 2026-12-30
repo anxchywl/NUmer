@@ -204,11 +204,6 @@ Past sessions of the same semester, opened from Statistics. Sessions can be adde
 hand or deleted. Notes from earlier versions stay stored with their sessions and are not shown. Adding is gone once every course of the semester is completed. A session whose
 course is missing is listed in the current semester and counts in its statistics. Sessions export to an `.ics` calendar file from Settings.
 
-### Course analysis — `ai_analysis`
-
-Paused and without an entry point. Its screen says "coming soon". No session data is sent to an
-AI model.
-
 ### GPA — `gradus`
 
 Part of Study and of every course, shown when switched on for you.

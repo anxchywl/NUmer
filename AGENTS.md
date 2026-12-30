@@ -81,7 +81,6 @@ scripts/                 # checks, measurements and environment scripts
 | Domains | `auth`, `terms`, `account` (also `ShellHeader`, whose avatar opens Settings), `courses`, `sessions`, `stats`, `history` |
 | Module hosts | `gradus`, `events`, `muto`, `clavis` |
 | Modules without a package | `rooms`, `schedule` |
-| Placeholder | `ai_analysis` (paused, coming-soon screen without an entry point) |
 | Hidden | `connections` (built, not shown, see the marker in `lib/app/shell/shell_tabs.dart`), `news` (built, not shown: it needs a `FeedRepository` in `bootstrap.dart` and an entry point) |
 
 A feature starts flat and has one barrel, `<name>.dart`, its public surface. Add `models/`,

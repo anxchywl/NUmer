@@ -257,9 +257,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get aiAnalysisComingSoon => 'Анализ курса скоро появится.';
-
-  @override
   String get courseAnalysis => 'Анализ курса';
 
   @override

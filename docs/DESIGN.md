@@ -306,7 +306,6 @@ when it is chosen in the settings.
 | Home: course list, reorder, swipe to delete | Study root (section 4.3) |
 | Home: course time sheet (timer, stopwatch, pomodoro) | the course sheet |
 | Home: add course (pill or FAB) | Study header action (`add`) |
-| Home: AI analysis (pill or FAB) | no entry point while it is paused |
 | Home: goals popup from the credits badge | a row of the Edit course sheet |
 | Habits tab and its sub-screens | Habits tab, one screen with sheets (section 4.7) |
 | Statistics tab | screen pushed from the header of Study |

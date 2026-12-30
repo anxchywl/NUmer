@@ -562,12 +562,6 @@ abstract class AppLocalizations {
   /// **'Time for \"{courseName}\" saved'**
   String timeSavedMessage(String courseName);
 
-  /// No description provided for @aiAnalysisComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Course analysis is coming soon.'**
-  String get aiAnalysisComingSoon;
-
   /// No description provided for @courseAnalysis.
   ///
   /// In en, this message translates to:

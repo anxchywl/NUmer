@@ -699,9 +699,6 @@ audit entry from its `at`, so records already past their period are removed soon
 (cd functions && GCLOUD_PROJECT=<project id> node scripts/set_audit_expiry.js)
 ```
 
-AI course analysis is paused: its callable has been removed and the app shows a coming-soon
-screen.
-
 ## Module backends
 
 Each campus module runs as a separate backend in its own repository, which describes it in
