@@ -120,7 +120,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: _androidApiKey,
-    appId: '1:814724149327:android:7289f30938dca04c113a3a',
+    appId: '1:814724149327:android:a2f275bce8389c8d113a3a',
     messagingSenderId: '814724149327',
     projectId: 'numer-60744',
     storageBucket: 'numer-60744.firebasestorage.app',
@@ -128,7 +128,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: _iosApiKey,
-    appId: '1:814724149327:ios:537337e5516824d3113a3a',
+    appId: '1:814724149327:ios:2d6618fbe8219043113a3a',
     messagingSenderId: '814724149327',
     projectId: 'numer-60744',
     storageBucket: 'numer-60744.firebasestorage.app',
