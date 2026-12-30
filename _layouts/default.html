@@ -2,31 +2,43 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{ page.title }}</title>
     <meta name="description" content="{{ site.description }}">
     <meta name="color-scheme" content="light dark">
     <meta property="og:title" content="{{ page.title }}">
     <meta property="og:description" content="{{ site.description }}">
     <meta property="og:image" content="https://anxchywl.github.io/NUmer/icon.png">
-    <link rel="icon" href="/NUmer/icon.png">
-    <link rel="stylesheet" href="/NUmer/style.css?v=2">
+    <link rel="icon" type="image/svg+xml" href="/NUmer/mark.svg">
+    <link rel="apple-touch-icon" href="/NUmer/icon.png">
+    <link rel="stylesheet" href="/NUmer/style.css?v=3">
+    {% if page.class == "home" %}
+    <script>
+      // not again when somebody comes back from another page of the site
+      (() => {
+        const type = performance.getEntriesByType('navigation')[0]?.type;
+        const isBack = type === 'back_forward' || (type === 'navigate' && document.referrer.startsWith(location.origin + '/NUmer/'));
+        if (isBack || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const root = document.documentElement;
+        root.classList.add('launching');
+        setTimeout(() => root.classList.remove('launching'), 6000);
+      })();
+    </script>
+    {% endif %}
   </head>
-  <body>
-    <main class="{{ page.class }}">
+  <body class="{{ page.class }}">
+{% if page.class == "home" %}
+{{ content }}
+{% else %}
+    <header><a href="/NUmer/"><img src="/NUmer/mark.svg" width="36" height="36" alt="">NUmer</a></header>
+    <main>
 {{ content }}
     </main>
     <footer>
-      {% if page.class != "home" %}
-      <a href="/NUmer/">Home</a>
-      {% endif %}
       <a href="/NUmer/privacy/">Privacy</a>
+      <a href="/NUmer/terms/">Terms</a>
       <a href="mailto:numer.app.team@gmail.com">Support</a>
-      <a href="https://github.com/anxchywl/NUmer">GitHub</a>
     </footer>
-    {% if page.class == "home" %}
-    <div class="crowd" aria-hidden="true"></div>
-    <script src="/NUmer/characters.js"></script>
-    {% endif %}
+{% endif %}
   </body>
 </html>
