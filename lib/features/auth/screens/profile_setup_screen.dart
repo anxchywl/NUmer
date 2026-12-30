@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
@@ -69,16 +71,23 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         ),
       ],
       slivers: [
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              NumerSpace.lg,
-              NumerSpace.lg,
-              NumerSpace.lg,
-              MediaQuery.paddingOf(context).bottom + NumerSpace.xl,
-            ),
-            child: Align(
+        // SliverFillRemaining would measure a folding form at its final height
+        SliverLayoutBuilder(
+          builder: (context, constraints) => SliverToBoxAdapter(
+            child: Container(
+              constraints: BoxConstraints(
+                minHeight: math.max(
+                  0,
+                  constraints.viewportMainAxisExtent -
+                      constraints.precedingScrollExtent,
+                ),
+              ),
+              padding: EdgeInsets.fromLTRB(
+                NumerSpace.lg,
+                NumerSpace.lg,
+                NumerSpace.lg,
+                MediaQuery.paddingOf(context).bottom + NumerSpace.xl,
+              ),
               // what is typed stands right over the keyboard
               alignment: _focus.hidesChrome
                   ? Alignment.bottomCenter
