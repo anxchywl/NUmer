@@ -298,7 +298,7 @@ and the authority as the law requires.
 
 ## 11. Age
 
-NUmer is made for university students. You must be at least 18 to use it. We do not knowingly
+NUmer is made for university students. You must be at least 16 to use it. We do not knowingly
 collect information from anyone younger. If you think a younger person uses NUmer, email us and we
 delete the account.
 
