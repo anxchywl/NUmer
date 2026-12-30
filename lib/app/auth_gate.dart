@@ -182,19 +182,34 @@ class _AuthGateState extends State<AuthGate> {
       return _guardedLoader(context, auth);
     }
 
+    final settingUp = !_isSetUp(profileData);
     return LaunchMarker(
       key: ValueKey(uid),
       // past the terms the pages inside say what they are
-      view: hasAcceptedTerms(uid, profileData) ? null : LaunchView.screen,
+      view: settingUp || hasAcceptedTerms(uid, profileData)
+          ? null
+          : LaunchView.screen,
       child: TermsGate(
         uid: uid,
         profile: profileData,
+        isSettingUp: settingUp,
         onAccepted: () => unawaited(context.read<SyncService>().pushNow()),
         onSignOut: () => unawaited(signOutAndReset(context)),
         child: _buildForProfile(context, auth, profileData),
       ),
     );
   }
+
+  String _nameIn(Map<String, dynamic> profile) =>
+      (profile['profileName'] as String?)?.trim() ??
+      (profile['displayName'] as String?)?.trim() ??
+      '';
+
+  // accounts of 1.0.3 have a name and no finished setup, only the mark sends one there
+  bool _isSetUp(Map<String, dynamic> profile) =>
+      profile['onboardingCompleted'] == true ||
+      profile['profileComplete'] == true ||
+      (_nameIn(profile).isNotEmpty && profile['setupPending'] != true);
 
   // the long picture plays only for an account that finished its setup just now
   bool _startsIntro(BuildContext context, AuthController auth) {
@@ -218,16 +233,8 @@ class _AuthGateState extends State<AuthGate> {
     AuthController auth,
     Map<String, dynamic> profileData,
   ) {
-    final remoteName =
-        (profileData['profileName'] as String?)?.trim() ??
-        (profileData['displayName'] as String?)?.trim() ??
-        '';
-    // accounts of 1.0.3 have a name and no finished setup, only the mark sends one there
-    final onboardingDone =
-        profileData['onboardingCompleted'] == true ||
-        profileData['profileComplete'] == true ||
-        (remoteName.isNotEmpty && profileData['setupPending'] != true);
-    if (onboardingDone && remoteName.isEmpty) {
+    final onboardingDone = _isSetUp(profileData);
+    if (onboardingDone && _nameIn(profileData).isEmpty) {
       return _guardedLoader(context, auth);
     }
 

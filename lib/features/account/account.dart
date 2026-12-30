@@ -9,7 +9,7 @@ export 'monster/monster_index.dart' show generateAvatarIndex;
 export 'screens/settings_screen.dart';
 export 'widgets/accent_color_picker.dart'
     show coralAccent, emeraldAccent, firstAccent;
-export 'widgets/profile_form.dart';
+export 'widgets/setup/profile_setup_steps.dart';
 export 'widgets/shell_header.dart';
 export 'widgets/streak/streak_avatar.dart';
 export 'widgets/streak/streak_flight.dart';

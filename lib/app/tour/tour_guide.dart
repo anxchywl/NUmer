@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
+import 'package:numer_app/shared/widgets/step_dots.dart';
 import 'package:numer_ui/numer_ui.dart';
 
 class TourGuide extends StatelessWidget {
@@ -65,7 +66,7 @@ class TourGuide extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: NumerSpace.sm,
             children: [
-              _dots(context, color),
+              StepDots(step: step, count: count, color: color),
               AnimatedOpacity(
                 opacity: isSpeaking ? 1 : 0,
                 duration: NumerMotion.of(context, NumerMotion.slow),
@@ -96,26 +97,6 @@ class TourGuide extends StatelessWidget {
       ],
     );
   }
-
-  Widget _dots(BuildContext context, Color color) => ExcludeSemantics(
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      spacing: 6,
-      children: [
-        for (var i = 0; i < count; i++)
-          AnimatedContainer(
-            duration: NumerMotion.of(context, NumerMotion.slow),
-            curve: NumerMotion.enter,
-            width: i == step ? 18 : 6,
-            height: 6,
-            decoration: ShapeDecoration(
-              color: color.withValues(alpha: i == step ? 1 : 0.35),
-              shape: const StadiumBorder(),
-            ),
-          ),
-      ],
-    ),
-  );
 
   Widget _text(BuildContext context, AppLocalizations words, Color color) =>
       Semantics(

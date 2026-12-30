@@ -7,7 +7,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import '../data/profile_name.dart';
 import 'major_field.dart';
 
-const _maxContact = 32;
+const maxProfileContact = 32;
 const _maxGoal = 88;
 
 class ProfileFields extends StatefulWidget {
@@ -17,10 +17,8 @@ class ProfileFields extends StatefulWidget {
     required this.major,
     required this.contact,
     required this.goal,
-    required this.autofocusName,
     this.focus,
     this.animateSize = true,
-    this.isOnSheet = true,
   });
 
   final TextEditingController name;
@@ -29,8 +27,6 @@ class ProfileFields extends StatefulWidget {
 
   // null leaves the field out
   final TextEditingController? goal;
-  final bool autofocusName;
-  final bool isOnSheet;
   final NumerSheetFocusMode? focus;
 
   // false in a sheet that animates its own height
@@ -49,12 +45,6 @@ class _ProfileFieldsState extends State<ProfileFields> {
   void initState() {
     super.initState();
     _majorNode.addListener(_settleMajor);
-    final focus = widget.focus;
-    if (focus == null || !widget.autofocusName) return;
-    // asked once, since autofocus would fire again each time the fold rebuilds the field
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) focus.nodeFor('name').requestFocus();
-    });
   }
 
   @override
@@ -110,11 +100,10 @@ class _ProfileFieldsState extends State<ProfileFields> {
     final l10n = AppLocalizations.of(context)!;
     return NumerFormField(
       hint: l10n.nameHint,
+      isOnSheet: true,
       controller: widget.name,
       focusNode: widget.focus?.nodeFor('name'),
       onSubmitted: _moveTo('major'),
-      autofocus: widget.focus == null && widget.autofocusName,
-      isOnSheet: widget.isOnSheet,
       maxLength: maxProfileName,
       formatters: profileNameFormatters,
       validator: (value) => profileNameError(l10n, value),
@@ -126,19 +115,19 @@ class _ProfileFieldsState extends State<ProfileFields> {
     focusNode: _majorNode,
     onChosen: widget.focus?.release ?? _majorNode.unfocus,
     onSubmitted: _moveTo('contact'),
-    isOnSheet: widget.isOnSheet,
+    isOnSheet: true,
   );
 
   Widget _contactField(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return NumerFormField(
       hint: l10n.contactHint,
+      isOnSheet: true,
       controller: widget.contact,
       focusNode: widget.focus?.nodeFor('contact'),
       onSubmitted: widget.goal == null ? null : _moveTo('goal'),
-      isOnSheet: widget.isOnSheet,
-      maxLength: _maxContact,
-      formatters: [LengthLimitingTextInputFormatter(_maxContact)],
+      maxLength: maxProfileContact,
+      formatters: [LengthLimitingTextInputFormatter(maxProfileContact)],
     );
   }
 
@@ -146,9 +135,9 @@ class _ProfileFieldsState extends State<ProfileFields> {
     final l10n = AppLocalizations.of(context)!;
     return NumerFormField(
       hint: l10n.personalGoalHint,
+      isOnSheet: true,
       controller: goal,
       focusNode: widget.focus?.nodeFor('goal'),
-      isOnSheet: widget.isOnSheet,
       maxLength: _maxGoal,
       capitalization: TextCapitalization.sentences,
       formatters: [LengthLimitingTextInputFormatter(_maxGoal)],

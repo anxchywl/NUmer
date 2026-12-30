@@ -4,12 +4,14 @@ import 'package:numer_ui/numer_ui.dart';
 import 'terms_acceptance.dart';
 import 'terms_screen.dart';
 
-// keeps the app behind the terms screen until the account has accepted them
+// keeps the app behind the terms screen until the account has accepted them,
+// a new account ticks them in its profile setup instead
 class TermsGate extends StatefulWidget {
   const TermsGate({
     super.key,
     required this.uid,
     required this.profile,
+    this.isSettingUp = false,
     required this.onAccepted,
     required this.onSignOut,
     required this.child,
@@ -17,6 +19,7 @@ class TermsGate extends StatefulWidget {
 
   final String uid;
   final Map<String, dynamic>? profile;
+  final bool isSettingUp;
   final VoidCallback onAccepted;
   final VoidCallback onSignOut;
   final Widget child;
@@ -34,7 +37,8 @@ class _TermsGateState extends State<TermsGate> {
 
   @override
   Widget build(BuildContext context) {
-    final accepted = hasAcceptedTerms(widget.uid, widget.profile);
+    final accepted =
+        widget.isSettingUp || hasAcceptedTerms(widget.uid, widget.profile);
     return AnimatedSwitcher(
       duration: NumerMotion.of(context, NumerMotion.base),
       switchInCurve: NumerMotion.enter,

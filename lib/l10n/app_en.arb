@@ -897,7 +897,9 @@
   "notificationsAskTitle": "Turn on notifications?",
   "notificationsAskBody": "NUmer shows the study session you are recording, your bookings and events, and nudges from your groups.",
   "notificationsAskConfirm": "Turn on",
-  "completeProfileTitle": "Complete your profile",
+  "setupWho": "Who are you today?",
+  "setupStudy": "What do you study?",
+  "setupLast": "Last bit",
   "completeSetupButton": "Finish setup",
   "nudgeNotificationTitle": "Nudge",
   "navStudy": "Study",
@@ -1469,6 +1471,24 @@
   },
   "termsAgreementTerms": "terms of use",
   "termsAgreementPrivacy": "privacy policy",
+  "termsCheck": "I agree to the {link}",
+  "@termsCheck": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "termsCheckLink": "terms of use",
+  "privacyCheck": "I agree to the {link}",
+  "@privacyCheck": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyCheckLink": "privacy policy",
   "termsAccept": "Accept",
   "termsAcceptFailed": "Could not save your answer. Try again.",
   "courseCredits": "Credits",

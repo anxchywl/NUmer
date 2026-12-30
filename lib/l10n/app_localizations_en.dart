@@ -1648,7 +1648,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsAskConfirm => 'Turn on';
 
   @override
-  String get completeProfileTitle => 'Complete your profile';
+  String get setupWho => 'Who are you today?';
+
+  @override
+  String get setupStudy => 'What do you study?';
+
+  @override
+  String get setupLast => 'Last bit';
 
   @override
   String get completeSetupButton => 'Finish setup';
@@ -2432,6 +2438,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get termsAgreementPrivacy => 'privacy policy';
+
+  @override
+  String termsCheck(String link) {
+    return 'I agree to the $link';
+  }
+
+  @override
+  String get termsCheckLink => 'terms of use';
+
+  @override
+  String privacyCheck(String link) {
+    return 'I agree to the $link';
+  }
+
+  @override
+  String get privacyCheckLink => 'privacy policy';
 
   @override
   String get termsAccept => 'Accept';

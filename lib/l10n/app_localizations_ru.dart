@@ -1679,7 +1679,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get notificationsAskConfirm => 'Включить';
 
   @override
-  String get completeProfileTitle => 'Заполните профиль';
+  String get setupWho => 'Кто вы сегодня?';
+
+  @override
+  String get setupStudy => 'Что вы изучаете?';
+
+  @override
+  String get setupLast => 'Последний штрих';
 
   @override
   String get completeSetupButton => 'Завершить настройку';
@@ -2472,6 +2478,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get termsAgreementPrivacy => 'политику конфиденциальности';
+
+  @override
+  String termsCheck(String link) {
+    return 'Принимаю $link';
+  }
+
+  @override
+  String get termsCheckLink => 'условия использования';
+
+  @override
+  String privacyCheck(String link) {
+    return 'Принимаю $link';
+  }
+
+  @override
+  String get privacyCheckLink => 'политику конфиденциальности';
 
   @override
   String get termsAccept => 'Принять';

@@ -20,6 +20,8 @@ import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../shared/sheet_focus_harness.dart';
+
 class _User implements User {
   _User(this.uid);
 
@@ -126,6 +128,13 @@ const _completeProfile = <String, dynamic>{
   'onboardingCompleted': true,
 };
 
+Future<void> _toLastStep(WidgetTester tester) async {
+  for (var step = 0; step < 2; step++) {
+    await tester.tap(find.byTooltip('Next'));
+    await tester.pumpAndSettle();
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -150,6 +159,9 @@ void main() {
   });
 
   Future<void> pumpGate(WidgetTester tester, _Auth auth) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     cancelled = [];
@@ -189,13 +201,89 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('a fresh account sees the terms, not profile setup', (
+  testWidgets('a fresh account gets the terms inside its profile setup', (
     tester,
   ) async {
+    stopMotion(tester);
     await pumpGate(tester, _Auth('fresh', _newProfile));
+    await _toLastStep(tester);
 
-    expect(find.byType(TermsScreen), findsOneWidget);
-    expect(find.byType(ProfileSetupScreen), findsNothing);
+    expect(find.byType(TermsScreen), findsNothing);
+    expect(find.byType(TermsChecks), findsOneWidget);
+  });
+
+  testWidgets(
+    'profile setup is finished only with both ticks, which are kept',
+    (tester) async {
+      stopMotion(tester);
+      await pumpGate(tester, _Auth('ticks', _newProfile));
+      await _toLastStep(tester);
+      final finish = find.widgetWithText(FilledButton, 'Finish setup');
+      bool canFinish() => tester.widget<FilledButton>(finish).onPressed != null;
+      expect(canFinish(), isFalse);
+      expect(
+        tester.getSemantics(
+          find.bySemanticsLabel('I agree to the terms of use'),
+        ),
+        matchesSemantics(
+          label: 'I agree to the terms of use',
+          hasCheckedState: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasTapAction: true,
+        ),
+      );
+
+      await tester.tap(find.byIcon(Icons.circle_outlined).first);
+      await tester.pumpAndSettle();
+      expect(canFinish(), isFalse);
+
+      await tester.tap(find.byIcon(Icons.circle_outlined));
+      await tester.pumpAndSettle();
+      expect(canFinish(), isTrue);
+      expect(LocalDatabase.instance.userDocOrNull?.termsVersion, isNull);
+
+      await tester.runAsync(() async {
+        await tester.tap(finish);
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      });
+      await tester.pump(const Duration(seconds: 3));
+
+      final saved = LocalDatabase.instance.userDocOrNull!;
+      expect(saved.termsVersion, currentTermsVersion);
+      expect(saved.profileComplete, isTrue);
+    },
+  );
+
+  testWidgets('an account that ticked them on another device is not asked', (
+    tester,
+  ) async {
+    stopMotion(tester);
+    await pumpGate(
+      tester,
+      _Auth('ticked', {..._newProfile, 'termsVersion': currentTermsVersion}),
+    );
+
+    await _toLastStep(tester);
+    expect(find.byType(ProfileSetupScreen), findsOneWidget);
+    expect(find.byType(TermsChecks), findsNothing);
+  });
+
+  testWidgets('a link in the profile setup opens the terms without a tick', (
+    tester,
+  ) async {
+    stopMotion(tester);
+    await pumpGate(tester, _Auth('reads', _newProfile));
+    await _toLastStep(tester);
+
+    await tester.runAsync(() async {
+      await tester.tapOnText(find.textRange.ofSubstring('terms of use'));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pumpAndSettle();
+
+    expect(find.text('Reporting and blocking'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle), findsNothing);
   });
 
   testWidgets('a complete profile sees the terms, not the shell', (

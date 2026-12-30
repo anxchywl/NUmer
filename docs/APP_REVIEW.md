@@ -8,7 +8,7 @@ list until then.
 
 | Control | Path |
 |---|---|
-| Accept the terms of use | Shown after the first sign-in, and once to an existing account |
+| Accept the terms of use | Two ticks in the profile setup of a new account, and once a screen for an existing one |
 | Complain about a group | Email numer.app.team@gmail.com, linked under Settings → Contact support |
 | Accept the community rules | Campus → Marketplace → My listings → New listing → Accept |
 | Read the community rules | Campus → Marketplace → More → Community rules |
@@ -53,7 +53,7 @@ Answer both questionnaires for the app with every module on.
 
 ## Test account
 
-1. In the production app, sign in with Google as an owner-controlled `@nu.edu.kz` test account, accept the terms of use and finish profile setup. Reviewers sign in from another country, so the account must work without a second step or an approval on somebody's phone.
+1. In the production app, sign in with Google as an owner-controlled `@nu.edu.kz` test account, tick the terms of use and the privacy policy and finish profile setup. Reviewers sign in from another country, so the account must work without a second step or an approval on somebody's phone.
 2. The owner adds the reviewer's Firebase uid to the `muto`, `events` and `gradus` `allow` lists in `config/app`, with `enabled: true`; `muto` and `events` also need their production `baseUrl`. Sign in with the test account and confirm Marketplace and Events appear under Campus and GPA under Study. Keep an active test listing from a different account available for the report and block paths.
 3. In App Store Connect, enter the Google address and password of the test account in App Review Information under Sign-in Information. Paste the review notes and the test listing title in Notes. In Play Console, enter the same email and password in App access and include the review notes and test listing title in the access instructions.
 4. Remove the reviewer's uid from the `allow` lists after both stores have approved.

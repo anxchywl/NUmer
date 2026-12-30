@@ -316,7 +316,7 @@ when it is chosen in the settings.
 | Account tab ("Settings") | Settings screen, opened from the avatar |
 | Calendar export | Settings, its own pop-up |
 | Reflection sheet after a session | removed with the notes |
-| Profile setup dialog | a page after the terms, its form in the middle of the screen, with sign out in the upper right corner like Settings |
+| Profile setup | a page after sign-in with one question at a time in the middle of the screen: the character and the name, the major, then the contact with a round tick for the terms and one for the privacy policy. The dots of the tour say which step it is, an arrow at the bottom goes on, one in the upper left corner goes back, sign out stands in the upper right corner |
 | `/timer` screen, `/alarms` screen | no entry point (none exists today); removed as dead code in the shell task |
 | Connections feature | stays hidden |
 | GPA (Gradus) | inside the course sheet; its GPA stands on Study and Home |

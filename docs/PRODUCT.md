@@ -447,8 +447,10 @@ text field keeps only the field being typed in and one action.
   the same address comes back through Google.
 - An older account with another address stays signed in on its device, and cannot come back after
   signing out.
-- **Profile setup:** the name from Google is filled in, one button generates another character, major
-  and contact can stay empty, a major is picked from the programmes of the university while typing, and an icon in the upper right corner signs out. An account that left it
+- **Profile setup:** three steps, one question each. First the character, which one button generates anew,
+  and the name, filled in from Google. Then the major, picked from the programmes of the university while
+  typing. Last the contact and the ticks below. Major and contact can stay empty, a swipe or an arrow goes
+  between the steps, and an icon in the upper right corner signs out. An account that left it
   in the middle sees it again at the next start. An account made with an older version never does.
 - **One device at a time:** signing in on another device signs this one out. A device that
   started offline claims the account when it comes online, which signs out another device that
@@ -458,10 +460,12 @@ text field keeps only the field being typed in and one action.
 
 ### Terms of use — `terms`
 
-- Every account accepts the [terms of use](TERMS.md) once: a new one after its first sign-in and
-  before profile setup, an existing one at the first start or sign-in with this version.
-- The screen shows one sentence with links to the terms and the privacy policy, one Accept
-  button and Sign out. The terms open in a sheet from the copy in the app, the policy opens in
+- Every account accepts the [terms of use](TERMS.md) once: a new one ticks them
+  and the privacy policy, each on its own, in its profile setup, which cannot be finished without both.
+  An account that is already set up is asked on a screen of its own at the first start or sign-in with
+  this version.
+- That screen shows one sentence with links to the terms and the privacy policy, one Accept
+  button and Sign out. Both words are links in the profile setup too. The terms open in a sheet from the copy in the app, the policy opens in
   the browser. Nothing else of the app opens without accepting.
 - The accepted version and time are saved on the account, with the server's time of arrival,
   so accepting works offline and holds on the account's other devices. A new terms version asks

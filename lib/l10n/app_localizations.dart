@@ -2998,11 +2998,23 @@ abstract class AppLocalizations {
   /// **'Turn on'**
   String get notificationsAskConfirm;
 
-  /// No description provided for @completeProfileTitle.
+  /// No description provided for @setupWho.
   ///
   /// In en, this message translates to:
-  /// **'Complete your profile'**
-  String get completeProfileTitle;
+  /// **'Who are you today?'**
+  String get setupWho;
+
+  /// No description provided for @setupStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you study?'**
+  String get setupStudy;
+
+  /// No description provided for @setupLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last bit'**
+  String get setupLast;
 
   /// No description provided for @completeSetupButton.
   ///
@@ -4203,6 +4215,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'privacy policy'**
   String get termsAgreementPrivacy;
+
+  /// No description provided for @termsCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the {link}'**
+  String termsCheck(String link);
+
+  /// No description provided for @termsCheckLink.
+  ///
+  /// In en, this message translates to:
+  /// **'terms of use'**
+  String get termsCheckLink;
+
+  /// No description provided for @privacyCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the {link}'**
+  String privacyCheck(String link);
+
+  /// No description provided for @privacyCheckLink.
+  ///
+  /// In en, this message translates to:
+  /// **'privacy policy'**
+  String get privacyCheckLink;
 
   /// No description provided for @termsAccept.
   ///

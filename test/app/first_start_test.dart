@@ -21,7 +21,6 @@ import 'package:numer_app/features/auth/data/profile_document.dart';
 import 'package:numer_app/features/groups/groups.dart';
 import 'package:numer_app/features/home/home.dart';
 import 'package:numer_app/app/tour/tour_layer.dart';
-import 'package:numer_app/features/terms/terms.dart';
 import 'package:numer_app/l10n/app_localizations.dart';
 import 'package:numer_ui/numer_ui.dart';
 import 'package:provider/provider.dart';
@@ -164,14 +163,18 @@ void main() {
     );
 
     await run(20);
-    expect(find.byType(TermsScreen), findsOneWidget);
-    await press('Accept');
-    await run(20);
-
     expect(find.byType(ProfileSetupScreen), findsOneWidget);
     expect(find.text('Aru'), findsOneWidget);
     expect(find.text('Generate'), findsOneWidget);
     expect(find.text('Personal goal'), findsNothing);
+    for (var steps = 0; steps < 2; steps++) {
+      await tester.tap(find.byTooltip('Next'));
+      await run(10);
+    }
+    for (var ticks = 0; ticks < 2; ticks++) {
+      await tester.tap(find.byIcon(Icons.circle_outlined).first);
+      await run(10);
+    }
     await press('Finish setup');
     await run(3);
 

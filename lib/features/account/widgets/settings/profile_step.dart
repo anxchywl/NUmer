@@ -123,7 +123,6 @@ class _ProfileStepState extends State<ProfileStep> {
               major: _major,
               contact: _contact,
               goal: _goal,
-              autofocusName: false,
               focus: _focus,
               animateSize: false,
             ),

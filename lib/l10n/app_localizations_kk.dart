@@ -1610,7 +1610,13 @@ class AppLocalizationsKk extends AppLocalizations {
   String get notificationsAskConfirm => 'Қосу';
 
   @override
-  String get completeProfileTitle => 'Профильді толтырыңыз';
+  String get setupWho => 'Бүгін кімсіз?';
+
+  @override
+  String get setupStudy => 'Не оқисыз?';
+
+  @override
+  String get setupLast => 'Аз ғана қалды';
 
   @override
   String get completeSetupButton => 'Баптауды аяқтау';
@@ -2388,6 +2394,22 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get termsAgreementPrivacy => 'құпиялық саясатын';
+
+  @override
+  String termsCheck(String link) {
+    return '$link қабылдаймын';
+  }
+
+  @override
+  String get termsCheckLink => 'Пайдалану шарттарын';
+
+  @override
+  String privacyCheck(String link) {
+    return '$link қабылдаймын';
+  }
+
+  @override
+  String get privacyCheckLink => 'Құпиялық саясатын';
 
   @override
   String get termsAccept => 'Қабылдау';
