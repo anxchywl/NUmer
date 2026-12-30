@@ -1,18 +1,5 @@
 const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// the phone shows the part of the app that is being read
-const parts = [...document.querySelectorAll('.part')];
-const shots = [...document.querySelectorAll('.stage .screen > *')];
-const show = (index) => {
-  parts.forEach((part, i) => part.classList.toggle('on', i === index));
-  shots.forEach((shot, i) => shot.classList.toggle('on', i === index));
-};
-const reader = new IntersectionObserver(
-  (entries) => entries.forEach((e) => e.isIntersecting && show(parts.indexOf(e.target))),
-  { rootMargin: '-50% 0px -50% 0px' },
-);
-parts.forEach((part) => reader.observe(part));
-
 // the characters of the app float in the water, others on every visit
 const kinds = 92;
 const variants = 4;
