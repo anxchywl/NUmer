@@ -15,13 +15,13 @@ import 'package:numer_app/core/observability/crash_reporter.dart';
 import 'account_deletion.dart';
 import 'auth_error_kind.dart';
 import 'bootstrap_wait.dart';
-import 'google_account_sign_in.dart';
 import 'google_chooser.dart';
 import 'local_user_data.dart';
 import 'device_id.dart';
 import 'profile_document.dart';
 import 'pending_nudges.dart';
 import 'push_token.dart';
+import 'reviewer_sign_in.dart';
 import 'saved_session.dart';
 import 'sign_out.dart';
 
@@ -30,7 +30,7 @@ export 'auth_error_kind.dart';
 export 'bootstrap_wait.dart' show AuthFailure;
 
 class AuthController extends ChangeNotifier
-    with GoogleAccountSignIn, SavedSessionCheck {
+    with GoogleAccountSignIn, ReviewerSignIn, SavedSessionCheck {
   AuthController({
     FirebaseAuth? auth,
     FirebaseFirestore? firestore,

@@ -8,6 +8,7 @@ import 'package:numer_app/l10n/app_localizations.dart';
 import '../widgets/auth_brand.dart';
 import '../widgets/auth_error_text.dart';
 import '../widgets/auth_toggles.dart';
+import '../widgets/reviewer_sheet.dart';
 
 const _maxWidth = 520.0;
 const _logoSize = 20.0;
@@ -68,6 +69,7 @@ class _SignIn extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isBusy = context.select<AuthController, bool>((auth) => auth.isBusy);
+    final allowsReviewer = context.read<AuthController>().allowsReviewer;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -87,10 +89,16 @@ class _SignIn extends StatelessWidget {
           ),
         ),
         const SizedBox(height: NumerSpace.md),
-        Text(
-          l10n.authUniversityHint,
-          textAlign: TextAlign.center,
-          style: context.text.meta,
+        GestureDetector(
+          excludeFromSemantics: true,
+          onLongPress: allowsReviewer && !isBusy
+              ? () => showReviewerSheet(context)
+              : null,
+          child: Text(
+            l10n.authUniversityHint,
+            textAlign: TextAlign.center,
+            style: context.text.meta,
+          ),
         ),
       ],
     );

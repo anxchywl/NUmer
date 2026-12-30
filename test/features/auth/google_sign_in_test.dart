@@ -19,6 +19,17 @@ class _Auth extends FakeAuth {
     throw failure ?? FirebaseAuthException(code: 'internal-error');
   }
 
+  final passwords = <(String, String)>[];
+
+  @override
+  Future<UserCredential> signInWithEmailAndPassword({
+    required String email,
+    required String password,
+  }) async {
+    passwords.add((email, password));
+    throw FirebaseAuthException(code: 'invalid-credential');
+  }
+
   @override
   Future<void> signOut() async => signOuts++;
 }
@@ -26,6 +37,13 @@ class _Auth extends FakeAuth {
 class _Firestore implements FirebaseFirestore {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _StoreBuild extends AuthController {
+  _StoreBuild({super.auth, super.firestore, super.google});
+
+  @override
+  String get reviewerEmail => 'review@example.com';
 }
 
 void main() {
@@ -91,6 +109,35 @@ void main() {
     expect(await controller.signInWithGoogle(), isNull);
     await first;
     expect(google.asked, 1);
+  });
+
+  test('a build without a test account takes no password', () async {
+    expect(controller.allowsReviewer, isFalse);
+    for (final email in ['', 'review@example.com']) {
+      expect(
+        await controller.signInAsReviewer(email, 'secret'),
+        AuthErrorKind.signInFailed,
+      );
+    }
+    expect(auth.passwords, isEmpty);
+  });
+
+  test('a store build takes a password for its test account only', () async {
+    auth = _Auth();
+    final store = _StoreBuild(
+      auth: auth,
+      firestore: _Firestore(),
+      google: google,
+    );
+    await store.signInAsReviewer('aru@nu.edu.kz', 'secret');
+    expect(auth.passwords, isEmpty);
+
+    expect(
+      await store.signInAsReviewer(' Review@example.com ', 'secret'),
+      AuthErrorKind.signInFailed,
+    );
+    expect(auth.passwords, [('review@example.com', 'secret')]);
+    expect(store.isBusy, isFalse);
   });
 
   test('an unconfirmed address of an older version signs out', () async {

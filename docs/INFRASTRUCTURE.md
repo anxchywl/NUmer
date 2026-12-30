@@ -343,6 +343,9 @@ code), `authRateLimits.expiresAt`, `mailQueue.expiresAt`, `authAudit.expiresAt`,
   SHA-1 and SHA-256 of the Android signing keys, Play's own included; download both native config
   files again and run `./scripts/use_firebase_env.sh`, which also writes the return address of iOS
   (`GOOGLE_URL_SCHEME`) to `ios/Flutter`. The emulator signs in one made-up student without Google.
+- **App review account**: a store build may name one test account with `REVIEW_EMAIL`. Without it, as in
+  every build from this repository, the app takes no password. The account is a plain student without
+  `numer_roles` and stays disabled between reviews. Neither its address nor its password is written here.
 - **Firestore**: the cloud store. Rules are in `firestore/firestore.rules`, indexes in
   `firestore/firestore.indexes.json`, both wired in `firebase.json`.
 - **Cloud Functions**: Node.js 22 and TypeScript in `functions/`.

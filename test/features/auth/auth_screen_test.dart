@@ -38,6 +38,17 @@ class _Auth extends ChangeNotifier implements AuthController {
     return answer;
   }
 
+  final reviewers = <(String, String)>[];
+
+  @override
+  bool allowsReviewer = false;
+
+  @override
+  Future<AuthErrorKind?> signInAsReviewer(String email, String password) async {
+    reviewers.add((email, password));
+    return answer;
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -46,12 +57,12 @@ void main() {
   late _State state;
   late _Auth auth;
 
-  Future<void> open(WidgetTester tester) async {
+  Future<void> open(WidgetTester tester, {bool allowsReviewer = false}) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 844);
     addTearDown(tester.view.reset);
     state = _State();
-    auth = _Auth();
+    auth = _Auth()..allowsReviewer = allowsReviewer;
     await tester.pumpWidget(
       MultiProvider(
         providers: [
@@ -101,6 +112,34 @@ void main() {
 
     expect(find.text('Choose your @nu.edu.kz account.'), findsOneWidget);
     await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
+
+  testWidgets('holding the hint opens the way in of app review', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.longPress(find.text('Only @nu.edu.kz email'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+
+    await open(tester, allowsReviewer: true);
+
+    await tester.longPress(find.text('Only @nu.edu.kz email'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'review@example.com');
+    await tester.enterText(find.byType(TextField).last, 'secret');
+    await tester.pump();
+
+    auth.answer = AuthErrorKind.signInFailed;
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Could not sign in. Try again.'), findsOneWidget);
+
+    auth.answer = null;
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pumpAndSettle();
+    expect(auth.reviewers, hasLength(2));
+    expect(find.byType(TextField), findsNothing);
   });
 
   testWidgets('the theme starts as the phone and has two sides', (

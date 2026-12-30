@@ -24,7 +24,7 @@ list until then.
 
 Every account accepts the terms of use, with zero tolerance for objectionable content and abusive users, before it can use the app. They link to the privacy policy. To complain about a group, email numer.app.team@gmail.com.
 
-Sign-in uses the Google account the university gives every student (guideline 4.8, existing education account).
+Sign-in uses the Google account the university gives every student (guideline 4.8, existing education account). Reviewers use the test account in the sign-in information, whose notes say how.
 
 Marketplace is NUmer's campus marketplace for students to sell, swap or give away items. Only signed-in students with a verified university email can post. They accept the community rules before opening the listing editor for the first time after signing in on a device. To report a listing, open Campus → Marketplace → Browse, select another student's listing, and tap More → Report. To block its seller, use More → Block seller on the listing or on the seller's profile. Students can manage blocks under My listings → Blocked sellers. Marketplace operators review reports in the private Reports tab and can hide listings, suspend sellers or dismiss reports. For support or content complaints, go to Settings → Contact support or email numer.app.team@gmail.com. To delete your account, go to Settings → Delete account. Account deletion is sent to the connected modules.
 

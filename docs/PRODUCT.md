@@ -438,7 +438,7 @@ text field keeps only the field being typed in and one action.
 ## Accounts and verification — `auth`
 
 - **Sign-in:** only with Google and only with an `@nu.edu.kz` address, which also makes the account.
-  There is no password, code or reset. An account made with a password earlier keeps its data when
+  There is no password, code or reset for students. An account made with a password earlier keeps its data when
   the same address comes back through Google.
 - An older account with another address stays signed in on its device, and cannot come back after
   signing out.
