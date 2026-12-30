@@ -5,9 +5,9 @@
   const { shape, smooth } = NumerMark;
   const accent = '#2f46ff';
   const mark = getComputedStyle(root).getPropertyValue('--mark').trim();
-  const rise = 1.25;
+  const rise = 0.72;
   const settled = 0.85;
-  const exit = 0.62;
+  const exit = 0.42;
   const canvas = document.createElement('canvas');
   canvas.className = 'launch';
   canvas.setAttribute('aria-hidden', 'true');
@@ -28,7 +28,7 @@
   let isReady = false;
   const picture = document.querySelector('.hero .screen img');
   const loaded = picture ? picture.decode().catch(() => {}) : Promise.resolve();
-  Promise.race([loaded, new Promise((done) => setTimeout(done, 2500))]).then(() => (isReady = true));
+  Promise.race([loaded, new Promise((done) => setTimeout(done, 900))]).then(() => (isReady = true));
 
   const size = Math.min(96, innerWidth * 0.22);
   const free = shape(0.71, 0.0125);

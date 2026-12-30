@@ -89,7 +89,7 @@ img {
 }
 
 .arriving .hero .words > * {
-  animation: arrive 0.7s var(--calm) backwards;
+  animation: arrive 0.5s var(--calm) backwards;
 }
 
 .arriving .hero .words > :nth-child(2) {
@@ -167,11 +167,56 @@ h1 {
   border-radius: 999px;
   font-weight: 600;
   text-align: center;
-  transition: transform 0.25s var(--spring);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  translate: var(--pull-x, 0) var(--pull-y, 0);
+  transition:
+    scale 0.45s var(--spring),
+    translate 0.35s var(--calm),
+    box-shadow 0.35s;
+}
+
+/* a drop of light under the finger or the cursor */
+.stores a::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: var(--at-y, 50%);
+  left: var(--at-x, 50%);
+  width: 220%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.13;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.6s var(--calm);
 }
 
 .stores a:active {
-  transform: scale(0.96);
+  scale: 0.95;
+  transition-duration: 0.12s, 0.35s, 0.2s;
+}
+
+.stores a:active::before {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+@media (hover: hover) {
+  .stores a:hover:not(:active) {
+    scale: 1.05;
+    box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--water) 60%, transparent);
+  }
+
+  .stores a:hover:not(:active)::before {
+    transform: translate(-50%, -50%) scale(0.32);
+  }
+
+  .deep .stores a:hover:not(:active) {
+    box-shadow: 0 10px 26px -10px rgb(0 0 0 / 0.4);
+  }
 }
 
 .primary {
@@ -375,11 +420,27 @@ h2 {
   text-wrap: balance;
   cursor: pointer;
   opacity: 0.42;
-  transition: opacity 0.35s;
+  transform-origin: 0 50%;
+  transition:
+    opacity 0.35s,
+    translate 0.4s var(--spring),
+    scale 0.4s var(--spring);
 }
 
-.steps button:hover {
-  opacity: 0.7;
+@media (hover: hover) {
+  .steps button:hover {
+    opacity: 0.75;
+    translate: 6px 0;
+  }
+
+  .links a:hover {
+    translate: 0 -2px;
+  }
+}
+
+.steps button:active,
+.links a:active {
+  scale: 0.96;
 }
 
 .steps .on,
@@ -490,6 +551,9 @@ h2 {
 
 .deep .links a {
   color: #fff;
+  transition:
+    translate 0.35s var(--spring),
+    scale 0.35s var(--spring);
 }
 
 .deep :focus-visible {
