@@ -1,12 +1,12 @@
 # NUmer privacy policy
 
-Effective date: <effective date, owner fills>
+Effective date: 31 December 2026
 
 This policy says what information the NUmer app collects, why, who can see it, how long it is kept
 and how you get it deleted. It covers the app and the campus modules inside it: GPA, Events,
 Marketplace, Piano room, Classrooms and Schedule.
 
-NUmer is operated by <operator name, owner fills> ("we"). It is an independent student app.
+NUmer is operated by Maxim Egof and Askar Shilderkhan ("we"). It is an independent student app.
 Contact: numer.app.team@gmail.com.
 
 **In short**
@@ -21,7 +21,7 @@ Contact: numer.app.team@gmail.com.
 
 ## Delete your account
 
-This section applies to the NUmer app, operated by <operator name, owner fills>.
+This section applies to the NUmer app, operated by Maxim Egof and Askar Shilderkhan.
 
 - **In the app:** tap your avatar, choose Delete account, confirm and choose your Google account.
 - **Without the app:** email numer.app.team@gmail.com from the address of your NUmer account with
@@ -104,7 +104,7 @@ are sent to an AI model.
 Events, Marketplace and Piano room run on their own servers. When you open one, or while the Marketplace widget is on Home, the app signs you in
 with a token that holds your account identifier, email address, whether it is verified, your name
 and any module role. The servers are
-hosted by <hosting provider and country, owner fills>.
+hosted by Hetzner in Finland.
 If you never open a module, it receives nothing about you.
 
 ### GPA
@@ -140,7 +140,7 @@ Booking a room opens the site of the university, which has its own policy.
 
 - **Stored:** account identifier, name, email, whether your university address is verified, the
   Telegram name and phone number you enter, which of your contacts are shown, your listings and photos, saved listings, reports, blocked sellers and actions of moderators. Photos
-  are stored by <image storage provider and its country, owner fills>.
+  are stored by Cloudflare on its worldwide network.
 - **Seen by:** signed-in users see listings, photos and the name of the seller. Students with a
   verified university address also see your Telegram name if you entered one, your phone number if you
   switched on WhatsApp or calls, and your email if you switched it on. What you agree with a buyer or seller happens outside NUmer.
@@ -192,8 +192,8 @@ do so only to run the service, to answer your request, to handle abuse or to fol
 | Resend | sending verification and password emails, receives your address and the email | United States |
 | Apple, Google | delivering push notifications, confirming that the app is genuine | worldwide |
 | Telegram | reviewing and showing events | worldwide |
-| <hosting provider of the module servers, owner fills> | servers of the campus modules | <country, owner fills> |
-| <provider of image and backup storage, owner fills> | listing photos and encrypted backups of the modules | <country, owner fills> |
+| Hetzner Online | servers of the campus modules | Finland |
+| Cloudflare | listing photos and encrypted backups of the modules | worldwide |
 
 They may use the information only to provide their service to us, except where this policy says
 otherwise.
@@ -298,7 +298,7 @@ delete the account.
 ## 12. Where information is stored
 
 The NUmer database is in the European Union. Sign-in, server functions and emails are processed in
-the United States. The module servers are in the country named in section 5. These countries can
+the United States. The module servers are in Finland, and their photos and encrypted backups are kept by Cloudflare. These countries can
 protect personal data differently from yours. By accepting this policy you agree to your information
 being transferred to and stored in them. We use providers that commit to protect it in their data
 processing terms.

@@ -1,12 +1,12 @@
 Terms of Use
 
 
-Effective date: <effective date, owner fills>
+Effective date: 31 December 2026
 
 
 These terms apply to the NUmer app and the campus modules inside it: GPA, Events, Marketplace and Piano room. You accept them in the app before you use it. If you do not agree, do not use the App.
 
-NUmer is operated by <operator name, owner fills>.
+NUmer is operated by Maxim Egof and Askar Shilderkhan.
 
 
 1) Age
