@@ -11,7 +11,7 @@ NUmer is operated by Maxim Egof and Askar Shilderkhan.
 
 1) Age
 
-You must be at least 18 to use the App.
+You must be at least 16 to use the App.
 
 
 2) No objectionable content or abuse

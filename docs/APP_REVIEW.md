@@ -44,7 +44,9 @@ Answer both questionnaires for the app with every module on.
 |---|---|---|
 | App Store Connect, Age Rating | user-generated content | yes: listings, photos, event requests, group names |
 | App Store Connect, Age Rating | messaging or chat | no: nudges are fixed server texts and sellers are contacted outside the app |
-| App Store Connect, Age Rating | advertising; unrestricted web access; gambling or contests | no |
+| App Store Connect, Age Rating | advertising; unrestricted web access; gambling; social media; shared location | no |
+| App Store Connect, Age Rating | contests | infrequent: study groups rank their members |
+| App Store Connect, Age Rating | override to a higher rating | 16+, the minimum age in the terms |
 | App Store Connect, Age Rating | parental controls; age assurance | no |
 | Play Console, Content ratings | users can interact or exchange content | yes |
 | Play Console, Content ratings | the app shares the user's location; digital purchases | no |
