@@ -1046,7 +1046,7 @@
   "homeWidgetUpcomingInfo": "Кампустағы жақын брондар мен шаралар.",
   "homeWidgetWeekInfo": "Осы аптаны өткен аптамен салыстырыңыз.",
   "homeWidgetGroupInfo": "Топтың мақсаты және кім алда.",
-  "homeWidgetGpaInfo": "Семестрдегі GPA және мақсатыңыз.",
+  "homeWidgetGpaInfo": "Семестрдегі және жалпы GPA.",
   "homeSyncFailed": "Синхрондау мүмкін болмады. Өзгерістер құрылғыда сақталды.",
   "homeSyncParked": "Кейбір өзгерістер синхрондалмады. Олар құрылғыда сақталды.",
   "homeOf": "/ {total}",

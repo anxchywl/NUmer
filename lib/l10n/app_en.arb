@@ -1053,7 +1053,7 @@
   "homeWidgetUpcomingInfo": "See what is next from your campus modules.",
   "homeWidgetWeekInfo": "Compare this week with the last one.",
   "homeWidgetGroupInfo": "Follow the group goal and who leads it.",
-  "homeWidgetGpaInfo": "Track your semester GPA against your target.",
+  "homeWidgetGpaInfo": "Your GPA this semester and overall.",
   "homeSyncFailed": "Could not sync. Your changes are saved on this device.",
   "homeSyncParked": "Some changes could not sync. They are kept on this device.",
   "homeOf": "of {total}",

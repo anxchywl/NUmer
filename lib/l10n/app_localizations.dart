@@ -3325,7 +3325,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeWidgetGpaInfo.
   ///
   /// In en, this message translates to:
-  /// **'Track your semester GPA against your target.'**
+  /// **'Your GPA this semester and overall.'**
   String get homeWidgetGpaInfo;
 
   /// No description provided for @homeSyncFailed.

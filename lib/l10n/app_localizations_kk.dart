@@ -1827,7 +1827,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get homeWidgetGroupInfo => 'Топтың мақсаты және кім алда.';
 
   @override
-  String get homeWidgetGpaInfo => 'Семестрдегі GPA және мақсатыңыз.';
+  String get homeWidgetGpaInfo => 'Семестрдегі және жалпы GPA.';
 
   @override
   String get homeSyncFailed =>

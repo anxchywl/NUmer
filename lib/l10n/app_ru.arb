@@ -984,7 +984,7 @@
   "homeWidgetUpcomingInfo": "Ближайшие брони и события кампуса.",
   "homeWidgetWeekInfo": "Сравните эту неделю с прошлой.",
   "homeWidgetGroupInfo": "Цель группы и кто впереди.",
-  "homeWidgetGpaInfo": "GPA за семестр и ваша цель.",
+  "homeWidgetGpaInfo": "GPA за семестр и за всё время.",
   "homeSyncFailed": "Не удалось синхронизировать. Изменения сохранены на устройстве.",
   "homeSyncParked": "Часть изменений не синхронизировалась. Они сохранены на устройстве.",
   "homeOf": "из {total}",

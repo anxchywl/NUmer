@@ -1900,7 +1900,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeWidgetGroupInfo => 'Цель группы и кто впереди.';
 
   @override
-  String get homeWidgetGpaInfo => 'GPA за семестр и ваша цель.';
+  String get homeWidgetGpaInfo => 'GPA за семестр и за всё время.';
 
   @override
   String get homeSyncFailed =>

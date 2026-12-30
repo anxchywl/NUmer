@@ -1868,8 +1868,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeWidgetGroupInfo => 'Follow the group goal and who leads it.';
 
   @override
-  String get homeWidgetGpaInfo =>
-      'Track your semester GPA against your target.';
+  String get homeWidgetGpaInfo => 'Your GPA this semester and overall.';
 
   @override
   String get homeSyncFailed =>
