@@ -107,6 +107,7 @@ let hasTouched = false;
 const show = (index) => {
   if (index === shown) return;
   shown = index;
+  tour.classList.toggle('turned', index % 2 === 1);
   parts.forEach((part, i) => {
     const isOn = i === index;
     part.box.classList.toggle('on', isOn);
@@ -194,4 +195,16 @@ if (isBusy()) {
   }).observe(root, { attributeFilter: ['class'] });
 } else {
   startHero();
+}
+
+// the phones lean a little after the pointer
+if (!isStill && matchMedia('(hover: hover)').matches) {
+  addEventListener(
+    'pointermove',
+    ({ clientX, clientY }) => {
+      root.style.setProperty('--x', (clientX / innerWidth - 0.5).toFixed(3));
+      root.style.setProperty('--y', (clientY / innerHeight - 0.5).toFixed(3));
+    },
+    { passive: true },
+  );
 }

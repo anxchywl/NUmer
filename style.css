@@ -1,3 +1,10 @@
+@font-face {
+  font-family: 'Shantell Sans';
+  font-weight: 700;
+  font-display: swap;
+  src: url('/NUmer/shantell-sans.woff2') format('woff2');
+}
+
 :root {
   color-scheme: light dark;
   --page: #fbf8ff;
@@ -10,6 +17,8 @@
   --dot: #d5d4e2;
   --water: #2f46ff;
   --shallow: #7f8dff;
+  --blob: #dde0ff;
+  --side: #4b4a57;
   --spring: cubic-bezier(0.3, 1.4, 0.5, 1);
   --calm: cubic-bezier(0.3, 0.7, 0.2, 1);
 }
@@ -25,6 +34,8 @@
     --edge: #35343c;
     --dot: #44434d;
     --shallow: #1c2bb0;
+    --blob: #232a63;
+    --side: #1f1e25;
   }
 }
 
@@ -127,6 +138,7 @@ img {
 
 h1 {
   margin-top: 24px;
+  font-family: 'Shantell Sans', system-ui, sans-serif;
   font-size: clamp(48px, 7vw, 80px);
   font-weight: 700;
   line-height: 1.05;
@@ -173,10 +185,96 @@ h1 {
 
 .phone {
   justify-self: center;
-  width: min(100%, calc((100svh - 96px) * 0.46), 340px);
+  position: relative;
+  width: min(100%, calc((100svh - 160px) * 0.46), 340px);
   padding: 9px;
   border-radius: 56px;
   background: var(--edge);
+  box-shadow: calc(var(--lean) * 7px) 3px 0 -1px var(--side);
+  transform: perspective(1500px) rotateY(calc(var(--lean) * -15deg + var(--x, 0) * 9deg))
+    rotateX(calc(6deg - var(--y, 0) * 7deg)) rotateZ(calc(var(--lean) * 3deg));
+  animation:
+    drift 6.5s ease-in-out infinite alternate,
+    sway 9s ease-in-out infinite alternate;
+  transition:
+    transform 1.1s var(--calm),
+    box-shadow 1.1s var(--calm);
+}
+
+/* the phones float in front of a drop of water */
+
+.float {
+  --lean: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.turned .stage .float {
+  --lean: -1;
+}
+
+.hero .phone {
+  margin-right: 90px;
+}
+
+.hero .second {
+  --lean: -1;
+  position: absolute;
+  margin: 0 0 0 210px;
+  scale: 0.84;
+  animation-duration: 7.5s, 11s;
+  animation-delay: -3s, -4s;
+}
+
+@keyframes drift {
+  from {
+    translate: 0 9px;
+  }
+  to {
+    translate: 0 -9px;
+  }
+}
+
+@keyframes sway {
+  from {
+    rotate: -0.9deg;
+  }
+  to {
+    rotate: 0.9deg;
+  }
+}
+
+.blob {
+  position: absolute;
+  width: min(118%, 500px);
+  aspect-ratio: 1;
+  background: var(--blob);
+  border-radius: 58% 42% 46% 54% / 48% 56% 44% 52%;
+  animation: flow 14s ease-in-out infinite alternate;
+}
+
+/* the dot of the letter */
+.blob::after {
+  content: '';
+  position: absolute;
+  top: 1%;
+  right: 4%;
+  width: 13%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--mark);
+  animation: drift 5s ease-in-out infinite alternate;
+}
+
+@keyframes flow {
+  50% {
+    border-radius: 44% 56% 60% 40% / 56% 42% 58% 44%;
+  }
+  to {
+    border-radius: 52% 48% 40% 60% / 42% 58% 42% 58%;
+    rotate: 24deg;
+  }
 }
 
 .screen {
@@ -208,7 +306,7 @@ h1 {
   height: 100%;
 }
 
-.clip img {
+.screen img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -244,12 +342,13 @@ h1 {
   opacity: 1;
 }
 
-.part .phone,
+.part .float,
 .dots {
   display: none;
 }
 
 h2 {
+  font-family: 'Shantell Sans', system-ui, sans-serif;
   font-size: clamp(34px, 4.4vw, 52px);
   font-weight: 700;
   line-height: 1.1;
@@ -408,7 +507,9 @@ h2 {
 
   /* the words stand first and the phone looks in from below */
   .hero {
+    grid-template-columns: 100%;
     grid-template-rows: auto 1fr;
+    width: 100%;
     align-items: start;
     height: 100svh;
     min-height: 560px;
@@ -422,17 +523,34 @@ h2 {
     justify-items: center;
   }
 
-  .hero .phone {
-    width: min(100%, 300px);
+  .hero .float {
+    align-items: start;
+    justify-items: center;
+    width: 100%;
     height: 100%;
-    padding-bottom: 0;
-    border-radius: 50px 50px 0 0;
-    overflow: hidden;
+    padding-top: 26px;
+    overflow: clip;
     mask-image: linear-gradient(#000 84%, transparent);
   }
 
+  .hero .phone {
+    width: min(62vw, 270px);
+    margin: 0 76px 0 0;
+    padding: 7px;
+    border-radius: 44px;
+  }
+
+  .hero .second {
+    margin: 26px 0 0 150px;
+  }
+
   .hero .screen {
-    border-radius: 41px 41px 0 0;
+    border-radius: 37px;
+  }
+
+  .hero .blob {
+    top: 20px;
+    width: 340px;
   }
 
   .stores {
@@ -453,7 +571,7 @@ h2 {
 
   /* the parts lie side by side, the next one looks in */
   .tour {
-    --phone: clamp(190px, calc((100svh - 252px) * 0.46), 74vw);
+    --phone: clamp(190px, calc((100svh - 272px) * 0.46), 74vw);
     display: block;
     justify-items: normal;
     width: 100%;
@@ -464,7 +582,7 @@ h2 {
     position: relative;
     display: flex;
     gap: 20px;
-    padding: 0 calc(50% - var(--phone) / 2);
+    padding: 0 calc(50% - var(--phone) / 2) 24px;
     overflow: auto hidden;
     outline: 0;
     scroll-snap-type: x mandatory;
@@ -519,28 +637,53 @@ h2 {
     opacity: 0;
   }
 
-  .part .phone {
-    display: block;
+  .part .float {
+    --lean: 0;
+    display: grid;
     width: 100%;
-    margin-top: 14px;
+    margin-top: 22px;
+    transform: scale(0.9);
+    transition: transform 0.6s var(--calm);
+  }
+
+  /* the ones at the sides turn towards the middle */
+  .part:not(.on) .float {
+    --lean: -1.5;
+  }
+
+  .part.on ~ .part .float {
+    --lean: 1.5;
+  }
+
+  .part .blob {
+    width: 128%;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .part.on .blob {
+    opacity: 1;
+  }
+
+  .part .phone {
+    width: 100%;
     padding: 7px;
     border-radius: calc(var(--phone) * 0.165);
-    transform: scale(0.94);
-    transition: transform 0.5s var(--calm);
+    transition-duration: 0.6s;
   }
 
   .part .screen {
     border-radius: calc(var(--phone) * 0.138);
   }
 
-  .part.on .phone {
+  .part.on .float {
     transform: none;
   }
 
   .dots {
     display: flex;
     justify-content: center;
-    padding: 16px 0 0;
+    padding: 4px 0 0;
   }
 
   .dots button {
@@ -593,6 +736,11 @@ h2 {
   gap: 12px;
   color: var(--ink);
   font-weight: 700;
+}
+
+.text h1,
+.text h2 {
+  font-family: inherit;
 }
 
 .text h1 {
@@ -683,5 +831,11 @@ h2 {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+
+  .phone,
+  .blob,
+  .blob::after {
+    animation: none;
   }
 }
