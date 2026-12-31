@@ -37,6 +37,9 @@ class _User implements User {
 
 // a signed-in account whose profile arrives only when the test says so
 class _Auth extends ChangeNotifier implements AuthController {
+  @override
+  bool get allowsReviewer => false;
+
   String? uid = 'loader';
   bool syncReady = true;
   bool endsOnCheck = false;

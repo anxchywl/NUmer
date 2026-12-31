@@ -40,6 +40,9 @@ class _User implements User {
 
 // a signed-in, verified account whose data is already prepared
 class _Auth extends ChangeNotifier implements AuthController {
+  @override
+  bool get allowsReviewer => false;
+
   _Auth(this.uid, this.profile);
 
   String? uid;

@@ -38,6 +38,9 @@ class _FakeUser implements User {
 
 // the gate stays on its loader until the user is gone
 class _FakeAuth extends ChangeNotifier implements AuthController {
+  @override
+  bool get allowsReviewer => false;
+
   User? user = _FakeUser();
 
   @override
