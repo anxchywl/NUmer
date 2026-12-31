@@ -142,7 +142,8 @@ void main() {
     () async {
       final state = AppState();
       await state.load();
-      final start = ago(40);
+      // another day than the timer above, two runs cut at one midnight would share a session
+      final start = ago(24 * 60 + 40);
       final studiedBefore = studied('stopwatch');
       final before = state.minutesFor('c1');
       void running() {
