@@ -18,9 +18,15 @@ const _barsHeight = 120.0;
 const _leastFull = 60 * 60;
 
 class PeriodTotal extends StatelessWidget {
-  const PeriodTotal({super.key, required this.period, this.bar});
+  const PeriodTotal({
+    super.key,
+    required this.period,
+    this.bar,
+    required this.now,
+  });
 
   final StatsPeriod period;
+  final DateTime now;
 
   // the chosen column, the whole period without one
   final StatsBar? bar;
@@ -31,7 +37,7 @@ class PeriodTotal extends StatelessWidget {
     final bar = this.bar;
     final about = bar == null
         ? comparison(l10n, period)
-        : barName(l10n, period.range, bar.date);
+        : barName(l10n, period.range, bar.date, now);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -94,7 +100,7 @@ class PeriodBars extends StatelessWidget {
       labels: [for (final bar in bars) barLabel(l10n, range, bar.date)],
       semanticLabels: [
         for (final bar in bars)
-          '${barName(l10n, range, bar.date)}, '
+          '${barName(l10n, range, bar.date, now)}, '
               '${formatDuration(l10n, bar.seconds)}',
       ],
       selected: selected == null ? null : bars.indexOf(selected),

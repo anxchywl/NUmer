@@ -135,7 +135,7 @@ class _StudyStatisticsState extends State<StudyStatistics>
               ? () => _show(_range, math.min(0, _shift + 1))
               : null,
         ),
-        PeriodTotal(period: period, bar: bar),
+        PeriodTotal(period: period, bar: bar, now: widget.clock()),
         const SizedBox(height: NumerSpace.xl),
         PeriodBars(
           period: period,

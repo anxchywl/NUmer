@@ -52,10 +52,14 @@ String barLabel(AppLocalizations l10n, Range range, DateTime date) {
   };
 }
 
-String barName(AppLocalizations l10n, Range range, DateTime date) =>
-    range == Range.year
+String barName(
+  AppLocalizations l10n,
+  Range range,
+  DateTime date,
+  DateTime now,
+) => range == Range.year
     ? _capital(DateFormat('LLLL', l10n.localeName).format(date))
-    : dayName(l10n, date);
+    : dayName(l10n, date, now: now);
 
 String _capital(String text) => toBeginningOfSentenceCase(text);
 
