@@ -98,7 +98,8 @@ void main() {
         Scaffold(
           body: StudyStatistics(
             onOpenCourse: (_, _) {},
-            clock: () => DateTime(2026, 10, 25, 23, 50),
+            opensOn: DateTime(2026, 10, 25),
+            clock: () => DateTime(2026, 10, 26, 9),
           ),
         ),
       );
