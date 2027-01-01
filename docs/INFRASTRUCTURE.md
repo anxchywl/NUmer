@@ -993,7 +993,9 @@ no notification permission sheet is open, then
 `lib/app/shell/notification_routing.dart` opens it. Every account change drops it, except the session restore at launch. A module that is
 not visible opens its section's tab. Only `Notifs.init` initialises the local notifications
 plugin, a second call would replace the tap callback. On iOS `AppDelegate` is the notification
-center delegate, so taps reach both notification plugins.
+center delegate, so taps reach both notification plugins. It registers the plugins once the
+engine exists, and `SceneDelegate` owns the window: an app built with the iOS 27 SDK does not
+launch without a scene.
 
 ## Operations
 

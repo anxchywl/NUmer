@@ -4,7 +4,7 @@ import ActivityKit
 import UserNotifications
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private let sessionLiveActivityChannel = "numer/live_activity_session"
   private var touchSounds: TouchSounds?
   private var iconChanger: AppIconChanger?
@@ -13,23 +13,25 @@ import UserNotifications
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    GeneratedPluginRegistrant.register(with: self)
     // otherwise firebase messaging takes the delegate and local notification taps are lost
     UNUserNotificationCenter.current().delegate = self
-    registerSessionLiveActivityChannel()
-    if let registrar = self.registrar(forPlugin: "TouchSounds") {
-      touchSounds = TouchSounds(registrar: registrar)
-    }
-    if let registrar = self.registrar(forPlugin: "AppIconChanger") {
-      iconChanger = AppIconChanger(registrar: registrar)
-    }
-    let result = super.application(application, didFinishLaunchingWithOptions: launchOptions)
-    applyPersistedTheme()
-    return result
+    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
-  private func registerSessionLiveActivityChannel() {
-    guard let registrar = self.registrar(forPlugin: "SessionLiveActivityBridge") else { return }
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    let registry = engineBridge.pluginRegistry
+    GeneratedPluginRegistrant.register(with: registry)
+    registerSessionLiveActivityChannel(registry)
+    if let registrar = registry.registrar(forPlugin: "TouchSounds") {
+      touchSounds = TouchSounds(registrar: registrar)
+    }
+    if let registrar = registry.registrar(forPlugin: "AppIconChanger") {
+      iconChanger = AppIconChanger(registrar: registrar)
+    }
+  }
+
+  private func registerSessionLiveActivityChannel(_ registry: FlutterPluginRegistry) {
+    guard let registrar = registry.registrar(forPlugin: "SessionLiveActivityBridge") else { return }
     let channel = FlutterMethodChannel(
       name: sessionLiveActivityChannel,
       binaryMessenger: registrar.messenger()
@@ -194,25 +196,6 @@ import UserNotifications
         }
       }
       result(true)
-    }
-  }
-
-  private func applyPersistedTheme() {
-    let prefs = UserDefaults.standard
-    let stored = prefs.string(forKey: "flutter.themeMode") ?? prefs.string(forKey: "themeMode")
-    let window = self.window ?? UIApplication.shared.connectedScenes
-      .compactMap { ($0 as? UIWindowScene)?.windows.first(where: { $0.isKeyWindow }) }
-      .first
-
-    guard let targetWindow = window else { return }
-
-    switch stored {
-    case "light":
-      targetWindow.overrideUserInterfaceStyle = .light
-    case "dark":
-      targetWindow.overrideUserInterfaceStyle = .dark
-    default:
-      targetWindow.overrideUserInterfaceStyle = .unspecified
     }
   }
 }
