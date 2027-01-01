@@ -2,7 +2,7 @@
 
 Planned 2026-11-28. Local `main` holds phases 0 to 4 and most of phase 5, so the two earlier
 releases the plan had (after phase 0 and after sign-in by code) can no longer be cut without
-release branches. This plan ships one app release, 2.0.0 (build 33). The details of each step
+release branches. This plan ships one app release, 2.0.0 (build 34). The details of each step
 are in [`USER_ACTIONS.md`](USER_ACTIONS.md) under the id given here; this file fixes the order
 and says how to undo each step.
 
@@ -21,7 +21,7 @@ makes production the default, so a command without one changes production. That 
 
 ## 0. Version, push and tags
 
-1. Bump `pubspec.yaml` to `2.0.0+33` (a task for the orchestrator, after your go). Do it
+1. Bump `pubspec.yaml` to `2.0.0+34` (a task for the orchestrator, after your go). Do it
    first, so the build tested on staging is the one that ships.
 2. Push `main` to GitHub, at most 20 commits a day. Count what is left:
 
@@ -386,7 +386,7 @@ release.
    grep -c "<key>NSPrivacyCollectedDataType</key>" ios/Runner/PrivacyInfo.xcprivacy
    ```
 
-4. Tag the commit you build, which must show `version: 2.0.0+33`, and push the tag:
+4. Tag the commit you build, which must show `version: 2.0.0+34`, and push the tag:
 
    ```bash
    git tag v2.0.0
@@ -442,7 +442,7 @@ release.
     number, once Google Play does set `minSupportedBuildAndroid`. Never earlier, or people are
     locked out without an update to install. 1.0.3 has no such check and keeps working.
 
-A store accepts a build number once. If an uploaded build needs a fix, raise it (`2.0.0+34`),
+A store accepts a build number once. If an uploaded build needs a fix, raise it (`2.0.0+35`),
 move on to a new tag and repeat from step 4; `minSupportedBuild: 33` in section 6 still holds.
 
 Rollback: a store cannot take an installed version back.
